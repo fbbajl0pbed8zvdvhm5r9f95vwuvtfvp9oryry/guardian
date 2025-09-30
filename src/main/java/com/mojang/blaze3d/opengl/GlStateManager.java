@@ -7,13 +7,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.jtracy.Plot;
 import com.mojang.jtracy.TracyClient;
 import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -29,7 +26,6 @@ import org.lwjgl.system.MemoryUtil;
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public class GlStateManager {
-    private static final boolean ON_LINUX = Util.getPlatform() == Util.OS.LINUX;
     private static final Plot PLOT_TEXTURES = TracyClient.createPlot("GPU Textures");
     private static int numTextures = 0;
     private static final Plot PLOT_BUFFERS = TracyClient.createPlot("GPU Buffers");
@@ -182,44 +178,9 @@ public class GlStateManager {
         return GL20.glGetUniformLocation(program, name);
     }
 
-    public static void _glUniform1(int location, IntBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform1iv(location, value);
-    }
-
     public static void _glUniform1i(int location, int value) {
         RenderSystem.assertOnRenderThread();
         GL20.glUniform1i(location, value);
-    }
-
-    public static void _glUniform1(int location, FloatBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform1fv(location, value);
-    }
-
-    public static void _glUniform2(int location, FloatBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform2fv(location, value);
-    }
-
-    public static void _glUniform3(int location, IntBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform3iv(location, value);
-    }
-
-    public static void _glUniform3(int location, FloatBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform3fv(location, value);
-    }
-
-    public static void _glUniform4(int location, FloatBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform4fv(location, value);
-    }
-
-    public static void _glUniformMatrix4(int location, FloatBuffer value) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniformMatrix4fv(location, false, value);
     }
 
     public static void _glBindAttribLocation(int program, int index, CharSequence name) {
@@ -227,10 +188,14 @@ public class GlStateManager {
         GL20.glBindAttribLocation(program, index, name);
     }
 
-    public static int _glGenBuffers() {
-        RenderSystem.assertOnRenderThread();
+    public static void incrementTrackedBuffers() {
         numBuffers++;
         PLOT_BUFFERS.setValue(numBuffers);
+    }
+
+    public static int _glGenBuffers() {
+        RenderSystem.assertOnRenderThread();
+        incrementTrackedBuffers();
         return GL15.glGenBuffers();
     }
 
@@ -310,6 +275,13 @@ public class GlStateManager {
     public static void _glDeleteFramebuffers(int frameBuffer) {
         RenderSystem.assertOnRenderThread();
         GL30.glDeleteFramebuffers(frameBuffer);
+        if (readFbo == frameBuffer) {
+            readFbo = 0;
+        }
+
+        if (writeFbo == frameBuffer) {
+            writeFbo = 0;
+        }
     }
 
     public static int glGenFramebuffers() {
@@ -320,11 +292,6 @@ public class GlStateManager {
     public static void _glFramebufferTexture2D(int target, int attachment, int texTarget, int texture, int level) {
         RenderSystem.assertOnRenderThread();
         GL30.glFramebufferTexture2D(target, attachment, texTarget, texture, level);
-    }
-
-    public static void glActiveTexture(int texture) {
-        RenderSystem.assertOnRenderThread();
-        GL13.glActiveTexture(texture);
     }
 
     public static void glBlendFuncSeparate(int sFactorRGB, int dFactorRGB, int sFactorAlpha, int dFactorAlpha) {
@@ -398,7 +365,7 @@ public class GlStateManager {
         RenderSystem.assertOnRenderThread();
         if (activeTexture != texture - 33984) {
             activeTexture = texture - 33984;
-            glActiveTexture(texture);
+            GL13.glActiveTexture(texture);
         }
     }
 
@@ -440,12 +407,8 @@ public class GlStateManager {
         }
     }
 
-    public static int _getActiveTexture() {
-        return activeTexture + 33984;
-    }
-
     public static void _texImage2D(
-        int target, int level, int internalFormat, int width, int height, int border, int format, int type, @Nullable IntBuffer pixels
+        int target, int level, int internalFormat, int width, int height, int border, int format, int type, @Nullable ByteBuffer pixels
     ) {
         RenderSystem.assertOnRenderThread();
         GL11.glTexImage2D(target, level, internalFormat, width, height, border, format, type, pixels);
@@ -456,7 +419,7 @@ public class GlStateManager {
         GL11.glTexSubImage2D(target, level, xOffset, yOffset, width, height, format, type, pixels);
     }
 
-    public static void _texSubImage2D(int target, int level, int xOffset, int yOffset, int width, int height, int format, int type, IntBuffer pixels) {
+    public static void _texSubImage2D(int target, int level, int xOffset, int yOffset, int width, int height, int format, int type, ByteBuffer pixels) {
         RenderSystem.assertOnRenderThread();
         GL11.glTexSubImage2D(target, level, xOffset, yOffset, width, height, format, type, pixels);
     }

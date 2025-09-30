@@ -24,11 +24,11 @@ public class EnderDragonPhaseManager {
             }
 
             this.currentPhase = this.getPhase((EnderDragonPhase<DragonPhaseInstance>)phase);
-            if (!this.dragon.level().isClientSide) {
+            if (!this.dragon.level().isClientSide()) {
                 this.dragon.getEntityData().set(EnderDragon.DATA_PHASE, phase.getId());
             }
 
-            LOGGER.debug("Dragon is now in phase {} on the {}", phase, this.dragon.level().isClientSide ? "client" : "server");
+            LOGGER.debug("Dragon is now in phase {} on the {}", phase, this.dragon.level().isClientSide() ? "client" : "server");
             this.currentPhase.begin();
         }
     }

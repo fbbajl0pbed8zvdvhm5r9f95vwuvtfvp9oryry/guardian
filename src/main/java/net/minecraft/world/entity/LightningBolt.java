@@ -18,7 +18,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,8 +68,8 @@ public class LightningBolt extends Entity {
     private void powerLightningRod() {
         BlockPos blockPos = this.getStrikePosition();
         BlockState blockState = this.level().getBlockState(blockPos);
-        if (blockState.is(Blocks.LIGHTNING_ROD)) {
-            ((LightningRodBlock)blockState.getBlock()).onLightningStrike(blockState, this.level(), blockPos);
+        if (blockState.getBlock() instanceof LightningRodBlock lightningRodBlock) {
+            lightningRodBlock.onLightningStrike(blockState, this.level(), blockPos);
         }
     }
 
@@ -193,24 +192,14 @@ public class LightningBolt extends Entity {
 
     private static void clearCopperOnLightningStrike(Level level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
-        BlockPos blockPos;
-        BlockState blockState2;
-        if (blockState.is(Blocks.LIGHTNING_ROD)) {
-            blockPos = pos.relative(blockState.getValue(LightningRodBlock.FACING).getOpposite());
-            blockState2 = level.getBlockState(blockPos);
-        } else {
-            blockPos = pos;
-            blockState2 = blockState;
-        }
-
-        if (blockState2.getBlock() instanceof WeatheringCopper) {
-            level.setBlockAndUpdate(blockPos, WeatheringCopper.getFirst(level.getBlockState(blockPos)));
+        if (blockState.getBlock() instanceof WeatheringCopper) {
+            level.setBlockAndUpdate(pos, WeatheringCopper.getFirst(level.getBlockState(pos)));
             BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
             int i = level.random.nextInt(3) + 3;
 
             for (int j = 0; j < i; j++) {
                 int k = level.random.nextInt(8) + 1;
-                randomWalkCleaningCopper(level, blockPos, mutableBlockPos, k);
+                randomWalkCleaningCopper(level, pos, mutableBlockPos, k);
             }
         }
     }

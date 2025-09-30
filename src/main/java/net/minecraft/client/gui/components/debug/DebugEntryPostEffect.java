@@ -1,0 +1,22 @@
+package net.minecraft.client.gui.components.debug;
+
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+@Environment(EnvType.CLIENT)
+public class DebugEntryPostEffect implements DebugScreenEntry {
+    @Override
+    public void display(DebugScreenDisplayer displayer, @Nullable Level level, @Nullable LevelChunk clientChunk, @Nullable LevelChunk serverChunk) {
+        Minecraft minecraft = Minecraft.getInstance();
+        ResourceLocation resourceLocation = minecraft.gameRenderer.currentPostEffect();
+        if (resourceLocation != null) {
+            displayer.addLine("Post: " + resourceLocation);
+        }
+    }
+}
+

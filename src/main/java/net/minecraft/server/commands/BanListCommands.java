@@ -43,7 +43,9 @@ public class BanListCommands {
 
             for (BanListEntry<?> banListEntry : bannedPlayerList) {
                 source.sendSuccess(
-                    () -> Component.translatable("commands.banlist.entry", banListEntry.getDisplayName(), banListEntry.getSource(), banListEntry.getReason()),
+                    () -> Component.translatable(
+                        "commands.banlist.entry", banListEntry.getDisplayName(), banListEntry.getSource(), banListEntry.getReasonMessage()
+                    ),
                     false
                 );
             }

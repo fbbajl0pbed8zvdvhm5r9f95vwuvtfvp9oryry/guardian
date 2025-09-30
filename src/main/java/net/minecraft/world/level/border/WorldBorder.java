@@ -1,36 +1,39 @@
 package net.minecraft.world.level.border;
 
 import com.google.common.collect.Lists;
-import com.mojang.serialization.DynamicLike;
-import java.util.Arrays;
-import java.util.Comparator;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class WorldBorder {
+public class WorldBorder extends SavedData {
     public static final double MAX_SIZE = 5.999997E7F;
     public static final double MAX_CENTER_COORDINATE = 2.9999984E7;
+    public static final Codec<WorldBorder> CODEC = WorldBorder.Settings.CODEC.xmap(WorldBorder.Settings::toWorldBorder, WorldBorder.Settings::new);
+    public static final SavedDataType<WorldBorder> TYPE = new SavedDataType<>(
+        "world_border", context -> WorldBorder.Settings.DEFAULT.toWorldBorder(), context -> CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER
+    );
     private final List<BorderChangeListener> listeners = Lists.newArrayList();
-    private double damagePerBlock = 0.2;
-    private double damageSafeZone = 5.0;
-    private int warningTime = 15;
-    private int warningBlocks = 5;
-    private double centerX;
-    private double centerZ;
+    double damagePerBlock = 0.2;
+    double safeZone = 5.0;
+    int warningTime = 15;
+    int warningBlocks = 5;
+    double centerX;
+    double centerZ;
     int absoluteMaxSize = 29999984;
-    private WorldBorder.BorderExtent extent = new WorldBorder.StaticBorderExtent(5.999997E7F);
-    public static final WorldBorder.Settings DEFAULT_SETTINGS = new WorldBorder.Settings(0.0, 0.0, 0.2, 5.0, 5, 15, 5.999997E7F, 0L, 0.0);
+    WorldBorder.BorderExtent extent = new WorldBorder.StaticBorderExtent(5.999997E7F);
 
     public boolean isWithinBounds(BlockPos pos) {
         return this.isWithinBounds(pos.getX(), pos.getZ());
@@ -98,16 +101,6 @@ public class WorldBorder {
         return Math.min(h, e);
     }
 
-    public List<WorldBorder.DistancePerDirection> closestBorder(double x, double z) {
-        WorldBorder.DistancePerDirection[] distancePerDirections = new WorldBorder.DistancePerDirection[]{
-            new WorldBorder.DistancePerDirection(Direction.NORTH, z - this.getMinZ()),
-            new WorldBorder.DistancePerDirection(Direction.SOUTH, this.getMaxZ() - z),
-            new WorldBorder.DistancePerDirection(Direction.WEST, x - this.getMinX()),
-            new WorldBorder.DistancePerDirection(Direction.EAST, this.getMaxX() - x)
-        };
-        return Arrays.stream(distancePerDirections).sorted(Comparator.comparingDouble(distancePerDirection -> distancePerDirection.distance)).toList();
-    }
-
     public boolean isInsideCloseToBorder(Entity entity, AABB bounds) {
         double d = Math.max(Mth.absMax(bounds.getXsize(), bounds.getZsize()), 1.0);
         return this.getDistanceToBorder(entity) < d * 2.0 && this.isWithinBounds(entity.getX(), entity.getZ(), d);
@@ -145,9 +138,10 @@ public class WorldBorder {
         this.centerX = x;
         this.centerZ = z;
         this.extent.onCenterChange();
+        this.setDirty();
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderCenterSet(this, x, z);
+            borderChangeListener.onSetCenter(this, x, z);
         }
     }
 
@@ -155,8 +149,8 @@ public class WorldBorder {
         return this.extent.getSize();
     }
 
-    public long getLerpRemainingTime() {
-        return this.extent.getLerpRemainingTime();
+    public long getLerpTime() {
+        return this.extent.getLerpTime();
     }
 
     public double getLerpTarget() {
@@ -165,17 +159,19 @@ public class WorldBorder {
 
     public void setSize(double size) {
         this.extent = new WorldBorder.StaticBorderExtent(size);
+        this.setDirty();
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderSizeSet(this, size);
+            borderChangeListener.onSetSize(this, size);
         }
     }
 
     public void lerpSizeBetween(double oldSize, double newSize, long time) {
         this.extent = oldSize == newSize ? new WorldBorder.StaticBorderExtent(newSize) : new WorldBorder.MovingBorderExtent(oldSize, newSize, time);
+        this.setDirty();
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderSizeLerping(this, oldSize, newSize, time);
+            borderChangeListener.onLerpSize(this, oldSize, newSize, time);
         }
     }
 
@@ -200,15 +196,16 @@ public class WorldBorder {
         return this.absoluteMaxSize;
     }
 
-    public double getDamageSafeZone() {
-        return this.damageSafeZone;
+    public double getSafeZone() {
+        return this.safeZone;
     }
 
-    public void setDamageSafeZone(double damageSafeZone) {
-        this.damageSafeZone = damageSafeZone;
+    public void setSafeZone(double safeZone) {
+        this.safeZone = safeZone;
+        this.setDirty();
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderSetDamageSafeZOne(this, damageSafeZone);
+            borderChangeListener.onSetSafeZone(this, safeZone);
         }
     }
 
@@ -218,9 +215,10 @@ public class WorldBorder {
 
     public void setDamagePerBlock(double damagePerBlock) {
         this.damagePerBlock = damagePerBlock;
+        this.setDirty();
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderSetDamagePerBlock(this, damagePerBlock);
+            borderChangeListener.onSetDamagePerBlock(this, damagePerBlock);
         }
     }
 
@@ -234,9 +232,10 @@ public class WorldBorder {
 
     public void setWarningTime(int warningTime) {
         this.warningTime = warningTime;
+        this.setDirty();
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderSetWarningTime(this, warningTime);
+            borderChangeListener.onSetWarningTime(this, warningTime);
         }
     }
 
@@ -246,9 +245,10 @@ public class WorldBorder {
 
     public void setWarningBlocks(int warningDistance) {
         this.warningBlocks = warningDistance;
+        this.setDirty();
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onBorderSetWarningBlocks(this, warningDistance);
+            borderChangeListener.onSetWarningBlocks(this, warningDistance);
         }
     }
 
@@ -256,20 +256,16 @@ public class WorldBorder {
         this.extent = this.extent.update();
     }
 
-    public WorldBorder.Settings createSettings() {
-        return new WorldBorder.Settings(this);
-    }
-
     public void applySettings(WorldBorder.Settings serializer) {
-        this.setCenter(serializer.getCenterX(), serializer.getCenterZ());
-        this.setDamagePerBlock(serializer.getDamagePerBlock());
-        this.setDamageSafeZone(serializer.getSafeZone());
-        this.setWarningBlocks(serializer.getWarningBlocks());
-        this.setWarningTime(serializer.getWarningTime());
-        if (serializer.getSizeLerpTime() > 0L) {
-            this.lerpSizeBetween(serializer.getSize(), serializer.getSizeLerpTarget(), serializer.getSizeLerpTime());
+        this.setCenter(serializer.centerX(), serializer.centerZ());
+        this.setDamagePerBlock(serializer.damagePerBlock());
+        this.setSafeZone(serializer.safeZone());
+        this.setWarningBlocks(serializer.warningBlocks());
+        this.setWarningTime(serializer.warningTime());
+        if (serializer.lerpTime() > 0L) {
+            this.lerpSizeBetween(serializer.size(), serializer.lerpTarget(), serializer.lerpTime());
         } else {
-            this.setSize(serializer.getSize());
+            this.setSize(serializer.size());
         }
     }
 
@@ -286,7 +282,7 @@ public class WorldBorder {
 
         double getLerpSpeed();
 
-        long getLerpRemainingTime();
+        long getLerpTime();
 
         double getLerpTarget();
 
@@ -299,9 +295,6 @@ public class WorldBorder {
         WorldBorder.BorderExtent update();
 
         VoxelShape getCollisionShape();
-    }
-
-    public record DistancePerDirection(Direction direction, double distance) {
     }
 
     class MovingBorderExtent implements WorldBorder.BorderExtent {
@@ -351,7 +344,7 @@ public class WorldBorder {
         }
 
         @Override
-        public long getLerpRemainingTime() {
+        public long getLerpTime() {
             return this.lerpEnd - Util.getMillis();
         }
 
@@ -375,7 +368,12 @@ public class WorldBorder {
 
         @Override
         public WorldBorder.BorderExtent update() {
-            return this.getLerpRemainingTime() <= 0L ? WorldBorder.this.new StaticBorderExtent(this.to) : this;
+            if (this.getLerpTime() <= 0L) {
+                WorldBorder.this.setDirty();
+                return WorldBorder.this.new StaticBorderExtent(this.to);
+            } else {
+                return this;
+            }
         }
 
         @Override
@@ -395,110 +393,51 @@ public class WorldBorder {
         }
     }
 
-    public static class Settings {
-        private final double centerX;
-        private final double centerZ;
-        private final double damagePerBlock;
-        private final double safeZone;
-        private final int warningBlocks;
-        private final int warningTime;
-        private final double size;
-        private final long sizeLerpTime;
-        private final double sizeLerpTarget;
+    public record Settings(
+        double centerX,
+        double centerZ,
+        double damagePerBlock,
+        double safeZone,
+        int warningBlocks,
+        int warningTime,
+        double size,
+        long lerpTime,
+        double lerpTarget
+    ) {
+        public static final WorldBorder.Settings DEFAULT = new WorldBorder.Settings(0.0, 0.0, 0.2, 5.0, 5, 15, 5.999997E7F, 0L, 0.0);
+        public static final Codec<WorldBorder.Settings> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Codec.doubleRange(-2.9999984E7, 2.9999984E7).fieldOf("center_x").forGetter(WorldBorder.Settings::centerX),
+                    Codec.doubleRange(-2.9999984E7, 2.9999984E7).fieldOf("center_z").forGetter(WorldBorder.Settings::centerZ),
+                    Codec.DOUBLE.fieldOf("damage_per_block").forGetter(WorldBorder.Settings::damagePerBlock),
+                    Codec.DOUBLE.fieldOf("safe_zone").forGetter(WorldBorder.Settings::safeZone),
+                    Codec.INT.fieldOf("warning_blocks").forGetter(WorldBorder.Settings::warningBlocks),
+                    Codec.INT.fieldOf("warning_time").forGetter(WorldBorder.Settings::warningTime),
+                    Codec.DOUBLE.fieldOf("size").forGetter(WorldBorder.Settings::size),
+                    Codec.LONG.fieldOf("lerp_time").forGetter(WorldBorder.Settings::lerpTime),
+                    Codec.DOUBLE.fieldOf("lerp_target").forGetter(WorldBorder.Settings::lerpTarget)
+                )
+                .apply(instance, WorldBorder.Settings::new)
+        );
 
-        Settings(
-            double centerX,
-            double centerZ,
-            double damagePerBlock,
-            double safeZone,
-            int warningBlocks,
-            int warningTime,
-            double size,
-            long sizeLerpTime,
-            double sizeLerpTarget
-        ) {
-            this.centerX = centerX;
-            this.centerZ = centerZ;
-            this.damagePerBlock = damagePerBlock;
-            this.safeZone = safeZone;
-            this.warningBlocks = warningBlocks;
-            this.warningTime = warningTime;
-            this.size = size;
-            this.sizeLerpTime = sizeLerpTime;
-            this.sizeLerpTarget = sizeLerpTarget;
+        public Settings(WorldBorder border) {
+            this(
+                border.centerX,
+                border.centerZ,
+                border.damagePerBlock,
+                border.safeZone,
+                border.warningBlocks,
+                border.warningTime,
+                border.extent.getSize(),
+                border.extent.getLerpTime(),
+                border.extent.getLerpTarget()
+            );
         }
 
-        Settings(WorldBorder border) {
-            this.centerX = border.getCenterX();
-            this.centerZ = border.getCenterZ();
-            this.damagePerBlock = border.getDamagePerBlock();
-            this.safeZone = border.getDamageSafeZone();
-            this.warningBlocks = border.getWarningBlocks();
-            this.warningTime = border.getWarningTime();
-            this.size = border.getSize();
-            this.sizeLerpTime = border.getLerpRemainingTime();
-            this.sizeLerpTarget = border.getLerpTarget();
-        }
-
-        public double getCenterX() {
-            return this.centerX;
-        }
-
-        public double getCenterZ() {
-            return this.centerZ;
-        }
-
-        public double getDamagePerBlock() {
-            return this.damagePerBlock;
-        }
-
-        public double getSafeZone() {
-            return this.safeZone;
-        }
-
-        public int getWarningBlocks() {
-            return this.warningBlocks;
-        }
-
-        public int getWarningTime() {
-            return this.warningTime;
-        }
-
-        public double getSize() {
-            return this.size;
-        }
-
-        public long getSizeLerpTime() {
-            return this.sizeLerpTime;
-        }
-
-        public double getSizeLerpTarget() {
-            return this.sizeLerpTarget;
-        }
-
-        public static WorldBorder.Settings read(DynamicLike<?> dynamic, WorldBorder.Settings defaultValue) {
-            double d = Mth.clamp(dynamic.get("BorderCenterX").asDouble(defaultValue.centerX), -2.9999984E7, 2.9999984E7);
-            double e = Mth.clamp(dynamic.get("BorderCenterZ").asDouble(defaultValue.centerZ), -2.9999984E7, 2.9999984E7);
-            double f = dynamic.get("BorderSize").asDouble(defaultValue.size);
-            long l = dynamic.get("BorderSizeLerpTime").asLong(defaultValue.sizeLerpTime);
-            double g = dynamic.get("BorderSizeLerpTarget").asDouble(defaultValue.sizeLerpTarget);
-            double h = dynamic.get("BorderSafeZone").asDouble(defaultValue.safeZone);
-            double i = dynamic.get("BorderDamagePerBlock").asDouble(defaultValue.damagePerBlock);
-            int j = dynamic.get("BorderWarningBlocks").asInt(defaultValue.warningBlocks);
-            int k = dynamic.get("BorderWarningTime").asInt(defaultValue.warningTime);
-            return new WorldBorder.Settings(d, e, i, h, j, k, f, l, g);
-        }
-
-        public void write(CompoundTag nbt) {
-            nbt.putDouble("BorderCenterX", this.centerX);
-            nbt.putDouble("BorderCenterZ", this.centerZ);
-            nbt.putDouble("BorderSize", this.size);
-            nbt.putLong("BorderSizeLerpTime", this.sizeLerpTime);
-            nbt.putDouble("BorderSafeZone", this.safeZone);
-            nbt.putDouble("BorderDamagePerBlock", this.damagePerBlock);
-            nbt.putDouble("BorderSizeLerpTarget", this.sizeLerpTarget);
-            nbt.putDouble("BorderWarningBlocks", this.warningBlocks);
-            nbt.putDouble("BorderWarningTime", this.warningTime);
+        public WorldBorder toWorldBorder() {
+            WorldBorder worldBorder = new WorldBorder();
+            worldBorder.applySettings(this);
+            return worldBorder;
         }
     }
 
@@ -551,7 +490,7 @@ public class WorldBorder {
         }
 
         @Override
-        public long getLerpRemainingTime() {
+        public long getLerpTime() {
             return 0L;
         }
 

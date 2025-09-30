@@ -1,5 +1,6 @@
 package net.minecraft.world.entity;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
@@ -52,7 +53,10 @@ public class InterpolationHandler {
         if (this.interpolationSteps == 0) {
             this.entity.snapTo(pos, yRot, xRot);
             this.cancel();
-        } else {
+        } else if (!this.hasActiveInterpolation()
+            || !Objects.equals(this.yRot(), yRot)
+            || !Objects.equals(this.xRot(), xRot)
+            || !Objects.equals(this.position(), pos)) {
             this.interpolationData.steps = this.interpolationSteps;
             this.interpolationData.position = pos;
             this.interpolationData.yRot = yRot;

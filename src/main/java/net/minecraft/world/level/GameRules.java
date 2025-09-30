@@ -21,13 +21,13 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.waypoints.ServerWaypointManager;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -72,7 +72,7 @@ public class GameRules {
         "naturalRegeneration", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DAYLIGHT = register(
-        "doDaylightCycle", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true)
+        "doDaylightCycle", GameRules.Category.UPDATES, GameRules.BooleanValue.create(!SharedConstants.DEBUG_WORLD_RECREATE)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_LOGADMINCOMMANDS = register(
         "logAdminCommands", GameRules.Category.CHAT, GameRules.BooleanValue.create(true)
@@ -111,7 +111,7 @@ public class GameRules {
         "maxEntityCramming", GameRules.Category.MOBS, GameRules.IntegerValue.create(24)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_WEATHER_CYCLE = register(
-        "doWeatherCycle", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true)
+        "doWeatherCycle", GameRules.Category.UPDATES, GameRules.BooleanValue.create(!SharedConstants.DEBUG_WORLD_RECREATE)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_LIMITED_CRAFTING = register(
         "doLimitedCrafting", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false, (server, value) -> {
@@ -213,24 +213,33 @@ public class GameRules {
         GameRules.Category.MISC,
         GameRules.IntegerValue.create(8, 1, 1000, FeatureFlagSet.of(FeatureFlags.MINECART_IMPROVEMENTS), (server, value) -> {})
     );
-    public static final GameRules.Key<GameRules.IntegerValue> RULE_SPAWN_CHUNK_RADIUS = register(
-        "spawnChunkRadius", GameRules.Category.MISC, GameRules.IntegerValue.create(2, 0, 32, FeatureFlagSet.of(), (server, value) -> {
-            ServerLevel serverLevel = server.overworld();
-            serverLevel.setDefaultSpawnPos(serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle());
-        })
-    );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_TNT_EXPLODES = register(
         "tntExplodes", GameRules.Category.MISC, GameRules.BooleanValue.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_LOCATOR_BAR = register(
-        "locatorBar", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true, (server, value) -> server.getAllLevels().forEach(level -> {
-            ServerWaypointManager serverWaypointManager = level.getWaypointManager();
-            if (value.get()) {
-                level.players().forEach(serverWaypointManager::updatePlayer);
+        "locatorBar",
+        GameRules.Category.PLAYER,
+        GameRules.BooleanValue.create(true, (minecraftServer, booleanValue) -> minecraftServer.getAllLevels().forEach(serverLevel -> {
+            ServerWaypointManager serverWaypointManager = serverLevel.getWaypointManager();
+            if (booleanValue.get()) {
+                serverLevel.players().forEach(serverWaypointManager::updatePlayer);
             } else {
                 serverWaypointManager.breakAllConnections();
             }
         }))
+    );
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_PVP = register("pvp", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_ALLOW_NETHER = register(
+        "allowEnteringNetherUsingPortals", GameRules.Category.MISC, GameRules.BooleanValue.create(true)
+    );
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_SPAWN_MONSTERS = register(
+        "spawnMonsters", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true, (server, value) -> server.updateMobSpawningFlags())
+    );
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_COMMAND_BLOCKS_ENABLED = register(
+        "commandBlocksEnabled", GameRules.Category.MISC, GameRules.BooleanValue.create(true)
+    );
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_SPAWNER_BLOCKS_ENABLED = register(
+        "spawnerBlocksEnabled", GameRules.Category.MISC, GameRules.BooleanValue.create(true)
     );
     private final Map<GameRules.Key<?>, GameRules.Value<?>> rules;
     private final FeatureFlagSet enabledFeatures;
@@ -274,7 +283,7 @@ public class GameRules {
         this(availableRules(enabledFeatures).collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().createRule())), enabledFeatures);
     }
 
-    private static Stream<Entry<GameRules.Key<?>, GameRules.Type<?>>> availableRules(FeatureFlagSet enabledFeatures) {
+    public static Stream<Entry<GameRules.Key<?>, GameRules.Type<?>>> availableRules(FeatureFlagSet enabledFeatures) {
         return GAME_RULE_TYPES.entrySet().stream().filter(entry -> entry.getValue().requiredFeatures.isSubsetOf(enabledFeatures));
     }
 
@@ -374,7 +383,7 @@ public class GameRules {
             );
         }
 
-        static GameRules.Type<GameRules.BooleanValue> create(boolean defaultValue) {
+        public static GameRules.Type<GameRules.BooleanValue> create(boolean defaultValue) {
             return create(defaultValue, (minecraftServer, booleanValue) -> {});
         }
 
@@ -484,7 +493,7 @@ public class GameRules {
             );
         }
 
-        static GameRules.Type<GameRules.IntegerValue> create(int defaultValue) {
+        public static GameRules.Type<GameRules.IntegerValue> create(int defaultValue) {
             return create(defaultValue, (server, value) -> {});
         }
 

@@ -60,7 +60,7 @@ public class BoatItem extends Item {
                 return InteractionResult.FAIL;
             }
 
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 level.addFreshEntity(abstractBoat);
                 level.gameEvent(player, GameEvent.ENTITY_PLACE, hitResult.getLocation());
                 itemStack.consume(1, player);

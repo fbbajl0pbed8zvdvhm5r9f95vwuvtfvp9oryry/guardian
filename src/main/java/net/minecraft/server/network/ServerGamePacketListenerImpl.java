@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -98,7 +99,7 @@ import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundContainerSlotStateChangedPacket;
-import net.minecraft.network.protocol.game.ServerboundDebugSampleSubscriptionPacket;
+import net.minecraft.network.protocol.game.ServerboundDebugSubscriptionRequestPacket;
 import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
 import net.minecraft.network.protocol.game.ServerboundEntityTagQueryPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
@@ -199,6 +200,7 @@ import net.minecraft.world.level.block.entity.TestBlockEntity;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -281,6 +283,20 @@ public class ServerGamePacketListenerImpl
             this.ackBlockChangesUpTo = -1;
         }
 
+        if (this.server.isPaused() || !this.tickPlayer()) {
+            this.keepConnectionAlive();
+            this.chatSpamThrottler.tick();
+            this.dropSpamThrottler.tick();
+            if (this.player.getLastActionTime() > 0L
+                && this.server.playerIdleTimeout() > 0
+                && Util.getMillis() - this.player.getLastActionTime() > TimeUnit.MINUTES.toMillis(this.server.playerIdleTimeout())
+                && !this.player.wonGame) {
+                this.disconnect(Component.translatable("multiplayer.disconnect.idling"));
+            }
+        }
+    }
+
+    private boolean tickPlayer() {
         this.resetPosition();
         this.player.xo = this.player.getX();
         this.player.yo = this.player.getY();
@@ -291,9 +307,9 @@ public class ServerGamePacketListenerImpl
         this.knownMovePacketCount = this.receivedMovePacketCount;
         if (this.clientIsFloating && !this.player.isSleeping() && !this.player.isPassenger() && !this.player.isDeadOrDying()) {
             if (++this.aboveGroundTickCount > this.getMaximumFlyingTicks(this.player)) {
-                LOGGER.warn("{} was kicked for floating too long!", this.player.getName().getString());
+                LOGGER.warn("{} was kicked for floating too long!", this.player.getPlainTextName());
                 this.disconnect(Component.translatable("multiplayer.disconnect.flying"));
-                return;
+                return true;
             }
         } else {
             this.clientIsFloating = false;
@@ -310,9 +326,9 @@ public class ServerGamePacketListenerImpl
             this.vehicleLastGoodZ = this.lastVehicle.getZ();
             if (this.clientVehicleIsFloating && this.lastVehicle.getControllingPassenger() == this.player) {
                 if (++this.aboveGroundVehicleTickCount > this.getMaximumFlyingTicks(this.lastVehicle)) {
-                    LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getName().getString());
+                    LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getPlainTextName());
                     this.disconnect(Component.translatable("multiplayer.disconnect.flying"));
-                    return;
+                    return true;
                 }
             } else {
                 this.clientVehicleIsFloating = false;
@@ -324,14 +340,7 @@ public class ServerGamePacketListenerImpl
             this.aboveGroundVehicleTickCount = 0;
         }
 
-        this.keepConnectionAlive();
-        this.chatSpamThrottler.tick();
-        this.dropSpamThrottler.tick();
-        if (this.player.getLastActionTime() > 0L
-            && this.server.getPlayerIdleTimeout() > 0
-            && Util.getMillis() - this.player.getLastActionTime() > this.server.getPlayerIdleTimeout() * 1000L * 60L) {
-            this.disconnect(Component.translatable("multiplayer.disconnect.idling"));
-        }
+        return false;
     }
 
     private int getMaximumFlyingTicks(Entity entity) {
@@ -437,7 +446,7 @@ public class ServerGamePacketListenerImpl
                 double o = entity.getDeltaMovement().lengthSqr();
                 double p = l * l + m * m + n * n;
                 if (p - o > 100.0 && !this.isSingleplayerOwner()) {
-                    LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(), this.player.getName().getString(), l, m, n);
+                    LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getPlainTextName(), this.player.getPlainTextName(), l, m, n);
                     this.send(ClientboundMoveVehiclePacket.fromEntity(entity));
                     return;
                 }
@@ -464,7 +473,7 @@ public class ServerGamePacketListenerImpl
                 boolean bl2 = false;
                 if (p > 0.0625) {
                     bl2 = true;
-                    LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getName().getString(), this.player.getName().getString(), Math.sqrt(p));
+                    LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getPlainTextName(), this.player.getPlainTextName(), Math.sqrt(p));
                 }
 
                 if (bl2 && serverLevel.noCollision(entity, aABB) || this.isEntityCollidingWithAnythingNew(serverLevel, entity, aABB, g, h, i)) {
@@ -483,7 +492,7 @@ public class ServerGamePacketListenerImpl
                 this.player.checkMovementStatistics(vec3.x, vec3.y, vec3.z);
                 this.clientVehicleIsFloating = q >= -0.03125
                     && !bl
-                    && !this.server.isFlightAllowed()
+                    && !this.server.allowFlight()
                     && !entity.isFlyingVehicle()
                     && !entity.isNoGravity()
                     && this.noBlocksAround(entity);
@@ -947,8 +956,7 @@ public class ServerGamePacketListenerImpl
             itemStack2.remove(DataComponents.WRITABLE_BOOK_CONTENT);
             List<Filterable<Component>> list = pages.stream().map(filteredText -> this.filterableFromOutgoing(filteredText).map(Component::literal)).toList();
             itemStack2.set(
-                DataComponents.WRITTEN_BOOK_CONTENT,
-                new WrittenBookContent(this.filterableFromOutgoing(title), this.player.getName().getString(), 0, list, true)
+                DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(this.filterableFromOutgoing(title), this.player.getPlainTextName(), 0, list, true)
             );
             this.player.getInventory().setItem(index, itemStack2);
         }
@@ -1041,7 +1049,7 @@ public class ServerGamePacketListenerImpl
                                     int q = this.receivedMovePacketCount - this.knownMovePacketCount;
                                     if (q > 5) {
                                         LOGGER.debug(
-                                            "{} is sending move packets too frequently ({} packets since last tick)", this.player.getName().getString(), q
+                                            "{} is sending move packets too frequently ({} packets since last tick)", this.player.getPlainTextName(), q
                                         );
                                         q = 1;
                                     }
@@ -1049,7 +1057,7 @@ public class ServerGamePacketListenerImpl
                                     if (this.shouldCheckPlayerMovement(bl)) {
                                         float r = bl ? 300.0F : 100.0F;
                                         if (p - o > r * q) {
-                                            LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName().getString(), l, m, n);
+                                            LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getPlainTextName(), l, m, n);
                                             this.teleport(
                                                 this.player.getX(), this.player.getY(), this.player.getZ(), this.player.getYRot(), this.player.getXRot()
                                             );
@@ -1085,7 +1093,7 @@ public class ServerGamePacketListenerImpl
                                     && !this.player.isCreative()
                                     && !this.player.isSpectator()) {
                                     bl4 = true;
-                                    LOGGER.warn("{} moved wrongly!", this.player.getName().getString());
+                                    LOGGER.warn("{} moved wrongly!", this.player.getPlainTextName());
                                 }
 
                                 if (this.player.noPhysics
@@ -1097,7 +1105,7 @@ public class ServerGamePacketListenerImpl
                                     this.clientIsFloating = s >= -0.03125
                                         && !bl3
                                         && !this.player.isSpectator()
-                                        && !this.server.isFlightAllowed()
+                                        && !this.server.allowFlight()
                                         && !this.player.getAbilities().mayfly
                                         && !this.player.hasEffect(MobEffects.LEVITATION)
                                         && !bl
@@ -1255,7 +1263,8 @@ public class ServerGamePacketListenerImpl
         }
 
         Item item = stack.getItem();
-        return (item instanceof BlockItem || item instanceof BucketItem) && !player.getCooldowns().isOnCooldown(stack);
+        return (item instanceof BlockItem || item instanceof BucketItem bucketItem && bucketItem.getContent() != Fluids.EMPTY)
+            && !player.getCooldowns().isOnCooldown(stack);
     }
 
     @Override
@@ -1307,7 +1316,7 @@ public class ServerGamePacketListenerImpl
                     } else {
                         LOGGER.warn(
                             "Rejecting UseItemOnPacket from {}: Location {} too far away from hit block {}.",
-                            this.player.getGameProfile().getName(),
+                            this.player.getGameProfile().name(),
                             vec3,
                             blockPos
                         );
@@ -1368,7 +1377,7 @@ public class ServerGamePacketListenerImpl
 
     @Override
     public void onDisconnect(DisconnectionDetails details) {
-        LOGGER.info("{} lost connection: {}", this.player.getName().getString(), details.reason().getString());
+        LOGGER.info("{} lost connection: {}", this.player.getPlainTextName(), details.reason().getString());
         this.removePlayerFromWorld();
         super.onDisconnect(details);
     }
@@ -1406,7 +1415,7 @@ public class ServerGamePacketListenerImpl
             this.player.getInventory().setSelectedSlot(packet.getSlot());
             this.player.resetLastActionTime();
         } else {
-            LOGGER.warn("{} tried to set an invalid carried item", this.player.getName().getString());
+            LOGGER.warn("{} tried to set an invalid carried item", this.player.getPlainTextName());
         }
     }
 
@@ -1417,7 +1426,7 @@ public class ServerGamePacketListenerImpl
     public void handleChat(ServerboundChatPacket packet) {
         Optional<LastSeenMessages> optional = this.unpackAndApplyLastSeen(packet.lastSeenMessages());
         if (!optional.isEmpty()) {
-            this.tryHandleChat(packet.message(), () -> {
+            this.tryHandleChat(packet.message(), false, () -> {
                 PlayerChatMessage playerChatMessage;
                 try {
                     playerChatMessage = this.getSignedMessage(packet, optional.get());
@@ -1438,7 +1447,7 @@ public class ServerGamePacketListenerImpl
 
     @Override
     public void handleChatCommand(ServerboundChatCommandPacket packet) {
-        this.tryHandleChat(packet.command(), () -> {
+        this.tryHandleChat(packet.command(), true, () -> {
             this.performUnsignedChatCommand(packet.command());
             this.detectRateSpam();
         });
@@ -1448,7 +1457,7 @@ public class ServerGamePacketListenerImpl
         ParseResults<CommandSourceStack> parseResults = this.parseCommand(command);
         if (this.server.enforceSecureProfile() && SignableCommand.hasSignableArguments(parseResults)) {
             LOGGER.error(
-                "Received unsigned command packet from {}, but the command requires signable arguments: {}", this.player.getGameProfile().getName(), command
+                "Received unsigned command packet from {}, but the command requires signable arguments: {}", this.player.getGameProfile().name(), command
             );
             this.player.sendSystemMessage(INVALID_COMMAND_SIGNATURE);
         } else {
@@ -1460,7 +1469,7 @@ public class ServerGamePacketListenerImpl
     public void handleSignedChatCommand(ServerboundChatCommandSignedPacket packet) {
         Optional<LastSeenMessages> optional = this.unpackAndApplyLastSeen(packet.lastSeenMessages());
         if (!optional.isEmpty()) {
-            this.tryHandleChat(packet.command(), () -> {
+            this.tryHandleChat(packet.command(), true, () -> {
                 this.performSignedChatCommand(packet, optional.get());
                 this.detectRateSpam();
             });
@@ -1486,7 +1495,7 @@ public class ServerGamePacketListenerImpl
     }
 
     private void handleMessageDecodeFailure(SignedMessageChain.DecodeException exception) {
-        LOGGER.warn("Failed to update secure chat state for {}: '{}'", this.player.getGameProfile().getName(), exception.getComponent().getString());
+        LOGGER.warn("Failed to update secure chat state for {}: '{}'", this.player.getGameProfile().name(), exception.getComponent().getString());
         this.player.sendSystemMessage(exception.getComponent().copy().withStyle(ChatFormatting.RED));
     }
 
@@ -1546,10 +1555,10 @@ public class ServerGamePacketListenerImpl
         return commandDispatcher.parse(command, this.player.createCommandSourceStack());
     }
 
-    private void tryHandleChat(String message, Runnable handler) {
+    private void tryHandleChat(String message, boolean bypassHiddenChat, Runnable handler) {
         if (isChatMessageIllegal(message)) {
             this.disconnect(Component.translatable("multiplayer.disconnect.illegal_characters"));
-        } else if (this.player.getChatVisibility() == ChatVisiblity.HIDDEN) {
+        } else if (!bypassHiddenChat && this.player.getChatVisibility() == ChatVisiblity.HIDDEN) {
             this.send(new ClientboundSystemChatPacket(Component.translatable("chat.disabled.options").withStyle(ChatFormatting.RED), false));
         } else {
             this.player.resetLastActionTime();
@@ -1564,7 +1573,7 @@ public class ServerGamePacketListenerImpl
                 LastSeenMessages lastSeenMessages = this.lastSeenMessages.applyUpdate(update);
                 var10000 = Optional.of(lastSeenMessages);
             } catch (LastSeenMessagesValidator.ValidationException validationException) {
-                LOGGER.error("Failed to validate message acknowledgements from {}: {}", this.player.getName().getString(), validationException.getMessage());
+                LOGGER.error("Failed to validate message acknowledgements from {}: {}", this.player.getPlainTextName(), validationException.getMessage());
                 this.disconnect(CHAT_VALIDATION_FAILED);
                 return Optional.empty();
             }
@@ -1596,8 +1605,8 @@ public class ServerGamePacketListenerImpl
     private void detectRateSpam() {
         this.chatSpamThrottler.increment();
         if (!this.chatSpamThrottler.isUnderThreshold()
-            && !this.server.getPlayerList().isOp(this.player.getGameProfile())
-            && !this.server.isSingleplayerOwner(this.player.getGameProfile())) {
+            && !this.server.getPlayerList().isOp(this.player.nameAndId())
+            && !this.server.isSingleplayerOwner(this.player.nameAndId())) {
             this.disconnect(Component.translatable("disconnect.spam"));
         }
     }
@@ -1608,9 +1617,7 @@ public class ServerGamePacketListenerImpl
             try {
                 this.lastSeenMessages.applyOffset(packet.offset());
             } catch (LastSeenMessagesValidator.ValidationException validationException) {
-                LOGGER.error(
-                    "Failed to validate message acknowledgement offset from {}: {}", this.player.getName().getString(), validationException.getMessage()
-                );
+                LOGGER.error("Failed to validate message acknowledgement offset from {}: {}", this.player.getPlainTextName(), validationException.getMessage());
                 this.disconnect(CHAT_VALIDATION_FAILED);
             }
         }
@@ -1782,7 +1789,7 @@ public class ServerGamePacketListenerImpl
                                 } else {
                                     ServerGamePacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.invalid_entity_attacked"));
                                     ServerGamePacketListenerImpl.LOGGER
-                                        .warn("Player {} tried to attack an invalid entity", ServerGamePacketListenerImpl.this.player.getName().getString());
+                                        .warn("Player {} tried to attack an invalid entity", ServerGamePacketListenerImpl.this.player.getPlainTextName());
                                 }
                             }
                         }
@@ -1850,7 +1857,10 @@ public class ServerGamePacketListenerImpl
                 int i = packet.slotNum();
                 if (!this.player.containerMenu.isValidSlotIndex(i)) {
                     LOGGER.debug(
-                        "Player {} clicked invalid slot index: {}, available slots: {}", this.player.getName(), i, this.player.containerMenu.slots.size()
+                        "Player {} clicked invalid slot index: {}, available slots: {}",
+                        this.player.getPlainTextName(),
+                        i,
+                        this.player.containerMenu.slots.size()
                     );
                 } else {
                     boolean bl = packet.stateId() != this.player.containerMenu.getStateId();
@@ -1947,7 +1957,7 @@ public class ServerGamePacketListenerImpl
                     this.dropSpamThrottler.increment();
                     this.player.drop(itemStack, true);
                 } else {
-                    LOGGER.warn("Player {} was dropping items too fast in creative mode, ignoring.", this.player.getName().getString());
+                    LOGGER.warn("Player {} was dropping items too fast in creative mode, ignoring.", this.player.getPlainTextName());
                 }
             }
         }
@@ -1997,7 +2007,7 @@ public class ServerGamePacketListenerImpl
         if (!this.player.hasPermissions(2) && !this.isSingleplayerOwner()) {
             LOGGER.warn(
                 "Player {} tried to change difficulty to {} without required permissions",
-                this.player.getGameProfile().getName(),
+                this.player.getGameProfile().name(),
                 packet.difficulty().getDisplayName()
             );
         } else {
@@ -2011,8 +2021,8 @@ public class ServerGamePacketListenerImpl
         if (!this.player.hasPermissions(2)) {
             LOGGER.warn(
                 "Player {} tried to change game mode to {} without required permissions",
-                this.player.getGameProfile().getName(),
-                packet.mode().getShortDisplayName()
+                this.player.getGameProfile().name(),
+                packet.mode().getShortDisplayName().getString()
             );
         } else {
             GameModeCommand.setGameMode(this.player, packet.mode());
@@ -2038,9 +2048,9 @@ public class ServerGamePacketListenerImpl
                 this.disconnect(ProfilePublicKey.EXPIRED_PROFILE_PUBLIC_KEY);
             } else {
                 try {
-                    SignatureValidator signatureValidator = this.server.getProfileKeySignatureValidator();
+                    SignatureValidator signatureValidator = this.server.services().profileKeySignatureValidator();
                     if (signatureValidator == null) {
-                        LOGGER.warn("Ignoring chat session from {} due to missing Services public key", this.player.getGameProfile().getName());
+                        LOGGER.warn("Ignoring chat session from {} due to missing Services public key", this.player.getGameProfile().name());
                         return;
                     }
 
@@ -2073,9 +2083,9 @@ public class ServerGamePacketListenerImpl
     }
 
     @Override
-    public void handleDebugSampleSubscription(ServerboundDebugSampleSubscriptionPacket packet) {
+    public void handleDebugSubscriptionRequest(ServerboundDebugSubscriptionRequestPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        this.server.subscribeToDebugSample(this.player, packet.sampleType());
+        this.player.requestDebugSubscriptions(packet.subscriptions());
     }
 
     private void resetPlayerChatState(RemoteChatSession chatSession) {

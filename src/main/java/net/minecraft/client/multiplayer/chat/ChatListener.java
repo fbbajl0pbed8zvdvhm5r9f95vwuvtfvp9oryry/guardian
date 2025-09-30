@@ -35,12 +35,21 @@ public class ChatListener {
     }
 
     public void tick() {
-        if (this.messageDelay != 0L) {
-            if (Util.getMillis() >= this.previousMessageTime + this.messageDelay) {
-                ChatListener.Message message = this.delayedMessageQueue.poll();
-
-                while (message != null && !message.accept()) {
-                    message = this.delayedMessageQueue.poll();
+        if (this.minecraft.isPaused()) {
+            if (this.messageDelay > 0L) {
+                this.previousMessageTime += 50L;
+            }
+        } else {
+            if (this.messageDelay == 0L) {
+                if (!this.delayedMessageQueue.isEmpty()) {
+                    this.flushQueue();
+                }
+            } else {
+                ChatListener.Message message;
+                if (Util.getMillis() >= this.previousMessageTime + this.messageDelay) {
+                    do {
+                        message = this.delayedMessageQueue.poll();
+                    } while (message != null && !message.accept());
                 }
             }
         }
@@ -48,9 +57,8 @@ public class ChatListener {
 
     public void setMessageDelay(double delaySeconds) {
         long l = (long)(delaySeconds * 1000.0);
-        if (l == 0L && this.messageDelay > 0L) {
-            this.delayedMessageQueue.forEach(ChatListener.Message::accept);
-            this.delayedMessageQueue.clear();
+        if (l == 0L && this.messageDelay > 0L && !this.minecraft.isPaused()) {
+            this.flushQueue();
         }
 
         this.messageDelay = l;
@@ -64,9 +72,10 @@ public class ChatListener {
         return this.delayedMessageQueue.size();
     }
 
-    public void clearQueue() {
+    public void flushQueue() {
         this.delayedMessageQueue.forEach(ChatListener.Message::accept);
         this.delayedMessageQueue.clear();
+        this.previousMessageTime = 0L;
     }
 
     public boolean removeFromDelayedMessageQueue(MessageSignature signature) {
@@ -160,7 +169,7 @@ public class ChatListener {
                 }
             }
 
-            this.logPlayerMessage(chatMessage, boundChatType, gameProfile, chatTrustLevel);
+            this.logPlayerMessage(chatMessage, gameProfile, chatTrustLevel);
             this.previousMessageTime = Util.getMillis();
             return true;
         } else {
@@ -176,9 +185,9 @@ public class ChatListener {
         return this.isSenderLocalPlayer(chatMessage.sender()) ? ChatTrustLevel.SECURE : ChatTrustLevel.evaluate(chatMessage, decoratedServerContent, timestamp);
     }
 
-    private void logPlayerMessage(PlayerChatMessage message, ChatType.Bound boundChatType, GameProfile gameProfile, ChatTrustLevel trustLevel) {
+    private void logPlayerMessage(PlayerChatMessage message, GameProfile profile, ChatTrustLevel trustLevel) {
         ChatLog chatLog = this.minecraft.getReportingContext().chatLog();
-        chatLog.push(LoggedChatMessage.player(gameProfile, message, trustLevel));
+        chatLog.push(LoggedChatMessage.player(profile, message, trustLevel));
     }
 
     private void logSystemMessage(Component message, Instant timestamp) {
@@ -207,7 +216,7 @@ public class ChatListener {
 
     private boolean isSenderLocalPlayer(UUID sender) {
         if (this.minecraft.isLocalServer() && this.minecraft.player != null) {
-            UUID uUID = this.minecraft.player.getGameProfile().getId();
+            UUID uUID = this.minecraft.player.getGameProfile().id();
             return uUID.equals(sender);
         } else {
             return false;

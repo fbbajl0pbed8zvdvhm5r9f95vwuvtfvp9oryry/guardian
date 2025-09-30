@@ -15,6 +15,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -122,25 +123,14 @@ public class CreateBuffetWorldScreen extends Screen {
             }
 
             @Override
-            public void render(
-                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-            ) {
-                guiGraphics.drawString(CreateBuffetWorldScreen.this.font, this.name, left + 5, top + 2, -1);
+            public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+                guiGraphics.drawString(CreateBuffetWorldScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, -1);
             }
 
-            /**
-             * Called when a mouse button is clicked within the GUI element.
-             * <p>
-             * @return {@code true} if the event is consumed, {@code false} otherwise.
-             * 
-             * @param mouseX the X coordinate of the mouse.
-             * @param mouseY the Y coordinate of the mouse.
-             * @param button the button that was clicked.
-             */
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
                 BiomeList.this.setSelected(this);
-                return super.mouseClicked(mouseX, mouseY, button);
+                return super.mouseClicked(event, isDoubleClick);
             }
         }
     }

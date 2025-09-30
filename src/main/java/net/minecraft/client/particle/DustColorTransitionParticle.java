@@ -1,11 +1,12 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.state.QuadParticleRenderState;
 import net.minecraft.core.particles.DustColorTransitionOptions;
+import net.minecraft.util.RandomSource;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -37,9 +38,9 @@ public class DustColorTransitionParticle extends DustParticleBase<DustColorTrans
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
-        this.lerpColors(partialTicks);
-        super.render(buffer, renderInfo, partialTicks);
+    public void extract(QuadParticleRenderState reusedState, Camera camera, float partialTick) {
+        this.lerpColors(partialTick);
+        super.extract(reusedState, camera, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
@@ -51,9 +52,17 @@ public class DustColorTransitionParticle extends DustParticleBase<DustColorTrans
         }
 
         public Particle createParticle(
-            DustColorTransitionOptions type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+            DustColorTransitionOptions particleType,
+            ClientLevel level,
+            double x,
+            double y,
+            double z,
+            double xSpeed,
+            double ySpeed,
+            double zSpeed,
+            RandomSource random
         ) {
-            return new DustColorTransitionParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, type, this.sprites);
+            return new DustColorTransitionParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, particleType, this.sprites);
         }
     }
 }

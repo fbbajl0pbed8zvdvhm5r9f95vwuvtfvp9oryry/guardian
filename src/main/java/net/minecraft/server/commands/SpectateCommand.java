@@ -17,12 +17,15 @@ public class SpectateCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_SPECTATOR = new DynamicCommandExceptionType(
         player -> Component.translatableEscape("commands.spectate.not_spectator", player)
     );
+    private static final DynamicCommandExceptionType ERROR_CANNOT_SPECTATE = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("commands.spectate.cannot_spectate", object)
+    );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("spectate")
                 .requires(Commands.hasPermission(2))
-                .executes(commandContext -> spectate(commandContext.getSource(), null, commandContext.getSource().getPlayerOrException()))
+                .executes(context -> spectate(context.getSource(), null, context.getSource().getPlayerOrException()))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .executes(
@@ -31,8 +34,10 @@ public class SpectateCommand {
                         .then(
                             Commands.argument("player", EntityArgument.player())
                                 .executes(
-                                    context -> spectate(
-                                        context.getSource(), EntityArgument.getEntity(context, "target"), EntityArgument.getPlayer(context, "player")
+                                    commandContext -> spectate(
+                                        commandContext.getSource(),
+                                        EntityArgument.getEntity(commandContext, "target"),
+                                        EntityArgument.getPlayer(commandContext, "player")
                                     )
                                 )
                         )
@@ -47,6 +52,10 @@ public class SpectateCommand {
 
         if (!player.isSpectator()) {
             throw ERROR_NOT_SPECTATOR.create(player.getDisplayName());
+        }
+
+        if (target != null && target.getType().clientTrackingRange() == 0) {
+            throw ERROR_CANNOT_SPECTATE.create(target.getDisplayName());
         }
 
         player.setCamera(target);

@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SkullModel;
@@ -11,8 +10,9 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.WitherSkullRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -40,14 +40,21 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
         return 15;
     }
 
-    public void render(WitherSkullRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(WitherSkullRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(this.model.renderType(this.getTextureLocation(renderState)));
-        this.model.setupAnim(0.0F, renderState.yRot, renderState.xRot);
-        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        nodeCollector.submitModel(
+            this.model,
+            renderState.modelState,
+            poseStack,
+            this.model.renderType(this.getTextureLocation(renderState)),
+            renderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            renderState.outlineColor,
+            null
+        );
         poseStack.popPose();
-        super.render(renderState, poseStack, bufferSource, packedLight);
+        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
     }
 
     private ResourceLocation getTextureLocation(WitherSkullRenderState renderState) {
@@ -61,8 +68,9 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
     public void extractRenderState(WitherSkull entity, WitherSkullRenderState reusedState, float partialTick) {
         super.extractRenderState(entity, reusedState, partialTick);
         reusedState.isDangerous = entity.isDangerous();
-        reusedState.yRot = entity.getYRot(partialTick);
-        reusedState.xRot = entity.getXRot(partialTick);
+        reusedState.modelState.animationPos = 0.0F;
+        reusedState.modelState.yRot = entity.getYRot(partialTick);
+        reusedState.modelState.xRot = entity.getXRot(partialTick);
     }
 }
 

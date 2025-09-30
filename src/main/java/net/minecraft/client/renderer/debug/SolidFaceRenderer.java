@@ -7,8 +7,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,7 +27,9 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(
+        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
         Matrix4f matrix4f = poseStack.last().pose();
         BlockGetter blockGetter = this.minecraft.player.level();
         BlockPos blockPos = BlockPos.containing(camX, camY, camZ);

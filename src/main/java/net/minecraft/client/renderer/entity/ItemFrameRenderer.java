@@ -6,13 +6,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MapRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BlockStateDefinitions;
@@ -47,8 +47,8 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
         return entity.getType() == EntityType.GLOW_ITEM_FRAME ? Math.max(5, super.getBlockLightLevel(entity, pos)) : super.getBlockLightLevel(entity, pos);
     }
 
-    public void render(ItemFrameRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        super.render(renderState, poseStack, bufferSource, packedLight);
+    public void submit(ItemFrameRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
         poseStack.pushPose();
         Direction direction = renderState.direction;
         Vec3 vec3 = this.getRenderOffset(renderState);
@@ -72,15 +72,16 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             BlockStateModel blockStateModel = this.blockRenderer.getBlockModel(blockState);
             poseStack.pushPose();
             poseStack.translate(-0.5F, -0.5F, -0.5F);
-            ModelBlockRenderer.renderModel(
-                poseStack.last(),
-                bufferSource.getBuffer(RenderType.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)),
+            nodeCollector.submitBlockModel(
+                poseStack,
+                RenderType.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS),
                 blockStateModel,
                 1.0F,
                 1.0F,
                 1.0F,
-                packedLight,
-                OverlayTexture.NO_OVERLAY
+                renderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                renderState.outlineColor
             );
             poseStack.popPose();
         }
@@ -99,13 +100,13 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
             poseStack.translate(-64.0F, -64.0F, 0.0F);
             poseStack.translate(0.0F, 0.0F, -1.0F);
-            int l = this.getLightCoords(renderState.isGlowFrame, 15728850, packedLight);
-            this.mapRenderer.render(renderState.mapRenderState, poseStack, bufferSource, true, l);
+            int l = this.getLightCoords(renderState.isGlowFrame, 15728850, renderState.lightCoords);
+            this.mapRenderer.render(renderState.mapRenderState, poseStack, nodeCollector, true, l);
         } else if (!renderState.item.isEmpty()) {
             poseStack.mulPose(Axis.ZP.rotationDegrees(renderState.rotation * 360.0F / 8.0F));
-            int m = this.getLightCoords(renderState.isGlowFrame, 15728880, packedLight);
+            int m = this.getLightCoords(renderState.isGlowFrame, 15728880, renderState.lightCoords);
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            renderState.item.render(poseStack, bufferSource, m, OverlayTexture.NO_OVERLAY);
+            renderState.item.submit(poseStack, nodeCollector, m, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
         }
 
         poseStack.popPose();

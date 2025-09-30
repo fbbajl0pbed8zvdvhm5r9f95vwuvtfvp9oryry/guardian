@@ -14,11 +14,9 @@ import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class VillagerModel extends EntityModel<VillagerRenderState> implements HeadedModel, VillagerLikeModel {
+public class VillagerModel extends EntityModel<VillagerRenderState> implements HeadedModel, VillagerLikeModel<VillagerRenderState> {
     public static final MeshTransformer BABY_TRANSFORMER = MeshTransformer.scaling(0.5F);
     private final ModelPart head;
-    private final ModelPart hat;
-    private final ModelPart hatRim;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
     private final ModelPart arms;
@@ -26,8 +24,6 @@ public class VillagerModel extends EntityModel<VillagerRenderState> implements H
     public VillagerModel(ModelPart root) {
         super(root);
         this.head = root.getChild("head");
-        this.hat = this.head.getChild("hat");
-        this.hatRim = this.hat.getChild("hat_rim");
         this.rightLeg = root.getChild("right_leg");
         this.leftLeg = root.getChild("left_leg");
         this.arms = root.getChild("arms");
@@ -77,6 +73,12 @@ public class VillagerModel extends EntityModel<VillagerRenderState> implements H
         return meshDefinition;
     }
 
+    public static MeshDefinition createNoHatModel() {
+        MeshDefinition meshDefinition = createBodyModel();
+        meshDefinition.getRoot().clearChild("head").clearRecursively();
+        return meshDefinition;
+    }
+
     public void setupAnim(VillagerRenderState renderState) {
         super.setupAnim(renderState);
         this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
@@ -99,15 +101,7 @@ public class VillagerModel extends EntityModel<VillagerRenderState> implements H
         return this.head;
     }
 
-    @Override
-    public void hatVisible(boolean hatVisible) {
-        this.head.visible = hatVisible;
-        this.hat.visible = hatVisible;
-        this.hatRim.visible = hatVisible;
-    }
-
-    @Override
-    public void translateToArms(PoseStack poseStack) {
+    public void translateToArms(VillagerRenderState renderState, PoseStack poseStack) {
         this.root.translateAndRotate(poseStack);
         this.arms.translateAndRotate(poseStack);
     }

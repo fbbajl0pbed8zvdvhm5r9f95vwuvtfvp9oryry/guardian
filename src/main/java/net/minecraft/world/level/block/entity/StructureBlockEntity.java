@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ResourceLocationException;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -150,7 +151,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
             return false;
         }
 
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             player.openStructureBlock(this);
         }
 
@@ -174,7 +175,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     }
 
     public void createdBy(LivingEntity author) {
-        this.author = author.getName().getString();
+        this.author = author.getPlainTextName();
     }
 
     public BlockPos getStructurePos() {
@@ -439,6 +440,11 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
         }
 
         BlockPos blockPos = this.getBlockPos().offset(this.structurePos);
+        if (SharedConstants.DEBUG_STRUCTURE_EDIT_MODE) {
+            BlockPos.betweenClosed(blockPos, blockPos.offset(this.structureSize))
+                .forEach(blockPosx -> level.setBlock(blockPosx, Blocks.STRUCTURE_VOID.defaultBlockState(), 2));
+        }
+
         structureTemplate.placeInWorld(level, blockPos, blockPos, structurePlaceSettings, createRandom(this.seed), 2 | (this.strict ? 816 : 0));
     }
 
@@ -451,7 +457,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     }
 
     public boolean isStructureLoadable() {
-        if (this.mode == StructureMode.LOAD && !this.level.isClientSide && this.structureName != null) {
+        if (this.mode == StructureMode.LOAD && !this.level.isClientSide() && this.structureName != null) {
             ServerLevel serverLevel = (ServerLevel)this.level;
             StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
 

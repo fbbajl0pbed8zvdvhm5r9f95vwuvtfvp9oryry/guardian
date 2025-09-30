@@ -78,7 +78,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
-        if (!level.isClientSide && level.getBlockState(pos).is(this)) {
+        if (!level.isClientSide() && level.getBlockState(pos).is(this)) {
             RailShape railShape = state.getValue(this.getShapeProperty());
             if (shouldBeRemoved(pos, level, railShape)) {
                 dropResources(state, level, pos);
@@ -112,7 +112,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
     }
 
     protected BlockState updateDir(Level level, BlockPos pos, BlockState state, boolean alwaysPlace) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return state;
         }
 

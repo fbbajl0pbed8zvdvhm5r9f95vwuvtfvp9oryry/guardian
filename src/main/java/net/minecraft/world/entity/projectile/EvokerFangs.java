@@ -45,12 +45,12 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     }
 
     public void setOwner(@Nullable LivingEntity owner) {
-        this.owner = owner != null ? new EntityReference<>(owner) : null;
+        this.owner = EntityReference.of(owner);
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        return EntityReference.get(this.owner, this.level(), LivingEntity.class);
+        return EntityReference.getLivingEntity(this.owner, this.level());
     }
 
     @Override
@@ -71,7 +71,7 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.clientSideAttackStarted) {
                 this.lifeTicks--;
                 if (this.lifeTicks == 14) {

@@ -6,9 +6,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BedRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
@@ -27,10 +26,16 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void render(
-        ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, boolean hasFoilType
+    public void submit(
+        ItemDisplayContext displayContext,
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        int packedOverlay,
+        boolean hasFoil,
+        int outlineColor
     ) {
-        this.bedRenderer.renderInHand(poseStack, bufferSource, packedLight, packedOverlay, this.material);
+        this.bedRenderer.submitSpecial(poseStack, nodeCollector, packedLight, packedOverlay, this.material, outlineColor);
     }
 
     @Override
@@ -55,8 +60,8 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
-            return new BedSpecialRenderer(new BedRenderer(modelSet), Sheets.BED_MAPPER.apply(this.texture));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+            return new BedSpecialRenderer(new BedRenderer(context), Sheets.BED_MAPPER.apply(this.texture));
         }
     }
 }

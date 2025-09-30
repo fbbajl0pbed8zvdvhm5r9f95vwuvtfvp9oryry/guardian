@@ -1,22 +1,40 @@
 package net.minecraft.client.gui.font.glyphs;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.font.GlyphInfo;
+import com.mojang.blaze3d.font.UnbakedGlyph;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.font.GlyphRenderTypes;
-import net.minecraft.resources.ResourceLocation;
-import org.joml.Matrix4f;
+import net.minecraft.client.gui.font.TextRenderable;
+import net.minecraft.network.chat.Style;
 
 @Environment(EnvType.CLIENT)
-public class EmptyGlyph extends BakedGlyph {
-    public static final EmptyGlyph INSTANCE = new EmptyGlyph();
+public class EmptyGlyph implements UnbakedGlyph {
+    final GlyphInfo info;
 
-    public EmptyGlyph() {
-        super(GlyphRenderTypes.createForColorTexture(ResourceLocation.withDefaultNamespace("")), null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+    public EmptyGlyph(float width) {
+        this.info = GlyphInfo.simple(width);
     }
 
     @Override
-    public void renderChar(BakedGlyph.GlyphInstance glyph, Matrix4f pose, VertexConsumer buffer, int packedLight, boolean noDepth) {
+    public GlyphInfo info() {
+        return this.info;
+    }
+
+    @Override
+    public BakedGlyph bake(UnbakedGlyph.Stitcher stitcher) {
+        return new BakedGlyph() {
+            @Override
+            public GlyphInfo info() {
+                return EmptyGlyph.this.info;
+            }
+
+            @Nullable
+            @Override
+            public TextRenderable createGlyph(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+                return null;
+            }
+        };
     }
 }
 

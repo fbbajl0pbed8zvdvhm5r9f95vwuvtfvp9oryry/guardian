@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
+import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
@@ -69,12 +70,14 @@ public final class RegionFileStorage implements AutoCloseable {
     }
 
     protected void write(ChunkPos chunkPos, @Nullable CompoundTag chunkData) throws IOException {
-        RegionFile regionFile = this.getRegionFile(chunkPos);
-        if (chunkData == null) {
-            regionFile.clear(chunkPos);
-        } else {
-            try (DataOutputStream dataOutputStream = regionFile.getChunkDataOutputStream(chunkPos)) {
-                NbtIo.write(chunkData, dataOutputStream);
+        if (!SharedConstants.DEBUG_DONT_SAVE_WORLD) {
+            RegionFile regionFile = this.getRegionFile(chunkPos);
+            if (chunkData == null) {
+                regionFile.clear(chunkPos);
+            } else {
+                try (DataOutputStream dataOutputStream = regionFile.getChunkDataOutputStream(chunkPos)) {
+                    NbtIo.write(chunkData, dataOutputStream);
+                }
             }
         }
     }

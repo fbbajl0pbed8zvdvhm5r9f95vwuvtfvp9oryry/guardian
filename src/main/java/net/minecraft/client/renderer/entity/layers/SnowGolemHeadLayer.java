@@ -1,16 +1,14 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SnowGolemModel;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -28,9 +26,9 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolemRenderState, SnowGo
         this.blockRenderer = blockRenderer;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, SnowGolemRenderState renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, SnowGolemRenderState renderState, float yRot, float xRot) {
         if (renderState.hasPumpkin) {
-            if (!renderState.isInvisible || renderState.appearsGlowing) {
+            if (!renderState.isInvisible || renderState.appearsGlowing()) {
                 poseStack.pushPose();
                 this.getParentModel().getHead().translateAndRotate(poseStack);
                 float f = 0.625F;
@@ -41,10 +39,10 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolemRenderState, SnowGo
                 BlockStateModel blockStateModel = this.blockRenderer.getBlockModel(blockState);
                 int i = LivingEntityRenderer.getOverlayCoords(renderState, 0.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                VertexConsumer vertexConsumer = renderState.appearsGlowing && renderState.isInvisible
-                    ? bufferSource.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS))
-                    : bufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState));
-                ModelBlockRenderer.renderModel(poseStack.last(), vertexConsumer, blockStateModel, 0.0F, 0.0F, 0.0F, packedLight, i);
+                RenderType renderType = renderState.appearsGlowing() && renderState.isInvisible
+                    ? RenderType.outline(TextureAtlas.LOCATION_BLOCKS)
+                    : ItemBlockRenderTypes.getRenderType(blockState);
+                nodeCollector.submitBlockModel(poseStack, renderType, blockStateModel, 0.0F, 0.0F, 0.0F, packedLight, i, renderState.outlineColor);
                 poseStack.popPose();
             }
         }

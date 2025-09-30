@@ -10,15 +10,20 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.InputQuirks;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SmoothDouble;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,14 +34,18 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class MouseHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final long DOUBLE_CLICK_THRESHOLD_MS = 250L;
     private final Minecraft minecraft;
     private boolean isLeftPressed;
     private boolean isMiddlePressed;
     private boolean isRightPressed;
     private double xpos;
     private double ypos;
+    protected long lastClickTime;
+    protected int lastClickButton;
     private int fakeRightMouse;
-    private int activeButton = -1;
+    @Nullable
+    private MouseButtonInfo activeButton = null;
     private boolean ignoreFirstMove = true;
     private int clickDepth;
     private double mousePressedTime;
@@ -53,46 +62,29 @@ public class MouseHandler {
         this.scrollWheelHandler = new ScrollWheelHandler();
     }
 
-    /**
-     * Will be called when a mouse button is pressed or released.
-     * 
-     * @see GLFWMouseButtonCallbackI
-     */
-    private void onPress(long windowPointer, int button, int action, int modifiers) {
-        Window window = this.minecraft.getWindow();
-        if (windowPointer == window.getWindow()) {
+    private void onButton(long window, MouseButtonInfo buttonInfo, int action) {
+        Window window2 = this.minecraft.getWindow();
+        if (window == window2.handle()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();
             if (this.minecraft.screen != null) {
                 this.minecraft.setLastInputType(InputType.MOUSE);
             }
 
             boolean bl = action == 1;
-            if (Minecraft.ON_OSX && button == 0) {
-                if (bl) {
-                    if ((modifiers & 2) == 2) {
-                        button = 1;
-                        this.fakeRightMouse++;
-                    }
-                } else if (this.fakeRightMouse > 0) {
-                    button = 1;
-                    this.fakeRightMouse--;
-                }
-            }
-
-            int i = button;
+            MouseButtonInfo mouseButtonInfo = this.simulateRightClick(buttonInfo, bl);
             if (bl) {
                 if (this.minecraft.options.touchscreen().get() && this.clickDepth++ > 0) {
                     return;
                 }
 
-                this.activeButton = i;
+                this.activeButton = mouseButtonInfo;
                 this.mousePressedTime = Blaze3D.getTime();
-            } else if (this.activeButton != -1) {
+            } else if (this.activeButton != null) {
                 if (this.minecraft.options.touchscreen().get() && --this.clickDepth > 0) {
                     return;
                 }
 
-                this.activeButton = -1;
+                this.activeButton = null;
             }
 
             if (this.minecraft.getOverlay() == null) {
@@ -101,35 +93,40 @@ public class MouseHandler {
                         this.grabMouse();
                     }
                 } else {
-                    double d = this.getScaledXPos(window);
-                    double e = this.getScaledYPos(window);
+                    double d = this.getScaledXPos(window2);
+                    double e = this.getScaledYPos(window2);
                     Screen screen = this.minecraft.screen;
+                    MouseButtonEvent mouseButtonEvent = new MouseButtonEvent(d, e, mouseButtonInfo);
                     if (bl) {
                         screen.afterMouseAction();
 
                         try {
-                            if (screen.mouseClicked(d, e, i)) {
+                            long l = Util.getMillis();
+                            boolean bl2 = l - this.lastClickTime < 250L && this.lastClickButton == mouseButtonEvent.button();
+                            if (screen.mouseClicked(mouseButtonEvent, bl2)) {
+                                this.lastClickTime = l;
+                                this.lastClickButton = mouseButtonInfo.button();
                                 return;
                             }
                         } catch (Throwable throwable) {
                             CrashReport crashReport = CrashReport.forThrowable(throwable, "mouseClicked event handler");
                             screen.fillCrashDetails(crashReport);
                             CrashReportCategory crashReportCategory = crashReport.addCategory("Mouse");
-                            this.fillMousePositionDetails(crashReportCategory, window);
-                            crashReportCategory.setDetail("Button", i);
+                            this.fillMousePositionDetails(crashReportCategory, window2);
+                            crashReportCategory.setDetail("Button", mouseButtonEvent.button());
                             throw new ReportedException(crashReport);
                         }
                     } else {
                         try {
-                            if (screen.mouseReleased(d, e, i)) {
+                            if (screen.mouseReleased(mouseButtonEvent)) {
                                 return;
                             }
                         } catch (Throwable throwable2) {
                             CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "mouseReleased event handler");
                             screen.fillCrashDetails(crashReport2);
                             CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Mouse");
-                            this.fillMousePositionDetails(crashReportCategory2, window);
-                            crashReportCategory2.setDetail("Button", i);
+                            this.fillMousePositionDetails(crashReportCategory2, window2);
+                            crashReportCategory2.setDetail("Button", mouseButtonEvent.button());
                             throw new ReportedException(crashReport2);
                         }
                     }
@@ -137,24 +134,37 @@ public class MouseHandler {
             }
 
             if (this.minecraft.screen == null && this.minecraft.getOverlay() == null) {
-                if (i == 0) {
+                if (mouseButtonInfo.button() == 0) {
                     this.isLeftPressed = bl;
-                } else if (i == 2) {
+                } else if (mouseButtonInfo.button() == 2) {
                     this.isMiddlePressed = bl;
-                } else if (i == 1) {
+                } else if (mouseButtonInfo.button() == 1) {
                     this.isRightPressed = bl;
                 }
 
-                KeyMapping.set(InputConstants.Type.MOUSE.getOrCreate(i), bl);
+                InputConstants.Key key = InputConstants.Type.MOUSE.getOrCreate(mouseButtonInfo.button());
+                KeyMapping.set(key, bl);
                 if (bl) {
-                    if (this.minecraft.player.isSpectator() && i == 2) {
-                        this.minecraft.gui.getSpectatorGui().onMouseMiddleClick();
-                    } else {
-                        KeyMapping.click(InputConstants.Type.MOUSE.getOrCreate(i));
-                    }
+                    KeyMapping.click(key);
                 }
             }
         }
+    }
+
+    private MouseButtonInfo simulateRightClick(MouseButtonInfo buttonInfo, boolean isPressed) {
+        if (InputQuirks.SIMULATE_RIGHT_CLICK_WITH_LONG_LEFT_CLICK && buttonInfo.button() == 0) {
+            if (isPressed) {
+                if ((buttonInfo.modifiers() & 2) == 2) {
+                    this.fakeRightMouse++;
+                    return new MouseButtonInfo(1, buttonInfo.modifiers());
+                }
+            } else if (this.fakeRightMouse > 0) {
+                this.fakeRightMouse--;
+                return new MouseButtonInfo(1, buttonInfo.modifiers());
+            }
+        }
+
+        return buttonInfo;
     }
 
     public void fillMousePositionDetails(CrashReportCategory category, Window window) {
@@ -184,7 +194,7 @@ public class MouseHandler {
      * @see GLFWScrollCallbackI
      */
     private void onScroll(long windowPointer, double xOffset, double yOffset) {
-        if (windowPointer == Minecraft.getInstance().getWindow().getWindow()) {
+        if (windowPointer == this.minecraft.getWindow().handle()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();
             boolean bl = this.minecraft.options.discreteMouseScroll().get();
             double d = this.minecraft.options.mouseWheelSensitivity().get();
@@ -230,33 +240,30 @@ public class MouseHandler {
         }
     }
 
-    public void setup(long windowPointer) {
-        InputConstants.setupMouseCallbacks(
-            windowPointer,
-            (l, d, e) -> this.minecraft.execute(() -> this.onMove(l, d, e)),
-            (l, i, j, k) -> this.minecraft.execute(() -> this.onPress(l, i, j, k)),
-            (l, d, e) -> this.minecraft.execute(() -> this.onScroll(l, d, e)),
-            (l, i, m) -> {
-                List<Path> list = new ArrayList<>(i);
-                int j = 0;
+    public void setup(Window window) {
+        InputConstants.setupMouseCallbacks(window, (l, d, e) -> this.minecraft.execute(() -> this.onMove(l, d, e)), (l, i, j, k) -> {
+            MouseButtonInfo mouseButtonInfo = new MouseButtonInfo(i, k);
+            this.minecraft.execute(() -> this.onButton(l, mouseButtonInfo, j));
+        }, (l, d, e) -> this.minecraft.execute(() -> this.onScroll(l, d, e)), (l, i, m) -> {
+            List<Path> list = new ArrayList<>(i);
+            int j = 0;
 
-                for (int k = 0; k < i; k++) {
-                    String string = GLFWDropCallback.getName(m, k);
+            for (int k = 0; k < i; k++) {
+                String string = GLFWDropCallback.getName(m, k);
 
-                    try {
-                        list.add(Paths.get(string));
-                    } catch (InvalidPathException invalidPathException) {
-                        j++;
-                        LOGGER.error("Failed to parse path '{}'", string, invalidPathException);
-                    }
-                }
-
-                if (!list.isEmpty()) {
-                    int n = j;
-                    this.minecraft.execute(() -> this.onDrop(l, list, n));
+                try {
+                    list.add(Paths.get(string));
+                } catch (InvalidPathException invalidPathException) {
+                    j++;
+                    LOGGER.error("Failed to parse path '{}'", string, invalidPathException);
                 }
             }
-        );
+
+            if (!list.isEmpty()) {
+                int n = j;
+                this.minecraft.execute(() -> this.onDrop(l, list, n));
+            }
+        });
     }
 
     /**
@@ -267,7 +274,7 @@ public class MouseHandler {
      * @see GLFWCursorPosCallbackI
      */
     private void onMove(long windowPointer, double xpos, double ypos) {
-        if (windowPointer == Minecraft.getInstance().getWindow().getWindow()) {
+        if (windowPointer == this.minecraft.getWindow().handle()) {
             if (this.ignoreFirstMove) {
                 this.xpos = xpos;
                 this.ypos = ypos;
@@ -310,12 +317,12 @@ public class MouseHandler {
                     throw new ReportedException(crashReport);
                 }
 
-                if (this.activeButton != -1 && this.mousePressedTime > 0.0) {
+                if (this.activeButton != null && this.mousePressedTime > 0.0) {
                     double h = getScaledXPos(window, this.accumulatedDX);
                     double i = getScaledYPos(window, this.accumulatedDY);
 
                     try {
-                        screen.mouseDragged(f, g, this.activeButton, h, i);
+                        screen.mouseDragged(new MouseButtonEvent(f, g, this.activeButton), h, i);
                     } catch (Throwable throwable2) {
                         CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "mouseDragged event handler");
                         screen.fillCrashDetails(crashReport2);
@@ -376,14 +383,9 @@ public class MouseHandler {
             j = this.accumulatedDY * f;
         }
 
-        int o = 1;
-        if (this.minecraft.options.invertYMouse().get()) {
-            o = -1;
-        }
-
         this.minecraft.getTutorial().onMouse(i, j);
         if (this.minecraft.player != null) {
-            this.minecraft.player.turn(i, j * o);
+            this.minecraft.player.turn(this.minecraft.options.invertMouseX().get() ? -i : i, this.minecraft.options.invertMouseY().get() ? -j : j);
         }
     }
 
@@ -424,14 +426,14 @@ public class MouseHandler {
     public void grabMouse() {
         if (this.minecraft.isWindowActive()) {
             if (!this.mouseGrabbed) {
-                if (!Minecraft.ON_OSX) {
+                if (InputQuirks.RESTORE_KEY_STATE_AFTER_MOUSE_GRAB) {
                     KeyMapping.setAll();
                 }
 
                 this.mouseGrabbed = true;
                 this.xpos = this.minecraft.getWindow().getScreenWidth() / 2;
                 this.ypos = this.minecraft.getWindow().getScreenHeight() / 2;
-                InputConstants.grabOrReleaseMouse(this.minecraft.getWindow().getWindow(), 212995, this.xpos, this.ypos);
+                InputConstants.grabOrReleaseMouse(this.minecraft.getWindow(), 212995, this.xpos, this.ypos);
                 this.minecraft.setScreen(null);
                 this.minecraft.missTime = 10000;
                 this.ignoreFirstMove = true;
@@ -447,7 +449,7 @@ public class MouseHandler {
             this.mouseGrabbed = false;
             this.xpos = this.minecraft.getWindow().getScreenWidth() / 2;
             this.ypos = this.minecraft.getWindow().getScreenHeight() / 2;
-            InputConstants.grabOrReleaseMouse(this.minecraft.getWindow().getWindow(), 212993, this.xpos, this.ypos);
+            InputConstants.grabOrReleaseMouse(this.minecraft.getWindow(), 212993, this.xpos, this.ypos);
         }
     }
 

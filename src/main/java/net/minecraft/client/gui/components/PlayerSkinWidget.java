@@ -8,13 +8,15 @@ import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 @Environment(EnvType.CLIENT)
 public class PlayerSkinWidget extends AbstractWidget {
@@ -42,16 +44,25 @@ public class PlayerSkinWidget extends AbstractWidget {
         float f = 0.97F * this.getHeight() / 2.125F;
         float g = -1.0625F;
         PlayerSkin playerSkin = this.skin.get();
-        PlayerModel playerModel = playerSkin.model() == PlayerSkin.Model.SLIM ? this.slimModel : this.wideModel;
+        PlayerModel playerModel = playerSkin.model() == PlayerModelType.SLIM ? this.slimModel : this.wideModel;
         guiGraphics.submitSkinRenderState(
-            playerModel, playerSkin.texture(), f, this.rotationX, this.rotationY, -1.0625F, this.getX(), this.getY(), this.getRight(), this.getBottom()
+            playerModel,
+            playerSkin.body().texturePath(),
+            f,
+            this.rotationX,
+            this.rotationY,
+            -1.0625F,
+            this.getX(),
+            this.getY(),
+            this.getRight(),
+            this.getBottom()
         );
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-        this.rotationX = Mth.clamp(this.rotationX - (float)dragY * 2.5F, -50.0F, 50.0F);
-        this.rotationY += (float)dragX * 2.5F;
+    protected void onDrag(MouseButtonEvent event, double mouseX, double mouseY) {
+        this.rotationX = Mth.clamp(this.rotationX - (float)mouseY * 2.5F, -50.0F, 50.0F);
+        this.rotationY += (float)mouseX * 2.5F;
     }
 
     @Override
@@ -60,14 +71,6 @@ public class PlayerSkinWidget extends AbstractWidget {
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-    }
-
-    /**
-     * {@return {@code true} if the element is active, {@code false} otherwise}
-     */
-    @Override
-    public boolean isActive() {
-        return false;
     }
 
     /**

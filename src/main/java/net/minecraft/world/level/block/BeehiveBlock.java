@@ -23,7 +23,6 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -54,6 +53,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
@@ -65,7 +65,6 @@ public class BeehiveBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty HONEY_LEVEL = BlockStateProperties.LEVEL_HONEY;
     public static final int MAX_HONEY_LEVELS = 5;
-    private static final int SHEARED_HONEYCOMB_COUNT = 3;
 
     @Override
     public MapCodec<BeehiveBlock> codec() {
@@ -82,12 +81,9 @@ public class BeehiveBlock extends BaseEntityBlock {
         return true;
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
-        return blockState.getValue(HONEY_LEVEL);
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return state.getValue(HONEY_LEVEL);
     }
 
     /**
@@ -96,7 +92,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         super.playerDestroy(level, player, pos, state, te, stack);
-        if (!level.isClientSide && te instanceof BeehiveBlockEntity beehiveBlockEntity) {
+        if (!level.isClientSide() && te instanceof BeehiveBlockEntity beehiveBlockEntity) {
             if (!EnchantmentHelper.hasTag(stack, EnchantmentTags.PREVENTS_BEE_SPAWNS_WHEN_MINING)) {
                 beehiveBlockEntity.emptyAllLivingFromHive(player, state, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
                 Containers.updateNeighboursAfterDestroy(state, level, pos);
@@ -131,8 +127,12 @@ public class BeehiveBlock extends BaseEntityBlock {
         }
     }
 
-    public static void dropHoneycomb(Level level, BlockPos pos) {
-        popResource(level, pos, new ItemStack(Items.HONEYCOMB, 3));
+    public static void dropHoneycomb(
+        ServerLevel level, ItemStack stack, BlockState state, @Nullable BlockEntity blockEntity, @Nullable Entity entity, BlockPos pos
+    ) {
+        dropFromBlockInteractLootTable(
+            level, BuiltInLootTables.HARVEST_BEEHIVE, state, blockEntity, stack, entity, (serverLevel, itemStack) -> popResource(serverLevel, pos, itemStack)
+        );
     }
 
     @Override
@@ -143,10 +143,10 @@ public class BeehiveBlock extends BaseEntityBlock {
         boolean bl = false;
         if (i >= 5) {
             Item item = stack.getItem();
-            if (stack.is(Items.SHEARS)) {
-                level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
-                dropHoneycomb(level, pos);
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            if (level instanceof ServerLevel serverLevel && stack.is(Items.SHEARS)) {
+                dropHoneycomb(serverLevel, stack, state, level.getBlockEntity(pos), player, pos);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
+                stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 bl = true;
                 level.gameEvent(player, GameEvent.SHEAR, pos);
             } else if (stack.is(Items.GLASS_BOTTLE)) {
@@ -276,7 +276,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        return level.isClientSide ? null : createTickerHelper(blockEntityType, BlockEntityType.BEEHIVE, BeehiveBlockEntity::serverTick);
+        return level.isClientSide() ? null : createTickerHelper(blockEntityType, BlockEntityType.BEEHIVE, BeehiveBlockEntity::serverTick);
     }
 
     @Override

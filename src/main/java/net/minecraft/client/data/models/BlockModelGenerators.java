@@ -47,6 +47,7 @@ import net.minecraft.client.renderer.special.BannerSpecialRenderer;
 import net.minecraft.client.renderer.special.BedSpecialRenderer;
 import net.minecraft.client.renderer.special.ChestSpecialRenderer;
 import net.minecraft.client.renderer.special.ConduitSpecialRenderer;
+import net.minecraft.client.renderer.special.CopperGolemStatueSpecialRenderer;
 import net.minecraft.client.renderer.special.DecoratedPotSpecialRenderer;
 import net.minecraft.client.renderer.special.PlayerHeadSpecialRenderer;
 import net.minecraft.client.renderer.special.ShulkerBoxSpecialRenderer;
@@ -57,6 +58,7 @@ import net.minecraft.core.FrontAndTop;
 import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.item.DyeColor;
@@ -65,6 +67,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.CrafterBlock;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.DriedGhastBlock;
@@ -79,6 +83,7 @@ import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SnifferEggBlock;
 import net.minecraft.world.level.block.TestBlock;
 import net.minecraft.world.level.block.VaultBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
@@ -90,12 +95,14 @@ import net.minecraft.world.level.block.state.properties.CreakingHeartState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
+import net.minecraft.world.level.block.state.properties.SideChainPart;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.block.state.properties.TestBlockMode;
@@ -265,8 +272,21 @@ public class BlockModelGenerators {
         return new ConditionBuilder();
     }
 
-    private static Condition or(ConditionBuilder... condition) {
-        return new CombinedCondition(CombinedCondition.Operation.OR, Stream.of(condition).map(ConditionBuilder::build).toList());
+    @SafeVarargs
+    private static <T extends Enum<T> & StringRepresentable> ConditionBuilder condition(EnumProperty<T> property, T value, T... otherValues) {
+        return condition().term(property, value, otherValues);
+    }
+
+    private static ConditionBuilder condition(BooleanProperty property, boolean value) {
+        return condition().term(property, value);
+    }
+
+    private static Condition or(ConditionBuilder... conditions) {
+        return new CombinedCondition(CombinedCondition.Operation.OR, Stream.of(conditions).map(ConditionBuilder::build).toList());
+    }
+
+    private static Condition and(ConditionBuilder... conditions) {
+        return new CombinedCondition(CombinedCondition.Operation.AND, Stream.of(conditions).map(ConditionBuilder::build).toList());
     }
 
     private static BlockModelDefinitionGenerator createMirroredCubeGenerator(
@@ -2098,16 +2118,22 @@ public class BlockModelGenerators {
             );
     }
 
-    private void createLightningRod() {
-        Block block = Blocks.LIGHTNING_ROD;
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block, "_on"));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(block));
+    private void createLightningRod(Block block, Block waxedBlock) {
+        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.LIGHTNING_ROD, "_on"));
+        MultiVariant multiVariant2 = plainVariant(ModelTemplates.LIGHTNING_ROD.create(block, TextureMapping.defaultTexture(block), this.modelOutput));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
                     .with(createBooleanModelDispatch(BlockStateProperties.POWERED, multiVariant, multiVariant2))
                     .with(ROTATIONS_COLUMN_WITH_FACING)
             );
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.dispatch(waxedBlock)
+                    .with(createBooleanModelDispatch(BlockStateProperties.POWERED, multiVariant, multiVariant2))
+                    .with(ROTATIONS_COLUMN_WITH_FACING)
+            );
+        this.itemModelOutput.copy(block.asItem(), waxedBlock.asItem());
     }
 
     private void createFarmland() {
@@ -2198,6 +2224,29 @@ public class BlockModelGenerators {
         this.registerSimpleFlatItemModel(lanternBlock.asItem());
         this.blockStateOutput
             .accept(MultiVariantGenerator.dispatch(lanternBlock).with(createBooleanModelDispatch(BlockStateProperties.HANGING, multiVariant2, multiVariant)));
+    }
+
+    private void createCopperLantern(Block lanternBlock, Block waxed) {
+        ResourceLocation resourceLocation = TexturedModel.LANTERN.create(lanternBlock, this.modelOutput);
+        ResourceLocation resourceLocation2 = TexturedModel.HANGING_LANTERN.create(lanternBlock, this.modelOutput);
+        this.registerSimpleFlatItemModel(lanternBlock.asItem());
+        this.itemModelOutput.copy(lanternBlock.asItem(), waxed.asItem());
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.dispatch(lanternBlock)
+                    .with(createBooleanModelDispatch(BlockStateProperties.HANGING, plainVariant(resourceLocation2), plainVariant(resourceLocation)))
+            );
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.dispatch(waxed)
+                    .with(createBooleanModelDispatch(BlockStateProperties.HANGING, plainVariant(resourceLocation2), plainVariant(resourceLocation)))
+            );
+    }
+
+    private void createCopperChain(Block chain, Block waxed) {
+        MultiVariant multiVariant = plainVariant(TexturedModel.CHAIN.create(chain, this.modelOutput));
+        this.createAxisAlignedPillarBlockCustomModel(chain, multiVariant);
+        this.createAxisAlignedPillarBlockCustomModel(waxed, multiVariant);
     }
 
     private void createMuddyMangroveRoots() {
@@ -2333,16 +2382,52 @@ public class BlockModelGenerators {
         this.itemModelOutput.copy(sourceBlock.asItem(), targetBlock.asItem());
     }
 
-    private void createIronBars() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_post_ends"));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_post"));
-        MultiVariant multiVariant3 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_cap"));
-        MultiVariant multiVariant4 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_cap_alt"));
-        MultiVariant multiVariant5 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_side"));
-        MultiVariant multiVariant6 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_side_alt"));
+    private void createBarsAndItem(Block block) {
+        TextureMapping textureMapping = TextureMapping.bars(block);
+        this.createBars(
+            block,
+            ModelTemplates.BARS_POST_ENDS.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_POST.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_CAP.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_CAP_ALT.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_POST_SIDE.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_POST_SIDE_ALT.create(block, textureMapping, this.modelOutput)
+        );
+        this.registerSimpleFlatItemModel(block);
+    }
+
+    private void createBarsAndItem(Block block, Block waxedBlock) {
+        TextureMapping textureMapping = TextureMapping.bars(block);
+        ResourceLocation resourceLocation = ModelTemplates.BARS_POST_ENDS.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation2 = ModelTemplates.BARS_POST.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation3 = ModelTemplates.BARS_CAP.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation4 = ModelTemplates.BARS_CAP_ALT.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation5 = ModelTemplates.BARS_POST_SIDE.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation6 = ModelTemplates.BARS_POST_SIDE_ALT.create(block, textureMapping, this.modelOutput);
+        this.createBars(block, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, resourceLocation5, resourceLocation6);
+        this.createBars(waxedBlock, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, resourceLocation5, resourceLocation6);
+        this.registerSimpleFlatItemModel(block);
+        this.itemModelOutput.copy(block.asItem(), waxedBlock.asItem());
+    }
+
+    private void createBars(
+        Block block,
+        ResourceLocation postEnds,
+        ResourceLocation post,
+        ResourceLocation cap,
+        ResourceLocation capAlt,
+        ResourceLocation postSide,
+        ResourceLocation postSideAlt
+    ) {
+        MultiVariant multiVariant = plainVariant(postEnds);
+        MultiVariant multiVariant2 = plainVariant(post);
+        MultiVariant multiVariant3 = plainVariant(cap);
+        MultiVariant multiVariant4 = plainVariant(capAlt);
+        MultiVariant multiVariant5 = plainVariant(postSide);
+        MultiVariant multiVariant6 = plainVariant(postSideAlt);
         this.blockStateOutput
             .accept(
-                MultiPartGenerator.multiPart(Blocks.IRON_BARS)
+                MultiPartGenerator.multiPart(block)
                     .with(multiVariant)
                     .with(
                         condition()
@@ -2389,7 +2474,6 @@ public class BlockModelGenerators {
                     .with(condition().term(BlockStateProperties.SOUTH, true), multiVariant6)
                     .with(condition().term(BlockStateProperties.WEST, true), multiVariant6.with(Y_ROT_90))
             );
-        this.registerSimpleFlatItemModel(Blocks.IRON_BARS);
     }
 
     private void createNonTemplateHorizontalBlock(Block horizontalBlock) {
@@ -3199,18 +3283,65 @@ public class BlockModelGenerators {
         this.registerSimpleItemModel(Blocks.SCULK_CATALYST, resourceLocation2);
     }
 
-    private void createChiseledBookshelf() {
-        Block block = Blocks.CHISELED_BOOKSHELF;
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block));
-        MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(block);
+    private void createShelf(Block shelfBlock, Block particleBlock) {
+        TextureMapping textureMapping = new TextureMapping()
+            .put(TextureSlot.ALL, TextureMapping.getBlockTexture(shelfBlock))
+            .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(particleBlock));
+        MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(shelfBlock);
+        this.addShelfPart(shelfBlock, textureMapping, multiPartGenerator, ModelTemplates.SHELF_BODY, null, null);
+        this.addShelfPart(shelfBlock, textureMapping, multiPartGenerator, ModelTemplates.SHELF_UNPOWERED, false, null);
+        this.addShelfPart(shelfBlock, textureMapping, multiPartGenerator, ModelTemplates.SHELF_UNCONNECTED, true, SideChainPart.UNCONNECTED);
+        this.addShelfPart(shelfBlock, textureMapping, multiPartGenerator, ModelTemplates.SHELF_LEFT, true, SideChainPart.LEFT);
+        this.addShelfPart(shelfBlock, textureMapping, multiPartGenerator, ModelTemplates.SHELF_CENTER, true, SideChainPart.CENTER);
+        this.addShelfPart(shelfBlock, textureMapping, multiPartGenerator, ModelTemplates.SHELF_RIGHT, true, SideChainPart.RIGHT);
+        this.blockStateOutput.accept(multiPartGenerator);
+        this.registerSimpleItemModel(shelfBlock, ModelTemplates.SHELF_INVENTORY.create(shelfBlock, textureMapping, this.modelOutput));
+    }
+
+    private void addShelfPart(
+        Block block,
+        TextureMapping textureMapping,
+        MultiPartGenerator generator,
+        ModelTemplate template,
+        @Nullable Boolean powered,
+        @Nullable SideChainPart sideChainPart
+    ) {
+        MultiVariant multiVariant = plainVariant(template.create(block, textureMapping, this.modelOutput));
+        forEachHorizontalDirection(
+            (direction, variantMutator) -> generator.with(shelfCondition(direction, powered, sideChainPart), multiVariant.with(variantMutator))
+        );
+    }
+
+    private static void forEachHorizontalDirection(BiConsumer<Direction, VariantMutator> action) {
         List.of(Pair.of(Direction.NORTH, NOP), Pair.of(Direction.EAST, Y_ROT_90), Pair.of(Direction.SOUTH, Y_ROT_180), Pair.of(Direction.WEST, Y_ROT_270))
             .forEach(pair -> {
                 Direction direction = pair.getFirst();
                 VariantMutator variantMutator = pair.getSecond();
-                Condition condition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).build();
-                multiPartGenerator.with(condition, multiVariant.with(variantMutator).with(UV_LOCK));
-                this.addSlotStateAndRotationVariants(multiPartGenerator, condition, variantMutator);
+                action.accept(direction, variantMutator);
             });
+    }
+
+    private static Condition shelfCondition(Direction direction, @Nullable Boolean powered, @Nullable SideChainPart sideChainPart) {
+        ConditionBuilder conditionBuilder = condition(BlockStateProperties.HORIZONTAL_FACING, direction);
+        if (powered == null) {
+            return conditionBuilder.build();
+        }
+
+        ConditionBuilder conditionBuilder2 = condition(BlockStateProperties.POWERED, powered);
+        return sideChainPart != null
+            ? and(conditionBuilder, conditionBuilder2, condition(BlockStateProperties.SIDE_CHAIN_PART, sideChainPart))
+            : and(conditionBuilder, conditionBuilder2);
+    }
+
+    private void createChiseledBookshelf() {
+        Block block = Blocks.CHISELED_BOOKSHELF;
+        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block));
+        MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(block);
+        forEachHorizontalDirection((direction, variantMutator) -> {
+            Condition condition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).build();
+            multiPartGenerator.with(condition, multiVariant.with(variantMutator).with(UV_LOCK));
+            this.addSlotStateAndRotationVariants(multiPartGenerator, condition, variantMutator);
+        });
         this.blockStateOutput.accept(multiPartGenerator);
         this.registerSimpleItemModel(block, ModelLocationUtils.getModelLocation(block, "_inventory"));
         CHISELED_BOOKSHELF_SLOT_MODEL_CACHE.clear();
@@ -3218,12 +3349,12 @@ public class BlockModelGenerators {
 
     private void addSlotStateAndRotationVariants(MultiPartGenerator generator, Condition condition, VariantMutator rotation) {
         List.of(
-                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_LEFT),
-                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_1_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_MID),
-                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_2_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_RIGHT),
-                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_3_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_LEFT),
-                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_4_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_MID),
-                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_5_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT)
+                Pair.of(ChiseledBookShelfBlock.SLOT_0_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_LEFT),
+                Pair.of(ChiseledBookShelfBlock.SLOT_1_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_MID),
+                Pair.of(ChiseledBookShelfBlock.SLOT_2_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_RIGHT),
+                Pair.of(ChiseledBookShelfBlock.SLOT_3_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_LEFT),
+                Pair.of(ChiseledBookShelfBlock.SLOT_4_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_MID),
+                Pair.of(ChiseledBookShelfBlock.SLOT_5_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT)
             )
             .forEach(pair -> {
                 BooleanProperty booleanProperty = pair.getFirst();
@@ -3391,6 +3522,49 @@ public class BlockModelGenerators {
         this.createHead(Blocks.DRAGON_HEAD, Blocks.DRAGON_WALL_HEAD, SkullBlock.Types.DRAGON, ModelLocationUtils.getModelLocation(Items.DRAGON_HEAD));
     }
 
+    private void createCopperGolemStatues() {
+        this.createCopperGolemStatue(Blocks.COPPER_GOLEM_STATUE, Blocks.COPPER_BLOCK, WeatheringCopper.WeatherState.UNAFFECTED);
+        this.createCopperGolemStatue(Blocks.EXPOSED_COPPER_GOLEM_STATUE, Blocks.EXPOSED_COPPER, WeatheringCopper.WeatherState.EXPOSED);
+        this.createCopperGolemStatue(Blocks.WEATHERED_COPPER_GOLEM_STATUE, Blocks.WEATHERED_COPPER, WeatheringCopper.WeatherState.WEATHERED);
+        this.createCopperGolemStatue(Blocks.OXIDIZED_COPPER_GOLEM_STATUE, Blocks.OXIDIZED_COPPER, WeatheringCopper.WeatherState.OXIDIZED);
+        this.copyModel(Blocks.COPPER_GOLEM_STATUE, Blocks.WAXED_COPPER_GOLEM_STATUE);
+        this.copyModel(Blocks.EXPOSED_COPPER_GOLEM_STATUE, Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE);
+        this.copyModel(Blocks.WEATHERED_COPPER_GOLEM_STATUE, Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE);
+        this.copyModel(Blocks.OXIDIZED_COPPER_GOLEM_STATUE, Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE);
+    }
+
+    private void createCopperGolemStatue(Block statueBlock, Block copperBlock, WeatheringCopper.WeatherState weatherState) {
+        MultiVariant multiVariant = plainVariant(
+            ModelTemplates.PARTICLE_ONLY.create(statueBlock, TextureMapping.particle(TextureMapping.getBlockTexture(copperBlock)), this.modelOutput)
+        );
+        ResourceLocation resourceLocation = ModelLocationUtils.decorateItemModelLocation("template_copper_golem_statue");
+        this.blockStateOutput.accept(createSimpleBlock(statueBlock, multiVariant));
+        this.itemModelOutput
+            .accept(
+                statueBlock.asItem(),
+                ItemModelUtils.selectBlockItemProperty(
+                    CopperGolemStatueBlock.POSE,
+                    ItemModelUtils.specialModel(
+                        resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.STANDING)
+                    ),
+                    Map.of(
+                        CopperGolemStatueBlock.Pose.SITTING,
+                        ItemModelUtils.specialModel(
+                            resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.SITTING)
+                        ),
+                        CopperGolemStatueBlock.Pose.STAR,
+                        ItemModelUtils.specialModel(
+                            resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.STAR)
+                        ),
+                        CopperGolemStatueBlock.Pose.RUNNING,
+                        ItemModelUtils.specialModel(
+                            resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.RUNNING)
+                        )
+                    )
+                )
+            );
+    }
+
     private void createBanner(Block block, Block wallBlock, DyeColor color) {
         MultiVariant multiVariant = plainVariant(ModelLocationUtils.decorateBlockModelLocation("banner"));
         ResourceLocation resourceLocation = ModelLocationUtils.decorateItemModelLocation("template_banner");
@@ -3438,6 +3612,17 @@ public class BlockModelGenerators {
         this.createChest(Blocks.CHEST, Blocks.OAK_PLANKS, ChestSpecialRenderer.NORMAL_CHEST_TEXTURE, true);
         this.createChest(Blocks.TRAPPED_CHEST, Blocks.OAK_PLANKS, ChestSpecialRenderer.TRAPPED_CHEST_TEXTURE, true);
         this.createChest(Blocks.ENDER_CHEST, Blocks.OBSIDIAN, ChestSpecialRenderer.ENDER_CHEST_TEXTURE, false);
+    }
+
+    private void createCopperChests() {
+        this.createChest(Blocks.COPPER_CHEST, Blocks.COPPER_BLOCK, ChestSpecialRenderer.COPPER_CHEST_TEXTURE, false);
+        this.createChest(Blocks.EXPOSED_COPPER_CHEST, Blocks.EXPOSED_COPPER, ChestSpecialRenderer.EXPOSED_COPPER_CHEST_TEXTURE, false);
+        this.createChest(Blocks.WEATHERED_COPPER_CHEST, Blocks.WEATHERED_COPPER, ChestSpecialRenderer.WEATHERED_COPPER_CHEST_TEXTURE, false);
+        this.createChest(Blocks.OXIDIZED_COPPER_CHEST, Blocks.OXIDIZED_COPPER, ChestSpecialRenderer.OXIDIZED_COPPER_CHEST_TEXTURE, false);
+        this.copyModel(Blocks.COPPER_CHEST, Blocks.WAXED_COPPER_CHEST);
+        this.copyModel(Blocks.EXPOSED_COPPER_CHEST, Blocks.WAXED_EXPOSED_COPPER_CHEST);
+        this.copyModel(Blocks.WEATHERED_COPPER_CHEST, Blocks.WAXED_WEATHERED_COPPER_CHEST);
+        this.copyModel(Blocks.OXIDIZED_COPPER_CHEST, Blocks.WAXED_OXIDIZED_COPPER_CHEST);
     }
 
     private void createBed(Block block, Block particleBlock, DyeColor color) {
@@ -3521,7 +3706,8 @@ public class BlockModelGenerators {
         this.createNonTemplateModelBlock(Blocks.WATER);
         this.createNonTemplateModelBlock(Blocks.LAVA);
         this.createNonTemplateModelBlock(Blocks.SLIME_BLOCK);
-        this.registerSimpleFlatItemModel(Items.CHAIN);
+        this.registerSimpleFlatItemModel(Items.IRON_CHAIN);
+        Items.COPPER_CHAIN.waxedMapping().forEach(this::createCopperChainItem);
         this.createCandleAndCandleCake(Blocks.WHITE_CANDLE, Blocks.WHITE_CANDLE_CAKE);
         this.createCandleAndCandleCake(Blocks.ORANGE_CANDLE, Blocks.ORANGE_CANDLE_CAKE);
         this.createCandleAndCandleCake(Blocks.MAGENTA_CANDLE, Blocks.MAGENTA_CANDLE_CAKE);
@@ -3666,8 +3852,24 @@ public class BlockModelGenerators {
         this.copyModel(Blocks.EXPOSED_COPPER_GRATE, Blocks.WAXED_EXPOSED_COPPER_GRATE);
         this.copyModel(Blocks.WEATHERED_COPPER_GRATE, Blocks.WAXED_WEATHERED_COPPER_GRATE);
         this.copyModel(Blocks.OXIDIZED_COPPER_GRATE, Blocks.WAXED_OXIDIZED_COPPER_GRATE);
+        this.createLightningRod(Blocks.LIGHTNING_ROD, Blocks.WAXED_LIGHTNING_ROD);
+        this.createLightningRod(Blocks.EXPOSED_LIGHTNING_ROD, Blocks.WAXED_EXPOSED_LIGHTNING_ROD);
+        this.createLightningRod(Blocks.WEATHERED_LIGHTNING_ROD, Blocks.WAXED_WEATHERED_LIGHTNING_ROD);
+        this.createLightningRod(Blocks.OXIDIZED_LIGHTNING_ROD, Blocks.WAXED_OXIDIZED_LIGHTNING_ROD);
         this.createWeightedPressurePlate(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, Blocks.GOLD_BLOCK);
         this.createWeightedPressurePlate(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, Blocks.IRON_BLOCK);
+        this.createShelf(Blocks.ACACIA_SHELF, Blocks.STRIPPED_ACACIA_LOG);
+        this.createShelf(Blocks.BAMBOO_SHELF, Blocks.STRIPPED_BAMBOO_BLOCK);
+        this.createShelf(Blocks.BIRCH_SHELF, Blocks.STRIPPED_BIRCH_LOG);
+        this.createShelf(Blocks.CHERRY_SHELF, Blocks.STRIPPED_CHERRY_LOG);
+        this.createShelf(Blocks.CRIMSON_SHELF, Blocks.STRIPPED_CRIMSON_STEM);
+        this.createShelf(Blocks.DARK_OAK_SHELF, Blocks.STRIPPED_DARK_OAK_LOG);
+        this.createShelf(Blocks.JUNGLE_SHELF, Blocks.STRIPPED_JUNGLE_LOG);
+        this.createShelf(Blocks.MANGROVE_SHELF, Blocks.STRIPPED_MANGROVE_LOG);
+        this.createShelf(Blocks.OAK_SHELF, Blocks.STRIPPED_OAK_LOG);
+        this.createShelf(Blocks.PALE_OAK_SHELF, Blocks.STRIPPED_PALE_OAK_LOG);
+        this.createShelf(Blocks.SPRUCE_SHELF, Blocks.STRIPPED_SPRUCE_LOG);
+        this.createShelf(Blocks.WARPED_SHELF, Blocks.STRIPPED_WARPED_STEM);
         this.createAmethystClusters();
         this.createBookshelf();
         this.createChiseledBookshelf();
@@ -3682,7 +3884,6 @@ public class BlockModelGenerators {
         this.createDaylightDetector();
         this.createEndPortalFrame();
         this.createRotatableColumn(Blocks.END_ROD);
-        this.createLightningRod();
         this.createFarmland();
         this.createFire();
         this.createSoulFire();
@@ -3692,7 +3893,8 @@ public class BlockModelGenerators {
         this.createDirtPath();
         this.createGrindstone();
         this.createHopper();
-        this.createIronBars();
+        this.createBarsAndItem(Blocks.IRON_BARS);
+        Blocks.COPPER_BARS.waxedMapping().forEach(this::createBarsAndItem);
         this.createLever();
         this.createLilyPad();
         this.createNetherPortalBlock();
@@ -3738,6 +3940,7 @@ public class BlockModelGenerators {
         this.createNonTemplateHorizontalBlock(Blocks.BIG_DRIPLEAF_STEM);
         this.createNormalTorch(Blocks.TORCH, Blocks.WALL_TORCH);
         this.createNormalTorch(Blocks.SOUL_TORCH, Blocks.SOUL_WALL_TORCH);
+        this.createNormalTorch(Blocks.COPPER_TORCH, Blocks.COPPER_WALL_TORCH);
         this.createCraftingTableLike(Blocks.CRAFTING_TABLE, Blocks.OAK_PLANKS, TextureMapping::craftingTable);
         this.createCraftingTableLike(Blocks.FLETCHING_TABLE, Blocks.BIRCH_PLANKS, TextureMapping::fletchingTable);
         this.createNyliumBlock(Blocks.CRIMSON_NYLIUM);
@@ -3747,7 +3950,9 @@ public class BlockModelGenerators {
         this.createCrafterBlock();
         this.createLantern(Blocks.LANTERN);
         this.createLantern(Blocks.SOUL_LANTERN);
-        this.createAxisAlignedPillarBlockCustomModel(Blocks.CHAIN, plainVariant(ModelLocationUtils.getModelLocation(Blocks.CHAIN)));
+        Blocks.COPPER_LANTERN.waxedMapping().forEach(this::createCopperLantern);
+        this.createAxisAlignedPillarBlockCustomModel(Blocks.IRON_CHAIN, plainVariant(TexturedModel.CHAIN.create(Blocks.IRON_CHAIN, this.modelOutput)));
+        Blocks.COPPER_CHAIN.waxedMapping().forEach(this::createCopperChain);
         this.createAxisAlignedPillarBlock(Blocks.BASALT, TexturedModel.COLUMN);
         this.createAxisAlignedPillarBlock(Blocks.POLISHED_BASALT, TexturedModel.COLUMN);
         this.createTrivialCube(Blocks.SMOOTH_BASALT);
@@ -3782,6 +3987,7 @@ public class BlockModelGenerators {
         this.createBeds();
         this.createHeads();
         this.createChests();
+        this.createCopperChests();
         this.createShulkerBox(Blocks.SHULKER_BOX, null);
         this.createShulkerBox(Blocks.WHITE_SHULKER_BOX, DyeColor.WHITE);
         this.createShulkerBox(Blocks.ORANGE_SHULKER_BOX, DyeColor.ORANGE);
@@ -3799,6 +4005,7 @@ public class BlockModelGenerators {
         this.createShulkerBox(Blocks.GREEN_SHULKER_BOX, DyeColor.GREEN);
         this.createShulkerBox(Blocks.RED_SHULKER_BOX, DyeColor.RED);
         this.createShulkerBox(Blocks.BLACK_SHULKER_BOX, DyeColor.BLACK);
+        this.createCopperGolemStatues();
         this.createParticleOnlyBlock(Blocks.CONDUIT);
         this.generateSimpleSpecialItemModel(Blocks.CONDUIT, new ConduitSpecialRenderer.Unbaked());
         this.createParticleOnlyBlock(Blocks.DECORATED_POT, Blocks.TERRACOTTA);
@@ -4131,6 +4338,12 @@ public class BlockModelGenerators {
 
         this.itemModelOutput.accept(Items.LIGHT, ItemModelUtils.selectBlockItemProperty(LightBlock.LEVEL, unbaked, map));
         this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.LIGHT).with(c1));
+    }
+
+    private void createCopperChainItem(Item item, Item waxedItem) {
+        ResourceLocation resourceLocation = this.createFlatItemModel(item);
+        this.registerSimpleItemModel(item, resourceLocation);
+        this.registerSimpleItemModel(waxedItem, resourceLocation);
     }
 
     private void createCandleAndCandleCake(Block candleBlock, Block candleCakeBlock) {

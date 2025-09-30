@@ -4,8 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.world.entity.Mob;
 
 @Deprecated
@@ -21,9 +22,9 @@ public abstract class AgeableMobRenderer<T extends Mob, S extends LivingEntityRe
     }
 
     @Override
-    public void render(S renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(S renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         this.model = renderState.isBaby ? this.babyModel : this.adultModel;
-        super.render(renderState, poseStack, bufferSource, packedLight);
+        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
     }
 }
 

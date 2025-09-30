@@ -19,6 +19,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public final class ModelPart {
@@ -69,18 +70,6 @@ public final class ModelPart {
         this.xScale = partPose.xScale();
         this.yScale = partPose.yScale();
         this.zScale = partPose.zScale();
-    }
-
-    public void copyFrom(ModelPart modelPart) {
-        this.xScale = modelPart.xScale;
-        this.yScale = modelPart.yScale;
-        this.zScale = modelPart.zScale;
-        this.xRot = modelPart.xRot;
-        this.yRot = modelPart.yRot;
-        this.zRot = modelPart.zRot;
-        this.x = modelPart.x;
-        this.y = modelPart.y;
-        this.z = modelPart.z;
     }
 
     public boolean hasChild(String name) {
@@ -141,9 +130,9 @@ public final class ModelPart {
         this.visit(poseStack, (pose, string, i, cube) -> {
             for (ModelPart.Polygon polygon : cube.polygons) {
                 for (ModelPart.Vertex vertex : polygon.vertices()) {
-                    float f = vertex.pos().x() / 16.0F;
-                    float g = vertex.pos().y() / 16.0F;
-                    float h = vertex.pos().z() / 16.0F;
+                    float f = vertex.worldX();
+                    float g = vertex.worldY();
+                    float h = vertex.worldZ();
                     Vector3f vector3f = pose.pose().transformPosition(f, g, h, new Vector3f());
                     output.add(vector3f);
                 }
@@ -353,9 +342,9 @@ public final class ModelPart {
                 float h = vector3f2.z();
 
                 for (ModelPart.Vertex vertex : polygon.vertices) {
-                    float i = vertex.pos.x() / 16.0F;
-                    float j = vertex.pos.y() / 16.0F;
-                    float k = vertex.pos.z() / 16.0F;
+                    float i = vertex.worldX();
+                    float j = vertex.worldY();
+                    float k = vertex.worldZ();
                     Vector3f vector3f3 = matrix4f.transformPosition(i, j, k, vector3f);
                     buffer.addVertex(vector3f3.x(), vector3f3.y(), vector3f3.z(), color, vertex.u, vertex.v, packedOverlay, packedLight, f, g, h);
                 }
@@ -364,11 +353,11 @@ public final class ModelPart {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Polygon(ModelPart.Vertex[] vertices, Vector3f normal) {
+    public record Polygon(ModelPart.Vertex[] vertices, Vector3fc normal) {
         public Polygon(
             ModelPart.Vertex[] vertices, float u1, float v1, float u2, float v2, float textureWidth, float textureHeight, boolean mirror, Direction direction
         ) {
-            this(vertices, direction.step());
+            this(vertices, (mirror ? mirrorFacing(direction) : direction).getUnitVec3f());
             float f = 0.0F / textureWidth;
             float g = 0.0F / textureHeight;
             vertices[0] = vertices[0].remap(u2 / textureWidth - f, v1 / textureHeight + g);
@@ -384,21 +373,31 @@ public final class ModelPart {
                     vertices[i - 1 - j] = vertex;
                 }
             }
+        }
 
-            if (mirror) {
-                this.normal.mul(-1.0F, 1.0F, 1.0F);
-            }
+        private static Direction mirrorFacing(Direction direction) {
+            return direction.getAxis() == Direction.Axis.X ? direction.getOpposite() : direction;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public record Vertex(Vector3f pos, float u, float v) {
-        public Vertex(float x, float y, float z, float u, float v) {
-            this(new Vector3f(x, y, z), u, v);
-        }
+    public record Vertex(float x, float y, float z, float u, float v) {
+        public static final float SCALE_FACTOR = 16.0F;
 
         public ModelPart.Vertex remap(float u, float v) {
-            return new ModelPart.Vertex(this.pos, u, v);
+            return new ModelPart.Vertex(this.x, this.y, this.z, u, v);
+        }
+
+        public float worldX() {
+            return this.x / 16.0F;
+        }
+
+        public float worldY() {
+            return this.y / 16.0F;
+        }
+
+        public float worldZ() {
+            return this.z / 16.0F;
         }
     }
 

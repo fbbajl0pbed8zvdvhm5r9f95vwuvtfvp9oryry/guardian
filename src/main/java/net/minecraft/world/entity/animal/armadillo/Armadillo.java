@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,6 +29,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -102,12 +102,6 @@ public class Armadillo extends Animal {
 
     public Armadillo.ArmadilloState getState() {
         return this.entityData.get(ARMADILLO_STATE);
-    }
-
-    @Override
-    protected void sendDebugPackets() {
-        super.sendDebugPackets();
-        DebugPackets.sendEntityBrain(this);
     }
 
     public void switchToState(Armadillo.ArmadilloState state) {
@@ -219,7 +213,7 @@ public class Armadillo extends Animal {
      */
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == 64 && this.level().isClientSide) {
+        if (id == 64 && this.level().isClientSide()) {
             this.peekReceivedClient = true;
             this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ARMADILLO_PEEK, this.getSoundSource(), 1.0F, 1.0F, false);
         } else {
@@ -314,23 +308,23 @@ public class Armadillo extends Animal {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.is(Items.BRUSH) && this.brushOffScute()) {
-            itemStack.hurtAndBreak(16, player, getSlotForHand(hand));
+        if (itemStack.is(Items.BRUSH) && this.brushOffScute(player, itemStack)) {
+            itemStack.hurtAndBreak(16, player, hand.asEquipmentSlot());
             return InteractionResult.SUCCESS;
         } else {
             return this.isScared() ? InteractionResult.FAIL : super.mobInteract(player, hand);
         }
     }
 
-    public boolean brushOffScute() {
+    public boolean brushOffScute(@Nullable Entity entity, ItemStack stack) {
         if (this.isBaby()) {
             return false;
         }
 
         if (this.level() instanceof ServerLevel serverLevel) {
-            this.spawnAtLocation(serverLevel, new ItemStack(Items.ARMADILLO_SCUTE));
-            this.gameEvent(GameEvent.ENTITY_INTERACT);
+            this.dropFromEntityInteractLootTable(serverLevel, BuiltInLootTables.ARMADILLO_BRUSH, entity, stack, this::spawnAtLocation);
             this.playSound(SoundEvents.ARMADILLO_BRUSH);
+            this.gameEvent(GameEvent.ENTITY_INTERACT);
         }
 
         return true;

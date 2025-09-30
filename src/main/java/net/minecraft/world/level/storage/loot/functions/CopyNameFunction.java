@@ -6,27 +6,23 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
  * LootItemFunction that sets the stack's name by copying it from somewhere else, such as the killing player.
  */
 public class CopyNameFunction extends LootItemConditionalFunction {
-    public static final MapCodec<CopyNameFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(CopyNameFunction.NameSource.CODEC.fieldOf("source").forGetter(copyNameFunction -> copyNameFunction.source))
-            .apply(instance, CopyNameFunction::new)
-    );
-    private final CopyNameFunction.NameSource source;
+    private static final ExtraCodecs.LateBoundIdMapper<String, CopyNameFunction.Source> SOURCES = new ExtraCodecs.LateBoundIdMapper<>();
+    public static final MapCodec<CopyNameFunction> CODEC;
+    private final CopyNameFunction.Source source;
 
-    private CopyNameFunction(List<LootItemCondition> conditions, CopyNameFunction.NameSource source) {
-        super(conditions);
+    private CopyNameFunction(List<LootItemCondition> predicates, CopyNameFunction.Source source) {
+        super(predicates);
         this.source = source;
     }
 
@@ -55,29 +51,27 @@ public class CopyNameFunction extends LootItemConditionalFunction {
         return stack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> copyName(CopyNameFunction.NameSource source) {
-        return simpleBuilder(conditions -> new CopyNameFunction(conditions, source));
+    public static LootItemConditionalFunction.Builder<?> copyName(CopyNameFunction.Source source) {
+        return simpleBuilder(list -> new CopyNameFunction(list, source));
     }
 
-    public enum NameSource implements StringRepresentable {
-        THIS("this", LootContextParams.THIS_ENTITY),
-        ATTACKING_ENTITY("attacking_entity", LootContextParams.ATTACKING_ENTITY),
-        LAST_DAMAGE_PLAYER("last_damage_player", LootContextParams.LAST_DAMAGE_PLAYER),
-        BLOCK_ENTITY("block_entity", LootContextParams.BLOCK_ENTITY);
-
-        public static final Codec<CopyNameFunction.NameSource> CODEC = StringRepresentable.fromEnum(CopyNameFunction.NameSource::values);
-        private final String name;
-        final ContextKey<?> param;
-
-        NameSource(final String name, final ContextKey<?> param) {
-            this.name = name;
-            this.param = param;
+    static {
+        for (LootContext.EntityTarget entityTarget : LootContext.EntityTarget.values()) {
+            SOURCES.put(entityTarget.getSerializedName(), new CopyNameFunction.Source(entityTarget.getParam()));
         }
 
-        @Override
-        public String getSerializedName() {
-            return this.name;
+        for (LootContext.BlockEntityTarget blockEntityTarget : LootContext.BlockEntityTarget.values()) {
+            SOURCES.put(blockEntityTarget.getSerializedName(), new CopyNameFunction.Source(blockEntityTarget.getParam()));
         }
+
+        CODEC = RecordCodecBuilder.mapCodec(
+            instance -> commonFields(instance)
+                .and(SOURCES.codec(Codec.STRING).fieldOf("source").forGetter(copyNameFunction -> copyNameFunction.source))
+                .apply(instance, CopyNameFunction::new)
+        );
+    }
+
+    public record Source(ContextKey<?> param) {
     }
 }
 

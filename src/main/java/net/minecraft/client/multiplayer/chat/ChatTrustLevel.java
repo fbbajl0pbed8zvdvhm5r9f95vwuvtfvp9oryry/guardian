@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.StringRepresentable;
@@ -47,7 +48,7 @@ public enum ChatTrustLevel implements StringRepresentable {
     }
 
     private static boolean isModifiedStyle(Style style) {
-        return !style.getFont().equals(Style.DEFAULT_FONT);
+        return !style.getFont().equals(FontDescription.DEFAULT);
     }
 
     public boolean isNotSecure() {

@@ -179,7 +179,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide && !this.isPassenger() && !this.canStayAt(this.blockPosition(), this.getAttachFace())) {
+        if (!this.level().isClientSide() && !this.isPassenger() && !this.canStayAt(this.blockPosition(), this.getAttachFace())) {
             this.findNewAttachment();
         }
 
@@ -187,7 +187,7 @@ public class Shulker extends AbstractGolem implements Enemy {
             this.onPeekAmountChange();
         }
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.clientSideTeleportInterpolation > 0) {
                 this.clientSideTeleportInterpolation--;
             } else {
@@ -272,14 +272,14 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force) {
+    public boolean startRiding(Entity vehicle, boolean force, boolean sendGameEvent) {
         if (this.level().isClientSide()) {
             this.clientOldAttachPosition = null;
             this.clientSideTeleportInterpolation = 0;
         }
 
         this.setAttachFace(Direction.DOWN);
-        return super.startRiding(entity, force);
+        return super.startRiding(vehicle, force, sendGameEvent);
     }
 
     /**
@@ -288,7 +288,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     @Override
     public void stopRiding() {
         super.stopRiding();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.clientOldAttachPosition = this.blockPosition();
         }
 
@@ -342,7 +342,7 @@ public class Shulker extends AbstractGolem implements Enemy {
             if (!blockPos2.equals(blockPos)) {
                 this.entityData.set(DATA_PEEK_ID, (byte)0);
                 this.hasImpulse = true;
-                if (this.level().isClientSide && !this.isPassenger() && !blockPos2.equals(this.clientOldAttachPosition)) {
+                if (this.level().isClientSide() && !this.isPassenger() && !blockPos2.equals(this.clientOldAttachPosition)) {
                     this.clientOldAttachPosition = blockPos;
                     this.clientSideTeleportInterpolation = 6;
                     this.xOld = this.getX();
@@ -503,7 +503,7 @@ public class Shulker extends AbstractGolem implements Enemy {
      * Applies or removes armor modifier
      */
     void setRawPeekAmount(int peekAmount) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.getAttribute(Attributes.ARMOR).removeModifier(COVERED_ARMOR_MODIFIER_ID);
             if (peekAmount == 0) {
                 this.getAttribute(Attributes.ARMOR).addPermanentModifier(COVERED_ARMOR_MODIFIER);

@@ -17,6 +17,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -138,31 +139,20 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             }
 
             @Override
-            public void render(
-                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-            ) {
-                guiGraphics.drawString(RealmsPreferredRegionSelectionScreen.this.font, this.name, left + 5, top + 2, -1);
+            public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+                guiGraphics.drawString(RealmsPreferredRegionSelectionScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, -1);
                 if (this.regionSelection.region() != null
                     && RealmsPreferredRegionSelectionScreen.this.regionServiceQuality.containsKey(this.regionSelection.region())) {
                     ServiceQuality serviceQuality = RealmsPreferredRegionSelectionScreen.this.regionServiceQuality
                         .getOrDefault(this.regionSelection.region(), ServiceQuality.UNKNOWN);
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, serviceQuality.getIcon(), left + width - 18, top + 2, 10, 8);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, serviceQuality.getIcon(), this.getContentRight() - 18, this.getContentY() + 2, 10, 8);
                 }
             }
 
-            /**
-             * Called when a mouse button is clicked within the GUI element.
-             * <p>
-             * @return {@code true} if the event is consumed, {@code false} otherwise.
-             * 
-             * @param mouseX the X coordinate of the mouse.
-             * @param mouseY the Y coordinate of the mouse.
-             * @param button the button that was clicked.
-             */
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
                 RegionSelectionList.this.setSelected(this);
-                return super.mouseClicked(mouseX, mouseY, button);
+                return super.mouseClicked(event, isDoubleClick);
             }
         }
     }

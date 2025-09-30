@@ -41,7 +41,7 @@ public class BoneMealItem extends Item {
         BlockPos blockPos = context.getClickedPos();
         BlockPos blockPos2 = blockPos.relative(context.getClickedFace());
         if (growCrop(context.getItemInHand(), level, blockPos)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 context.getPlayer().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
                 level.levelEvent(1505, blockPos, 15);
             }
@@ -51,7 +51,7 @@ public class BoneMealItem extends Item {
             BlockState blockState = level.getBlockState(blockPos);
             boolean bl = blockState.isFaceSturdy(level, blockPos, context.getClickedFace());
             if (bl && growWaterPlant(context.getItemInHand(), level, blockPos2, context.getClickedFace())) {
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     context.getPlayer().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
                     level.levelEvent(1505, blockPos2, 15);
                 }

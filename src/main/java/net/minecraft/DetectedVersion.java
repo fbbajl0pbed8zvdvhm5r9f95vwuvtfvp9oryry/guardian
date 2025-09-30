@@ -9,24 +9,22 @@ import java.io.InputStreamReader;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.UUID;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.DataVersion;
 import org.slf4j.Logger;
 
 public class DetectedVersion {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final WorldVersion BUILT_IN = createFromConstants();
+    public static final WorldVersion BUILT_IN = createBuiltIn(UUID.randomUUID().toString().replaceAll("-", ""), "Development Version");
 
-    private static WorldVersion createFromConstants() {
+    public static WorldVersion createBuiltIn(String id, String name) {
+        return createBuiltIn(id, name, true);
+    }
+
+    public static WorldVersion createBuiltIn(String id, String name, boolean stable) {
         return new WorldVersion.Simple(
-            UUID.randomUUID().toString().replaceAll("-", ""),
-            "1.21.8",
-            new DataVersion(4440, "main"),
-            SharedConstants.getProtocolVersion(),
-            64,
-            81,
-            new Date(),
-            true
+            id, name, new DataVersion(4554, "main"), SharedConstants.getProtocolVersion(), PackFormat.of(69, 0), PackFormat.of(88, 0), new Date(), stable
         );
     }
 
@@ -37,8 +35,8 @@ public class DetectedVersion {
             GsonHelper.getAsString(json, "name"),
             new DataVersion(GsonHelper.getAsInt(json, "world_version"), GsonHelper.getAsString(json, "series_id", "main")),
             GsonHelper.getAsInt(json, "protocol_version"),
-            GsonHelper.getAsInt(jsonObject, "resource"),
-            GsonHelper.getAsInt(jsonObject, "data"),
+            PackFormat.of(GsonHelper.getAsInt(jsonObject, "resource_major"), GsonHelper.getAsInt(jsonObject, "resource_minor")),
+            PackFormat.of(GsonHelper.getAsInt(jsonObject, "data_major"), GsonHelper.getAsInt(jsonObject, "data_minor")),
             Date.from(ZonedDateTime.parse(GsonHelper.getAsString(json, "build_time")).toInstant()),
             GsonHelper.getAsBoolean(json, "stable")
         );

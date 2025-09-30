@@ -9,11 +9,10 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.RandomSource;
@@ -109,9 +108,9 @@ public class ItemStackRenderState {
         }
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, int packedOverlay, int outlineColor) {
         for (int i = 0; i < this.activeLayerCount; i++) {
-            this.layers[i].render(poseStack, bufferSource, packedLight, packedOverlay);
+            this.layers[i].submit(poseStack, nodeCollector, packedLight, packedOverlay, outlineColor);
         }
     }
 
@@ -220,27 +219,28 @@ public class ItemStackRenderState {
             return this.tintLayers;
         }
 
-        void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, int packedOverlay, int outlineColor) {
             poseStack.pushPose();
             this.transform.apply(ItemStackRenderState.this.displayContext.leftHand(), poseStack.last());
             if (this.specialRenderer != null) {
                 this.specialRenderer
-                    .render(
+                    .submit(
                         this.argumentForSpecialRendering,
                         ItemStackRenderState.this.displayContext,
                         poseStack,
-                        bufferSource,
+                        nodeCollector,
                         packedLight,
                         packedOverlay,
-                        this.foilType != ItemStackRenderState.FoilType.NONE
+                        this.foilType != ItemStackRenderState.FoilType.NONE,
+                        outlineColor
                     );
             } else if (this.renderType != null) {
-                ItemRenderer.renderItem(
-                    ItemStackRenderState.this.displayContext,
+                nodeCollector.submitItem(
                     poseStack,
-                    bufferSource,
+                    ItemStackRenderState.this.displayContext,
                     packedLight,
                     packedOverlay,
+                    outlineColor,
                     this.tintLayers,
                     this.quads,
                     this.renderType,

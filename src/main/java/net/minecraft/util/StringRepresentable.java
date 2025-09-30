@@ -29,31 +29,30 @@ public interface StringRepresentable {
         Supplier<E[]> enumValues, Function<String, String> keyFunction
     ) {
         E[] enums = (E[])enumValues.get();
-        Function<String, E> function = createNameLookup(enums, keyFunction);
+        Function<String, E> function = createNameLookup(enums, enum_ -> keyFunction.apply(enum_.getSerializedName()));
         return new StringRepresentable.EnumCodec<>(enums, function);
     }
 
     static <T extends StringRepresentable> Codec<T> fromValues(Supplier<T[]> valuesSupplier) {
         T[] stringRepresentables = (T[])valuesSupplier.get();
-        Function<String, T> function = createNameLookup(stringRepresentables, string -> string);
+        Function<String, T> function = createNameLookup(stringRepresentables);
         ToIntFunction<T> toIntFunction = Util.createIndexLookup(Arrays.asList(stringRepresentables));
         return new StringRepresentable.StringRepresentableCodec<>(stringRepresentables, function, toIntFunction);
     }
 
-    static <T extends StringRepresentable> Function<String, T> createNameLookup(T[] values, Function<String, String> keyFunction) {
+    static <T extends StringRepresentable> Function<String, T> createNameLookup(T[] values) {
+        return createNameLookup(values, StringRepresentable::getSerializedName);
+    }
+
+    static <T> Function<String, T> createNameLookup(T[] values, Function<T, String> serializer) {
         if (values.length > 16) {
-            Map<String, T> map = Arrays.<StringRepresentable>stream(values)
-                .collect(
-                    Collectors.toMap(
-                        stringRepresentable -> keyFunction.apply(stringRepresentable.getSerializedName()), stringRepresentable -> (T)stringRepresentable
-                    )
-                );
+            Map<String, T> map = Arrays.<T>stream(values).collect(Collectors.toMap(serializer, object -> (T)object));
             return string -> string == null ? null : map.get(string);
         } else {
             return string -> {
-                for (T stringRepresentable : values) {
-                    if (keyFunction.apply(stringRepresentable.getSerializedName()).equals(string)) {
-                        return stringRepresentable;
+                for (T object : values) {
+                    if (serializer.apply(object).equals(string)) {
+                        return object;
                     }
                 }
 

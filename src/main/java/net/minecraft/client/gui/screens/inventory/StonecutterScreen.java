@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -137,17 +138,8 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
         }
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         this.scrolling = false;
         if (this.displayRecipes) {
             int i = this.leftPos + 52;
@@ -156,8 +148,8 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
 
             for (int l = this.startIndex; l < k; l++) {
                 int m = l - this.startIndex;
-                double d = mouseX - (i + m % 4 * 16);
-                double e = mouseY - (j + m / 4 * 18);
+                double d = event.x() - (i + m % 4 * 16);
+                double e = event.y() - (j + m / 4 * 18);
                 if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && this.menu.clickMenuButton(this.minecraft.player, l)) {
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
                     this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, l);
@@ -167,36 +159,25 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
 
             i = this.leftPos + 119;
             j = this.topPos + 9;
-            if (mouseX >= i && mouseX < i + 12 && mouseY >= j && mouseY < j + 54) {
+            if (event.x() >= i && event.x() < i + 12 && event.y() >= j && event.y() < j + 54) {
                 this.scrolling = true;
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, isDoubleClick);
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
         if (this.scrolling && this.isScrollBarActive()) {
             int i = this.topPos + 14;
             int j = i + 54;
-            this.scrollOffs = ((float)mouseY - i - 7.5F) / (j - i - 15.0F);
+            this.scrollOffs = ((float)event.y() - i - 7.5F) / (j - i - 15.0F);
             this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
             this.startIndex = (int)(this.scrollOffs * this.getOffscreenRows() + 0.5) * 4;
             return true;
         } else {
-            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+            return super.mouseDragged(event, mouseX, mouseY);
         }
     }
 

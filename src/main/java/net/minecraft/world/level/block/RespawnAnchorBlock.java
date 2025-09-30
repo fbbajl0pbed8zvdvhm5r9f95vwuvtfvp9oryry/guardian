@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -93,7 +94,7 @@ public class RespawnAnchorBlock extends Block {
         }
 
         if (!canSetSpawn(level)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 this.explode(state, level, pos);
             }
 
@@ -101,7 +102,7 @@ public class RespawnAnchorBlock extends Block {
         } else {
             if (player instanceof ServerPlayer serverPlayer) {
                 ServerPlayer.RespawnConfig respawnConfig = serverPlayer.getRespawnConfig();
-                ServerPlayer.RespawnConfig respawnConfig2 = new ServerPlayer.RespawnConfig(level.dimension(), pos, 0.0F, false);
+                ServerPlayer.RespawnConfig respawnConfig2 = new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(level.dimension(), pos, 0.0F, 0.0F), false);
                 if (respawnConfig == null || !respawnConfig.isSamePosition(respawnConfig2)) {
                     serverPlayer.setRespawnPosition(respawnConfig2, true);
                     level.playSound(
@@ -201,12 +202,9 @@ public class RespawnAnchorBlock extends Block {
         return Mth.floor((state.getValue(CHARGE) - 0) / 4.0F * scale);
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
-        return getScaledChargeLevel(blockState, 15);
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return getScaledChargeLevel(state, 15);
     }
 
     public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos) {

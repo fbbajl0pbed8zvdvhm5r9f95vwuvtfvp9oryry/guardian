@@ -8,9 +8,10 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.TropicalFishModelA;
 import net.minecraft.client.model.TropicalFishModelB;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.TropicalFishPatternLayer;
 import net.minecraft.client.renderer.entity.state.TropicalFishRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.TropicalFish;
@@ -52,12 +53,12 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, TropicalFish
         reusedState.patternColor = entity.getPatternColor().getTextureDiffuseColor();
     }
 
-    public void render(TropicalFishRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(TropicalFishRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         this.model = switch (renderState.pattern.base()) {
             case SMALL -> this.modelA;
             case LARGE -> this.modelB;
         };
-        super.render(renderState, poseStack, bufferSource, packedLight);
+        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
     }
 
     protected int getModelTint(TropicalFishRenderState renderState) {

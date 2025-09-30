@@ -1,12 +1,12 @@
 package net.minecraft.world.level.chunk;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.DataResult;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
-import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 
 public interface PalettedContainerRO<T> {
@@ -18,6 +18,9 @@ public interface PalettedContainerRO<T> {
 
     int getSerializedSize();
 
+    @VisibleForTesting
+    int bitsPerEntry();
+
     boolean maybeHas(Predicate<T> filter);
 
     void count(PalettedContainer.CountConsumer<T> countConsumer);
@@ -26,13 +29,18 @@ public interface PalettedContainerRO<T> {
 
     PalettedContainer<T> recreate();
 
-    PalettedContainerRO.PackedData<T> pack(IdMap<T> registry, PalettedContainer.Strategy strategy);
+    PalettedContainerRO.PackedData<T> pack(Strategy<T> strategy);
 
-    record PackedData<T>(List<T> paletteEntries, Optional<LongStream> storage) {
+    record PackedData<T>(List<T> paletteEntries, Optional<LongStream> storage, int bitsPerEntry) {
+        public static final int UNKNOWN_BITS_PER_ENTRY = -1;
+
+        public PackedData(List<T> paletteEntries, Optional<LongStream> storage) {
+            this(paletteEntries, storage, -1);
+        }
     }
 
     interface Unpacker<T, C extends PalettedContainerRO<T>> {
-        DataResult<C> read(IdMap<T> registry, PalettedContainer.Strategy strategy, PalettedContainerRO.PackedData<T> packedData);
+        DataResult<C> read(Strategy<T> strategy, PalettedContainerRO.PackedData<T> packedData);
     }
 }
 

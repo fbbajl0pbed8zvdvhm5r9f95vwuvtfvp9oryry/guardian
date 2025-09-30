@@ -3,14 +3,16 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class BubbleColumnUpParticle extends TextureSheetParticle {
-    BubbleColumnUpParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-        super(level, x, y, z);
+public class BubbleColumnUpParticle extends SingleQuadParticle {
+    BubbleColumnUpParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
+        super(level, x, y, z, sprite);
         this.gravity = -0.125F;
         this.friction = 0.85F;
         this.setSize(0.02F, 0.02F);
@@ -30,8 +32,8 @@ public class BubbleColumnUpParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -42,10 +44,10 @@ public class BubbleColumnUpParticle extends TextureSheetParticle {
             this.sprite = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            BubbleColumnUpParticle bubbleColumnUpParticle = new BubbleColumnUpParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
-            bubbleColumnUpParticle.pickSprite(this.sprite);
-            return bubbleColumnUpParticle;
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            return new BubbleColumnUpParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
         }
     }
 }

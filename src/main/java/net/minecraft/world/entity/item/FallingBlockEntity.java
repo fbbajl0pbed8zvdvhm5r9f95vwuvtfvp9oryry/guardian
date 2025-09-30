@@ -207,13 +207,12 @@ public class FallingBlockEntity extends Entity {
                                 }
 
                                 if (this.level().setBlock(blockPos, this.blockState, 3)) {
-                                    ((ServerLevel)this.level())
-                                        .getChunkSource()
+                                    serverLevel.getChunkSource()
                                         .chunkMap
-                                        .broadcast(this, new ClientboundBlockUpdatePacket(blockPos, this.level().getBlockState(blockPos)));
+                                        .sendToTrackingPlayers(this, new ClientboundBlockUpdatePacket(blockPos, this.level().getBlockState(blockPos)));
                                     this.discard();
-                                    if (block instanceof Fallable) {
-                                        ((Fallable)block).onLand(this.level(), blockPos, this.blockState, blockState, this);
+                                    if (block instanceof Fallable fallable) {
+                                        fallable.onLand(this.level(), blockPos, this.blockState, blockState, this);
                                     }
 
                                     if (this.blockData != null && this.blockState.hasBlockEntity()) {

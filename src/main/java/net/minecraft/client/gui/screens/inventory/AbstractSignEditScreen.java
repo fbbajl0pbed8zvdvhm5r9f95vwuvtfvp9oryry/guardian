@@ -8,6 +8,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.network.chat.CommonComponents;
@@ -83,41 +85,24 @@ public abstract class AbstractSignEditScreen extends Screen {
             && !this.sign.playerIsTooFarAwayToEdit(this.minecraft.player.getUUID());
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 265) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isUp()) {
             this.line = this.line - 1 & 3;
             this.signField.setCursorToEnd();
             return true;
-        } else if (keyCode == 264 || keyCode == 257 || keyCode == 335) {
+        } else if (event.isDown() || event.isConfirmation()) {
             this.line = this.line + 1 & 3;
             this.signField.setCursorToEnd();
             return true;
         } else {
-            return this.signField.keyPressed(keyCode) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+            return this.signField.keyPressed(event) ? true : super.keyPressed(event);
         }
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        this.signField.charTyped(codePoint);
+    public boolean charTyped(CharacterEvent event) {
+        this.signField.charTyped(event);
         return true;
     }
 
@@ -134,11 +119,6 @@ public abstract class AbstractSignEditScreen extends Screen {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 40, -1);
         this.renderSign(guiGraphics);
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(guiGraphics);
     }
 
     @Override
@@ -161,6 +141,11 @@ public abstract class AbstractSignEditScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 
     protected abstract void renderSignBackground(GuiGraphics guiGraphics);

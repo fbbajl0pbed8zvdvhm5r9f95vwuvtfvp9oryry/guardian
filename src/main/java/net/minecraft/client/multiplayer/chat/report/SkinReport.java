@@ -13,7 +13,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.reporting.SkinReportScreen;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.ClientAsset;
+import net.minecraft.world.entity.player.PlayerSkin;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
@@ -79,7 +80,7 @@ public class SkinReport extends Report {
             String string = Objects.requireNonNull(this.report.reason).backendName();
             ReportedEntity reportedEntity = new ReportedEntity(this.report.reportedProfileId);
             PlayerSkin playerSkin = this.report.skinGetter.get();
-            String string2 = playerSkin.textureUrl();
+            String string2 = playerSkin.body() instanceof ClientAsset.DownloadedTexture downloadedTexture ? downloadedTexture.url() : null;
             AbuseReport abuseReport = AbuseReport.skin(this.report.comments, string, string2, reportedEntity, this.report.createdAt);
             return Either.left(new Report.Result(this.report.reportId, ReportType.SKIN, abuseReport));
         }

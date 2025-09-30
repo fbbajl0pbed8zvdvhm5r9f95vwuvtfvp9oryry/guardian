@@ -67,7 +67,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                     bucketPickup.getPickupSound().ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
                     level.gameEvent(player, GameEvent.FLUID_PICKUP, blockPos);
                     ItemStack itemStack3 = ItemUtils.createFilledResult(itemStack, player, itemStack2);
-                    if (!level.isClientSide) {
+                    if (!level.isClientSide()) {
                         CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer)player, itemStack2);
                     }
 
@@ -110,11 +110,12 @@ public class BucketItem extends Item implements DispensibleContainerItem {
             BlockState blockState = level.getBlockState(pos);
             Block block = blockState.getBlock();
             boolean bl = blockState.canBeReplaced(this.content);
-            boolean bl2 = blockState.isAir()
-                || bl
+            boolean bl2 = entity != null && entity.isShiftKeyDown();
+            boolean bl3 = bl
                 || block instanceof LiquidBlockContainer liquidBlockContainer
                     && liquidBlockContainer.canPlaceLiquid(entity, level, pos, blockState, this.content);
-            if (!bl2) {
+            boolean bl4 = blockState.isAir() || bl3 && (!bl2 || hitResult == null);
+            if (!bl4) {
                 return hitResult != null && this.emptyContents(entity, level, hitResult.getBlockPos().relative(hitResult.getDirection()), null);
             }
 
@@ -136,7 +137,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                 this.playEmptySound(entity, level, pos);
                 return true;
             } else {
-                if (!level.isClientSide && bl && !blockState.liquid()) {
+                if (!level.isClientSide() && bl && !blockState.liquid()) {
                     level.destroyBlock(pos, true);
                 }
 
@@ -154,6 +155,10 @@ public class BucketItem extends Item implements DispensibleContainerItem {
         SoundEvent soundEvent = this.content.is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
         level.playSound(entity, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
         level.gameEvent(entity, GameEvent.FLUID_PLACE, pos);
+    }
+
+    public Fluid getContent() {
+        return this.content;
     }
 }
 

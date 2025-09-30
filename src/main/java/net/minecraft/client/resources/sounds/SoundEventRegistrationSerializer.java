@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
@@ -67,7 +68,7 @@ public class SoundEventRegistrationSerializer implements JsonDeserializer<SoundE
         Sound.Type type = defaultValue;
         if (object.has("type")) {
             type = Sound.Type.getByName(GsonHelper.getAsString(object, "type"));
-            Validate.notNull(type, "Invalid type");
+            Objects.requireNonNull(type, "Invalid type");
         }
 
         return type;

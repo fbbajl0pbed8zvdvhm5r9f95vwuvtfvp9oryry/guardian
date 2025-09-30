@@ -35,7 +35,7 @@ public record RemoteChatSession(UUID sessionId, ProfilePublicKey profilePublicKe
         }
 
         public RemoteChatSession validate(GameProfile profile, SignatureValidator signatureValidator) throws ProfilePublicKey.ValidationException {
-            return new RemoteChatSession(this.sessionId, ProfilePublicKey.createValidated(signatureValidator, profile.getId(), this.profilePublicKey));
+            return new RemoteChatSession(this.sessionId, ProfilePublicKey.createValidated(signatureValidator, profile.id(), this.profilePublicKey));
         }
     }
 }

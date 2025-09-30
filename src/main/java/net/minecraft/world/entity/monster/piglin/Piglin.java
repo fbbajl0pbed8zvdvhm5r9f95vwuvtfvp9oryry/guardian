@@ -40,7 +40,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.InventoryCarrier;
@@ -156,13 +155,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
-        if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            ItemStack itemStack = new ItemStack(Items.PIGLIN_HEAD);
-            creeper.increaseDroppedSkulls();
-            this.spawnAtLocation(level, itemStack);
-        }
-
-        this.inventory.removeAllItems().forEach(itemStackx -> this.spawnAtLocation(level, itemStackx));
+        this.inventory.removeAllItems().forEach(itemStack -> this.spawnAtLocation(level, itemStack));
     }
 
     protected ItemStack addToInventory(ItemStack stack) {
@@ -217,11 +210,6 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
         this.populateDefaultEquipmentEnchantments(level, randomSource, difficulty);
         return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
-    }
-
-    @Override
-    protected boolean shouldDespawnInPeaceful() {
-        return false;
     }
 
     @Override
@@ -284,7 +272,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     public void setBaby(boolean childZombie) {
         this.getEntityData().set(DATA_BABY_ID, childZombie);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
             attributeInstance.removeModifier(SPEED_MODIFIER_BABY.id());
             if (childZombie) {
@@ -449,12 +437,12 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force) {
-        if (this.isBaby() && entity.getType() == EntityType.HOGLIN) {
-            entity = this.getTopPassenger(entity, 3);
+    public boolean startRiding(Entity vehicle, boolean force, boolean sendGameEvent) {
+        if (this.isBaby() && vehicle.getType() == EntityType.HOGLIN) {
+            vehicle = this.getTopPassenger(vehicle, 3);
         }
 
-        return super.startRiding(entity, force);
+        return super.startRiding(vehicle, force, sendGameEvent);
     }
 
     private Entity getTopPassenger(Entity vehicle, int maxPosition) {
@@ -465,7 +453,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.level().isClientSide ? null : PiglinAi.getSoundForCurrentActivity(this).orElse(null);
+        return this.level().isClientSide() ? null : PiglinAi.getSoundForCurrentActivity(this).orElse(null);
     }
 
     @Override

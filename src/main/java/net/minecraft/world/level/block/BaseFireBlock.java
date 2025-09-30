@@ -132,6 +132,7 @@ public abstract class BaseFireBlock extends Block {
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+        effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
         effectApplier.apply(InsideBlockEffectType.FIRE_IGNITE);
         effectApplier.runAfter(InsideBlockEffectType.FIRE_IGNITE, entityx -> entityx.hurt(entityx.level().damageSources().inFire(), this.fireDamage));
     }

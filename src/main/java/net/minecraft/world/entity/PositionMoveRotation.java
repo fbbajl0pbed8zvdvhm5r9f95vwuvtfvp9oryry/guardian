@@ -29,6 +29,10 @@ public record PositionMoveRotation(Vec3 position, Vec3 deltaMovement, float yRot
             : new PositionMoveRotation(entity.position(), entity.getKnownMovement(), entity.getYRot(), entity.getXRot());
     }
 
+    public PositionMoveRotation withRotation(float yRot, float xRot) {
+        return new PositionMoveRotation(this.position(), this.deltaMovement(), yRot, xRot);
+    }
+
     public static PositionMoveRotation of(TeleportTransition teleportTransition) {
         return new PositionMoveRotation(teleportTransition.position(), teleportTransition.deltaMovement(), teleportTransition.yRot(), teleportTransition.xRot());
     }

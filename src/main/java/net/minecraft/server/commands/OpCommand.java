@@ -1,6 +1,5 @@
 package net.minecraft.server.commands;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -10,6 +9,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 
 public class OpCommand {
@@ -27,8 +27,8 @@ public class OpCommand {
                                 return SharedSuggestionProvider.suggest(
                                     playerList.getPlayers()
                                         .stream()
-                                        .filter(serverPlayer -> !playerList.isOp(serverPlayer.getGameProfile()))
-                                        .map(serverPlayer -> serverPlayer.getGameProfile().getName()),
+                                        .filter(serverPlayer -> !playerList.isOp(serverPlayer.nameAndId()))
+                                        .map(serverPlayer -> serverPlayer.getGameProfile().name()),
                                     suggestionsBuilder
                                 );
                             }
@@ -38,15 +38,15 @@ public class OpCommand {
         );
     }
 
-    private static int opPlayers(CommandSourceStack source, Collection<GameProfile> gameProfiles) throws CommandSyntaxException {
+    private static int opPlayers(CommandSourceStack source, Collection<NameAndId> gameProfiles) throws CommandSyntaxException {
         PlayerList playerList = source.getServer().getPlayerList();
         int i = 0;
 
-        for (GameProfile gameProfile : gameProfiles) {
-            if (!playerList.isOp(gameProfile)) {
-                playerList.op(gameProfile);
+        for (NameAndId nameAndId : gameProfiles) {
+            if (!playerList.isOp(nameAndId)) {
+                playerList.op(nameAndId);
                 i++;
-                source.sendSuccess(() -> Component.translatable("commands.op.success", gameProfile.getName()), true);
+                source.sendSuccess(() -> Component.translatable("commands.op.success", nameAndId.name()), true);
             }
         }
 

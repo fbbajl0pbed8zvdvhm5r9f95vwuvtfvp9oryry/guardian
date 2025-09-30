@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -12,6 +11,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -20,7 +20,6 @@ import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceList;
-import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -31,7 +30,6 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SpriteLoader {
-    public static final Set<MetadataSectionType<?>> DEFAULT_METADATA_SECTIONS = Set.of(AnimationMetadataSection.TYPE);
     private static final Logger LOGGER = LogUtils.getLogger();
     private final ResourceLocation location;
     private final int maxSupportedTextureSize;
@@ -49,7 +47,7 @@ public class SpriteLoader {
         return new SpriteLoader(atlas.location(), atlas.maxSupportedTextureSize(), atlas.getWidth(), atlas.getHeight());
     }
 
-    public SpriteLoader.Preparations stitch(List<SpriteContents> contents, int mipLevel, Executor executor) {
+    private SpriteLoader.Preparations stitch(List<SpriteContents> contents, int mipLevel, Executor executor) {
         try (Zone zone = Profiler.get().zone(() -> "stitch " + this.location)) {
             int i = this.maxSupportedTextureSize;
             Stitcher<SpriteContents> stitcher = new Stitcher<>(i, i, mipLevel);
@@ -117,7 +115,7 @@ public class SpriteLoader {
         }
     }
 
-    public static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(
+    private static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(
         SpriteResourceLoader spriteResourceLoader, List<Function<SpriteResourceLoader, SpriteContents>> factories, Executor executor
     ) {
         List<CompletableFuture<SpriteContents>> list = factories.stream()
@@ -127,15 +125,9 @@ public class SpriteLoader {
     }
 
     public CompletableFuture<SpriteLoader.Preparations> loadAndStitch(
-        ResourceManager resourceManager, ResourceLocation location, int mipLevel, Executor executor
+        ResourceManager resourceManager, ResourceLocation location, int mipLevel, Executor executor, Set<MetadataSectionType<?>> sectionTypes
     ) {
-        return this.loadAndStitch(resourceManager, location, mipLevel, executor, DEFAULT_METADATA_SECTIONS);
-    }
-
-    public CompletableFuture<SpriteLoader.Preparations> loadAndStitch(
-        ResourceManager resourceManager, ResourceLocation location, int mipLevel, Executor executor, Collection<MetadataSectionType<?>> sectionSerializers
-    ) {
-        SpriteResourceLoader spriteResourceLoader = SpriteResourceLoader.create(sectionSerializers);
+        SpriteResourceLoader spriteResourceLoader = SpriteResourceLoader.create(sectionTypes);
         return CompletableFuture.<List<Function<SpriteResourceLoader, SpriteContents>>>supplyAsync(
                 () -> SpriteSourceList.load(resourceManager, location).list(resourceManager), executor
             )
@@ -158,8 +150,9 @@ public class SpriteLoader {
         Map<ResourceLocation, TextureAtlasSprite> regions,
         CompletableFuture<Void> readyForUpload
     ) {
-        public CompletableFuture<SpriteLoader.Preparations> waitForUpload() {
-            return this.readyForUpload.thenApply(void_ -> this);
+        @Nullable
+        public TextureAtlasSprite getSprite(ResourceLocation name) {
+            return this.regions.get(name);
         }
     }
 }

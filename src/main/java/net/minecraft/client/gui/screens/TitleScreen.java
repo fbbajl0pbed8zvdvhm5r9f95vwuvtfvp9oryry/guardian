@@ -28,6 +28,7 @@ import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.language.I18n;
@@ -156,7 +157,9 @@ public class TitleScreen extends Screen {
     private int createTestWorldButton(int y, int rowHeight) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             this.addRenderableWidget(
-                Button.builder(Component.literal("Create Test World"), button -> CreateWorldScreen.testWorld(this.minecraft, this))
+                Button.builder(
+                        Component.literal("Create Test World"), button -> CreateWorldScreen.testWorld(this.minecraft, () -> this.minecraft.setScreen(this))
+                    )
                     .bounds(this.width / 2 - 100, y += rowHeight, 200, 20)
                     .build()
             );
@@ -325,20 +328,11 @@ public class TitleScreen extends Screen {
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return super.mouseClicked(mouseX, mouseY, button)
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        return super.mouseClicked(event, isDoubleClick)
             ? true
-            : this.realmsNotificationsEnabled() && this.realmsNotificationsScreen.mouseClicked(mouseX, mouseY, button);
+            : this.realmsNotificationsEnabled() && this.realmsNotificationsScreen.mouseClicked(event, isDoubleClick);
     }
 
     @Override
@@ -367,6 +361,11 @@ public class TitleScreen extends Screen {
         }
 
         this.minecraft.setScreen(this);
+    }
+
+    @Override
+    public boolean canInterruptWithAnotherScreen() {
+        return true;
     }
 }
 

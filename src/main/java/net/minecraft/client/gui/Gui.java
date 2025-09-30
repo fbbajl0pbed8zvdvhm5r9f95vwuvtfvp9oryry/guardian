@@ -14,7 +14,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Optionull;
 import net.minecraft.Util;
 import net.minecraft.client.AttackIndicatorStatus;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -23,12 +22,13 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.components.SubtitleOverlay;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.spectator.SpectatorGui;
 import net.minecraft.client.gui.contextualbar.ContextualBarRenderer;
 import net.minecraft.client.gui.contextualbar.ExperienceBarRenderer;
 import net.minecraft.client.gui.contextualbar.JumpableVehicleBarRenderer;
 import net.minecraft.client.gui.contextualbar.LocatorBarRenderer;
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -204,6 +204,8 @@ public class Gui {
      */
     private long healthBlinkTime;
     private int lastBubblePopSoundPlayed;
+    @Nullable
+    private Runnable deferredSubtitles;
     private float autosaveIndicatorValue;
     private float lastAutosaveIndicatorValue;
     private Pair<Gui.ContextualInfo, ContextualBarRenderer> contextualInfoBar = Pair.of(Gui.ContextualInfo.EMPTY, ContextualBarRenderer.EMPTY);
@@ -241,7 +243,7 @@ public class Gui {
     }
 
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        if (this.minecraft.screen == null || !(this.minecraft.screen instanceof ReceivingLevelScreen)) {
+        if (!(this.minecraft.screen instanceof LevelLoadingScreen)) {
             if (!this.minecraft.options.hideGui) {
                 this.renderCameraOverlays(guiGraphics, deltaTracker);
                 this.renderCrosshair(guiGraphics, deltaTracker);
@@ -254,13 +256,14 @@ public class Gui {
             this.renderSleepOverlay(guiGraphics, deltaTracker);
             if (!this.minecraft.options.hideGui) {
                 this.renderDemoOverlay(guiGraphics, deltaTracker);
-                this.renderDebugOverlay(guiGraphics, deltaTracker);
                 this.renderScoreboardSidebar(guiGraphics, deltaTracker);
                 this.renderOverlayMessage(guiGraphics, deltaTracker);
                 this.renderTitle(guiGraphics, deltaTracker);
                 this.renderChat(guiGraphics, deltaTracker);
                 this.renderTabList(guiGraphics, deltaTracker);
-                this.renderSubtitleOverlay(guiGraphics, deltaTracker);
+                this.renderSubtitleOverlay(guiGraphics, this.minecraft.screen == null || this.minecraft.screen.isInGameUi());
+            } else if (this.minecraft.screen != null && this.minecraft.screen.isInGameUi()) {
+                this.renderSubtitleOverlay(guiGraphics, true);
             }
         }
     }
@@ -269,15 +272,24 @@ public class Gui {
         this.bossOverlay.render(guiGraphics);
     }
 
-    private void renderDebugOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        if (this.debugOverlay.showDebugScreen()) {
-            guiGraphics.nextStratum();
-            this.debugOverlay.render(guiGraphics);
+    public void renderDebugOverlay(GuiGraphics guiGraphics) {
+        this.debugOverlay.render(guiGraphics);
+    }
+
+    private void renderSubtitleOverlay(GuiGraphics guiGraphics, boolean deferred) {
+        if (deferred) {
+            this.deferredSubtitles = () -> this.subtitleOverlay.render(guiGraphics);
+        } else {
+            this.deferredSubtitles = null;
+            this.subtitleOverlay.render(guiGraphics);
         }
     }
 
-    private void renderSubtitleOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        this.subtitleOverlay.render(guiGraphics);
+    public void renderDeferredSubtitles() {
+        if (this.deferredSubtitles != null) {
+            this.deferredSubtitles.run();
+            this.deferredSubtitles = null;
+        }
     }
 
     private void renderCameraOverlays(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
@@ -454,7 +466,7 @@ public class Gui {
         Options options = this.minecraft.options;
         if (options.getCameraType().isFirstPerson()) {
             if (this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR || this.canRenderCrosshairForSpectator(this.minecraft.hitResult)) {
-                if (!this.shouldRenderDebugCrosshair()) {
+                if (!this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR)) {
                     guiGraphics.nextStratum();
                     int i = 15;
                     guiGraphics.blitSprite(
@@ -481,13 +493,6 @@ public class Gui {
                 }
             }
         }
-    }
-
-    public boolean shouldRenderDebugCrosshair() {
-        return this.debugOverlay.showDebugScreen()
-            && this.minecraft.options.getCameraType() == CameraType.FIRST_PERSON
-            && !this.minecraft.player.isReducedDebugInfo()
-            && !this.minecraft.options.reducedDebugInfo().get();
     }
 
     /**
@@ -724,14 +729,14 @@ public class Gui {
 
         DisplayEntry[] displayEntrys = scoreboard.listPlayerScores(objective)
             .stream()
-            .filter(entry -> !entry.isHidden())
+            .filter(playerScoreEntry -> !playerScoreEntry.isHidden())
             .sorted(SCORE_DISPLAY_ORDER)
             .limit(15L)
-            .map(scoreEntry -> {
-                PlayerTeam playerTeam = scoreboard.getPlayersTeam(scoreEntry.owner());
-                Component componentx = scoreEntry.ownerName();
+            .map(playerScoreEntry -> {
+                PlayerTeam playerTeam = scoreboard.getPlayersTeam(playerScoreEntry.owner());
+                Component componentx = playerScoreEntry.ownerName();
                 Component component2 = PlayerTeam.formatNameForTeam(playerTeam, componentx);
-                Component component3 = scoreEntry.formatValue(numberFormat);
+                Component component3 = playerScoreEntry.formatValue(numberFormat);
                 int ix = this.getFont().width(component3);
                 return new DisplayEntry(component2, component3, ix);
             })

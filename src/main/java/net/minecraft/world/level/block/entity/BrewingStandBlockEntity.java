@@ -36,6 +36,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     public static final int NUM_DATA_VALUES = 2;
     private static final short DEFAULT_BREW_TIME = 0;
     private static final byte DEFAULT_FUEL = 0;
+    private static final Component DEFAULT_NAME = Component.translatable("container.brewing");
     /**
      * The items currently placed in the slots of the brewing stand.
      */
@@ -77,7 +78,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
 
     @Override
     protected Component getDefaultName() {
-        return Component.translatable("container.brewing");
+        return DEFAULT_NAME;
     }
 
     /**

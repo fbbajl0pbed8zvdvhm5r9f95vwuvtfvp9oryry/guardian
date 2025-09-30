@@ -31,8 +31,6 @@ public class MainTarget extends RenderTarget {
             this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             this.colorTexture.setTextureFilter(FilterMode.NEAREST, false);
             this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            this.viewWidth = dimension.width;
-            this.viewHeight = dimension.height;
             this.width = dimension.width;
             this.height = dimension.height;
         } else {

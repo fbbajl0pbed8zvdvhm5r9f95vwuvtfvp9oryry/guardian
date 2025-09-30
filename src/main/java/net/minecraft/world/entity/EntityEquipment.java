@@ -28,7 +28,6 @@ public class EntityEquipment {
     }
 
     public ItemStack set(EquipmentSlot slot, ItemStack stack) {
-        stack.getItem().verifyComponentsAfterLoad(stack);
         return Objects.requireNonNullElse(this.items.put(slot, stack), ItemStack.EMPTY);
     }
 

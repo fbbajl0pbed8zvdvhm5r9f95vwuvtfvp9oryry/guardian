@@ -111,6 +111,11 @@ public class Mth {
         return value > i ? i + 1 : i;
     }
 
+    public static long ceilLong(double value) {
+        long l = (long)value;
+        return value > l ? l + 1L : l;
+    }
+
     /**
      * {@return the given value if between the lower and the upper bound. If the value is less than the lower bound, returns the lower bound} If the value is greater than the upper bound, returns the upper bound.
      * 
@@ -182,15 +187,7 @@ public class Mth {
      * {@return the maximum of the absolute value of two numbers}
      */
     public static double absMax(double x, double y) {
-        if (x < 0.0) {
-            x = -x;
-        }
-
-        if (y < 0.0) {
-            y = -y;
-        }
-
-        return Math.max(x, y);
+        return Math.max(Math.abs(x), Math.abs(y));
     }
 
     public static int floorDiv(int dividend, int divisor) {
@@ -849,27 +846,30 @@ public class Mth {
 
     public static IntStream outFromOrigin(int input, int lowerBound, int upperBound, int steps) {
         if (lowerBound > upperBound) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperbound %d expected to be > lowerBound %d", upperBound, lowerBound));
-        } else if (steps < 1) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "steps expected to be >= 1, was %d", steps));
-        } else {
-            return input >= lowerBound && input <= upperBound ? IntStream.iterate(input, l -> {
-                int m = Math.abs(input - l);
-                return input - m >= lowerBound || input + m <= upperBound;
-            }, m -> {
-                boolean bl = m <= input;
-                int n = Math.abs(input - m);
-                boolean bl2 = input + n + steps <= upperBound;
-                if (!bl || !bl2) {
-                    int o = input - n - (bl ? steps : 0);
-                    if (o >= lowerBound) {
-                        return o;
-                    }
-                }
-
-                return input + n + steps;
-            }) : IntStream.empty();
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperBound %d expected to be > lowerBound %d", upperBound, lowerBound));
         }
+
+        if (steps < 1) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "step size expected to be >= 1, was %d", steps));
+        }
+
+        int i = clamp(input, lowerBound, upperBound);
+        return IntStream.iterate(i, l -> {
+            int m = Math.abs(i - l);
+            return i - m >= lowerBound || i + m <= upperBound;
+        }, m -> {
+            boolean bl = m <= i;
+            int n = Math.abs(i - m);
+            boolean bl2 = i + n + steps <= upperBound;
+            if (!bl || !bl2) {
+                int o = i - n - (bl ? steps : 0);
+                if (o >= lowerBound) {
+                    return o;
+                }
+            }
+
+            return i + n + steps;
+        });
     }
 
     public static Quaternionf rotationAroundAxis(Vector3f axis, Quaternionf cameraOrientation, Quaternionf output) {

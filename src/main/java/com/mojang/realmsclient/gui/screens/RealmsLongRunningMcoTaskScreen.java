@@ -15,6 +15,7 @@ import net.minecraft.client.gui.components.LoadingDotsWidget;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -60,6 +61,11 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     }
 
     @Override
+    public boolean canInterruptWithAnotherScreen() {
+        return false;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.loadingDotsWidget != null) {
@@ -68,12 +74,12 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == 256) {
             this.cancel();
             return true;
         } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(event);
         }
     }
 

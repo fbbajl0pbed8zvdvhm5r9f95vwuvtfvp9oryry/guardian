@@ -54,7 +54,7 @@ public class RedStoneOreBlock extends Block {
     protected InteractionResult useItemOn(
         ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
     ) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             spawnParticles(level, pos);
         } else {
             interact(state, level, pos);

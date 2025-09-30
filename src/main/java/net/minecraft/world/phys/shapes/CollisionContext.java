@@ -14,7 +14,11 @@ import net.minecraft.world.level.material.FluidState;
 
 public interface CollisionContext {
     static CollisionContext empty() {
-        return EntityCollisionContext.EMPTY;
+        return EntityCollisionContext.Empty.WITHOUT_FLUID_COLLISIONS;
+    }
+
+    static CollisionContext emptyWithFluidCollisions() {
+        return EntityCollisionContext.Empty.WITH_FLUID_COLLISIONS;
     }
 
     static CollisionContext of(Entity entity) {
@@ -36,7 +40,7 @@ public interface CollisionContext {
             true,
             player != null ? player.getY() : -Double.MAX_VALUE,
             player instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
-            player instanceof LivingEntity livingEntity2 ? fluidState -> livingEntity2.canStandOnFluid(fluidState) : fluidState -> false,
+            false,
             player
         );
     }
@@ -47,7 +51,7 @@ public interface CollisionContext {
             true,
             entity != null ? bottom : -Double.MAX_VALUE,
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
-            entity instanceof LivingEntity livingEntity2 ? fluidState -> livingEntity2.canStandOnFluid(fluidState) : fluidState -> false,
+            false,
             entity
         );
     }
@@ -57,6 +61,8 @@ public interface CollisionContext {
     boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend);
 
     boolean isHoldingItem(Item item);
+
+    boolean alwaysCollideWithFluid();
 
     boolean canStandOnFluid(FluidState fluid1, FluidState fluid2);
 

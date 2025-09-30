@@ -254,7 +254,7 @@ public class Dolphin extends AgeableWaterCreature {
                 }
             }
 
-            if (this.level().isClientSide && this.isInWater() && this.getDeltaMovement().lengthSqr() > 0.03) {
+            if (this.level().isClientSide() && this.isInWater() && this.getDeltaMovement().lengthSqr() > 0.03) {
                 Vec3 vec3 = this.getViewVector(0.0F);
                 float f = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * 0.3F;
                 float g = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * 0.3F;
@@ -295,7 +295,7 @@ public class Dolphin extends AgeableWaterCreature {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         if (!itemStack.isEmpty() && itemStack.is(ItemTags.FISHES)) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.playSound(SoundEvents.DOLPHIN_EAT, 1.0F, 1.0F);
             }
 

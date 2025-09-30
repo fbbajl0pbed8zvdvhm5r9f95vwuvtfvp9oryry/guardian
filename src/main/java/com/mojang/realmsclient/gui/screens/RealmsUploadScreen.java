@@ -31,6 +31,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -136,8 +137,8 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == 256) {
             if (this.showDots) {
                 this.onCancel();
             } else {
@@ -146,7 +147,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
 
             return true;
         } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(event);
         }
     }
 
@@ -236,7 +237,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
     private void upload() {
         Path path = this.minecraft.gameDirectory.toPath().resolve("saves").resolve(this.selectedLevel.getLevelId());
         RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.createFromSettings(
-            this.selectedLevel.getSettings(), true, this.selectedLevel.levelVersion().minecraftVersionName()
+            this.selectedLevel.getSettings(), this.selectedLevel.levelVersion().minecraftVersionName()
         );
         RealmsSlot realmsSlot = new RealmsSlot(
             this.slotId, realmsWorldOptions, List.of(RealmsSetting.hardcoreSetting(this.selectedLevel.getSettings().hardcore()))

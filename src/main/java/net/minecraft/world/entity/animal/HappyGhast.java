@@ -4,7 +4,6 @@ import com.mojang.serialization.Dynamic;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -78,7 +77,7 @@ public class HappyGhast extends Animal {
     private void setServerStillTimeout(int serverStillTimeout) {
         if (this.serverStillTimeout <= 0 && serverStillTimeout > 0 && this.level() instanceof ServerLevel serverLevel) {
             this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
-            serverLevel.getChunkSource().chunkMap.broadcast(this, ClientboundEntityPositionSyncPacket.of(this));
+            serverLevel.getChunkSource().chunkMap.sendToTrackingPlayers(this, ClientboundEntityPositionSyncPacket.of(this));
         }
 
         this.serverStillTimeout = serverStillTimeout;
@@ -231,6 +230,14 @@ public class HappyGhast extends Animal {
     }
 
     /**
+     * Returns the volume for the sounds this mob makes.
+     */
+    @Override
+    protected float getSoundVolume() {
+        return this.isBaby() ? 1.0F : 4.0F;
+    }
+
+    /**
      * Will return how many at most can spawn in a chunk at once.
      */
     @Override
@@ -295,7 +302,7 @@ public class HappyGhast extends Animal {
     }
 
     private void doPlayerRide(Player player) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             player.startRiding(this);
         }
     }
@@ -307,7 +314,7 @@ public class HappyGhast extends Animal {
         }
 
         super.addPassenger(passenger);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (!this.scanPlayerAboveGhast()) {
                 this.setServerStillTimeout(0);
             } else if (this.serverStillTimeout > 10) {
@@ -319,7 +326,7 @@ public class HappyGhast extends Animal {
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setServerStillTimeout(10);
         }
 
@@ -439,7 +446,7 @@ public class HappyGhast extends Animal {
      */
     @Override
     public void aiStep() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setRequiresPrecisePosition(this.isOnStillTimeout());
         }
 
@@ -468,12 +475,6 @@ public class HappyGhast extends Animal {
                 this.heal(1.0F);
             }
         }
-    }
-
-    @Override
-    protected void sendDebugPackets() {
-        super.sendDebugPackets();
-        DebugPackets.sendEntityBrain(this);
     }
 
     @Override

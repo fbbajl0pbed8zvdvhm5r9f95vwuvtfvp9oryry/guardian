@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.ClickEvent;
@@ -156,30 +157,26 @@ public class DeathScreen extends Screen {
         return x >= j && x <= k ? this.minecraft.font.getSplitter().componentStyleAtWidth(this.causeOfDeath, x - j) : null;
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.causeOfDeath != null && mouseY > 85.0 && mouseY < 85 + 9) {
-            Style style = this.getClickedComponentStyleAt((int)mouseX);
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (this.causeOfDeath != null && event.y() > 85.0 && event.y() < 85 + 9) {
+            Style style = this.getClickedComponentStyleAt((int)event.x());
             if (style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl) {
                 return clickUrlAction(this.minecraft, this, openUrl.uri());
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, isDoubleClick);
     }
 
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public boolean isAllowedInPortal() {
+        return true;
     }
 
     @Override

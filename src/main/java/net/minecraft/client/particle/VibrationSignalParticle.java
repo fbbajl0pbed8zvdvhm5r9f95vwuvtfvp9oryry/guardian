@@ -1,27 +1,29 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.state.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
-public class VibrationSignalParticle extends TextureSheetParticle {
+public class VibrationSignalParticle extends SingleQuadParticle {
     private final PositionSource target;
     private float rot;
     private float rotO;
     private float pitch;
     private float pitchO;
 
-    VibrationSignalParticle(ClientLevel level, double x, double y, double z, PositionSource target, int lifetime) {
-        super(level, x, y, z, 0.0, 0.0, 0.0);
+    VibrationSignalParticle(ClientLevel level, double x, double y, double z, PositionSource target, int lifetime, TextureAtlasSprite sprite) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.quadSize = 0.3F;
         this.target = target;
         this.lifetime = lifetime;
@@ -37,15 +39,15 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
-        float f = Mth.sin((this.age + partialTicks - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
-        float g = Mth.lerp(partialTicks, this.rotO, this.rot);
-        float h = Mth.lerp(partialTicks, this.pitchO, this.pitch) + (float) (Math.PI / 2);
+    public void extract(QuadParticleRenderState reusedState, Camera camera, float partialTick) {
+        float f = Mth.sin((this.age + partialTick - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
+        float g = Mth.lerp(partialTick, this.rotO, this.rot);
+        float h = Mth.lerp(partialTick, this.pitchO, this.pitch) + (float) (Math.PI / 2);
         Quaternionf quaternionf = new Quaternionf();
         quaternionf.rotationY(g).rotateX(-h).rotateY(f);
-        this.renderRotatedQuad(buffer, renderInfo, quaternionf, partialTicks);
+        this.extractRotatedQuad(reusedState, camera, quaternionf, partialTick);
         quaternionf.rotationY((float) -Math.PI + g).rotateX(h).rotateY(f);
-        this.renderRotatedQuad(buffer, renderInfo, quaternionf, partialTicks);
+        this.extractRotatedQuad(reusedState, camera, quaternionf, partialTick);
     }
 
     @Override
@@ -54,8 +56,8 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -96,10 +98,19 @@ public class VibrationSignalParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            VibrationParticleOption type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+            VibrationParticleOption particleType,
+            ClientLevel level,
+            double x,
+            double y,
+            double z,
+            double xSpeed,
+            double ySpeed,
+            double zSpeed,
+            RandomSource random
         ) {
-            VibrationSignalParticle vibrationSignalParticle = new VibrationSignalParticle(level, x, y, z, type.getDestination(), type.getArrivalInTicks());
-            vibrationSignalParticle.pickSprite(this.sprite);
+            VibrationSignalParticle vibrationSignalParticle = new VibrationSignalParticle(
+                level, x, y, z, particleType.getDestination(), particleType.getArrivalInTicks(), this.sprite.get(random)
+            );
             vibrationSignalParticle.setAlpha(1.0F);
             return vibrationSignalParticle;
         }

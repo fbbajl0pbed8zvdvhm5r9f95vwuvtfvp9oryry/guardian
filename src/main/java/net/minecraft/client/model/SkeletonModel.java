@@ -60,11 +60,10 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
         }
     }
 
-    @Override
-    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
+    public void translateToHand(SkeletonRenderState renderState, HumanoidArm arm, PoseStack poseStack) {
         this.root().translateAndRotate(poseStack);
-        float f = side == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-        ModelPart modelPart = this.getArm(side);
+        float f = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+        ModelPart modelPart = this.getArm(arm);
         modelPart.x += f;
         modelPart.translateAndRotate(poseStack);
         modelPart.x -= f;

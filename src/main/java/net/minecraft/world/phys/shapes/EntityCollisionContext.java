@@ -1,6 +1,5 @@
 package net.minecraft.world.phys.shapes;
 
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,28 +12,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 public class EntityCollisionContext implements CollisionContext {
-    protected static final CollisionContext EMPTY = new EntityCollisionContext(false, false, -Double.MAX_VALUE, ItemStack.EMPTY, fluidState -> false, null) {
-        @Override
-        public boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend) {
-            return canAscend;
-        }
-    };
     private final boolean descending;
     private final double entityBottom;
     private final boolean placement;
     private final ItemStack heldItem;
-    private final Predicate<FluidState> canStandOnFluid;
+    private final boolean alwaysCollideWithFluid;
     @Nullable
     private final Entity entity;
 
     protected EntityCollisionContext(
-        boolean descending, boolean placement, double entityBottom, ItemStack heldItem, Predicate<FluidState> canStandOnFluid, @Nullable Entity entity
+        boolean descending, boolean placement, double entityBottom, ItemStack heldItem, boolean alwaysCollideWithFluid, @Nullable Entity entity
     ) {
         this.descending = descending;
         this.placement = placement;
         this.entityBottom = entityBottom;
         this.heldItem = heldItem;
-        this.canStandOnFluid = canStandOnFluid;
+        this.alwaysCollideWithFluid = alwaysCollideWithFluid;
         this.entity = entity;
     }
 
@@ -45,9 +38,7 @@ public class EntityCollisionContext implements CollisionContext {
             placement,
             entity.getY(),
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
-            canStandOnFluid
-                ? fluidState -> true
-                : (entity instanceof LivingEntity livingEntity2 ? fluidState -> livingEntity2.canStandOnFluid(fluidState) : fluidState -> false),
+            canStandOnFluid,
             entity
         );
     }
@@ -58,8 +49,13 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     @Override
+    public boolean alwaysCollideWithFluid() {
+        return this.alwaysCollideWithFluid;
+    }
+
+    @Override
     public boolean canStandOnFluid(FluidState fluid1, FluidState fluid2) {
-        return this.canStandOnFluid.test(fluid2) && !fluid1.getType().isSame(fluid2.getType());
+        return !(this.entity instanceof LivingEntity livingEntity) ? false : livingEntity.canStandOnFluid(fluid2) && !fluid1.getType().isSame(fluid2.getType());
     }
 
     @Override
@@ -85,6 +81,20 @@ public class EntityCollisionContext implements CollisionContext {
     @Override
     public boolean isPlacement() {
         return this.placement;
+    }
+
+    protected static class Empty extends EntityCollisionContext {
+        protected static final CollisionContext WITHOUT_FLUID_COLLISIONS = new EntityCollisionContext.Empty(false);
+        protected static final CollisionContext WITH_FLUID_COLLISIONS = new EntityCollisionContext.Empty(true);
+
+        public Empty(boolean alwaysCollideWithFluid) {
+            super(false, false, -Double.MAX_VALUE, ItemStack.EMPTY, alwaysCollideWithFluid, null);
+        }
+
+        @Override
+        public boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend) {
+            return canAscend;
+        }
     }
 }
 

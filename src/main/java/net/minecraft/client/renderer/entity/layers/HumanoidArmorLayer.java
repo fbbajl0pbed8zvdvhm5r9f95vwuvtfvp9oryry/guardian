@@ -4,7 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
@@ -15,24 +16,20 @@ import net.minecraft.world.item.equipment.Equippable;
 
 @Environment(EnvType.CLIENT)
 public class HumanoidArmorLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>, A extends HumanoidModel<S>> extends RenderLayer<S, M> {
-    private final A innerModel;
-    private final A outerModel;
-    private final A innerModelBaby;
-    private final A outerModelBaby;
+    private final ArmorModelSet<A> modelSet;
+    private final ArmorModelSet<A> babyModelSet;
     private final EquipmentLayerRenderer equipmentRenderer;
 
-    public HumanoidArmorLayer(RenderLayerParent<S, M> renderer, A innerModel, A outerModel, EquipmentLayerRenderer equipmentRenderer) {
-        this(renderer, innerModel, outerModel, innerModel, outerModel, equipmentRenderer);
+    public HumanoidArmorLayer(RenderLayerParent<S, M> renderer, ArmorModelSet<A> modelSet, EquipmentLayerRenderer equipmentRenderer) {
+        this(renderer, modelSet, modelSet, equipmentRenderer);
     }
 
     public HumanoidArmorLayer(
-        RenderLayerParent<S, M> renderer, A innerModel, A outerModel, A innerModelBaby, A outerModelBaby, EquipmentLayerRenderer equipmentRenderer
+        RenderLayerParent<S, M> renderer, ArmorModelSet<A> modelSet, ArmorModelSet<A> babyModelSet, EquipmentLayerRenderer equipmentRenderer
     ) {
         super(renderer);
-        this.innerModel = innerModel;
-        this.outerModel = outerModel;
-        this.innerModelBaby = innerModelBaby;
-        this.outerModelBaby = outerModelBaby;
+        this.modelSet = modelSet;
+        this.babyModelSet = babyModelSet;
         this.equipmentRenderer = equipmentRenderer;
     }
 
@@ -45,62 +42,37 @@ public class HumanoidArmorLayer<S extends HumanoidRenderState, M extends Humanoi
         return equippable.assetId().isPresent() && equippable.slot() == slot;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, S renderState, float yRot, float xRot) {
-        this.renderArmorPiece(
-            poseStack, bufferSource, renderState.chestEquipment, EquipmentSlot.CHEST, packedLight, this.getArmorModel(renderState, EquipmentSlot.CHEST)
-        );
-        this.renderArmorPiece(
-            poseStack, bufferSource, renderState.legsEquipment, EquipmentSlot.LEGS, packedLight, this.getArmorModel(renderState, EquipmentSlot.LEGS)
-        );
-        this.renderArmorPiece(
-            poseStack, bufferSource, renderState.feetEquipment, EquipmentSlot.FEET, packedLight, this.getArmorModel(renderState, EquipmentSlot.FEET)
-        );
-        this.renderArmorPiece(
-            poseStack, bufferSource, renderState.headEquipment, EquipmentSlot.HEAD, packedLight, this.getArmorModel(renderState, EquipmentSlot.HEAD)
-        );
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
+        this.renderArmorPiece(poseStack, nodeCollector, renderState.chestEquipment, EquipmentSlot.CHEST, packedLight, renderState);
+        this.renderArmorPiece(poseStack, nodeCollector, renderState.legsEquipment, EquipmentSlot.LEGS, packedLight, renderState);
+        this.renderArmorPiece(poseStack, nodeCollector, renderState.feetEquipment, EquipmentSlot.FEET, packedLight, renderState);
+        this.renderArmorPiece(poseStack, nodeCollector, renderState.headEquipment, EquipmentSlot.HEAD, packedLight, renderState);
     }
 
-    private void renderArmorPiece(PoseStack poseStack, MultiBufferSource bufferSource, ItemStack armorItem, EquipmentSlot slot, int packedLight, A model) {
-        Equippable equippable = armorItem.get(DataComponents.EQUIPPABLE);
+    private void renderArmorPiece(PoseStack poseStack, SubmitNodeCollector nodeCollector, ItemStack item, EquipmentSlot slot, int packedLight, S renderState) {
+        Equippable equippable = item.get(DataComponents.EQUIPPABLE);
         if (equippable != null && shouldRender(equippable, slot)) {
-            this.getParentModel().copyPropertiesTo(model);
-            this.setPartVisibility(model, slot);
+            A humanoidModel = this.getArmorModel(renderState, slot);
             EquipmentClientInfo.LayerType layerType = this.usesInnerModel(slot)
                 ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS
                 : EquipmentClientInfo.LayerType.HUMANOID;
-            this.equipmentRenderer.renderLayers(layerType, equippable.assetId().orElseThrow(), model, armorItem, poseStack, bufferSource, packedLight);
-        }
-    }
-
-    protected void setPartVisibility(A model, EquipmentSlot slot) {
-        model.setAllVisible(false);
-        switch (slot) {
-            case HEAD:
-                model.head.visible = true;
-                model.hat.visible = true;
-                break;
-            case CHEST:
-                model.body.visible = true;
-                model.rightArm.visible = true;
-                model.leftArm.visible = true;
-                break;
-            case LEGS:
-                model.body.visible = true;
-                model.rightLeg.visible = true;
-                model.leftLeg.visible = true;
-                break;
-            case FEET:
-                model.rightLeg.visible = true;
-                model.leftLeg.visible = true;
+            this.equipmentRenderer
+                .renderLayers(
+                    layerType,
+                    equippable.assetId().orElseThrow(),
+                    humanoidModel,
+                    renderState,
+                    item,
+                    poseStack,
+                    nodeCollector,
+                    packedLight,
+                    renderState.outlineColor
+                );
         }
     }
 
     private A getArmorModel(S renderState, EquipmentSlot slot) {
-        if (this.usesInnerModel(slot)) {
-            return renderState.isBaby ? this.innerModelBaby : this.innerModel;
-        } else {
-            return renderState.isBaby ? this.outerModelBaby : this.outerModel;
-        }
+        return (renderState.isBaby ? this.babyModelSet : this.modelSet).get(slot);
     }
 
     private boolean usesInnerModel(EquipmentSlot slot) {

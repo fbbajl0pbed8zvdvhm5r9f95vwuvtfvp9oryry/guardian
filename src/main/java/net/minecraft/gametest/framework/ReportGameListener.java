@@ -1,12 +1,12 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.base.MoreObjects;
+import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
@@ -26,14 +26,14 @@ class ReportGameListener implements GameTestListener {
 
     private void handleRetry(GameTestInfo testInfo, GameTestRunner runner, boolean passed) {
         RetryOptions retryOptions = testInfo.retryOptions();
-        String string = String.format("[Run: %4d, Ok: %4d, Fail: %4d", this.attempts, this.successes, this.attempts - this.successes);
+        String string = String.format(Locale.ROOT, "[Run: %4d, Ok: %4d, Fail: %4d", this.attempts, this.successes, this.attempts - this.successes);
         if (!retryOptions.unlimitedTries()) {
-            string = string + String.format(", Left: %4d", retryOptions.numberOfTries() - this.attempts);
+            string = string + String.format(Locale.ROOT, ", Left: %4d", retryOptions.numberOfTries() - this.attempts);
         }
 
         string = string + "]";
         String string2 = testInfo.id() + " " + (passed ? "passed" : "failed") + "! " + testInfo.getRunTime() + "ms";
-        String string3 = String.format("%-53s%s", string, string2);
+        String string3 = String.format(Locale.ROOT, "%-53s%s", string, string2);
         if (passed) {
             reportPassed(testInfo, string3);
         } else {
@@ -118,7 +118,7 @@ class ReportGameListener implements GameTestListener {
         say(testInfo.getLevel(), testInfo.isRequired() ? ChatFormatting.RED : ChatFormatting.YELLOW, string2);
         Throwable throwable = MoreObjects.firstNonNull(ExceptionUtils.getRootCause(error), error);
         if (throwable instanceof GameTestAssertPosException gameTestAssertPosException) {
-            showRedBox(testInfo.getLevel(), gameTestAssertPosException.getAbsolutePos(), gameTestAssertPosException.getMessageToShowAtBlock());
+            testInfo.getTestInstanceBlockEntity().markError(gameTestAssertPosException.getAbsolutePos(), gameTestAssertPosException.getMessageToShowAtBlock());
         }
 
         GlobalTestReporter.onTestFailed(testInfo);
@@ -132,10 +132,6 @@ class ReportGameListener implements GameTestListener {
 
     protected static void say(ServerLevel serverLevel, ChatFormatting formatting, String message) {
         serverLevel.getPlayers(player -> true).forEach(player -> player.sendSystemMessage(Component.literal(message).withStyle(formatting)));
-    }
-
-    private static void showRedBox(ServerLevel serverLevel, BlockPos pos, String displayMessage) {
-        DebugPackets.sendGameTestAddMarker(serverLevel, pos, displayMessage, -2130771968, Integer.MAX_VALUE);
     }
 }
 

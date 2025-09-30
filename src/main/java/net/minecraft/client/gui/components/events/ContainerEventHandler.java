@@ -18,6 +18,9 @@ import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.joml.Vector2i;
 
 @Environment(EnvType.CLIENT)
@@ -40,26 +43,17 @@ public interface ContainerEventHandler extends GuiEventListener {
         return Optional.empty();
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    default boolean mouseClicked(double mouseX, double mouseY, int button) {
-        Optional<GuiEventListener> optional = this.getChildAt(mouseX, mouseY);
+    default boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        Optional<GuiEventListener> optional = this.getChildAt(event.x(), event.y());
         if (optional.isEmpty()) {
             return false;
         }
 
         GuiEventListener guiEventListener = optional.get();
-        if (guiEventListener.mouseClicked(mouseX, mouseY, button)) {
+        if (guiEventListener.mouseClicked(event, isDoubleClick) && guiEventListener.shouldTakeFocusAfterInteraction()) {
             this.setFocused(guiEventListener);
-            if (button == 0) {
+            if (event.button() == 0) {
                 this.setDragging(true);
             }
         }
@@ -67,41 +61,21 @@ public interface ContainerEventHandler extends GuiEventListener {
         return true;
     }
 
-    /**
-     * Called when a mouse button is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was released.
-     */
     @Override
-    default boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.isDragging()) {
+    default boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 0 && this.isDragging()) {
             this.setDragging(false);
             if (this.getFocused() != null) {
-                return this.getFocused().mouseReleased(mouseX, mouseY, button);
+                return this.getFocused().mouseReleased(event);
             }
         }
 
         return false;
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
-    default boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        return this.getFocused() != null && this.isDragging() && button == 0 ? this.getFocused().mouseDragged(mouseX, mouseY, button, dragX, dragY) : false;
+    default boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
+        return this.getFocused() != null && this.isDragging() && event.button() == 0 ? this.getFocused().mouseDragged(event, mouseX, mouseY) : false;
     }
 
     /**
@@ -121,45 +95,19 @@ public interface ContainerEventHandler extends GuiEventListener {
         return this.getChildAt(mouseX, mouseY).filter(guiEventListener -> guiEventListener.mouseScrolled(mouseX, mouseY, scrollX, scrollY)).isPresent();
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    default boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.getFocused() != null && this.getFocused().keyPressed(keyCode, scanCode, modifiers);
+    default boolean keyPressed(KeyEvent event) {
+        return this.getFocused() != null && this.getFocused().keyPressed(event);
     }
 
-    /**
-     * Called when a keyboard key is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the released key.
-     * @param scanCode the scan code of the released key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    default boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        return this.getFocused() != null && this.getFocused().keyReleased(keyCode, scanCode, modifiers);
+    default boolean keyReleased(KeyEvent event) {
+        return this.getFocused() != null && this.getFocused().keyReleased(event);
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    default boolean charTyped(char codePoint, int modifiers) {
-        return this.getFocused() != null && this.getFocused().charTyped(codePoint, modifiers);
+    default boolean charTyped(CharacterEvent event) {
+        return this.getFocused() != null && this.getFocused().charTyped(event);
     }
 
     /**

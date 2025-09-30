@@ -7,21 +7,24 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public interface SpecialModelRenderer<T> {
-    void render(
-        @Nullable T patterns,
+    void submit(
+        @Nullable T argument,
         ItemDisplayContext displayContext,
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
+        SubmitNodeCollector nodeCollector,
         int packedLight,
         int packedOverlay,
-        boolean hasFoilType
+        boolean hasFoil,
+        int outlineColor
     );
 
     void getExtents(Set<Vector3f> output);
@@ -30,9 +33,23 @@ public interface SpecialModelRenderer<T> {
     T extractArgument(ItemStack stack);
 
     @Environment(EnvType.CLIENT)
+    interface BakingContext {
+        EntityModelSet entityModelSet();
+
+        MaterialSet materials();
+
+        PlayerSkinRenderCache playerSkinRenderCache();
+
+        @Environment(EnvType.CLIENT)
+        record Simple(EntityModelSet entityModelSet, MaterialSet materials, PlayerSkinRenderCache playerSkinRenderCache)
+            implements SpecialModelRenderer.BakingContext {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     interface Unbaked {
         @Nullable
-        SpecialModelRenderer<?> bake(EntityModelSet modelSet);
+        SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context);
 
         MapCodec<? extends SpecialModelRenderer.Unbaked> type();
     }

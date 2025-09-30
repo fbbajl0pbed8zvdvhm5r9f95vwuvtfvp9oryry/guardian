@@ -3,11 +3,12 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class DragonBreathParticle extends TextureSheetParticle {
+public class DragonBreathParticle extends SingleQuadParticle {
     private static final int COLOR_MIN = 11993298;
     private static final int COLOR_MAX = 14614777;
     private static final float COLOR_MIN_RED = 0.7176471F;
@@ -20,7 +21,7 @@ public class DragonBreathParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
     DragonBreathParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(level, x, y, z);
+        super(level, x, y, z, sprites.first());
         this.friction = 0.96F;
         this.xd = xSpeed;
         this.yd = ySpeed;
@@ -69,8 +70,8 @@ public class DragonBreathParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -79,15 +80,19 @@ public class DragonBreathParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Provider implements ParticleProvider<SimpleParticleType> {
+    public static class Provider implements ParticleProvider<PowerParticleOption> {
         private final SpriteSet sprites;
 
         public Provider(SpriteSet sprites) {
             this.sprites = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            return new DragonBreathParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
+        public Particle createParticle(
+            PowerParticleOption particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            DragonBreathParticle dragonBreathParticle = new DragonBreathParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
+            dragonBreathParticle.setPower(particleType.getPower());
+            return dragonBreathParticle;
         }
     }
 }

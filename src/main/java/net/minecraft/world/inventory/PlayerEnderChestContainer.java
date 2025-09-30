@@ -3,6 +3,7 @@ package net.minecraft.world.inventory;
 import javax.annotation.Nullable;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
@@ -55,21 +56,21 @@ public class PlayerEnderChestContainer extends SimpleContainer {
     }
 
     @Override
-    public void startOpen(Player player) {
+    public void startOpen(ContainerUser user) {
         if (this.activeChest != null) {
-            this.activeChest.startOpen(player);
+            this.activeChest.startOpen(user);
         }
 
-        super.startOpen(player);
+        super.startOpen(user);
     }
 
     @Override
-    public void stopOpen(Player player) {
+    public void stopOpen(ContainerUser user) {
         if (this.activeChest != null) {
-            this.activeChest.stopOpen(player);
+            this.activeChest.stopOpen(user);
         }
 
-        super.stopOpen(player);
+        super.stopOpen(user);
         this.activeChest = null;
     }
 }

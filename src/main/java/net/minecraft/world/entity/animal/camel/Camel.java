@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -424,7 +423,7 @@ public class Camel extends AbstractHorse {
         boolean bl3 = this.isBaby();
         if (bl3) {
             this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.ageUp(10);
             }
         }
@@ -558,12 +557,6 @@ public class Camel extends AbstractHorse {
         return this.getPassengers().size() <= 2;
     }
 
-    @Override
-    protected void sendDebugPackets() {
-        super.sendDebugPackets();
-        DebugPackets.sendEntityBrain(this);
-    }
-
     public boolean isCamelSitting() {
         return this.entityData.get(LAST_POSE_CHANGE_TICK) < 0L;
     }
@@ -639,7 +632,7 @@ public class Camel extends AbstractHorse {
 
     @Override
     public void openCustomInventoryScreen(Player player) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             player.openHorseInventory(this, this.inventory);
         }
     }

@@ -17,18 +17,17 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
 
 public record SelectorContents(SelectorPattern selector, Optional<Component> separator) implements ComponentContents {
-    public static final MapCodec<SelectorContents> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<SelectorContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 SelectorPattern.CODEC.fieldOf("selector").forGetter(SelectorContents::selector),
                 ComponentSerialization.CODEC.optionalFieldOf("separator").forGetter(SelectorContents::separator)
             )
             .apply(instance, SelectorContents::new)
     );
-    public static final ComponentContents.Type<SelectorContents> TYPE = new ComponentContents.Type<>(CODEC, "selector");
 
     @Override
-    public ComponentContents.Type<?> type() {
-        return TYPE;
+    public MapCodec<SelectorContents> codec() {
+        return MAP_CODEC;
     }
 
     @Override

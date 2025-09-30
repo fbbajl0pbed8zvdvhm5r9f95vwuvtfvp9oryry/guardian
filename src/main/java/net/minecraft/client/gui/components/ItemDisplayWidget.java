@@ -38,12 +38,16 @@ public class ItemDisplayWidget extends AbstractWidget {
         }
 
         if (this.isFocused()) {
-            guiGraphics.renderOutline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), -1);
+            guiGraphics.submitOutline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), -1);
         }
 
         if (this.tooltip && this.isHoveredOrFocused()) {
-            guiGraphics.setTooltipForNextFrame(this.minecraft.font, this.itemStack, mouseX, mouseY);
+            this.renderTooltip(guiGraphics, mouseX, mouseY);
         }
+    }
+
+    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        guiGraphics.setTooltipForNextFrame(this.minecraft.font, this.itemStack, mouseX, mouseY);
     }
 
     @Override

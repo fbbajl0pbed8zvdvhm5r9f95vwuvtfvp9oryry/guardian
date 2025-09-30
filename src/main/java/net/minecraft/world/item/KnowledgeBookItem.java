@@ -32,7 +32,7 @@ public class KnowledgeBookItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             RecipeManager recipeManager = level.getServer().getRecipeManager();
             List<RecipeHolder<?>> list2 = new ArrayList<>(list.size());
 

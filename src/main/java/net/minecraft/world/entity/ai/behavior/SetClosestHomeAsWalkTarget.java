@@ -9,7 +9,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -67,7 +66,7 @@ public class SetClosestHomeAsWalkTarget {
                                 Optional<Holder<PoiType>> optional2 = poiManager.getType(blockPos);
                                 if (optional2.isPresent()) {
                                     walkTarget.set(new WalkTarget(blockPos, speedModifier, 1));
-                                    DebugPackets.sendPoiTicketCountPacket(level, blockPos);
+                                    level.debugSynchronizers().updatePoi(blockPos);
                                 }
                             } else if (mutableInt.getValue() < 5) {
                                 long2LongMap.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < mutableLong.getValue());

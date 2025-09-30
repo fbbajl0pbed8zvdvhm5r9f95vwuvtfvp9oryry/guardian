@@ -1,14 +1,14 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.LlamaSpitModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LlamaSpitRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.projectile.LlamaSpit;
@@ -23,16 +23,25 @@ public class LlamaSpitRenderer extends EntityRenderer<LlamaSpit, LlamaSpitRender
         this.model = new LlamaSpitModel(context.bakeLayer(ModelLayers.LLAMA_SPIT));
     }
 
-    public void render(LlamaSpitRenderState llamaSpitRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(
+        LlamaSpitRenderState llamaSpitRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.15F, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(llamaSpitRenderState.yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(llamaSpitRenderState.xRot));
-        this.model.setupAnim(llamaSpitRenderState);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(this.model.renderType(LLAMA_SPIT_LOCATION));
-        this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
+        submitNodeCollector.submitModel(
+            this.model,
+            llamaSpitRenderState,
+            poseStack,
+            this.model.renderType(LLAMA_SPIT_LOCATION),
+            llamaSpitRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            llamaSpitRenderState.outlineColor,
+            null
+        );
         poseStack.popPose();
-        super.render(llamaSpitRenderState, poseStack, multiBufferSource, i);
+        super.submit(llamaSpitRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public LlamaSpitRenderState createRenderState() {

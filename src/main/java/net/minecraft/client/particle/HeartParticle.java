@@ -3,13 +3,15 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class HeartParticle extends TextureSheetParticle {
-    HeartParticle(ClientLevel level, double x, double y, double z) {
-        super(level, x, y, z, 0.0, 0.0, 0.0);
+public class HeartParticle extends SingleQuadParticle {
+    HeartParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.speedUpWhenYMotionIsBlocked = true;
         this.friction = 0.86F;
         this.xd *= 0.01F;
@@ -22,8 +24,8 @@ public class HeartParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -39,9 +41,10 @@ public class HeartParticle extends TextureSheetParticle {
             this.sprite = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            HeartParticle heartParticle = new HeartParticle(level, x, y + 0.5, z);
-            heartParticle.pickSprite(this.sprite);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            HeartParticle heartParticle = new HeartParticle(level, x, y + 0.5, z, this.sprite.get(random));
             heartParticle.setColor(1.0F, 1.0F, 1.0F);
             return heartParticle;
         }
@@ -55,10 +58,10 @@ public class HeartParticle extends TextureSheetParticle {
             this.sprite = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            HeartParticle heartParticle = new HeartParticle(level, x, y, z);
-            heartParticle.pickSprite(this.sprite);
-            return heartParticle;
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            return new HeartParticle(level, x, y, z, this.sprite.get(random));
         }
     }
 }

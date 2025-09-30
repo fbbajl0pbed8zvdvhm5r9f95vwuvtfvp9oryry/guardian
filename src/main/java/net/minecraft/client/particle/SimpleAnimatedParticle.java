@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 
 @Environment(EnvType.CLIENT)
-public class SimpleAnimatedParticle extends TextureSheetParticle {
+public abstract class SimpleAnimatedParticle extends SingleQuadParticle {
     protected final SpriteSet sprites;
     private float fadeR;
     private float fadeG;
@@ -13,7 +13,7 @@ public class SimpleAnimatedParticle extends TextureSheetParticle {
     private boolean hasFade;
 
     protected SimpleAnimatedParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites, float gravity) {
-        super(level, x, y, z);
+        super(level, x, y, z, sprites.first());
         this.friction = 0.91F;
         this.gravity = gravity;
         this.sprites = sprites;
@@ -38,8 +38,8 @@ public class SimpleAnimatedParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override

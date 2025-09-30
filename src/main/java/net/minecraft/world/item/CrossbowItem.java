@@ -195,7 +195,7 @@ public class CrossbowItem extends ProjectileWeaponItem {
      */
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int count) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             CrossbowItem.ChargingSounds chargingSounds = this.getChargingSounds(stack);
             float f = (float)(stack.getUseDuration(livingEntity) - count) / getChargeDuration(stack, livingEntity);
             if (f < 0.2F) {

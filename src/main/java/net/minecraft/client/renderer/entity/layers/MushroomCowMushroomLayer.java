@@ -5,10 +5,9 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CowModel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -25,9 +24,9 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
         this.blockRenderer = blockRenderer;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, MushroomCowRenderState renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, MushroomCowRenderState renderState, float yRot, float xRot) {
         if (!renderState.isBaby) {
-            boolean bl = renderState.appearsGlowing && renderState.isInvisible;
+            boolean bl = renderState.appearsGlowing() && renderState.isInvisible;
             if (!renderState.isInvisible || bl) {
                 BlockState blockState = renderState.variant.getBlockState();
                 int i = LivingEntityRenderer.getOverlayCoords(renderState, 0.0F);
@@ -37,7 +36,7 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
                 poseStack.mulPose(Axis.YP.rotationDegrees(-48.0F));
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                this.renderMushroomBlock(poseStack, bufferSource, packedLight, bl, blockState, i, blockStateModel);
+                this.submitMushroomBlock(poseStack, nodeCollector, packedLight, bl, renderState.outlineColor, blockState, i, blockStateModel);
                 poseStack.popPose();
                 poseStack.pushPose();
                 poseStack.translate(0.2F, -0.35F, 0.5F);
@@ -46,7 +45,7 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
                 poseStack.mulPose(Axis.YP.rotationDegrees(-48.0F));
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                this.renderMushroomBlock(poseStack, bufferSource, packedLight, bl, blockState, i, blockStateModel);
+                this.submitMushroomBlock(poseStack, nodeCollector, packedLight, bl, renderState.outlineColor, blockState, i, blockStateModel);
                 poseStack.popPose();
                 poseStack.pushPose();
                 this.getParentModel().getHead().translateAndRotate(poseStack);
@@ -54,21 +53,28 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
                 poseStack.mulPose(Axis.YP.rotationDegrees(-78.0F));
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                this.renderMushroomBlock(poseStack, bufferSource, packedLight, bl, blockState, i, blockStateModel);
+                this.submitMushroomBlock(poseStack, nodeCollector, packedLight, bl, renderState.outlineColor, blockState, i, blockStateModel);
                 poseStack.popPose();
             }
         }
     }
 
-    private void renderMushroomBlock(
-        PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, boolean renderOutline, BlockState state, int packedOverlay, BlockStateModel model
+    private void submitMushroomBlock(
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        boolean renderOutline,
+        int outlineColor,
+        BlockState blockState,
+        int packedOverlay,
+        BlockStateModel model
     ) {
         if (renderOutline) {
-            ModelBlockRenderer.renderModel(
-                poseStack.last(), bufferSource.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)), model, 0.0F, 0.0F, 0.0F, packedLight, packedOverlay
+            nodeCollector.submitBlockModel(
+                poseStack, RenderType.outline(TextureAtlas.LOCATION_BLOCKS), model, 0.0F, 0.0F, 0.0F, packedLight, packedOverlay, outlineColor
             );
         } else {
-            this.blockRenderer.renderSingleBlock(state, poseStack, bufferSource, packedLight, packedOverlay);
+            nodeCollector.submitBlock(poseStack, blockState, packedLight, packedOverlay, outlineColor);
         }
     }
 }

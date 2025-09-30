@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -70,7 +69,7 @@ public class ShareToLanScreen extends Screen {
         this.portEdit = new EditBox(this.font, this.width / 2 - 75, 160, 150, 20, Component.translatable("lanServer.port"));
         this.portEdit.setResponder(string -> {
             Component component = this.tryParsePort(string);
-            this.portEdit.setHint(Component.literal(this.port + "").withStyle(ChatFormatting.DARK_GRAY));
+            this.portEdit.setHint(Component.literal(this.port + ""));
             if (component == null) {
                 this.portEdit.setTextColor(-2039584);
                 this.portEdit.setTooltip(null);
@@ -81,7 +80,7 @@ public class ShareToLanScreen extends Screen {
                 button.active = false;
             }
         });
-        this.portEdit.setHint(Component.literal(this.port + "").withStyle(ChatFormatting.DARK_GRAY));
+        this.portEdit.setHint(Component.literal(this.port + ""));
         this.addRenderableWidget(this.portEdit);
         this.addRenderableWidget(button);
         this.addRenderableWidget(

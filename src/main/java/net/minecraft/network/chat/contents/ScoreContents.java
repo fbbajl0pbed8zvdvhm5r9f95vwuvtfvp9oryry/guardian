@@ -30,12 +30,11 @@ public record ScoreContents(Either<SelectorPattern, String> name, String objecti
             )
             .apply(instance, ScoreContents::new)
     );
-    public static final MapCodec<ScoreContents> CODEC = INNER_CODEC.fieldOf("score");
-    public static final ComponentContents.Type<ScoreContents> TYPE = new ComponentContents.Type<>(CODEC, "score");
+    public static final MapCodec<ScoreContents> MAP_CODEC = INNER_CODEC.fieldOf("score");
 
     @Override
-    public ComponentContents.Type<?> type() {
-        return TYPE;
+    public MapCodec<ScoreContents> codec() {
+        return MAP_CODEC;
     }
 
     private ScoreHolder findTargetName(CommandSourceStack source) throws CommandSyntaxException {

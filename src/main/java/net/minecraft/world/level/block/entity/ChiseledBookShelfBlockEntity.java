@@ -2,7 +2,6 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
 import java.util.Objects;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
@@ -22,7 +21,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.slf4j.Logger;
 
-public class ChiseledBookShelfBlockEntity extends BlockEntity implements Container {
+public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBackedContainer {
     public static final int MAX_BOOKS_IN_STORAGE = 6;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_LAST_INTERACTED_SLOT = -1;
@@ -66,34 +65,17 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         output.putInt("last_interacted_slot", this.lastInteractedSlot);
     }
 
-    public int count() {
-        return (int)this.items.stream().filter(Predicate.not(ItemStack::isEmpty)).count();
-    }
-
-    @Override
-    public void clearContent() {
-        this.items.clear();
-    }
-
     /**
-     * Returns the number of slots in the inventory.
+     * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
      */
     @Override
-    public int getContainerSize() {
-        return 6;
+    public int getMaxStackSize() {
+        return 1;
     }
 
     @Override
-    public boolean isEmpty() {
-        return this.items.stream().allMatch(ItemStack::isEmpty);
-    }
-
-    /**
-     * Returns the stack in the given slot.
-     */
-    @Override
-    public ItemStack getItem(int slot) {
-        return this.items.get(slot);
+    public boolean acceptsItemType(ItemStack stack) {
+        return stack.is(ItemTags.BOOKSHELF_BOOKS);
     }
 
     /**
@@ -101,8 +83,8 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
      */
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        ItemStack itemStack = Objects.requireNonNullElse(this.items.get(slot), ItemStack.EMPTY);
-        this.items.set(slot, ItemStack.EMPTY);
+        ItemStack itemStack = Objects.requireNonNullElse(this.getItems().get(slot), ItemStack.EMPTY);
+        this.getItems().set(slot, ItemStack.EMPTY);
         if (!itemStack.isEmpty()) {
             this.updateState(slot);
         }
@@ -111,23 +93,15 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
     }
 
     /**
-     * Removes a stack from the given slot and returns it.
-     */
-    @Override
-    public ItemStack removeItemNoUpdate(int slot) {
-        return this.removeItem(slot, 1);
-    }
-
-    /**
      * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
      */
     @Override
     public void setItem(int slot, ItemStack stack) {
-        if (stack.is(ItemTags.BOOKSHELF_BOOKS)) {
-            this.items.set(slot, stack);
+        if (this.acceptsItemType(stack)) {
+            this.getItems().set(slot, stack);
             this.updateState(slot);
         } else if (stack.isEmpty()) {
-            this.removeItem(slot, 1);
+            this.removeItem(slot, this.getMaxStackSize());
         }
     }
 
@@ -147,12 +121,9 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         );
     }
 
-    /**
-     * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
-     */
     @Override
-    public int getMaxStackSize() {
-        return 1;
+    public NonNullList<ItemStack> getItems() {
+        return this.items;
     }
 
     /**
@@ -161,14 +132,6 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
     @Override
     public boolean stillValid(Player player) {
         return Container.stillValidBlockEntity(this, player);
-    }
-
-    /**
-     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
-     */
-    @Override
-    public boolean canPlaceItem(int slot, ItemStack stack) {
-        return stack.is(ItemTags.BOOKSHELF_BOOKS) && this.getItem(slot).isEmpty() && stack.getCount() == this.getMaxStackSize();
     }
 
     public int getLastInteractedSlot() {

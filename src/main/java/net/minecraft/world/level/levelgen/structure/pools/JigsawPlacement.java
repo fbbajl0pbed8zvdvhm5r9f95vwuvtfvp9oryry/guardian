@@ -55,7 +55,7 @@ public class JigsawPlacement {
         BlockPos pos,
         boolean useExpansionHack,
         Optional<Heightmap.Types> projectStartToHeightmap,
-        int maxDistanceFromCenter,
+        JigsawStructure.MaxDistance maxDistanceFromCenter,
         PoolAliasLookup aliasLookup,
         DimensionPadding dimensionPadding,
         LiquidSettings liquidSettings
@@ -125,17 +125,17 @@ public class JigsawPlacement {
             return Optional.of(
                 new Structure.GenerationStub(
                     new BlockPos(i, m, j),
-                    builder -> {
+                    structurePiecesBuilder -> {
                         List<PoolElementStructurePiece> list = Lists.newArrayList();
                         list.add(poolElementStructurePiece);
                         if (maxDepth > 0) {
                             AABB aABB = new AABB(
-                                i - maxDistanceFromCenter,
-                                Math.max(m - maxDistanceFromCenter, levelHeightAccessor.getMinY() + dimensionPadding.bottom()),
-                                j - maxDistanceFromCenter,
-                                i + maxDistanceFromCenter + 1,
-                                Math.min(m + maxDistanceFromCenter + 1, levelHeightAccessor.getMaxY() + 1 - dimensionPadding.top()),
-                                j + maxDistanceFromCenter + 1
+                                i - maxDistanceFromCenter.horizontal(),
+                                Math.max(m - maxDistanceFromCenter.vertical(), levelHeightAccessor.getMinY() + dimensionPadding.bottom()),
+                                j - maxDistanceFromCenter.horizontal(),
+                                i + maxDistanceFromCenter.horizontal() + 1,
+                                Math.min(m + maxDistanceFromCenter.vertical() + 1, levelHeightAccessor.getMaxY() + 1 - dimensionPadding.top()),
+                                j + maxDistanceFromCenter.horizontal() + 1
                             );
                             VoxelShape voxelShape = Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST);
                             addPieces(
@@ -153,7 +153,7 @@ public class JigsawPlacement {
                                 aliasLookup,
                                 liquidSettings
                             );
-                            list.forEach(builder::addPiece);
+                            list.forEach(structurePiecesBuilder::addPiece);
                         }
                     }
                 )
@@ -238,7 +238,7 @@ public class JigsawPlacement {
             pos,
             false,
             Optional.empty(),
-            128,
+            new JigsawStructure.MaxDistance(128),
             PoolAliasLookup.EMPTY,
             JigsawStructure.DEFAULT_DIMENSION_PADDING,
             JigsawStructure.DEFAULT_LIQUID_SETTINGS

@@ -17,15 +17,11 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public class VertexFormat {
     public static final int UNKNOWN_ELEMENT = -1;
-    private static final boolean USE_STAGING_BUFFER_WORKAROUND = Util.getPlatform() == Util.OS.WINDOWS && Util.isAarch64();
-    @Nullable
-    private static GpuBuffer UPLOAD_STAGING_BUFFER;
     private final List<VertexFormatElement> elements;
     private final List<String> names;
     private final int vertexSize;
@@ -113,24 +109,13 @@ public class VertexFormat {
 
     private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer buffer, ByteBuffer data, int usage, Supplier<String> label) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        if (buffer == null) {
-            buffer = gpuDevice.createBuffer(label, usage, data);
-        } else {
-            CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
-            if (buffer.size() < data.remaining()) {
+        if (GraphicsWorkarounds.get(gpuDevice).alwaysCreateFreshImmediateBuffer()) {
+            if (buffer != null) {
                 buffer.close();
-                buffer = gpuDevice.createBuffer(label, usage, data);
-            } else {
-                commandEncoder.writeToBuffer(buffer.slice(), data);
             }
-        }
 
-        return buffer;
-    }
-
-    private GpuBuffer uploadToBufferWithWorkaround(@Nullable GpuBuffer buffer, ByteBuffer data, int usage, Supplier<String> label) {
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        if (USE_STAGING_BUFFER_WORKAROUND) {
+            return gpuDevice.createBuffer(label, usage, data);
+        } else {
             if (buffer == null) {
                 buffer = gpuDevice.createBuffer(label, usage, data);
             } else {
@@ -139,32 +124,21 @@ public class VertexFormat {
                     buffer.close();
                     buffer = gpuDevice.createBuffer(label, usage, data);
                 } else {
-                    UPLOAD_STAGING_BUFFER = uploadToBuffer(UPLOAD_STAGING_BUFFER, data, usage, label);
-                    commandEncoder.copyToBuffer(UPLOAD_STAGING_BUFFER.slice(0, data.remaining()), buffer.slice(0, data.remaining()));
+                    commandEncoder.writeToBuffer(buffer.slice(), data);
                 }
             }
 
             return buffer;
-        } else if (GraphicsWorkarounds.get(gpuDevice).alwaysCreateFreshImmediateBuffer()) {
-            if (buffer != null) {
-                buffer.close();
-            }
-
-            return gpuDevice.createBuffer(label, usage, data);
-        } else {
-            return uploadToBuffer(buffer, data, usage, label);
         }
     }
 
     public GpuBuffer uploadImmediateVertexBuffer(ByteBuffer buffer) {
-        this.immediateDrawVertexBuffer = this.uploadToBufferWithWorkaround(
-            this.immediateDrawVertexBuffer, buffer, 40, () -> "Immediate vertex buffer for " + this
-        );
+        this.immediateDrawVertexBuffer = uploadToBuffer(this.immediateDrawVertexBuffer, buffer, 40, () -> "Immediate vertex buffer for " + this);
         return this.immediateDrawVertexBuffer;
     }
 
     public GpuBuffer uploadImmediateIndexBuffer(ByteBuffer buffer) {
-        this.immediateDrawIndexBuffer = this.uploadToBufferWithWorkaround(this.immediateDrawIndexBuffer, buffer, 72, () -> "Immediate index buffer for " + this);
+        this.immediateDrawIndexBuffer = uploadToBuffer(this.immediateDrawIndexBuffer, buffer, 72, () -> "Immediate index buffer for " + this);
         return this.immediateDrawIndexBuffer;
     }
 

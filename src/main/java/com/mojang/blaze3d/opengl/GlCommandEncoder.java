@@ -17,7 +17,6 @@ import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.OptionalDouble;
@@ -284,19 +283,19 @@ public class GlCommandEncoder implements CommandEncoder {
             );
         }
 
-        if (slice.length() + slice.offset() > glBuffer.size) {
+        if (slice.length() + slice.offset() > glBuffer.size()) {
             throw new IllegalArgumentException(
                 "Cannot write more data than this buffer can hold (attempting to write "
                     + i
                     + " bytes at offset "
                     + slice.offset()
                     + " to "
-                    + glBuffer.size
+                    + glBuffer.size()
                     + " size buffer)"
             );
         }
 
-        this.device.directStateAccess().bufferSubData(glBuffer.handle, slice.offset(), buffer);
+        this.device.directStateAccess().bufferSubData(glBuffer.handle, slice.offset(), buffer, glBuffer.usage());
     }
 
     @Override
@@ -327,14 +326,14 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Buffer is not writable");
         }
 
-        if (slice.offset() + slice.length() > glBuffer.size) {
+        if (slice.offset() + slice.length() > glBuffer.size()) {
             throw new IllegalArgumentException(
                 "Cannot map more data than this buffer can hold (attempting to map "
                     + slice.length()
                     + " bytes at offset "
                     + slice.offset()
                     + " from "
-                    + glBuffer.size
+                    + glBuffer.size()
                     + " size buffer)"
             );
         }
@@ -362,8 +361,8 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Source buffer already closed");
         }
 
-        if ((glBuffer.usage() & 8) == 0) {
-            throw new IllegalStateException("Source buffer needs USAGE_COPY_DST to be a destination for a copy");
+        if ((glBuffer.usage() & 16) == 0) {
+            throw new IllegalStateException("Source buffer needs USAGE_COPY_SRC to be a source for a copy");
         }
 
         GlBuffer glBuffer2 = (GlBuffer)target.buffer();
@@ -381,26 +380,26 @@ public class GlCommandEncoder implements CommandEncoder {
             );
         }
 
-        if (source.offset() + source.length() > glBuffer.size) {
+        if (source.offset() + source.length() > glBuffer.size()) {
             throw new IllegalArgumentException(
                 "Cannot copy more data than the source buffer holds (attempting to copy "
                     + source.length()
                     + " bytes at offset "
                     + source.offset()
                     + " from "
-                    + glBuffer.size
+                    + glBuffer.size()
                     + " size buffer)"
             );
         }
 
-        if (target.offset() + target.length() > glBuffer2.size) {
+        if (target.offset() + target.length() > glBuffer2.size()) {
             throw new IllegalArgumentException(
                 "Cannot copy more data than the target buffer can hold (attempting to copy "
                     + target.length()
                     + " bytes at offset "
                     + target.offset()
                     + " to "
-                    + glBuffer2.size
+                    + glBuffer2.size()
                     + " size buffer)"
             );
         }
@@ -508,16 +507,24 @@ public class GlCommandEncoder implements CommandEncoder {
 
     @Override
     public void writeToTexture(
-        GpuTexture texture, IntBuffer buffer, NativeImage.Format format, int mipLevel, int depthOrLayer, int x, int y, int width, int height
+        GpuTexture texture, ByteBuffer buffer, NativeImage.Format format, int mipLevel, int depthOrLayer, int x, int y, int width, int height
     ) {
         if (this.inRenderPass) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
         if (mipLevel >= 0 && mipLevel < texture.getMipLevels()) {
-            if (width * height > buffer.remaining()) {
+            if (width * height * format.components() > buffer.remaining()) {
                 throw new IllegalArgumentException(
-                    "Copy would overrun the source buffer (remaining length of " + buffer.remaining() + ", but copy is " + width + "x" + height + ")"
+                    "Copy would overrun the source buffer (remaining length of "
+                        + buffer.remaining()
+                        + ", but copy is "
+                        + width
+                        + "x"
+                        + height
+                        + " of format "
+                        + format
+                        + ")"
                 );
             }
 
@@ -846,15 +853,16 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
                 }
 
-                if (renderPass.vertexBuffers[0] == null) {
-                    throw new IllegalStateException("Missing vertex buffer at slot 0");
+                GlRenderPipeline glRenderPipeline = renderPass.pipeline;
+                if (renderPass.vertexBuffers[0] == null && glRenderPipeline != null && !glRenderPipeline.info().getVertexFormat().getElements().isEmpty()) {
+                    throw new IllegalStateException("Vertex format contains elements but vertex buffer at slot 0 is null");
                 }
 
-                if (renderPass.vertexBuffers[0].isClosed()) {
+                if (renderPass.vertexBuffers[0] != null && renderPass.vertexBuffers[0].isClosed()) {
                     throw new IllegalStateException("Vertex buffer at slot 0 has been closed!");
                 }
 
-                if ((renderPass.vertexBuffers[0].usage() & 32) == 0) {
+                if (renderPass.vertexBuffers[0] != null && (renderPass.vertexBuffers[0].usage() & 32) == 0) {
                     throw new IllegalStateException("Vertex buffer must have GpuBuffer.USAGE_VERTEX!");
                 }
             }

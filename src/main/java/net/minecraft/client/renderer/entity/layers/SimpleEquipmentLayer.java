@@ -5,7 +5,7 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
@@ -21,6 +21,25 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
     private final Function<S, ItemStack> itemGetter;
     private final EM adultModel;
     private final EM babyModel;
+    private final int order;
+
+    public SimpleEquipmentLayer(
+        RenderLayerParent<S, RM> renderer,
+        EquipmentLayerRenderer equipmentRenderer,
+        EquipmentClientInfo.LayerType layer,
+        Function<S, ItemStack> itemGetter,
+        EM adultModel,
+        EM babyModel,
+        int order
+    ) {
+        super(renderer);
+        this.equipmentRenderer = equipmentRenderer;
+        this.layer = layer;
+        this.itemGetter = itemGetter;
+        this.adultModel = adultModel;
+        this.babyModel = babyModel;
+        this.order = order;
+    }
 
     public SimpleEquipmentLayer(
         RenderLayerParent<S, RM> renderer,
@@ -30,31 +49,28 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
         EM adultModel,
         EM babyModel
     ) {
-        super(renderer);
-        this.equipmentRenderer = equipmentRenderer;
-        this.layer = layer;
-        this.itemGetter = itemGetter;
-        this.adultModel = adultModel;
-        this.babyModel = babyModel;
+        this(renderer, equipmentRenderer, layer, itemGetter, adultModel, babyModel, 0);
     }
 
-    public SimpleEquipmentLayer(
-        RenderLayerParent<S, RM> renderer,
-        EquipmentLayerRenderer equipmentRenderer,
-        EM model,
-        EquipmentClientInfo.LayerType layer,
-        Function<S, ItemStack> itemGetter
-    ) {
-        this(renderer, equipmentRenderer, layer, itemGetter, model, model);
-    }
-
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, S renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
         ItemStack itemStack = this.itemGetter.apply(renderState);
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
             EM entityModel = renderState.isBaby ? this.babyModel : this.adultModel;
-            entityModel.setupAnim(renderState);
-            this.equipmentRenderer.renderLayers(this.layer, equippable.assetId().get(), entityModel, itemStack, poseStack, bufferSource, packedLight);
+            this.equipmentRenderer
+                .renderLayers(
+                    this.layer,
+                    equippable.assetId().get(),
+                    entityModel,
+                    renderState,
+                    itemStack,
+                    poseStack,
+                    nodeCollector,
+                    packedLight,
+                    null,
+                    renderState.outlineColor,
+                    this.order
+                );
         }
     }
 }

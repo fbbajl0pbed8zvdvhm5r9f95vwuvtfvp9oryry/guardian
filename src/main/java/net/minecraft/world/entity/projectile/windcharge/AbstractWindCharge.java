@@ -103,7 +103,7 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             Vec3i vec3i = result.getDirection().getUnitVec3i();
             Vec3 vec3 = Vec3.atLowerCornerOf(vec3i).multiply(0.25, 0.25, 0.25);
             Vec3 vec32 = result.getLocation().add(vec3);
@@ -118,7 +118,7 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.discard();
         }
     }
@@ -157,7 +157,7 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
      */
     @Override
     public void tick() {
-        if (!this.level().isClientSide && this.getBlockY() > this.level().getMaxY() + 30) {
+        if (!this.level().isClientSide() && this.getBlockY() > this.level().getMaxY() + 30) {
             this.explode(this.position());
             this.discard();
         } else {

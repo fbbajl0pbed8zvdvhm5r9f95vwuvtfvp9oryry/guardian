@@ -1,5 +1,6 @@
 package net.minecraft.client.model;
 
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.animation.KeyframeAnimation;
@@ -50,7 +51,7 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
         this.jumpAnimation = BreezeAnimation.JUMP.bake(root);
     }
 
-    public static LayerDefinition createBodyLayer(int width, int height) {
+    private static MeshDefinition createBaseMesh() {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
         PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
@@ -116,7 +117,25 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
                 .addBox(-2.5F, -8.0F, -2.5F, 5.0F, 8.0F, 5.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, -6.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, width, height);
+        return meshDefinition;
+    }
+
+    public static LayerDefinition createBodyLayer() {
+        MeshDefinition meshDefinition = createBaseMesh();
+        meshDefinition.getRoot().retainPartsAndChildren(Set.of("head", "rods"));
+        return LayerDefinition.create(meshDefinition, 32, 32);
+    }
+
+    public static LayerDefinition createWindLayer() {
+        MeshDefinition meshDefinition = createBaseMesh();
+        meshDefinition.getRoot().retainPartsAndChildren(Set.of("wind_body"));
+        return LayerDefinition.create(meshDefinition, 128, 128);
+    }
+
+    public static LayerDefinition createEyesLayer() {
+        MeshDefinition meshDefinition = createBaseMesh();
+        meshDefinition.getRoot().retainPartsAndChildren(Set.of("eyes"));
+        return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
     public void setupAnim(BreezeRenderState renderState) {

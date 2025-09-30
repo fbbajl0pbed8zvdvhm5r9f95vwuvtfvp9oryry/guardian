@@ -50,7 +50,7 @@ public class Blocks {
     private static final BlockBehaviour.StatePredicate NOT_EXTENDED_PISTON = (blockStatex, blockGetter, blockPos) -> !blockStatex.getValue(
         PistonBaseBlock.EXTENDED
     );
-    public static final Block AIR = register("air", AirBlock::new, BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().air());
+    public static final Block AIR = register("air", AirBlock::new, BlockBehaviour.Properties.of().replaceable().noCollision().noLootTable().air());
     public static final Block STONE = register(
         "stone",
         BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 6.0F)
@@ -187,7 +187,7 @@ public class Blocks {
         properties -> new SaplingBlock(TreeGrower.OAK, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -198,7 +198,7 @@ public class Blocks {
         properties -> new SaplingBlock(TreeGrower.SPRUCE, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -209,7 +209,7 @@ public class Blocks {
         properties -> new SaplingBlock(TreeGrower.BIRCH, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -220,7 +220,7 @@ public class Blocks {
         properties -> new SaplingBlock(TreeGrower.JUNGLE, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -231,7 +231,7 @@ public class Blocks {
         properties -> new SaplingBlock(TreeGrower.ACACIA, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -242,7 +242,7 @@ public class Blocks {
         properties -> new SaplingBlock(TreeGrower.CHERRY, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PINK)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.CHERRY_SAPLING)
@@ -253,7 +253,7 @@ public class Blocks {
         properties -> new SaplingBlock(TreeGrower.DARK_OAK, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -264,7 +264,7 @@ public class Blocks {
         properties -> new SaplingBlock(TreeGrower.PALE_OAK, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -275,7 +275,7 @@ public class Blocks {
         properties -> new MangrovePropaguleBlock(TreeGrower.MANGROVE, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -297,7 +297,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.WATER)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .strength(100.0F)
             .pushReaction(PushReaction.DESTROY)
             .noLootTable()
@@ -310,7 +310,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.FIRE)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .strength(100.0F)
             .lightLevel(blockStatex -> 15)
@@ -700,10 +700,10 @@ public class Blocks {
     public static final Block RED_BED = registerBed("red_bed", DyeColor.RED);
     public static final Block BLACK_BED = registerBed("black_bed", DyeColor.BLACK);
     public static final Block POWERED_RAIL = register(
-        "powered_rail", PoweredRailBlock::new, BlockBehaviour.Properties.of().noCollission().strength(0.7F).sound(SoundType.METAL)
+        "powered_rail", PoweredRailBlock::new, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(SoundType.METAL)
     );
     public static final Block DETECTOR_RAIL = register(
-        "detector_rail", DetectorRailBlock::new, BlockBehaviour.Properties.of().noCollission().strength(0.7F).sound(SoundType.METAL)
+        "detector_rail", DetectorRailBlock::new, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(SoundType.METAL)
     );
     public static final Block STICKY_PISTON = register("sticky_piston", properties -> new PistonBaseBlock(true, properties), pistonProperties());
     public static final Block COBWEB = register(
@@ -713,7 +713,7 @@ public class Blocks {
             .mapColor(MapColor.WOOL)
             .sound(SoundType.COBWEB)
             .forceSolidOn()
-            .noCollission()
+            .noCollision()
             .requiresCorrectToolForDrops()
             .strength(4.0F)
             .pushReaction(PushReaction.DESTROY)
@@ -724,7 +724,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XYZ)
@@ -737,7 +737,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XYZ)
@@ -750,7 +750,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .ignitedByLava()
@@ -762,7 +762,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .ignitedByLava()
@@ -774,7 +774,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_YELLOW)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .ignitedByLava()
@@ -787,7 +787,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_YELLOW)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .ignitedByLava()
@@ -800,7 +800,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.WATER)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WET_GRASS)
             .pushReaction(PushReaction.DESTROY)
@@ -811,7 +811,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.WATER)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WET_GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -977,7 +977,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.SATURATION, 0.35F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -988,7 +988,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.NIGHT_VISION, 5.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -999,7 +999,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.NIGHT_VISION, 5.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1010,7 +1010,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.SATURATION, 0.35F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1021,7 +1021,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.FIRE_RESISTANCE, 3.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1032,7 +1032,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.BLINDNESS, 11.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1043,7 +1043,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.WEAKNESS, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1054,7 +1054,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.WEAKNESS, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1065,7 +1065,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.WEAKNESS, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1076,7 +1076,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.WEAKNESS, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1087,7 +1087,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.REGENERATION, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1098,7 +1098,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.JUMP_BOOST, 5.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1109,7 +1109,7 @@ public class Blocks {
         properties -> new WitherRoseBlock(MobEffects.WITHER, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1120,7 +1120,7 @@ public class Blocks {
         properties -> new FlowerBlock(MobEffects.POISON, 11.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -1131,7 +1131,7 @@ public class Blocks {
         properties -> new MushroomBlock(TreeFeatures.HUGE_BROWN_MUSHROOM, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BROWN)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -1144,7 +1144,7 @@ public class Blocks {
         properties -> new MushroomBlock(TreeFeatures.HUGE_RED_MUSHROOM, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_RED)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -1192,6 +1192,66 @@ public class Blocks {
             .sound(SoundType.CHISELED_BOOKSHELF)
             .ignitedByLava()
     );
+    public static final Block ACACIA_SHELF = register(
+        "acacia_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block BAMBOO_SHELF = register(
+        "bamboo_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block BIRCH_SHELF = register(
+        "birch_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block CHERRY_SHELF = register(
+        "cherry_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block CRIMSON_SHELF = register(
+        "crimson_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block DARK_OAK_SHELF = register(
+        "dark_oak_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block JUNGLE_SHELF = register(
+        "jungle_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block MANGROVE_SHELF = register(
+        "mangrove_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block OAK_SHELF = register(
+        "oak_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block PALE_OAK_SHELF = register(
+        "pale_oak_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block SPRUCE_SHELF = register(
+        "spruce_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block WARPED_SHELF = register(
+        "warped_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
     public static final Block MOSSY_COBBLESTONE = register(
         "mossy_cobblestone",
         BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2.0F, 6.0F)
@@ -1207,12 +1267,12 @@ public class Blocks {
     public static final Block TORCH = register(
         "torch",
         properties -> new TorchBlock(ParticleTypes.FLAME, properties),
-        BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(blockStatex -> 14).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().noCollision().instabreak().lightLevel(blockStatex -> 14).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block WALL_TORCH = register(
         "wall_torch",
         properties -> new WallTorchBlock(ParticleTypes.FLAME, properties),
-        wallVariant(TORCH, true).noCollission().instabreak().lightLevel(blockStatex -> 14).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+        wallVariant(TORCH, true).noCollision().instabreak().lightLevel(blockStatex -> 14).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block FIRE = register(
         "fire",
@@ -1220,7 +1280,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.FIRE)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .lightLevel(blockStatex -> 15)
             .sound(SoundType.WOOL)
@@ -1232,7 +1292,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_LIGHT_BLUE)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .lightLevel(blockStatex -> 10)
             .sound(SoundType.WOOL)
@@ -1257,11 +1317,11 @@ public class Blocks {
     public static final Block OAK_STAIRS = registerLegacyStair("oak_stairs", OAK_PLANKS);
     public static final Block CHEST = register(
         "chest",
-        properties -> new ChestBlock(() -> BlockEntityType.CHEST, properties),
+        properties -> new ChestBlock(() -> BlockEntityType.CHEST, SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, properties),
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).ignitedByLava()
     );
     public static final Block REDSTONE_WIRE = register(
-        "redstone_wire", RedStoneWireBlock::new, BlockBehaviour.Properties.of().noCollission().instabreak().pushReaction(PushReaction.DESTROY)
+        "redstone_wire", RedStoneWireBlock::new, BlockBehaviour.Properties.of().noCollision().instabreak().pushReaction(PushReaction.DESTROY)
     );
     public static final Block DIAMOND_ORE = register(
         "diamond_ore",
@@ -1286,7 +1346,7 @@ public class Blocks {
         CropBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(blockStatex -> blockStatex.getValue(CropBlock.AGE) >= 6 ? MapColor.COLOR_YELLOW : MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.CROP)
@@ -1316,13 +1376,7 @@ public class Blocks {
     public static final Block OAK_SIGN = register(
         "oak_sign",
         properties -> new StandingSignBlock(WoodType.OAK, properties),
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.WOOD)
-            .forceSolidOn()
-            .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
-            .strength(1.0F)
-            .ignitedByLava()
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(1.0F).ignitedByLava()
     );
     public static final Block SPRUCE_SIGN = register(
         "spruce_sign",
@@ -1331,20 +1385,14 @@ public class Blocks {
             .mapColor(SPRUCE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
     public static final Block BIRCH_SIGN = register(
         "birch_sign",
         properties -> new StandingSignBlock(WoodType.BIRCH, properties),
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.SAND)
-            .forceSolidOn()
-            .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
-            .strength(1.0F)
-            .ignitedByLava()
+        BlockBehaviour.Properties.of().mapColor(MapColor.SAND).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(1.0F).ignitedByLava()
     );
     public static final Block ACACIA_SIGN = register(
         "acacia_sign",
@@ -1353,7 +1401,7 @@ public class Blocks {
             .mapColor(MapColor.COLOR_ORANGE)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1364,7 +1412,7 @@ public class Blocks {
             .mapColor(CHERRY_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1375,7 +1423,7 @@ public class Blocks {
             .mapColor(JUNGLE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1386,7 +1434,7 @@ public class Blocks {
             .mapColor(DARK_OAK_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1397,7 +1445,7 @@ public class Blocks {
             .mapColor(PALE_OAK_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1408,7 +1456,7 @@ public class Blocks {
             .mapColor(MANGROVE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1419,7 +1467,7 @@ public class Blocks {
             .mapColor(BAMBOO_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1439,12 +1487,12 @@ public class Blocks {
         LadderBlock::new,
         BlockBehaviour.Properties.of().forceSolidOff().strength(0.4F).sound(SoundType.LADDER).noOcclusion().pushReaction(PushReaction.DESTROY)
     );
-    public static final Block RAIL = register("rail", RailBlock::new, BlockBehaviour.Properties.of().noCollission().strength(0.7F).sound(SoundType.METAL));
+    public static final Block RAIL = register("rail", RailBlock::new, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(SoundType.METAL));
     public static final Block COBBLESTONE_STAIRS = registerLegacyStair("cobblestone_stairs", COBBLESTONE);
     public static final Block OAK_WALL_SIGN = register(
         "oak_wall_sign",
         properties -> new WallSignBlock(WoodType.OAK, properties),
-        wallVariant(OAK_SIGN, true).mapColor(MapColor.WOOD).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()
+        wallVariant(OAK_SIGN, true).mapColor(MapColor.WOOD).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(1.0F).ignitedByLava()
     );
     public static final Block SPRUCE_WALL_SIGN = register(
         "spruce_wall_sign",
@@ -1453,14 +1501,14 @@ public class Blocks {
             .mapColor(SPRUCE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
     public static final Block BIRCH_WALL_SIGN = register(
         "birch_wall_sign",
         properties -> new WallSignBlock(WoodType.BIRCH, properties),
-        wallVariant(BIRCH_SIGN, true).mapColor(MapColor.SAND).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()
+        wallVariant(BIRCH_SIGN, true).mapColor(MapColor.SAND).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(1.0F).ignitedByLava()
     );
     public static final Block ACACIA_WALL_SIGN = register(
         "acacia_wall_sign",
@@ -1469,7 +1517,7 @@ public class Blocks {
             .mapColor(MapColor.COLOR_ORANGE)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1480,7 +1528,7 @@ public class Blocks {
             .mapColor(CHERRY_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1491,7 +1539,7 @@ public class Blocks {
             .mapColor(JUNGLE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1502,7 +1550,7 @@ public class Blocks {
             .mapColor(DARK_OAK_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1513,7 +1561,7 @@ public class Blocks {
             .mapColor(PALE_OAK_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1524,7 +1572,7 @@ public class Blocks {
             .mapColor(MANGROVE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1535,7 +1583,7 @@ public class Blocks {
             .mapColor(BAMBOO_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1546,7 +1594,7 @@ public class Blocks {
             .mapColor(OAK_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1557,20 +1605,14 @@ public class Blocks {
             .mapColor(SPRUCE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
     public static final Block BIRCH_HANGING_SIGN = register(
         "birch_hanging_sign",
         properties -> new CeilingHangingSignBlock(WoodType.BIRCH, properties),
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.SAND)
-            .forceSolidOn()
-            .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
-            .strength(1.0F)
-            .ignitedByLava()
+        BlockBehaviour.Properties.of().mapColor(MapColor.SAND).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(1.0F).ignitedByLava()
     );
     public static final Block ACACIA_HANGING_SIGN = register(
         "acacia_hanging_sign",
@@ -1579,7 +1621,7 @@ public class Blocks {
             .mapColor(MapColor.COLOR_ORANGE)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1590,7 +1632,7 @@ public class Blocks {
             .mapColor(MapColor.TERRACOTTA_PINK)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1601,7 +1643,7 @@ public class Blocks {
             .mapColor(JUNGLE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1612,7 +1654,7 @@ public class Blocks {
             .mapColor(DARK_OAK_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1623,19 +1665,19 @@ public class Blocks {
             .mapColor(PALE_OAK_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
     public static final Block CRIMSON_HANGING_SIGN = register(
         "crimson_hanging_sign",
         properties -> new CeilingHangingSignBlock(WoodType.CRIMSON, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F)
+        BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(1.0F)
     );
     public static final Block WARPED_HANGING_SIGN = register(
         "warped_hanging_sign",
         properties -> new CeilingHangingSignBlock(WoodType.WARPED, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F)
+        BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(1.0F)
     );
     public static final Block MANGROVE_HANGING_SIGN = register(
         "mangrove_hanging_sign",
@@ -1644,7 +1686,7 @@ public class Blocks {
             .mapColor(MANGROVE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1655,7 +1697,7 @@ public class Blocks {
             .mapColor(MapColor.COLOR_YELLOW)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1666,7 +1708,7 @@ public class Blocks {
             .mapColor(OAK_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1677,7 +1719,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1688,7 +1730,7 @@ public class Blocks {
             .mapColor(MapColor.SAND)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1699,7 +1741,7 @@ public class Blocks {
             .mapColor(MapColor.COLOR_ORANGE)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1710,7 +1752,7 @@ public class Blocks {
             .mapColor(MapColor.TERRACOTTA_PINK)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1721,7 +1763,7 @@ public class Blocks {
             .mapColor(JUNGLE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1732,7 +1774,7 @@ public class Blocks {
             .mapColor(DARK_OAK_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1743,7 +1785,7 @@ public class Blocks {
             .mapColor(PALE_OAK_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1754,7 +1796,7 @@ public class Blocks {
             .mapColor(MANGROVE_LOG.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
@@ -1765,13 +1807,13 @@ public class Blocks {
             .mapColor(MapColor.CRIMSON_STEM)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
     );
     public static final Block WARPED_WALL_HANGING_SIGN = register(
         "warped_wall_hanging_sign",
         properties -> new WallHangingSignBlock(WoodType.WARPED, properties),
-        wallVariant(WARPED_HANGING_SIGN, true).mapColor(MapColor.WARPED_STEM).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F)
+        wallVariant(WARPED_HANGING_SIGN, true).mapColor(MapColor.WARPED_STEM).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(1.0F)
     );
     public static final Block BAMBOO_WALL_HANGING_SIGN = register(
         "bamboo_wall_hanging_sign",
@@ -1780,12 +1822,12 @@ public class Blocks {
             .mapColor(MapColor.COLOR_YELLOW)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .ignitedByLava()
     );
     public static final Block LEVER = register(
-        "lever", LeverBlock::new, BlockBehaviour.Properties.of().noCollission().strength(0.5F).sound(SoundType.STONE).pushReaction(PushReaction.DESTROY)
+        "lever", LeverBlock::new, BlockBehaviour.Properties.of().noCollision().strength(0.5F).sound(SoundType.STONE).pushReaction(PushReaction.DESTROY)
     );
     public static final Block STONE_PRESSURE_PLATE = register(
         "stone_pressure_plate",
@@ -1794,7 +1836,7 @@ public class Blocks {
             .mapColor(MapColor.STONE)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .pushReaction(PushReaction.DESTROY)
     );
@@ -1810,7 +1852,7 @@ public class Blocks {
             .mapColor(OAK_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1822,7 +1864,7 @@ public class Blocks {
             .mapColor(SPRUCE_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1834,7 +1876,7 @@ public class Blocks {
             .mapColor(BIRCH_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1846,7 +1888,7 @@ public class Blocks {
             .mapColor(JUNGLE_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1858,7 +1900,7 @@ public class Blocks {
             .mapColor(ACACIA_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1870,7 +1912,7 @@ public class Blocks {
             .mapColor(CHERRY_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1882,7 +1924,7 @@ public class Blocks {
             .mapColor(DARK_OAK_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1894,7 +1936,7 @@ public class Blocks {
             .mapColor(PALE_OAK_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1906,7 +1948,7 @@ public class Blocks {
             .mapColor(MANGROVE_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1918,7 +1960,7 @@ public class Blocks {
             .mapColor(BAMBOO_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -1942,12 +1984,12 @@ public class Blocks {
     public static final Block REDSTONE_TORCH = register(
         "redstone_torch",
         RedstoneTorchBlock::new,
-        BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(litBlockEmission(7)).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().noCollision().instabreak().lightLevel(litBlockEmission(7)).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block REDSTONE_WALL_TORCH = register(
         "redstone_wall_torch",
         RedstoneWallTorchBlock::new,
-        wallVariant(REDSTONE_TORCH, true).noCollission().instabreak().lightLevel(litBlockEmission(7)).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+        wallVariant(REDSTONE_TORCH, true).noCollision().instabreak().lightLevel(litBlockEmission(7)).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block STONE_BUTTON = register("stone_button", properties -> new ButtonBlock(BlockSetType.STONE, 20, properties), buttonProperties());
     public static final Block SNOW = register(
@@ -1990,7 +2032,7 @@ public class Blocks {
         CactusFlowerBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PINK)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .ignitedByLava()
             .sound(SoundType.CACTUS_FLOWER)
@@ -2004,7 +2046,7 @@ public class Blocks {
         SugarCaneBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -2076,12 +2118,22 @@ public class Blocks {
     public static final Block SOUL_TORCH = register(
         "soul_torch",
         properties -> new TorchBlock(ParticleTypes.SOUL_FIRE_FLAME, properties),
-        BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(blockStatex -> 10).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().noCollision().instabreak().lightLevel(blockStatex -> 10).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block SOUL_WALL_TORCH = register(
         "soul_wall_torch",
         properties -> new WallTorchBlock(ParticleTypes.SOUL_FIRE_FLAME, properties),
-        wallVariant(SOUL_TORCH, true).noCollission().instabreak().lightLevel(blockStatex -> 10).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+        wallVariant(SOUL_TORCH, true).noCollision().instabreak().lightLevel(blockStatex -> 10).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block COPPER_TORCH = register(
+        "copper_torch",
+        properties -> new TorchBlock(ParticleTypes.COPPER_FIRE_FLAME, properties),
+        BlockBehaviour.Properties.of().noCollision().instabreak().lightLevel(blockStatex -> 14).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block COPPER_WALL_TORCH = register(
+        "copper_wall_torch",
+        properties -> new WallTorchBlock(ParticleTypes.COPPER_FIRE_FLAME, properties),
+        wallVariant(COPPER_TORCH, true).noCollision().instabreak().lightLevel(blockStatex -> 14).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block GLOWSTONE = register(
         "glowstone",
@@ -2097,7 +2149,7 @@ public class Blocks {
         "nether_portal",
         NetherPortalBlock::new,
         BlockBehaviour.Properties.of()
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .strength(-1.0F)
             .sound(SoundType.GLASS)
@@ -2323,10 +2375,24 @@ public class Blocks {
     public static final Block IRON_BARS = register(
         "iron_bars", IronBarsBlock::new, BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.IRON).noOcclusion()
     );
-    public static final Block CHAIN = register(
-        "chain",
+    public static final WeatheringCopperBlocks COPPER_BARS = WeatheringCopperBlocks.create(
+        "copper_bars",
+        Blocks::register,
+        IronBarsBlock::new,
+        WeatheringCopperBarsBlock::new,
+        weatherState -> BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.COPPER).noOcclusion()
+    );
+    public static final Block IRON_CHAIN = register(
+        "iron_chain",
         ChainBlock::new,
         BlockBehaviour.Properties.of().forceSolidOn().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.CHAIN).noOcclusion()
+    );
+    public static final WeatheringCopperBlocks COPPER_CHAIN = WeatheringCopperBlocks.create(
+        "copper_chain",
+        Blocks::register,
+        ChainBlock::new,
+        WeatheringCopperChainBlock::new,
+        weatherState -> BlockBehaviour.Properties.of().forceSolidOn().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.CHAIN).noOcclusion()
     );
     public static final Block GLASS_PANE = register(
         "glass_pane",
@@ -2352,12 +2418,12 @@ public class Blocks {
         properties -> new AttachedStemBlock(
             net.minecraft.references.Blocks.PUMPKIN_STEM, net.minecraft.references.Blocks.PUMPKIN, Items.PUMPKIN_SEEDS, properties
         ),
-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block ATTACHED_MELON_STEM = register(
         net.minecraft.references.Blocks.ATTACHED_MELON_STEM,
         properties -> new AttachedStemBlock(net.minecraft.references.Blocks.MELON_STEM, net.minecraft.references.Blocks.MELON, Items.MELON_SEEDS, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block PUMPKIN_STEM = register(
         net.minecraft.references.Blocks.PUMPKIN_STEM,
@@ -2366,7 +2432,7 @@ public class Blocks {
         ),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.HARD_CROP)
@@ -2377,7 +2443,7 @@ public class Blocks {
         properties -> new StemBlock(net.minecraft.references.Blocks.MELON, net.minecraft.references.Blocks.ATTACHED_MELON_STEM, Items.MELON_SEEDS, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.HARD_CROP)
@@ -2389,7 +2455,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .strength(0.2F)
             .sound(SoundType.VINE)
@@ -2402,7 +2468,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.GLOW_LICHEN)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .strength(0.2F)
             .sound(SoundType.GLOW_LICHEN)
             .lightLevel(GlowLichenBlock.emission(7))
@@ -2415,7 +2481,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_ORANGE)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .sound(SoundType.RESIN)
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)
@@ -2506,12 +2572,7 @@ public class Blocks {
     public static final Block NETHER_WART = register(
         "nether_wart",
         NetherWartBlock::new,
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_RED)
-            .noCollission()
-            .randomTicks()
-            .sound(SoundType.NETHER_WART)
-            .pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noCollision().randomTicks().sound(SoundType.NETHER_WART).pushReaction(PushReaction.DESTROY)
     );
     public static final Block ENCHANTING_TABLE = register(
         "enchanting_table",
@@ -2549,7 +2610,7 @@ public class Blocks {
         EndPortalBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK)
-            .noCollission()
+            .noCollision()
             .lightLevel(blockStatex -> 15)
             .strength(-1.0F, 3600000.0F)
             .noLootTable()
@@ -2618,12 +2679,10 @@ public class Blocks {
         BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(22.5F, 600.0F).lightLevel(blockStatex -> 7)
     );
     public static final Block TRIPWIRE_HOOK = register(
-        "tripwire_hook", TripWireHookBlock::new, BlockBehaviour.Properties.of().noCollission().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
+        "tripwire_hook", TripWireHookBlock::new, BlockBehaviour.Properties.of().noCollision().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block TRIPWIRE = register(
-        "tripwire",
-        properties -> new TripWireBlock(TRIPWIRE_HOOK, properties),
-        BlockBehaviour.Properties.of().noCollission().pushReaction(PushReaction.DESTROY)
+        "tripwire", properties -> new TripWireBlock(TRIPWIRE_HOOK, properties), BlockBehaviour.Properties.of().noCollision().pushReaction(PushReaction.DESTROY)
     );
     public static final Block EMERALD_BLOCK = register(
         "emerald_block",
@@ -2731,7 +2790,7 @@ public class Blocks {
         CarrotBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.CROP)
@@ -2742,7 +2801,7 @@ public class Blocks {
         PotatoBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.CROP)
@@ -2866,12 +2925,12 @@ public class Blocks {
     public static final Block LIGHT_WEIGHTED_PRESSURE_PLATE = register(
         "light_weighted_pressure_plate",
         properties -> new WeightedPressurePlateBlock(15, BlockSetType.GOLD, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).forceSolidOn().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).forceSolidOn().noCollision().strength(0.5F).pushReaction(PushReaction.DESTROY)
     );
     public static final Block HEAVY_WEIGHTED_PRESSURE_PLATE = register(
         "heavy_weighted_pressure_plate",
         properties -> new WeightedPressurePlateBlock(150, BlockSetType.IRON, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.METAL).forceSolidOn().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.METAL).forceSolidOn().noCollision().strength(0.5F).pushReaction(PushReaction.DESTROY)
     );
     public static final Block COMPARATOR = register(
         "comparator", ComparatorBlock::new, BlockBehaviour.Properties.of().instabreak().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY)
@@ -2921,7 +2980,7 @@ public class Blocks {
     );
     public static final Block QUARTZ_STAIRS = registerLegacyStair("quartz_stairs", QUARTZ_BLOCK);
     public static final Block ACTIVATOR_RAIL = register(
-        "activator_rail", PoweredRailBlock::new, BlockBehaviour.Properties.of().noCollission().strength(0.7F).sound(SoundType.METAL)
+        "activator_rail", PoweredRailBlock::new, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(SoundType.METAL)
     );
     public static final Block DROPPER = register(
         "dropper",
@@ -3332,7 +3391,7 @@ public class Blocks {
         TallFlowerBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -3344,7 +3403,7 @@ public class Blocks {
         TallFlowerBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -3356,7 +3415,7 @@ public class Blocks {
         TallFlowerBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -3368,7 +3427,7 @@ public class Blocks {
         TallFlowerBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -3381,7 +3440,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -3394,7 +3453,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -3408,7 +3467,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3420,7 +3479,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3432,7 +3491,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3444,7 +3503,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3456,7 +3515,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3468,7 +3527,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3480,7 +3539,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3492,7 +3551,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3504,7 +3563,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3516,7 +3575,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3528,7 +3587,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3540,7 +3599,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3552,7 +3611,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3564,7 +3623,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3576,7 +3635,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3588,7 +3647,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3600,7 +3659,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3612,7 +3671,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3624,7 +3683,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3636,7 +3695,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3648,7 +3707,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3660,7 +3719,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3672,7 +3731,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3684,7 +3743,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3696,7 +3755,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3708,7 +3767,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3720,7 +3779,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3732,7 +3791,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3744,7 +3803,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3756,7 +3815,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3768,7 +3827,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -3780,7 +3839,7 @@ public class Blocks {
             .mapColor(MapColor.WOOD)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.WOOD)
             .ignitedByLava()
@@ -4341,7 +4400,7 @@ public class Blocks {
         TorchflowerCropBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.CROP)
@@ -4352,7 +4411,7 @@ public class Blocks {
         PitcherCropBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.CROP)
@@ -4363,7 +4422,7 @@ public class Blocks {
         DoublePlantBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.CROP)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -4375,7 +4434,7 @@ public class Blocks {
         BeetrootBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.CROP)
@@ -4396,7 +4455,7 @@ public class Blocks {
         EndGatewayBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK)
-            .noCollission()
+            .noCollision()
             .lightLevel(blockStatex -> 15)
             .strength(-1.0F, 3600000.0F)
             .noLootTable()
@@ -4462,7 +4521,7 @@ public class Blocks {
     public static final Block STRUCTURE_VOID = register(
         "structure_void",
         StructureVoidBlock::new,
-        BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().noTerrainParticles().pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().replaceable().noCollision().noLootTable().noTerrainParticles().pushReaction(PushReaction.DESTROY)
     );
     public static final Block OBSERVER = register(
         "observer",
@@ -4834,7 +4893,7 @@ public class Blocks {
         KelpBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.WATER)
-            .noCollission()
+            .noCollision()
             .randomTicks()
             .instabreak()
             .sound(SoundType.WET_GRASS)
@@ -4843,7 +4902,7 @@ public class Blocks {
     public static final Block KELP_PLANT = register(
         "kelp_plant",
         KelpPlantBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WATER).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.WATER).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block DRIED_KELP_BLOCK = register(
         "dried_kelp_block", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.5F, 2.5F).sound(SoundType.GRASS)
@@ -4971,7 +5030,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_BRAIN_CORAL = register(
@@ -4982,7 +5041,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_BUBBLE_CORAL = register(
@@ -4993,7 +5052,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_FIRE_CORAL = register(
@@ -5004,7 +5063,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_HORN_CORAL = register(
@@ -5015,43 +5074,33 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block TUBE_CORAL = register(
         "tube_coral",
         properties -> new CoralPlantBlock(DEAD_TUBE_CORAL, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block BRAIN_CORAL = register(
         "brain_coral",
         properties -> new CoralPlantBlock(DEAD_BRAIN_CORAL, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block BUBBLE_CORAL = register(
         "bubble_coral",
         properties -> new CoralPlantBlock(DEAD_BUBBLE_CORAL, properties),
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_PURPLE)
-            .noCollission()
-            .instabreak()
-            .sound(SoundType.WET_GRASS)
-            .pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block FIRE_CORAL = register(
         "fire_coral",
         properties -> new CoralPlantBlock(DEAD_FIRE_CORAL, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block HORN_CORAL = register(
         "horn_coral",
         properties -> new CoralPlantBlock(DEAD_HORN_CORAL, properties),
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_YELLOW)
-            .noCollission()
-            .instabreak()
-            .sound(SoundType.WET_GRASS)
-            .pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block DEAD_TUBE_CORAL_FAN = register(
         "dead_tube_coral_fan",
@@ -5061,7 +5110,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_BRAIN_CORAL_FAN = register(
@@ -5072,7 +5121,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_BUBBLE_CORAL_FAN = register(
@@ -5083,7 +5132,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_FIRE_CORAL_FAN = register(
@@ -5094,7 +5143,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_HORN_CORAL_FAN = register(
@@ -5105,43 +5154,33 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block TUBE_CORAL_FAN = register(
         "tube_coral_fan",
         properties -> new CoralFanBlock(DEAD_TUBE_CORAL_FAN, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block BRAIN_CORAL_FAN = register(
         "brain_coral_fan",
         properties -> new CoralFanBlock(DEAD_BRAIN_CORAL_FAN, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block BUBBLE_CORAL_FAN = register(
         "bubble_coral_fan",
         properties -> new CoralFanBlock(DEAD_BUBBLE_CORAL_FAN, properties),
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_PURPLE)
-            .noCollission()
-            .instabreak()
-            .sound(SoundType.WET_GRASS)
-            .pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block FIRE_CORAL_FAN = register(
         "fire_coral_fan",
         properties -> new CoralFanBlock(DEAD_FIRE_CORAL_FAN, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block HORN_CORAL_FAN = register(
         "horn_coral_fan",
         properties -> new CoralFanBlock(DEAD_HORN_CORAL_FAN, properties),
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_YELLOW)
-            .noCollission()
-            .instabreak()
-            .sound(SoundType.WET_GRASS)
-            .pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).noCollision().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block DEAD_TUBE_CORAL_WALL_FAN = register(
         "dead_tube_coral_wall_fan",
@@ -5151,7 +5190,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_BRAIN_CORAL_WALL_FAN = register(
@@ -5162,7 +5201,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_BUBBLE_CORAL_WALL_FAN = register(
@@ -5173,7 +5212,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_FIRE_CORAL_WALL_FAN = register(
@@ -5184,7 +5223,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block DEAD_HORN_CORAL_WALL_FAN = register(
@@ -5195,7 +5234,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .instabreak()
     );
     public static final Block TUBE_CORAL_WALL_FAN = register(
@@ -5203,7 +5242,7 @@ public class Blocks {
         properties -> new CoralWallFanBlock(DEAD_TUBE_CORAL_WALL_FAN, properties),
         wallVariant(TUBE_CORAL_FAN, false)
             .mapColor(MapColor.COLOR_BLUE)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WET_GRASS)
             .pushReaction(PushReaction.DESTROY)
@@ -5213,7 +5252,7 @@ public class Blocks {
         properties -> new CoralWallFanBlock(DEAD_BRAIN_CORAL_WALL_FAN, properties),
         wallVariant(BRAIN_CORAL_FAN, false)
             .mapColor(MapColor.COLOR_PINK)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WET_GRASS)
             .pushReaction(PushReaction.DESTROY)
@@ -5223,7 +5262,7 @@ public class Blocks {
         properties -> new CoralWallFanBlock(DEAD_BUBBLE_CORAL_WALL_FAN, properties),
         wallVariant(BUBBLE_CORAL_FAN, false)
             .mapColor(MapColor.COLOR_PURPLE)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WET_GRASS)
             .pushReaction(PushReaction.DESTROY)
@@ -5233,7 +5272,7 @@ public class Blocks {
         properties -> new CoralWallFanBlock(DEAD_FIRE_CORAL_WALL_FAN, properties),
         wallVariant(FIRE_CORAL_FAN, false)
             .mapColor(MapColor.COLOR_RED)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WET_GRASS)
             .pushReaction(PushReaction.DESTROY)
@@ -5243,7 +5282,7 @@ public class Blocks {
         properties -> new CoralWallFanBlock(DEAD_HORN_CORAL_WALL_FAN, properties),
         wallVariant(HORN_CORAL_FAN, false)
             .mapColor(MapColor.COLOR_YELLOW)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WET_GRASS)
             .pushReaction(PushReaction.DESTROY)
@@ -5269,7 +5308,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.HAT)
             .strength(3.0F)
-            .lightLevel(state -> 15)
+            .lightLevel(blockStatex -> 15)
             .noOcclusion()
     );
     public static final Block BAMBOO_SAPLING = register(
@@ -5280,7 +5319,7 @@ public class Blocks {
             .forceSolidOn()
             .randomTicks()
             .instabreak()
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
             .sound(SoundType.BAMBOO_SAPLING)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -5305,15 +5344,15 @@ public class Blocks {
             .isRedstoneConductor(Blocks::never)
     );
     public static final Block POTTED_BAMBOO = register("potted_bamboo", properties -> new FlowerPotBlock(BAMBOO, properties), flowerPotProperties());
-    public static final Block VOID_AIR = register("void_air", AirBlock::new, BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().air());
-    public static final Block CAVE_AIR = register("cave_air", AirBlock::new, BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().air());
+    public static final Block VOID_AIR = register("void_air", AirBlock::new, BlockBehaviour.Properties.of().replaceable().noCollision().noLootTable().air());
+    public static final Block CAVE_AIR = register("cave_air", AirBlock::new, BlockBehaviour.Properties.of().replaceable().noCollision().noLootTable().air());
     public static final Block BUBBLE_COLUMN = register(
         "bubble_column",
         BubbleColumnBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.WATER)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .noLootTable()
             .pushReaction(PushReaction.DESTROY)
             .liquid()
@@ -5392,7 +5431,7 @@ public class Blocks {
         ScaffoldingBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.SAND)
-            .noCollission()
+            .noCollision()
             .sound(SoundType.SCAFFOLDING)
             .dynamicShape()
             .isValidSpawn(Blocks::never)
@@ -5436,7 +5475,6 @@ public class Blocks {
     );
     public static final Block FLETCHING_TABLE = register(
         "fletching_table",
-        FletchingTableBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).ignitedByLava()
     );
     public static final Block GRINDSTONE = register(
@@ -5493,6 +5531,20 @@ public class Blocks {
             .noOcclusion()
             .pushReaction(PushReaction.DESTROY)
     );
+    public static final WeatheringCopperBlocks COPPER_LANTERN = WeatheringCopperBlocks.create(
+        "copper_lantern",
+        Blocks::register,
+        LanternBlock::new,
+        WeatheringLanternBlock::new,
+        weatherState -> BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .forceSolidOn()
+            .strength(3.5F)
+            .sound(SoundType.LANTERN)
+            .lightLevel(blockStatex -> 15)
+            .noOcclusion()
+            .pushReaction(PushReaction.DESTROY)
+    );
     public static final Block CAMPFIRE = register(
         "campfire",
         properties -> new CampfireBlock(true, 1, properties),
@@ -5523,7 +5575,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .randomTicks()
-            .noCollission()
+            .noCollision()
             .sound(SoundType.SWEET_BERRY_BUSH)
             .pushReaction(PushReaction.DESTROY)
     );
@@ -5553,7 +5605,7 @@ public class Blocks {
     public static final Block WARPED_FUNGUS = register(
         "warped_fungus",
         properties -> new FungusBlock(TreeFeatures.WARPED_FUNGUS_PLANTED, WARPED_NYLIUM, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).instabreak().noCollission().sound(SoundType.FUNGUS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).instabreak().noCollision().sound(SoundType.FUNGUS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block WARPED_WART_BLOCK = register(
         "warped_wart_block", BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_WART_BLOCK).strength(1.0F).sound(SoundType.WART_BLOCK)
@@ -5564,7 +5616,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_CYAN)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.ROOTS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -5576,7 +5628,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_CYAN)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.NETHER_SPROUTS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -5608,7 +5660,7 @@ public class Blocks {
     public static final Block CRIMSON_FUNGUS = register(
         "crimson_fungus",
         properties -> new FungusBlock(TreeFeatures.CRIMSON_FUNGUS_PLANTED, CRIMSON_NYLIUM, properties),
-        BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).instabreak().noCollission().sound(SoundType.FUNGUS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).instabreak().noCollision().sound(SoundType.FUNGUS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block SHROOMLIGHT = register(
         "shroomlight", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.0F).sound(SoundType.SHROOMLIGHT).lightLevel(blockStatex -> 15)
@@ -5619,7 +5671,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.NETHER)
             .randomTicks()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WEEPING_VINES)
             .pushReaction(PushReaction.DESTROY)
@@ -5627,7 +5679,7 @@ public class Blocks {
     public static final Block WEEPING_VINES_PLANT = register(
         "weeping_vines_plant",
         WeepingVinesPlantBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noCollission().instabreak().sound(SoundType.WEEPING_VINES).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noCollision().instabreak().sound(SoundType.WEEPING_VINES).pushReaction(PushReaction.DESTROY)
     );
     public static final Block TWISTING_VINES = register(
         "twisting_vines",
@@ -5635,7 +5687,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_CYAN)
             .randomTicks()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WEEPING_VINES)
             .pushReaction(PushReaction.DESTROY)
@@ -5645,7 +5697,7 @@ public class Blocks {
         TwistingVinesPlantBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_CYAN)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.WEEPING_VINES)
             .pushReaction(PushReaction.DESTROY)
@@ -5656,7 +5708,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.NETHER)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.ROOTS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -5695,7 +5747,7 @@ public class Blocks {
             .mapColor(CRIMSON_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .pushReaction(PushReaction.DESTROY)
     );
@@ -5706,7 +5758,7 @@ public class Blocks {
             .mapColor(WARPED_PLANKS.defaultMapColor())
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASS)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .pushReaction(PushReaction.DESTROY)
     );
@@ -5791,7 +5843,7 @@ public class Blocks {
             .mapColor(CRIMSON_PLANKS.defaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .forceSolidOn()
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
     );
     public static final Block WARPED_SIGN = register(
@@ -5801,7 +5853,7 @@ public class Blocks {
             .mapColor(WARPED_PLANKS.defaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .forceSolidOn()
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
     );
     public static final Block CRIMSON_WALL_SIGN = register(
@@ -5811,7 +5863,7 @@ public class Blocks {
             .mapColor(CRIMSON_PLANKS.defaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .forceSolidOn()
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
     );
     public static final Block WARPED_WALL_SIGN = register(
@@ -5821,7 +5873,7 @@ public class Blocks {
             .mapColor(WARPED_PLANKS.defaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .forceSolidOn()
-            .noCollission()
+            .noCollision()
             .strength(1.0F)
     );
     public static final Block STRUCTURE_BLOCK = register(
@@ -5966,7 +6018,7 @@ public class Blocks {
             .mapColor(MapColor.COLOR_BLACK)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
-            .noCollission()
+            .noCollision()
             .strength(0.5F)
             .pushReaction(PushReaction.DESTROY)
     );
@@ -6191,7 +6243,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK)
             .forceSolidOn()
-            .noCollission()
+            .noCollision()
             .strength(0.2F)
             .sound(SoundType.SCULK_VEIN)
             .pushReaction(PushReaction.DESTROY)
@@ -6502,9 +6554,105 @@ public class Blocks {
     public static final Block WAXED_OXIDIZED_COPPER_BULB = register(
         "waxed_oxidized_copper_bulb", CopperBulbBlock::new, BlockBehaviour.Properties.ofFullCopy(OXIDIZED_COPPER_BULB)
     );
+    public static final Block COPPER_CHEST = register(
+        "copper_chest",
+        properties -> new WeatheringCopperChestBlock(
+            WeatheringCopper.WeatherState.UNAFFECTED, SoundEvents.COPPER_CHEST_OPEN, SoundEvents.COPPER_CHEST_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.of().mapColor(COPPER_BLOCK.defaultMapColor()).strength(3.0F, 6.0F).sound(SoundType.COPPER).requiresCorrectToolForDrops()
+    );
+    public static final Block EXPOSED_COPPER_CHEST = register(
+        "exposed_copper_chest",
+        properties -> new WeatheringCopperChestBlock(
+            WeatheringCopper.WeatherState.EXPOSED, SoundEvents.COPPER_CHEST_OPEN, SoundEvents.COPPER_CHEST_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+    );
+    public static final Block WEATHERED_COPPER_CHEST = register(
+        "weathered_copper_chest",
+        properties -> new WeatheringCopperChestBlock(
+            WeatheringCopper.WeatherState.WEATHERED, SoundEvents.COPPER_CHEST_WEATHERED_OPEN, SoundEvents.COPPER_CHEST_WEATHERED_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST).mapColor(MapColor.WARPED_STEM)
+    );
+    public static final Block OXIDIZED_COPPER_CHEST = register(
+        "oxidized_copper_chest",
+        properties -> new WeatheringCopperChestBlock(
+            WeatheringCopper.WeatherState.OXIDIZED, SoundEvents.COPPER_CHEST_OXIDIZED_OPEN, SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST).mapColor(MapColor.WARPED_NYLIUM)
+    );
+    public static final Block WAXED_COPPER_CHEST = register(
+        "waxed_copper_chest",
+        properties -> new CopperChestBlock(WeatheringCopper.WeatherState.UNAFFECTED, SoundEvents.COPPER_CHEST_OPEN, SoundEvents.COPPER_CHEST_CLOSE, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST)
+    );
+    public static final Block WAXED_EXPOSED_COPPER_CHEST = register(
+        "waxed_exposed_copper_chest",
+        properties -> new CopperChestBlock(WeatheringCopper.WeatherState.EXPOSED, SoundEvents.COPPER_CHEST_OPEN, SoundEvents.COPPER_CHEST_CLOSE, properties),
+        BlockBehaviour.Properties.ofFullCopy(EXPOSED_COPPER_CHEST)
+    );
+    public static final Block WAXED_WEATHERED_COPPER_CHEST = register(
+        "waxed_weathered_copper_chest",
+        properties -> new CopperChestBlock(
+            WeatheringCopper.WeatherState.WEATHERED, SoundEvents.COPPER_CHEST_WEATHERED_OPEN, SoundEvents.COPPER_CHEST_WEATHERED_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(WEATHERED_COPPER_CHEST)
+    );
+    public static final Block WAXED_OXIDIZED_COPPER_CHEST = register(
+        "waxed_oxidized_copper_chest",
+        properties -> new CopperChestBlock(
+            WeatheringCopper.WeatherState.OXIDIZED, SoundEvents.COPPER_CHEST_OXIDIZED_OPEN, SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(OXIDIZED_COPPER_CHEST)
+    );
+    public static final Block COPPER_GOLEM_STATUE = register(
+        "copper_golem_statue",
+        properties -> new WeatheringCopperGolemStatueBlock(WeatheringCopper.WeatherState.UNAFFECTED, properties),
+        BlockBehaviour.Properties.of()
+            .mapColor(COPPER_BLOCK.defaultMapColor())
+            .strength(3.0F, 6.0F)
+            .sound(SoundType.COPPER_GOLEM_STATUE)
+            .pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block EXPOSED_COPPER_GOLEM_STATUE = register(
+        "exposed_copper_golem_statue",
+        properties -> new WeatheringCopperGolemStatueBlock(WeatheringCopper.WeatherState.EXPOSED, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_GOLEM_STATUE).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+    );
+    public static final Block WEATHERED_COPPER_GOLEM_STATUE = register(
+        "weathered_copper_golem_statue",
+        properties -> new WeatheringCopperGolemStatueBlock(WeatheringCopper.WeatherState.WEATHERED, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_GOLEM_STATUE).mapColor(MapColor.WARPED_STEM)
+    );
+    public static final Block OXIDIZED_COPPER_GOLEM_STATUE = register(
+        "oxidized_copper_golem_statue",
+        properties -> new WeatheringCopperGolemStatueBlock(WeatheringCopper.WeatherState.OXIDIZED, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_GOLEM_STATUE).mapColor(MapColor.WARPED_NYLIUM)
+    );
+    public static final Block WAXED_COPPER_GOLEM_STATUE = register(
+        "waxed_copper_golem_statue",
+        properties -> new CopperGolemStatueBlock(WeatheringCopper.WeatherState.UNAFFECTED, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_GOLEM_STATUE)
+    );
+    public static final Block WAXED_EXPOSED_COPPER_GOLEM_STATUE = register(
+        "waxed_exposed_copper_golem_statue",
+        properties -> new CopperGolemStatueBlock(WeatheringCopper.WeatherState.EXPOSED, properties),
+        BlockBehaviour.Properties.ofFullCopy(EXPOSED_COPPER_GOLEM_STATUE)
+    );
+    public static final Block WAXED_WEATHERED_COPPER_GOLEM_STATUE = register(
+        "waxed_weathered_copper_golem_statue",
+        properties -> new CopperGolemStatueBlock(WeatheringCopper.WeatherState.WEATHERED, properties),
+        BlockBehaviour.Properties.ofFullCopy(WEATHERED_COPPER_GOLEM_STATUE)
+    );
+    public static final Block WAXED_OXIDIZED_COPPER_GOLEM_STATUE = register(
+        "waxed_oxidized_copper_golem_statue",
+        properties -> new CopperGolemStatueBlock(WeatheringCopper.WeatherState.OXIDIZED, properties),
+        BlockBehaviour.Properties.ofFullCopy(OXIDIZED_COPPER_GOLEM_STATUE)
+    );
     public static final Block LIGHTNING_ROD = register(
         "lightning_rod",
-        LightningRodBlock::new,
+        properties -> new WeatheringLightningRodBlock(WeatheringCopper.WeatherState.UNAFFECTED, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_ORANGE)
             .forceSolidOn()
@@ -6512,6 +6660,31 @@ public class Blocks {
             .strength(3.0F, 6.0F)
             .sound(SoundType.COPPER)
             .noOcclusion()
+    );
+    public static final Block EXPOSED_LIGHTNING_ROD = register(
+        "exposed_lightning_rod",
+        properties -> new WeatheringLightningRodBlock(WeatheringCopper.WeatherState.EXPOSED, properties),
+        BlockBehaviour.Properties.ofFullCopy(LIGHTNING_ROD).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+    );
+    public static final Block WEATHERED_LIGHTNING_ROD = register(
+        "weathered_lightning_rod",
+        properties -> new WeatheringLightningRodBlock(WeatheringCopper.WeatherState.WEATHERED, properties),
+        BlockBehaviour.Properties.ofFullCopy(LIGHTNING_ROD).mapColor(MapColor.WARPED_STEM)
+    );
+    public static final Block OXIDIZED_LIGHTNING_ROD = register(
+        "oxidized_lightning_rod",
+        properties -> new WeatheringLightningRodBlock(WeatheringCopper.WeatherState.OXIDIZED, properties),
+        BlockBehaviour.Properties.ofFullCopy(LIGHTNING_ROD).mapColor(MapColor.WARPED_NYLIUM)
+    );
+    public static final Block WAXED_LIGHTNING_ROD = register("waxed_lightning_rod", LightningRodBlock::new, BlockBehaviour.Properties.ofFullCopy(LIGHTNING_ROD));
+    public static final Block WAXED_EXPOSED_LIGHTNING_ROD = register(
+        "waxed_exposed_lightning_rod", LightningRodBlock::new, BlockBehaviour.Properties.ofFullCopy(EXPOSED_LIGHTNING_ROD)
+    );
+    public static final Block WAXED_WEATHERED_LIGHTNING_ROD = register(
+        "waxed_weathered_lightning_rod", LightningRodBlock::new, BlockBehaviour.Properties.ofFullCopy(WEATHERED_LIGHTNING_ROD)
+    );
+    public static final Block WAXED_OXIDIZED_LIGHTNING_ROD = register(
+        "waxed_oxidized_lightning_rod", LightningRodBlock::new, BlockBehaviour.Properties.ofFullCopy(OXIDIZED_LIGHTNING_ROD)
     );
     public static final Block POINTED_DRIPSTONE = register(
         "pointed_dripstone",
@@ -6544,7 +6717,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .randomTicks()
-            .noCollission()
+            .noCollision()
             .lightLevel(CaveVines.emission(14))
             .instabreak()
             .sound(SoundType.CAVE_VINES)
@@ -6555,7 +6728,7 @@ public class Blocks {
         CaveVinesPlantBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .lightLevel(CaveVines.emission(14))
             .instabreak()
             .sound(SoundType.CAVE_VINES)
@@ -6564,7 +6737,7 @@ public class Blocks {
     public static final Block SPORE_BLOSSOM = register(
         "spore_blossom",
         SporeBlossomBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollission().sound(SoundType.SPORE_BLOSSOM).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().noCollision().sound(SoundType.SPORE_BLOSSOM).pushReaction(PushReaction.DESTROY)
     );
     public static final Block AZALEA = register(
         "azalea",
@@ -6596,12 +6769,12 @@ public class Blocks {
     public static final Block PINK_PETALS = register(
         "pink_petals",
         FlowerBedBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block WILDFLOWERS = register(
         "wildflowers",
         FlowerBedBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block LEAF_LITTER = register(
         "leaf_litter",
@@ -6609,7 +6782,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BROWN)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .sound(SoundType.LEAF_LITTER)
             .pushReaction(PushReaction.DESTROY)
     );
@@ -6626,14 +6799,14 @@ public class Blocks {
     public static final Block BIG_DRIPLEAF_STEM = register(
         "big_dripleaf_stem",
         BigDripleafStemBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().strength(0.1F).sound(SoundType.BIG_DRIPLEAF).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().strength(0.1F).sound(SoundType.BIG_DRIPLEAF).pushReaction(PushReaction.DESTROY)
     );
     public static final Block SMALL_DRIPLEAF = register(
         "small_dripleaf",
         SmallDripleafBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.SMALL_DRIPLEAF)
             .offsetType(BlockBehaviour.OffsetType.XYZ)
@@ -6645,7 +6818,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.DIRT)
             .replaceable()
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.HANGING_ROOTS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -6763,7 +6936,7 @@ public class Blocks {
             .mapColor(MapColor.WATER)
             .instabreak()
             .noOcclusion()
-            .noCollission()
+            .noCollision()
             .sound(SoundType.FROGSPAWN)
             .pushReaction(PushReaction.DESTROY)
     );
@@ -6842,7 +7015,7 @@ public class Blocks {
         BlockBehaviour.Properties.of()
             .ignitedByLava()
             .mapColor(PALE_MOSS_BLOCK.defaultMapColor())
-            .noCollission()
+            .noCollision()
             .sound(SoundType.MOSS_CARPET)
             .pushReaction(PushReaction.DESTROY)
     );
@@ -6851,7 +7024,7 @@ public class Blocks {
         properties -> new EyeblossomBlock(EyeblossomBlock.Type.OPEN, properties),
         BlockBehaviour.Properties.of()
             .mapColor(CREAKING_HEART.defaultMapColor())
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -6863,7 +7036,7 @@ public class Blocks {
         properties -> new EyeblossomBlock(EyeblossomBlock.Type.CLOSED, properties),
         BlockBehaviour.Properties.of()
             .mapColor(PALE_OAK_LEAVES.defaultMapColor())
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
             .offsetType(BlockBehaviour.OffsetType.XZ)
@@ -6883,7 +7056,7 @@ public class Blocks {
             .mapColor(MapColor.PLANT)
             .ignitedByLava()
             .lightLevel(blockStatex -> 2)
-            .noCollission()
+            .noCollision()
             .instabreak()
             .sound(SoundType.SWEET_BERRY_BUSH)
             .pushReaction(PushReaction.DESTROY)
@@ -6999,7 +7172,7 @@ public class Blocks {
     }
 
     private static BlockBehaviour.Properties buttonProperties() {
-        return BlockBehaviour.Properties.of().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY);
+        return BlockBehaviour.Properties.of().noCollision().strength(0.5F).pushReaction(PushReaction.DESTROY);
     }
 
     private static BlockBehaviour.Properties flowerPotProperties() {

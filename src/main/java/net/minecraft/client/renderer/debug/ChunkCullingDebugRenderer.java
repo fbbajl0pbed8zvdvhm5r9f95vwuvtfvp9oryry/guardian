@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.debug.DebugValueAccess;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -27,9 +29,13 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(
+        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
         LevelRenderer levelRenderer = this.minecraft.levelRenderer;
-        if (this.minecraft.sectionPath || this.minecraft.sectionVisibility) {
+        boolean bl = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_PATHS);
+        boolean bl2 = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
+        if (bl || bl2) {
             SectionOcclusionGraph sectionOcclusionGraph = levelRenderer.getSectionOcclusionGraph();
 
             for (SectionRenderDispatcher.RenderSection renderSection : levelRenderer.getVisibleSections()) {
@@ -39,7 +45,7 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
                     poseStack.pushPose();
                     poseStack.translate(blockPos.getX() - camX, blockPos.getY() - camY, blockPos.getZ() - camZ);
                     Matrix4f matrix4f = poseStack.last().pose();
-                    if (this.minecraft.sectionPath) {
+                    if (bl) {
                         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
                         int i = node.step == 0 ? 0 : Mth.hsvToRgb(node.step / 50.0F, 0.9F, 0.9F);
                         int j = i >> 16 & 0xFF;
@@ -59,14 +65,14 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
                         }
                     }
 
-                    if (this.minecraft.sectionVisibility && renderSection.getSectionMesh().hasRenderableLayers()) {
+                    if (bl2 && renderSection.getSectionMesh().hasRenderableLayers()) {
                         VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderType.lines());
                         int n = 0;
 
                         for (Direction direction2 : DIRECTIONS) {
                             for (Direction direction3 : DIRECTIONS) {
-                                boolean bl = renderSection.getSectionMesh().facesCanSeeEachother(direction2, direction3);
-                                if (!bl) {
+                                boolean bl3 = renderSection.getSectionMesh().facesCanSeeEachother(direction2, direction3);
+                                if (!bl3) {
                                     n++;
                                     vertexConsumer2.addVertex(
                                             matrix4f, 8 + 8 * direction2.getStepX(), 8 + 8 * direction2.getStepY(), 8 + 8 * direction2.getStepZ()
@@ -118,12 +124,12 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
             }
         }
 
-        Frustum frustum = levelRenderer.getCapturedFrustum();
-        if (frustum != null) {
+        Frustum frustum2 = levelRenderer.getCapturedFrustum();
+        if (frustum2 != null) {
             poseStack.pushPose();
-            poseStack.translate((float)(frustum.getCamX() - camX), (float)(frustum.getCamY() - camY), (float)(frustum.getCamZ() - camZ));
+            poseStack.translate((float)(frustum2.getCamX() - camX), (float)(frustum2.getCamY() - camY), (float)(frustum2.getCamZ() - camZ));
             Matrix4f matrix4f2 = poseStack.last().pose();
-            Vector4f[] vector4fs = frustum.getFrustumPoints();
+            Vector4f[] vector4fs = frustum2.getFrustumPoints();
             VertexConsumer vertexConsumer4 = bufferSource.getBuffer(RenderType.debugQuads());
             this.addFrustumQuad(vertexConsumer4, matrix4f2, vector4fs, 0, 1, 2, 3, 0, 1, 1);
             this.addFrustumQuad(vertexConsumer4, matrix4f2, vector4fs, 4, 5, 6, 7, 1, 0, 0);

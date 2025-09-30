@@ -16,6 +16,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
@@ -294,7 +295,7 @@ public class StructureTemplate {
                             if (structureBlockInfo.nbt != null) {
                                 BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
                                 if (blockEntity != null) {
-                                    if (blockEntity instanceof RandomizableContainer) {
+                                    if (!SharedConstants.DEBUG_STRUCTURE_EDIT_MODE && blockEntity instanceof RandomizableContainer) {
                                         structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                     }
 
@@ -491,8 +492,10 @@ public class StructureTemplate {
                     float f = entity.rotate(rotation);
                     f += entity.mirror(mirror) - entity.getYRot();
                     entity.snapTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
-                    if (finalize && entity instanceof Mob) {
-                        ((Mob)entity).finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(vec32)), EntitySpawnReason.STRUCTURE, null);
+                    entity.setYBodyRot(f);
+                    entity.setYHeadRot(f);
+                    if (finalize && entity instanceof Mob mob) {
+                        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(vec32)), EntitySpawnReason.STRUCTURE, null);
                     }
 
                     level.addFreshEntityWithPassengers(entity);

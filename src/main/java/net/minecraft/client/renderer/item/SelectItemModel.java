@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.item.properties.select.SelectItemModelPrope
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RegistryContextSwapper;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -38,14 +38,14 @@ public class SelectItemModel<T> implements ItemModel {
         ItemModelResolver itemModelResolver,
         ItemDisplayContext displayContext,
         @Nullable ClientLevel level,
-        @Nullable LivingEntity entity,
+        @Nullable ItemOwner owner,
         int seed
     ) {
         renderState.appendModelIdentityElement(this);
-        T object = this.property.get(stack, level, entity, seed, displayContext);
+        T object = this.property.get(stack, level, owner == null ? null : owner.asLivingEntity(), seed, displayContext);
         ItemModel itemModel = this.models.get(object, level);
         if (itemModel != null) {
-            itemModel.update(renderState, stack, itemModelResolver, displayContext, level, entity, seed);
+            itemModel.update(renderState, stack, itemModelResolver, displayContext, level, owner, seed);
         }
     }
 

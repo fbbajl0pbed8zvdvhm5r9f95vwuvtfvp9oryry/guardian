@@ -20,10 +20,7 @@ public class GiantMobRenderer extends MobRenderer<Giant, ZombieRenderState, Huma
         this.addLayer(new ItemInHandLayer<>(this));
         this.addLayer(
             new HumanoidArmorLayer<>(
-                this,
-                new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT_INNER_ARMOR)),
-                new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT_OUTER_ARMOR)),
-                context.getEquipmentRenderer()
+                this, ArmorModelSet.bake(ModelLayers.GIANT_ARMOR, context.getModelSet(), GiantZombieModel::new), context.getEquipmentRenderer()
             )
         );
     }

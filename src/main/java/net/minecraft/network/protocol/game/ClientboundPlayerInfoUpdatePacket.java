@@ -2,6 +2,7 @@ package net.minecraft.network.protocol.game;
 
 import com.google.common.base.MoreObjects;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.PropertyMap;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
@@ -108,13 +109,13 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
 
     public enum Action {
         ADD_PLAYER((entryBuilder, registryFriendlyByteBuf) -> {
-            GameProfile gameProfile = new GameProfile(entryBuilder.profileId, registryFriendlyByteBuf.readUtf(16));
-            gameProfile.getProperties().putAll(ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(registryFriendlyByteBuf));
-            entryBuilder.profile = gameProfile;
+            String string = ByteBufCodecs.PLAYER_NAME.decode(registryFriendlyByteBuf);
+            PropertyMap propertyMap = ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(registryFriendlyByteBuf);
+            entryBuilder.profile = new GameProfile(entryBuilder.profileId, string, propertyMap);
         }, (registryFriendlyByteBuf, entry) -> {
             GameProfile gameProfile = Objects.requireNonNull(entry.profile());
-            registryFriendlyByteBuf.writeUtf(gameProfile.getName(), 16);
-            ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(registryFriendlyByteBuf, gameProfile.getProperties());
+            ByteBufCodecs.PLAYER_NAME.encode(registryFriendlyByteBuf, gameProfile.name());
+            ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(registryFriendlyByteBuf, gameProfile.properties());
         }),
         INITIALIZE_CHAT(
             (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.chatSession = registryFriendlyByteBuf.readNullable(RemoteChatSession.Data::read),

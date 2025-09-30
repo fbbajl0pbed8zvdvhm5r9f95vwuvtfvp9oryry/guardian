@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.DolphinModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.DolphinRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -17,7 +17,7 @@ public class DolphinCarryingItemLayer extends RenderLayer<DolphinRenderState, Do
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, DolphinRenderState dolphinRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, DolphinRenderState dolphinRenderState, float f, float g) {
         ItemStackRenderState itemStackRenderState = dolphinRenderState.heldItem;
         if (!itemStackRenderState.isEmpty()) {
             poseStack.pushPose();
@@ -30,7 +30,7 @@ public class DolphinCarryingItemLayer extends RenderLayer<DolphinRenderState, Do
                 poseStack.translate(0.0F, 1.0F + k * 0.8F, -1.0F + k * 0.2F);
             }
 
-            itemStackRenderState.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, dolphinRenderState.outlineColor);
             poseStack.popPose();
         }
     }

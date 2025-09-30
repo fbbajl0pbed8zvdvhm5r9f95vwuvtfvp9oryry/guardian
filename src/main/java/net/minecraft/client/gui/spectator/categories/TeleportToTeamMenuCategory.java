@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.spectator.categories;
 
-import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -15,11 +14,11 @@ import net.minecraft.client.gui.spectator.SpectatorMenuCategory;
 import net.minecraft.client.gui.spectator.SpectatorMenuItem;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
@@ -101,9 +100,8 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
                 return Optional.empty();
             }
 
-            GameProfile gameProfile = list.get(RandomSource.create().nextInt(list.size())).getProfile();
-            Supplier<PlayerSkin> supplier = minecraft.getSkinManager().lookupInsecure(gameProfile);
-            return Optional.of(new TeleportToTeamMenuCategory.TeamSelectionItem(team, list, supplier));
+            PlayerInfo playerInfo2 = list.get(RandomSource.create().nextInt(list.size()));
+            return Optional.of(new TeleportToTeamMenuCategory.TeamSelectionItem(team, list, playerInfo2::getSkin));
         }
 
         @Override

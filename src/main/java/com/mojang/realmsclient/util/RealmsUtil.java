@@ -1,6 +1,5 @@
 package com.mojang.realmsclient.util;
 
-import com.mojang.authlib.yggdrasil.ProfileResult;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.exception.RealmsServiceException;
@@ -17,9 +16,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.ResolvableProfile;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -55,10 +54,10 @@ public class RealmsUtil {
     }
 
     public static void renderPlayerFace(GuiGraphics guiGraphics, int x, int y, int size, UUID playerUuid) {
-        Minecraft minecraft = Minecraft.getInstance();
-        ProfileResult profileResult = minecraft.getMinecraftSessionService().fetchProfile(playerUuid, false);
-        PlayerSkin playerSkin = profileResult != null ? minecraft.getSkinManager().getInsecureSkin(profileResult.profile()) : DefaultPlayerSkin.get(playerUuid);
-        PlayerFaceRenderer.draw(guiGraphics, playerSkin, x, y, size);
+        PlayerSkinRenderCache.RenderInfo renderInfo = Minecraft.getInstance()
+            .playerSkinRenderCache()
+            .getOrDefault(ResolvableProfile.createUnresolved(playerUuid));
+        PlayerFaceRenderer.draw(guiGraphics, renderInfo.playerSkin(), x, y, size);
     }
 
     public static <T> CompletableFuture<T> supplyAsync(RealmsUtil.RealmsIoFunction<T> action, @Nullable Consumer<RealmsServiceException> onError) {

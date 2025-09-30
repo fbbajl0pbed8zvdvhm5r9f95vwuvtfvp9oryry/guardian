@@ -15,7 +15,6 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.util.Pair;
 import java.util.HashMap;
 import java.util.List;
@@ -108,10 +107,6 @@ public class PostPass implements AutoCloseable {
                     }
                 }
 
-                GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer();
-                RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-                GpuBuffer gpuBuffer2 = autoStorageIndexBuffer.getBuffer(6);
-
                 try (RenderPass renderPass = commandEncoder.createRenderPass(
                         () -> "Post pass " + this.name,
                         renderTarget.getColorTextureView(),
@@ -127,14 +122,11 @@ public class PostPass implements AutoCloseable {
                         renderPass.setUniform(entry.getKey(), entry.getValue());
                     }
 
-                    renderPass.setVertexBuffer(0, gpuBuffer);
-                    renderPass.setIndexBuffer(gpuBuffer2, autoStorageIndexBuffer.type());
-
                     for (Pair<String, GpuTextureView> pair2 : list) {
                         renderPass.bindSampler(pair2.getFirst() + "Sampler", pair2.getSecond());
                     }
 
-                    renderPass.drawIndexed(0, 0, 6, 1);
+                    renderPass.draw(0, 3);
                 }
 
                 this.infoUbo.rotate();

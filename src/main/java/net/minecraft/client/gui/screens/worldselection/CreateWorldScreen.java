@@ -49,6 +49,7 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -106,8 +107,7 @@ public class CreateWorldScreen extends Screen {
     private boolean recreated;
     private final DirectoryValidator packValidator;
     private final CreateWorldCallback createWorldCallback;
-    @Nullable
-    private final Screen lastScreen;
+    private final Runnable onClose;
     @Nullable
     private Path tempDataPackDir;
     @Nullable
@@ -115,25 +115,25 @@ public class CreateWorldScreen extends Screen {
     @Nullable
     private TabNavigationBar tabNavigationBar;
 
-    public static void openFresh(Minecraft minecraft, @Nullable Screen lastScreen) {
+    public static void openFresh(Minecraft minecraft, Runnable onClose) {
         openFresh(
             minecraft,
-            lastScreen,
+            onClose,
             (createWorldScreen, layeredRegistryAccess, primaryLevelData, path) -> createWorldScreen.createNewWorld(layeredRegistryAccess, primaryLevelData)
         );
     }
 
-    public static void openFresh(Minecraft minecraft, @Nullable Screen lastScreen, CreateWorldCallback callback) {
+    public static void openFresh(Minecraft minecraft, Runnable onClose, CreateWorldCallback callback) {
         WorldCreationContextMapper worldCreationContextMapper = (reloadableServerResources, layeredRegistryAccess, dataPackReloadCookie) -> new WorldCreationContext(
             dataPackReloadCookie.worldGenSettings(), layeredRegistryAccess, reloadableServerResources, dataPackReloadCookie.dataConfiguration()
         );
         Function<WorldLoader.DataLoadContext, WorldGenSettings> function = dataLoadContext -> new WorldGenSettings(
             WorldOptions.defaultWithRandomSeed(), WorldPresets.createNormalWorldDimensions(dataLoadContext.datapackWorldgen())
         );
-        openCreateWorldScreen(minecraft, lastScreen, function, worldCreationContextMapper, WorldPresets.NORMAL, callback);
+        openCreateWorldScreen(minecraft, onClose, function, worldCreationContextMapper, WorldPresets.NORMAL, callback);
     }
 
-    public static void testWorld(Minecraft minecraft, @Nullable Screen lastScreen) {
+    public static void testWorld(Minecraft minecraft, Runnable onClose) {
         WorldCreationContextMapper worldCreationContextMapper = (reloadableServerResources, layeredRegistryAccess, dataPackReloadCookie) -> new WorldCreationContext(
             dataPackReloadCookie.worldGenSettings().options(),
             dataPackReloadCookie.worldGenSettings().dimensions(),
@@ -151,7 +151,7 @@ public class CreateWorldScreen extends Screen {
         );
         openCreateWorldScreen(
             minecraft,
-            lastScreen,
+            onClose,
             function,
             worldCreationContextMapper,
             WorldPresets.FLAT,
@@ -161,7 +161,7 @@ public class CreateWorldScreen extends Screen {
 
     private static void openCreateWorldScreen(
         Minecraft minecraft,
-        @Nullable Screen lastScreen,
+        Runnable onClose,
         Function<WorldLoader.DataLoadContext, WorldGenSettings> worldGenSettingsGetter,
         WorldCreationContextMapper creationContextMapper,
         ResourceKey<WorldPreset> preset,
@@ -187,17 +187,15 @@ public class CreateWorldScreen extends Screen {
             minecraft
         );
         minecraft.managedBlock(completableFuture::isDone);
-        minecraft.setScreen(
-            new CreateWorldScreen(minecraft, lastScreen, completableFuture.join(), Optional.of(preset), OptionalLong.empty(), createWorldCallback)
-        );
+        minecraft.setScreen(new CreateWorldScreen(minecraft, onClose, completableFuture.join(), Optional.of(preset), OptionalLong.empty(), createWorldCallback));
     }
 
     public static CreateWorldScreen createFromExisting(
-        Minecraft minecraft, @Nullable Screen lastScreen, LevelSettings levelSettings, WorldCreationContext context, @Nullable Path tempDataPackDir
+        Minecraft minecraft, Runnable onClose, LevelSettings levelSettings, WorldCreationContext context, @Nullable Path tempDataPackDir
     ) {
         CreateWorldScreen createWorldScreen = new CreateWorldScreen(
             minecraft,
-            lastScreen,
+            onClose,
             context,
             WorldPresets.fromSettings(context.selectedDimensions()),
             OptionalLong.of(context.options().seed()),
@@ -222,14 +220,14 @@ public class CreateWorldScreen extends Screen {
 
     private CreateWorldScreen(
         Minecraft minecraft,
-        @Nullable Screen lastScreen,
+        Runnable onClose,
         WorldCreationContext context,
         Optional<ResourceKey<WorldPreset>> preset,
         OptionalLong seed,
         CreateWorldCallback createWorldCallback
     ) {
         super(Component.translatable("selectWorld.create"));
-        this.lastScreen = lastScreen;
+        this.onClose = onClose;
         this.packValidator = minecraft.directoryValidator();
         this.createWorldCallback = createWorldCallback;
         this.uiState = new WorldCreationUiState(minecraft.getLevelSource().getBaseDir(), context, preset, seed);
@@ -275,7 +273,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private static void queueLoadScreen(Minecraft minecraft, Component title) {
-        minecraft.forceSetScreen(new GenericMessageScreen(title));
+        minecraft.setScreenAndShow(new GenericMessageScreen(title));
     }
 
     private void onCreate() {
@@ -339,31 +337,18 @@ public class CreateWorldScreen extends Screen {
         }
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.tabNavigationBar.keyPressed(keyCode)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (this.tabNavigationBar.keyPressed(event)) {
             return true;
-        }
-
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+        } else if (super.keyPressed(event)) {
             return true;
-        }
-
-        if (keyCode != 257 && keyCode != 335) {
+        } else if (event.isConfirmation()) {
+            this.onCreate();
+            return true;
+        } else {
             return false;
         }
-
-        this.onCreate();
-        return true;
     }
 
     @Override
@@ -372,7 +357,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     public void popScreen() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.onClose.run();
         this.removeTempDataPackDir();
     }
 
@@ -465,7 +450,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void applyNewPackConfig(PackRepository packRepository, WorldDataConfiguration worldDataConfiguration, Consumer<WorldDataConfiguration> callback) {
-        this.minecraft.forceSetScreen(new GenericMessageScreen(Component.translatable("dataPack.validation.working")));
+        this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("dataPack.validation.working")));
         WorldLoader.InitConfig initConfig = createDefaultLoadConfig(packRepository, worldDataConfiguration);
         WorldLoader.<DataPackReloadCookie, WorldCreationContext>load(
                 initConfig,
@@ -778,7 +763,7 @@ public class CreateWorldScreen extends Screen {
         private static final Component GENERATE_STRUCTURES_INFO = Component.translatable("selectWorld.mapFeatures.info");
         private static final Component BONUS_CHEST = Component.translatable("selectWorld.bonusItems");
         private static final Component SEED_LABEL = Component.translatable("selectWorld.enterSeed");
-        static final Component SEED_EMPTY_HINT = Component.translatable("selectWorld.seedInfo").withStyle(ChatFormatting.DARK_GRAY);
+        static final Component SEED_EMPTY_HINT = Component.translatable("selectWorld.seedInfo");
         private static final int WORLD_TAB_WIDTH = 310;
         private final EditBox seedEdit;
         private final Button customizeTypeButton;

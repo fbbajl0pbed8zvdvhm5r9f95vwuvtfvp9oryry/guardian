@@ -5,11 +5,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class HugeExplosionSeedParticle extends NoRenderParticle {
-    HugeExplosionSeedParticle(ClientLevel level, double x, double y, double z) {
-        super(level, x, y, z, 0.0, 0.0, 0.0);
+    HugeExplosionSeedParticle(ClientLevel clientLevel, double d, double e, double f) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
         this.lifetime = 8;
     }
 
@@ -30,8 +31,18 @@ public class HugeExplosionSeedParticle extends NoRenderParticle {
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            return new HugeExplosionSeedParticle(level, x, y, z);
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
+        ) {
+            return new HugeExplosionSeedParticle(clientLevel, d, e, f);
         }
     }
 }

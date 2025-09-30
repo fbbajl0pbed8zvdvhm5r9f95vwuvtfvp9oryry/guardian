@@ -18,6 +18,7 @@ import net.minecraft.world.level.ChunkPos;
  * @see <a href="https://docs.oracle.com/javase/specs/jls/se16/html/jls-15.html#jls-15.29">The Java&reg; Language Specification, Java SE 16 Edition, &sect; 15.29. "Constant Expressions"</a>
  * @see <a href="https://docs.oracle.com/javase/specs/jls/se16/html/jls-14.html#jls-14.22">The Java&reg; Language Specification, Java SE 16 Edition, &sect; 14.22. "Unreachable Statements"</a>
  */
+@SuppressForbidden(a = "System.out needed before bootstrap")
 public class SharedConstants {
     /**
      * Indicates whether the currently running game version is a snapshot version.
@@ -34,17 +35,9 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
      */
     @Deprecated
-    public static final int WORLD_VERSION = 4440;
+    public static final int WORLD_VERSION = 4554;
     @Deprecated
     public static final String SERIES = "main";
-    /**
-     * The human readable name of this game version.
-     * 
-     * @see com.mojang.bridge.game.GameVersion#getName()
-     * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getName()} instead.
-     */
-    @Deprecated
-    public static final String VERSION_STRING = "1.21.8";
     /**
      * The numeric format number for the networking protocol used by the release target of this game version.
      * 
@@ -54,7 +47,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 772;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 773;
     /**
      * The numeric format number for the networking protocol used by the snapshot of this game version.
      * 
@@ -66,8 +59,8 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 259;
-    public static final int SNBT_NAG_VERSION = 4420;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 273;
+    public static final int SNBT_NAG_VERSION = 4531;
     /**
      * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.
      * 
@@ -75,22 +68,14 @@ public class SharedConstants {
      */
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean CRASH_EAGERLY = false;
-    /**
-     * The format of the resource packs used by this game version. Resource packs contain client-side assets, such as translation files, models, and textures.
-     * 
-     * @see com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)
-     * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#RESOURCE instead.
-     */
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 64;
-    /**
-     * The format of the data packs used by this game version. Data packs contain server-side data such as recipes, loot tables, and tags.
-     * 
-     * @see com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)
-     * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#DATA instead.
-     */
+    public static final int RESOURCE_PACK_FORMAT_MAJOR = 69;
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 81;
+    public static final int RESOURCE_PACK_FORMAT_MINOR = 0;
+    @Deprecated
+    public static final int DATA_PACK_FORMAT_MAJOR = 88;
+    @Deprecated
+    public static final int DATA_PACK_FORMAT_MINOR = 0;
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
     public static final int REPORT_FORMAT_VERSION = 1;
@@ -102,79 +87,85 @@ public class SharedConstants {
      * @see com.mojang.bridge.game.GameVersion#getWorldVersion()
      */
     public static final String DATA_VERSION_TAG = "DataVersion";
+    public static final String RPC_MANAGEMENT_SERVER_API_VERSION = "1.0.0";
+    public static final String DEBUG_FLAG_PREFIX = "MC_DEBUG_";
+    public static final boolean DEBUG_ENABLED = booleanProperty(prefixDebugFlagName("ENABLED"));
+    private static final boolean DEBUG_PRINT_PROPERTIES = booleanProperty(prefixDebugFlagName("PRINT_PROPERTIES"));
     public static final boolean FIX_TNT_DUPE = false;
     public static final boolean FIX_SAND_DUPE = false;
-    public static final boolean USE_DEBUG_FEATURES = false;
-    public static final boolean DEBUG_OPEN_INCOMPATIBLE_WORLDS = false;
-    public static final boolean DEBUG_ALLOW_LOW_SIM_DISTANCE = false;
-    public static final boolean DEBUG_HOTKEYS = false;
-    public static final boolean DEBUG_UI_NARRATION = false;
-    public static final boolean DEBUG_RENDER = false;
-    public static final boolean DEBUG_SHUFFLE_UI_RENDERING_ORDER = false;
-    public static final boolean DEBUG_RENDER_UI_LAYERING_RECTANGLES = false;
-    public static final boolean DEBUG_PATHFINDING = false;
-    public static final boolean DEBUG_WATER = false;
-    public static final boolean DEBUG_HEIGHTMAP = false;
-    public static final boolean DEBUG_COLLISION = false;
-    public static final boolean DEBUG_SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES = false;
-    public static final boolean DEBUG_SUPPORT_BLOCKS = false;
-    public static final boolean DEBUG_SHAPES = false;
-    public static final boolean DEBUG_NEIGHBORSUPDATE = false;
-    public static final boolean DEBUG_EXPERIMENTAL_REDSTONEWIRE_UPDATE_ORDER = false;
-    public static final boolean DEBUG_STRUCTURES = false;
-    public static final boolean DEBUG_LIGHT = false;
-    public static final boolean DEBUG_SKY_LIGHT_SECTIONS = false;
-    public static final boolean DEBUG_WORLDGENATTEMPT = false;
-    public static final boolean DEBUG_SOLID_FACE = false;
-    public static final boolean DEBUG_CHUNKS = false;
-    public static final boolean DEBUG_GAME_EVENT_LISTENERS = false;
-    public static final boolean DEBUG_DUMP_TEXTURE_ATLAS = false;
-    public static final boolean DEBUG_DUMP_INTERPOLATED_TEXTURE_FRAMES = false;
-    public static final boolean DEBUG_STRUCTURE_EDIT_MODE = false;
-    public static final boolean DEBUG_SAVE_STRUCTURES_AS_SNBT = false;
-    public static final boolean DEBUG_SYNCHRONOUS_GL_LOGS = false;
-    public static final boolean DEBUG_VERBOSE_SERVER_EVENTS = false;
-    public static final boolean DEBUG_NAMED_RUNNABLES = false;
-    public static final boolean DEBUG_GOAL_SELECTOR = false;
-    public static final boolean DEBUG_VILLAGE_SECTIONS = false;
-    public static final boolean DEBUG_BRAIN = false;
-    public static final boolean DEBUG_BEES = false;
-    public static final boolean DEBUG_RAIDS = false;
-    public static final boolean DEBUG_BLOCK_BREAK = false;
-    public static final boolean DEBUG_MONITOR_TICK_TIMES = false;
-    public static final boolean DEBUG_KEEP_JIGSAW_BLOCKS_DURING_STRUCTURE_GEN = false;
-    public static final boolean DEBUG_DONT_SAVE_WORLD = false;
-    public static final boolean DEBUG_LARGE_DRIPSTONE = false;
-    public static final boolean DEBUG_CARVERS = false;
-    public static final boolean DEBUG_ORE_VEINS = false;
-    public static final boolean DEBUG_SCULK_CATALYST = false;
-    public static final boolean DEBUG_BYPASS_REALMS_VERSION_CHECK = false;
-    public static final boolean DEBUG_SOCIAL_INTERACTIONS = false;
-    public static final boolean DEBUG_VALIDATE_RESOURCE_PATH_CASE = false;
-    public static final boolean DEBUG_UNLOCK_ALL_TRADES = false;
-    public static final boolean DEBUG_BREEZE_MOB = false;
-    public static final boolean DEBUG_TRIAL_SPAWNER_DETECTS_SHEEP_AS_PLAYERS = false;
-    public static final boolean DEBUG_VAULT_DETECTS_SHEEP_AS_PLAYERS = false;
-    public static final boolean DEBUG_FORCE_ONBOARDING_SCREEN = false;
-    public static final boolean DEBUG_CURSOR_POS = false;
-    public static final boolean DEBUG_DEFAULT_SKIN_OVERRIDE = false;
-    public static final boolean DEBUG_IGNORE_LOCAL_MOB_CAP = false;
-    public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = false;
-    public static final boolean DEBUG_AQUIFERS = false;
-    public static final boolean DEBUG_JFR_PROFILING_ENABLE_LEVEL_LOADING = false;
-    public static final boolean DEBUG_ENTITY_BLOCK_INTERSECTION = false;
-    public static boolean debugGenerateSquareTerrainWithoutNoise = false;
-    public static boolean debugGenerateStripedTerrainWithoutNoise = false;
-    public static final boolean DEBUG_ONLY_GENERATE_HALF_THE_WORLD = false;
-    public static final boolean DEBUG_DISABLE_FLUID_GENERATION = false;
-    public static final boolean DEBUG_DISABLE_AQUIFERS = false;
-    public static final boolean DEBUG_DISABLE_SURFACE = false;
-    public static final boolean DEBUG_DISABLE_CARVERS = false;
-    public static final boolean DEBUG_DISABLE_STRUCTURES = false;
-    public static final boolean DEBUG_DISABLE_FEATURES = false;
-    public static final boolean DEBUG_DISABLE_ORE_VEINS = false;
-    public static final boolean DEBUG_DISABLE_BLENDING = false;
-    public static final boolean DEBUG_DISABLE_BELOW_ZERO_RETROGENERATION = false;
+    public static final boolean DEBUG_OPEN_INCOMPATIBLE_WORLDS = debugFlag("OPEN_INCOMPATIBLE_WORLDS");
+    public static final boolean DEBUG_ALLOW_LOW_SIM_DISTANCE = debugFlag("ALLOW_LOW_SIM_DISTANCE");
+    public static final boolean DEBUG_HOTKEYS = debugFlag("HOTKEYS");
+    public static final boolean DEBUG_UI_NARRATION = debugFlag("UI_NARRATION");
+    public static final boolean DEBUG_SHUFFLE_UI_RENDERING_ORDER = debugFlag("SHUFFLE_UI_RENDERING_ORDER");
+    public static final boolean DEBUG_SHUFFLE_MODELS = debugFlag("SHUFFLE_MODELS");
+    public static final boolean DEBUG_RENDER_UI_LAYERING_RECTANGLES = debugFlag("RENDER_UI_LAYERING_RECTANGLES");
+    public static final boolean DEBUG_PATHFINDING = debugFlag("PATHFINDING");
+    public static final boolean DEBUG_WATER = debugFlag("WATER");
+    public static final boolean DEBUG_HEIGHTMAP = debugFlag("HEIGHTMAP");
+    public static final boolean DEBUG_COLLISION = debugFlag("COLLISION");
+    public static final boolean DEBUG_SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES = debugFlag("SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES");
+    public static final boolean DEBUG_SUPPORT_BLOCKS = debugFlag("SUPPORT_BLOCKS");
+    public static final boolean DEBUG_SHAPES = debugFlag("SHAPES");
+    public static final boolean DEBUG_NEIGHBORSUPDATE = debugFlag("NEIGHBORSUPDATE");
+    public static final boolean DEBUG_EXPERIMENTAL_REDSTONEWIRE_UPDATE_ORDER = debugFlag("EXPERIMENTAL_REDSTONEWIRE_UPDATE_ORDER");
+    public static final boolean DEBUG_STRUCTURES = debugFlag("STRUCTURES");
+    public static final boolean DEBUG_LIGHT = debugFlag("LIGHT");
+    public static final boolean DEBUG_SKY_LIGHT_SECTIONS = debugFlag("SKY_LIGHT_SECTIONS");
+    public static final boolean DEBUG_SOLID_FACE = debugFlag("SOLID_FACE");
+    public static final boolean DEBUG_CHUNKS = debugFlag("CHUNKS");
+    public static final boolean DEBUG_GAME_EVENT_LISTENERS = debugFlag("GAME_EVENT_LISTENERS");
+    public static final boolean DEBUG_DUMP_TEXTURE_ATLAS = debugFlag("DUMP_TEXTURE_ATLAS");
+    public static final boolean DEBUG_DUMP_INTERPOLATED_TEXTURE_FRAMES = debugFlag("DUMP_INTERPOLATED_TEXTURE_FRAMES");
+    public static final boolean DEBUG_STRUCTURE_EDIT_MODE = debugFlag("STRUCTURE_EDIT_MODE");
+    public static final boolean DEBUG_SAVE_STRUCTURES_AS_SNBT = debugFlag("SAVE_STRUCTURES_AS_SNBT");
+    public static final boolean DEBUG_SYNCHRONOUS_GL_LOGS = debugFlag("SYNCHRONOUS_GL_LOGS");
+    public static final boolean DEBUG_VERBOSE_SERVER_EVENTS = debugFlag("VERBOSE_SERVER_EVENTS");
+    public static final boolean DEBUG_NAMED_RUNNABLES = debugFlag("NAMED_RUNNABLES");
+    public static final boolean DEBUG_GOAL_SELECTOR = debugFlag("GOAL_SELECTOR");
+    public static final boolean DEBUG_VILLAGE_SECTIONS = debugFlag("VILLAGE_SECTIONS");
+    public static final boolean DEBUG_BRAIN = debugFlag("BRAIN");
+    public static final boolean DEBUG_POI = debugFlag("POI");
+    public static final boolean DEBUG_BEES = debugFlag("BEES");
+    public static final boolean DEBUG_RAIDS = debugFlag("RAIDS");
+    public static final boolean DEBUG_BLOCK_BREAK = debugFlag("BLOCK_BREAK");
+    public static final boolean DEBUG_MONITOR_TICK_TIMES = debugFlag("MONITOR_TICK_TIMES");
+    public static final boolean DEBUG_KEEP_JIGSAW_BLOCKS_DURING_STRUCTURE_GEN = debugFlag("KEEP_JIGSAW_BLOCKS_DURING_STRUCTURE_GEN");
+    public static final boolean DEBUG_DONT_SAVE_WORLD = debugFlag("DONT_SAVE_WORLD");
+    public static final boolean DEBUG_LARGE_DRIPSTONE = debugFlag("LARGE_DRIPSTONE");
+    public static final boolean DEBUG_CARVERS = debugFlag("CARVERS");
+    public static final boolean DEBUG_ORE_VEINS = debugFlag("ORE_VEINS");
+    public static final boolean DEBUG_SCULK_CATALYST = debugFlag("SCULK_CATALYST");
+    public static final boolean DEBUG_BYPASS_REALMS_VERSION_CHECK = debugFlag("BYPASS_REALMS_VERSION_CHECK");
+    public static final boolean DEBUG_SOCIAL_INTERACTIONS = debugFlag("SOCIAL_INTERACTIONS");
+    public static final boolean DEBUG_VALIDATE_RESOURCE_PATH_CASE = debugFlag("VALIDATE_RESOURCE_PATH_CASE");
+    public static final boolean DEBUG_UNLOCK_ALL_TRADES = debugFlag("UNLOCK_ALL_TRADES");
+    public static final boolean DEBUG_BREEZE_MOB = debugFlag("BREEZE_MOB");
+    public static final boolean DEBUG_TRIAL_SPAWNER_DETECTS_SHEEP_AS_PLAYERS = debugFlag("TRIAL_SPAWNER_DETECTS_SHEEP_AS_PLAYERS");
+    public static final boolean DEBUG_VAULT_DETECTS_SHEEP_AS_PLAYERS = debugFlag("VAULT_DETECTS_SHEEP_AS_PLAYERS");
+    public static final boolean DEBUG_FORCE_ONBOARDING_SCREEN = debugFlag("FORCE_ONBOARDING_SCREEN");
+    public static final boolean DEBUG_CURSOR_POS = debugFlag("CURSOR_POS");
+    public static final boolean DEBUG_DEFAULT_SKIN_OVERRIDE = debugFlag("DEFAULT_SKIN_OVERRIDE");
+    public static final boolean DEBUG_PANORAMA_SCREENSHOT = debugFlag("PANORAMA_SCREENSHOT");
+    public static final boolean DEBUG_CHASE_COMMAND = debugFlag("CHASE_COMMAND");
+    public static final boolean DEBUG_VERBOSE_COMMAND_ERRORS = debugFlag("VERBOSE_COMMAND_ERRORS");
+    public static final boolean DEBUG_DEV_COMMANDS = debugFlag("DEV_COMMANDS");
+    public static final boolean DEBUG_IGNORE_LOCAL_MOB_CAP = debugFlag("IGNORE_LOCAL_MOB_CAP");
+    public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = debugFlag("DISABLE_LIQUID_SPREADING");
+    public static final boolean DEBUG_AQUIFERS = debugFlag("AQUIFERS");
+    public static final boolean DEBUG_JFR_PROFILING_ENABLE_LEVEL_LOADING = debugFlag("JFR_PROFILING_ENABLE_LEVEL_LOADING");
+    public static final boolean DEBUG_ENTITY_BLOCK_INTERSECTION = debugFlag("ENTITY_BLOCK_INTERSECTION");
+    public static boolean debugGenerateSquareTerrainWithoutNoise = debugFlag("GENERATE_SQUARE_TERRAIN_WITHOUT_NOISE");
+    public static final boolean DEBUG_ONLY_GENERATE_HALF_THE_WORLD = debugFlag("ONLY_GENERATE_HALF_THE_WORLD");
+    public static final boolean DEBUG_DISABLE_FLUID_GENERATION = debugFlag("DISABLE_FLUID_GENERATION");
+    public static final boolean DEBUG_DISABLE_AQUIFERS = debugFlag("DISABLE_AQUIFERS");
+    public static final boolean DEBUG_DISABLE_SURFACE = debugFlag("DISABLE_SURFACE");
+    public static final boolean DEBUG_DISABLE_CARVERS = debugFlag("DISABLE_CARVERS");
+    public static final boolean DEBUG_DISABLE_STRUCTURES = debugFlag("DISABLE_STRUCTURES");
+    public static final boolean DEBUG_DISABLE_FEATURES = debugFlag("DISABLE_FEATURES");
+    public static final boolean DEBUG_DISABLE_ORE_VEINS = debugFlag("DISABLE_ORE_VEINS");
+    public static final boolean DEBUG_DISABLE_BLENDING = debugFlag("DISABLE_BLENDING");
+    public static final boolean DEBUG_DISABLE_BELOW_ZERO_RETROGENERATION = debugFlag("DISABLE_BELOW_ZERO_RETROGENERATION");
     /**
      * The default port used by Minecraft for communication between servers and clients.
      * 
@@ -183,17 +174,16 @@ public class SharedConstants {
      * @see https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?&page=128 Internet Assigned Numbers Authority, Internet Service Name and Transport Protocol Port Number Registry
      */
     public static final int DEFAULT_MINECRAFT_PORT = 25565;
-    public static final boolean DEBUG_SUBTITLES = false;
-    public static final int FAKE_MS_LATENCY = 0;
-    public static final int FAKE_MS_JITTER = 0;
+    public static final boolean DEBUG_SUBTITLES = debugFlag("SUBTITLES");
+    public static final int DEBUG_FAKE_LATENCY_MS = debugIntValue("FAKE_LATENCY_MS");
+    public static final int DEBUG_FAKE_JITTER_MS = debugIntValue("FAKE_JITTER_MS");
     public static final Level NETTY_LEAK_DETECTION = Level.DISABLED;
-    public static final boolean COMMAND_STACK_TRACES = false;
-    public static final boolean DEBUG_WORLD_RECREATE = false;
-    public static final boolean DEBUG_SHOW_SERVER_DEBUG_VALUES = false;
-    public static final boolean DEBUG_FEATURE_COUNT = false;
-    public static final boolean DEBUG_RESOURCE_GENERATION_OVERRIDE = false;
-    public static final boolean DEBUG_FORCE_TELEMETRY = false;
-    public static final boolean DEBUG_DONT_SEND_TELEMETRY_TO_BACKEND = false;
+    public static final boolean COMMAND_STACK_TRACES = debugFlag("COMMAND_STACK_TRACES");
+    public static final boolean DEBUG_WORLD_RECREATE = debugFlag("WORLD_RECREATE");
+    public static final boolean DEBUG_SHOW_SERVER_DEBUG_VALUES = debugFlag("SHOW_SERVER_DEBUG_VALUES");
+    public static final boolean DEBUG_FEATURE_COUNT = debugFlag("FEATURE_COUNT");
+    public static final boolean DEBUG_FORCE_TELEMETRY = debugFlag("FORCE_TELEMETRY");
+    public static final boolean DEBUG_DONT_SEND_TELEMETRY_TO_BACKEND = debugFlag("DONT_SEND_TELEMETRY_TO_BACKEND");
     public static final long MAXIMUM_TICK_TIME_NANOS = Duration.ofMillis(300L).toNanos();
     public static final float MAXIMUM_BLOCK_EXPLOSION_RESISTANCE = 3600000.0F;
     public static final boolean USE_WORKFLOWS_HOOKS = false;
@@ -242,6 +232,41 @@ public class SharedConstants {
     @Nullable
     private static WorldVersion CURRENT_VERSION;
 
+    private static String prefixDebugFlagName(String name) {
+        return "MC_DEBUG_" + name;
+    }
+
+    private static boolean booleanProperty(String name) {
+        String string = System.getProperty(name);
+        return string != null && (string.isEmpty() || Boolean.parseBoolean(string));
+    }
+
+    private static boolean debugFlag(String name) {
+        if (!DEBUG_ENABLED) {
+            return false;
+        }
+
+        String string = prefixDebugFlagName(name);
+        if (DEBUG_PRINT_PROPERTIES) {
+            System.out.println("Debug property available: " + string + ": bool");
+        }
+
+        return booleanProperty(string);
+    }
+
+    private static int debugIntValue(String name) {
+        if (!DEBUG_ENABLED) {
+            return 0;
+        }
+
+        String string = prefixDebugFlagName(name);
+        if (DEBUG_PRINT_PROPERTIES) {
+            System.out.println("Debug property available: " + string + ": int");
+        }
+
+        return Integer.parseInt(System.getProperty(string, "0"));
+    }
+
     /**
      * Sets the world version, failing if a different world version is already present.
      * 
@@ -282,18 +307,22 @@ public class SharedConstants {
      * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot versions, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
      */
     public static int getProtocolVersion() {
-        return 772;
+        return 773;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {
         int i = chunkPos.getMinBlockX();
         int j = chunkPos.getMinBlockZ();
-        return !debugGenerateSquareTerrainWithoutNoise ? false : i > 8192 || i < 0 || j > 1024 || j < 0;
+        if (DEBUG_ONLY_GENERATE_HALF_THE_WORLD) {
+            return j < 0;
+        } else {
+            return !debugGenerateSquareTerrainWithoutNoise ? false : i > 8192 || i < 0 || j > 1024 || j < 0;
+        }
     }
 
     static {
         ResourceLeakDetector.setLevel(NETTY_LEAK_DETECTION);
-        CommandSyntaxException.ENABLE_COMMAND_STACK_TRACES = false;
+        CommandSyntaxException.ENABLE_COMMAND_STACK_TRACES = COMMAND_STACK_TRACES;
         CommandSyntaxException.BUILT_IN_EXCEPTIONS = new BrigadierExceptions();
     }
 }

@@ -72,7 +72,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     public void tick() {
         Entity entity = this.getOwner();
         this.applyInertia();
-        if (this.level().isClientSide || (entity == null || !entity.isRemoved()) && this.level().hasChunkAt(this.blockPosition())) {
+        if (this.level().isClientSide() || (entity == null || !entity.isRemoved()) && this.level().hasChunkAt(this.blockPosition())) {
             HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity, this.getClipType());
             Vec3 vec3;
             if (hitResult.getType() != HitResult.Type.MISS) {
@@ -179,8 +179,8 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     @Override
-    protected void onDeflection(@Nullable Entity entity, boolean deflectedByPlayer) {
-        super.onDeflection(entity, deflectedByPlayer);
+    protected void onDeflection(boolean deflectedByPlayer) {
+        super.onDeflection(deflectedByPlayer);
         if (deflectedByPlayer) {
             this.accelerationPower = 0.1;
         } else {

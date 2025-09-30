@@ -42,11 +42,11 @@ dependencies {
     implementation("com.google.guava:guava:33.3.1-jre")
     implementation("com.ibm.icu:icu4j:76.1")
     implementation("com.microsoft.azure:msal4j:1.17.2")
-    implementation("com.mojang:authlib:6.0.58")
+    implementation("com.mojang:authlib:7.0.61")
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.3.10")
     implementation("com.mojang:datafixerupper:8.0.16")
-    implementation("com.mojang:jtracy:1.0.29")
+    implementation("com.mojang:jtracy:1.0.36")
     implementation("com.mojang:logging:1.5.10")
     implementation("com.mojang:patchy:2.2.10")
     implementation("com.mojang:text2speech:1.18.11")
@@ -58,6 +58,7 @@ dependencies {
     implementation("commons-io:commons-io:2.17.0")
     implementation("commons-logging:commons-logging:1.3.4")
     implementation("io.netty:netty-buffer:4.1.118.Final")
+    implementation("io.netty:netty-codec-http:4.1.118.Final")
     implementation("io.netty:netty-codec:4.1.118.Final")
     implementation("io.netty:netty-common:4.1.118.Final")
     implementation("io.netty:netty-handler:4.1.118.Final")
@@ -94,7 +95,8 @@ dependencies {
 
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.1")
-        implementation("com.mojang:jtracy:1.0.29:natives-macos")
+        implementation("com.mojang:jtracy:1.0.36:natives-macos")
+        implementation("com.mojang:jtracy:1.0.36:natives-macos-arm64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-arm64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch")
         implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos")
@@ -114,7 +116,7 @@ dependencies {
     }
 
     if (os_name == "linux") {
-        implementation("com.mojang:jtracy:1.0.29:natives-linux")
+        implementation("com.mojang:jtracy:1.0.36:natives-linux")
         implementation("io.netty:netty-transport-native-epoll:4.1.118.Final:linux-aarch_64")
         implementation("io.netty:netty-transport-native-epoll:4.1.118.Final:linux-x86_64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-linux")
@@ -128,7 +130,7 @@ dependencies {
     }
 
     if (os_name == "windows") {
-        implementation("com.mojang:jtracy:1.0.29:natives-windows")
+        implementation("com.mojang:jtracy:1.0.36:natives-windows")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-windows")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-windows-arm64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-windows-x86")

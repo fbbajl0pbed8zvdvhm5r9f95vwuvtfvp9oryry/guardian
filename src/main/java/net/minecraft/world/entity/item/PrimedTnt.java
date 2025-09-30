@@ -67,7 +67,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         this.xo = x;
         this.yo = y;
         this.zo = z;
-        this.owner = owner != null ? new EntityReference<>(owner) : null;
+        this.owner = EntityReference.of(owner);
     }
 
     @Override
@@ -112,12 +112,12 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         this.setFuse(i);
         if (i <= 0) {
             this.discard();
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.explode();
             }
         } else {
             this.updateInWaterStateAndDoFluidPushing();
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.level().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
             }
         }
@@ -164,7 +164,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
      */
     @Nullable
     public LivingEntity getOwner() {
-        return EntityReference.get(this.owner, this.level(), LivingEntity.class);
+        return EntityReference.getLivingEntity(this.owner, this.level());
     }
 
     /**

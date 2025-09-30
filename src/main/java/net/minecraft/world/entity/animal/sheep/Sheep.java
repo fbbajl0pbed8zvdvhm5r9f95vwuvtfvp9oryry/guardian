@@ -95,7 +95,7 @@ public class Sheep extends Animal implements Shearable {
      */
     @Override
     public void aiStep() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.eatAnimationTick = Math.max(0, this.eatAnimationTick - 1);
         }
 
@@ -150,7 +150,7 @@ public class Sheep extends Animal implements Shearable {
             if (this.level() instanceof ServerLevel serverLevel && this.readyForShearing()) {
                 this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemStack.hurtAndBreak(1, player, getSlotForHand(hand));
+                itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 return InteractionResult.SUCCESS_SERVER;
             } else {
                 return InteractionResult.CONSUME;
@@ -169,7 +169,7 @@ public class Sheep extends Animal implements Shearable {
             shears,
             (serverLevel, itemStack) -> {
                 for (int i = 0; i < itemStack.getCount(); i++) {
-                    ItemEntity itemEntity = this.spawnAtLocation(serverLevel, itemStack.copyWithCount(1), (float)1.0F);
+                    ItemEntity itemEntity = this.spawnAtLocation(serverLevel, itemStack.copyWithCount(1), 1.0F);
                     if (itemEntity != null) {
                         itemEntity.setDeltaMovement(
                             itemEntity.getDeltaMovement()

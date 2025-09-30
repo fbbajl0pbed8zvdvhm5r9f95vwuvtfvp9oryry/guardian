@@ -10,12 +10,14 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.SkullBlock;
 
 @Environment(EnvType.CLIENT)
@@ -24,39 +26,65 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
     private static final float SKULL_SCALE = 1.1875F;
     private final CustomHeadLayer.Transforms transforms;
     private final Function<SkullBlock.Type, SkullModelBase> skullModels;
+    private final PlayerSkinRenderCache playerSkinRenderCache;
 
-    public CustomHeadLayer(RenderLayerParent<S, M> renderer, EntityModelSet modelSet) {
-        this(renderer, modelSet, CustomHeadLayer.Transforms.DEFAULT);
+    public CustomHeadLayer(RenderLayerParent<S, M> renderer, EntityModelSet modelSet, PlayerSkinRenderCache playerSkinRenderCache) {
+        this(renderer, modelSet, playerSkinRenderCache, CustomHeadLayer.Transforms.DEFAULT);
     }
 
-    public CustomHeadLayer(RenderLayerParent<S, M> renderer, EntityModelSet modelSet, CustomHeadLayer.Transforms transforms) {
+    public CustomHeadLayer(
+        RenderLayerParent<S, M> renderer, EntityModelSet modelSet, PlayerSkinRenderCache playerSkinRenderCache, CustomHeadLayer.Transforms transforms
+    ) {
         super(renderer);
         this.transforms = transforms;
         this.skullModels = Util.memoize(type -> SkullBlockRenderer.createModel(modelSet, type));
+        this.playerSkinRenderCache = playerSkinRenderCache;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, S renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
         if (!renderState.headItem.isEmpty() || renderState.wornHeadType != null) {
             poseStack.pushPose();
             poseStack.scale(this.transforms.horizontalScale(), 1.0F, this.transforms.horizontalScale());
             M entityModel = this.getParentModel();
             entityModel.root().translateAndRotate(poseStack);
-            entityModel.getHead().translateAndRotate(poseStack);
+            entityModel.translateToHead(poseStack);
             if (renderState.wornHeadType != null) {
                 poseStack.translate(0.0F, this.transforms.skullYOffset(), 0.0F);
                 poseStack.scale(1.1875F, -1.1875F, -1.1875F);
                 poseStack.translate(-0.5, 0.0, -0.5);
                 SkullBlock.Type type = renderState.wornHeadType;
                 SkullModelBase skullModelBase = this.skullModels.apply(type);
-                RenderType renderType = SkullBlockRenderer.getRenderType(type, renderState.wornHeadProfile);
-                SkullBlockRenderer.renderSkull(null, 180.0F, renderState.wornHeadAnimationPos, poseStack, bufferSource, packedLight, skullModelBase, renderType);
+                RenderType renderType = this.resolveSkullRenderType(renderState, type);
+                SkullBlockRenderer.submitSkull(
+                    null,
+                    180.0F,
+                    renderState.wornHeadAnimationPos,
+                    poseStack,
+                    nodeCollector,
+                    packedLight,
+                    skullModelBase,
+                    renderType,
+                    renderState.outlineColor,
+                    null
+                );
             } else {
                 translateToHead(poseStack, this.transforms);
-                renderState.headItem.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+                renderState.headItem.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
             }
 
             poseStack.popPose();
         }
+    }
+
+    private RenderType resolveSkullRenderType(LivingEntityRenderState renderState, SkullBlock.Type type) {
+        if (type == SkullBlock.Types.PLAYER) {
+            ResolvableProfile resolvableProfile = renderState.wornHeadProfile;
+            if (resolvableProfile != null) {
+                return this.playerSkinRenderCache.getOrDefault(resolvableProfile).renderType();
+            }
+        }
+
+        return SkullBlockRenderer.getSkullRenderType(type, null);
     }
 
     public static void translateToHead(PoseStack poseStack, CustomHeadLayer.Transforms transforms) {

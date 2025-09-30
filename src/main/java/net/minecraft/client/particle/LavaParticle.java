@@ -3,13 +3,15 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class LavaParticle extends TextureSheetParticle {
-    LavaParticle(ClientLevel level, double x, double y, double z) {
-        super(level, x, y, z, 0.0, 0.0, 0.0);
+public class LavaParticle extends SingleQuadParticle {
+    LavaParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.gravity = 0.75F;
         this.friction = 0.999F;
         this.xd *= 0.8F;
@@ -21,8 +23,8 @@ public class LavaParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -58,10 +60,10 @@ public class LavaParticle extends TextureSheetParticle {
             this.sprite = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            LavaParticle lavaParticle = new LavaParticle(level, x, y, z);
-            lavaParticle.pickSprite(this.sprite);
-            return lavaParticle;
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            return new LavaParticle(level, x, y, z, this.sprite.get(random));
         }
     }
 }

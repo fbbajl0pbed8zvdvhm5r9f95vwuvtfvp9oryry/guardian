@@ -24,10 +24,15 @@ public class PackSelectionModel {
     final List<Pack> selected;
     final List<Pack> unselected;
     final Function<Pack, ResourceLocation> iconGetter;
-    final Runnable onListChanged;
+    final Consumer<PackSelectionModel.EntryBase> onListChanged;
     private final Consumer<PackRepository> output;
 
-    public PackSelectionModel(Runnable onListChanged, Function<Pack, ResourceLocation> iconGetter, PackRepository repository, Consumer<PackRepository> output) {
+    public PackSelectionModel(
+        Consumer<PackSelectionModel.EntryBase> onListChanged,
+        Function<Pack, ResourceLocation> iconGetter,
+        PackRepository repository,
+        Consumer<PackRepository> output
+    ) {
         this.onListChanged = onListChanged;
         this.iconGetter = iconGetter;
         this.repository = repository;
@@ -109,7 +114,7 @@ public class PackSelectionModel {
     }
 
     @Environment(EnvType.CLIENT)
-    abstract class EntryBase implements PackSelectionModel.Entry {
+    public abstract class EntryBase implements PackSelectionModel.Entry {
         private final Pack pack;
 
         public EntryBase(final Pack pack) {
@@ -163,7 +168,7 @@ public class PackSelectionModel {
         protected void toggleSelection() {
             this.getSelfList().remove(this.pack);
             this.pack.getDefaultPosition().insert(this.getOtherList(), this.pack, Pack::selectionConfig, true);
-            PackSelectionModel.this.onListChanged.run();
+            PackSelectionModel.this.onListChanged.accept(this);
             PackSelectionModel.this.updateRepoSelectedList();
             this.updateHighContrastOptionInstance();
         }
@@ -180,7 +185,7 @@ public class PackSelectionModel {
             int i = list.indexOf(this.pack);
             list.remove(i);
             list.add(i + offset, this.pack);
-            PackSelectionModel.this.onListChanged.run();
+            PackSelectionModel.this.onListChanged.accept(this);
         }
 
         @Override

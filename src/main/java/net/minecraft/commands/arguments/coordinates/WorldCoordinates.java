@@ -6,16 +6,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-public class WorldCoordinates implements Coordinates {
-    private final WorldCoordinate x;
-    private final WorldCoordinate y;
-    private final WorldCoordinate z;
-
-    public WorldCoordinates(WorldCoordinate x, WorldCoordinate y, WorldCoordinate z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-    }
+public record WorldCoordinates(WorldCoordinate x, WorldCoordinate y, WorldCoordinate z) implements Coordinates {
+    public static final WorldCoordinates ZERO_ROTATION = absolute(new Vec2(0.0F, 0.0F));
 
     @Override
     public Vec3 getPosition(CommandSourceStack source) {
@@ -42,19 +34,6 @@ public class WorldCoordinates implements Coordinates {
     @Override
     public boolean isZRelative() {
         return this.z.isRelative();
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        } else if (!(other instanceof WorldCoordinates worldCoordinates)) {
-            return false;
-        } else if (!this.x.equals(worldCoordinates.x)) {
-            return false;
-        } else {
-            return !this.y.equals(worldCoordinates.y) ? false : this.z.equals(worldCoordinates.z);
-        }
     }
 
     public static WorldCoordinates parseInt(StringReader reader) throws CommandSyntaxException {
@@ -103,13 +82,6 @@ public class WorldCoordinates implements Coordinates {
 
     public static WorldCoordinates absolute(Vec2 vector) {
         return new WorldCoordinates(new WorldCoordinate(false, vector.x), new WorldCoordinate(false, vector.y), new WorldCoordinate(true, 0.0));
-    }
-
-    @Override
-    public int hashCode() {
-        int i = this.x.hashCode();
-        i = 31 * i + this.y.hashCode();
-        return 31 * i + this.z.hashCode();
     }
 }
 

@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -29,9 +30,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -61,7 +62,10 @@ public class PackSelectionScreen extends Screen {
     private static final Component AVAILABLE_TITLE = Component.translatable("pack.available.title");
     private static final Component SELECTED_TITLE = Component.translatable("pack.selected.title");
     private static final Component OPEN_PACK_FOLDER_TITLE = Component.translatable("pack.openFolder");
+    private static final Component SEARCH = Component.translatable("gui.packSelection.search").withStyle(EditBox.SEARCH_HINT_STYLE);
     private static final int LIST_WIDTH = 200;
+    private static final int HEADER_ELEMENT_SPACING = 4;
+    private static final int SEARCH_BOX_HEIGHT = 15;
     private static final Component DRAG_AND_DROP = Component.translatable("pack.dropInfo").withStyle(ChatFormatting.GRAY);
     private static final Component DIRECTORY_BUTTON_TOOLTIP = Component.translatable("pack.folderInfo");
     private static final int RELOAD_COOLDOWN = 20;
@@ -71,9 +75,14 @@ public class PackSelectionScreen extends Screen {
     @Nullable
     private PackSelectionScreen.Watcher watcher;
     private long ticksToReload;
+    @Nullable
     private TransferableSelectionList availablePackList;
+    @Nullable
     private TransferableSelectionList selectedPackList;
+    @Nullable
+    private EditBox search;
     private final Path packDir;
+    @Nullable
     private Button doneButton;
     private final Map<String, ResourceLocation> packIcons = Maps.newHashMap();
 
@@ -102,10 +111,14 @@ public class PackSelectionScreen extends Screen {
 
     @Override
     protected void init() {
-        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(5));
+        this.layout.setHeaderHeight(4 + 9 + 4 + 9 + 4 + 15 + 4);
+        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
         linearLayout.addChild(new StringWidget(this.getTitle(), this.font));
         linearLayout.addChild(new StringWidget(DRAG_AND_DROP, this.font));
+        this.search = linearLayout.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
+        this.search.setHint(SEARCH);
+        this.search.setResponder(this::updateFilteredEntries);
         this.availablePackList = this.addRenderableWidget(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, AVAILABLE_TITLE));
         this.selectedPackList = this.addRenderableWidget(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, SELECTED_TITLE));
         LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -115,20 +128,42 @@ public class PackSelectionScreen extends Screen {
                 .build()
         );
         this.doneButton = linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).build());
-        this.reload();
         this.layout.visitWidgets(guiEventListener -> {
             AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
         });
         this.repositionElements();
+        this.setInitialFocus(this.search);
+        this.reload();
+    }
+
+    private void updateFilteredEntries(String query) {
+        this.filterEntries(query, this.model.getSelected(), this.selectedPackList);
+        this.filterEntries(query, this.model.getUnselected(), this.availablePackList);
+    }
+
+    private void filterEntries(String query, Stream<PackSelectionModel.Entry> entries, @Nullable TransferableSelectionList list) {
+        if (list != null) {
+            String string = query.toLowerCase(Locale.ROOT);
+            Stream<PackSelectionModel.Entry> stream = entries.filter(
+                entry -> query.isBlank()
+                    || entry.getId().toLowerCase(Locale.ROOT).contains(string)
+                    || entry.getTitle().getString().toLowerCase(Locale.ROOT).contains(string)
+                    || entry.getDescription().getString().toLowerCase(Locale.ROOT).contains(string)
+            );
+            list.updateList(stream, null);
+        }
     }
 
     @Override
     protected void repositionElements() {
         this.layout.arrangeElements();
-        this.availablePackList.updateSize(200, this.layout);
-        this.availablePackList.setX(this.width / 2 - 15 - 200);
-        this.selectedPackList.updateSize(200, this.layout);
-        this.selectedPackList.setX(this.width / 2 + 15);
+        if (this.availablePackList != null) {
+            this.availablePackList.updateSizeAndPosition(200, this.layout.getContentHeight(), this.width / 2 - 15 - 200, this.layout.getHeaderHeight());
+        }
+
+        if (this.selectedPackList != null) {
+            this.selectedPackList.updateSizeAndPosition(200, this.layout.getContentHeight(), this.width / 2 + 15, this.layout.getHeaderHeight());
+        }
     }
 
     @Override
@@ -149,39 +184,37 @@ public class PackSelectionScreen extends Screen {
         }
     }
 
-    private void populateLists() {
-        this.updateList(this.selectedPackList, this.model.getSelected());
-        this.updateList(this.availablePackList, this.model.getUnselected());
-        this.doneButton.active = !this.selectedPackList.children().isEmpty();
-    }
+    private void populateLists(@Nullable PackSelectionModel.EntryBase entry) {
+        if (this.selectedPackList != null) {
+            this.selectedPackList.updateList(this.model.getSelected(), entry);
+        }
 
-    private void updateList(TransferableSelectionList selection, Stream<PackSelectionModel.Entry> models) {
-        selection.children().clear();
-        TransferableSelectionList.PackEntry packEntry = selection.getSelected();
-        String string = packEntry == null ? "" : packEntry.getPackId();
-        selection.setSelected(null);
-        models.forEach(entry -> {
-            TransferableSelectionList.PackEntry packEntryx = new TransferableSelectionList.PackEntry(this.minecraft, selection, entry);
-            selection.children().add(packEntryx);
-            if (entry.getId().equals(string)) {
-                selection.setSelected(packEntryx);
-            }
-        });
-    }
+        if (this.availablePackList != null) {
+            this.availablePackList.updateList(this.model.getUnselected(), entry);
+        }
 
-    public void updateFocus(TransferableSelectionList selection) {
-        TransferableSelectionList transferableSelectionList = this.selectedPackList == selection ? this.availablePackList : this.selectedPackList;
-        this.changeFocus(ComponentPath.path(transferableSelectionList.getFirstElement(), transferableSelectionList, this));
+        if (this.search != null) {
+            this.updateFilteredEntries(this.search.getValue());
+        }
+
+        if (this.doneButton != null) {
+            this.doneButton.active = !this.selectedPackList.children().isEmpty();
+        }
     }
 
     public void clearSelected() {
-        this.selectedPackList.setSelected(null);
-        this.availablePackList.setSelected(null);
+        if (this.selectedPackList != null) {
+            this.selectedPackList.setSelected(null);
+        }
+
+        if (this.availablePackList != null) {
+            this.availablePackList.setSelected(null);
+        }
     }
 
     private void reload() {
         this.model.findNewPacks();
-        this.populateLists();
+        this.populateLists(null);
         this.ticksToReload = 0L;
         this.packIcons.clear();
     }

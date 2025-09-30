@@ -1,27 +1,21 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 
 @Environment(EnvType.CLIENT)
 public class NoRenderParticle extends Particle {
-    protected NoRenderParticle(ClientLevel level, double x, double y, double z) {
-        super(level, x, y, z);
+    protected NoRenderParticle(ClientLevel clientLevel, double d, double e, double f) {
+        super(clientLevel, d, e, f);
     }
 
-    protected NoRenderParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
-    }
-
-    @Override
-    public final void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+    protected NoRenderParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
+        super(clientLevel, d, e, f, g, h, i);
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
+    public ParticleRenderType getGroup() {
         return ParticleRenderType.NO_RENDER;
     }
 }

@@ -2,70 +2,71 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.SpawnerRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.util.Mth;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BaseSpawner;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> {
+public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity, SpawnerRenderState> {
     private final EntityRenderDispatcher entityRenderer;
 
     public SpawnerRenderer(BlockEntityRendererProvider.Context context) {
-        this.entityRenderer = context.getEntityRenderer();
+        this.entityRenderer = context.entityRenderer();
     }
 
-    public void render(
+    public SpawnerRenderState createRenderState() {
+        return new SpawnerRenderState();
+    }
+
+    public void extractRenderState(
         SpawnerBlockEntity blockEntity,
+        SpawnerRenderState renderState,
         float partialTick,
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int packedLight,
-        int packedOverlay,
-        Vec3 cameraPos
+        Vec3 cameraPosition,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
     ) {
-        Level level = blockEntity.getLevel();
-        if (level != null) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
+        if (blockEntity.getLevel() != null) {
             BaseSpawner baseSpawner = blockEntity.getSpawner();
-            Entity entity = baseSpawner.getOrCreateDisplayEntity(level, blockEntity.getBlockPos());
-            if (entity != null) {
-                renderEntityInSpawner(
-                    partialTick, poseStack, bufferSource, packedLight, entity, this.entityRenderer, baseSpawner.getoSpin(), baseSpawner.getSpin()
-                );
-            }
+            Entity entity = baseSpawner.getOrCreateDisplayEntity(blockEntity.getLevel(), blockEntity.getBlockPos());
+            TrialSpawnerRenderer.extractSpawnerData(renderState, partialTick, entity, this.entityRenderer, baseSpawner.getOSpin(), baseSpawner.getSpin());
         }
     }
 
-    public static void renderEntityInSpawner(
-        float partialTick,
+    public void submit(SpawnerRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+        if (renderState.displayEntity != null) {
+            submitEntityInSpawner(
+                poseStack, nodeCollector, renderState.displayEntity, this.entityRenderer, renderState.spin, renderState.scale, cameraRenderState
+            );
+        }
+    }
+
+    public static void submitEntityInSpawner(
         PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        Entity entity,
+        SubmitNodeCollector nodeCollector,
+        EntityRenderState displayEntity,
         EntityRenderDispatcher entityRenderer,
-        double oSpin,
-        double spin
+        float spin,
+        float scale,
+        CameraRenderState cameraRenderState
     ) {
         poseStack.pushPose();
-        poseStack.translate(0.5F, 0.0F, 0.5F);
-        float f = 0.53125F;
-        float g = Math.max(entity.getBbWidth(), entity.getBbHeight());
-        if (g > 1.0) {
-            f /= g;
-        }
-
-        poseStack.translate(0.0F, 0.4F, 0.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees((float)Mth.lerp(partialTick, oSpin, spin) * 10.0F));
+        poseStack.translate(0.5F, 0.4F, 0.5F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(spin));
         poseStack.translate(0.0F, -0.2F, 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(-30.0F));
-        poseStack.scale(f, f, f);
-        entityRenderer.render(entity, 0.0, 0.0, 0.0, partialTick, poseStack, buffer, packedLight);
+        poseStack.scale(scale, scale, scale);
+        entityRenderer.submit(displayEntity, cameraRenderState, 0.0, 0.0, 0.0, poseStack, nodeCollector);
         poseStack.popPose();
     }
 }

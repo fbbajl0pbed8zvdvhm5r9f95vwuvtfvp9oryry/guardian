@@ -1,0 +1,36 @@
+package net.minecraft.client.renderer;
+
+import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.feature.ParticleFeatureRenderer;
+import net.minecraft.client.renderer.state.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureManager;
+
+@Environment(EnvType.CLIENT)
+public interface SubmitNodeCollector extends OrderedSubmitNodeCollector {
+    OrderedSubmitNodeCollector order(int index);
+
+    @Environment(EnvType.CLIENT)
+    interface CustomGeometryRenderer {
+        void render(PoseStack.Pose pose, VertexConsumer consumer);
+    }
+
+    @Environment(EnvType.CLIENT)
+    interface ParticleGroupRenderer {
+        @Nullable
+        QuadParticleRenderState.PreparedBuffers prepare(ParticleFeatureRenderer.ParticleBufferCache cache);
+
+        void render(
+            QuadParticleRenderState.PreparedBuffers preparedBuffers,
+            ParticleFeatureRenderer.ParticleBufferCache cache,
+            RenderPass renderPass,
+            TextureManager textureManager,
+            boolean translucent
+        );
+    }
+}
+

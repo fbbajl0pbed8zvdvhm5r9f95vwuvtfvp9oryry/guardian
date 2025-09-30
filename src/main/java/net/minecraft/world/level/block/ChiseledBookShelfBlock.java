@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -28,22 +27,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
 
-public class ChiseledBookShelfBlock extends BaseEntityBlock {
+public class ChiseledBookShelfBlock extends BaseEntityBlock implements SelectableSlotContainer {
     public static final MapCodec<ChiseledBookShelfBlock> CODEC = simpleCodec(ChiseledBookShelfBlock::new);
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    public static final BooleanProperty SLOT_0_OCCUPIED = BlockStateProperties.SLOT_0_OCCUPIED;
+    public static final BooleanProperty SLOT_1_OCCUPIED = BlockStateProperties.SLOT_1_OCCUPIED;
+    public static final BooleanProperty SLOT_2_OCCUPIED = BlockStateProperties.SLOT_2_OCCUPIED;
+    public static final BooleanProperty SLOT_3_OCCUPIED = BlockStateProperties.SLOT_3_OCCUPIED;
+    public static final BooleanProperty SLOT_4_OCCUPIED = BlockStateProperties.SLOT_4_OCCUPIED;
+    public static final BooleanProperty SLOT_5_OCCUPIED = BlockStateProperties.SLOT_5_OCCUPIED;
     private static final int MAX_BOOKS_IN_STORAGE = 6;
-    public static final int BOOKS_PER_ROW = 3;
+    private static final int BOOKS_PER_ROW = 3;
     public static final List<BooleanProperty> SLOT_OCCUPIED_PROPERTIES = List.of(
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_1_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_2_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_3_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_4_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_5_OCCUPIED
+        SLOT_0_OCCUPIED, SLOT_1_OCCUPIED, SLOT_2_OCCUPIED, SLOT_3_OCCUPIED, SLOT_4_OCCUPIED, SLOT_5_OCCUPIED
     );
 
     @Override
@@ -51,9 +51,19 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
         return CODEC;
     }
 
+    @Override
+    public int getRows() {
+        return 2;
+    }
+
+    @Override
+    public int getColumns() {
+        return 3;
+    }
+
     public ChiseledBookShelfBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        BlockState blockState = this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH);
+        BlockState blockState = this.stateDefinition.any().setValue(FACING, Direction.NORTH);
 
         for (BooleanProperty booleanProperty : SLOT_OCCUPIED_PROPERTIES) {
             blockState = blockState.setValue(booleanProperty, false);
@@ -71,7 +81,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
 
-            OptionalInt optionalInt = this.getHitSlot(hitResult, state);
+            OptionalInt optionalInt = this.getHitSlot(hitResult, state.getValue(FACING));
             if (optionalInt.isEmpty()) {
                 return InteractionResult.PASS;
             }
@@ -90,7 +100,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (level.getBlockEntity(pos) instanceof ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity) {
-            OptionalInt optionalInt = this.getHitSlot(hitResult, state);
+            OptionalInt optionalInt = this.getHitSlot(hitResult, state.getValue(FACING));
             if (optionalInt.isEmpty()) {
                 return InteractionResult.PASS;
             }
@@ -106,48 +116,8 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
         }
     }
 
-    private OptionalInt getHitSlot(BlockHitResult hitResult, BlockState state) {
-        return getRelativeHitCoordinatesForBlockFace(hitResult, state.getValue(HorizontalDirectionalBlock.FACING)).map(vec2 -> {
-            int i = vec2.y >= 0.5F ? 0 : 1;
-            int j = getSection(vec2.x);
-            return OptionalInt.of(j + i * 3);
-        }).orElseGet(OptionalInt::empty);
-    }
-
-    private static Optional<Vec2> getRelativeHitCoordinatesForBlockFace(BlockHitResult hitResult, Direction face) {
-        Direction direction = hitResult.getDirection();
-        if (face != direction) {
-            return Optional.empty();
-        }
-
-        BlockPos blockPos = hitResult.getBlockPos().relative(direction);
-        Vec3 vec3 = hitResult.getLocation().subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        double d = vec3.x();
-        double e = vec3.y();
-        double f = vec3.z();
-
-        return switch (direction) {
-            case NORTH -> Optional.of(new Vec2((float)(1.0 - d), (float)e));
-            case SOUTH -> Optional.of(new Vec2((float)d, (float)e));
-            case WEST -> Optional.of(new Vec2((float)f, (float)e));
-            case EAST -> Optional.of(new Vec2((float)(1.0 - f), (float)e));
-            case DOWN, UP -> Optional.empty();
-        };
-    }
-
-    private static int getSection(float x) {
-        float f = 0.0625F;
-        float g = 0.375F;
-        if (x < 0.375F) {
-            return 0;
-        }
-
-        float h = 0.6875F;
-        return x < 0.6875F ? 1 : 2;
-    }
-
     private static void addBook(Level level, BlockPos pos, Player player, ChiseledBookShelfBlockEntity blockEntity, ItemStack bookStack, int slot) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             player.awardStat(Stats.ITEM_USED.get(bookStack.getItem()));
             SoundEvent soundEvent = bookStack.is(Items.ENCHANTED_BOOK)
                 ? SoundEvents.CHISELED_BOOKSHELF_INSERT_ENCHANTED
@@ -158,7 +128,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
     }
 
     private static void removeBook(Level level, BlockPos pos, Player player, ChiseledBookShelfBlockEntity blockEntity, int slot) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack itemStack = blockEntity.removeItem(slot, 1);
             SoundEvent soundEvent = itemStack.is(Items.ENCHANTED_BOOK)
                 ? SoundEvents.CHISELED_BOOKSHELF_PICKUP_ENCHANTED
@@ -180,7 +150,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HorizontalDirectionalBlock.FACING);
+        builder.add(FACING);
         SLOT_OCCUPIED_PROPERTIES.forEach(property -> builder.add(property));
     }
 
@@ -191,7 +161,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, context.getHorizontalDirection().getOpposite());
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     /**
@@ -199,7 +169,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(HorizontalDirectionalBlock.FACING, rotation.rotate(state.getValue(HorizontalDirectionalBlock.FACING)));
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     /**
@@ -207,7 +177,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(HorizontalDirectionalBlock.FACING)));
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
@@ -215,11 +185,8 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
         return true;
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if (level.isClientSide()) {
             return 0;
         } else {

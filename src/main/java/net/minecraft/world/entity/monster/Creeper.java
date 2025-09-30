@@ -40,6 +40,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class Creeper extends Monster {
     private static final EntityDataAccessor<Integer> DATA_SWELL_DIR = SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.INT);
@@ -53,7 +54,7 @@ public class Creeper extends Monster {
     private int swell;
     private int maxSwell = 30;
     private int explosionRadius = 3;
-    private int droppedSkulls;
+    private boolean droppedSkulls;
 
     public Creeper(EntityType<? extends Creeper> entityType, Level level) {
         super(entityType, level);
@@ -176,13 +177,15 @@ public class Creeper extends Monster {
     }
 
     @Override
-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
-        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
-        Entity entity = damageSource.getEntity();
-        if (entity != this && entity instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            creeper.increaseDroppedSkulls();
-            this.spawnAtLocation(level, Items.CREEPER_HEAD);
+    public boolean killedEntity(ServerLevel level, LivingEntity entity, DamageSource damageSource) {
+        if (this.shouldDropLoot(level) && this.isPowered() && !this.droppedSkulls) {
+            entity.dropFromLootTable(level, damageSource, false, BuiltInLootTables.CHARGED_CREEPER, itemStack -> {
+                entity.spawnAtLocation(level, itemStack);
+                this.droppedSkulls = true;
+            });
         }
+
+        return super.killedEntity(level, entity, damageSource);
     }
 
     @Override
@@ -228,12 +231,12 @@ public class Creeper extends Monster {
             SoundEvent soundEvent = itemStack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE;
             this.level()
                 .playSound(player, this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundSource(), 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.ignite();
                 if (!itemStack.isDamageableItem()) {
                     itemStack.shrink(1);
                 } else {
-                    itemStack.hurtAndBreak(1, player, getSlotForHand(hand));
+                    itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 }
             }
 
@@ -282,19 +285,6 @@ public class Creeper extends Monster {
 
     public void ignite() {
         this.entityData.set(DATA_IS_IGNITED, true);
-    }
-
-    /**
-     * Returns {@code true} if an entity is able to drop its skull due to being blown up by this creeper.
-     * 
-     * Does not test if this creeper is charged, the caller must do that. However, does test the doMobLoot gamerule.
-     */
-    public boolean canDropMobsSkull() {
-        return this.isPowered() && this.droppedSkulls < 1;
-    }
-
-    public void increaseDroppedSkulls() {
-        this.droppedSkulls++;
     }
 }
 

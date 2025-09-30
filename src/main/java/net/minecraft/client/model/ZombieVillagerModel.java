@@ -10,13 +10,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.state.ZombieVillagerRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
-public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends HumanoidModel<S> implements VillagerLikeModel {
-    private final ModelPart hatRim = this.hat.getChild("hat_rim");
-
+public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends HumanoidModel<S> implements VillagerLikeModel<S> {
     public ZombieVillagerModel(ModelPart root) {
         super(root);
     }
@@ -61,7 +60,19 @@ public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends Hu
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public static LayerDefinition createArmorLayer(CubeDeformation cubeDeformation) {
+    public static LayerDefinition createNoHatLayer() {
+        return createBodyLayer().apply(meshDefinition -> {
+            meshDefinition.getRoot().clearChild("head").clearRecursively();
+            return meshDefinition;
+        });
+    }
+
+    public static ArmorModelSet<LayerDefinition> createArmorLayerSet(CubeDeformation innerCubeDeformation, CubeDeformation outerCubeDeformation) {
+        return createArmorMeshSet(ZombieVillagerModel::createBaseArmorMesh, innerCubeDeformation, outerCubeDeformation)
+            .map(meshDefinition -> LayerDefinition.create(meshDefinition, 64, 32));
+    }
+
+    private static MeshDefinition createBaseArmorMesh(CubeDeformation cubeDeformation) {
         MeshDefinition meshDefinition = HumanoidModel.createMesh(cubeDeformation, 0.0F);
         PartDefinition partDefinition = meshDefinition.getRoot();
         PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
@@ -81,7 +92,7 @@ public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends Hu
             PartPose.offset(2.0F, 12.0F, 0.0F)
         );
         partDefinition2.getChild("hat").addOrReplaceChild("hat_rim", CubeListBuilder.create(), PartPose.ZERO);
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        return meshDefinition;
     }
 
     public void setupAnim(S renderState) {
@@ -90,16 +101,8 @@ public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends Hu
         AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, renderState.isAggressive, f, renderState.ageInTicks);
     }
 
-    @Override
-    public void hatVisible(boolean hatVisible) {
-        this.head.visible = hatVisible;
-        this.hat.visible = hatVisible;
-        this.hatRim.visible = hatVisible;
-    }
-
-    @Override
-    public void translateToArms(PoseStack poseStack) {
-        this.translateToHand(HumanoidArm.RIGHT, poseStack);
+    public void translateToArms(ZombieVillagerRenderState renderState, PoseStack poseStack) {
+        this.translateToHand(renderState, HumanoidArm.RIGHT, poseStack);
     }
 }
 

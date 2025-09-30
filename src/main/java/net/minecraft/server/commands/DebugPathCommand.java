@@ -8,7 +8,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -36,7 +35,6 @@ public class DebugPathCommand {
         } else {
             PathNavigation pathNavigation = new GroundPathNavigation(mob, stack.getLevel());
             Path path = pathNavigation.createPath(pos, 0);
-            DebugPackets.sendPathFindingPacket(stack.getLevel(), mob, path, pathNavigation.getMaxDistanceToWaypoint());
             if (path == null) {
                 throw ERROR_NO_PATH.create();
             }

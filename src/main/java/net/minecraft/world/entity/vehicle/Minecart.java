@@ -22,9 +22,9 @@ public class Minecart extends AbstractMinecart {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (!player.isSecondaryUseActive() && !this.isVehicle() && (this.level().isClientSide || player.startRiding(this))) {
+        if (!player.isSecondaryUseActive() && !this.isVehicle() && (this.level().isClientSide() || player.startRiding(this))) {
             this.playerRotationOffset = this.rotationOffset;
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
             } else {
                 return InteractionResult.SUCCESS;
@@ -77,7 +77,7 @@ public class Minecart extends AbstractMinecart {
         Vec3 vec3 = this.position();
         super.tick();
         double e = (this.getYRot() - d) % 360.0;
-        if (this.level().isClientSide && vec3.distanceTo(this.position()) > 0.01) {
+        if (this.level().isClientSide() && vec3.distanceTo(this.position()) > 0.01) {
             this.rotationOffset += (float)e;
             this.rotationOffset %= 360.0F;
         }
@@ -86,7 +86,7 @@ public class Minecart extends AbstractMinecart {
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
         super.positionRider(passenger, callback);
-        if (this.level().isClientSide && passenger instanceof Player player && player.shouldRotateWithMinecart() && useExperimentalMovement(this.level())) {
+        if (this.level().isClientSide() && passenger instanceof Player player && player.shouldRotateWithMinecart() && useExperimentalMovement(this.level())) {
             float f = (float)Mth.rotLerp(0.5, this.playerRotationOffset, this.rotationOffset);
             player.setYRot(player.getYRot() - (f - this.playerRotationOffset));
             this.playerRotationOffset = f;

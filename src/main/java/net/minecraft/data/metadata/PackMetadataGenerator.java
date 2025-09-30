@@ -5,7 +5,6 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import net.minecraft.DetectedVersion;
@@ -49,7 +48,7 @@ public class PackMetadataGenerator implements DataProvider {
 
     public static PackMetadataGenerator forFeaturePack(PackOutput output, Component description) {
         return new PackMetadataGenerator(output)
-            .add(PackMetadataSection.TYPE, new PackMetadataSection(description, DetectedVersion.BUILT_IN.packVersion(PackType.SERVER_DATA), Optional.empty()));
+            .add(PackMetadataSection.SERVER_TYPE, new PackMetadataSection(description, DetectedVersion.BUILT_IN.packVersion(PackType.SERVER_DATA).minorRange()));
     }
 
     public static PackMetadataGenerator forFeaturePack(PackOutput output, Component description, FeatureFlagSet flags) {

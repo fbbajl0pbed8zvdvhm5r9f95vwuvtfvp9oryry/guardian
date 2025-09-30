@@ -52,6 +52,7 @@ import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProvider
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -103,6 +104,11 @@ public class EnderMan extends Monster implements NeutralMob {
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Endermite.class, true, false));
         this.targetSelector.addGoal(4, new ResetUniversalAngerTargetGoal<>(this, false));
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 0.0F;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -180,7 +186,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        if (DATA_CREEPY.equals(key) && this.hasBeenStaredAt() && this.level().isClientSide) {
+        if (DATA_CREEPY.equals(key) && this.hasBeenStaredAt() && this.level().isClientSide()) {
             this.playStareSound();
         }
 
@@ -214,7 +220,7 @@ public class EnderMan extends Monster implements NeutralMob {
      */
     @Override
     public void aiStep() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             for (int i = 0; i < 2; i++) {
                 this.level()
                     .addParticle(
@@ -230,7 +236,7 @@ public class EnderMan extends Monster implements NeutralMob {
         }
 
         this.jumping = false;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.updatePersistentAnger((ServerLevel)this.level(), true);
         }
 

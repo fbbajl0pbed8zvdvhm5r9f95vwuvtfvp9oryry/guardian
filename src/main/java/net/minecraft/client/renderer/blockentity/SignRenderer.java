@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -16,10 +15,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.util.Unit;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -38,16 +39,16 @@ public class SignRenderer extends AbstractSignRenderer {
                 ImmutableMap.toImmutableMap(
                     woodType -> (WoodType)woodType,
                     woodType -> new SignRenderer.Models(
-                        createSignModel(context.getModelSet(), woodType, true), createSignModel(context.getModelSet(), woodType, false)
+                        createSignModel(context.entityModelSet(), woodType, true), createSignModel(context.entityModelSet(), woodType, false)
                     )
                 )
             );
     }
 
     @Override
-    protected Model getSignModel(BlockState state, WoodType woodType) {
+    protected Model.Simple getSignModel(BlockState blockState, WoodType woodType) {
         SignRenderer.Models models = this.signModels.get(woodType);
-        return state.getBlock() instanceof StandingSignBlock ? models.standing() : models.wall();
+        return blockState.getBlock() instanceof StandingSignBlock ? models.standing() : models.wall();
     }
 
     @Override
@@ -83,11 +84,20 @@ public class SignRenderer extends AbstractSignRenderer {
         return TEXT_OFFSET;
     }
 
-    public static void renderInHand(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, Model model, Material material) {
+    public static void submitSpecial(
+        MaterialSet materials,
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        int packedOverlay,
+        Model.Simple model,
+        Material material
+    ) {
         poseStack.pushPose();
         applyInHandTransforms(poseStack);
-        VertexConsumer vertexConsumer = material.buffer(bufferSource, model::renderType);
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
+        nodeCollector.submitModel(
+            model, Unit.INSTANCE, poseStack, material.renderType(model::renderType), packedLight, packedOverlay, -1, materials.get(material), 0, null
+        );
         poseStack.popPose();
     }
 
@@ -96,7 +106,7 @@ public class SignRenderer extends AbstractSignRenderer {
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
     }
 
-    public static Model createSignModel(EntityModelSet modelSet, WoodType woodType, boolean standingSign) {
+    public static Model.Simple createSignModel(EntityModelSet modelSet, WoodType woodType, boolean standingSign) {
         ModelLayerLocation modelLayerLocation = standingSign
             ? ModelLayers.createStandingSignModelName(woodType)
             : ModelLayers.createWallSignModelName(woodType);
@@ -115,7 +125,7 @@ public class SignRenderer extends AbstractSignRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    record Models(Model standing, Model wall) {
+    record Models(Model.Simple standing, Model.Simple wall) {
     }
 }
 

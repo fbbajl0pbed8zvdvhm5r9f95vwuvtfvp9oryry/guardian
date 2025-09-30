@@ -13,10 +13,10 @@ public abstract class AbstractZombieRenderer<T extends Zombie, S extends ZombieR
     private static final ResourceLocation ZOMBIE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/zombie/zombie.png");
 
     protected AbstractZombieRenderer(
-        EntityRendererProvider.Context context, M adultModel, M babyModel, M innerModel, M outerModel, M innerModelBaby, M outerModelBaby
+        EntityRendererProvider.Context context, M adultModel, M babyModel, ArmorModelSet<M> adultArmorModels, ArmorModelSet<M> babyArmorModels
     ) {
         super(context, adultModel, babyModel, 0.5F);
-        this.addLayer(new HumanoidArmorLayer<>(this, innerModel, outerModel, innerModelBaby, outerModelBaby, context.getEquipmentRenderer()));
+        this.addLayer(new HumanoidArmorLayer<>(this, adultArmorModels, babyArmorModels, context.getEquipmentRenderer()));
     }
 
     public ResourceLocation getTextureLocation(S renderState) {

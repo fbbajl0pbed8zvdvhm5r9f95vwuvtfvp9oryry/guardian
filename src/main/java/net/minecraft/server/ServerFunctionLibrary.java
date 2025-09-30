@@ -69,13 +69,14 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier barrier, ResourceManager manager, Executor backgroundExecutor, Executor gameExecutor
+        PreparableReloadListener.SharedState sharedState, Executor exectutor, PreparableReloadListener.PreparationBarrier barrier, Executor applyExectutor
     ) {
+        ResourceManager resourceManager = sharedState.resourceManager();
         CompletableFuture<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> completableFuture = CompletableFuture.supplyAsync(
-            () -> this.tagsLoader.load(manager), backgroundExecutor
+            () -> this.tagsLoader.load(resourceManager), exectutor
         );
         CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>>> completableFuture2 = CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(
-                () -> LISTER.listMatchingResources(manager), backgroundExecutor
+                () -> LISTER.listMatchingResources(resourceManager), exectutor
             )
             .thenCompose(
                 map -> {
@@ -90,7 +91,7 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
                         map2.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
                             List<String> list = readLines(entry.getValue());
                             return CommandFunction.fromLines(resourceLocation2, this.dispatcher, commandSourceStack, list);
-                        }, backgroundExecutor));
+                        }, exectutor));
                     }
 
                     CompletableFuture<?>[] completableFutures = map2.values().toArray(new CompletableFuture[0]);
@@ -115,7 +116,7 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
                     this.functions = builder.build();
                     this.tags = this.tagsLoader.build((Map<ResourceLocation, List<TagLoader.EntryWithSource>>)pair.getFirst());
                 },
-                gameExecutor
+                applyExectutor
             );
     }
 

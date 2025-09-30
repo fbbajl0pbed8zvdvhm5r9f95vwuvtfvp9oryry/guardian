@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
@@ -177,11 +178,6 @@ public class JigsawBlockEditScreen extends Screen {
         this.setInitialFocus(this.poolEdit);
     }
 
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(guiGraphics);
-    }
-
     public static boolean isValidResourceLocation(String location) {
         return ResourceLocation.tryParse(location) != null;
     }
@@ -192,6 +188,11 @@ public class JigsawBlockEditScreen extends Screen {
             && isValidResourceLocation(this.poolEdit.getValue());
         this.doneButton.active = bl;
         this.generateButton.active = bl;
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 
     @Override
@@ -216,27 +217,16 @@ public class JigsawBlockEditScreen extends Screen {
         this.placementPriorityEdit.setValue(string6);
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (super.keyPressed(event)) {
             return true;
-        }
-
-        if (!this.doneButton.active || keyCode != 257 && keyCode != 335) {
+        } else if (this.doneButton.active && event.isConfirmation()) {
+            this.onDone();
+            return true;
+        } else {
             return false;
         }
-
-        this.onDone();
-        return true;
     }
 
     /**

@@ -130,11 +130,11 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
         return value;
     }
 
-    static <T> Holder.Reference<T> registerForHolder(Registry<T> registry, ResourceKey<T> key, T value) {
-        return ((WritableRegistry)registry).register(key, value, RegistrationInfo.BUILT_IN);
+    static <R, T extends R> Holder.Reference<T> registerForHolder(Registry<R> registry, ResourceKey<R> key, T value) {
+        return ((WritableRegistry)registry).register(key, (R)value, RegistrationInfo.BUILT_IN);
     }
 
-    static <T> Holder.Reference<T> registerForHolder(Registry<T> registry, ResourceLocation name, T value) {
+    static <R, T extends R> Holder.Reference<T> registerForHolder(Registry<R> registry, ResourceLocation name, T value) {
         return registerForHolder(registry, ResourceKey.create(registry.key(), name), value);
     }
 
@@ -150,10 +150,6 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
 
     default Iterable<Holder<T>> getTagOrEmpty(TagKey<T> key) {
         return DataFixUtils.orElse(this.get(key), List.<T>of());
-    }
-
-    default Optional<Holder<T>> getRandomElementOf(TagKey<T> key, RandomSource random) {
-        return this.get(key).flatMap(named -> named.getRandomElement(random));
     }
 
     Stream<HolderSet.Named<T>> getTags();

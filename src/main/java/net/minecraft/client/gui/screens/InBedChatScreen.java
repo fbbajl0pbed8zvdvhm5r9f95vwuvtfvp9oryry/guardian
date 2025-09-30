@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
@@ -12,8 +14,8 @@ import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 public class InBedChatScreen extends ChatScreen {
     private Button leaveBedButton;
 
-    public InBedChatScreen() {
-        super("");
+    public InBedChatScreen(String string, boolean bl) {
+        super(string, bl);
     }
 
     @Override
@@ -25,14 +27,6 @@ public class InBedChatScreen extends ChatScreen {
         this.addRenderableWidget(this.leaveBedButton);
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (!this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
@@ -47,37 +41,27 @@ public class InBedChatScreen extends ChatScreen {
         this.sendWakeUp();
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        return !this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer()) ? true : super.charTyped(codePoint, modifiers);
+    public boolean charTyped(CharacterEvent event) {
+        return !this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer()) ? true : super.charTyped(event);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isEscape()) {
             this.sendWakeUp();
         }
 
         if (!this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
             return true;
+        } else if (event.isConfirmation()) {
+            this.handleChatInput(this.input.getValue(), true);
+            this.input.setValue("");
+            this.minecraft.gui.getChat().resetChatScroll();
+            return true;
+        } else {
+            return super.keyPressed(event);
         }
-
-        if (keyCode != 257 && keyCode != 335) {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
-
-        this.handleChatInput(this.input.getValue(), true);
-        this.input.setValue("");
-        this.minecraft.gui.getChat().resetChatScroll();
-        return true;
     }
 
     private void sendWakeUp() {
@@ -86,10 +70,13 @@ public class InBedChatScreen extends ChatScreen {
     }
 
     public void onPlayerWokeUp() {
-        if (this.input.getValue().isEmpty()) {
-            this.minecraft.setScreen(null);
+        String string = this.input.getValue();
+        if (!this.isDraft && !string.isEmpty()) {
+            this.exitReason = ChatScreen.ExitReason.DONE;
+            this.minecraft.setScreen(new ChatScreen(string, false));
         } else {
-            this.minecraft.setScreen(new ChatScreen(this.input.getValue()));
+            this.exitReason = ChatScreen.ExitReason.INTERRUPTED;
+            this.minecraft.setScreen(null);
         }
     }
 }

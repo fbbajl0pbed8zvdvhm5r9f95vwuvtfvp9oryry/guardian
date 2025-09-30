@@ -114,7 +114,7 @@ public class NoteBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             state = state.cycle(NOTE);
             level.setBlock(pos, state, 3);
             this.playNote(player, state, level, pos);
@@ -126,7 +126,7 @@ public class NoteBlock extends Block {
 
     @Override
     protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.playNote(player, state, level, pos);
             player.awardStat(Stats.PLAY_NOTEBLOCK);
         }

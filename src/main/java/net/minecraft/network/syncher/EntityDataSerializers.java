@@ -12,7 +12,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Rotations;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.VarInt;
 import net.minecraft.network.chat.Component;
@@ -28,6 +27,7 @@ import net.minecraft.world.entity.animal.ChickenVariant;
 import net.minecraft.world.entity.animal.CowVariant;
 import net.minecraft.world.entity.animal.PigVariant;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
+import net.minecraft.world.entity.animal.coppergolem.CopperGolemState;
 import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
@@ -35,7 +35,9 @@ import net.minecraft.world.entity.animal.wolf.WolfVariant;
 import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -97,16 +99,6 @@ public class EntityDataSerializers {
     public static final EntityDataSerializer<Optional<GlobalPos>> OPTIONAL_GLOBAL_POS = EntityDataSerializer.forValueType(
         GlobalPos.STREAM_CODEC.apply(ByteBufCodecs::optional)
     );
-    public static final EntityDataSerializer<CompoundTag> COMPOUND_TAG = new EntityDataSerializer<CompoundTag>() {
-        @Override
-        public StreamCodec<? super RegistryFriendlyByteBuf, CompoundTag> codec() {
-            return ByteBufCodecs.TRUSTED_COMPOUND_TAG;
-        }
-
-        public CompoundTag copy(CompoundTag compoundTag) {
-            return compoundTag.copy();
-        }
-    };
     public static final EntityDataSerializer<VillagerData> VILLAGER_DATA = EntityDataSerializer.forValueType(VillagerData.STREAM_CODEC);
     private static final StreamCodec<ByteBuf, OptionalInt> OPTIONAL_UNSIGNED_INT_CODEC = new StreamCodec<ByteBuf, OptionalInt>() {
         public OptionalInt decode(ByteBuf byteBuf) {
@@ -132,8 +124,13 @@ public class EntityDataSerializers {
         Armadillo.ArmadilloState.STREAM_CODEC
     );
     public static final EntityDataSerializer<Sniffer.State> SNIFFER_STATE = EntityDataSerializer.forValueType(Sniffer.State.STREAM_CODEC);
+    public static final EntityDataSerializer<WeatheringCopper.WeatherState> WEATHERING_COPPER_STATE = EntityDataSerializer.forValueType(
+        WeatheringCopper.WeatherState.STREAM_CODEC
+    );
+    public static final EntityDataSerializer<CopperGolemState> COPPER_GOLEM_STATE = EntityDataSerializer.forValueType(CopperGolemState.STREAM_CODEC);
     public static final EntityDataSerializer<Vector3f> VECTOR3 = EntityDataSerializer.forValueType(ByteBufCodecs.VECTOR3F);
     public static final EntityDataSerializer<Quaternionf> QUATERNION = EntityDataSerializer.forValueType(ByteBufCodecs.QUATERNIONF);
+    public static final EntityDataSerializer<ResolvableProfile> RESOLVABLE_PROFILE = EntityDataSerializer.forValueType(ResolvableProfile.STREAM_CODEC);
 
     public static void registerSerializer(EntityDataSerializer<?> serializer) {
         SERIALIZERS.add(serializer);
@@ -168,7 +165,6 @@ public class EntityDataSerializers {
         registerSerializer(OPTIONAL_LIVING_ENTITY_REFERENCE);
         registerSerializer(BLOCK_STATE);
         registerSerializer(OPTIONAL_BLOCK_STATE);
-        registerSerializer(COMPOUND_TAG);
         registerSerializer(PARTICLE);
         registerSerializer(PARTICLES);
         registerSerializer(VILLAGER_DATA);
@@ -185,8 +181,11 @@ public class EntityDataSerializers {
         registerSerializer(PAINTING_VARIANT);
         registerSerializer(SNIFFER_STATE);
         registerSerializer(ARMADILLO_STATE);
+        registerSerializer(COPPER_GOLEM_STATE);
+        registerSerializer(WEATHERING_COPPER_STATE);
         registerSerializer(VECTOR3);
         registerSerializer(QUATERNION);
+        registerSerializer(RESOLVABLE_PROFILE);
     }
 }
 

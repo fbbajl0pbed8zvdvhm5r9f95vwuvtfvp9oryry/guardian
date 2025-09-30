@@ -257,6 +257,17 @@ public abstract class RecipeProvider {
         this.slabBuilder(category, slab, Ingredient.of(material)).unlockedBy(getHasName(material), this.has(material)).save(this.output);
     }
 
+    protected void shelf(ItemLike shelf, ItemLike strippedLog) {
+        this.shaped(RecipeCategory.DECORATIONS, shelf, 6)
+            .define('#', strippedLog)
+            .pattern("###")
+            .pattern("   ")
+            .pattern("###")
+            .group("shelf")
+            .unlockedBy(getHasName(strippedLog), this.has(strippedLog))
+            .save(this.output);
+    }
+
     protected RecipeBuilder slabBuilder(RecipeCategory category, ItemLike slab, Ingredient material) {
         return this.shaped(category, slab, 6).define('#', material).pattern("###");
     }
@@ -283,7 +294,7 @@ public abstract class RecipeProvider {
         this.shaped(RecipeCategory.DECORATIONS, sign, 6)
             .group("hanging_sign")
             .define('#', material)
-            .define('X', Items.CHAIN)
+            .define('X', Items.IRON_CHAIN)
             .pattern("X X")
             .pattern("###")
             .pattern("###")

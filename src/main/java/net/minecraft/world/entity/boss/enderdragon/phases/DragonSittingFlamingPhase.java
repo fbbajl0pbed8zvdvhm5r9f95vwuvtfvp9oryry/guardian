@@ -3,6 +3,7 @@ package net.minecraft.world.entity.boss.enderdragon.phases;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -44,7 +45,11 @@ public class DragonSittingFlamingPhase extends AbstractDragonSittingPhase {
                 double j = f + this.dragon.getRandom().nextGaussian() / 2.0;
 
                 for (int k = 0; k < 6; k++) {
-                    this.dragon.level().addParticle(ParticleTypes.DRAGON_BREATH, g, h, j, -vec3.x * 0.08F * k, -vec3.y * 0.6F, -vec3.z * 0.08F * k);
+                    this.dragon
+                        .level()
+                        .addParticle(
+                            PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F), g, h, j, -vec3.x * 0.08F * k, -vec3.y * 0.6F, -vec3.z * 0.08F * k
+                        );
                 }
 
                 vec3.yRot((float) (Math.PI / 16));
@@ -84,7 +89,7 @@ public class DragonSittingFlamingPhase extends AbstractDragonSittingPhase {
             this.flame.setOwner(this.dragon);
             this.flame.setRadius(5.0F);
             this.flame.setDuration(200);
-            this.flame.setCustomParticle(ParticleTypes.DRAGON_BREATH);
+            this.flame.setCustomParticle(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F));
             this.flame.setPotionDurationScale(0.25F);
             this.flame.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE));
             level.addFreshEntity(this.flame);

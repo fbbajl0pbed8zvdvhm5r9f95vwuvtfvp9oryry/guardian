@@ -1,0 +1,21 @@
+package net.minecraft.client.gui.components.debug;
+
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+@Environment(EnvType.CLIENT)
+public interface DebugScreenEntry {
+    void display(DebugScreenDisplayer displayer, @Nullable Level level, @Nullable LevelChunk clientChunk, @Nullable LevelChunk serverChunk);
+
+    default boolean isAllowed(boolean reducedDebugInfo) {
+        return !reducedDebugInfo;
+    }
+
+    default DebugEntryCategory category() {
+        return DebugEntryCategory.SCREEN_TEXT;
+    }
+}
+

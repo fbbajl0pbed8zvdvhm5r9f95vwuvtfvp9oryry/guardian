@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class DefaultVertexFormat {
-    public static final VertexFormat BLIT_SCREEN = VertexFormat.builder().add("Position", VertexFormatElement.POSITION).build();
     public static final VertexFormat EMPTY = VertexFormat.builder().build();
     public static final VertexFormat BLOCK = VertexFormat.builder()
         .add("Position", VertexFormatElement.POSITION)

@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.PiglinModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
@@ -23,10 +22,8 @@ public class PiglinRenderer extends HumanoidMobRenderer<AbstractPiglin, PiglinRe
         EntityRendererProvider.Context context,
         ModelLayerLocation adultModelLayer,
         ModelLayerLocation babyModelLayer,
-        ModelLayerLocation innerModel,
-        ModelLayerLocation outerModel,
-        ModelLayerLocation innerModelBaby,
-        ModelLayerLocation outerModelBaby
+        ArmorModelSet<ModelLayerLocation> armorModelSet,
+        ArmorModelSet<ModelLayerLocation> babyArmorModelSet
     ) {
         super(
             context,
@@ -38,10 +35,8 @@ public class PiglinRenderer extends HumanoidMobRenderer<AbstractPiglin, PiglinRe
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,
-                new HumanoidArmorModel(context.bakeLayer(innerModel)),
-                new HumanoidArmorModel(context.bakeLayer(outerModel)),
-                new HumanoidArmorModel(context.bakeLayer(innerModelBaby)),
-                new HumanoidArmorModel(context.bakeLayer(outerModelBaby)),
+                ArmorModelSet.bake(armorModelSet, context.getModelSet(), PiglinModel::new),
+                ArmorModelSet.bake(babyArmorModelSet, context.getModelSet(), PiglinModel::new),
                 context.getEquipmentRenderer()
             )
         );

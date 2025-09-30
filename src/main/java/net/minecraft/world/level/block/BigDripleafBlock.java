@@ -189,7 +189,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (state.getValue(TILT) == Tilt.NONE && canEntityTilt(pos, entity) && !level.hasNeighborSignal(pos)) {
                 this.setTiltAndScheduleTick(state, level, pos, Tilt.UNSTABLE, null);
             }

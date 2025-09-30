@@ -11,9 +11,9 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.User;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
@@ -38,30 +38,33 @@ public class RealmsAvailability {
     }
 
     private static CompletableFuture<RealmsAvailability.Result> check() {
-        User user = Minecraft.getInstance().getUser();
-        return user.getType() != User.Type.MSA
-            ? CompletableFuture.completedFuture(new RealmsAvailability.Result(RealmsAvailability.Type.AUTHENTICATION_ERROR))
-            : CompletableFuture.supplyAsync(
-                () -> {
-                    RealmsClient realmsClient = RealmsClient.getOrCreate();
+        if (Minecraft.getInstance().isOfflineDeveloperMode()) {
+            return CompletableFuture.completedFuture(new RealmsAvailability.Result(RealmsAvailability.Type.AUTHENTICATION_ERROR));
+        } else {
+            return SharedConstants.DEBUG_BYPASS_REALMS_VERSION_CHECK
+                ? CompletableFuture.completedFuture(new RealmsAvailability.Result(RealmsAvailability.Type.SUCCESS))
+                : CompletableFuture.supplyAsync(
+                    () -> {
+                        RealmsClient realmsClient = RealmsClient.getOrCreate();
 
-                    try {
-                        if (realmsClient.clientCompatible() != RealmsClient.CompatibleVersionResponse.COMPATIBLE) {
-                            return new RealmsAvailability.Result(RealmsAvailability.Type.INCOMPATIBLE_CLIENT);
-                        } else {
-                            return !realmsClient.hasParentalConsent()
-                                ? new RealmsAvailability.Result(RealmsAvailability.Type.NEEDS_PARENTAL_CONSENT)
-                                : new RealmsAvailability.Result(RealmsAvailability.Type.SUCCESS);
+                        try {
+                            if (realmsClient.clientCompatible() != RealmsClient.CompatibleVersionResponse.COMPATIBLE) {
+                                return new RealmsAvailability.Result(RealmsAvailability.Type.INCOMPATIBLE_CLIENT);
+                            } else {
+                                return !realmsClient.hasParentalConsent()
+                                    ? new RealmsAvailability.Result(RealmsAvailability.Type.NEEDS_PARENTAL_CONSENT)
+                                    : new RealmsAvailability.Result(RealmsAvailability.Type.SUCCESS);
+                            }
+                        } catch (RealmsServiceException realmsServiceException) {
+                            LOGGER.error("Couldn't connect to realms", realmsServiceException);
+                            return realmsServiceException.realmsError.errorCode() == 401
+                                ? new RealmsAvailability.Result(RealmsAvailability.Type.AUTHENTICATION_ERROR)
+                                : new RealmsAvailability.Result(realmsServiceException);
                         }
-                    } catch (RealmsServiceException realmsServiceException) {
-                        LOGGER.error("Couldn't connect to realms", realmsServiceException);
-                        return realmsServiceException.realmsError.errorCode() == 401
-                            ? new RealmsAvailability.Result(RealmsAvailability.Type.AUTHENTICATION_ERROR)
-                            : new RealmsAvailability.Result(realmsServiceException);
-                    }
-                },
-                Util.ioPool()
-            );
+                    },
+                    Util.ioPool()
+                );
+        }
     }
 
     @Environment(EnvType.CLIENT)

@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.CommonComponents;
@@ -14,7 +15,7 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class DirectJoinServerScreen extends Screen {
-    private static final Component ENTER_IP_LABEL = Component.translatable("addServer.enterIp");
+    private static final Component ENTER_IP_LABEL = Component.translatable("manageServer.enterIp");
     private Button selectButton;
     private final ServerData serverData;
     private EditBox ipEdit;
@@ -29,18 +30,18 @@ public class DirectJoinServerScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!this.selectButton.active || this.getFocused() != this.ipEdit || keyCode != 257 && keyCode != 335) {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(KeyEvent event) {
+        if (this.selectButton.active && this.getFocused() == this.ipEdit && event.isConfirmation()) {
+            this.onSelect();
+            return true;
+        } else {
+            return super.keyPressed(event);
         }
-
-        this.onSelect();
-        return true;
     }
 
     @Override
     protected void init() {
-        this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 116, 200, 20, Component.translatable("addServer.enterIp"));
+        this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 116, 200, 20, ENTER_IP_LABEL);
         this.ipEdit.setMaxLength(128);
         this.ipEdit.setValue(this.minecraft.options.lastMpIp);
         this.ipEdit.setResponder(string -> this.updateSelectButtonStatus());

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
@@ -179,26 +180,22 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        switch (keyCode) {
+    public boolean isInGameUi() {
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        switch (event.key()) {
             case 266:
-                this.backButton.onPress();
+                this.backButton.onPress(event);
                 return true;
             case 267:
-                this.forwardButton.onPress();
+                this.forwardButton.onPress(event);
                 return true;
             default:
-                return super.keyPressed(keyCode, scanCode, modifiers);
+                return super.keyPressed(event);
         }
     }
 
@@ -221,7 +218,7 @@ public class BookEditScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(guiGraphics);
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
     }
 }

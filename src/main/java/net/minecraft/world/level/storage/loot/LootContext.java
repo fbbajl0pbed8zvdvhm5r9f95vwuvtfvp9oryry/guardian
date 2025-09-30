@@ -14,6 +14,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -101,6 +102,27 @@ public class LootContext {
         return new LootContext.VisitedEntry<>(LootDataType.MODIFIER, modifier);
     }
 
+    public enum BlockEntityTarget implements StringRepresentable {
+        BLOCK_ENTITY("block_entity", LootContextParams.BLOCK_ENTITY);
+
+        private final String name;
+        private final ContextKey<? extends BlockEntity> param;
+
+        BlockEntityTarget(final String name, final ContextKey<? extends BlockEntity> param) {
+            this.name = name;
+            this.param = param;
+        }
+
+        public ContextKey<? extends BlockEntity> getParam() {
+            return this.param;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
     public static class Builder {
         private final LootParams params;
         @Nullable
@@ -147,7 +169,9 @@ public class LootContext {
         THIS("this", LootContextParams.THIS_ENTITY),
         ATTACKER("attacker", LootContextParams.ATTACKING_ENTITY),
         DIRECT_ATTACKER("direct_attacker", LootContextParams.DIRECT_ATTACKING_ENTITY),
-        ATTACKING_PLAYER("attacking_player", LootContextParams.LAST_DAMAGE_PLAYER);
+        ATTACKING_PLAYER("attacking_player", LootContextParams.LAST_DAMAGE_PLAYER),
+        TARGET_ENTITY("target_entity", LootContextParams.TARGET_ENTITY),
+        INTERACTING_ENTITY("interacting_entity", LootContextParams.INTERACTING_ENTITY);
 
         public static final StringRepresentable.EnumCodec<LootContext.EntityTarget> CODEC = StringRepresentable.fromEnum(LootContext.EntityTarget::values);
         private final String name;
@@ -169,6 +193,27 @@ public class LootContext {
             } else {
                 throw new IllegalArgumentException("Invalid entity target " + name);
             }
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
+    public enum ItemStackTarget implements StringRepresentable {
+        TOOL("tool", LootContextParams.TOOL);
+
+        private final String name;
+        private final ContextKey<? extends ItemStack> param;
+
+        ItemStackTarget(final String name, final ContextKey<? extends ItemStack> param) {
+            this.name = name;
+            this.param = param;
+        }
+
+        public ContextKey<? extends ItemStack> getParam() {
+            return this.param;
         }
 
         @Override

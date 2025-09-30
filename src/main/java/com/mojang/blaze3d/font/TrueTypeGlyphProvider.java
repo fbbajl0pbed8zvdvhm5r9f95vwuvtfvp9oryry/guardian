@@ -8,12 +8,12 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.Locale;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
+import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
 import net.minecraft.client.gui.font.providers.FreeTypeUtil;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -68,28 +68,28 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
     @Nullable
     @Override
-    public GlyphInfo getGlyph(int character) {
+    public UnbakedGlyph getGlyph(int character) {
         TrueTypeGlyphProvider.GlyphEntry glyphEntry = this.glyphs.get(character);
         return glyphEntry != null ? this.getOrLoadGlyphInfo(character, glyphEntry) : null;
     }
 
-    private GlyphInfo getOrLoadGlyphInfo(int character, TrueTypeGlyphProvider.GlyphEntry glyphEntry) {
-        GlyphInfo glyphInfo = glyphEntry.glyph;
-        if (glyphInfo == null) {
+    private UnbakedGlyph getOrLoadGlyphInfo(int character, TrueTypeGlyphProvider.GlyphEntry glyphEntry) {
+        UnbakedGlyph unbakedGlyph = glyphEntry.glyph;
+        if (unbakedGlyph == null) {
             FT_Face fT_Face = this.validateFontOpen();
             synchronized (fT_Face) {
-                glyphInfo = glyphEntry.glyph;
-                if (glyphInfo == null) {
-                    glyphInfo = this.loadGlyph(character, fT_Face, glyphEntry.index);
-                    glyphEntry.glyph = glyphInfo;
+                unbakedGlyph = glyphEntry.glyph;
+                if (unbakedGlyph == null) {
+                    unbakedGlyph = this.loadGlyph(character, fT_Face, glyphEntry.index);
+                    glyphEntry.glyph = unbakedGlyph;
                 }
             }
         }
 
-        return glyphInfo;
+        return unbakedGlyph;
     }
 
-    private GlyphInfo loadGlyph(int character, FT_Face face, int index) {
+    private UnbakedGlyph loadGlyph(int character, FT_Face face, int index) {
         int i = FreeType.FT_Load_Glyph(face, index, 4194312);
         if (i != 0) {
             FreeTypeUtil.assertError(i, String.format(Locale.ROOT, "Loading glyph U+%06X", character));
@@ -106,7 +106,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         int k = fT_GlyphSlot.bitmap_top();
         int l = fT_Bitmap.width();
         int m = fT_Bitmap.rows();
-        return l > 0 && m > 0 ? new TrueTypeGlyphProvider.Glyph(j, k, l, m, f, index) : () -> f / this.oversample;
+        return l > 0 && m > 0 ? new TrueTypeGlyphProvider.Glyph(j, k, l, m, f, index) : new EmptyGlyph(f / this.oversample);
     }
 
     FT_Face validateFontOpen() {
@@ -137,32 +137,33 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    class Glyph implements GlyphInfo {
+    class Glyph implements UnbakedGlyph {
         final int width;
         final int height;
         final float bearingX;
         final float bearingY;
-        private final float advance;
+        private final GlyphInfo info;
         final int index;
 
         Glyph(final float bearingX, final float bearingY, final int width, final int height, final float advance, final int index) {
             this.width = width;
             this.height = height;
-            this.advance = advance / TrueTypeGlyphProvider.this.oversample;
+            this.info = GlyphInfo.simple(advance / TrueTypeGlyphProvider.this.oversample);
             this.bearingX = bearingX / TrueTypeGlyphProvider.this.oversample;
             this.bearingY = bearingY / TrueTypeGlyphProvider.this.oversample;
             this.index = index;
         }
 
         @Override
-        public float getAdvance() {
-            return this.advance;
+        public GlyphInfo info() {
+            return this.info;
         }
 
         @Override
-        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
-            return glyphProvider.apply(
-                new SheetGlyphInfo() {
+        public BakedGlyph bake(UnbakedGlyph.Stitcher stitcher) {
+            return stitcher.stitch(
+                this.info,
+                new GlyphBitmap() {
                     @Override
                     public int getPixelWidth() {
                         return Glyph.this.width;
@@ -214,7 +215,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
     static class GlyphEntry {
         final int index;
         @Nullable
-        volatile GlyphInfo glyph;
+        volatile UnbakedGlyph glyph;
 
         GlyphEntry(int index) {
             this.index = index;

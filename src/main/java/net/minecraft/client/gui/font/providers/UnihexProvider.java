@@ -1,9 +1,10 @@
 package net.minecraft.client.gui.font.providers;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.mojang.blaze3d.font.GlyphBitmap;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
-import com.mojang.blaze3d.font.SheetGlyphInfo;
+import com.mojang.blaze3d.font.UnbakedGlyph;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -20,7 +21,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.IntBuffer;
 import java.util.List;
-import java.util.function.Function;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import javax.annotation.Nullable;
@@ -52,7 +52,7 @@ public class UnihexProvider implements GlyphProvider {
 
     @Nullable
     @Override
-    public GlyphInfo getGlyph(int character) {
+    public UnbakedGlyph getGlyph(int character) {
         return this.glyphs.get(character);
     }
 
@@ -294,30 +294,36 @@ public class UnihexProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    record Glyph(UnihexProvider.LineData contents, int left, int right) implements GlyphInfo {
+    record Glyph(UnihexProvider.LineData contents, int left, int right) implements UnbakedGlyph {
         public int width() {
             return this.right - this.left + 1;
         }
 
         @Override
-        public float getAdvance() {
-            return this.width() / 2 + 1;
+        public GlyphInfo info() {
+            return new GlyphInfo() {
+                @Override
+                public float getAdvance() {
+                    return Glyph.this.width() / 2 + 1;
+                }
+
+                @Override
+                public float getShadowOffset() {
+                    return 0.5F;
+                }
+
+                @Override
+                public float getBoldOffset() {
+                    return 0.5F;
+                }
+            };
         }
 
         @Override
-        public float getShadowOffset() {
-            return 0.5F;
-        }
-
-        @Override
-        public float getBoldOffset() {
-            return 0.5F;
-        }
-
-        @Override
-        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
-            return glyphProvider.apply(
-                new SheetGlyphInfo() {
+        public BakedGlyph bake(UnbakedGlyph.Stitcher stitcher) {
+            return stitcher.stitch(
+                this.info(),
+                new GlyphBitmap() {
                     @Override
                     public float getOversample() {
                         return 2.0F;
@@ -340,7 +346,7 @@ public class UnihexProvider implements GlyphProvider {
                         intBuffer.rewind();
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(texture, intBuffer, NativeImage.Format.RGBA, 0, 0, x, y, Glyph.this.width(), 16);
+                            .writeToTexture(texture, MemoryUtil.memByteBuffer(intBuffer), NativeImage.Format.RGBA, 0, 0, x, y, Glyph.this.width(), 16);
                         MemoryUtil.memFree(intBuffer);
                     }
 

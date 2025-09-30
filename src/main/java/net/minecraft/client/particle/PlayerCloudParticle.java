@@ -5,14 +5,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 
 @Environment(EnvType.CLIENT)
-public class PlayerCloudParticle extends TextureSheetParticle {
+public class PlayerCloudParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
     PlayerCloudParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(level, x, y, z, 0.0, 0.0, 0.0);
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprites.first());
         this.friction = 0.96F;
         this.sprites = sprites;
         float f = 2.5F;
@@ -34,8 +35,8 @@ public class PlayerCloudParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -68,7 +69,9 @@ public class PlayerCloudParticle extends TextureSheetParticle {
             this.sprites = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
             return new PlayerCloudParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
         }
     }
@@ -81,11 +84,13 @@ public class PlayerCloudParticle extends TextureSheetParticle {
             this.sprites = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            Particle particle = new PlayerCloudParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
-            particle.setColor(200.0F, 50.0F, 120.0F);
-            particle.setAlpha(0.4F);
-            return particle;
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            PlayerCloudParticle playerCloudParticle = new PlayerCloudParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
+            playerCloudParticle.setColor(0.22F, 1.0F, 0.53F);
+            playerCloudParticle.setAlpha(0.4F);
+            return playerCloudParticle;
         }
     }
 }

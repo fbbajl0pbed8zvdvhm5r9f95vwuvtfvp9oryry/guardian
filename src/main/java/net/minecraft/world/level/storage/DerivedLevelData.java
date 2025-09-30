@@ -1,8 +1,8 @@
 package net.minecraft.world.level.storage;
 
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -21,13 +21,8 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public BlockPos getSpawnPos() {
-        return this.wrapped.getSpawnPos();
-    }
-
-    @Override
-    public float getSpawnAngle() {
-        return this.wrapped.getSpawnAngle();
+    public LevelData.RespawnData getRespawnData() {
+        return this.wrapped.getRespawnData();
     }
 
     @Override
@@ -112,7 +107,8 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public void setSpawn(BlockPos spawnPoint, float angle) {
+    public void setSpawn(LevelData.RespawnData spawn) {
+        this.wrapped.setSpawn(spawn);
     }
 
     /**
@@ -184,12 +180,12 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public WorldBorder.Settings getWorldBorder() {
-        return this.wrapped.getWorldBorder();
+    public Optional<WorldBorder.Settings> getLegacyWorldBorderSettings() {
+        return this.wrapped.getLegacyWorldBorderSettings();
     }
 
     @Override
-    public void setWorldBorder(WorldBorder.Settings serializer) {
+    public void setLegacyWorldBorderSettings(Optional<WorldBorder.Settings> legacyWorldBorderSettings) {
     }
 
     @Override

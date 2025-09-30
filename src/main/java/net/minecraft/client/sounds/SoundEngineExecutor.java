@@ -3,6 +3,8 @@ package net.minecraft.client.sounds;
 import java.util.concurrent.locks.LockSupport;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.CrashReport;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.thread.BlockableEventLoop;
 
 /**
@@ -28,6 +30,10 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
         Thread thread = new Thread(this::run);
         thread.setDaemon(true);
         thread.setName("Sound engine");
+        thread.setUncaughtExceptionHandler(
+            (threadx, throwable) -> Minecraft.getInstance()
+                .delayCrash(CrashReport.forThrowable(throwable, "Uncaught exception on thread: " + threadx.getName()))
+        );
         thread.start();
         return thread;
     }
@@ -42,6 +48,13 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
     @Override
     public Runnable wrapRunnable(Runnable runnable) {
         return runnable;
+    }
+
+    @Override
+    public void schedule(Runnable task) {
+        if (!this.shutdown) {
+            super.schedule(task);
+        }
     }
 
     /**
@@ -84,12 +97,9 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
         LockSupport.park("waiting for tasks");
     }
 
-    /**
-     * Flushes the SoundEngineExecutor by interrupting the thread, joining the thread, dropping all pending tasks, and recreating the thread.
-     * It sets the shutdown state to false to allow new tasks to be scheduled.
-     */
-    public void flush() {
+    public void shutDown() {
         this.shutdown = true;
+        this.dropAllTasks();
         this.thread.interrupt();
 
         try {
@@ -97,8 +107,9 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
         } catch (InterruptedException interruptedException) {
             Thread.currentThread().interrupt();
         }
+    }
 
-        this.dropAllTasks();
+    public void startUp() {
         this.shutdown = false;
         this.thread = this.createThread();
     }

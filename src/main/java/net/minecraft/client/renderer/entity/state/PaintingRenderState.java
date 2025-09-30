@@ -11,6 +11,6 @@ public class PaintingRenderState extends EntityRenderState {
     public Direction direction = Direction.NORTH;
     @Nullable
     public PaintingVariant variant;
-    public int[] lightCoords = new int[0];
+    public int[] lightCoordsPerBlock = new int[0];
 }
 

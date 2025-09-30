@@ -8,17 +8,13 @@ import net.minecraft.network.VarInt;
 import org.apache.commons.lang3.Validate;
 
 public class LinearPalette<T> implements Palette<T> {
-    private final IdMap<T> registry;
     private final T[] values;
-    private final PaletteResize<T> resizeHandler;
     private final int bits;
     private int size;
 
-    private LinearPalette(IdMap<T> registry, int bits, PaletteResize<T> resizeHandler, List<T> values) {
-        this.registry = registry;
+    private LinearPalette(int bits, List<T> values) {
         this.values = (T[])(new Object[1 << bits]);
         this.bits = bits;
-        this.resizeHandler = resizeHandler;
         Validate.isTrue(values.size() <= this.values.length, "Can't initialize LinearPalette of size %d with %d entries", this.values.length, values.size());
 
         for (int i = 0; i < values.size(); i++) {
@@ -28,33 +24,31 @@ public class LinearPalette<T> implements Palette<T> {
         this.size = values.size();
     }
 
-    private LinearPalette(IdMap<T> registry, T[] values, PaletteResize<T> resizeHandler, int bits, int size) {
-        this.registry = registry;
+    private LinearPalette(T[] values, int bits, int size) {
         this.values = values;
-        this.resizeHandler = resizeHandler;
         this.bits = bits;
         this.size = size;
     }
 
-    public static <A> Palette<A> create(int bits, IdMap<A> registry, PaletteResize<A> resizeHandler, List<A> values) {
-        return new LinearPalette<>(registry, bits, resizeHandler, values);
+    public static <A> Palette<A> create(int bits, List<A> values) {
+        return new LinearPalette<>(bits, values);
     }
 
     @Override
-    public int idFor(T state) {
+    public int idFor(T value, PaletteResize<T> resize) {
         for (int i = 0; i < this.size; i++) {
-            if (this.values[i] == state) {
+            if (this.values[i] == value) {
                 return i;
             }
         }
 
         int j = this.size;
         if (j < this.values.length) {
-            this.values[j] = state;
+            this.values[j] = value;
             this.size++;
             return j;
         } else {
-            return this.resizeHandler.onResize(this.bits + 1, state);
+            return resize.onResize(this.bits + 1, value);
         }
     }
 
@@ -79,29 +73,29 @@ public class LinearPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(FriendlyByteBuf buffer) {
+    public void read(FriendlyByteBuf buffer, IdMap<T> idMap) {
         this.size = buffer.readVarInt();
 
         for (int i = 0; i < this.size; i++) {
-            this.values[i] = this.registry.byIdOrThrow(buffer.readVarInt());
+            this.values[i] = idMap.byIdOrThrow(buffer.readVarInt());
         }
     }
 
     @Override
-    public void write(FriendlyByteBuf buffer) {
+    public void write(FriendlyByteBuf buffer, IdMap<T> idMap) {
         buffer.writeVarInt(this.size);
 
         for (int i = 0; i < this.size; i++) {
-            buffer.writeVarInt(this.registry.getId(this.values[i]));
+            buffer.writeVarInt(idMap.getId(this.values[i]));
         }
     }
 
     @Override
-    public int getSerializedSize() {
+    public int getSerializedSize(IdMap<T> idMap) {
         int i = VarInt.getByteSize(this.getSize());
 
         for (int j = 0; j < this.getSize(); j++) {
-            i += VarInt.getByteSize(this.registry.getId(this.values[j]));
+            i += VarInt.getByteSize(idMap.getId(this.values[j]));
         }
 
         return i;
@@ -113,8 +107,8 @@ public class LinearPalette<T> implements Palette<T> {
     }
 
     @Override
-    public Palette<T> copy(PaletteResize<T> resizeHandler) {
-        return new LinearPalette<>(this.registry, (T[])((Object[])this.values.clone()), resizeHandler, this.bits, this.size);
+    public Palette<T> copy() {
+        return new LinearPalette<>((T[])((Object[])this.values.clone()), this.bits, this.size);
     }
 }
 

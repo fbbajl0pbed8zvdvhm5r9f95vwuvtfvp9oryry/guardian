@@ -56,7 +56,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -190,7 +189,7 @@ public class Zombie extends Monster {
     @Override
     public void setBaby(boolean childZombie) {
         this.getEntityData().set(DATA_BABY_ID, childZombie);
-        if (this.level() != null && !this.level().isClientSide) {
+        if (this.level() != null && !this.level().isClientSide()) {
             AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
             attributeInstance.removeModifier(SPEED_MODIFIER_BABY_ID);
             if (childZombie) {
@@ -217,7 +216,7 @@ public class Zombie extends Monster {
      */
     @Override
     public void tick() {
-        if (!this.level().isClientSide && this.isAlive() && !this.isNoAi()) {
+        if (!this.level().isClientSide() && this.isAlive() && !this.isNoAi()) {
             if (this.isUnderWaterConverting()) {
                 this.conversionTime--;
                 if (this.conversionTime < 0) {
@@ -328,7 +327,7 @@ public class Zombie extends Monster {
         if (livingEntity != null
             && level.getDifficulty() == Difficulty.HARD
             && this.random.nextFloat() < this.getAttributeValue(Attributes.SPAWN_REINFORCEMENTS_CHANCE)
-            && level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+            && level.isSpawningMonsters()) {
             int i = Mth.floor(this.getX());
             int j = Mth.floor(this.getY());
             int k = Mth.floor(this.getZ());
@@ -453,8 +452,8 @@ public class Zombie extends Monster {
     }
 
     @Override
-    public boolean killedEntity(ServerLevel level, LivingEntity entity) {
-        boolean bl = super.killedEntity(level, entity);
+    public boolean killedEntity(ServerLevel level, LivingEntity entity, DamageSource damageSource) {
+        boolean bl = super.killedEntity(level, entity, damageSource);
         if ((level.getDifficulty() == Difficulty.NORMAL || level.getDifficulty() == Difficulty.HARD) && entity instanceof Villager villager) {
             if (level.getDifficulty() != Difficulty.HARD && this.random.nextBoolean()) {
                 return bl;
@@ -510,7 +509,7 @@ public class Zombie extends Monster {
                         if (!list.isEmpty()) {
                             Chicken chicken = list.get(0);
                             chicken.setChickenJockey(true);
-                            this.startRiding(chicken);
+                            this.startRiding(chicken, false, false);
                         }
                     } else if (randomSource.nextFloat() < 0.05) {
                         Chicken chicken2 = EntityType.CHICKEN.create(this.level(), EntitySpawnReason.JOCKEY);
@@ -518,7 +517,7 @@ public class Zombie extends Monster {
                             chicken2.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                             chicken2.finalizeSpawn(level, difficulty, EntitySpawnReason.JOCKEY, null);
                             chicken2.setChickenJockey(true);
-                            this.startRiding(chicken2);
+                            this.startRiding(chicken2, false, false);
                             level.addFreshEntity(chicken2);
                         }
                     }
@@ -587,22 +586,6 @@ public class Zombie extends Monster {
 
     protected void randomizeReinforcementsChance() {
         this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).setBaseValue(this.random.nextDouble() * 0.1F);
-    }
-
-    @Override
-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
-        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
-        if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            ItemStack itemStack = this.getSkull();
-            if (!itemStack.isEmpty()) {
-                creeper.increaseDroppedSkulls();
-                this.spawnAtLocation(level, itemStack);
-            }
-        }
-    }
-
-    protected ItemStack getSkull() {
-        return new ItemStack(Items.ZOMBIE_HEAD);
     }
 
     class ZombieAttackTurtleEggGoal extends RemoveBlockGoal {

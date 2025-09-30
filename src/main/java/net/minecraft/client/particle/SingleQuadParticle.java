@@ -1,78 +1,83 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public abstract class SingleQuadParticle extends Particle {
-    protected float quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
+    protected float quadSize;
+    protected float rCol = 1.0F;
+    protected float gCol = 1.0F;
+    protected float bCol = 1.0F;
+    protected float alpha = 1.0F;
+    protected float roll;
+    protected float oRoll;
+    protected TextureAtlasSprite sprite;
 
-    protected SingleQuadParticle(ClientLevel level, double x, double y, double z) {
+    protected SingleQuadParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
         super(level, x, y, z);
+        this.sprite = sprite;
+        this.quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
     }
 
-    protected SingleQuadParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+    protected SingleQuadParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
         super(level, x, y, z, xSpeed, ySpeed, zSpeed);
+        this.sprite = sprite;
+        this.quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
     }
 
     public SingleQuadParticle.FacingCameraMode getFacingCameraMode() {
         return SingleQuadParticle.FacingCameraMode.LOOKAT_XYZ;
     }
 
-    @Override
-    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+    public void extract(QuadParticleRenderState reusedState, Camera camera, float partialTick) {
         Quaternionf quaternionf = new Quaternionf();
-        this.getFacingCameraMode().setRotation(quaternionf, renderInfo, partialTicks);
+        this.getFacingCameraMode().setRotation(quaternionf, camera, partialTick);
         if (this.roll != 0.0F) {
-            quaternionf.rotateZ(Mth.lerp(partialTicks, this.oRoll, this.roll));
+            quaternionf.rotateZ(Mth.lerp(partialTick, this.oRoll, this.roll));
         }
 
-        this.renderRotatedQuad(buffer, renderInfo, quaternionf, partialTicks);
+        this.extractRotatedQuad(reusedState, camera, quaternionf, partialTick);
     }
 
-    protected void renderRotatedQuad(VertexConsumer buffer, Camera camera, Quaternionf quaternion, float partialTicks) {
+    protected void extractRotatedQuad(QuadParticleRenderState reusedState, Camera camera, Quaternionf orientation, float partialTick) {
         Vec3 vec3 = camera.getPosition();
-        float f = (float)(Mth.lerp(partialTicks, this.xo, this.x) - vec3.x());
-        float g = (float)(Mth.lerp(partialTicks, this.yo, this.y) - vec3.y());
-        float h = (float)(Mth.lerp(partialTicks, this.zo, this.z) - vec3.z());
-        this.renderRotatedQuad(buffer, quaternion, f, g, h, partialTicks);
+        float f = (float)(Mth.lerp(partialTick, this.xo, this.x) - vec3.x());
+        float g = (float)(Mth.lerp(partialTick, this.yo, this.y) - vec3.y());
+        float h = (float)(Mth.lerp(partialTick, this.zo, this.z) - vec3.z());
+        this.extractRotatedQuad(reusedState, orientation, f, g, h, partialTick);
     }
 
-    protected void renderRotatedQuad(VertexConsumer buffer, Quaternionf quaternion, float x, float y, float z, float partialTicks) {
-        float f = this.getQuadSize(partialTicks);
-        float g = this.getU0();
-        float h = this.getU1();
-        float i = this.getV0();
-        float j = this.getV1();
-        int k = this.getLightColor(partialTicks);
-        this.renderVertex(buffer, quaternion, x, y, z, 1.0F, -1.0F, f, h, j, k);
-        this.renderVertex(buffer, quaternion, x, y, z, 1.0F, 1.0F, f, h, i, k);
-        this.renderVertex(buffer, quaternion, x, y, z, -1.0F, 1.0F, f, g, i, k);
-        this.renderVertex(buffer, quaternion, x, y, z, -1.0F, -1.0F, f, g, j, k);
-    }
-
-    private void renderVertex(
-        VertexConsumer buffer,
-        Quaternionf quaternion,
-        float x,
-        float y,
-        float z,
-        float xOffset,
-        float yOffset,
-        float quadSize,
-        float u,
-        float v,
-        int packedLight
-    ) {
-        Vector3f vector3f = new Vector3f(xOffset, yOffset, 0.0F).rotate(quaternion).mul(quadSize).add(x, y, z);
-        buffer.addVertex(vector3f.x(), vector3f.y(), vector3f.z()).setUv(u, v).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setLight(packedLight);
+    protected void extractRotatedQuad(QuadParticleRenderState reusedState, Quaternionf orientation, float x, float y, float z, float partialTick) {
+        reusedState.add(
+            this.getLayer(),
+            x,
+            y,
+            z,
+            orientation.x,
+            orientation.y,
+            orientation.z,
+            orientation.w,
+            this.getQuadSize(partialTick),
+            this.getU0(),
+            this.getU1(),
+            this.getV0(),
+            this.getV1(),
+            ARGB.colorFromFloat(this.alpha, this.rCol, this.gCol, this.bCol),
+            this.getLightColor(partialTick)
+        );
     }
 
     public float getQuadSize(float scaleFactor) {
@@ -85,13 +90,69 @@ public abstract class SingleQuadParticle extends Particle {
         return super.scale(scale);
     }
 
-    protected abstract float getU0();
+    @Override
+    public ParticleRenderType getGroup() {
+        return ParticleRenderType.SINGLE_QUADS;
+    }
 
-    protected abstract float getU1();
+    public void setSpriteFromAge(SpriteSet sprites) {
+        if (!this.removed) {
+            this.setSprite(sprites.get(this.age, this.lifetime));
+        }
+    }
 
-    protected abstract float getV0();
+    protected void setSprite(TextureAtlasSprite sprite) {
+        this.sprite = sprite;
+    }
 
-    protected abstract float getV1();
+    protected float getU0() {
+        return this.sprite.getU0();
+    }
+
+    protected float getU1() {
+        return this.sprite.getU1();
+    }
+
+    protected float getV0() {
+        return this.sprite.getV0();
+    }
+
+    protected float getV1() {
+        return this.sprite.getV1();
+    }
+
+    protected abstract SingleQuadParticle.Layer getLayer();
+
+    public void setColor(float r, float g, float b) {
+        this.rCol = r;
+        this.gCol = g;
+        this.bCol = b;
+    }
+
+    protected void setAlpha(float alpha) {
+        this.alpha = alpha;
+    }
+
+    @Override
+    public String toString() {
+        return this.getClass().getSimpleName()
+            + ", Pos ("
+            + this.x
+            + ","
+            + this.y
+            + ","
+            + this.z
+            + "), RGBA ("
+            + this.rCol
+            + ","
+            + this.gCol
+            + ","
+            + this.bCol
+            + ","
+            + this.alpha
+            + "), Age "
+            + this.age;
+    }
 
     @Environment(EnvType.CLIENT)
     public interface FacingCameraMode {
@@ -99,6 +160,19 @@ public abstract class SingleQuadParticle extends Particle {
         SingleQuadParticle.FacingCameraMode LOOKAT_Y = (quaternion, camera, partialTick) -> quaternion.set(0.0F, camera.rotation().y, 0.0F, camera.rotation().w);
 
         void setRotation(Quaternionf quaternion, Camera camera, float partialTick);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record Layer(boolean translucent, ResourceLocation textureAtlasLocation, RenderPipeline pipeline) {
+        public static final SingleQuadParticle.Layer TERRAIN = new SingleQuadParticle.Layer(
+            true, TextureAtlas.LOCATION_BLOCKS, RenderPipelines.TRANSLUCENT_PARTICLE
+        );
+        public static final SingleQuadParticle.Layer OPAQUE = new SingleQuadParticle.Layer(
+            false, TextureAtlas.LOCATION_PARTICLES, RenderPipelines.OPAQUE_PARTICLE
+        );
+        public static final SingleQuadParticle.Layer TRANSLUCENT = new SingleQuadParticle.Layer(
+            true, TextureAtlas.LOCATION_PARTICLES, RenderPipelines.TRANSLUCENT_PARTICLE
+        );
     }
 }
 

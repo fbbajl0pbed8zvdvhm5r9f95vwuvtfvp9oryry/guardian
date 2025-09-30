@@ -5,7 +5,6 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +31,7 @@ public class ValidateNearbyPoi {
                     poiPos.erase();
                     if (!bedIsOccupiedByVillager(serverLevel, blockPos)) {
                         level.getPoiManager().release(blockPos);
-                        DebugPackets.sendPoiTicketCountPacket(level, blockPos);
+                        level.debugSynchronizers().updatePoi(blockPos);
                     }
                 }
 

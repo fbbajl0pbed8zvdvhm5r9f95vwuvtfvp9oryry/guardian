@@ -66,7 +66,7 @@ public class TestBlock extends BaseEntityBlock implements GameMasterBlock {
                 return InteractionResult.PASS;
             }
 
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 player.openTestBlock(testBlockEntity);
             }
 

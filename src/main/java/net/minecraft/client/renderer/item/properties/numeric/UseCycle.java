@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,8 +18,9 @@ public record UseCycle(float period) implements RangeSelectItemModelProperty {
     );
 
     @Override
-    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
-        return entity != null && entity.getUseItem() == stack ? entity.getUseItemRemainingTicks() % this.period : 0.0F;
+    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+        LivingEntity livingEntity = owner == null ? null : owner.asLivingEntity();
+        return livingEntity != null && livingEntity.getUseItem() == stack ? livingEntity.getUseItemRemainingTicks() % this.period : 0.0F;
     }
 
     @Override

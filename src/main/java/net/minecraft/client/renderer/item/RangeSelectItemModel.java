@@ -15,7 +15,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.client.resources.model.ResolvableModel;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -63,11 +63,11 @@ public class RangeSelectItemModel implements ItemModel {
         ItemModelResolver itemModelResolver,
         ItemDisplayContext displayContext,
         @Nullable ClientLevel level,
-        @Nullable LivingEntity entity,
+        @Nullable ItemOwner owner,
         int seed
     ) {
         renderState.appendModelIdentityElement(this);
-        float f = this.property.get(stack, level, entity, seed) * this.scale;
+        float f = this.property.get(stack, level, owner, seed) * this.scale;
         ItemModel itemModel;
         if (Float.isNaN(f)) {
             itemModel = this.fallback;
@@ -76,7 +76,7 @@ public class RangeSelectItemModel implements ItemModel {
             itemModel = i == -1 ? this.fallback : this.models[i];
         }
 
-        itemModel.update(renderState, stack, itemModelResolver, displayContext, level, entity, seed);
+        itemModel.update(renderState, stack, itemModelResolver, displayContext, level, owner, seed);
     }
 
     @Environment(EnvType.CLIENT)

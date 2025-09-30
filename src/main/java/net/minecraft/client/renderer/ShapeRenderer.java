@@ -22,13 +22,13 @@ public class ShapeRenderer {
         });
     }
 
-    public static void renderLineBox(PoseStack poseStack, VertexConsumer buffer, AABB box, float red, float green, float blue, float alpha) {
-        renderLineBox(poseStack, buffer, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, red, green, blue, alpha, red, green, blue);
+    public static void renderLineBox(PoseStack.Pose pose, VertexConsumer consumer, AABB box, float red, float green, float blue, float alpha) {
+        renderLineBox(pose, consumer, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, red, green, blue, alpha, red, green, blue);
     }
 
     public static void renderLineBox(
-        PoseStack poseStack,
-        VertexConsumer buffer,
+        PoseStack.Pose pose,
+        VertexConsumer consumer,
         double minX,
         double minY,
         double minZ,
@@ -40,12 +40,12 @@ public class ShapeRenderer {
         float blue,
         float alpha
     ) {
-        renderLineBox(poseStack, buffer, minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha, red, green, blue);
+        renderLineBox(pose, consumer, minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha, red, green, blue);
     }
 
     public static void renderLineBox(
-        PoseStack poseStack,
-        VertexConsumer buffer,
+        PoseStack.Pose pose,
+        VertexConsumer consumer,
         double minX,
         double minY,
         double minZ,
@@ -60,37 +60,36 @@ public class ShapeRenderer {
         float green2,
         float blue2
     ) {
-        PoseStack.Pose pose = poseStack.last();
         float f = (float)minX;
         float g = (float)minY;
         float h = (float)minZ;
         float i = (float)maxX;
         float j = (float)maxY;
         float k = (float)maxZ;
-        buffer.addVertex(pose, f, g, h).setColor(red, green2, blue2, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
-        buffer.addVertex(pose, i, g, h).setColor(red, green2, blue2, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
-        buffer.addVertex(pose, f, g, h).setColor(red2, green, blue2, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
-        buffer.addVertex(pose, f, j, h).setColor(red2, green, blue2, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
-        buffer.addVertex(pose, f, g, h).setColor(red2, green2, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
-        buffer.addVertex(pose, f, g, k).setColor(red2, green2, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
-        buffer.addVertex(pose, i, g, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
-        buffer.addVertex(pose, i, j, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
-        buffer.addVertex(pose, i, j, h).setColor(red, green, blue, alpha).setNormal(pose, -1.0F, 0.0F, 0.0F);
-        buffer.addVertex(pose, f, j, h).setColor(red, green, blue, alpha).setNormal(pose, -1.0F, 0.0F, 0.0F);
-        buffer.addVertex(pose, f, j, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
-        buffer.addVertex(pose, f, j, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
-        buffer.addVertex(pose, f, j, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, -1.0F, 0.0F);
-        buffer.addVertex(pose, f, g, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, -1.0F, 0.0F);
-        buffer.addVertex(pose, f, g, k).setColor(red, green, blue, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
-        buffer.addVertex(pose, i, g, k).setColor(red, green, blue, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
-        buffer.addVertex(pose, i, g, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, -1.0F);
-        buffer.addVertex(pose, i, g, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, -1.0F);
-        buffer.addVertex(pose, f, j, k).setColor(red, green, blue, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
-        buffer.addVertex(pose, i, j, k).setColor(red, green, blue, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
-        buffer.addVertex(pose, i, g, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
-        buffer.addVertex(pose, i, j, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
-        buffer.addVertex(pose, i, j, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
-        buffer.addVertex(pose, i, j, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
+        consumer.addVertex(pose, f, g, h).setColor(red, green2, blue2, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
+        consumer.addVertex(pose, i, g, h).setColor(red, green2, blue2, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
+        consumer.addVertex(pose, f, g, h).setColor(red2, green, blue2, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        consumer.addVertex(pose, f, j, h).setColor(red2, green, blue2, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        consumer.addVertex(pose, f, g, h).setColor(red2, green2, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
+        consumer.addVertex(pose, f, g, k).setColor(red2, green2, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
+        consumer.addVertex(pose, i, g, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        consumer.addVertex(pose, i, j, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        consumer.addVertex(pose, i, j, h).setColor(red, green, blue, alpha).setNormal(pose, -1.0F, 0.0F, 0.0F);
+        consumer.addVertex(pose, f, j, h).setColor(red, green, blue, alpha).setNormal(pose, -1.0F, 0.0F, 0.0F);
+        consumer.addVertex(pose, f, j, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
+        consumer.addVertex(pose, f, j, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
+        consumer.addVertex(pose, f, j, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, -1.0F, 0.0F);
+        consumer.addVertex(pose, f, g, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, -1.0F, 0.0F);
+        consumer.addVertex(pose, f, g, k).setColor(red, green, blue, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
+        consumer.addVertex(pose, i, g, k).setColor(red, green, blue, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
+        consumer.addVertex(pose, i, g, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, -1.0F);
+        consumer.addVertex(pose, i, g, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, -1.0F);
+        consumer.addVertex(pose, f, j, k).setColor(red, green, blue, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
+        consumer.addVertex(pose, i, j, k).setColor(red, green, blue, alpha).setNormal(pose, 1.0F, 0.0F, 0.0F);
+        consumer.addVertex(pose, i, g, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        consumer.addVertex(pose, i, j, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        consumer.addVertex(pose, i, j, h).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
+        consumer.addVertex(pose, i, j, k).setColor(red, green, blue, alpha).setNormal(pose, 0.0F, 0.0F, 1.0F);
     }
 
     public static void addChainedFilledBoxVertices(
@@ -158,9 +157,9 @@ public class ShapeRenderer {
     }
 
     public static void renderFace(
-        PoseStack poseStack,
-        VertexConsumer buffer,
-        Direction face,
+        Matrix4f pose,
+        VertexConsumer consumer,
+        Direction direction,
         float x1,
         float y1,
         float z1,
@@ -172,43 +171,42 @@ public class ShapeRenderer {
         float blue,
         float alpha
     ) {
-        Matrix4f matrix4f = poseStack.last().pose();
-        switch (face) {
+        switch (direction) {
             case DOWN:
-                buffer.addVertex(matrix4f, x1, y1, z1).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y1, z1).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y1, z2).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x1, y1, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y1, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y1, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y1, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y1, z2).setColor(red, green, blue, alpha);
                 break;
             case UP:
-                buffer.addVertex(matrix4f, x1, y2, z1).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x1, y2, z2).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y2, z2).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y2, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y2, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y2, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y2, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y2, z1).setColor(red, green, blue, alpha);
                 break;
             case NORTH:
-                buffer.addVertex(matrix4f, x1, y1, z1).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x1, y2, z1).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y2, z1).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y1, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y1, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y2, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y2, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y1, z1).setColor(red, green, blue, alpha);
                 break;
             case SOUTH:
-                buffer.addVertex(matrix4f, x1, y1, z2).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y1, z2).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y2, z2).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x1, y2, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y1, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y1, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y2, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y2, z2).setColor(red, green, blue, alpha);
                 break;
             case WEST:
-                buffer.addVertex(matrix4f, x1, y1, z1).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x1, y1, z2).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x1, y2, z2).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x1, y2, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y1, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y1, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y2, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x1, y2, z1).setColor(red, green, blue, alpha);
                 break;
             case EAST:
-                buffer.addVertex(matrix4f, x2, y1, z1).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y2, z1).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y2, z2).setColor(red, green, blue, alpha);
-                buffer.addVertex(matrix4f, x2, y1, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y1, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y2, z1).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y2, z2).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, x2, y1, z2).setColor(red, green, blue, alpha);
         }
     }
 

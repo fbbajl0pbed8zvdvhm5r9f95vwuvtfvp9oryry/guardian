@@ -16,7 +16,7 @@ public class DisplayInfo {
                 ItemStack.STRICT_CODEC.fieldOf("icon").forGetter(DisplayInfo::getIcon),
                 ComponentSerialization.CODEC.fieldOf("title").forGetter(DisplayInfo::getTitle),
                 ComponentSerialization.CODEC.fieldOf("description").forGetter(DisplayInfo::getDescription),
-                ClientAsset.CODEC.optionalFieldOf("background").forGetter(DisplayInfo::getBackground),
+                ClientAsset.ResourceTexture.CODEC.optionalFieldOf("background").forGetter(DisplayInfo::getBackground),
                 AdvancementType.CODEC.optionalFieldOf("frame", AdvancementType.TASK).forGetter(DisplayInfo::getType),
                 Codec.BOOL.optionalFieldOf("show_toast", true).forGetter(DisplayInfo::shouldShowToast),
                 Codec.BOOL.optionalFieldOf("announce_to_chat", true).forGetter(DisplayInfo::shouldAnnounceChat),
@@ -30,7 +30,7 @@ public class DisplayInfo {
     private final Component title;
     private final Component description;
     private final ItemStack icon;
-    private final Optional<ClientAsset> background;
+    private final Optional<ClientAsset.ResourceTexture> background;
     private final AdvancementType type;
     private final boolean showToast;
     private final boolean announceChat;
@@ -42,7 +42,7 @@ public class DisplayInfo {
         ItemStack icon,
         Component title,
         Component description,
-        Optional<ClientAsset> background,
+        Optional<ClientAsset.ResourceTexture> background,
         AdvancementType type,
         boolean showToast,
         boolean announceChat,
@@ -75,7 +75,7 @@ public class DisplayInfo {
         return this.icon;
     }
 
-    public Optional<ClientAsset> getBackground() {
+    public Optional<ClientAsset.ResourceTexture> getBackground() {
         return this.background;
     }
 
@@ -133,7 +133,9 @@ public class DisplayInfo {
         ItemStack itemStack = ItemStack.STREAM_CODEC.decode(buffer);
         AdvancementType advancementType = buffer.readEnum(AdvancementType.class);
         int i = buffer.readInt();
-        Optional<ClientAsset> optional = (i & 1) != 0 ? Optional.of(new ClientAsset(buffer.readResourceLocation())) : Optional.empty();
+        Optional<ClientAsset.ResourceTexture> optional = (i & 1) != 0
+            ? Optional.of(new ClientAsset.ResourceTexture(buffer.readResourceLocation()))
+            : Optional.empty();
         boolean bl = (i & 2) != 0;
         boolean bl2 = (i & 4) != 0;
         DisplayInfo displayInfo = new DisplayInfo(itemStack, component, component2, optional, advancementType, bl, false, bl2);

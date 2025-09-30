@@ -81,7 +81,7 @@ public class LlamaSpit extends Projectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.discard();
         }
     }
@@ -93,16 +93,14 @@ public class LlamaSpit extends Projectile {
     @Override
     public void recreateFromPacket(ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
-        double d = packet.getXa();
-        double e = packet.getYa();
-        double f = packet.getZa();
+        Vec3 vec3 = packet.getMovement();
 
         for (int i = 0; i < 7; i++) {
-            double g = 0.4 + 0.1 * i;
-            this.level().addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), d * g, e, f * g);
+            double d = 0.4 + 0.1 * i;
+            this.level().addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), vec3.x * d, vec3.y, vec3.z * d);
         }
 
-        this.setDeltaMovement(d, e, f);
+        this.setDeltaMovement(vec3);
     }
 }
 

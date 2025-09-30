@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Arrays;
 import java.util.Map;
@@ -17,11 +16,14 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Unit;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -41,7 +43,7 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     public static final float MODEL_RENDER_SCALE = 1.0F;
     private static final float TEXT_RENDER_SCALE = 0.9F;
     private static final Vec3 TEXT_OFFSET = new Vec3(0.0, -0.32F, 0.073F);
-    private final Map<HangingSignRenderer.ModelKey, Model> hangingSignModels;
+    private final Map<HangingSignRenderer.ModelKey, Model.Simple> hangingSignModels;
 
     public HangingSignRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
@@ -53,12 +55,12 @@ public class HangingSignRenderer extends AbstractSignRenderer {
         this.hangingSignModels = stream.collect(
             ImmutableMap.toImmutableMap(
                 modelKey -> (HangingSignRenderer.ModelKey)modelKey,
-                modelKey -> createSignModel(context.getModelSet(), modelKey.woodType, modelKey.attachmentType)
+                modelKey -> createSignModel(context.entityModelSet(), modelKey.woodType, modelKey.attachmentType)
             )
         );
     }
 
-    public static Model createSignModel(EntityModelSet modelSet, WoodType woodType, HangingSignRenderer.AttachmentType attachmentType) {
+    public static Model.Simple createSignModel(EntityModelSet modelSet, WoodType woodType, HangingSignRenderer.AttachmentType attachmentType) {
         return new Model.Simple(modelSet.bakeLayer(ModelLayers.createHangingSignModelName(woodType, attachmentType)), RenderType::entityCutoutNoCull);
     }
 
@@ -84,8 +86,8 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     }
 
     @Override
-    protected Model getSignModel(BlockState state, WoodType woodType) {
-        HangingSignRenderer.AttachmentType attachmentType = HangingSignRenderer.AttachmentType.byBlockState(state);
+    protected Model.Simple getSignModel(BlockState blockState, WoodType woodType) {
+        HangingSignRenderer.AttachmentType attachmentType = HangingSignRenderer.AttachmentType.byBlockState(blockState);
         return this.hangingSignModels.get(new HangingSignRenderer.ModelKey(woodType, attachmentType));
     }
 
@@ -99,12 +101,30 @@ public class HangingSignRenderer extends AbstractSignRenderer {
         return TEXT_OFFSET;
     }
 
-    public static void renderInHand(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, Model model, Material material) {
+    public static void submitSpecial(
+        MaterialSet materials,
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        int packedOverlay,
+        Model.Simple model,
+        Material material
+    ) {
         poseStack.pushPose();
         translateBase(poseStack, 0.0F);
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        VertexConsumer vertexConsumer = material.buffer(bufferSource, model::renderType);
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
+        nodeCollector.submitModel(
+            model,
+            Unit.INSTANCE,
+            poseStack,
+            material.renderType(model::renderType),
+            packedLight,
+            packedOverlay,
+            -1,
+            materials.get(material),
+            OverlayTexture.NO_OVERLAY,
+            null
+        );
         poseStack.popPose();
     }
 

@@ -10,7 +10,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -23,10 +22,12 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.LanguageInfo;
@@ -58,9 +59,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     protected static final ResourceLocation RECIPE_BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/recipe_book.png");
     private static final int BACKGROUND_TEXTURE_WIDTH = 256;
     private static final int BACKGROUND_TEXTURE_HEIGHT = 256;
-    private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint")
-        .withStyle(ChatFormatting.ITALIC)
-        .withStyle(ChatFormatting.GRAY);
+    private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint").withStyle(EditBox.SEARCH_HINT_STYLE);
     public static final int IMAGE_WIDTH = 147;
     public static final int IMAGE_HEIGHT = 166;
     private static final int OFFSET_X_POSITION = 86;
@@ -311,7 +310,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible()) {
-            if (!Screen.hasControlDown()) {
+            if (!this.minecraft.hasControlDown()) {
                 this.time += partialTick;
             }
 
@@ -342,23 +341,14 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         this.ghostSlots.render(guiGraphics, this.minecraft, isBiggerResultSlot);
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (this.isVisible() && !this.minecraft.player.isSpectator()) {
-            if (this.recipeBookPage.mouseClicked(mouseX, mouseY, button, this.getXOrigin(), this.getYOrigin(), 147, 166)) {
+            if (this.recipeBookPage.mouseClicked(event, this.getXOrigin(), this.getYOrigin(), 147, 166, isDoubleClick)) {
                 RecipeDisplayId recipeDisplayId = this.recipeBookPage.getLastClickedRecipe();
                 RecipeCollection recipeCollection = this.recipeBookPage.getLastClickedRecipeCollection();
                 if (recipeDisplayId != null && recipeCollection != null) {
-                    if (!this.tryPlaceRecipe(recipeCollection, recipeDisplayId)) {
+                    if (!this.tryPlaceRecipe(recipeCollection, recipeDisplayId, event.hasShiftDown())) {
                         return false;
                     }
 
@@ -372,8 +362,8 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                 return true;
             } else {
                 if (this.searchBox != null) {
-                    boolean bl = this.magnifierIconPlacement != null && this.magnifierIconPlacement.containsPoint(Mth.floor(mouseX), Mth.floor(mouseY));
-                    if (bl || this.searchBox.mouseClicked(mouseX, mouseY, button)) {
+                    boolean bl = this.magnifierIconPlacement != null && this.magnifierIconPlacement.containsPoint(Mth.floor(event.x()), Mth.floor(event.y()));
+                    if (bl || this.searchBox.mouseClicked(event, isDoubleClick)) {
                         this.searchBox.setFocused(true);
                         return true;
                     }
@@ -381,7 +371,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                     this.searchBox.setFocused(false);
                 }
 
-                if (this.filterButton.mouseClicked(mouseX, mouseY, button)) {
+                if (this.filterButton.mouseClicked(event, isDoubleClick)) {
                     boolean bl2 = this.toggleFiltering();
                     this.filterButton.setStateTriggered(bl2);
                     this.updateFilterButtonTooltip();
@@ -391,7 +381,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                 }
 
                 for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                    if (recipeBookTabButton.mouseClicked(mouseX, mouseY, button)) {
+                    if (recipeBookTabButton.mouseClicked(event, isDoubleClick)) {
                         if (this.selectedTab != recipeBookTabButton) {
                             if (this.selectedTab != null) {
                                 this.selectedTab.setStateTriggered(false);
@@ -413,14 +403,19 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         }
     }
 
-    private boolean tryPlaceRecipe(RecipeCollection recipeCollection, RecipeDisplayId recipe) {
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
+        return this.searchBox != null && this.searchBox.isFocused() ? this.searchBox.mouseDragged(event, mouseX, mouseY) : false;
+    }
+
+    private boolean tryPlaceRecipe(RecipeCollection recipeCollection, RecipeDisplayId recipe, boolean useMaxItems) {
         if (!recipeCollection.isCraftable(recipe) && recipe.equals(this.lastPlacedRecipe)) {
             return false;
         }
 
         this.lastPlacedRecipe = recipe;
         this.ghostSlots.clear();
-        this.minecraft.gameMode.handlePlaceRecipe(this.minecraft.player.containerMenu.containerId, recipe, Screen.hasShiftDown());
+        this.minecraft.gameMode.handlePlaceRecipe(this.minecraft.player.containerMenu.containerId, recipe, useMaxItems);
         return true;
     }
 
@@ -431,84 +426,58 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         return bl;
     }
 
-    public boolean hasClickedOutside(double mouseX, double mouseY, int x, int y, int width, int height, int mouseButton) {
+    public boolean hasClickedOutside(double x, double y, int left, int top, int width, int height) {
         if (!this.isVisible()) {
             return true;
         }
 
-        boolean bl = mouseX < x || mouseY < y || mouseX >= x + width || mouseY >= y + height;
-        boolean bl2 = x - 147 < mouseX && mouseX < x && y < mouseY && mouseY < y + height;
+        boolean bl = x < left || y < top || x >= left + width || y >= top + height;
+        boolean bl2 = left - 147 < x && x < left && top < y && y < top + height;
         return bl && !bl2 && !this.selectedTab.isHoveredOrFocused();
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         this.ignoreTextInput = false;
         if (!this.isVisible() || this.minecraft.player.isSpectator()) {
             return false;
-        } else if (keyCode == 256 && !this.isOffsetNextToMainGUI()) {
+        } else if (event.isEscape() && !this.isOffsetNextToMainGUI()) {
             this.setVisible(false);
             return true;
-        } else if (this.searchBox.keyPressed(keyCode, scanCode, modifiers)) {
+        } else if (this.searchBox.keyPressed(event)) {
             this.checkSearchStringUpdate();
             return true;
-        } else if (this.searchBox.isFocused() && this.searchBox.isVisible() && keyCode != 256) {
+        } else if (this.searchBox.isFocused() && this.searchBox.isVisible() && !event.isEscape()) {
             return true;
-        } else if (this.minecraft.options.keyChat.matches(keyCode, scanCode) && !this.searchBox.isFocused()) {
+        } else if (this.minecraft.options.keyChat.matches(event) && !this.searchBox.isFocused()) {
             this.ignoreTextInput = true;
             this.searchBox.setFocused(true);
             return true;
-        } else if (CommonInputs.selected(keyCode) && this.lastRecipeCollection != null && this.lastRecipe != null) {
+        } else if (event.isSelection() && this.lastRecipeCollection != null && this.lastRecipe != null) {
             AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
-            return this.tryPlaceRecipe(this.lastRecipeCollection, this.lastRecipe);
+            return this.tryPlaceRecipe(this.lastRecipeCollection, this.lastRecipe, event.hasShiftDown());
         } else {
             return false;
         }
     }
 
-    /**
-     * Called when a keyboard key is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the released key.
-     * @param scanCode the scan code of the released key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    public boolean keyReleased(KeyEvent event) {
         this.ignoreTextInput = false;
-        return GuiEventListener.super.keyReleased(keyCode, scanCode, modifiers);
+        return GuiEventListener.super.keyReleased(event);
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
         if (this.ignoreTextInput) {
             return false;
         } else if (!this.isVisible() || this.minecraft.player.isSpectator()) {
             return false;
-        } else if (this.searchBox.charTyped(codePoint, modifiers)) {
+        } else if (this.searchBox.charTyped(event)) {
             this.checkSearchStringUpdate();
             return true;
         } else {
-            return GuiEventListener.super.charTyped(codePoint, modifiers);
+            return GuiEventListener.super.charTyped(event);
         }
     }
 
@@ -629,7 +598,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         list.addAll(this.tabButtons);
         Screen.NarratableSearchResult narratableSearchResult = Screen.findNarratableWidget(list, null);
         if (narratableSearchResult != null) {
-            narratableSearchResult.entry.updateNarration(narrationElementOutput.nest());
+            narratableSearchResult.entry().updateNarration(narrationElementOutput.nest());
         }
     }
 

@@ -120,7 +120,7 @@ public class SectionCompiler {
     }
 
     private <E extends BlockEntity> void handleBlockEntity(SectionCompiler.Results results, E blockEntity) {
-        BlockEntityRenderer<E> blockEntityRenderer = this.blockEntityRenderer.getRenderer(blockEntity);
+        BlockEntityRenderer<E, ?> blockEntityRenderer = this.blockEntityRenderer.getRenderer(blockEntity);
         if (blockEntityRenderer != null && !blockEntityRenderer.shouldRenderOffScreen()) {
             results.blockEntities.add(blockEntity);
         }

@@ -8,8 +8,10 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +30,7 @@ import org.joml.Matrix4f;
 public class ScreenEffectRenderer {
     private static final ResourceLocation UNDERWATER_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/underwater.png");
     private final Minecraft minecraft;
+    private final MaterialSet materials;
     private final MultiBufferSource bufferSource;
     public static final int ITEM_ACTIVATION_ANIMATION_LENGTH = 40;
     @Nullable
@@ -36,8 +39,9 @@ public class ScreenEffectRenderer {
     private float itemActivationOffX;
     private float itemActivationOffY;
 
-    public ScreenEffectRenderer(Minecraft minecraft, MultiBufferSource bufferSource) {
+    public ScreenEffectRenderer(Minecraft minecraft, MaterialSet materials, MultiBufferSource bufferSource) {
         this.minecraft = minecraft;
+        this.materials = materials;
         this.bufferSource = bufferSource;
     }
 
@@ -50,7 +54,7 @@ public class ScreenEffectRenderer {
         }
     }
 
-    public void renderScreenEffect(boolean sleeping, float partialTick) {
+    public void renderScreenEffect(boolean sleeping, float partialTick, SubmitNodeCollector nodeCollector) {
         PoseStack poseStack = new PoseStack();
         Player player = this.minecraft.player;
         if (this.minecraft.options.getCameraType().isFirstPerson() && !sleeping) {
@@ -67,17 +71,18 @@ public class ScreenEffectRenderer {
                 }
 
                 if (this.minecraft.player.isOnFire()) {
-                    renderFire(poseStack, this.bufferSource);
+                    TextureAtlasSprite textureAtlasSprite = this.materials.get(ModelBakery.FIRE_1);
+                    renderFire(poseStack, this.bufferSource, textureAtlasSprite);
                 }
             }
         }
 
         if (!this.minecraft.options.hideGui) {
-            this.renderItemActivationAnimation(poseStack, partialTick);
+            this.renderItemActivationAnimation(poseStack, partialTick, nodeCollector);
         }
     }
 
-    private void renderItemActivationAnimation(PoseStack poseStack, float partialTick) {
+    private void renderItemActivationAnimation(PoseStack poseStack, float partialTick, SubmitNodeCollector nodeCollector) {
         if (this.itemActivationItem != null && this.itemActivationTicks > 0) {
             int i = 40 - this.itemActivationTicks;
             float f = (i + partialTick) / 40.0F;
@@ -96,18 +101,11 @@ public class ScreenEffectRenderer {
             poseStack.mulPose(Axis.XP.rotationDegrees(6.0F * Mth.cos(f * 8.0F)));
             poseStack.mulPose(Axis.ZP.rotationDegrees(6.0F * Mth.cos(f * 8.0F)));
             this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+            ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
             this.minecraft
-                .getItemRenderer()
-                .renderStatic(
-                    this.itemActivationItem,
-                    ItemDisplayContext.FIXED,
-                    15728880,
-                    OverlayTexture.NO_OVERLAY,
-                    poseStack,
-                    this.bufferSource,
-                    this.minecraft.level,
-                    0
-                );
+                .getItemModelResolver()
+                .updateForTopItem(itemStackRenderState, this.itemActivationItem, ItemDisplayContext.FIXED, this.minecraft.level, null, 0);
+            itemStackRenderState.submit(poseStack, nodeCollector, 15728880, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
         }
     }
@@ -181,16 +179,15 @@ public class ScreenEffectRenderer {
         vertexConsumer.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(4.0F + n, 0.0F + o).setColor(i);
     }
 
-    private static void renderFire(PoseStack poseStack, MultiBufferSource bufferSource) {
-        TextureAtlasSprite textureAtlasSprite = ModelBakery.FIRE_1.sprite();
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.fireScreenEffect(textureAtlasSprite.atlasLocation()));
-        float f = textureAtlasSprite.getU0();
-        float g = textureAtlasSprite.getU1();
+    private static void renderFire(PoseStack poseStack, MultiBufferSource bufferSource, TextureAtlasSprite sprite) {
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.fireScreenEffect(sprite.atlasLocation()));
+        float f = sprite.getU0();
+        float g = sprite.getU1();
         float h = (f + g) / 2.0F;
-        float i = textureAtlasSprite.getV0();
-        float j = textureAtlasSprite.getV1();
+        float i = sprite.getV0();
+        float j = sprite.getV1();
         float k = (i + j) / 2.0F;
-        float l = textureAtlasSprite.uvShrinkRatio();
+        float l = sprite.uvShrinkRatio();
         float m = Mth.lerp(l, f, h);
         float n = Mth.lerp(l, g, h);
         float o = Mth.lerp(l, i, k);

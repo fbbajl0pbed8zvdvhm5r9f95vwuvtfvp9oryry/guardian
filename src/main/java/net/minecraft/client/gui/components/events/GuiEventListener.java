@@ -8,6 +8,9 @@ import net.minecraft.client.gui.components.TabOrderedElement;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 
 /**
  * Represents a listener for GUI events.
@@ -16,8 +19,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
  */
 @Environment(EnvType.CLIENT)
 public interface GuiEventListener extends TabOrderedElement {
-    long DOUBLE_CLICK_THRESHOLD_MS = 250L;
-
     /**
      * Called when the mouse is moved within the GUI element.
      * 
@@ -27,44 +28,15 @@ public interface GuiEventListener extends TabOrderedElement {
     default void mouseMoved(double mouseX, double mouseY) {
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
-    default boolean mouseClicked(double mouseX, double mouseY, int button) {
+    default boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         return false;
     }
 
-    /**
-     * Called when a mouse button is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was released.
-     */
-    default boolean mouseReleased(double mouseX, double mouseY, int button) {
+    default boolean mouseReleased(MouseButtonEvent event) {
         return false;
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
-    default boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    default boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
         return false;
     }
 
@@ -72,41 +44,15 @@ public interface GuiEventListener extends TabOrderedElement {
         return false;
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
-    default boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    default boolean keyPressed(KeyEvent event) {
         return false;
     }
 
-    /**
-     * Called when a keyboard key is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the released key.
-     * @param scanCode the scan code of the released key.
-     * @param modifiers the keyboard modifiers.
-     */
-    default boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    default boolean keyReleased(KeyEvent event) {
         return false;
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
-    default boolean charTyped(char codePoint, int modifiers) {
+    default boolean charTyped(CharacterEvent event) {
         return false;
     }
 
@@ -145,6 +91,10 @@ public interface GuiEventListener extends TabOrderedElement {
      * {@return {@code true} if the GUI element is focused, {@code false} otherwise}
      */
     boolean isFocused();
+
+    default boolean shouldTakeFocusAfterInteraction() {
+        return true;
+    }
 
     /**
      * {@return the current focus path as a ComponentPath, or {@code null} if there is no current focus path.}

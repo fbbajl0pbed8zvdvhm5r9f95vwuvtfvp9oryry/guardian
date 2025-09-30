@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -24,12 +25,12 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.reporting.ReportPlayerScreen;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 @Environment(EnvType.CLIENT)
 public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry> {
@@ -104,7 +105,9 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
         boolean bl = minecraft.getChatStatus().isChatAllowed(minecraft.isLocalServer());
         boolean bl2 = !minecraft.player.getUUID().equals(id);
-        if (bl2 && bl && !playerSocialManager.isBlocked(id)) {
+        if (!SharedConstants.DEBUG_SOCIAL_INTERACTIONS && (!bl2 || !bl || playerSocialManager.isBlocked(id))) {
+            this.children = ImmutableList.of();
+        } else {
             this.reportButton = new ImageButton(
                 0,
                 0,
@@ -153,8 +156,6 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
             this.children.add(this.hideButton);
             this.children.add(this.reportButton);
             this.updateHideAndShowButton(playerSocialManager.isHidden(this.id));
-        } else {
-            this.children = ImmutableList.of();
         }
     }
 
@@ -169,20 +170,18 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     }
 
     @Override
-    public void render(
-        GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-    ) {
-        int i = left + 4;
-        int j = top + (height - 24) / 2;
+    public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+        int i = this.getContentX() + 4;
+        int j = this.getContentY() + (this.getContentHeight() - 24) / 2;
         int k = i + 24 + 4;
         Component component = this.getStatusComponent();
         int l;
         if (component == CommonComponents.EMPTY) {
-            guiGraphics.fill(left, top, left + width, top + height, BG_FILL);
-            l = top + (height - 9) / 2;
+            guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentRight(), this.getContentBottom(), BG_FILL);
+            l = this.getContentY() + (this.getContentHeight() - 9) / 2;
         } else {
-            guiGraphics.fill(left, top, left + width, top + height, BG_FILL_REMOVED);
-            l = top + (height - (9 + 9)) / 2;
+            guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentRight(), this.getContentBottom(), BG_FILL_REMOVED);
+            l = this.getContentY() + (this.getContentHeight() - (9 + 9)) / 2;
             guiGraphics.drawString(this.minecraft.font, component, k, l + 12, PLAYER_STATUS_COLOR);
         }
 
@@ -194,14 +193,14 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
             float f = this.tooltipHoverTime;
-            this.hideButton.setX(left + (width - this.hideButton.getWidth() - 4) - 20 - 4);
-            this.hideButton.setY(top + (height - this.hideButton.getHeight()) / 2);
+            this.hideButton.setX(this.getContentX() + (this.getContentWidth() - this.hideButton.getWidth() - 4) - 20 - 4);
+            this.hideButton.setY(this.getContentY() + (this.getContentHeight() - this.hideButton.getHeight()) / 2);
             this.hideButton.render(guiGraphics, mouseX, mouseY, partialTick);
-            this.showButton.setX(left + (width - this.showButton.getWidth() - 4) - 20 - 4);
-            this.showButton.setY(top + (height - this.showButton.getHeight()) / 2);
+            this.showButton.setX(this.getContentX() + (this.getContentWidth() - this.showButton.getWidth() - 4) - 20 - 4);
+            this.showButton.setY(this.getContentY() + (this.getContentHeight() - this.showButton.getHeight()) / 2);
             this.showButton.render(guiGraphics, mouseX, mouseY, partialTick);
-            this.reportButton.setX(left + (width - this.showButton.getWidth() - 4));
-            this.reportButton.setY(top + (height - this.showButton.getHeight()) / 2);
+            this.reportButton.setX(this.getContentX() + (this.getContentWidth() - this.showButton.getWidth() - 4));
+            this.reportButton.setY(this.getContentY() + (this.getContentHeight() - this.showButton.getHeight()) / 2);
             this.reportButton.render(guiGraphics, mouseX, mouseY, partialTick);
             if (f == this.tooltipHoverTime) {
                 this.tooltipHoverTime = 0.0F;

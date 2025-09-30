@@ -154,7 +154,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     }
 
     public void setOwner(@Nullable LivingEntity owner) {
-        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(owner).map(EntityReference::new));
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(owner).map(EntityReference::of));
     }
 
     public void setOwnerReference(@Nullable EntityReference<LivingEntity> owner) {

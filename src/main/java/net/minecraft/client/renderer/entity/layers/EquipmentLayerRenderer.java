@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -10,10 +9,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -41,41 +39,74 @@ public class EquipmentLayerRenderer {
         this.trimSpriteLookup = Util.memoize(trimSpriteKey -> atlas.getSprite(trimSpriteKey.spriteId()));
     }
 
-    public void renderLayers(
+    public <S> void renderLayers(
         EquipmentClientInfo.LayerType layerType,
         ResourceKey<EquipmentAsset> equipmentAsset,
-        Model armorModel,
+        Model<? super S> armorModel,
+        S renderState,
         ItemStack item,
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int packedLight
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        int outlineColor
     ) {
-        this.renderLayers(layerType, equipmentAsset, armorModel, item, poseStack, bufferSource, packedLight, null);
+        this.renderLayers(layerType, equipmentAsset, armorModel, renderState, item, poseStack, nodeCollector, packedLight, null, outlineColor, 1);
     }
 
-    public void renderLayers(
+    public <S> void renderLayers(
         EquipmentClientInfo.LayerType layerType,
         ResourceKey<EquipmentAsset> equipmentAsset,
-        Model armorModel,
+        Model<? super S> armorModel,
+        S renderState,
         ItemStack item,
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
+        SubmitNodeCollector nodeCollector,
         int packedLight,
-        @Nullable ResourceLocation playerTexture
+        @Nullable ResourceLocation texture,
+        int outlineColor,
+        int key
     ) {
         List<EquipmentClientInfo.Layer> list = this.equipmentAssets.get(equipmentAsset).getLayers(layerType);
         if (!list.isEmpty()) {
             int i = DyedItemColor.getOrDefault(item, 0);
             boolean bl = item.hasFoil();
+            int j = key;
 
             for (EquipmentClientInfo.Layer layer : list) {
-                int j = getColorForLayer(layer, i);
-                if (j != 0) {
-                    ResourceLocation resourceLocation = layer.usePlayerTexture() && playerTexture != null
-                        ? playerTexture
+                int k = getColorForLayer(layer, i);
+                if (k != 0) {
+                    ResourceLocation resourceLocation = layer.usePlayerTexture() && texture != null
+                        ? texture
                         : this.layerTextureLookup.apply(new EquipmentLayerRenderer.LayerTextureKey(layerType, layer));
-                    VertexConsumer vertexConsumer = ItemRenderer.getArmorFoilBuffer(bufferSource, RenderType.armorCutoutNoCull(resourceLocation), bl);
-                    armorModel.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, j);
+                    nodeCollector.order(j++)
+                        .submitModel(
+                            armorModel,
+                            renderState,
+                            poseStack,
+                            RenderType.armorCutoutNoCull(resourceLocation),
+                            packedLight,
+                            OverlayTexture.NO_OVERLAY,
+                            k,
+                            null,
+                            outlineColor,
+                            null
+                        );
+                    if (bl) {
+                        nodeCollector.order(j++)
+                            .submitModel(
+                                armorModel,
+                                renderState,
+                                poseStack,
+                                RenderType.armorEntityGlint(),
+                                packedLight,
+                                OverlayTexture.NO_OVERLAY,
+                                k,
+                                null,
+                                outlineColor,
+                                null
+                            );
+                    }
+
                     bl = false;
                 }
             }
@@ -84,8 +115,11 @@ public class EquipmentLayerRenderer {
             if (armorTrim != null) {
                 TextureAtlasSprite textureAtlasSprite = this.trimSpriteLookup
                     .apply(new EquipmentLayerRenderer.TrimSpriteKey(armorTrim, layerType, equipmentAsset));
-                VertexConsumer vertexConsumer2 = textureAtlasSprite.wrap(bufferSource.getBuffer(Sheets.armorTrimsSheet(armorTrim.pattern().value().decal())));
-                armorModel.renderToBuffer(poseStack, vertexConsumer2, packedLight, OverlayTexture.NO_OVERLAY);
+                RenderType renderType = Sheets.armorTrimsSheet(armorTrim.pattern().value().decal());
+                nodeCollector.order(j++)
+                    .submitModel(
+                        armorModel, renderState, poseStack, renderType, packedLight, OverlayTexture.NO_OVERLAY, -1, textureAtlasSprite, outlineColor, null
+                    );
             }
         }
     }

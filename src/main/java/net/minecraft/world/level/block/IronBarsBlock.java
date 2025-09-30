@@ -83,7 +83,10 @@ public class IronBarsBlock extends CrossCollisionBlock {
 
     @Override
     protected boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction side) {
-        if (adjacentBlockState.is(this)) {
+        if (adjacentBlockState.is(this)
+            || adjacentBlockState.is(BlockTags.BARS)
+                && state.is(BlockTags.BARS)
+                && adjacentBlockState.hasProperty(PROPERTY_BY_DIRECTION.get(side.getOpposite()))) {
             if (!side.getAxis().isHorizontal()) {
                 return true;
             }

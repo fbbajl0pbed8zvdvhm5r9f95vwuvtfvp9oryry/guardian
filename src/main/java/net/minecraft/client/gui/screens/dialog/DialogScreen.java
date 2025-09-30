@@ -18,7 +18,6 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.dialog.body.DialogBodyHandlers;
 import net.minecraft.commands.Commands;
@@ -130,7 +129,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             20,
             20,
             WARNING_BUTTON_SPRITES,
-            button -> this.minecraft.setScreen(DialogScreen.WarningScreen.create(this.minecraft, this)),
+            button -> this.minecraft.setScreen(DialogScreen.WarningScreen.create(this.minecraft, this.connectionAccess, this)),
             Component.translatable("menu.custom_screen_info.button_narration")
         );
         imageButton.setTooltip(Tooltip.create(Component.translatable("menu.custom_screen_info.tooltip")));
@@ -221,15 +220,15 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     public static class WarningScreen extends ConfirmScreen {
         private final MutableObject<Screen> returnScreen;
 
-        public static Screen create(Minecraft minecraft, Screen returnScreen) {
-            return new DialogScreen.WarningScreen(minecraft, new MutableObject<>(returnScreen));
+        public static Screen create(Minecraft minecraft, DialogConnectionAccess connection, Screen returnScreen) {
+            return new DialogScreen.WarningScreen(minecraft, connection, new MutableObject<>(returnScreen));
         }
 
-        private WarningScreen(Minecraft minecraft, MutableObject<Screen> returnScreen) {
+        private WarningScreen(Minecraft minecraft, DialogConnectionAccess connection, MutableObject<Screen> returnScreen) {
             super(
-                bl -> {
-                    if (bl) {
-                        PauseScreen.disconnectFromWorld(minecraft, DialogScreen.DISCONNECT);
+                confirmed -> {
+                    if (confirmed) {
+                        connection.disconnect(DialogScreen.DISCONNECT);
                     } else {
                         minecraft.setScreen(returnScreen.getValue());
                     }

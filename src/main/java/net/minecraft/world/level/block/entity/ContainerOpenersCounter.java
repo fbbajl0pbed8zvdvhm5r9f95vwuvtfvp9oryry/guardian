@@ -1,11 +1,14 @@
 package net.minecraft.world.level.block.entity;
 
 import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 
@@ -20,43 +23,52 @@ public abstract class ContainerOpenersCounter {
 
     protected abstract void openerCountChanged(Level level, BlockPos pos, BlockState state, int count, int openCount);
 
-    protected abstract boolean isOwnContainer(Player player);
+    public abstract boolean isOwnContainer(Player player);
 
-    public void incrementOpeners(Player player, Level level, BlockPos pos, BlockState state) {
+    public void incrementOpeners(LivingEntity entity, Level level, BlockPos pos, BlockState state, double maxInteractionRange) {
         int i = this.openCount++;
         if (i == 0) {
             this.onOpen(level, pos, state);
-            level.gameEvent(player, GameEvent.CONTAINER_OPEN, pos);
+            level.gameEvent(entity, GameEvent.CONTAINER_OPEN, pos);
             scheduleRecheck(level, pos, state);
         }
 
         this.openerCountChanged(level, pos, state, i, this.openCount);
-        this.maxInteractionRange = Math.max(player.blockInteractionRange(), this.maxInteractionRange);
+        this.maxInteractionRange = Math.max(maxInteractionRange, this.maxInteractionRange);
     }
 
-    public void decrementOpeners(Player player, Level level, BlockPos pos, BlockState state) {
+    public void decrementOpeners(LivingEntity entity, Level level, BlockPos pos, BlockState state) {
         int i = this.openCount--;
         if (this.openCount == 0) {
             this.onClose(level, pos, state);
-            level.gameEvent(player, GameEvent.CONTAINER_CLOSE, pos);
+            level.gameEvent(entity, GameEvent.CONTAINER_CLOSE, pos);
             this.maxInteractionRange = 0.0;
         }
 
         this.openerCountChanged(level, pos, state, i, this.openCount);
     }
 
-    private List<Player> getPlayersWithContainerOpen(Level level, BlockPos pos) {
+    public List<ContainerUser> getEntitiesWithContainerOpen(Level level, BlockPos pos) {
         double d = this.maxInteractionRange + 4.0;
         AABB aABB = new AABB(pos).inflate(d);
-        return level.getEntities(EntityTypeTest.forClass(Player.class), aABB, this::isOwnContainer);
+        return level.getEntities((Entity)null, aABB, entity -> this.hasContainerOpen(entity, pos))
+            .stream()
+            .map(entity -> (ContainerUser)entity)
+            .collect(Collectors.toList());
+    }
+
+    private boolean hasContainerOpen(Entity entity, BlockPos pos) {
+        return entity instanceof ContainerUser containerUser && !containerUser.getLivingEntity().isSpectator()
+            ? containerUser.hasContainerOpen(this, pos)
+            : false;
     }
 
     public void recheckOpeners(Level level, BlockPos pos, BlockState state) {
-        List<Player> list = this.getPlayersWithContainerOpen(level, pos);
+        List<ContainerUser> list = this.getEntitiesWithContainerOpen(level, pos);
         this.maxInteractionRange = 0.0;
 
-        for (Player player : list) {
-            this.maxInteractionRange = Math.max(player.blockInteractionRange(), this.maxInteractionRange);
+        for (ContainerUser containerUser : list) {
+            this.maxInteractionRange = Math.max(containerUser.getContainerInteractionRange(), this.maxInteractionRange);
         }
 
         int i = list.size();

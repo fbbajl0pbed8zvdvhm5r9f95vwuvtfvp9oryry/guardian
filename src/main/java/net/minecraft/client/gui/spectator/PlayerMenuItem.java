@@ -1,32 +1,28 @@
 package net.minecraft.client.gui.spectator;
 
-import com.mojang.authlib.GameProfile;
-import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public class PlayerMenuItem implements SpectatorMenuItem {
-    private final GameProfile profile;
-    private final Supplier<PlayerSkin> skin;
+    private final PlayerInfo playerInfo;
     private final Component name;
 
-    public PlayerMenuItem(GameProfile profile) {
-        this.profile = profile;
-        this.skin = Minecraft.getInstance().getSkinManager().lookupInsecure(profile);
-        this.name = Component.literal(profile.getName());
+    public PlayerMenuItem(PlayerInfo playerInfo) {
+        this.playerInfo = playerInfo;
+        this.name = Component.literal(playerInfo.getProfile().name());
     }
 
     @Override
     public void selectItem(SpectatorMenu menu) {
-        Minecraft.getInstance().getConnection().send(new ServerboundTeleportToEntityPacket(this.profile.getId()));
+        Minecraft.getInstance().getConnection().send(new ServerboundTeleportToEntityPacket(this.playerInfo.getProfile().id()));
     }
 
     @Override
@@ -36,7 +32,7 @@ public class PlayerMenuItem implements SpectatorMenuItem {
 
     @Override
     public void renderIcon(GuiGraphics guiGraphics, float brightness, float alpha) {
-        PlayerFaceRenderer.draw(guiGraphics, this.skin.get(), 2, 2, 12, ARGB.white(alpha));
+        PlayerFaceRenderer.draw(guiGraphics, this.playerInfo.getSkin(), 2, 2, 12, ARGB.white(alpha));
     }
 
     @Override

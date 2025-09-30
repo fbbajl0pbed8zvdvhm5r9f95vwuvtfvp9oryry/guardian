@@ -40,7 +40,7 @@ public class ItemUtils {
 
     public static void onContainerDestroyed(ItemEntity container, Iterable<ItemStack> contents) {
         Level level = container.level();
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             contents.forEach(itemStack -> level.addFreshEntity(new ItemEntity(level, container.getX(), container.getY(), container.getZ(), itemStack)));
         }
     }

@@ -35,6 +35,53 @@ public enum Relative {
         return hashSet;
     }
 
+    public static Set<Relative> rotation(boolean yRot, boolean xRot) {
+        Set<Relative> set = EnumSet.noneOf(Relative.class);
+        if (yRot) {
+            set.add(Y_ROT);
+        }
+
+        if (xRot) {
+            set.add(X_ROT);
+        }
+
+        return set;
+    }
+
+    public static Set<Relative> position(boolean x, boolean y, boolean z) {
+        Set<Relative> set = EnumSet.noneOf(Relative.class);
+        if (x) {
+            set.add(X);
+        }
+
+        if (y) {
+            set.add(Y);
+        }
+
+        if (z) {
+            set.add(Z);
+        }
+
+        return set;
+    }
+
+    public static Set<Relative> direction(boolean deltaX, boolean deltaY, boolean deltaZ) {
+        Set<Relative> set = EnumSet.noneOf(Relative.class);
+        if (deltaX) {
+            set.add(DELTA_X);
+        }
+
+        if (deltaY) {
+            set.add(DELTA_Y);
+        }
+
+        if (deltaZ) {
+            set.add(DELTA_Z);
+        }
+
+        return set;
+    }
+
     Relative(final int bit) {
         this.bit = bit;
     }

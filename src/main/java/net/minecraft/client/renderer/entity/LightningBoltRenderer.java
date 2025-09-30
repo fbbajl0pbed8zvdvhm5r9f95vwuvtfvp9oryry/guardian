@@ -4,9 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LightningBoltRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LightningBolt;
 import org.joml.Matrix4f;
@@ -17,7 +18,7 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt, Lightni
         super(context);
     }
 
-    public void render(LightningBoltRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(LightningBoltRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         float[] fs = new float[8];
         float[] gs = new float[8];
         float f = 0.0F;
@@ -31,58 +32,61 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt, Lightni
             g += randomSource.nextInt(11) - 5;
         }
 
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lightning());
-        Matrix4f matrix4f = poseStack.last().pose();
+        float h = f;
+        float j = g;
+        nodeCollector.submitCustomGeometry(poseStack, RenderType.lightning(), (pose, vertexConsumer) -> {
+            Matrix4f matrix4f = pose.pose();
 
-        for (int j = 0; j < 4; j++) {
-            RandomSource randomSource2 = RandomSource.create(renderState.seed);
+            for (int i = 0; i < 4; i++) {
+                RandomSource randomSourcex = RandomSource.create(renderState.seed);
 
-            for (int k = 0; k < 3; k++) {
-                int l = 7;
-                int m = 0;
-                if (k > 0) {
-                    l = 7 - k;
-                }
-
-                if (k > 0) {
-                    m = l - 2;
-                }
-
-                float h = fs[l] - f;
-                float n = gs[l] - g;
-
-                for (int o = l; o >= m; o--) {
-                    float p = h;
-                    float q = n;
-                    if (k == 0) {
-                        h += randomSource2.nextInt(11) - 5;
-                        n += randomSource2.nextInt(11) - 5;
-                    } else {
-                        h += randomSource2.nextInt(31) - 15;
-                        n += randomSource2.nextInt(31) - 15;
+                for (int jx = 0; jx < 3; jx++) {
+                    int k = 7;
+                    int l = 0;
+                    if (jx > 0) {
+                        k = 7 - jx;
                     }
 
-                    float r = 0.5F;
-                    float s = 0.45F;
-                    float t = 0.45F;
-                    float u = 0.5F;
-                    float v = 0.1F + j * 0.2F;
-                    if (k == 0) {
-                        v *= o * 0.1F + 1.0F;
+                    if (jx > 0) {
+                        l = k - 2;
                     }
 
-                    float w = 0.1F + j * 0.2F;
-                    if (k == 0) {
-                        w *= (o - 1.0F) * 0.1F + 1.0F;
-                    }
+                    float hx = fs[k] - h;
+                    float m = gs[k] - j;
 
-                    quad(matrix4f, vertexConsumer, h, n, o, p, q, 0.45F, 0.45F, 0.5F, v, w, false, false, true, false);
-                    quad(matrix4f, vertexConsumer, h, n, o, p, q, 0.45F, 0.45F, 0.5F, v, w, true, false, true, true);
-                    quad(matrix4f, vertexConsumer, h, n, o, p, q, 0.45F, 0.45F, 0.5F, v, w, true, true, false, true);
-                    quad(matrix4f, vertexConsumer, h, n, o, p, q, 0.45F, 0.45F, 0.5F, v, w, false, true, false, false);
+                    for (int n = k; n >= l; n--) {
+                        float o = hx;
+                        float p = m;
+                        if (jx == 0) {
+                            hx += randomSourcex.nextInt(11) - 5;
+                            m += randomSourcex.nextInt(11) - 5;
+                        } else {
+                            hx += randomSourcex.nextInt(31) - 15;
+                            m += randomSourcex.nextInt(31) - 15;
+                        }
+
+                        float q = 0.5F;
+                        float r = 0.45F;
+                        float s = 0.45F;
+                        float t = 0.5F;
+                        float u = 0.1F + i * 0.2F;
+                        if (jx == 0) {
+                            u *= n * 0.1F + 1.0F;
+                        }
+
+                        float v = 0.1F + i * 0.2F;
+                        if (jx == 0) {
+                            v *= (n - 1.0F) * 0.1F + 1.0F;
+                        }
+
+                        quad(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, false, false, true, false);
+                        quad(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, true, false, true, true);
+                        quad(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, true, true, false, true);
+                        quad(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, false, true, false, false);
+                    }
                 }
             }
-        }
+        });
     }
 
     private static void quad(

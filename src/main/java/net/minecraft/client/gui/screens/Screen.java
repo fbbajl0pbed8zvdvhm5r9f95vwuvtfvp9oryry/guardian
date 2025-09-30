@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import java.net.URI;
 import java.nio.file.Path;
@@ -16,6 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.NarratorStatus;
@@ -35,6 +35,7 @@ import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.commands.Commands;
@@ -100,12 +101,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return this.getTitle();
     }
 
-    public final void renderWithTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public final void renderWithTooltipAndSubtitles(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         guiGraphics.nextStratum();
         this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.nextStratum();
         this.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.renderDeferredTooltip();
+        guiGraphics.renderDeferredElements();
     }
 
     /**
@@ -123,28 +124,19 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256 && this.shouldCloseOnEsc()) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isEscape() && this.shouldCloseOnEsc()) {
             this.onClose();
             return true;
         }
 
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+        if (super.keyPressed(event)) {
             return true;
         }
 
-        FocusNavigationEvent focusNavigationEvent = switch (keyCode) {
-            case 258 -> this.createTabEvent();
+        FocusNavigationEvent focusNavigationEvent = switch (event.key()) {
+            case 258 -> this.createTabEvent(!event.hasShiftDown());
             default -> null;
             case 262 -> this.createArrowEvent(ScreenDirection.RIGHT);
             case 263 -> this.createArrowEvent(ScreenDirection.LEFT);
@@ -166,9 +158,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return false;
     }
 
-    private FocusNavigationEvent.TabNavigation createTabEvent() {
-        boolean bl = !hasShiftDown();
-        return new FocusNavigationEvent.TabNavigation(bl);
+    private FocusNavigationEvent.TabNavigation createTabEvent(boolean forward) {
+        return new FocusNavigationEvent.TabNavigation(forward);
     }
 
     private FocusNavigationEvent.ArrowNavigation createArrowEvent(ScreenDirection direction) {
@@ -238,6 +229,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             this.narratables.remove((NarratableEntry)listener);
         }
 
+        if (this.getFocused() == listener) {
+            this.clearFocus();
+        }
+
         this.children.remove(listener);
     }
 
@@ -260,7 +255,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     public boolean handleComponentClicked(Style style) {
         ClickEvent clickEvent = style.getClickEvent();
-        if (hasShiftDown()) {
+        if (this.minecraft.hasShiftDown()) {
             if (style.getInsertion() != null) {
                 this.insertText(style.getInsertion(), false);
             }
@@ -365,7 +360,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
         this.initialized = true;
         this.triggerImmediateNarration(false);
-        this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
+        if (minecraft.getLastInputType().isKeyboard()) {
+            this.setNarrationSuppressTime(Long.MAX_VALUE);
+        } else {
+            this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
+        }
     }
 
     protected void rebuildWidgets() {
@@ -404,12 +403,18 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        if (this.minecraft.level == null) {
-            this.renderPanorama(guiGraphics, partialTick);
+        if (this.isInGameUi()) {
+            this.renderTransparentBackground(guiGraphics);
+        } else {
+            if (this.minecraft.level == null) {
+                this.renderPanorama(guiGraphics, partialTick);
+            }
+
+            this.renderBlurredBackground(guiGraphics);
+            this.renderMenuBackground(guiGraphics);
         }
 
-        this.renderBlurredBackground(guiGraphics);
-        this.renderMenuBackground(guiGraphics);
+        this.minecraft.gui.renderDeferredSubtitles();
     }
 
     protected void renderBlurredBackground(GuiGraphics guiGraphics) {
@@ -420,7 +425,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected void renderPanorama(GuiGraphics guiGraphics, float partialTick) {
-        this.minecraft.gameRenderer.getPanorama().render(guiGraphics, this.width, this.height, true);
+        this.minecraft.gameRenderer.getPanorama().render(guiGraphics, this.width, this.height, this.panoramaShouldSpin());
     }
 
     protected void renderMenuBackground(GuiGraphics partialTick) {
@@ -446,38 +451,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return true;
     }
 
-    public static boolean hasControlDown() {
-        return Minecraft.ON_OSX
-            ? InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 343)
-                || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 347)
-            : InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 341)
-                || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 345);
+    public boolean isInGameUi() {
+        return false;
     }
 
-    public static boolean hasShiftDown() {
-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 340)
-            || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 344);
+    protected boolean panoramaShouldSpin() {
+        return true;
     }
 
-    public static boolean hasAltDown() {
-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 342)
-            || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 346);
-    }
-
-    public static boolean isCut(int keyCode) {
-        return keyCode == 88 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
-    public static boolean isPaste(int keyCode) {
-        return keyCode == 86 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
-    public static boolean isCopy(int keyCode) {
-        return keyCode == 67 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
-    public static boolean isSelectAll(int keyCode) {
-        return keyCode == 65 && hasControlDown() && !hasShiftDown() && !hasAltDown();
+    public boolean isAllowedInPortal() {
+        return this.isPauseScreen();
     }
 
     protected void repositionElements() {
@@ -495,15 +478,15 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         crashReportCategory.setDetail("Screen name", () -> this.getClass().getCanonicalName());
     }
 
-    protected boolean isValidCharacterForName(String text, char charTyped, int cursorPos) {
+    protected boolean isValidCharacterForName(String text, int codepoint, int position) {
         int i = text.indexOf(58);
         int j = text.indexOf(47);
-        if (charTyped == ':') {
-            return (j == -1 || cursorPos <= j) && i == -1;
+        if (codepoint == 58) {
+            return (j == -1 || position <= j) && i == -1;
         } else {
-            return charTyped == '/'
-                ? cursorPos > i
-                : charTyped == '_' || charTyped == '-' || charTyped >= 'a' && charTyped <= 'z' || charTyped >= '0' && charTyped <= '9' || charTyped == '.';
+            return codepoint == 47
+                ? position > i
+                : codepoint == 95 || codepoint == 45 || codepoint >= 97 && codepoint <= 122 || codepoint >= 48 && codepoint <= 57 || codepoint == 46;
         }
     }
 
@@ -531,7 +514,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     private void suppressNarration(long time) {
-        this.narrationSuppressTime = Util.getMillis() + time;
+        this.setNarrationSuppressTime(Util.getMillis() + time);
+    }
+
+    private void setNarrationSuppressTime(long narrationSuppressTime) {
+        this.narrationSuppressTime = narrationSuppressTime;
     }
 
     public void afterMouseMove() {
@@ -547,7 +534,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     private boolean shouldRunNarration() {
-        return this.minecraft.getNarrator().isActive();
+        return SharedConstants.DEBUG_UI_NARRATION || this.minecraft.getNarrator().isActive();
     }
 
     public void handleDelayedNarration() {
@@ -659,6 +646,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return false;
     }
 
+    public boolean canInterruptWithAnotherScreen() {
+        return this.shouldCloseOnEsc();
+    }
+
     /**
      * {@return the {@link ScreenRectangle} occupied by the GUI element}
      */
@@ -673,16 +664,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     @Environment(EnvType.CLIENT)
-    public static class NarratableSearchResult {
-        public final NarratableEntry entry;
-        public final int index;
-        public final NarratableEntry.NarrationPriority priority;
-
-        public NarratableSearchResult(NarratableEntry entry, int index, NarratableEntry.NarrationPriority priority) {
-            this.entry = entry;
-            this.index = index;
-            this.priority = priority;
-        }
+    public record NarratableSearchResult(NarratableEntry entry, int index, NarratableEntry.NarrationPriority priority) {
     }
 }
 

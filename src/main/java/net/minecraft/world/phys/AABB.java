@@ -498,7 +498,7 @@ public class AABB {
         Vec3 vec32 = vec3.add(vector);
 
         for (AABB aABB : boxes) {
-            AABB aABB2 = aABB.inflate(this.getXsize() * 0.5, this.getYsize() * 0.5, this.getZsize() * 0.5);
+            AABB aABB2 = aABB.inflate(this.getXsize() * 0.5 - 1.0E-7, this.getYsize() * 0.5 - 1.0E-7, this.getZsize() * 0.5 - 1.0E-7);
             if (aABB2.contains(vec32) || aABB2.contains(vec3)) {
                 return true;
             }

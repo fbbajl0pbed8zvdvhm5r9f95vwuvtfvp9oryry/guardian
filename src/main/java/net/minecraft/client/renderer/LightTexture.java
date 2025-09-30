@@ -11,7 +11,6 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -35,13 +34,14 @@ public class LightTexture implements AutoCloseable {
         .putFloat()
         .putFloat()
         .putFloat()
-        .putInt()
         .putFloat()
         .putFloat()
         .putFloat()
         .putFloat()
         .putVec3()
+        .putVec3()
         .get();
+    private static final Vector3f END_FLASH_SKY_LIGHT_COLOR = new Vector3f(0.9F, 0.5F, 1.0F);
     private final GpuTexture texture;
     private final GpuTextureView textureView;
     private boolean updateLightTexture;
@@ -99,45 +99,65 @@ public class LightTexture implements AutoCloseable {
             ClientLevel clientLevel = this.minecraft.level;
             if (clientLevel != null) {
                 float f = clientLevel.getSkyDarken(1.0F);
-                float g;
-                if (clientLevel.getSkyFlashTime() > 0) {
-                    g = 1.0F;
+                float h;
+                Vector3f vector3f;
+                if (clientLevel.effects().hasEndFlashes()) {
+                    vector3f = new Vector3f(0.99F, 1.12F, 1.0F);
+                    EndFlashState endFlashState = clientLevel.endFlashState();
+                    if (endFlashState != null && !this.minecraft.options.hideLightningFlash().get()) {
+                        float g = endFlashState.getIntensity(partialTicks);
+                        if (this.minecraft.gui.getBossOverlay().shouldCreateWorldFog()) {
+                            h = g / 3.0F;
+                        } else {
+                            h = g;
+                        }
+                    } else {
+                        h = 0.0F;
+                    }
                 } else {
-                    g = f * 0.95F + 0.05F;
+                    vector3f = new Vector3f(1.0F, 1.0F, 1.0F);
+                    if (clientLevel.getSkyFlashTime() > 0) {
+                        h = 1.0F;
+                    } else {
+                        h = f * 0.95F + 0.05F;
+                    }
                 }
 
-                float i = this.minecraft.options.darknessEffectScale().get().floatValue();
-                float j = this.minecraft.player.getEffectBlendFactor(MobEffects.DARKNESS, partialTicks) * i;
-                float k = this.calculateDarknessScale(this.minecraft.player, j, partialTicks) * i;
-                float l = this.minecraft.player.getWaterVision();
-                float m;
+                float m = this.minecraft.options.darknessEffectScale().get().floatValue();
+                float n = this.minecraft.player.getEffectBlendFactor(MobEffects.DARKNESS, partialTicks) * m;
+                float o = this.calculateDarknessScale(this.minecraft.player, n, partialTicks) * m;
+                float p = this.minecraft.player.getWaterVision();
+                float q;
                 if (this.minecraft.player.hasEffect(MobEffects.NIGHT_VISION)) {
-                    m = GameRenderer.getNightVisionScale(this.minecraft.player, partialTicks);
-                } else if (l > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
-                    m = l;
+                    q = GameRenderer.getNightVisionScale(this.minecraft.player, partialTicks);
+                } else if (p > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
+                    q = p;
                 } else {
-                    m = 0.0F;
+                    q = 0.0F;
                 }
 
-                Vector3f vector3f = new Vector3f(f, f, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
-                float p = this.blockLightRedFlicker + 1.5F;
-                float q = clientLevel.dimensionType().ambientLight();
-                boolean bl = clientLevel.effects().forceBrightLightmap();
-                float r = this.minecraft.options.gamma().get().floatValue();
-                RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-                GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
+                Vector3f vector3f3;
+                if (clientLevel.effects().hasEndFlashes()) {
+                    vector3f3 = END_FLASH_SKY_LIGHT_COLOR;
+                } else {
+                    vector3f3 = new Vector3f(f, f, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
+                }
+
+                float t = this.blockLightRedFlicker + 1.5F;
+                float u = clientLevel.dimensionType().ambientLight();
+                float v = this.minecraft.options.gamma().get().floatValue();
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.ubo.currentBuffer(), false, true)) {
                     Std140Builder.intoBuffer(mappedView.data())
+                        .putFloat(u)
+                        .putFloat(h)
+                        .putFloat(t)
                         .putFloat(q)
-                        .putFloat(g)
-                        .putFloat(p)
-                        .putInt(bl ? 1 : 0)
-                        .putFloat(m)
-                        .putFloat(k)
+                        .putFloat(o)
                         .putFloat(this.renderer.getDarkenWorldAmount(partialTicks))
-                        .putFloat(Math.max(0.0F, r - j))
+                        .putFloat(Math.max(0.0F, v - n))
+                        .putVec3(vector3f3)
                         .putVec3(vector3f);
                 }
 
@@ -145,9 +165,7 @@ public class LightTexture implements AutoCloseable {
                     renderPass.setPipeline(RenderPipelines.LIGHTMAP);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("LightmapInfo", this.ubo.currentBuffer());
-                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
-                    renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
-                    renderPass.drawIndexed(0, 0, 6, 1);
+                    renderPass.draw(0, 3);
                 }
 
                 this.ubo.rotate();

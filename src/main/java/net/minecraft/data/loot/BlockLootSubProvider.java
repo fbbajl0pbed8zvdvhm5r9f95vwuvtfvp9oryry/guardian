@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CaveVines;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
@@ -61,6 +62,7 @@ import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.FunctionUserBuilder;
 import net.minecraft.world.level.storage.loot.functions.LimitCount;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
 import net.minecraft.world.level.storage.loot.predicates.ConditionUserBuilder;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
@@ -269,7 +271,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(
                             LootItem.lootTableItem(block)
-                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.CUSTOM_NAME))
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponents.CUSTOM_NAME))
                         )
                 )
             );
@@ -285,7 +287,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                         .add(
                             LootItem.lootTableItem(block)
                                 .apply(
-                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                    CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(DataComponents.CUSTOM_NAME)
                                         .include(DataComponents.CONTAINER)
                                         .include(DataComponents.LOCK)
@@ -345,7 +347,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                         .add(
                             LootItem.lootTableItem(block)
                                 .apply(
-                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                    CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(DataComponents.CUSTOM_NAME)
                                         .include(DataComponents.ITEM_NAME)
                                         .include(DataComponents.TOOLTIP_DISPLAY)
@@ -365,7 +367,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                     .setRolls(ConstantValue.exactly(1.0F))
                     .add(
                         LootItem.lootTableItem(block)
-                            .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.BEES))
+                            .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponents.BEES))
                             .apply(CopyBlockState.copyState(block).copy(BeehiveBlock.HONEY_LEVEL))
                     )
             );
@@ -379,7 +381,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                     .add(
                         LootItem.lootTableItem(block)
                             .when(this.hasSilkTouch())
-                            .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.BEES))
+                            .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponents.BEES))
                             .apply(CopyBlockState.copyState(block).copy(BeehiveBlock.HONEY_LEVEL))
                             .otherwise(LootItem.lootTableItem(block))
                     )
@@ -395,6 +397,22 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                         LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CaveVines.BERRIES, true))
                     )
+            );
+    }
+
+    protected LootTable.Builder createCopperGolemStatueBlock(Block block) {
+        return LootTable.lootTable()
+            .withPool(
+                this.applyExplosionCondition(
+                    block,
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            LootItem.lootTableItem(block)
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponents.CUSTOM_NAME))
+                                .apply(CopyBlockState.copyState(block).copy(CopperGolemStatueBlock.POSE))
+                        )
+                )
             );
     }
 

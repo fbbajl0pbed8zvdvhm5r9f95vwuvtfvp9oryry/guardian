@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 
@@ -20,7 +20,7 @@ public record CustomModelDataProperty(int index) implements RangeSelectItemModel
     );
 
     @Override
-    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
+    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
         CustomModelData customModelData = stack.get(DataComponents.CUSTOM_MODEL_DATA);
         if (customModelData != null) {
             Float float_ = customModelData.getFloat(this.index);

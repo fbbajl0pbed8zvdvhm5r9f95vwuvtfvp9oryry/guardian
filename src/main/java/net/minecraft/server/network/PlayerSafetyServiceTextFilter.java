@@ -73,8 +73,8 @@ public class PlayerSafetyServiceTextFilter extends ServerTextFilter {
 
         ServerTextFilter.MessageEncoder messageEncoder = (gameProfile, string3x) -> {
             JsonObject jsonObjectx = new JsonObject();
-            jsonObjectx.addProperty("userId", gameProfile.getId().toString());
-            jsonObjectx.addProperty("userDisplayName", gameProfile.getName());
+            jsonObjectx.addProperty("userId", gameProfile.id().toString());
+            jsonObjectx.addProperty("userDisplayName", gameProfile.name());
             jsonObjectx.addProperty("server", string3);
             jsonObjectx.addProperty("room", string6);
             jsonObjectx.addProperty("area", "JavaChatRealms");

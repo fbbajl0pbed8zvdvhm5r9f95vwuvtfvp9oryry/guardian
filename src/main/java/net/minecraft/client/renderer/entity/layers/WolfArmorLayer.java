@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,8 +8,8 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.WolfModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -42,24 +41,48 @@ public class WolfArmorLayer extends RenderLayer<WolfRenderState, WolfModel> {
         this.equipmentRenderer = equipmentRenderer;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, WolfRenderState renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, WolfRenderState renderState, float yRot, float xRot) {
         ItemStack itemStack = renderState.bodyArmorItem;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
             WolfModel wolfModel = renderState.isBaby ? this.babyModel : this.adultModel;
-            wolfModel.setupAnim(renderState);
             this.equipmentRenderer
-                .renderLayers(EquipmentClientInfo.LayerType.WOLF_BODY, equippable.assetId().get(), wolfModel, itemStack, poseStack, bufferSource, packedLight);
-            this.maybeRenderCracks(poseStack, bufferSource, packedLight, itemStack, wolfModel);
+                .renderLayers(
+                    EquipmentClientInfo.LayerType.WOLF_BODY,
+                    equippable.assetId().get(),
+                    wolfModel,
+                    renderState,
+                    itemStack,
+                    poseStack,
+                    nodeCollector,
+                    packedLight,
+                    renderState.outlineColor
+                );
+            this.maybeRenderCracks(poseStack, nodeCollector, packedLight, itemStack, wolfModel, renderState);
         }
     }
 
-    private void maybeRenderCracks(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, ItemStack armorItem, Model model) {
-        Crackiness.Level level = Crackiness.WOLF_ARMOR.byDamage(armorItem);
+    private void maybeRenderCracks(
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        ItemStack armorStack,
+        Model<WolfRenderState> model,
+        WolfRenderState renderState
+    ) {
+        Crackiness.Level level = Crackiness.WOLF_ARMOR.byDamage(armorStack);
         if (level != Crackiness.Level.NONE) {
             ResourceLocation resourceLocation = ARMOR_CRACK_LOCATIONS.get(level);
-            VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.armorTranslucent(resourceLocation));
-            model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+            nodeCollector.submitModel(
+                model,
+                renderState,
+                poseStack,
+                RenderType.armorTranslucent(resourceLocation),
+                packedLight,
+                OverlayTexture.NO_OVERLAY,
+                renderState.outlineColor,
+                null
+            );
         }
     }
 }

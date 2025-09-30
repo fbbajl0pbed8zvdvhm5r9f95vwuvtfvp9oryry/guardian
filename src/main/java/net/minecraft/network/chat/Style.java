@@ -10,16 +10,14 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
 /**
  * A Style for {@link Component}.
  * Stores color, text formatting (bold, etc.) as well as possible HoverEvent/ClickEvent.
  */
-public class Style {
+public final class Style {
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
-    public static final ResourceLocation DEFAULT_FONT = ResourceLocation.withDefaultNamespace("default");
     @Nullable
     final TextColor color;
     @Nullable
@@ -41,7 +39,7 @@ public class Style {
     @Nullable
     final String insertion;
     @Nullable
-    final ResourceLocation font;
+    final FontDescription font;
 
     private static Style create(
         Optional<TextColor> color,
@@ -54,7 +52,7 @@ public class Style {
         Optional<ClickEvent> clickEvent,
         Optional<HoverEvent> hoverEvent,
         Optional<String> insertion,
-        Optional<ResourceLocation> font
+        Optional<FontDescription> font
     ) {
         Style style = new Style(
             color.orElse(null),
@@ -83,7 +81,7 @@ public class Style {
         @Nullable ClickEvent clickEvent,
         @Nullable HoverEvent hoverEvent,
         @Nullable String insertion,
-        @Nullable ResourceLocation font
+        @Nullable FontDescription font
     ) {
         this.color = color;
         this.shadowColor = shadowColor;
@@ -174,11 +172,8 @@ public class Style {
         return this.insertion;
     }
 
-    /**
-     * The font to use for this Style
-     */
-    public ResourceLocation getFont() {
-        return this.font != null ? this.font : DEFAULT_FONT;
+    public FontDescription getFont() {
+        return this.font != null ? this.font : FontDescription.DEFAULT;
     }
 
     private static <T> Style checkEmptyAfterChange(Style style, @Nullable T oldValue, @Nullable T newValue) {
@@ -216,23 +211,25 @@ public class Style {
     }
 
     public Style withShadowColor(int color) {
-        return checkEmptyAfterChange(
-            new Style(
-                this.color,
-                color,
-                this.bold,
-                this.italic,
-                this.underlined,
-                this.strikethrough,
-                this.obfuscated,
-                this.clickEvent,
-                this.hoverEvent,
-                this.insertion,
-                this.font
-            ),
-            this.shadowColor,
-            color
-        );
+        return Objects.equals(this.shadowColor, color)
+            ? this
+            : checkEmptyAfterChange(
+                new Style(
+                    this.color,
+                    color,
+                    this.bold,
+                    this.italic,
+                    this.underlined,
+                    this.strikethrough,
+                    this.obfuscated,
+                    this.clickEvent,
+                    this.hoverEvent,
+                    this.insertion,
+                    this.font
+                ),
+                this.shadowColor,
+                color
+            );
     }
 
     public Style withBold(@Nullable Boolean bold) {
@@ -411,8 +408,8 @@ public class Style {
             );
     }
 
-    public Style withFont(@Nullable ResourceLocation fontId) {
-        return Objects.equals(this.font, fontId)
+    public Style withFont(@Nullable FontDescription font) {
+        return Objects.equals(this.font, font)
             ? this
             : checkEmptyAfterChange(
                 new Style(
@@ -426,10 +423,10 @@ public class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    fontId
+                    font
                 ),
                 this.font,
-                fontId
+                font
             );
     }
 
@@ -670,7 +667,7 @@ public class Style {
                     ClickEvent.CODEC.optionalFieldOf("click_event").forGetter(serializer -> Optional.ofNullable(serializer.clickEvent)),
                     HoverEvent.CODEC.optionalFieldOf("hover_event").forGetter(serializer -> Optional.ofNullable(serializer.hoverEvent)),
                     Codec.STRING.optionalFieldOf("insertion").forGetter(serializer -> Optional.ofNullable(serializer.insertion)),
-                    ResourceLocation.CODEC.optionalFieldOf("font").forGetter(serializer -> Optional.ofNullable(serializer.font))
+                    FontDescription.CODEC.optionalFieldOf("font").forGetter(serializer -> Optional.ofNullable(serializer.font))
                 )
                 .apply(instance, Style::create)
         );

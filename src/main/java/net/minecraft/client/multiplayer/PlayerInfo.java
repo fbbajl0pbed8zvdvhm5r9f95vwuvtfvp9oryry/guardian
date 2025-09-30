@@ -1,20 +1,15 @@
 package net.minecraft.client.multiplayer;
 
-import com.google.common.base.Suppliers;
 import com.mojang.authlib.GameProfile;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.client.resources.SkinManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.RemoteChatSession;
 import net.minecraft.network.chat.SignedMessageValidator;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.PlayerTeam;
@@ -25,7 +20,8 @@ public class PlayerInfo {
      * The GameProfile for the player represented by this NetworkPlayerInfo instance
      */
     private final GameProfile profile;
-    private final Supplier<PlayerSkin> skinLookup;
+    @Nullable
+    private Supplier<PlayerSkin> skinLookup;
     private GameType gameMode = GameType.DEFAULT_MODE;
     private int latency;
     /**
@@ -42,20 +38,12 @@ public class PlayerInfo {
     public PlayerInfo(GameProfile profile, boolean enforceSecureChat) {
         this.profile = profile;
         this.messageValidator = fallbackMessageValidator(enforceSecureChat);
-        Supplier<Supplier<PlayerSkin>> supplier = Suppliers.memoize(() -> createSkinLookup(profile));
-        this.skinLookup = () -> supplier.get().get();
     }
 
     private static Supplier<PlayerSkin> createSkinLookup(GameProfile profile) {
         Minecraft minecraft = Minecraft.getInstance();
-        SkinManager skinManager = minecraft.getSkinManager();
-        CompletableFuture<Optional<PlayerSkin>> completableFuture = skinManager.getOrLoad(profile);
-        boolean bl = !minecraft.isLocalPlayer(profile.getId());
-        PlayerSkin playerSkin = DefaultPlayerSkin.get(profile);
-        return () -> {
-            PlayerSkin playerSkin2 = completableFuture.getNow(Optional.empty()).orElse(playerSkin);
-            return bl && !playerSkin2.secure() ? playerSkin : playerSkin2;
-        };
+        boolean bl = !minecraft.isLocalPlayer(profile.id());
+        return minecraft.getSkinManager().createLookup(profile, bl);
     }
 
     /**
@@ -109,12 +97,16 @@ public class PlayerInfo {
     }
 
     public PlayerSkin getSkin() {
+        if (this.skinLookup == null) {
+            this.skinLookup = createSkinLookup(this.profile);
+        }
+
         return this.skinLookup.get();
     }
 
     @Nullable
     public PlayerTeam getTeam() {
-        return Minecraft.getInstance().level.getScoreboard().getPlayersTeam(this.getProfile().getName());
+        return Minecraft.getInstance().level.getScoreboard().getPlayersTeam(this.getProfile().name());
     }
 
     public void setTabListDisplayName(@Nullable Component displayName) {

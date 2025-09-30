@@ -31,7 +31,7 @@ public abstract class BufferStorage {
         @Override
         public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> label, int usage, int size) {
             int i = directStateAccess.createBuffer();
-            directStateAccess.bufferStorage(i, size, GlConst.bufferUsageToGlFlag(usage));
+            directStateAccess.bufferStorage(i, size, usage);
             ByteBuffer byteBuffer = this.tryMapBufferPersistent(directStateAccess, usage, i, size);
             return new GlBuffer(label, directStateAccess, usage, size, i, byteBuffer);
         }
@@ -40,7 +40,7 @@ public abstract class BufferStorage {
         public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> label, int usage, ByteBuffer data) {
             int i = directStateAccess.createBuffer();
             int j = data.remaining();
-            directStateAccess.bufferStorage(i, data, GlConst.bufferUsageToGlFlag(usage));
+            directStateAccess.bufferStorage(i, data, usage);
             ByteBuffer byteBuffer = this.tryMapBufferPersistent(directStateAccess, usage, i, j);
             return new GlBuffer(label, directStateAccess, usage, j, i, byteBuffer);
         }
@@ -59,7 +59,7 @@ public abstract class BufferStorage {
             ByteBuffer byteBuffer;
             if (i != 0) {
                 GlStateManager.clearGlErrors();
-                byteBuffer = directStateAccess.mapBufferRange(handle, 0, size, i | 64);
+                byteBuffer = directStateAccess.mapBufferRange(handle, 0, size, i | 64, usage);
                 if (byteBuffer == null) {
                     throw new IllegalStateException("Can't persistently map buffer, opengl error " + GlStateManager._getError());
                 }
@@ -77,7 +77,7 @@ public abstract class BufferStorage {
             } else {
                 return new GlBuffer.GlMappedView(() -> {
                     if ((usage & 2) != 0) {
-                        directStateAccess.flushMappedBufferRange(buffer.handle, offset, size);
+                        directStateAccess.flushMappedBufferRange(buffer.handle, offset, size, buffer.usage());
                     }
                 }, buffer, MemoryUtil.memSlice(buffer.persistentBuffer, offset, size));
             }
@@ -89,7 +89,7 @@ public abstract class BufferStorage {
         @Override
         public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> label, int usage, int size) {
             int i = directStateAccess.createBuffer();
-            directStateAccess.bufferData(i, size, GlConst.bufferUsageToGlEnum(usage));
+            directStateAccess.bufferData(i, size, usage);
             return new GlBuffer(label, directStateAccess, usage, size, i, null);
         }
 
@@ -97,18 +97,18 @@ public abstract class BufferStorage {
         public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> label, int usage, ByteBuffer data) {
             int i = directStateAccess.createBuffer();
             int j = data.remaining();
-            directStateAccess.bufferData(i, data, GlConst.bufferUsageToGlEnum(usage));
+            directStateAccess.bufferData(i, data, usage);
             return new GlBuffer(label, directStateAccess, usage, j, i, null);
         }
 
         @Override
         public GlBuffer.GlMappedView mapBuffer(DirectStateAccess directStateAccess, GlBuffer buffer, int offset, int size, int usage) {
             GlStateManager.clearGlErrors();
-            ByteBuffer byteBuffer = directStateAccess.mapBufferRange(buffer.handle, offset, size, usage);
+            ByteBuffer byteBuffer = directStateAccess.mapBufferRange(buffer.handle, offset, size, usage, buffer.usage());
             if (byteBuffer == null) {
                 throw new IllegalStateException("Can't map buffer, opengl error " + GlStateManager._getError());
             } else {
-                return new GlBuffer.GlMappedView(() -> directStateAccess.unmapBuffer(buffer.handle), buffer, byteBuffer);
+                return new GlBuffer.GlMappedView(() -> directStateAccess.unmapBuffer(buffer.handle, buffer.usage()), buffer, byteBuffer);
             }
         }
     }

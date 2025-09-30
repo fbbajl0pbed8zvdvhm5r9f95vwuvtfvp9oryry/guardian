@@ -5,13 +5,15 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.debug.DebugBreezeInfo;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.damagesource.DamageSource;
@@ -248,13 +250,6 @@ public class Breeze extends Monster {
     }
 
     @Override
-    protected void sendDebugPackets() {
-        super.sendDebugPackets();
-        DebugPackets.sendEntityBrain(this);
-        DebugPackets.sendBreezeInfo(this);
-    }
-
-    @Override
     public boolean canAttackType(EntityType<?> type) {
         return type == EntityType.PLAYER || type == EntityType.IRON_GOLEM;
     }
@@ -304,6 +299,17 @@ public class Breeze extends Monster {
     @Override
     public LivingEntity getTarget() {
         return this.getTargetFromBrain();
+    }
+
+    @Override
+    public void registerDebugValues(ServerLevel level, DebugValueSource.Registration registration) {
+        super.registerDebugValues(level, registration);
+        registration.register(
+            DebugSubscriptions.BREEZES,
+            () -> new DebugBreezeInfo(
+                this.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).map(Entity::getId), this.getBrain().getMemory(MemoryModuleType.BREEZE_JUMP_TARGET)
+            )
+        );
     }
 }
 

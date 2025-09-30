@@ -92,7 +92,7 @@ public class PoseStack {
             this.trustedNormals = false;
         }
 
-        void set(PoseStack.Pose pose) {
+        public void set(PoseStack.Pose pose) {
             this.pose.set(pose.pose);
             this.normal.set(pose.normal);
             this.trustedNormals = pose.trustedNormals;

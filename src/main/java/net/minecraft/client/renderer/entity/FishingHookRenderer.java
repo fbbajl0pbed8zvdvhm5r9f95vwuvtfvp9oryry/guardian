@@ -5,10 +5,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.FishingHookRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -32,31 +33,33 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
         return super.shouldRender(livingEntity, camera, camX, camY, camZ) && livingEntity.getPlayerOwner() != null;
     }
 
-    public void render(FishingHookRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(FishingHookRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.pushPose();
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        PoseStack.Pose pose = poseStack.last();
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RENDER_TYPE);
-        vertex(vertexConsumer, pose, packedLight, 0.0F, 0, 0, 1);
-        vertex(vertexConsumer, pose, packedLight, 1.0F, 0, 1, 1);
-        vertex(vertexConsumer, pose, packedLight, 1.0F, 1, 1, 0);
-        vertex(vertexConsumer, pose, packedLight, 0.0F, 1, 0, 0);
+        poseStack.mulPose(cameraRenderState.orientation);
+        nodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
+            vertex(vertexConsumer, pose, renderState.lightCoords, 0.0F, 0, 0, 1);
+            vertex(vertexConsumer, pose, renderState.lightCoords, 1.0F, 0, 1, 1);
+            vertex(vertexConsumer, pose, renderState.lightCoords, 1.0F, 1, 1, 0);
+            vertex(vertexConsumer, pose, renderState.lightCoords, 0.0F, 1, 0, 0);
+        });
         poseStack.popPose();
         float f = (float)renderState.lineOriginOffset.x;
         float g = (float)renderState.lineOriginOffset.y;
         float h = (float)renderState.lineOriginOffset.z;
-        VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderType.lineStrip());
-        PoseStack.Pose pose2 = poseStack.last();
-        int i = 16;
+        nodeCollector.submitCustomGeometry(poseStack, RenderType.lines(), (pose, vertexConsumer) -> {
+            int i = 16;
 
-        for (int j = 0; j <= 16; j++) {
-            stringVertex(f, g, h, vertexConsumer2, pose2, fraction(j, 16), fraction(j + 1, 16));
-        }
-
+            for (int j = 0; j < 16; j++) {
+                float k = fraction(j, 16);
+                float l = fraction(j + 1, 16);
+                stringVertex(f, g, h, vertexConsumer, pose, k, l);
+                stringVertex(f, g, h, vertexConsumer, pose, l, k);
+            }
+        });
         poseStack.popPose();
-        super.render(renderState, poseStack, bufferSource, packedLight);
+        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
     }
 
     public static HumanoidArm getHoldingArm(Player player) {

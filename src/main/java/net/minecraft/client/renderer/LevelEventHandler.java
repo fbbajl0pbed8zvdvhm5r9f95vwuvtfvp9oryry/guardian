@@ -7,18 +7,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.Particle;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.core.particles.SculkChargeParticleOptions;
 import net.minecraft.core.particles.ShriekParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.particles.SpellParticleOption;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -51,14 +53,12 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public class LevelEventHandler {
     private final Minecraft minecraft;
-    private final Level level;
-    private final LevelRenderer levelRenderer;
+    private final ClientLevel level;
     private final Map<BlockPos, SoundInstance> playingJukeboxSongs = new HashMap<>();
 
-    public LevelEventHandler(Minecraft minecraft, Level level, LevelRenderer levelRenderer) {
+    public LevelEventHandler(Minecraft minecraft, ClientLevel level) {
         this.minecraft = minecraft;
         this.level = level;
-        this.levelRenderer = levelRenderer;
     }
 
     /**
@@ -413,7 +413,7 @@ public class LevelEventHandler {
                 Vec3 vec3 = Vec3.atBottomCenterOf(pos);
 
                 for (int j = 0; j < 8; j++) {
-                    this.levelRenderer
+                    this.level
                         .addParticle(
                             new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.SPLASH_POTION)),
                             vec3.x,
@@ -428,7 +428,7 @@ public class LevelEventHandler {
                 float h = (data >> 16 & 0xFF) / 255.0F;
                 float k = (data >> 8 & 0xFF) / 255.0F;
                 float l = (data >> 0 & 0xFF) / 255.0F;
-                ParticleOptions particleOptions = type == 2007 ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
+                ParticleType<SpellParticleOption> particleType = type == 2007 ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
 
                 for (int m = 0; m < 100; m++) {
                     double n = randomSource.nextDouble() * 4.0;
@@ -436,15 +436,9 @@ public class LevelEventHandler {
                     double p = Math.cos(o) * n;
                     double q = 0.01 + randomSource.nextDouble() * 0.5;
                     double r = Math.sin(o) * n;
-                    Particle particle = this.levelRenderer
-                        .addParticleInternal(
-                            particleOptions, particleOptions.getType().getOverrideLimiter(), vec3.x + p * 0.1, vec3.y + 0.3, vec3.z + r * 0.1, p, q, r
-                        );
-                    if (particle != null) {
-                        float s = 0.75F + randomSource.nextFloat() * 0.25F;
-                        particle.setColor(h * s, k * s, l * s);
-                        particle.setPower((float)n);
-                    }
+                    float s = 0.75F + randomSource.nextFloat() * 0.25F;
+                    SpellParticleOption spellParticleOption = SpellParticleOption.create(particleType, h * s, k * s, l * s, (float)n);
+                    this.level.addParticle(spellParticleOption, vec3.x + p * 0.1, vec3.y + 0.3, vec3.z + r * 0.1, p, q, r);
                 }
 
                 this.level.playLocalSound(pos, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
@@ -455,7 +449,7 @@ public class LevelEventHandler {
                 double f = pos.getZ() + 0.5;
 
                 for (int i = 0; i < 8; i++) {
-                    this.levelRenderer
+                    this.level
                         .addParticle(
                             new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)),
                             d,
@@ -468,9 +462,9 @@ public class LevelEventHandler {
                 }
 
                 for (double g = 0.0; g < Math.PI * 2; g += Math.PI / 20) {
-                    this.levelRenderer
+                    this.level
                         .addParticle(ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -5.0, 0.0, Math.sin(g) * -5.0);
-                    this.levelRenderer
+                    this.level
                         .addParticle(ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -7.0, 0.0, Math.sin(g) * -7.0);
                 }
                 break;
@@ -490,11 +484,16 @@ public class LevelEventHandler {
                     double dc = Mth.cos(cc) * bc;
                     double ec = 0.01 + randomSource.nextDouble() * 0.5;
                     double fc = Mth.sin(cc) * bc;
-                    Particle particle2 = this.levelRenderer
-                        .addParticleInternal(ParticleTypes.DRAGON_BREATH, false, pos.getX() + dc * 0.1, pos.getY() + 0.3, pos.getZ() + fc * 0.1, dc, ec, fc);
-                    if (particle2 != null) {
-                        particle2.setPower(bc);
-                    }
+                    this.level
+                        .addParticle(
+                            PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, bc),
+                            pos.getX() + dc * 0.1,
+                            pos.getY() + 0.3,
+                            pos.getZ() + fc * 0.1,
+                            dc,
+                            ec,
+                            fc
+                        );
                 }
 
                 if (data == 1) {
@@ -532,7 +531,7 @@ public class LevelEventHandler {
                 ParticleUtils.spawnSmashAttackParticles(this.level, pos, data);
                 break;
             case 3000:
-                this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, true, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                this.level.addAlwaysVisibleParticle(ParticleTypes.EXPLOSION_EMITTER, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 this.level
                     .playLocalSound(
                         pos,
@@ -798,7 +797,7 @@ public class LevelEventHandler {
             double h = i * d + random.nextGaussian() * 0.01;
             double m = j * d + random.nextGaussian() * 0.01;
             double n = k * d + random.nextGaussian() * 0.01;
-            this.levelRenderer.addParticle(particleType, e, f, g, h, m, n);
+            this.level.addParticle(particleType, e, f, g, h, m, n);
         }
     }
 

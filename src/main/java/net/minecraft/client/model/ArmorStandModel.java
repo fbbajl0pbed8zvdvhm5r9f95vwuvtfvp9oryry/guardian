@@ -24,12 +24,12 @@ public class ArmorStandModel extends ArmorStandArmorModel {
     private final ModelPart shoulderStick;
     private final ModelPart basePlate;
 
-    public ArmorStandModel(ModelPart root) {
-        super(root);
-        this.rightBodyStick = root.getChild("right_body_stick");
-        this.leftBodyStick = root.getChild("left_body_stick");
-        this.shoulderStick = root.getChild("shoulder_stick");
-        this.basePlate = root.getChild("base_plate");
+    public ArmorStandModel(ModelPart modelPart) {
+        super(modelPart);
+        this.rightBodyStick = modelPart.getChild("right_body_stick");
+        this.leftBodyStick = modelPart.getChild("left_body_stick");
+        this.shoulderStick = modelPart.getChild("shoulder_stick");
+        this.basePlate = modelPart.getChild("base_plate");
         this.hat.visible = false;
     }
 
@@ -81,12 +81,11 @@ public class ArmorStandModel extends ArmorStandArmorModel {
         this.shoulderStick.zRot = (float) (Math.PI / 180.0) * renderState.bodyPose.z();
     }
 
-    @Override
-    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
-        ModelPart modelPart = this.getArm(side);
+    public void translateToHand(ArmorStandRenderState armorStandRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
+        ModelPart modelPart = this.getArm(humanoidArm);
         boolean bl = modelPart.visible;
         modelPart.visible = true;
-        super.translateToHand(side, poseStack);
+        super.translateToHand(armorStandRenderState, humanoidArm, poseStack);
         modelPart.visible = bl;
     }
 }

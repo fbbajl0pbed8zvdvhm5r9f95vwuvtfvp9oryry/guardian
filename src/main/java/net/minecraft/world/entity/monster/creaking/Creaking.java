@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -233,7 +232,7 @@ public class Creaking extends Monster {
             this.attackAnimationRemainingTicks--;
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             boolean bl = this.entityData.get(CAN_MOVE);
             boolean bl2 = this.checkCanMove();
             if (bl2 != bl) {
@@ -257,7 +256,7 @@ public class Creaking extends Monster {
      */
     @Override
     public void tick() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             BlockPos blockPos = this.getHomePos();
             if (blockPos != null) {
                 boolean bl = this.level().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
@@ -269,7 +268,7 @@ public class Creaking extends Monster {
         }
 
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.setupAnimationStates();
             this.checkEyeBlink();
         }
@@ -478,12 +477,6 @@ public class Creaking extends Monster {
     @Override
     public LivingEntity getTarget() {
         return this.getTargetFromBrain();
-    }
-
-    @Override
-    protected void sendDebugPackets() {
-        super.sendDebugPackets();
-        DebugPackets.sendEntityBrain(this);
     }
 
     @Override

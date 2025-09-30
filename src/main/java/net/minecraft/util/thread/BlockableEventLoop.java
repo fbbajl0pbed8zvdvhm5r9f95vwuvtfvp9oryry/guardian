@@ -111,13 +111,17 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
         }
     }
 
+    protected boolean shouldRunAllTasks() {
+        return this.blockingCount > 0;
+    }
+
     public boolean pollTask() {
         R runnable = this.pendingRunnables.peek();
         if (runnable == null) {
             return false;
         }
 
-        if (this.blockingCount == 0 && !this.shouldRun(runnable)) {
+        if (!this.shouldRunAllTasks() && !this.shouldRun(runnable)) {
             return false;
         }
 

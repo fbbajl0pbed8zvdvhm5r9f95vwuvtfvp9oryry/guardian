@@ -1,7 +1,6 @@
 package net.minecraft.server.level;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Streams;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
@@ -9,10 +8,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.Packet;
@@ -60,8 +57,7 @@ public class ServerEntity {
     private final Entity entity;
     private final int updateInterval;
     private final boolean trackDelta;
-    private final Consumer<Packet<?>> broadcast;
-    private final BiConsumer<Packet<?>, List<UUID>> broadcastWithIgnore;
+    private final ServerEntity.Synchronizer synchronizer;
     private final VecDeltaCodec positionCodec = new VecDeltaCodec();
     private byte lastSentYRot;
     private byte lastSentXRot;
@@ -75,20 +71,12 @@ public class ServerEntity {
     @Nullable
     private List<SynchedEntityData.DataValue<?>> trackedDataValues;
 
-    public ServerEntity(
-        ServerLevel level,
-        Entity entity,
-        int updateInterval,
-        boolean trackDelta,
-        Consumer<Packet<?>> broadcast,
-        BiConsumer<Packet<?>, List<UUID>> broadcastWithIgnore
-    ) {
+    public ServerEntity(ServerLevel level, Entity entity, int updateInterval, boolean trackDelta, ServerEntity.Synchronizer synchronizer) {
         this.level = level;
-        this.broadcast = broadcast;
+        this.synchronizer = synchronizer;
         this.entity = entity;
         this.updateInterval = updateInterval;
         this.trackDelta = trackDelta;
-        this.broadcastWithIgnore = broadcastWithIgnore;
         this.positionCodec.setBase(entity.trackingPosition());
         this.lastSentMovement = entity.getDeltaMovement();
         this.lastSentYRot = Mth.packDegrees(entity.getYRot());
@@ -101,8 +89,10 @@ public class ServerEntity {
     public void sendChanges() {
         List<Entity> list = this.entity.getPassengers();
         if (!list.equals(this.lastPassengers)) {
-            List<UUID> list2 = this.mountedOrDismounted(list).map(Entity::getUUID).toList();
-            this.broadcastWithIgnore.accept(new ClientboundSetPassengersPacket(this.entity), list2);
+            this.synchronizer
+                .sendToTrackingPlayersFiltered(
+                    new ClientboundSetPassengersPacket(this.entity), serverPlayer -> list.contains(serverPlayer) == this.lastPassengers.contains(serverPlayer)
+                );
             this.lastPassengers = list;
         }
 
@@ -131,7 +121,7 @@ public class ServerEntity {
             boolean bl = Math.abs(b - this.lastSentYRot) >= 1 || Math.abs(c - this.lastSentXRot) >= 1;
             if (this.entity.isPassenger()) {
                 if (bl) {
-                    this.broadcast.accept(new ClientboundMoveEntityPacket.Rot(this.entity.getId(), b, c, this.entity.onGround()));
+                    this.synchronizer.sendToTrackingPlayers(new ClientboundMoveEntityPacket.Rot(this.entity.getId(), b, c, this.entity.onGround()));
                     this.lastSentYRot = b;
                     this.lastSentXRot = c;
                 }
@@ -146,7 +136,7 @@ public class ServerEntity {
                 this.teleportDelay++;
                 Vec3 vec3 = this.entity.trackingPosition();
                 boolean bl2 = this.positionCodec.delta(vec3).lengthSqr() >= 7.6293945E-6F;
-                Packet<?> packet2 = null;
+                Packet<ClientGamePacketListener> packet2 = null;
                 boolean bl3 = bl2 || this.tickCount % 60 == 0;
                 boolean bl4 = false;
                 boolean bl5 = false;
@@ -182,8 +172,8 @@ public class ServerEntity {
                     if (d > 1.0E-7 || d > 0.0 && vec32.lengthSqr() == 0.0) {
                         this.lastSentMovement = vec32;
                         if (this.entity instanceof AbstractHurtingProjectile abstractHurtingProjectile) {
-                            this.broadcast
-                                .accept(
+                            this.synchronizer
+                                .sendToTrackingPlayers(
                                     new ClientboundBundlePacket(
                                         List.of(
                                             new ClientboundSetEntityMotionPacket(this.entity.getId(), this.lastSentMovement),
@@ -192,13 +182,13 @@ public class ServerEntity {
                                     )
                                 );
                         } else {
-                            this.broadcast.accept(new ClientboundSetEntityMotionPacket(this.entity.getId(), this.lastSentMovement));
+                            this.synchronizer.sendToTrackingPlayers(new ClientboundSetEntityMotionPacket(this.entity.getId(), this.lastSentMovement));
                         }
                     }
                 }
 
                 if (packet2 != null) {
-                    this.broadcast.accept(packet2);
+                    this.synchronizer.sendToTrackingPlayers(packet2);
                 }
 
                 this.sendDirtyEntityData();
@@ -216,7 +206,7 @@ public class ServerEntity {
 
             byte e = Mth.packDegrees(this.entity.getYHeadRot());
             if (Math.abs(e - this.lastSentYHeadRot) >= 1) {
-                this.broadcast.accept(new ClientboundRotateHeadPacket(this.entity, e));
+                this.synchronizer.sendToTrackingPlayers(new ClientboundRotateHeadPacket(this.entity, e));
                 this.lastSentYHeadRot = e;
             }
 
@@ -226,15 +216,8 @@ public class ServerEntity {
         this.tickCount++;
         if (this.entity.hurtMarked) {
             this.entity.hurtMarked = false;
-            this.broadcastAndSend(new ClientboundSetEntityMotionPacket(this.entity));
+            this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityMotionPacket(this.entity));
         }
-    }
-
-    private Stream<Entity> mountedOrDismounted(List<Entity> entities) {
-        return Streams.concat(
-            this.lastPassengers.stream().filter(entity -> !entities.contains(entity)),
-            entities.stream().filter(entity -> !this.lastPassengers.contains(entity))
-        );
     }
 
     private void handleMinecartPosRot(NewMinecartBehavior behavior, byte yRot, byte xRot, boolean dirty) {
@@ -246,8 +229,8 @@ public class ServerEntity {
             boolean bl = this.positionCodec.delta(vec32).lengthSqr() >= 7.6293945E-6F;
             boolean bl2 = bl || this.tickCount % 60 == 0;
             if (bl2 || dirty || d > 1.0E-7) {
-                this.broadcast
-                    .accept(
+                this.synchronizer
+                    .sendToTrackingPlayers(
                         new ClientboundMoveMinecartPacket(
                             this.entity.getId(),
                             List.of(
@@ -259,7 +242,7 @@ public class ServerEntity {
                     );
             }
         } else {
-            this.broadcast.accept(new ClientboundMoveMinecartPacket(this.entity.getId(), List.copyOf(behavior.lerpSteps)));
+            this.synchronizer.sendToTrackingPlayers(new ClientboundMoveMinecartPacket(this.entity.getId(), List.copyOf(behavior.lerpSteps)));
             behavior.lerpSteps.clear();
         }
 
@@ -351,24 +334,25 @@ public class ServerEntity {
         List<SynchedEntityData.DataValue<?>> list = synchedEntityData.packDirty();
         if (list != null) {
             this.trackedDataValues = synchedEntityData.getNonDefaultValues();
-            this.broadcastAndSend(new ClientboundSetEntityDataPacket(this.entity.getId(), list));
+            this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityDataPacket(this.entity.getId(), list));
         }
 
         if (this.entity instanceof LivingEntity) {
             Set<AttributeInstance> set = ((LivingEntity)this.entity).getAttributes().getAttributesToSync();
             if (!set.isEmpty()) {
-                this.broadcastAndSend(new ClientboundUpdateAttributesPacket(this.entity.getId(), set));
+                this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundUpdateAttributesPacket(this.entity.getId(), set));
             }
 
             set.clear();
         }
     }
 
-    private void broadcastAndSend(Packet<?> packet) {
-        this.broadcast.accept(packet);
-        if (this.entity instanceof ServerPlayer) {
-            ((ServerPlayer)this.entity).connection.send(packet);
-        }
+    public interface Synchronizer {
+        void sendToTrackingPlayers(Packet<? super ClientGamePacketListener> packet);
+
+        void sendToTrackingPlayersAndSelf(Packet<? super ClientGamePacketListener> packet);
+
+        void sendToTrackingPlayersFiltered(Packet<? super ClientGamePacketListener> packet, Predicate<ServerPlayer> filter);
     }
 }
 

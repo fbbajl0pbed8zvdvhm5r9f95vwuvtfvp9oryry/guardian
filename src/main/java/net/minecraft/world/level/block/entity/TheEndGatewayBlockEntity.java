@@ -111,7 +111,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     }
 
     public static void triggerCooldown(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             blockEntity.teleportCooldown = 40;
             level.blockEvent(pos, state.getBlock(), 1, 0);
             setChanged(level, pos, state);

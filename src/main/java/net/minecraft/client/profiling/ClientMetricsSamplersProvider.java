@@ -1,6 +1,5 @@
 package net.minecraft.client.profiling;
 
-import com.mojang.blaze3d.systems.TimerQuery;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Set;
 import java.util.function.LongSupplier;
@@ -35,23 +34,26 @@ public class ClientMetricsSamplersProvider implements MetricsSamplerProvider {
         this.samplers.add(MetricSampler.create("renderedChunks", MetricCategory.CHUNK_RENDERING, this.levelRenderer, LevelRenderer::countRenderedSections));
         this.samplers.add(MetricSampler.create("lastViewDistance", MetricCategory.CHUNK_RENDERING, this.levelRenderer, LevelRenderer::getLastViewDistance));
         SectionRenderDispatcher sectionRenderDispatcher = this.levelRenderer.getSectionRenderDispatcher();
-        this.samplers
-            .add(MetricSampler.create("toUpload", MetricCategory.CHUNK_RENDERING_DISPATCHING, sectionRenderDispatcher, SectionRenderDispatcher::getToUpload));
-        this.samplers
-            .add(
-                MetricSampler.create(
-                    "freeBufferCount", MetricCategory.CHUNK_RENDERING_DISPATCHING, sectionRenderDispatcher, SectionRenderDispatcher::getFreeBufferCount
-                )
-            );
-        this.samplers
-            .add(
-                MetricSampler.create(
-                    "compileQueueSize", MetricCategory.CHUNK_RENDERING_DISPATCHING, sectionRenderDispatcher, SectionRenderDispatcher::getCompileQueueSize
-                )
-            );
-        if (TimerQuery.getInstance().isPresent()) {
-            this.samplers.add(MetricSampler.create("gpuUtilization", MetricCategory.GPU, Minecraft.getInstance(), Minecraft::getGpuUtilization));
+        if (sectionRenderDispatcher != null) {
+            this.samplers
+                .add(
+                    MetricSampler.create("toUpload", MetricCategory.CHUNK_RENDERING_DISPATCHING, sectionRenderDispatcher, SectionRenderDispatcher::getToUpload)
+                );
+            this.samplers
+                .add(
+                    MetricSampler.create(
+                        "freeBufferCount", MetricCategory.CHUNK_RENDERING_DISPATCHING, sectionRenderDispatcher, SectionRenderDispatcher::getFreeBufferCount
+                    )
+                );
+            this.samplers
+                .add(
+                    MetricSampler.create(
+                        "compileQueueSize", MetricCategory.CHUNK_RENDERING_DISPATCHING, sectionRenderDispatcher, SectionRenderDispatcher::getCompileQueueSize
+                    )
+                );
         }
+
+        this.samplers.add(MetricSampler.create("gpuUtilization", MetricCategory.GPU, Minecraft.getInstance(), Minecraft::getGpuUtilization));
     }
 
     @Override

@@ -3,6 +3,8 @@ package net.minecraft.client.gui.components;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -29,24 +31,15 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        boolean bl = this.updateScrolling(mouseX, mouseY, button);
-        return super.mouseClicked(mouseX, mouseY, button) || bl;
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        boolean bl = this.updateScrolling(event);
+        return super.mouseClicked(event, isDoubleClick) || bl;
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean bl = keyCode == 265;
-        boolean bl2 = keyCode == 264;
+    public boolean keyPressed(KeyEvent event) {
+        boolean bl = event.isUp();
+        boolean bl2 = event.isDown();
         if (bl || bl2) {
             double d = this.scrollAmount();
             this.setScrollAmount(this.scrollAmount() + (bl ? -1 : 1) * this.scrollRate());
@@ -55,7 +48,7 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
             }
         }
 
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
@@ -71,7 +64,7 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
             this.renderContents(guiGraphics, mouseX, mouseY, partialTick);
             guiGraphics.pose().popMatrix();
             guiGraphics.disableScissor();
-            this.renderScrollbar(guiGraphics);
+            this.renderScrollbar(guiGraphics, mouseX, mouseY);
             if (this.showDecorations) {
                 this.renderDecorations(guiGraphics);
             }

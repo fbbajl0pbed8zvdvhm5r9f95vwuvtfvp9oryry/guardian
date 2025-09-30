@@ -112,13 +112,13 @@ public record BlocksAttacks(
 
     public void hurtBlockingItem(Level level, ItemStack stack, LivingEntity entity, InteractionHand hand, float damage) {
         if (entity instanceof Player player) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
             }
 
             int i = this.itemDamage.apply(damage);
             if (i > 0) {
-                stack.hurtAndBreak(i, entity, LivingEntity.getSlotForHand(hand));
+                stack.hurtAndBreak(i, entity, hand.asEquipmentSlot());
             }
         }
     }

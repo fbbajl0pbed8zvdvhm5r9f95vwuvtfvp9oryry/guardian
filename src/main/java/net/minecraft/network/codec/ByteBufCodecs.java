@@ -1,5 +1,7 @@
 package net.minecraft.network.codec;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.ImmutableMultimap.Builder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -19,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -213,17 +214,17 @@ public interface ByteBufCodecs {
 
         public PropertyMap decode(ByteBuf byteBuf) {
             int i = ByteBufCodecs.readCount(byteBuf, 16);
-            PropertyMap propertyMap = new PropertyMap();
+            Builder<String, Property> builder = ImmutableMultimap.builder();
 
             for (int j = 0; j < i; j++) {
                 String string = Utf8String.read(byteBuf, 64);
                 String string2 = Utf8String.read(byteBuf, 32767);
                 String string3 = FriendlyByteBuf.readNullable(byteBuf, byteBufx -> Utf8String.read(byteBufx, 1024));
                 Property property = new Property(string, string2, string3);
-                propertyMap.put(property.name(), property);
+                builder.put(property.name(), property);
             }
 
-            return propertyMap;
+            return new PropertyMap(builder.build());
         }
 
         public void encode(ByteBuf byteBuf, PropertyMap propertyMap) {
@@ -236,21 +237,10 @@ public interface ByteBufCodecs {
             }
         }
     };
-    StreamCodec<ByteBuf, GameProfile> GAME_PROFILE = new StreamCodec<ByteBuf, GameProfile>() {
-        public GameProfile decode(ByteBuf byteBuf) {
-            UUID uUID = UUIDUtil.STREAM_CODEC.decode(byteBuf);
-            String string = Utf8String.read(byteBuf, 16);
-            GameProfile gameProfile = new GameProfile(uUID, string);
-            gameProfile.getProperties().putAll(ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(byteBuf));
-            return gameProfile;
-        }
-
-        public void encode(ByteBuf byteBuf, GameProfile gameProfile) {
-            UUIDUtil.STREAM_CODEC.encode(byteBuf, gameProfile.getId());
-            Utf8String.write(byteBuf, gameProfile.getName(), 16);
-            ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(byteBuf, gameProfile.getProperties());
-        }
-    };
+    StreamCodec<ByteBuf, String> PLAYER_NAME = stringUtf8(16);
+    StreamCodec<ByteBuf, GameProfile> GAME_PROFILE = StreamCodec.composite(
+        UUIDUtil.STREAM_CODEC, GameProfile::id, PLAYER_NAME, GameProfile::name, GAME_PROFILE_PROPERTIES, GameProfile::properties, GameProfile::new
+    );
     StreamCodec<ByteBuf, Integer> RGB_COLOR = new StreamCodec<ByteBuf, Integer>() {
         public Integer decode(ByteBuf byteBuf) {
             return ARGB.color(byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF);
@@ -385,7 +375,7 @@ public interface ByteBufCodecs {
         };
     }
 
-    static <B extends ByteBuf, V> StreamCodec<B, Optional<V>> optional(final StreamCodec<B, V> codec) {
+    static <B extends ByteBuf, V> StreamCodec<B, Optional<V>> optional(final StreamCodec<? super B, V> codec) {
         return new StreamCodec<B, Optional<V>>() {
             public Optional<V> decode(B byteBuf) {
                 return byteBuf.readBoolean() ? Optional.of(codec.decode(byteBuf)) : Optional.empty();

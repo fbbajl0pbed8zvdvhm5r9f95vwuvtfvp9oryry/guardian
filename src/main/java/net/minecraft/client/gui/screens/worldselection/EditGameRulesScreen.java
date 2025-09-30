@@ -112,12 +112,10 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(
-            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-        ) {
-            this.renderLabel(guiGraphics, top, left);
-            this.checkbox.setX(left + width - 45);
-            this.checkbox.setY(top);
+        public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+            this.renderLabel(guiGraphics, this.getContentY(), this.getContentX());
+            this.checkbox.setX(this.getContentRight() - 45);
+            this.checkbox.setY(this.getContentY());
             this.checkbox.render(guiGraphics, mouseX, mouseY, partialTick);
         }
     }
@@ -132,10 +130,8 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(
-            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-        ) {
-            guiGraphics.drawCenteredString(EditGameRulesScreen.this.minecraft.font, this.label, left + width / 2, top + 5, -1);
+        public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+            guiGraphics.drawCenteredString(EditGameRulesScreen.this.minecraft.font, this.label, this.getContentXMiddle(), this.getContentY() + 5, -1);
         }
 
         /**
@@ -222,12 +218,10 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(
-            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-        ) {
-            this.renderLabel(guiGraphics, top, left);
-            this.input.setX(left + width - 45);
-            this.input.setY(top);
+        public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+            this.renderLabel(guiGraphics, this.getContentY(), this.getContentX());
+            this.input.setX(this.getContentRight() - 45);
+            this.input.setY(this.getContentY());
             this.input.render(guiGraphics, mouseX, mouseY, partialTick);
         }
     }

@@ -5,10 +5,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EndCrystalModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.EndCrystalRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -28,12 +29,13 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal, EndCrystalRen
         this.model = new EndCrystalModel(context.bakeLayer(ModelLayers.END_CRYSTAL));
     }
 
-    public void render(EndCrystalRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(EndCrystalRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
         poseStack.translate(0.0F, -0.5F, 0.0F);
-        this.model.setupAnim(renderState);
-        this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RENDER_TYPE), packedLight, OverlayTexture.NO_OVERLAY);
+        nodeCollector.submitModel(
+            this.model, renderState, poseStack, RENDER_TYPE, renderState.lightCoords, OverlayTexture.NO_OVERLAY, renderState.outlineColor, null
+        );
         poseStack.popPose();
         Vec3 vec3 = renderState.beamOffset;
         if (vec3 != null) {
@@ -42,10 +44,10 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal, EndCrystalRen
             float h = (float)vec3.y;
             float i = (float)vec3.z;
             poseStack.translate(vec3);
-            EnderDragonRenderer.renderCrystalBeams(-g, -h + f, -i, renderState.ageInTicks, poseStack, bufferSource, packedLight);
+            EnderDragonRenderer.submitCrystalBeams(-g, -h + f, -i, renderState.ageInTicks, poseStack, nodeCollector, renderState.lightCoords);
         }
 
-        super.render(renderState, poseStack, bufferSource, packedLight);
+        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
     }
 
     public static float getY(float ageInTicks) {

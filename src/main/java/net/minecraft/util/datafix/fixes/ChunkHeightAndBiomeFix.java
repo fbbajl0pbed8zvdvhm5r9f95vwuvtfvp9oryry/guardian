@@ -33,6 +33,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableObject;
@@ -282,41 +283,43 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                     "blending_data",
                     chunkTag.createMap(ImmutableMap.of(chunkTag.createString("old_noise"), chunkTag.createBoolean(STATUS_IS_OR_AFTER_NOISE.contains(string))))
                 );
-                ChunkProtoTickListFix.PoorMansPalettedContainer poorMansPalettedContainer = paletteSupplier.get();
-                if (poorMansPalettedContainer != null) {
-                    BitSet bitSet = new BitSet(256);
-                    boolean bl = string.equals("noise");
+                if (!SharedConstants.DEBUG_DISABLE_BELOW_ZERO_RETROGENERATION) {
+                    ChunkProtoTickListFix.PoorMansPalettedContainer poorMansPalettedContainer = paletteSupplier.get();
+                    if (poorMansPalettedContainer != null) {
+                        BitSet bitSet = new BitSet(256);
+                        boolean bl = string.equals("noise");
 
-                    for (int i = 0; i < 16; i++) {
-                        for (int j = 0; j < 16; j++) {
-                            Dynamic<?> dynamic2 = poorMansPalettedContainer.get(j, 0, i);
-                            boolean bl2 = dynamic2 != null && "minecraft:bedrock".equals(dynamic2.get("Name").asString(""));
-                            boolean bl3 = dynamic2 != null && "minecraft:air".equals(dynamic2.get("Name").asString(""));
-                            if (bl3) {
-                                bitSet.set(i * 16 + j);
+                        for (int i = 0; i < 16; i++) {
+                            for (int j = 0; j < 16; j++) {
+                                Dynamic<?> dynamic2 = poorMansPalettedContainer.get(j, 0, i);
+                                boolean bl2 = dynamic2 != null && "minecraft:bedrock".equals(dynamic2.get("Name").asString(""));
+                                boolean bl3 = dynamic2 != null && "minecraft:air".equals(dynamic2.get("Name").asString(""));
+                                if (bl3) {
+                                    bitSet.set(i * 16 + j);
+                                }
+
+                                bl |= bl2;
                             }
-
-                            bl |= bl2;
                         }
-                    }
 
-                    if (bl && bitSet.cardinality() != bitSet.size()) {
-                        Dynamic<?> dynamic3 = "full".equals(string) ? chunkTag.createString("heightmaps") : dynamic;
-                        chunkTag = chunkTag.set(
-                            "below_zero_retrogen",
-                            chunkTag.createMap(
-                                ImmutableMap.of(
-                                    chunkTag.createString("target_status"),
-                                    dynamic3,
-                                    chunkTag.createString("missing_bedrock"),
-                                    chunkTag.createLongList(LongStream.of(bitSet.toLongArray()))
+                        if (bl && bitSet.cardinality() != bitSet.size()) {
+                            Dynamic<?> dynamic3 = "full".equals(string) ? chunkTag.createString("heightmaps") : dynamic;
+                            chunkTag = chunkTag.set(
+                                "below_zero_retrogen",
+                                chunkTag.createMap(
+                                    ImmutableMap.of(
+                                        chunkTag.createString("target_status"),
+                                        dynamic3,
+                                        chunkTag.createString("missing_bedrock"),
+                                        chunkTag.createLongList(LongStream.of(bitSet.toLongArray()))
+                                    )
                                 )
-                            )
-                        );
-                        chunkTag = chunkTag.set("Status", chunkTag.createString("empty"));
-                    }
+                            );
+                            chunkTag = chunkTag.set("Status", chunkTag.createString("empty"));
+                        }
 
-                    chunkTag = chunkTag.set("isLightOn", chunkTag.createBoolean(false));
+                        chunkTag = chunkTag.set("isLightOn", chunkTag.createBoolean(false));
+                    }
                 }
             }
         }

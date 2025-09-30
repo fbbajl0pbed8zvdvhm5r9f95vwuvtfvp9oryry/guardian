@@ -1,22 +1,19 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
-import com.mojang.authlib.GameProfile;
-import java.util.UUID;
-import javax.annotation.Nullable;
 
-public class ServerOpListEntry extends StoredUserEntry<GameProfile> {
+public class ServerOpListEntry extends StoredUserEntry<NameAndId> {
     private final int level;
     private final boolean bypassesPlayerLimit;
 
-    public ServerOpListEntry(GameProfile user, int level, boolean bypassesPlayerLimit) {
+    public ServerOpListEntry(NameAndId user, int level, boolean bypassesPlayerLimit) {
         super(user);
         this.level = level;
         this.bypassesPlayerLimit = bypassesPlayerLimit;
     }
 
     public ServerOpListEntry(JsonObject entryData) {
-        super(createGameProfile(entryData));
+        super(NameAndId.fromJson(entryData));
         this.level = entryData.has("level") ? entryData.get("level").getAsInt() : 0;
         this.bypassesPlayerLimit = entryData.has("bypassesPlayerLimit") && entryData.get("bypassesPlayerLimit").getAsBoolean();
     }
@@ -35,28 +32,9 @@ public class ServerOpListEntry extends StoredUserEntry<GameProfile> {
     @Override
     protected void serialize(JsonObject data) {
         if (this.getUser() != null) {
-            data.addProperty("uuid", this.getUser().getId().toString());
-            data.addProperty("name", this.getUser().getName());
+            this.getUser().appendTo(data);
             data.addProperty("level", this.level);
             data.addProperty("bypassesPlayerLimit", this.bypassesPlayerLimit);
-        }
-    }
-
-    @Nullable
-    private static GameProfile createGameProfile(JsonObject profileData) {
-        if (profileData.has("uuid") && profileData.has("name")) {
-            String string = profileData.get("uuid").getAsString();
-
-            UUID uUID;
-            try {
-                uUID = UUID.fromString(string);
-            } catch (Throwable throwable) {
-                return null;
-            }
-
-            return new GameProfile(uUID, profileData.get("name").getAsString());
-        } else {
-            return null;
         }
     }
 }

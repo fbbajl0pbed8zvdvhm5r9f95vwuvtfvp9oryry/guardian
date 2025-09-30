@@ -32,7 +32,7 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     private static final int SPARK_CYCLE = 200;
 
     @Override
-    public MapCodec<LightningRodBlock> codec() {
+    public MapCodec<? extends LightningRodBlock> codec() {
         return CODEC;
     }
 
@@ -136,7 +136,7 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         if (!state.is(oldState.getBlock())) {
             if (state.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
-                level.setBlock(pos, state.setValue(POWERED, false), 18);
+                level.scheduleTick(pos, this, 8);
             }
         }
     }

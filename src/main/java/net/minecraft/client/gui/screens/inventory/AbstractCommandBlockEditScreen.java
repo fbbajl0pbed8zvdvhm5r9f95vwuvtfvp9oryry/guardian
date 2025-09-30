@@ -10,6 +10,8 @@ import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -44,23 +46,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
 
     @Override
     protected void init() {
-        this.doneButton = this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20).build()
-        );
-        this.cancelButton = this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20).build()
-        );
         boolean bl = this.getCommandBlock().isTrackOutput();
-        this.outputButton = this.addRenderableWidget(
-            CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X"))
-                .withInitialValue(bl)
-                .displayOnlyValue()
-                .create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, Component.translatable("advMode.trackOutput"), (outputButton, trackOutput) -> {
-                    BaseCommandBlock baseCommandBlock = this.getCommandBlock();
-                    baseCommandBlock.setTrackOutput(trackOutput);
-                    this.updatePreviousOutput(trackOutput);
-                })
-        );
         this.commandEdit = new EditBox(this.font, this.width / 2 - 150, 50, 300, 20, Component.translatable("advMode.command")) {
             @Override
             protected MutableComponent createNarrationMessage() {
@@ -75,10 +61,30 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.previousEdit.setEditable(false);
         this.previousEdit.setValue("-");
         this.addWidget(this.previousEdit);
+        this.outputButton = this.addRenderableWidget(
+            CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X"))
+                .withInitialValue(bl)
+                .displayOnlyValue()
+                .create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, Component.translatable("advMode.trackOutput"), (cycleButton, boolean_) -> {
+                    BaseCommandBlock baseCommandBlock = this.getCommandBlock();
+                    baseCommandBlock.setTrackOutput(boolean_);
+                    this.updatePreviousOutput(boolean_);
+                })
+        );
+        this.addExtraControls();
+        this.doneButton = this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20).build()
+        );
+        this.cancelButton = this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20).build()
+        );
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.commandEdit, this.font, true, true, 0, 7, false, Integer.MIN_VALUE);
         this.commandSuggestions.setAllowSuggestions(true);
         this.commandSuggestions.updateCommandInfo();
         this.updatePreviousOutput(bl);
+    }
+
+    protected void addExtraControls() {
     }
 
     @Override
@@ -119,31 +125,23 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.commandSuggestions.updateCommandInfo();
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.commandSuggestions.keyPressed(keyCode, scanCode, modifiers)) {
-            return true;
-        }
+    public boolean isInGameUi() {
+        return true;
+    }
 
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (this.commandSuggestions.keyPressed(event)) {
             return true;
-        }
-
-        if (keyCode != 257 && keyCode != 335) {
+        } else if (super.keyPressed(event)) {
+            return true;
+        } else if (event.isConfirmation()) {
+            this.onDone();
+            return true;
+        } else {
             return false;
         }
-
-        this.onDone();
-        return true;
     }
 
     @Override
@@ -151,18 +149,9 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         return this.commandSuggestions.mouseScrolled(scrollY) ? true : super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return this.commandSuggestions.mouseClicked(mouseX, mouseY, button) ? true : super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        return this.commandSuggestions.mouseClicked(event) ? true : super.mouseClicked(event, isDoubleClick);
     }
 
     /**
@@ -187,11 +176,6 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         }
 
         this.commandSuggestions.render(guiGraphics, mouseX, mouseY);
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(guiGraphics);
     }
 }
 

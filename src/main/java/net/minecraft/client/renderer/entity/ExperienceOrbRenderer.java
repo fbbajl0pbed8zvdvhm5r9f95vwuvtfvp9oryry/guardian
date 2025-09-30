@@ -4,9 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ExperienceOrbRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -28,7 +29,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb, Experie
         return Mth.clamp(super.getBlockLightLevel(entity, pos) + 7, 0, 15);
     }
 
-    public void render(ExperienceOrbRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(ExperienceOrbRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         int i = renderState.icon;
         float f = (i % 4 * 16 + 0) / 64.0F;
@@ -44,17 +45,17 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb, Experie
         int q = 255;
         int r = (int)((Mth.sin(o + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
         poseStack.translate(0.0F, 0.1F, 0.0F);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.mulPose(cameraRenderState.orientation);
         float s = 0.3F;
         poseStack.scale(0.3F, 0.3F, 0.3F);
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RENDER_TYPE);
-        PoseStack.Pose pose = poseStack.last();
-        vertex(vertexConsumer, pose, -0.5F, -0.25F, p, 255, r, f, j, packedLight);
-        vertex(vertexConsumer, pose, 0.5F, -0.25F, p, 255, r, g, j, packedLight);
-        vertex(vertexConsumer, pose, 0.5F, 0.75F, p, 255, r, g, h, packedLight);
-        vertex(vertexConsumer, pose, -0.5F, 0.75F, p, 255, r, f, h, packedLight);
+        nodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
+            vertex(vertexConsumer, pose, -0.5F, -0.25F, p, 255, r, f, j, renderState.lightCoords);
+            vertex(vertexConsumer, pose, 0.5F, -0.25F, p, 255, r, g, j, renderState.lightCoords);
+            vertex(vertexConsumer, pose, 0.5F, 0.75F, p, 255, r, g, h, renderState.lightCoords);
+            vertex(vertexConsumer, pose, -0.5F, 0.75F, p, 255, r, f, h, renderState.lightCoords);
+        });
         poseStack.popPose();
-        super.render(renderState, poseStack, bufferSource, packedLight);
+        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, int red, int green, int blue, float u, float v, int packedLight) {

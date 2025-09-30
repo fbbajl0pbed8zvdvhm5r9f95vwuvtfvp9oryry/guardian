@@ -144,7 +144,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
             if (this.level() instanceof ServerLevel serverLevel) {
                 this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemStack.hurtAndBreak(1, player, getSlotForHand(hand));
+                itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
             }
 
             return InteractionResult.SUCCESS;
@@ -158,10 +158,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
         level.playSound(null, this, SoundEvents.SNOW_GOLEM_SHEAR, soundSource, 1.0F, 1.0F);
         this.setPumpkin(false);
         this.dropFromShearingLootTable(
-            level,
-            BuiltInLootTables.SHEAR_SNOW_GOLEM,
-            shears,
-            (serverLevel, itemStack) -> this.spawnAtLocation(serverLevel, itemStack, (float)this.getEyeHeight())
+            level, BuiltInLootTables.SHEAR_SNOW_GOLEM, shears, (serverLevel, itemStack) -> this.spawnAtLocation(serverLevel, itemStack, this.getEyeHeight())
         );
     }
 

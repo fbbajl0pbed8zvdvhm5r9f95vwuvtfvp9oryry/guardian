@@ -10,5 +10,7 @@ public interface SpriteSet {
     TextureAtlasSprite get(int age, int lifetime);
 
     TextureAtlasSprite get(RandomSource random);
+
+    TextureAtlasSprite first();
 }
 

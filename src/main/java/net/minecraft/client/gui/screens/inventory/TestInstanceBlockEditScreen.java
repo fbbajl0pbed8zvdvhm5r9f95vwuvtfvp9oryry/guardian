@@ -33,7 +33,6 @@ public class TestInstanceBlockEditScreen extends Screen {
     private static final Component ROTATION_LABEL = Component.translatable("test_instance_block.rotation");
     private static final int BUTTON_PADDING = 8;
     private static final int WIDTH = 316;
-    private static final int COLOR_SILVER = -4144960;
     private final TestInstanceBlockEntity blockEntity;
     @Nullable
     private EditBox idEdit;
@@ -177,10 +176,10 @@ public class TestInstanceBlockEditScreen extends Screen {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         int i = this.width / 2 - 158;
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, -1);
-        guiGraphics.drawString(this.font, ID_LABEL, i, 30, -4144960);
-        guiGraphics.drawString(this.font, SIZE_LABEL, i, 150, -4144960);
-        guiGraphics.drawString(this.font, ROTATION_LABEL, this.rotationButton.getX(), 150, -4144960);
-        guiGraphics.drawString(this.font, INCLUDE_ENTITIES_LABEL, this.includeEntitiesButton.getX(), 150, -4144960);
+        guiGraphics.drawString(this.font, ID_LABEL, i, 30, -6250336);
+        guiGraphics.drawString(this.font, SIZE_LABEL, i, 150, -6250336);
+        guiGraphics.drawString(this.font, ROTATION_LABEL, this.rotationButton.getX(), 150, -6250336);
+        guiGraphics.drawString(this.font, INCLUDE_ENTITIES_LABEL, this.includeEntitiesButton.getX(), 150, -6250336);
     }
 
     private void updateTestInfo(boolean load) {
@@ -236,8 +235,8 @@ public class TestInstanceBlockEditScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(guiGraphics);
+    public boolean isInGameUi() {
+        return true;
     }
 }
 

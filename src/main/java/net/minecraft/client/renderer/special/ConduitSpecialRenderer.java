@@ -1,36 +1,54 @@
 package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.ConduitRenderer;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
+    private final MaterialSet materials;
     private final ModelPart model;
 
-    public ConduitSpecialRenderer(ModelPart model) {
+    public ConduitSpecialRenderer(MaterialSet materials, ModelPart model) {
+        this.materials = materials;
         this.model = model;
     }
 
     @Override
-    public void render(
-        ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, boolean hasFoilType
+    public void submit(
+        ItemDisplayContext displayContext,
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        int packedOverlay,
+        boolean hasFoil,
+        int outlineColor
     ) {
-        VertexConsumer vertexConsumer = ConduitRenderer.SHELL_TEXTURE.buffer(bufferSource, RenderType::entitySolid);
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        this.model.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+        nodeCollector.submitModelPart(
+            this.model,
+            poseStack,
+            ConduitRenderer.SHELL_TEXTURE.renderType(RenderType::entitySolid),
+            packedLight,
+            packedOverlay,
+            this.materials.get(ConduitRenderer.SHELL_TEXTURE),
+            false,
+            false,
+            -1,
+            null,
+            outlineColor
+        );
         poseStack.popPose();
     }
 
@@ -51,8 +69,8 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
-            return new ConduitSpecialRenderer(modelSet.bakeLayer(ModelLayers.CONDUIT_SHELL));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+            return new ConduitSpecialRenderer(context.materials(), context.entityModelSet().bakeLayer(ModelLayers.CONDUIT_SHELL));
         }
     }
 }

@@ -120,7 +120,7 @@ public class Squid extends AgeableWaterCreature {
         this.oldTentacleAngle = this.tentacleAngle;
         this.tentacleMovement = this.tentacleMovement + this.tentacleSpeed;
         if (this.tentacleMovement > Math.PI * 2) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.tentacleMovement = (float) (Math.PI * 2);
             } else {
                 this.tentacleMovement -= (float) (Math.PI * 2);
@@ -162,7 +162,7 @@ public class Squid extends AgeableWaterCreature {
             this.xBodyRot = this.xBodyRot + (-((float)Mth.atan2(d, vec3.y)) * (180.0F / (float)Math.PI) - this.xBodyRot) * 0.1F;
         } else {
             this.tentacleAngle = Mth.abs(Mth.sin(this.tentacleMovement)) * (float) Math.PI * 0.25F;
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 double e = this.getDeltaMovement().y;
                 if (this.hasEffect(MobEffects.LEVITATION)) {
                     e = 0.05 * (this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1);

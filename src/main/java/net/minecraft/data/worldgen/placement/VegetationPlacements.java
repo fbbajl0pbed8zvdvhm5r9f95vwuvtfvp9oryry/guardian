@@ -615,8 +615,7 @@ public class VegetationPlacements {
             InSquarePlacement.spread(),
             SurfaceWaterDepthFilter.forMaxDepth(5),
             PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-            BiomeFilter.biome(),
-            BlockPredicateFilter.forPredicate(BlockPredicate.wouldSurvive(Blocks.MANGROVE_PROPAGULE.defaultBlockState(), BlockPos.ZERO))
+            BiomeFilter.biome()
         );
     }
 }

@@ -14,14 +14,15 @@ import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.contents.KeybindContents;
 import net.minecraft.network.chat.contents.NbtContents;
+import net.minecraft.network.chat.contents.ObjectContents;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.ScoreContents;
 import net.minecraft.network.chat.contents.SelectorContents;
@@ -31,7 +32,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.util.StringRepresentable;
 
 public class ComponentSerialization {
     public static final Codec<Component> CODEC = Codec.recursive("Component", ComponentSerialization::createCodec);
@@ -81,23 +81,19 @@ public class ComponentSerialization {
         return mutableComponent;
     }
 
-    public static <T extends StringRepresentable, E> MapCodec<E> createLegacyComponentMatcher(
-        T[] types, Function<T, MapCodec<? extends E>> codecGetter, Function<E, T> typeGetter, String typeFieldName
+    public static <T> MapCodec<T> createLegacyComponentMatcher(
+        ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends T>> mapper, Function<T, MapCodec<? extends T>> encoderGetter, String fieldName
     ) {
-        MapCodec<E> mapCodec = new ComponentSerialization.FuzzyCodec<>(
-            Stream.<T>of(types).map(codecGetter).toList(), object -> codecGetter.apply(typeGetter.apply(object))
-        );
-        Codec<T> codec = StringRepresentable.fromValues((Supplier<T[]>)(() -> types));
-        MapCodec<E> mapCodec2 = codec.dispatchMap(typeFieldName, typeGetter, codecGetter);
-        MapCodec<E> mapCodec3 = new ComponentSerialization.StrictEither<>(typeFieldName, mapCodec2, mapCodec);
+        MapCodec<T> mapCodec = new ComponentSerialization.FuzzyCodec<>(mapper.values(), encoderGetter);
+        MapCodec<T> mapCodec2 = mapper.codec(Codec.STRING).dispatchMap(fieldName, encoderGetter, mapCodecx -> mapCodecx);
+        MapCodec<T> mapCodec3 = new ComponentSerialization.StrictEither<>(fieldName, mapCodec2, mapCodec);
         return ExtraCodecs.orCompressed(mapCodec3, mapCodec2);
     }
 
     private static Codec<Component> createCodec(Codec<Component> codec) {
-        ComponentContents.Type<?>[] types = new ComponentContents.Type[]{
-            PlainTextContents.TYPE, TranslatableContents.TYPE, KeybindContents.TYPE, ScoreContents.TYPE, SelectorContents.TYPE, NbtContents.TYPE
-        };
-        MapCodec<ComponentContents> mapCodec = createLegacyComponentMatcher(types, ComponentContents.Type::codec, ComponentContents::type, "type");
+        ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends ComponentContents>> lateBoundIdMapper = new ExtraCodecs.LateBoundIdMapper<>();
+        bootstrap(lateBoundIdMapper);
+        MapCodec<ComponentContents> mapCodec = createLegacyComponentMatcher(lateBoundIdMapper, ComponentContents::codec, "type");
         Codec<Component> codec2 = RecordCodecBuilder.create(
             instance -> instance.group(
                     mapCodec.forGetter(Component::getContents),
@@ -116,11 +112,21 @@ public class ComponentSerialization {
             );
     }
 
-    static class FuzzyCodec<T> extends MapCodec<T> {
-        private final List<MapCodec<? extends T>> codecs;
-        private final Function<T, MapEncoder<? extends T>> encoderGetter;
+    private static void bootstrap(ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends ComponentContents>> mapper) {
+        mapper.put("text", PlainTextContents.MAP_CODEC);
+        mapper.put("translatable", TranslatableContents.MAP_CODEC);
+        mapper.put("keybind", KeybindContents.MAP_CODEC);
+        mapper.put("score", ScoreContents.MAP_CODEC);
+        mapper.put("selector", SelectorContents.MAP_CODEC);
+        mapper.put("nbt", NbtContents.MAP_CODEC);
+        mapper.put("object", ObjectContents.MAP_CODEC);
+    }
 
-        public FuzzyCodec(List<MapCodec<? extends T>> codecs, Function<T, MapEncoder<? extends T>> encoderGetter) {
+    static class FuzzyCodec<T> extends MapCodec<T> {
+        private final Collection<MapCodec<? extends T>> codecs;
+        private final Function<T, ? extends MapEncoder<? extends T>> encoderGetter;
+
+        public FuzzyCodec(Collection<MapCodec<? extends T>> codecs, Function<T, ? extends MapEncoder<? extends T>> encoderGetter) {
             this.codecs = codecs;
             this.encoderGetter = encoderGetter;
         }

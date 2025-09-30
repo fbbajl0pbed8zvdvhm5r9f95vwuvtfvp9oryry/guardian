@@ -7,8 +7,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.DecoratedPotRenderer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -29,16 +28,18 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
         return stack.get(DataComponents.POT_DECORATIONS);
     }
 
-    public void render(
-        @Nullable PotDecorations patterns,
+    public void submit(
+        @Nullable PotDecorations argument,
         ItemDisplayContext displayContext,
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
+        SubmitNodeCollector nodeCollector,
         int packedLight,
         int packedOverlay,
-        boolean hasFoilType
+        boolean hasFoil,
+        int outlineColor
     ) {
-        this.decoratedPotRenderer.renderInHand(poseStack, bufferSource, packedLight, packedOverlay, Objects.requireNonNullElse(patterns, PotDecorations.EMPTY));
+        this.decoratedPotRenderer
+            .submit(poseStack, nodeCollector, packedLight, packedOverlay, Objects.requireNonNullElse(argument, PotDecorations.EMPTY), outlineColor);
     }
 
     @Override
@@ -56,8 +57,8 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
-            return new DecoratedPotSpecialRenderer(new DecoratedPotRenderer(modelSet));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+            return new DecoratedPotSpecialRenderer(new DecoratedPotRenderer(context));
         }
     }
 }

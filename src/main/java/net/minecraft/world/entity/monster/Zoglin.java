@@ -7,7 +7,6 @@ import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -263,7 +262,7 @@ public class Zoglin extends Monster implements HoglinBase {
     @Override
     public void setBaby(boolean childZombie) {
         this.getEntityData().set(DATA_BABY_ID, childZombie);
-        if (!this.level().isClientSide && childZombie) {
+        if (!this.level().isClientSide() && childZombie) {
             this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0.5);
         }
     }
@@ -308,7 +307,7 @@ public class Zoglin extends Monster implements HoglinBase {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return null;
         } else {
             return this.brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET) ? SoundEvents.ZOGLIN_ANGRY : SoundEvents.ZOGLIN_AMBIENT;
@@ -341,12 +340,6 @@ public class Zoglin extends Monster implements HoglinBase {
     @Override
     public LivingEntity getTarget() {
         return this.getTargetFromBrain();
-    }
-
-    @Override
-    protected void sendDebugPackets() {
-        super.sendDebugPackets();
-        DebugPackets.sendEntityBrain(this);
     }
 
     @Override

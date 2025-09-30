@@ -31,6 +31,8 @@ import net.minecraft.FileUtil;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.structures.NbtToSnbt;
 import net.minecraft.gametest.framework.StructureUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -244,7 +246,7 @@ public class StructureTemplateManager {
         }
 
         StructureTemplate structureTemplate = optional.get();
-        Path path = this.createAndValidatePathToGeneratedStructure(id, ".nbt");
+        Path path = this.createAndValidatePathToGeneratedStructure(id, SharedConstants.DEBUG_SAVE_STRUCTURES_AS_SNBT ? ".snbt" : ".nbt");
         Path path2 = path.getParent();
         if (path2 == null) {
             return false;
@@ -258,13 +260,21 @@ public class StructureTemplateManager {
         }
 
         CompoundTag compoundTag = structureTemplate.save(new CompoundTag());
-
-        try (OutputStream outputStream = new FileOutputStream(path.toFile())) {
-            NbtIo.writeCompressed(compoundTag, outputStream);
-            return true;
-        } catch (Throwable throwable) {
-            return false;
+        if (SharedConstants.DEBUG_SAVE_STRUCTURES_AS_SNBT) {
+            try {
+                NbtToSnbt.writeSnbt(CachedOutput.NO_CACHE, path, NbtUtils.structureToSnbt(compoundTag));
+            } catch (Throwable throwable) {
+                return false;
+            }
+        } else {
+            try (OutputStream outputStream = new FileOutputStream(path.toFile())) {
+                NbtIo.writeCompressed(compoundTag, outputStream);
+            } catch (Throwable throwable2) {
+                return false;
+            }
         }
+
+        return true;
     }
 
     public Path createAndValidatePathToGeneratedStructure(ResourceLocation location, String extension) {

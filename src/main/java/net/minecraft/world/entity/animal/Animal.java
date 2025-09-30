@@ -4,7 +4,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +23,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -160,7 +158,7 @@ public abstract class Animal extends AgeableMob {
                 return InteractionResult.SUCCESS;
             }
 
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 return InteractionResult.CONSUME;
             }
         }
@@ -171,16 +169,6 @@ public abstract class Animal extends AgeableMob {
     protected void playEatingSound() {
     }
 
-    protected void usePlayerItem(Player player, InteractionHand hand, ItemStack stack) {
-        int i = stack.getCount();
-        UseRemainder useRemainder = stack.get(DataComponents.USE_REMAINDER);
-        stack.consume(1, player);
-        if (useRemainder != null) {
-            ItemStack itemStack = useRemainder.convertIntoRemainder(stack, i, player.hasInfiniteMaterials(), player::handleExtraItemsCreatedOnUse);
-            player.setItemInHand(hand, itemStack);
-        }
-    }
-
     public boolean canFallInLove() {
         return this.inLove <= 0;
     }
@@ -188,7 +176,7 @@ public abstract class Animal extends AgeableMob {
     public void setInLove(@Nullable Player player) {
         this.inLove = 600;
         if (player instanceof ServerPlayer serverPlayer) {
-            this.loveCause = new EntityReference<>(serverPlayer);
+            this.loveCause = EntityReference.of(serverPlayer);
         }
 
         this.level().broadcastEntityEvent(this, (byte)18);
@@ -204,7 +192,7 @@ public abstract class Animal extends AgeableMob {
 
     @Nullable
     public ServerPlayer getLoveCause() {
-        return EntityReference.get(this.loveCause, this.level()::getPlayerByUUID, ServerPlayer.class);
+        return EntityReference.get(this.loveCause, this.level(), ServerPlayer.class);
     }
 
     /**

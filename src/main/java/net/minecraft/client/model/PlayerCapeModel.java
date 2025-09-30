@@ -9,29 +9,23 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
-public class PlayerCapeModel<T extends PlayerRenderState> extends HumanoidModel<T> {
+public class PlayerCapeModel extends PlayerModel {
     private static final String CAPE = "cape";
     private final ModelPart cape = this.body.getChild("cape");
 
     public PlayerCapeModel(ModelPart modelPart) {
-        super(modelPart);
+        super(modelPart, false);
     }
 
     public static LayerDefinition createCapeLayer() {
-        MeshDefinition meshDefinition = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.clearChild("head");
-        partDefinition2.clearChild("hat");
-        PartDefinition partDefinition3 = partDefinition.clearChild("body");
-        partDefinition.clearChild("left_arm");
-        partDefinition.clearChild("right_arm");
-        partDefinition.clearChild("left_leg");
-        partDefinition.clearChild("right_leg");
-        partDefinition3.addOrReplaceChild(
+        MeshDefinition meshDefinition = PlayerModel.createMesh(CubeDeformation.NONE, false);
+        PartDefinition partDefinition = meshDefinition.getRoot().clearRecursively();
+        PartDefinition partDefinition2 = partDefinition.getChild("body");
+        partDefinition2.addOrReplaceChild(
             "cape",
             CubeListBuilder.create().texOffs(0, 0).addBox(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F, CubeDeformation.NONE, 1.0F, 0.5F),
             PartPose.offsetAndRotation(0.0F, 0.0F, 2.0F, 0.0F, (float) Math.PI, 0.0F)
@@ -39,15 +33,16 @@ public class PlayerCapeModel<T extends PlayerRenderState> extends HumanoidModel<
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(T playerRenderState) {
-        super.setupAnim(playerRenderState);
+    @Override
+    public void setupAnim(AvatarRenderState renderState) {
+        super.setupAnim(renderState);
         this.cape
             .rotateBy(
                 new Quaternionf()
                     .rotateY((float) -Math.PI)
-                    .rotateX((6.0F + playerRenderState.capeLean / 2.0F + playerRenderState.capeFlap) * (float) (Math.PI / 180.0))
-                    .rotateZ(playerRenderState.capeLean2 / 2.0F * (float) (Math.PI / 180.0))
-                    .rotateY((180.0F - playerRenderState.capeLean2 / 2.0F) * (float) (Math.PI / 180.0))
+                    .rotateX((6.0F + renderState.capeLean / 2.0F + renderState.capeFlap) * (float) (Math.PI / 180.0))
+                    .rotateZ(renderState.capeLean2 / 2.0F * (float) (Math.PI / 180.0))
+                    .rotateY((180.0F - renderState.capeLean2 / 2.0F) * (float) (Math.PI / 180.0))
             );
     }
 }

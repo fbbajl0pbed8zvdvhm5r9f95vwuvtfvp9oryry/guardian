@@ -75,7 +75,7 @@ public class DebugConfigCommand {
 
         for (Connection connection : server.getConnection().getConnections()) {
             if (connection.getPacketListener() instanceof ServerConfigurationPacketListenerImpl serverConfigurationPacketListenerImpl) {
-                set.add(serverConfigurationPacketListenerImpl.getOwner().getId().toString());
+                set.add(serverConfigurationPacketListenerImpl.getOwner().id().toString());
             }
         }
 
@@ -85,7 +85,7 @@ public class DebugConfigCommand {
     private static int config(CommandSourceStack source, ServerPlayer target) {
         GameProfile gameProfile = target.getGameProfile();
         target.connection.switchToConfig();
-        source.sendSuccess(() -> Component.literal("Switched player " + gameProfile.getName() + "(" + gameProfile.getId() + ") to config mode"), false);
+        source.sendSuccess(() -> Component.literal("Switched player " + gameProfile.name() + "(" + gameProfile.id() + ") to config mode"), false);
         return 1;
     }
 
@@ -93,7 +93,7 @@ public class DebugConfigCommand {
     private static ServerConfigurationPacketListenerImpl findConfigPlayer(MinecraftServer server, UUID target) {
         for (Connection connection : server.getConnection().getConnections()) {
             if (connection.getPacketListener() instanceof ServerConfigurationPacketListenerImpl serverConfigurationPacketListenerImpl
-                && serverConfigurationPacketListenerImpl.getOwner().getId().equals(target)) {
+                && serverConfigurationPacketListenerImpl.getOwner().id().equals(target)) {
                 return serverConfigurationPacketListenerImpl;
             }
         }

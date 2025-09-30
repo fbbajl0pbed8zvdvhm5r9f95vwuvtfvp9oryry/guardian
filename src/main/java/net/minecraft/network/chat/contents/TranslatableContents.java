@@ -36,7 +36,7 @@ public class TranslatableContents implements ComponentContents {
             arg -> arg.map(argx -> argx, text -> Objects.requireNonNullElse(text.tryCollapseToString(), text)),
             arg -> arg instanceof Component component ? Either.right(component) : Either.left(arg)
         );
-    public static final MapCodec<TranslatableContents> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<TranslatableContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.STRING.fieldOf("translate").forGetter(contents -> contents.key),
                 Codec.STRING.lenientOptionalFieldOf("fallback").forGetter(contents -> Optional.ofNullable(contents.fallback)),
@@ -44,7 +44,6 @@ public class TranslatableContents implements ComponentContents {
             )
             .apply(instance, TranslatableContents::create)
     );
-    public static final ComponentContents.Type<TranslatableContents> TYPE = new ComponentContents.Type<>(CODEC, "translatable");
     private static final FormattedText TEXT_PERCENT = FormattedText.of("%");
     private static final FormattedText TEXT_NULL = FormattedText.of("null");
     private final String key;
@@ -86,8 +85,8 @@ public class TranslatableContents implements ComponentContents {
     }
 
     @Override
-    public ComponentContents.Type<?> type() {
-        return TYPE;
+    public MapCodec<TranslatableContents> codec() {
+        return MAP_CODEC;
     }
 
     /**

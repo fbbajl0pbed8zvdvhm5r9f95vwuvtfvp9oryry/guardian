@@ -5,6 +5,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 
@@ -15,6 +16,7 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
     protected final String source;
     @Nullable
     protected final Date expires;
+    @Nullable
     protected final String reason;
 
     public BanListEntry(@Nullable T user, @Nullable Date created, @Nullable String source, @Nullable Date expires, @Nullable String reason) {
@@ -22,7 +24,7 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         this.created = created == null ? new Date() : created;
         this.source = source == null ? "(Unknown)" : source;
         this.expires = expires;
-        this.reason = reason == null ? "Banned by an operator." : reason;
+        this.reason = reason;
     }
 
     protected BanListEntry(@Nullable T user, JsonObject entryData) {
@@ -46,7 +48,7 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         }
 
         this.expires = date3;
-        this.reason = entryData.has("reason") ? entryData.get("reason").getAsString() : "Banned by an operator.";
+        this.reason = entryData.has("reason") ? entryData.get("reason").getAsString() : null;
     }
 
     public Date getCreated() {
@@ -62,8 +64,14 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         return this.expires;
     }
 
+    @Nullable
     public String getReason() {
         return this.reason;
+    }
+
+    public Component getReasonMessage() {
+        String string = this.getReason();
+        return string == null ? Component.translatable("multiplayer.disconnect.banned.reason.default") : Component.literal(string);
     }
 
     public abstract Component getDisplayName();
@@ -79,6 +87,21 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         data.addProperty("source", this.source);
         data.addProperty("expires", this.expires == null ? "forever" : DATE_FORMAT.format(this.expires));
         data.addProperty("reason", this.reason);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            BanListEntry<?> banListEntry = (BanListEntry<?>)other;
+            return Objects.equals(this.source, banListEntry.source)
+                && Objects.equals(this.expires, banListEntry.expires)
+                && Objects.equals(this.reason, banListEntry.reason)
+                && Objects.equals(this.getUser(), banListEntry.getUser());
+        } else {
+            return false;
+        }
     }
 }
 

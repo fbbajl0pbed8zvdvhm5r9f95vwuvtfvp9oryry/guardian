@@ -3,34 +3,32 @@ package net.minecraft.client.renderer.entity;
 import com.google.common.collect.Lists;
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HitboxRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -74,7 +72,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
     }
 
-    public void render(S renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(S renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         if (renderState.hasPose(Pose.SLEEPING)) {
             Direction direction = renderState.bedOrientation;
@@ -90,26 +88,26 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         this.scale(renderState, poseStack);
         poseStack.translate(0.0F, -1.501F, 0.0F);
-        this.model.setupAnim(renderState);
         boolean bl = this.isBodyVisible(renderState);
         boolean bl2 = !bl && !renderState.isInvisibleToPlayer;
-        RenderType renderType = this.getRenderType(renderState, bl, bl2, renderState.appearsGlowing);
+        RenderType renderType = this.getRenderType(renderState, bl, bl2, renderState.appearsGlowing());
         if (renderType != null) {
-            VertexConsumer vertexConsumer = bufferSource.getBuffer(renderType);
             int i = getOverlayCoords(renderState, this.getWhiteOverlayProgress(renderState));
             int j = bl2 ? 654311423 : -1;
             int k = ARGB.multiply(j, this.getModelTint(renderState));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, i, k);
+            nodeCollector.submitModel(this.model, renderState, poseStack, renderType, renderState.lightCoords, i, k, null, renderState.outlineColor, null);
         }
 
-        if (this.shouldRenderLayers(renderState)) {
+        if (this.shouldRenderLayers(renderState) && !this.layers.isEmpty()) {
+            this.model.setupAnim(renderState);
+
             for (RenderLayer<S, M> renderLayer : this.layers) {
-                renderLayer.render(poseStack, bufferSource, packedLight, renderState, renderState.yRot, renderState.xRot);
+                renderLayer.submit(poseStack, nodeCollector, renderState.lightCoords, renderState, renderState.yRot, renderState.xRot);
             }
         }
 
         poseStack.popPose();
-        super.render(renderState, poseStack, bufferSource, packedLight);
+        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
     }
 
     protected boolean shouldRenderLayers(S renderState) {
@@ -238,15 +236,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         return Minecraft.renderNames() && entity != minecraft.getCameraEntity() && bl && !entity.isVehicle();
     }
 
-    public static boolean isEntityUpsideDown(LivingEntity entity) {
-        if (entity instanceof Player || entity.hasCustomName()) {
-            String string = ChatFormatting.stripFormatting(entity.getName().getString());
-            if ("Dinnerbone".equals(string) || "Grumm".equals(string)) {
-                return !(entity instanceof Player player && !player.isModelPartShown(PlayerModelPart.CAPE));
-            }
-        }
+    public boolean isEntityUpsideDown(T entity) {
+        Component component = entity.getCustomName();
+        return component != null && isUpsideDownName(component.getString());
+    }
 
-        return false;
+    protected static boolean isUpsideDownName(String name) {
+        return "Dinnerbone".equals(name) || "Grumm".equals(name);
     }
 
     protected float getShadowRadius(S renderState) {
@@ -259,8 +255,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         reusedState.bodyRot = solveBodyRot(entity, f, partialTick);
         reusedState.yRot = Mth.wrapDegrees(f - reusedState.bodyRot);
         reusedState.xRot = entity.getXRot(partialTick);
-        reusedState.customName = entity.getCustomName();
-        reusedState.isUpsideDown = isEntityUpsideDown(entity);
+        reusedState.isUpsideDown = this.isEntityUpsideDown(entity);
         if (reusedState.isUpsideDown) {
             reusedState.xRot *= -1.0F;
             reusedState.yRot *= -1.0F;
@@ -311,7 +306,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         reusedState.deathTime = entity.deathTime > 0 ? entity.deathTime + partialTick : 0.0F;
         Minecraft minecraft = Minecraft.getInstance();
         reusedState.isInvisibleToPlayer = reusedState.isInvisible && entity.isInvisibleTo(minecraft.player);
-        reusedState.appearsGlowing = minecraft.shouldEntityAppearGlowing(entity);
     }
 
     protected void extractAdditionalHitboxes(T entity, Builder<HitboxRenderState> hitboxes, float partialTick) {

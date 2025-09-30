@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -14,8 +15,9 @@ public class CrossbowPull implements RangeSelectItemModelProperty {
     public static final MapCodec<CrossbowPull> MAP_CODEC = MapCodec.unit(new CrossbowPull());
 
     @Override
-    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
-        if (entity == null) {
+    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+        LivingEntity livingEntity = owner == null ? null : owner.asLivingEntity();
+        if (livingEntity == null) {
             return 0.0F;
         }
 
@@ -23,8 +25,8 @@ public class CrossbowPull implements RangeSelectItemModelProperty {
             return 0.0F;
         }
 
-        int i = CrossbowItem.getChargeDuration(stack, entity);
-        return (float)UseDuration.useDuration(stack, entity) / i;
+        int i = CrossbowItem.getChargeDuration(stack, livingEntity);
+        return (float)UseDuration.useDuration(stack, livingEntity) / i;
     }
 
     @Override

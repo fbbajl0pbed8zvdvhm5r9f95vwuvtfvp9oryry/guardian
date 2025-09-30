@@ -138,7 +138,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
 
     @Override
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             BlockPos blockPos = hit.getBlockPos();
             if (level instanceof ServerLevel serverLevel
                 && projectile.mayInteract(serverLevel, blockPos)

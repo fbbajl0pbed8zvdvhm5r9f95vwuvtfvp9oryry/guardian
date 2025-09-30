@@ -15,6 +15,7 @@ import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -22,10 +23,6 @@ import net.minecraft.util.Mth;
 public abstract class ContainerObjectSelectionList<E extends ContainerObjectSelectionList.Entry<E>> extends AbstractSelectionList<E> {
     public ContainerObjectSelectionList(Minecraft minecraft, int width, int height, int y, int itemHeight) {
         super(minecraft, width, height, y, itemHeight);
-    }
-
-    public ContainerObjectSelectionList(Minecraft minecraft, int width, int height, int y, int itemHeight, int headerHeight) {
-        super(minecraft, width, height, y, itemHeight, headerHeight);
     }
 
     /**
@@ -109,25 +106,19 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
     }
 
     @Override
-    protected boolean isSelectedItem(int index) {
+    protected boolean entriesCanBeSelected() {
         return false;
     }
 
     @Override
     public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        E entry = this.getHovered();
-        if (entry != null) {
+        if (this.getHovered() instanceof E entry) {
             entry.updateNarration(narrationElementOutput.nest());
             this.narrateListElementPosition(narrationElementOutput, entry);
-        } else {
-            E entry2 = this.getFocused();
-            if (entry2 != null) {
-                entry2.updateNarration(narrationElementOutput.nest());
-                this.narrateListElementPosition(narrationElementOutput, entry2);
-            }
+        } else if (this.getFocused() instanceof E entry2) {
+            entry2.updateNarration(narrationElementOutput.nest());
+            this.narrateListElementPosition(narrationElementOutput, entry2);
         }
-
-        narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.component_list.usage"));
     }
 
     @Environment(EnvType.CLIENT)
@@ -156,18 +147,9 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
             this.dragging = dragging;
         }
 
-        /**
-         * Called when a mouse button is clicked within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param mouseX the X coordinate of the mouse.
-         * @param mouseY the Y coordinate of the mouse.
-         * @param button the button that was clicked.
-         */
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            return ContainerEventHandler.super.mouseClicked(mouseX, mouseY, button);
+        public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+            return ContainerEventHandler.super.mouseClicked(event, isDoubleClick);
         }
 
         /**
@@ -247,20 +229,17 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
             List<? extends NarratableEntry> list = this.narratables();
             Screen.NarratableSearchResult narratableSearchResult = Screen.findNarratableWidget(list, this.lastNarratable);
             if (narratableSearchResult != null) {
-                if (narratableSearchResult.priority.isTerminal()) {
-                    this.lastNarratable = narratableSearchResult.entry;
+                if (narratableSearchResult.priority().isTerminal()) {
+                    this.lastNarratable = narratableSearchResult.entry();
                 }
 
                 if (list.size() > 1) {
                     narrationElementOutput.add(
-                        NarratedElementType.POSITION, Component.translatable("narrator.position.object_list", narratableSearchResult.index + 1, list.size())
+                        NarratedElementType.POSITION, Component.translatable("narrator.position.object_list", narratableSearchResult.index() + 1, list.size())
                     );
-                    if (narratableSearchResult.priority == NarratableEntry.NarrationPriority.FOCUSED) {
-                        narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.component_list.usage"));
-                    }
                 }
 
-                narratableSearchResult.entry.updateNarration(narrationElementOutput.nest());
+                narratableSearchResult.entry().updateNarration(narrationElementOutput.nest());
             }
         }
     }

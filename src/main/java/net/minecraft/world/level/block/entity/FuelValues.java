@@ -56,6 +56,7 @@ public class FuelValues {
             .add(Blocks.BAMBOO_MOSAIC_SLAB, smeltingTime * 3 / 4)
             .add(ItemTags.WOODEN_TRAPDOORS, smeltingTime * 3 / 2)
             .add(ItemTags.WOODEN_PRESSURE_PLATES, smeltingTime * 3 / 2)
+            .add(ItemTags.WOODEN_SHELVES, smeltingTime * 3 / 2)
             .add(ItemTags.WOODEN_FENCES, smeltingTime * 3 / 2)
             .add(ItemTags.FENCE_GATES, smeltingTime * 3 / 2)
             .add(Blocks.NOTE_BLOCK, smeltingTime * 3 / 2)

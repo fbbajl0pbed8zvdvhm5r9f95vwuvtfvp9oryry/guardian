@@ -8,9 +8,10 @@ import net.minecraft.client.model.PufferfishBigModel;
 import net.minecraft.client.model.PufferfishMidModel;
 import net.minecraft.client.model.PufferfishSmallModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.PufferfishRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Pufferfish;
@@ -40,13 +41,15 @@ public class PufferfishRenderer extends MobRenderer<Pufferfish, PufferfishRender
         return 0.1F + 0.1F * pufferfishRenderState.puffState;
     }
 
-    public void render(PufferfishRenderState pufferfishRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(
+        PufferfishRenderState pufferfishRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         this.model = switch (pufferfishRenderState.puffState) {
             case 0 -> this.small;
             case 1 -> this.mid;
             default -> this.big;
         };
-        super.render(pufferfishRenderState, poseStack, multiBufferSource, i);
+        super.submit(pufferfishRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public void extractRenderState(Pufferfish pufferfish, PufferfishRenderState pufferfishRenderState, float f) {

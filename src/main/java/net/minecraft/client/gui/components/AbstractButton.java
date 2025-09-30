@@ -1,11 +1,14 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.CommonInputs;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -24,7 +27,7 @@ public abstract class AbstractButton extends AbstractWidget {
         super(x, y, width, height, message);
     }
 
-    public abstract void onPress();
+    public abstract void onPress(InputWithModifiers input);
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -40,6 +43,9 @@ public abstract class AbstractButton extends AbstractWidget {
         );
         int i = ARGB.color(this.alpha, this.active ? -1 : -6250336);
         this.renderString(guiGraphics, minecraft.font, i);
+        if (this.isHovered()) {
+            guiGraphics.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
+        }
     }
 
     public void renderString(GuiGraphics guiGraphics, Font font, int color) {
@@ -47,26 +53,17 @@ public abstract class AbstractButton extends AbstractWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        this.onPress();
+    public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
+        this.onPress(event);
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!this.active || !this.visible) {
+    public boolean keyPressed(KeyEvent event) {
+        if (!this.isActive()) {
             return false;
-        } else if (CommonInputs.selected(keyCode)) {
+        } else if (event.isSelection()) {
             this.playDownSound(Minecraft.getInstance().getSoundManager());
-            this.onPress();
+            this.onPress(event);
             return true;
         } else {
             return false;

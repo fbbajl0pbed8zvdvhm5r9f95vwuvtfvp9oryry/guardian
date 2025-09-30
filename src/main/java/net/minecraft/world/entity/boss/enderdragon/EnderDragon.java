@@ -130,7 +130,7 @@ public class EnderDragon extends Mob implements Enemy {
 
     @Override
     public void onFlap() {
-        if (this.level().isClientSide && !this.isSilent()) {
+        if (this.level().isClientSide() && !this.isSilent()) {
             this.level()
                 .playLocalSound(
                     this.getX(),
@@ -157,7 +157,7 @@ public class EnderDragon extends Mob implements Enemy {
     @Override
     public void aiStep() {
         this.processFlappingMovement();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.setHealth(this.getHealth());
             if (!this.isSilent() && !this.phaseManager.getCurrentPhase().isSitting() && --this.growlTime < 0) {
                 this.level()
@@ -855,7 +855,7 @@ public class EnderDragon extends Mob implements Enemy {
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        if (DATA_PHASE.equals(key) && this.level().isClientSide) {
+        if (DATA_PHASE.equals(key) && this.level().isClientSide()) {
             this.phaseManager.setPhase(EnderDragonPhase.getById(this.getEntityData().get(DATA_PHASE)));
         }
 

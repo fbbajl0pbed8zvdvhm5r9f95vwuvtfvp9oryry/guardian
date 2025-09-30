@@ -72,14 +72,6 @@ public abstract class RenderStateShard {
         RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.entityOutlineTarget();
         return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
     });
-    protected static final RenderStateShard.OutputStateShard TRANSLUCENT_TARGET = new RenderStateShard.OutputStateShard("translucent_target", () -> {
-        RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getTranslucentTarget();
-        return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
-    });
-    protected static final RenderStateShard.OutputStateShard PARTICLES_TARGET = new RenderStateShard.OutputStateShard("particles_target", () -> {
-        RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getParticlesTarget();
-        return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
-    });
     protected static final RenderStateShard.OutputStateShard WEATHER_TARGET = new RenderStateShard.OutputStateShard("weather_target", () -> {
         RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getWeatherTarget();
         return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();

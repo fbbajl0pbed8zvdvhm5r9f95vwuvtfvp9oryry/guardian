@@ -510,6 +510,16 @@ public class FireBlock extends BaseFireBlock {
         fireBlock.setFlammable(Blocks.GLOW_LICHEN, 15, 100);
         fireBlock.setFlammable(Blocks.FIREFLY_BUSH, 60, 100);
         fireBlock.setFlammable(Blocks.BUSH, 60, 100);
+        fireBlock.setFlammable(Blocks.ACACIA_SHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.BAMBOO_SHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.BIRCH_SHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.CHERRY_SHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.DARK_OAK_SHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.JUNGLE_SHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.MANGROVE_SHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.OAK_SHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.PALE_OAK_SHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.SPRUCE_SHELF, 30, 20);
     }
 }
 

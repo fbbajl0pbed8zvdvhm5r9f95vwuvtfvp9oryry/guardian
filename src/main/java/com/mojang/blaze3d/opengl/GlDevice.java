@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.GpuOutOfMemoryException;
+import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
@@ -32,7 +33,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GLCapabilities;
 import org.slf4j.Logger;
 
@@ -66,11 +66,12 @@ public class GlDevice implements GpuDevice {
         GLCapabilities gLCapabilities = GL.createCapabilities();
         int i = getMaxSupportedTextureSize();
         GLFW.glfwSetWindowSizeLimits(window, -1, -1, i, i);
+        GraphicsWorkarounds graphicsWorkarounds = GraphicsWorkarounds.get(this);
         this.debugLog = GlDebug.enableDebugCallback(debugVerbosity, synchronous, this.enabledExtensions);
         this.debugLabels = GlDebugLabel.create(gLCapabilities, renderDebugLabels, this.enabledExtensions);
         this.vertexArrayCache = VertexArrayCache.create(gLCapabilities, this.debugLabels, this.enabledExtensions);
         this.bufferStorage = BufferStorage.create(gLCapabilities, this.enabledExtensions);
-        this.directStateAccess = DirectStateAccess.create(gLCapabilities, this.enabledExtensions);
+        this.directStateAccess = DirectStateAccess.create(gLCapabilities, this.enabledExtensions, graphicsWorkarounds);
         this.maxSupportedTextureSize = i;
         this.defaultShaderSource = defaultShaderSource;
         this.encoder = new GlCommandEncoder(this);
@@ -319,27 +320,16 @@ public class GlDevice implements GpuDevice {
         this.shaderCache.clear();
         String string = GlStateManager._getString(7937);
         if (string.contains("AMD")) {
-            amdDummyShaderWorkaround();
+            sacrificeShaderToOpenGlAndAmd();
         }
     }
 
-    private static void amdDummyShaderWorkaround() {
+    private static void sacrificeShaderToOpenGlAndAmd() {
         int i = GlStateManager.glCreateShader(35633);
-        GlStateManager.glShaderSource(i, "#version 150\nvoid main() {\n    gl_Position = vec4(0.0);\n}\n");
-        GlStateManager.glCompileShader(i);
-        int j = GlStateManager.glCreateShader(35632);
-        GlStateManager.glShaderSource(
-            j, "#version 150\nlayout(std140) uniform Dummy {\n    float Value;\n};\nout vec4 fragColor;\nvoid main() {\n    fragColor = vec4(0.0);\n}\n"
-        );
-        GlStateManager.glCompileShader(j);
-        int k = GlStateManager.glCreateProgram();
-        GlStateManager.glAttachShader(k, i);
-        GlStateManager.glAttachShader(k, j);
-        GlStateManager.glLinkProgram(k);
-        GL31.glGetUniformBlockIndex(k, "Dummy");
+        int j = GlStateManager.glCreateProgram();
+        GlStateManager.glAttachShader(j, i);
         GlStateManager.glDeleteShader(i);
-        GlStateManager.glDeleteShader(j);
-        GlStateManager.glDeleteProgram(k);
+        GlStateManager.glDeleteProgram(j);
     }
 
     @Override

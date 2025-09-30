@@ -8,7 +8,7 @@ import net.minecraft.client.model.TropicalFishModelA;
 import net.minecraft.client.model.TropicalFishModelB;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.TropicalFishRenderState;
 import net.minecraft.resources.ResourceLocation;
@@ -37,7 +37,7 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFishRenderStat
         this.modelB = new TropicalFishModelB(modelSet.bakeLayer(ModelLayers.TROPICAL_FISH_LARGE_PATTERN));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, TropicalFishRenderState renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, TropicalFishRenderState renderState, float yRot, float xRot) {
         TropicalFish.Pattern pattern = renderState.pattern;
 
         EntityModel<TropicalFishRenderState> entityModel = switch (pattern.base()) {
@@ -59,7 +59,7 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFishRenderStat
             case BETTY -> BETTY_TEXTURE;
             case CLAYFISH -> CLAYFISH_TEXTURE;
         };
-        coloredCutoutModelCopyLayerRender(entityModel, resourceLocation, poseStack, bufferSource, packedLight, renderState, renderState.patternColor);
+        coloredCutoutModelCopyLayerRender(entityModel, resourceLocation, poseStack, nodeCollector, packedLight, renderState, renderState.patternColor, 1);
     }
 }
 

@@ -68,8 +68,8 @@ public class LegacyTextFilter extends ServerTextFilter {
                 JsonObject jsonObjectx = new JsonObject();
                 jsonObjectx.addProperty("server", string2);
                 jsonObjectx.addProperty("room", string3);
-                jsonObjectx.addProperty("user_id", gameProfile.getId().toString());
-                jsonObjectx.addProperty("user_display_name", gameProfile.getName());
+                jsonObjectx.addProperty("user_id", gameProfile.id().toString());
+                jsonObjectx.addProperty("user_display_name", gameProfile.name());
                 return jsonObjectx;
             };
             ServerTextFilter.MessageEncoder messageEncoder;
@@ -79,8 +79,8 @@ public class LegacyTextFilter extends ServerTextFilter {
                     jsonObjectx.addProperty("rule", i);
                     jsonObjectx.addProperty("server", string2);
                     jsonObjectx.addProperty("room", string3);
-                    jsonObjectx.addProperty("player", gameProfile.getId().toString());
-                    jsonObjectx.addProperty("player_display_name", gameProfile.getName());
+                    jsonObjectx.addProperty("player", gameProfile.id().toString());
+                    jsonObjectx.addProperty("player_display_name", gameProfile.name());
                     jsonObjectx.addProperty("text", string3x);
                     jsonObjectx.addProperty("language", "*");
                     return jsonObjectx;
@@ -92,8 +92,8 @@ public class LegacyTextFilter extends ServerTextFilter {
                     jsonObjectx.addProperty("rule_id", string5);
                     jsonObjectx.addProperty("category", string2);
                     jsonObjectx.addProperty("subcategory", string3);
-                    jsonObjectx.addProperty("user_id", gameProfile.getId().toString());
-                    jsonObjectx.addProperty("user_display_name", gameProfile.getName());
+                    jsonObjectx.addProperty("user_id", gameProfile.id().toString());
+                    jsonObjectx.addProperty("user_display_name", gameProfile.name());
                     jsonObjectx.addProperty("text", string4x);
                     jsonObjectx.addProperty("language", "*");
                     return jsonObjectx;

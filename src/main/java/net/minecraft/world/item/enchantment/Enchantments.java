@@ -26,6 +26,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.UniformFloat;
 import net.minecraft.world.damagesource.DamageType;
@@ -68,7 +69,6 @@ import net.minecraft.world.level.storage.loot.predicates.DamageSourceCondition;
 import net.minecraft.world.level.storage.loot.predicates.EnchantmentActiveCheck;
 import net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
@@ -1056,8 +1056,11 @@ public class Enchantments {
                         LootItemEntityPropertyCondition.hasProperties(
                             LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().of(holderGetter5, EntityType.TRIDENT)
                         ),
-                        LocationCheck.checkLocation(LocationPredicate.Builder.location().setCanSeeSky(true)),
-                        LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.LIGHTNING_ROD)
+                        LocationCheck.checkLocation(
+                            LocationPredicate.Builder.location()
+                                .setCanSeeSky(true)
+                                .setBlock(net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.LIGHTNING_RODS))
+                        )
                     )
                 )
         );
@@ -1190,6 +1193,7 @@ public class Enchantments {
                         Level.ExplosionInteraction.TRIGGER,
                         ParticleTypes.GUST_EMITTER_SMALL,
                         ParticleTypes.GUST_EMITTER_LARGE,
+                        WeightedList.of(),
                         SoundEvents.WIND_CHARGE_BURST
                     ),
                     LootItemEntityPropertyCondition.hasProperties(

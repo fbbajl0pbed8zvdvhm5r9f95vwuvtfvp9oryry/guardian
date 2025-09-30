@@ -80,7 +80,7 @@ public class GenericWaitingScreen extends Screen {
             String string = LoadingDotsText.get(Util.getMillis());
             guiGraphics.drawCenteredString(this.font, string, this.width / 2, 120, -6250336);
         } else {
-            this.message.renderCentered(guiGraphics, this.width / 2, 120);
+            this.message.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, 120, 9, true, -1);
         }
     }
 

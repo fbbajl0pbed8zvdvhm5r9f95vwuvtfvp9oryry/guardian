@@ -3,12 +3,14 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class SuspendedTownParticle extends TextureSheetParticle {
-    SuspendedTownParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
+public class SuspendedTownParticle extends SingleQuadParticle {
+    SuspendedTownParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
+        super(level, x, y, z, xSpeed, ySpeed, zSpeed, sprite);
         float f = this.random.nextFloat() * 0.1F + 0.2F;
         this.rCol = f;
         this.gCol = f;
@@ -22,8 +24,8 @@ public class SuspendedTownParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -55,9 +57,10 @@ public class SuspendedTownParticle extends TextureSheetParticle {
             this.sprite = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
-            suspendedTownParticle.pickSprite(this.sprite);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
             suspendedTownParticle.setColor(1.0F, 1.0F, 1.0F);
             suspendedTownParticle.setLifetime(3 + level.getRandom().nextInt(5));
             return suspendedTownParticle;
@@ -72,11 +75,12 @@ public class SuspendedTownParticle extends TextureSheetParticle {
             this.sprite = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
             suspendedTownParticle.setColor(0.3F, 0.5F, 1.0F);
-            suspendedTownParticle.pickSprite(this.sprite);
-            suspendedTownParticle.setAlpha(1.0F - level.random.nextFloat() * 0.7F);
+            suspendedTownParticle.setAlpha(1.0F - random.nextFloat() * 0.7F);
             suspendedTownParticle.setLifetime(suspendedTownParticle.getLifetime() / 2);
             return suspendedTownParticle;
         }
@@ -90,9 +94,10 @@ public class SuspendedTownParticle extends TextureSheetParticle {
             this.sprite = sprite;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
-            suspendedTownParticle.pickSprite(this.sprite);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
             suspendedTownParticle.setColor(1.0F, 1.0F, 1.0F);
             return suspendedTownParticle;
         }
@@ -106,9 +111,10 @@ public class SuspendedTownParticle extends TextureSheetParticle {
             this.sprite = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
-            suspendedTownParticle.pickSprite(this.sprite);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
             suspendedTownParticle.setColor(1.0F, 1.0F, 1.0F);
             return suspendedTownParticle;
         }
@@ -122,10 +128,10 @@ public class SuspendedTownParticle extends TextureSheetParticle {
             this.sprite = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
-            suspendedTownParticle.pickSprite(this.sprite);
-            return suspendedTownParticle;
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            return new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
         }
     }
 }

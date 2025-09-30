@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.vehicle;
 
+import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -127,9 +128,9 @@ public class MinecartCommandBlock extends AbstractMinecart {
         }
 
         @Override
-        public CommandSourceStack createCommandSourceStack() {
+        public CommandSourceStack createCommandSourceStack(CommandSource commandSource) {
             return new CommandSourceStack(
-                this,
+                commandSource,
                 MinecartCommandBlock.this.position(),
                 MinecartCommandBlock.this.getRotationVector(),
                 this.getLevel(),

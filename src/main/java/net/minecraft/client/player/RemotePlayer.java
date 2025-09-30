@@ -73,28 +73,17 @@ public class RemotePlayer extends AbstractClientPlayer {
             this.lerpDeltaMovementSteps--;
         }
 
-        this.oBob = this.bob;
         this.updateSwingTime();
-        float g;
-        if (this.onGround() && !this.isDeadOrDying()) {
-            g = (float)Math.min(0.1, this.getDeltaMovement().horizontalDistance());
-        } else {
-            g = 0.0F;
-        }
-
-        this.bob = this.bob + (g - this.bob) * 0.4F;
+        this.updateBob();
 
         try (Zone zone = Profiler.get().zone("push")) {
             this.pushEntities();
         }
     }
 
-    /**
-     * Updates the entity motion clientside, called by packets from the server
-     */
     @Override
-    public void lerpMotion(double x, double y, double z) {
-        this.lerpDeltaMovement = new Vec3(x, y, z);
+    public void lerpMotion(Vec3 deltaMovement) {
+        this.lerpDeltaMovement = deltaMovement;
         this.lerpDeltaMovementSteps = this.getType().updateInterval() + 1;
     }
 

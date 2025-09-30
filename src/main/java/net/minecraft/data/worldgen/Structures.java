@@ -347,7 +347,7 @@ public class Structures {
                 ConstantHeight.of(VerticalAnchor.absolute(-27)),
                 false,
                 Optional.empty(),
-                116,
+                new JigsawStructure.MaxDistance(116),
                 List.of(),
                 JigsawStructure.DEFAULT_DIMENSION_PADDING,
                 JigsawStructure.DEFAULT_LIQUID_SETTINGS
@@ -389,7 +389,7 @@ public class Structures {
                 UniformHeight.of(VerticalAnchor.absolute(-40), VerticalAnchor.absolute(-20)),
                 false,
                 Optional.empty(),
-                116,
+                new JigsawStructure.MaxDistance(116),
                 TrialChambersStructurePools.ALIAS_BINDINGS,
                 new DimensionPadding(10),
                 LiquidSettings.IGNORE_WATERLOGGING

@@ -97,7 +97,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
 
     @Override
     public MerchantOffers getOffers() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             throw new IllegalStateException("Cannot load Villager offers on the client");
         }
 
@@ -139,7 +139,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
      */
     @Override
     public void notifyTradeUpdated(ItemStack stack) {
-        if (!this.level().isClientSide && this.ambientSoundTime > -this.getAmbientSoundInterval() + 20) {
+        if (!this.level().isClientSide() && this.ambientSoundTime > -this.getAmbientSoundInterval() + 20) {
             this.ambientSoundTime = -this.getAmbientSoundInterval();
             this.makeSound(this.getTradeUpdatedSound(!stack.isEmpty()));
         }
@@ -161,7 +161,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             MerchantOffers merchantOffers = this.getOffers();
             if (!merchantOffers.isEmpty()) {
                 output.store("Offers", MerchantOffers.CODEC, merchantOffers);
@@ -250,7 +250,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
 
     @Override
     public boolean isClientSide() {
-        return this.level().isClientSide;
+        return this.level().isClientSide();
     }
 
     @Override

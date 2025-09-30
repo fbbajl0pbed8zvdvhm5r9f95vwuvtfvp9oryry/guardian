@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
@@ -71,8 +72,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     protected void init() {
         super.init();
         this.beaconButtons.clear();
-        this.addBeaconButton(new BeaconScreen.BeaconConfirmButton(this.leftPos + 164, this.topPos + 107));
-        this.addBeaconButton(new BeaconScreen.BeaconCancelButton(this.leftPos + 190, this.topPos + 107));
 
         for (int i = 0; i <= 2; i++) {
             int j = BeaconBlockEntity.BEACON_EFFECTS.get(i).size();
@@ -107,6 +106,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         );
         beaconPowerButton3.visible = false;
         this.addBeaconButton(beaconPowerButton3);
+        this.addBeaconButton(new BeaconScreen.BeaconConfirmButton(this.leftPos + 164, this.topPos + 107));
+        this.addBeaconButton(new BeaconScreen.BeaconCancelButton(this.leftPos + 190, this.topPos + 107));
     }
 
     @Override
@@ -164,7 +165,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(InputWithModifiers input) {
             BeaconScreen.this.minecraft.player.closeContainer();
         }
 
@@ -180,7 +181,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(InputWithModifiers input) {
             BeaconScreen.this.minecraft
                 .getConnection()
                 .send(new ServerboundSetBeaconPacket(Optional.ofNullable(BeaconScreen.this.primary), Optional.ofNullable(BeaconScreen.this.secondary)));
@@ -218,7 +219,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(InputWithModifiers input) {
             if (!this.isSelected()) {
                 if (this.isPrimary) {
                     BeaconScreen.this.primary = this.effect;
@@ -298,6 +299,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         protected BeaconSpriteScreenButton(int x, int y, ResourceLocation sprite, Component message) {
             super(x, y, message);
+            this.setTooltip(Tooltip.create(message));
             this.sprite = sprite;
         }
 

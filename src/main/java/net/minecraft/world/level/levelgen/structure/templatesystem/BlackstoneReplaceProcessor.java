@@ -38,7 +38,7 @@ public class BlackstoneReplaceProcessor extends StructureProcessor {
         map.put(Blocks.MOSSY_COBBLESTONE_WALL, Blocks.BLACKSTONE_WALL);
         map.put(Blocks.CHISELED_STONE_BRICKS, Blocks.CHISELED_POLISHED_BLACKSTONE);
         map.put(Blocks.CRACKED_STONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);
-        map.put(Blocks.IRON_BARS, Blocks.CHAIN);
+        map.put(Blocks.IRON_BARS, Blocks.IRON_CHAIN);
     });
 
     private BlackstoneReplaceProcessor() {

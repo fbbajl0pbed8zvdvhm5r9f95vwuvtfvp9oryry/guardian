@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.InputType;
@@ -7,7 +8,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.navigation.CommonInputs;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -28,6 +30,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     private static final int HANDLE_HALF_WIDTH = 4;
     protected double value;
     private boolean canChangeValue;
+    private boolean dragging;
 
     public AbstractSliderButton(int x, int y, int width, int height, Component message, double value) {
         super(x, y, width, height, message);
@@ -52,7 +55,11 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused"));
+                if (this.canChangeValue) {
+                    narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused"));
+                } else {
+                    narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused.keyboard_cannot_change_value"));
+                }
             } else {
                 narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.hovered"));
             }
@@ -76,11 +83,15 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         );
         int i = ARGB.color(this.alpha, this.active ? -1 : -6250336);
         this.renderScrollingString(guiGraphics, minecraft.font, 2, i);
+        if (this.isHovered()) {
+            guiGraphics.requestCursor(this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
+        }
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        this.setValueFromMouse(mouseX);
+    public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
+        this.dragging = this.active;
+        this.setValueFromMouse(event);
     }
 
     @Override
@@ -96,25 +107,17 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         }
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (CommonInputs.selected(keyCode)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isSelection()) {
             this.canChangeValue = !this.canChangeValue;
             return true;
         }
 
         if (this.canChangeValue) {
-            boolean bl = keyCode == 263;
-            if (bl || keyCode == 262) {
+            boolean bl = event.isLeft();
+            boolean bl2 = event.isRight();
+            if (bl || bl2) {
                 float f = bl ? -1.0F : 1.0F;
                 this.setValue(this.value + f / (this.width - 8));
                 return true;
@@ -124,8 +127,8 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         return false;
     }
 
-    private void setValueFromMouse(double mouseX) {
-        this.setValue((mouseX - (this.getX() + 4)) / (this.width - 8));
+    private void setValueFromMouse(MouseButtonEvent event) {
+        this.setValue((event.x() - (this.getX() + 4)) / (this.width - 8));
     }
 
     private void setValue(double value) {
@@ -139,9 +142,9 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-        this.setValueFromMouse(mouseX);
-        super.onDrag(mouseX, mouseY, dragX, dragY);
+    protected void onDrag(MouseButtonEvent event, double mouseX, double mouseY) {
+        this.setValueFromMouse(event);
+        super.onDrag(event, mouseX, mouseY);
     }
 
     @Override
@@ -149,7 +152,8 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
 
     @Override
-    public void onRelease(double mouseX, double mouseY) {
+    public void onRelease(MouseButtonEvent event) {
+        this.dragging = false;
         super.playDownSound(Minecraft.getInstance().getSoundManager());
     }
 

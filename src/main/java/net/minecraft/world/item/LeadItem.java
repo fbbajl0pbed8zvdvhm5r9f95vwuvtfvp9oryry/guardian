@@ -28,7 +28,7 @@ public class LeadItem extends Item {
         BlockState blockState = level.getBlockState(blockPos);
         if (blockState.is(BlockTags.FENCES)) {
             Player player = context.getPlayer();
-            if (!level.isClientSide && player != null) {
+            if (!level.isClientSide() && player != null) {
                 return bindPlayerMobs(player, level, blockPos);
             }
         }

@@ -16,9 +16,9 @@ public class ClipboardManager {
     public static final int FORMAT_UNAVAILABLE = 65545;
     private final ByteBuffer clipboardScratchBuffer = BufferUtils.createByteBuffer(8192);
 
-    public String getClipboard(long window, GLFWErrorCallbackI errorCallback) {
+    public String getClipboard(Window window, GLFWErrorCallbackI errorCallback) {
         GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(errorCallback);
-        String string = GLFW.glfwGetClipboardString(window);
+        String string = GLFW.glfwGetClipboardString(window.handle());
         string = string != null ? StringDecomposer.filterBrokenSurrogates(string) : "";
         GLFWErrorCallback gLFWErrorCallback2 = GLFW.glfwSetErrorCallback(gLFWErrorCallback);
         if (gLFWErrorCallback2 != null) {
@@ -28,16 +28,16 @@ public class ClipboardManager {
         return string;
     }
 
-    private static void pushClipboard(long window, ByteBuffer buffer, byte[] clipboardContent) {
+    private static void pushClipboard(Window window, ByteBuffer buffer, byte[] bytes) {
         buffer.clear();
-        buffer.put(clipboardContent);
+        buffer.put(bytes);
         buffer.put((byte)0);
         buffer.flip();
-        GLFW.glfwSetClipboardString(window, buffer);
+        GLFW.glfwSetClipboardString(window.handle(), buffer);
     }
 
-    public void setClipboard(long window, String clipboardContent) {
-        byte[] bs = clipboardContent.getBytes(Charsets.UTF_8);
+    public void setClipboard(Window window, String clipboard) {
+        byte[] bs = clipboard.getBytes(Charsets.UTF_8);
         int i = bs.length + 1;
         if (i < this.clipboardScratchBuffer.capacity()) {
             pushClipboard(window, this.clipboardScratchBuffer, bs);

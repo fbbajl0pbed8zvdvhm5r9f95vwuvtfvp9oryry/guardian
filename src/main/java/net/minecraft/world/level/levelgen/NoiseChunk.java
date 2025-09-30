@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,9 +33,9 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     final List<NoiseChunk.NoiseInterpolator> interpolators;
     final List<NoiseChunk.CacheAllInCell> cellCaches;
     private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
-    private final Long2IntMap preliminarySurfaceLevel = new Long2IntOpenHashMap();
+    private final Long2IntMap preliminarySurfaceLevelCache = new Long2IntOpenHashMap();
     private final Aquifer aquifer;
-    private final DensityFunction initialDensityNoJaggedness;
+    private final DensityFunction preliminarySurfaceLevel;
     private final NoiseChunk.BlockStateFiller blockStateRule;
     private final Blender blender;
     private final NoiseChunk.FlatCache blendAlpha;
@@ -122,22 +123,27 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.beardifier = beardifier;
         this.blendAlpha = new NoiseChunk.FlatCache(new NoiseChunk.BlendAlpha(), false);
         this.blendOffset = new NoiseChunk.FlatCache(new NoiseChunk.BlendOffset(), false);
+        if (!blendifier.isEmpty()) {
+            for (int i = 0; i <= this.noiseSizeXZ; i++) {
+                int j = this.firstNoiseX + i;
+                int k = QuartPos.toBlock(j);
 
-        for (int i = 0; i <= this.noiseSizeXZ; i++) {
-            int j = this.firstNoiseX + i;
-            int k = QuartPos.toBlock(j);
-
-            for (int l = 0; l <= this.noiseSizeXZ; l++) {
-                int m = this.firstNoiseZ + l;
-                int n = QuartPos.toBlock(m);
-                Blender.BlendingOutput blendingOutput = blendifier.blendOffsetAndFactor(k, n);
-                this.blendAlpha.values[i][l] = blendingOutput.alpha();
-                this.blendOffset.values[i][l] = blendingOutput.blendingOffset();
+                for (int l = 0; l <= this.noiseSizeXZ; l++) {
+                    int m = this.firstNoiseZ + l;
+                    int n = QuartPos.toBlock(m);
+                    Blender.BlendingOutput blendingOutput = blendifier.blendOffsetAndFactor(k, n);
+                    this.blendAlpha.values[i + l * this.blendAlpha.sizeXZ] = blendingOutput.alpha();
+                    this.blendOffset.values[i + l * this.blendOffset.sizeXZ] = blendingOutput.blendingOffset();
+                }
             }
+        } else {
+            Arrays.fill(this.blendAlpha.values, 1.0);
+            Arrays.fill(this.blendOffset.values, 0.0);
         }
 
         NoiseRouter noiseRouter = random.router();
         NoiseRouter noiseRouter2 = noiseRouter.mapAll(this::wrap);
+        this.preliminarySurfaceLevel = noiseRouter2.preliminarySurfaceLevel();
         if (!noiseGeneratorSettings.isAquifersEnabled()) {
             this.aquifer = Aquifer.createDisabled(fluidPicker);
         } else {
@@ -159,7 +165,6 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         }
 
         this.blockStateRule = new MaterialRuleList(list.toArray(new NoiseChunk.BlockStateFiller[0]));
-        this.initialDensityNoJaggedness = noiseRouter2.initialDensityWithoutJaggedness();
     }
 
     protected Climate.Sampler cachedClimateSampler(NoiseRouter noiseRouter, List<Climate.ParameterPoint> points) {
@@ -194,24 +199,31 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         return this.cellStartBlockZ + this.inCellZ;
     }
 
+    public int maxPreliminarySurfaceLevel(int minX, int minZ, int maxX, int maxZ) {
+        int i = Integer.MIN_VALUE;
+
+        for (int j = minZ; j <= maxZ; j += 4) {
+            for (int k = minX; k <= maxX; k += 4) {
+                int l = this.preliminarySurfaceLevel(k, j);
+                if (l > i) {
+                    i = l;
+                }
+            }
+        }
+
+        return i;
+    }
+
     public int preliminarySurfaceLevel(int x, int z) {
         int i = QuartPos.toBlock(QuartPos.fromBlock(x));
         int j = QuartPos.toBlock(QuartPos.fromBlock(z));
-        return this.preliminarySurfaceLevel.computeIfAbsent(ColumnPos.asLong(i, j), this::computePreliminarySurfaceLevel);
+        return this.preliminarySurfaceLevelCache.computeIfAbsent(ColumnPos.asLong(i, j), this::computePreliminarySurfaceLevel);
     }
 
     private int computePreliminarySurfaceLevel(long packedChunkPos) {
         int i = ColumnPos.getX(packedChunkPos);
         int j = ColumnPos.getZ(packedChunkPos);
-        int k = this.noiseSettings.minY();
-
-        for (int l = k + this.noiseSettings.height(); l >= k; l -= this.cellHeight) {
-            if (this.initialDensityNoJaggedness.compute(new DensityFunction.SinglePointContext(i, l, j)) > 0.390625) {
-                return l;
-            }
-        }
-
-        return Integer.MAX_VALUE;
+        return Mth.floor(this.preliminarySurfaceLevel.compute(new DensityFunction.SinglePointContext(i, 0, j)));
     }
 
     @Override
@@ -619,11 +631,13 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
 
     class FlatCache implements DensityFunctions.MarkerOrMarked, NoiseChunk.NoiseChunkDensityFunction {
         private final DensityFunction noiseFiller;
-        final double[][] values;
+        final double[] values;
+        final int sizeXZ;
 
         FlatCache(final DensityFunction noiseFiller, final boolean computeValues) {
             this.noiseFiller = noiseFiller;
-            this.values = new double[NoiseChunk.this.noiseSizeXZ + 1][NoiseChunk.this.noiseSizeXZ + 1];
+            this.sizeXZ = NoiseChunk.this.noiseSizeXZ + 1;
+            this.values = new double[this.sizeXZ * this.sizeXZ];
             if (computeValues) {
                 for (int i = 0; i <= NoiseChunk.this.noiseSizeXZ; i++) {
                     int j = NoiseChunk.this.firstNoiseX + i;
@@ -632,7 +646,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
                     for (int l = 0; l <= NoiseChunk.this.noiseSizeXZ; l++) {
                         int m = NoiseChunk.this.firstNoiseZ + l;
                         int n = QuartPos.toBlock(m);
-                        this.values[i][l] = noiseFiller.compute(new DensityFunction.SinglePointContext(k, 0, n));
+                        this.values[i + l * this.sizeXZ] = noiseFiller.compute(new DensityFunction.SinglePointContext(k, 0, n));
                     }
                 }
             }
@@ -644,8 +658,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             int j = QuartPos.fromBlock(context.blockZ());
             int k = i - NoiseChunk.this.firstNoiseX;
             int l = j - NoiseChunk.this.firstNoiseZ;
-            int m = this.values.length;
-            return k >= 0 && l >= 0 && k < m && l < m ? this.values[k][l] : this.noiseFiller.compute(context);
+            return k >= 0 && l >= 0 && k < this.sizeXZ && l < this.sizeXZ ? this.values[k + l * this.sizeXZ] : this.noiseFiller.compute(context);
         }
 
         @Override

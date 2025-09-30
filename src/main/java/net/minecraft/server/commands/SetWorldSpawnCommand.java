@@ -3,27 +3,32 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.AngleArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.arguments.coordinates.Coordinates;
+import net.minecraft.commands.arguments.coordinates.RotationArgument;
+import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.phys.Vec2;
 
 public class SetWorldSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("setworldspawn")
                 .requires(Commands.hasPermission(2))
-                .executes(commandContext -> setSpawn(commandContext.getSource(), BlockPos.containing(commandContext.getSource().getPosition()), 0.0F))
+                .executes(context -> setSpawn(context.getSource(), BlockPos.containing(context.getSource().getPosition()), WorldCoordinates.ZERO_ROTATION))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
-                        .executes(context -> setSpawn(context.getSource(), BlockPosArgument.getSpawnablePos(context, "pos"), 0.0F))
+                        .executes(context -> setSpawn(context.getSource(), BlockPosArgument.getSpawnablePos(context, "pos"), WorldCoordinates.ZERO_ROTATION))
                         .then(
-                            Commands.argument("angle", AngleArgument.angle())
+                            Commands.argument("rotation", RotationArgument.rotation())
                                 .executes(
                                     context -> setSpawn(
-                                        context.getSource(), BlockPosArgument.getSpawnablePos(context, "pos"), AngleArgument.getAngle(context, "angle")
+                                        context.getSource(),
+                                        BlockPosArgument.getSpawnablePos(context, "pos"),
+                                        RotationArgument.getRotation(context, "rotation")
                                     )
                                 )
                         )
@@ -31,16 +36,19 @@ public class SetWorldSpawnCommand {
         );
     }
 
-    private static int setSpawn(CommandSourceStack source, BlockPos pos, float angle) {
+    private static int setSpawn(CommandSourceStack source, BlockPos pos, Coordinates rotation) {
         ServerLevel serverLevel = source.getLevel();
-        if (serverLevel.dimension() != Level.OVERWORLD) {
-            source.sendFailure(Component.translatable("commands.setworldspawn.failure.not_overworld"));
-            return 0;
-        } else {
-            serverLevel.setDefaultSpawnPos(pos, angle);
-            source.sendSuccess(() -> Component.translatable("commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), angle), true);
-            return 1;
-        }
+        Vec2 vec2 = rotation.getRotation(source);
+        float f = vec2.y;
+        float g = vec2.x;
+        serverLevel.setRespawnData(LevelData.RespawnData.of(serverLevel.dimension(), pos, f, g));
+        source.sendSuccess(
+            () -> Component.translatable(
+                "commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), f, g, serverLevel.dimension().location().toString()
+            ),
+            true
+        );
+        return 1;
     }
 }
 

@@ -8,8 +8,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.AdultAndBabyModelPair;
 import net.minecraft.client.model.CowModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.CowRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Cow;
@@ -50,10 +51,10 @@ public class CowRenderer extends MobRenderer<Cow, CowRenderState, CowModel> {
         reusedState.variant = entity.getVariant().value();
     }
 
-    public void render(CowRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(CowRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         if (renderState.variant != null) {
             this.model = this.models.get(renderState.variant.modelAndTexture().model()).getModel(renderState.isBaby);
-            super.render(renderState, poseStack, bufferSource, packedLight);
+            super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
         }
     }
 }

@@ -1,6 +1,5 @@
 package net.minecraft.client.main;
 
-import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.blaze3d.platform.DisplayData;
 import java.io.File;
 import java.net.Proxy;
@@ -59,6 +58,7 @@ public class GameConfig {
         public final boolean disableChat;
         public final boolean captureTracyImages;
         public final boolean renderDebugLabels;
+        public final boolean offlineDeveloperMode;
 
         public GameData(
             boolean demo,
@@ -67,7 +67,8 @@ public class GameConfig {
             boolean disableMultiplayer,
             boolean disableChat,
             boolean captureTracyImages,
-            boolean renderDebugLabels
+            boolean renderDebugLabels,
+            boolean offlineDeveloperMode
         ) {
             this.demo = demo;
             this.launchVersion = launchVersion;
@@ -76,6 +77,7 @@ public class GameConfig {
             this.disableChat = disableChat;
             this.captureTracyImages = captureTracyImages;
             this.renderDebugLabels = renderDebugLabels;
+            this.offlineDeveloperMode = offlineDeveloperMode;
         }
     }
 
@@ -132,14 +134,10 @@ public class GameConfig {
     @Environment(EnvType.CLIENT)
     public static class UserData {
         public final User user;
-        public final PropertyMap userProperties;
-        public final PropertyMap profileProperties;
         public final Proxy proxy;
 
-        public UserData(User user, PropertyMap userProperties, PropertyMap profileProperties, Proxy proxy) {
+        public UserData(User user, Proxy proxy) {
             this.user = user;
-            this.userProperties = userProperties;
-            this.profileProperties = profileProperties;
             this.proxy = proxy;
         }
     }

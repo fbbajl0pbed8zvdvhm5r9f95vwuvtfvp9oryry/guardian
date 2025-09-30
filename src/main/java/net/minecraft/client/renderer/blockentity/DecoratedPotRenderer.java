@@ -1,11 +1,11 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -17,10 +17,17 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.DecoratedPotRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
@@ -31,7 +38,8 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity> {
+public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity, DecoratedPotRenderState> {
+    private final MaterialSet materials;
     private static final String NECK = "neck";
     private static final String FRONT = "front";
     private static final String BACK = "back";
@@ -49,10 +57,15 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     private static final float WOBBLE_AMPLITUDE = 0.125F;
 
     public DecoratedPotRenderer(BlockEntityRendererProvider.Context context) {
-        this(context.getModelSet());
+        this(context.entityModelSet(), context.materials());
     }
 
-    public DecoratedPotRenderer(EntityModelSet modelSet) {
+    public DecoratedPotRenderer(SpecialModelRenderer.BakingContext context) {
+        this(context.entityModelSet(), context.materials());
+    }
+
+    public DecoratedPotRenderer(EntityModelSet modelSet, MaterialSet materials) {
+        this.materials = materials;
         ModelPart modelPart = modelSet.bakeLayer(ModelLayers.DECORATED_POT_BASE);
         this.neck = modelPart.getChild("neck");
         this.top = modelPart.getChild("top");
@@ -108,60 +121,115 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         return Sheets.DECORATED_POT_SIDE;
     }
 
-    public void render(
+    public DecoratedPotRenderState createRenderState() {
+        return new DecoratedPotRenderState();
+    }
+
+    public void extractRenderState(
         DecoratedPotBlockEntity blockEntity,
+        DecoratedPotRenderState renderState,
         float partialTick,
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int packedLight,
-        int packedOverlay,
-        Vec3 cameraPos
+        Vec3 cameraPosition,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
     ) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
+        renderState.decorations = blockEntity.getDecorations();
+        renderState.direction = blockEntity.getDirection();
+        DecoratedPotBlockEntity.WobbleStyle wobbleStyle = blockEntity.lastWobbleStyle;
+        if (wobbleStyle != null && blockEntity.getLevel() != null) {
+            renderState.wobbleProgress = ((float)(blockEntity.getLevel().getGameTime() - blockEntity.wobbleStartedAtTick) + partialTick) / wobbleStyle.duration;
+        } else {
+            renderState.wobbleProgress = 0.0F;
+        }
+    }
+
+    public void submit(DecoratedPotRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
-        Direction direction = blockEntity.getDirection();
+        Direction direction = renderState.direction;
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - direction.toYRot()));
         poseStack.translate(-0.5, 0.0, -0.5);
-        DecoratedPotBlockEntity.WobbleStyle wobbleStyle = blockEntity.lastWobbleStyle;
-        if (wobbleStyle != null && blockEntity.getLevel() != null) {
-            float f = ((float)(blockEntity.getLevel().getGameTime() - blockEntity.wobbleStartedAtTick) + partialTick) / wobbleStyle.duration;
-            if (f >= 0.0F && f <= 1.0F) {
-                if (wobbleStyle == DecoratedPotBlockEntity.WobbleStyle.POSITIVE) {
-                    float g = 0.015625F;
-                    float h = f * (float) (Math.PI * 2);
-                    float i = -1.5F * (Mth.cos(h) + 0.5F) * Mth.sin(h / 2.0F);
-                    poseStack.rotateAround(Axis.XP.rotation(i * 0.015625F), 0.5F, 0.0F, 0.5F);
-                    float j = Mth.sin(h);
-                    poseStack.rotateAround(Axis.ZP.rotation(j * 0.015625F), 0.5F, 0.0F, 0.5F);
-                } else {
-                    float k = Mth.sin(-f * 3.0F * (float) Math.PI) * 0.125F;
-                    float l = 1.0F - f;
-                    poseStack.rotateAround(Axis.YP.rotation(k * l), 0.5F, 0.0F, 0.5F);
-                }
+        if (renderState.wobbleProgress >= 0.0F && renderState.wobbleProgress <= 1.0F) {
+            if (renderState.wobbleStyle == DecoratedPotBlockEntity.WobbleStyle.POSITIVE) {
+                float f = 0.015625F;
+                float g = renderState.wobbleProgress * (float) (Math.PI * 2);
+                float h = -1.5F * (Mth.cos(g) + 0.5F) * Mth.sin(g / 2.0F);
+                poseStack.rotateAround(Axis.XP.rotation(h * 0.015625F), 0.5F, 0.0F, 0.5F);
+                float i = Mth.sin(g);
+                poseStack.rotateAround(Axis.ZP.rotation(i * 0.015625F), 0.5F, 0.0F, 0.5F);
+            } else {
+                float j = Mth.sin(-renderState.wobbleProgress * 3.0F * (float) Math.PI) * 0.125F;
+                float k = 1.0F - renderState.wobbleProgress;
+                poseStack.rotateAround(Axis.YP.rotation(j * k), 0.5F, 0.0F, 0.5F);
             }
         }
 
-        this.render(poseStack, bufferSource, packedLight, packedOverlay, blockEntity.getDecorations());
+        this.submit(poseStack, nodeCollector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, renderState.decorations, 0);
         poseStack.popPose();
     }
 
-    public void renderInHand(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, PotDecorations decorations) {
-        this.render(poseStack, bufferSource, packedLight, packedOverlay, decorations);
-    }
-
-    private void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, PotDecorations decorations) {
-        VertexConsumer vertexConsumer = Sheets.DECORATED_POT_BASE.buffer(bufferSource, RenderType::entitySolid);
-        this.neck.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-        this.top.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-        this.bottom.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-        this.renderSide(this.frontSide, poseStack, bufferSource, packedLight, packedOverlay, getSideMaterial(decorations.front()));
-        this.renderSide(this.backSide, poseStack, bufferSource, packedLight, packedOverlay, getSideMaterial(decorations.back()));
-        this.renderSide(this.leftSide, poseStack, bufferSource, packedLight, packedOverlay, getSideMaterial(decorations.left()));
-        this.renderSide(this.rightSide, poseStack, bufferSource, packedLight, packedOverlay, getSideMaterial(decorations.right()));
-    }
-
-    private void renderSide(ModelPart modelPart, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, Material material) {
-        modelPart.render(poseStack, material.buffer(buffer, RenderType::entitySolid), packedLight, packedOverlay);
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, int packedOverlay, PotDecorations decorations, int outlineColor) {
+        RenderType renderType = Sheets.DECORATED_POT_BASE.renderType(RenderType::entitySolid);
+        TextureAtlasSprite textureAtlasSprite = this.materials.get(Sheets.DECORATED_POT_BASE);
+        nodeCollector.submitModelPart(this.neck, poseStack, renderType, packedLight, packedOverlay, textureAtlasSprite, false, false, -1, null, outlineColor);
+        nodeCollector.submitModelPart(this.top, poseStack, renderType, packedLight, packedOverlay, textureAtlasSprite, false, false, -1, null, outlineColor);
+        nodeCollector.submitModelPart(this.bottom, poseStack, renderType, packedLight, packedOverlay, textureAtlasSprite, false, false, -1, null, outlineColor);
+        Material material = getSideMaterial(decorations.front());
+        nodeCollector.submitModelPart(
+            this.frontSide,
+            poseStack,
+            material.renderType(RenderType::entitySolid),
+            packedLight,
+            packedOverlay,
+            this.materials.get(material),
+            false,
+            false,
+            -1,
+            null,
+            outlineColor
+        );
+        Material material2 = getSideMaterial(decorations.back());
+        nodeCollector.submitModelPart(
+            this.backSide,
+            poseStack,
+            material2.renderType(RenderType::entitySolid),
+            packedLight,
+            packedOverlay,
+            this.materials.get(material2),
+            false,
+            false,
+            -1,
+            null,
+            outlineColor
+        );
+        Material material3 = getSideMaterial(decorations.left());
+        nodeCollector.submitModelPart(
+            this.leftSide,
+            poseStack,
+            material3.renderType(RenderType::entitySolid),
+            packedLight,
+            packedOverlay,
+            this.materials.get(material3),
+            false,
+            false,
+            -1,
+            null,
+            outlineColor
+        );
+        Material material4 = getSideMaterial(decorations.right());
+        nodeCollector.submitModelPart(
+            this.rightSide,
+            poseStack,
+            material4.renderType(RenderType::entitySolid),
+            packedLight,
+            packedOverlay,
+            this.materials.get(material4),
+            false,
+            false,
+            -1,
+            null,
+            outlineColor
+        );
     }
 
     public void getExtents(Set<Vector3f> output) {

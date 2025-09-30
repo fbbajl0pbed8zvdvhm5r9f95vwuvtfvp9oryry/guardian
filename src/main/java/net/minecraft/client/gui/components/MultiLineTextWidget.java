@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.SingleKeyCache;
@@ -80,16 +81,15 @@ public class MultiLineTextWidget extends AbstractStringWidget {
         int k = 9;
         int l = this.getColor();
         if (this.centered) {
-            multiLineLabel.renderCentered(guiGraphics, i + this.getWidth() / 2, j, k, l);
+            int m = i + this.getWidth() / 2;
+            multiLineLabel.render(guiGraphics, MultiLineLabel.Align.CENTER, m, j, k, true, l);
         } else {
-            multiLineLabel.renderLeftAligned(guiGraphics, i, j, k, l);
+            multiLineLabel.render(guiGraphics, MultiLineLabel.Align.LEFT, i, j, k, true, l);
         }
 
-        if (this.allowHoverComponents) {
+        if (this.isHovered() && this.allowHoverComponents) {
             Style style = this.getComponentStyleAt(mouseX, mouseY);
-            if (this.isHovered()) {
-                guiGraphics.renderComponentHoverEffect(this.getFont(), style, mouseX, mouseY);
-            }
+            guiGraphics.renderComponentHoverEffect(this.getFont(), style, mouseX, mouseY);
         }
     }
 
@@ -99,22 +99,25 @@ public class MultiLineTextWidget extends AbstractStringWidget {
         int i = this.getX();
         int j = this.getY();
         int k = 9;
-        return this.centered
-            ? multiLineLabel.getStyleAtCentered(i + this.getWidth() / 2, j, k, mouseX, mouseY)
-            : multiLineLabel.getStyleAtLeftAligned(i, j, k, mouseX, mouseY);
+        if (this.centered) {
+            int l = i + this.getWidth() / 2;
+            return multiLineLabel.getStyle(MultiLineLabel.Align.CENTER, l, j, k, mouseX, mouseY);
+        } else {
+            return multiLineLabel.getStyle(MultiLineLabel.Align.LEFT, i, j, k, mouseX, mouseY);
+        }
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
+    public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         if (this.componentClickHandler != null) {
-            Style style = this.getComponentStyleAt(mouseX, mouseY);
+            Style style = this.getComponentStyleAt(event.x(), event.y());
             if (style != null) {
                 this.componentClickHandler.accept(style);
                 return;
             }
         }
 
-        super.onClick(mouseX, mouseY);
+        super.onClick(event, isDoubleClick);
     }
 
     private MultiLineTextWidget.CacheKey getFreshCacheKey() {

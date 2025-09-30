@@ -14,11 +14,9 @@ import net.minecraft.client.renderer.entity.state.WitchRenderState;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class WitchModel extends EntityModel<WitchRenderState> implements HeadedModel, VillagerLikeModel {
+public class WitchModel extends EntityModel<WitchRenderState> implements HeadedModel, VillagerLikeModel<WitchRenderState> {
     protected final ModelPart nose;
     private final ModelPart head;
-    private final ModelPart hat;
-    private final ModelPart hatRim;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
     private final ModelPart arms;
@@ -26,8 +24,6 @@ public class WitchModel extends EntityModel<WitchRenderState> implements HeadedM
     public WitchModel(ModelPart root) {
         super(root);
         this.head = root.getChild("head");
-        this.hat = this.head.getChild("hat");
-        this.hatRim = this.hat.getChild("hat_rim");
         this.nose = this.head.getChild("nose");
         this.rightLeg = root.getChild("right_leg");
         this.leftLeg = root.getChild("left_leg");
@@ -91,15 +87,7 @@ public class WitchModel extends EntityModel<WitchRenderState> implements HeadedM
         return this.head;
     }
 
-    @Override
-    public void hatVisible(boolean hatVisible) {
-        this.head.visible = hatVisible;
-        this.hat.visible = hatVisible;
-        this.hatRim.visible = hatVisible;
-    }
-
-    @Override
-    public void translateToArms(PoseStack poseStack) {
+    public void translateToArms(WitchRenderState renderState, PoseStack poseStack) {
         this.root.translateAndRotate(poseStack);
         this.arms.translateAndRotate(poseStack);
     }

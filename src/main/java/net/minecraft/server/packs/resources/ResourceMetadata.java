@@ -1,6 +1,5 @@
 package net.minecraft.server.packs.resources;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.serialization.JsonOps;
@@ -10,7 +9,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.util.GsonHelper;
 
@@ -43,37 +44,12 @@ public interface ResourceMetadata {
 
     <T> Optional<T> getSection(MetadataSectionType<T> type);
 
-    default ResourceMetadata copySections(Collection<MetadataSectionType<?>> serializers) {
-        ResourceMetadata.Builder builder = new ResourceMetadata.Builder();
-
-        for (MetadataSectionType<?> metadataSectionType : serializers) {
-            this.copySection(builder, metadataSectionType);
-        }
-
-        return builder.build();
+    default <T> Optional<MetadataSectionType.WithValue<T>> getTypedSection(MetadataSectionType<T> type) {
+        return this.getSection(type).map(type::withValue);
     }
 
-    private <T> void copySection(ResourceMetadata.Builder builder, MetadataSectionType<T> type) {
-        this.getSection(type).ifPresent(object -> builder.put(type, (T)object));
-    }
-
-    class Builder {
-        private final ImmutableMap.Builder<MetadataSectionType<?>, Object> map = ImmutableMap.builder();
-
-        public <T> ResourceMetadata.Builder put(MetadataSectionType<T> type, T value) {
-            this.map.put(type, value);
-            return this;
-        }
-
-        public ResourceMetadata build() {
-            final ImmutableMap<MetadataSectionType<?>, Object> immutableMap = this.map.build();
-            return immutableMap.isEmpty() ? ResourceMetadata.EMPTY : new ResourceMetadata() {
-                @Override
-                public <T> Optional<T> getSection(MetadataSectionType<T> type) {
-                    return Optional.ofNullable((T)immutableMap.get(type));
-                }
-            };
-        }
+    default List<MetadataSectionType.WithValue<?>> getTypedSections(Collection<MetadataSectionType<?>> types) {
+        return types.stream().map(this::getTypedSection).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
     }
 }
 

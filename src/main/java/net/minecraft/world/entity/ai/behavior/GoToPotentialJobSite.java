@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -47,7 +46,7 @@ public class GoToPotentialJobSite extends Behavior<Villager> {
                     poiManager.release(blockPos);
                 }
 
-                DebugPackets.sendPoiTicketCountPacket(level, blockPos);
+                level.debugSynchronizers().updatePoi(blockPos);
             }
         });
         entity.getBrain().eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);

@@ -195,16 +195,16 @@ public class DataPackCommand {
         }
 
         PackMetadataSection packMetadataSection = new PackMetadataSection(
-            description, SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA), Optional.empty()
+            description, SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA).minorRange()
         );
-        DataResult<JsonElement> dataResult = PackMetadataSection.CODEC.encodeStart(JsonOps.INSTANCE, packMetadataSection);
+        DataResult<JsonElement> dataResult = PackMetadataSection.SERVER_TYPE.codec().encodeStart(JsonOps.INSTANCE, packMetadataSection);
         Optional<Error<JsonElement>> optional = dataResult.error();
         if (optional.isPresent()) {
             throw ERROR_PACK_METADATA_ENCODE_FAILURE.create(id, optional.get().message());
         }
 
         JsonObject jsonObject = new JsonObject();
-        jsonObject.add(PackMetadataSection.TYPE.name(), dataResult.getOrThrow());
+        jsonObject.add(PackMetadataSection.SERVER_TYPE.name(), dataResult.getOrThrow());
 
         try {
             Files.createDirectory(path2);

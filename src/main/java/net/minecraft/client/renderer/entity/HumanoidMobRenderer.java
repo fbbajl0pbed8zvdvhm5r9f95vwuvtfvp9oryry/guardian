@@ -30,7 +30,7 @@ public abstract class HumanoidMobRenderer<T extends Mob, S extends HumanoidRende
 
     public HumanoidMobRenderer(EntityRendererProvider.Context context, M adultModel, M babyModel, float shadowRadius, CustomHeadLayer.Transforms transforms) {
         super(context, adultModel, babyModel, shadowRadius);
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), transforms));
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache(), transforms));
         this.addLayer(new WingsLayer<>(this, context.getModelSet(), context.getEquipmentRenderer()));
         this.addLayer(new ItemInHandLayer<>(this));
     }

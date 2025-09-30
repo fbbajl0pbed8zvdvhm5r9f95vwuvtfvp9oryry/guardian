@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -10,12 +9,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -97,8 +97,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     private int quickCraftingButton;
     private boolean skipNextRelease;
     private int quickCraftingRemainder;
-    private long lastClickTime;
-    private int lastClickButton;
     private boolean doubleclick;
     private ItemStack lastQuickMoved = ItemStack.EMPTY;
 
@@ -205,7 +203,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(guiGraphics);
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         this.renderBg(guiGraphics, partialTick, mouseX, mouseY);
     }
 
@@ -352,32 +350,22 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return null;
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (super.mouseClicked(mouseX, mouseY, button)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (super.mouseClicked(event, isDoubleClick)) {
             return true;
         }
 
-        boolean bl = this.minecraft.options.keyPickItem.matchesMouse(button) && this.minecraft.player.hasInfiniteMaterials();
-        Slot slot = this.getHoveredSlot(mouseX, mouseY);
-        long l = Util.getMillis();
-        this.doubleclick = this.lastClickSlot == slot && l - this.lastClickTime < 250L && this.lastClickButton == button;
+        boolean bl = this.minecraft.options.keyPickItem.matchesMouse(event) && this.minecraft.player.hasInfiniteMaterials();
+        Slot slot = this.getHoveredSlot(event.x(), event.y());
+        this.doubleclick = this.lastClickSlot == slot && isDoubleClick;
         this.skipNextRelease = false;
-        if (button != 0 && button != 1 && !bl) {
-            this.checkHotbarMouseClicked(button);
+        if (event.button() != 0 && event.button() != 1 && !bl) {
+            this.checkHotbarMouseClicked(event);
         } else {
             int i = this.leftPos;
             int j = this.topPos;
-            boolean bl2 = this.hasClickedOutside(mouseX, mouseY, i, j, button);
+            boolean bl2 = this.hasClickedOutside(event.x(), event.y(), i, j);
             int k = -1;
             if (slot != null) {
                 k = slot.index;
@@ -397,20 +385,16 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     if (slot != null && slot.hasItem()) {
                         this.clickedSlot = slot;
                         this.draggingItem = ItemStack.EMPTY;
-                        this.isSplittingStack = button == 1;
+                        this.isSplittingStack = event.button() == 1;
                     } else {
                         this.clickedSlot = null;
                     }
                 } else if (!this.isQuickCrafting) {
                     if (this.menu.getCarried().isEmpty()) {
                         if (bl) {
-                            this.slotClicked(slot, k, button, ClickType.CLONE);
+                            this.slotClicked(slot, k, event.button(), ClickType.CLONE);
                         } else {
-                            boolean bl3 = k != -999
-                                && (
-                                    InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 340)
-                                        || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 344)
-                                );
+                            boolean bl3 = k != -999 && event.hasShiftDown();
                             ClickType clickType = ClickType.PICKUP;
                             if (bl3) {
                                 this.lastQuickMoved = slot != null && slot.hasItem() ? slot.getItem().copy() : ItemStack.EMPTY;
@@ -419,17 +403,17 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                                 clickType = ClickType.THROW;
                             }
 
-                            this.slotClicked(slot, k, button, clickType);
+                            this.slotClicked(slot, k, event.button(), clickType);
                         }
 
                         this.skipNextRelease = true;
                     } else {
                         this.isQuickCrafting = true;
-                        this.quickCraftingButton = button;
+                        this.quickCraftingButton = event.button();
                         this.quickCraftSlots.clear();
-                        if (button == 0) {
+                        if (event.button() == 0) {
                             this.quickCraftingType = 0;
-                        } else if (button == 1) {
+                        } else if (event.button() == 1) {
                             this.quickCraftingType = 1;
                         } else if (bl) {
                             this.quickCraftingType = 2;
@@ -440,47 +424,34 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
 
         this.lastClickSlot = slot;
-        this.lastClickTime = l;
-        this.lastClickButton = button;
         return true;
     }
 
-    private void checkHotbarMouseClicked(int keyCode) {
+    private void checkHotbarMouseClicked(MouseButtonEvent event) {
         if (this.hoveredSlot != null && this.menu.getCarried().isEmpty()) {
-            if (this.minecraft.options.keySwapOffhand.matchesMouse(keyCode)) {
+            if (this.minecraft.options.keySwapOffhand.matchesMouse(event)) {
                 this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 40, ClickType.SWAP);
                 return;
             }
 
             for (int i = 0; i < 9; i++) {
-                if (this.minecraft.options.keyHotbarSlots[i].matchesMouse(keyCode)) {
+                if (this.minecraft.options.keyHotbarSlots[i].matchesMouse(event)) {
                     this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, i, ClickType.SWAP);
                 }
             }
         }
     }
 
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
-        return mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + this.imageWidth || mouseY >= guiTop + this.imageHeight;
+    protected boolean hasClickedOutside(double x, double y, int left, int top) {
+        return x < left || y < top || x >= left + this.imageWidth || y >= top + this.imageHeight;
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        Slot slot = this.getHoveredSlot(mouseX, mouseY);
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
+        Slot slot = this.getHoveredSlot(event.x(), event.y());
         ItemStack itemStack = this.menu.getCarried();
         if (this.clickedSlot != null && this.minecraft.options.touchscreen().get()) {
-            if (button == 0 || button == 1) {
+            if (event.button() == 0 || event.button() == 1) {
                 if (this.draggingItem.isEmpty()) {
                     if (slot != this.clickedSlot && !this.clickedSlot.getItem().isEmpty()) {
                         this.draggingItem = this.clickedSlot.getItem().copy();
@@ -501,6 +472,8 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     }
                 }
             }
+
+            return true;
         } else if (this.isQuickCrafting
             && slot != null
             && !itemStack.isEmpty()
@@ -510,26 +483,18 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             && this.menu.canDragTo(slot)) {
             this.quickCraftSlots.add(slot);
             this.recalculateQuickCraftRemaining();
+            return true;
+        } else {
+            return slot == null && this.menu.getCarried().isEmpty() ? super.mouseDragged(event, mouseX, mouseY) : true;
         }
-
-        return true;
     }
 
-    /**
-     * Called when a mouse button is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was released.
-     */
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        Slot slot = this.getHoveredSlot(mouseX, mouseY);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        Slot slot = this.getHoveredSlot(event.x(), event.y());
         int i = this.leftPos;
         int j = this.topPos;
-        boolean bl = this.hasClickedOutside(mouseX, mouseY, i, j, button);
+        boolean bl = this.hasClickedOutside(event.x(), event.y(), i, j);
         int k = -1;
         if (slot != null) {
             k = slot.index;
@@ -539,8 +504,8 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             k = -999;
         }
 
-        if (this.doubleclick && slot != null && button == 0 && this.menu.canTakeItemForPickAll(ItemStack.EMPTY, slot)) {
-            if (hasShiftDown()) {
+        if (this.doubleclick && slot != null && event.button() == 0 && this.menu.canTakeItemForPickAll(ItemStack.EMPTY, slot)) {
+            if (event.hasShiftDown()) {
                 if (!this.lastQuickMoved.isEmpty()) {
                     for (Slot slot2 : this.menu.slots) {
                         if (slot2 != null
@@ -548,18 +513,17 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                             && slot2.hasItem()
                             && slot2.container == slot.container
                             && AbstractContainerMenu.canItemQuickReplace(slot2, this.lastQuickMoved, true)) {
-                            this.slotClicked(slot2, slot2.index, button, ClickType.QUICK_MOVE);
+                            this.slotClicked(slot2, slot2.index, event.button(), ClickType.QUICK_MOVE);
                         }
                     }
                 }
             } else {
-                this.slotClicked(slot, k, button, ClickType.PICKUP_ALL);
+                this.slotClicked(slot, k, event.button(), ClickType.PICKUP_ALL);
             }
 
             this.doubleclick = false;
-            this.lastClickTime = 0L;
         } else {
-            if (this.isQuickCrafting && this.quickCraftingButton != button) {
+            if (this.isQuickCrafting && this.quickCraftingButton != event.button()) {
                 this.isQuickCrafting = false;
                 this.quickCraftSlots.clear();
                 this.skipNextRelease = true;
@@ -572,22 +536,22 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
 
             if (this.clickedSlot != null && this.minecraft.options.touchscreen().get()) {
-                if (button == 0 || button == 1) {
+                if (event.button() == 0 || event.button() == 1) {
                     if (this.draggingItem.isEmpty() && slot != this.clickedSlot) {
                         this.draggingItem = this.clickedSlot.getItem();
                     }
 
                     boolean bl2 = AbstractContainerMenu.canItemQuickReplace(slot, this.draggingItem, false);
                     if (k != -1 && !this.draggingItem.isEmpty() && bl2) {
-                        this.slotClicked(this.clickedSlot, this.clickedSlot.index, button, ClickType.PICKUP);
+                        this.slotClicked(this.clickedSlot, this.clickedSlot.index, event.button(), ClickType.PICKUP);
                         this.slotClicked(slot, k, 0, ClickType.PICKUP);
                         if (this.menu.getCarried().isEmpty()) {
                             this.snapbackData = null;
                         } else {
-                            this.slotClicked(this.clickedSlot, this.clickedSlot.index, button, ClickType.PICKUP);
+                            this.slotClicked(this.clickedSlot, this.clickedSlot.index, event.button(), ClickType.PICKUP);
                             this.snapbackData = new AbstractContainerScreen.SnapbackData(
                                 this.draggingItem,
-                                new Vector2i((int)mouseX, (int)mouseY),
+                                new Vector2i((int)event.x(), (int)event.y()),
                                 new Vector2i(this.clickedSlot.x + i, this.clickedSlot.y + j),
                                 Util.getMillis()
                             );
@@ -595,7 +559,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     } else if (!this.draggingItem.isEmpty()) {
                         this.snapbackData = new AbstractContainerScreen.SnapbackData(
                             this.draggingItem,
-                            new Vector2i((int)mouseX, (int)mouseY),
+                            new Vector2i((int)event.x(), (int)event.y()),
                             new Vector2i(this.clickedSlot.x + i, this.clickedSlot.y + j),
                             Util.getMillis()
                         );
@@ -612,25 +576,17 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
                 this.slotClicked(null, -999, AbstractContainerMenu.getQuickcraftMask(2, this.quickCraftingType), ClickType.QUICK_CRAFT);
             } else if (!this.menu.getCarried().isEmpty()) {
-                if (this.minecraft.options.keyPickItem.matchesMouse(button)) {
-                    this.slotClicked(slot, k, button, ClickType.CLONE);
+                if (this.minecraft.options.keyPickItem.matchesMouse(event)) {
+                    this.slotClicked(slot, k, event.button(), ClickType.CLONE);
                 } else {
-                    boolean bl3 = k != -999
-                        && (
-                            InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 340)
-                                || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 344)
-                        );
+                    boolean bl3 = k != -999 && event.hasShiftDown();
                     if (bl3) {
                         this.lastQuickMoved = slot != null && slot.hasItem() ? slot.getItem().copy() : ItemStack.EMPTY;
                     }
 
-                    this.slotClicked(slot, k, button, bl3 ? ClickType.QUICK_MOVE : ClickType.PICKUP);
+                    this.slotClicked(slot, k, event.button(), bl3 ? ClickType.QUICK_MOVE : ClickType.PICKUP);
                 }
             }
-        }
-
-        if (this.menu.getCarried().isEmpty()) {
-            this.lastClickTime = 0L;
         }
 
         this.isQuickCrafting = false;
@@ -690,47 +646,38 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.minecraft.gameMode.handleSlotStateChanged(slotId, containerId, newState);
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (super.keyPressed(event)) {
             return true;
         }
 
-        if (this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
+        if (this.minecraft.options.keyInventory.matches(event)) {
             this.onClose();
             return true;
         }
 
-        this.checkHotbarKeyPressed(keyCode, scanCode);
+        this.checkHotbarKeyPressed(event);
         if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            if (this.minecraft.options.keyPickItem.matches(keyCode, scanCode)) {
+            if (this.minecraft.options.keyPickItem.matches(event)) {
                 this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 0, ClickType.CLONE);
-            } else if (this.minecraft.options.keyDrop.matches(keyCode, scanCode)) {
-                this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, hasControlDown() ? 1 : 0, ClickType.THROW);
+            } else if (this.minecraft.options.keyDrop.matches(event)) {
+                this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, event.hasControlDown() ? 1 : 0, ClickType.THROW);
             }
         }
 
         return true;
     }
 
-    protected boolean checkHotbarKeyPressed(int keyCode, int scanCode) {
+    protected boolean checkHotbarKeyPressed(KeyEvent event) {
         if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null) {
-            if (this.minecraft.options.keySwapOffhand.matches(keyCode, scanCode)) {
+            if (this.minecraft.options.keySwapOffhand.matches(event)) {
                 this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 40, ClickType.SWAP);
                 return true;
             }
 
             for (int i = 0; i < 9; i++) {
-                if (this.minecraft.options.keyHotbarSlots[i].matches(keyCode, scanCode)) {
+                if (this.minecraft.options.keyHotbarSlots[i].matches(event)) {
                     this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, i, ClickType.SWAP);
                     return true;
                 }
@@ -750,6 +697,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 
     @Override

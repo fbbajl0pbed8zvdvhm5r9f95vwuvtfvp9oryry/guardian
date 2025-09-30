@@ -18,6 +18,9 @@ import net.minecraft.client.HotbarManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.SessionSearchTrees;
 import net.minecraft.client.player.LocalPlayer;
@@ -382,16 +385,8 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
         if (this.ignoreTextInput) {
             return false;
         }
@@ -401,7 +396,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
 
         String string = this.searchBox.getValue();
-        if (this.searchBox.charTyped(codePoint, modifiers)) {
+        if (this.searchBox.charTyped(event)) {
             if (!Objects.equals(string, this.searchBox.getValue())) {
                 this.refreshSearchResults();
             }
@@ -412,60 +407,42 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         this.ignoreTextInput = false;
         if (selectedTab.getType() != CreativeModeTab.Type.SEARCH) {
-            if (this.minecraft.options.keyChat.matches(keyCode, scanCode)) {
+            if (this.minecraft.options.keyChat.matches(event)) {
                 this.ignoreTextInput = true;
                 this.selectTab(CreativeModeTabs.searchTab());
                 return true;
             } else {
-                return super.keyPressed(keyCode, scanCode, modifiers);
+                return super.keyPressed(event);
             }
         } else {
             boolean bl = !this.isCreativeSlot(this.hoveredSlot) || this.hoveredSlot.hasItem();
-            boolean bl2 = InputConstants.getKey(keyCode, scanCode).getNumericKeyValue().isPresent();
-            if (bl && bl2 && this.checkHotbarKeyPressed(keyCode, scanCode)) {
+            boolean bl2 = InputConstants.getKey(event).getNumericKeyValue().isPresent();
+            if (bl && bl2 && this.checkHotbarKeyPressed(event)) {
                 this.ignoreTextInput = true;
                 return true;
             }
 
             String string = this.searchBox.getValue();
-            if (this.searchBox.keyPressed(keyCode, scanCode, modifiers)) {
+            if (this.searchBox.keyPressed(event)) {
                 if (!Objects.equals(string, this.searchBox.getValue())) {
                     this.refreshSearchResults();
                 }
 
                 return true;
             } else {
-                return this.searchBox.isFocused() && this.searchBox.isVisible() && keyCode != 256 ? true : super.keyPressed(keyCode, scanCode, modifiers);
+                return this.searchBox.isFocused() && this.searchBox.isVisible() && !event.isEscape() ? true : super.keyPressed(event);
             }
         }
     }
 
-    /**
-     * Called when a keyboard key is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the released key.
-     * @param scanCode the scan code of the released key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    public boolean keyReleased(KeyEvent event) {
         this.ignoreTextInput = false;
-        return super.keyReleased(keyCode, scanCode, modifiers);
+        return super.keyReleased(event);
     }
 
     private void refreshSearchResults() {
@@ -516,20 +493,11 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            double d = mouseX - this.leftPos;
-            double e = mouseY - this.topPos;
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (event.button() == 0) {
+            double d = event.x() - this.leftPos;
+            double e = event.y() - this.topPos;
 
             for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
                 if (this.checkTabClicked(creativeModeTab, d, e)) {
@@ -537,29 +505,20 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
                 }
             }
 
-            if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && this.insideScrollbar(mouseX, mouseY)) {
+            if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && this.insideScrollbar(event.x(), event.y())) {
                 this.scrolling = this.canScroll();
                 return true;
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, isDoubleClick);
     }
 
-    /**
-     * Called when a mouse button is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was released.
-     */
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            double d = mouseX - this.leftPos;
-            double e = mouseY - this.topPos;
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 0) {
+            double d = event.x() - this.leftPos;
+            double e = event.y() - this.topPos;
             this.scrolling = false;
 
             for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
@@ -570,7 +529,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             }
         }
 
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     /**
@@ -698,9 +657,9 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
-        boolean bl = mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + this.imageWidth || mouseY >= guiTop + this.imageHeight;
-        this.hasClickedOutside = bl && !this.checkTabClicked(selectedTab, mouseX, mouseY);
+    protected boolean hasClickedOutside(double x, double y, int left, int top) {
+        boolean bl = x < left || y < top || x >= left + this.imageWidth || y >= top + this.imageHeight;
+        this.hasClickedOutside = bl && !this.checkTabClicked(selectedTab, x, y);
         return this.hasClickedOutside;
     }
 
@@ -714,28 +673,17 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         return mouseX >= k && mouseY >= l && mouseX < m && mouseY < n;
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
         if (this.scrolling) {
             int i = this.topPos + 18;
             int j = i + 112;
-            this.scrollOffs = ((float)mouseY - i - 7.5F) / (j - i - 15.0F);
+            this.scrollOffs = ((float)event.y() - i - 7.5F) / (j - i - 15.0F);
             this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
             this.menu.scrollTo(this.scrollOffs);
             return true;
         } else {
-            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+            return super.mouseDragged(event, mouseX, mouseY);
         }
     }
 

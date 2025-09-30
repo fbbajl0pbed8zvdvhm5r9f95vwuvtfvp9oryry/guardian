@@ -1,81 +1,68 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class LivingEntityEmissiveLayer<S extends LivingEntityRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
-    private final ResourceLocation texture;
+    private final Function<S, ResourceLocation> textureProvider;
     private final LivingEntityEmissiveLayer.AlphaFunction<S> alphaFunction;
-    private final LivingEntityEmissiveLayer.DrawSelector<S, M> drawSelector;
+    private final M model;
     private final Function<ResourceLocation, RenderType> bufferProvider;
     private final boolean alwaysVisible;
 
     public LivingEntityEmissiveLayer(
         RenderLayerParent<S, M> renderer,
-        ResourceLocation texture,
+        Function<S, ResourceLocation> textureProvider,
         LivingEntityEmissiveLayer.AlphaFunction<S> alphaFunction,
-        LivingEntityEmissiveLayer.DrawSelector<S, M> drawSelector,
+        M model,
         Function<ResourceLocation, RenderType> bufferProvider,
         boolean alwaysVisible
     ) {
         super(renderer);
-        this.texture = texture;
+        this.textureProvider = textureProvider;
         this.alphaFunction = alphaFunction;
-        this.drawSelector = drawSelector;
+        this.model = model;
         this.bufferProvider = bufferProvider;
         this.alwaysVisible = alwaysVisible;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, S renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
         if (!renderState.isInvisible || this.alwaysVisible) {
-            if (this.onlyDrawSelectedParts(renderState)) {
-                VertexConsumer vertexConsumer = bufferSource.getBuffer(this.bufferProvider.apply(this.texture));
-                float f = this.alphaFunction.apply(renderState, renderState.ageInTicks);
-                int i = ARGB.color(Mth.floor(f * 255.0F), 255, 255, 255);
-                this.getParentModel().renderToBuffer(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(renderState, 0.0F), i);
-                this.resetDrawForAllParts();
+            float f = this.alphaFunction.apply(renderState, renderState.ageInTicks);
+            if (!(f <= 1.0E-5F)) {
+                int i = ARGB.white(f);
+                RenderType renderType = this.bufferProvider.apply(this.textureProvider.apply(renderState));
+                nodeCollector.order(1)
+                    .submitModel(
+                        this.model,
+                        renderState,
+                        poseStack,
+                        renderType,
+                        packedLight,
+                        LivingEntityRenderer.getOverlayCoords(renderState, 0.0F),
+                        i,
+                        null,
+                        renderState.outlineColor,
+                        null
+                    );
             }
         }
-    }
-
-    private boolean onlyDrawSelectedParts(S renderState) {
-        List<ModelPart> list = this.drawSelector.getPartsToDraw(this.getParentModel(), renderState);
-        if (list.isEmpty()) {
-            return false;
-        }
-
-        this.getParentModel().allParts().forEach(part -> part.skipDraw = true);
-        list.forEach(part -> part.skipDraw = false);
-        return true;
-    }
-
-    private void resetDrawForAllParts() {
-        this.getParentModel().allParts().forEach(part -> part.skipDraw = false);
     }
 
     @Environment(EnvType.CLIENT)
     public interface AlphaFunction<S extends LivingEntityRenderState> {
         float apply(S renderState, float alpha);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public interface DrawSelector<S extends LivingEntityRenderState, M extends EntityModel<S>> {
-        List<ModelPart> getPartsToDraw(M model, S renderState);
     }
 }
 

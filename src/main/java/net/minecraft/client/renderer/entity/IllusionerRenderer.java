@@ -6,9 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.IllagerModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.IllusionerRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Illusioner;
@@ -21,13 +22,17 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRe
 
     public IllusionerRenderer(EntityRendererProvider.Context context) {
         super(context, new IllagerModel<>(context.bakeLayer(ModelLayers.ILLUSIONER)), 0.5F);
-        this.addLayer(new ItemInHandLayer<IllusionerRenderState, IllagerModel<IllusionerRenderState>>(this) {
-            public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, IllusionerRenderState illusionerRenderState, float f, float g) {
-                if (illusionerRenderState.isCastingSpell || illusionerRenderState.isAggressive) {
-                    super.render(poseStack, multiBufferSource, i, illusionerRenderState, f, g);
+        this.addLayer(
+            new ItemInHandLayer<IllusionerRenderState, IllagerModel<IllusionerRenderState>>(this) {
+                public void submit(
+                    PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, IllusionerRenderState illusionerRenderState, float f, float g
+                ) {
+                    if (illusionerRenderState.isCastingSpell || illusionerRenderState.isAggressive) {
+                        super.submit(poseStack, submitNodeCollector, i, illusionerRenderState, f, g);
+                    }
                 }
             }
-        });
+        );
         this.model.getHat().visible = true;
     }
 
@@ -46,22 +51,24 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRe
         illusionerRenderState.isCastingSpell = illusioner.isCastingSpell();
     }
 
-    public void render(IllusionerRenderState illusionerRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(
+        IllusionerRenderState illusionerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         if (illusionerRenderState.isInvisible) {
             Vec3[] vec3s = illusionerRenderState.illusionOffsets;
 
-            for (int j = 0; j < vec3s.length; j++) {
+            for (int i = 0; i < vec3s.length; i++) {
                 poseStack.pushPose();
                 poseStack.translate(
-                    vec3s[j].x + Mth.cos(j + illusionerRenderState.ageInTicks * 0.5F) * 0.025,
-                    vec3s[j].y + Mth.cos(j + illusionerRenderState.ageInTicks * 0.75F) * 0.0125,
-                    vec3s[j].z + Mth.cos(j + illusionerRenderState.ageInTicks * 0.7F) * 0.025
+                    vec3s[i].x + Mth.cos(i + illusionerRenderState.ageInTicks * 0.5F) * 0.025,
+                    vec3s[i].y + Mth.cos(i + illusionerRenderState.ageInTicks * 0.75F) * 0.0125,
+                    vec3s[i].z + Mth.cos(i + illusionerRenderState.ageInTicks * 0.7F) * 0.025
                 );
-                super.render(illusionerRenderState, poseStack, multiBufferSource, i);
+                super.submit(illusionerRenderState, poseStack, submitNodeCollector, cameraRenderState);
                 poseStack.popPose();
             }
         } else {
-            super.render(illusionerRenderState, poseStack, multiBufferSource, i);
+            super.submit(illusionerRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 

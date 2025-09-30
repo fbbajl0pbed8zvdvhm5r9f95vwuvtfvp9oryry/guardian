@@ -2,53 +2,73 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.CampfireRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity> {
+public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity, CampfireRenderState> {
     private static final float SIZE = 0.375F;
-    private final ItemRenderer itemRenderer;
+    private final ItemModelResolver itemModelResolver;
 
     public CampfireRenderer(BlockEntityRendererProvider.Context context) {
-        this.itemRenderer = context.getItemRenderer();
+        this.itemModelResolver = context.itemModelResolver();
     }
 
-    public void render(
-        CampfireBlockEntity blockEntity,
-        float partialTick,
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int packedLight,
-        int packedOverlay,
-        Vec3 cameraPos
-    ) {
-        Direction direction = blockEntity.getBlockState().getValue(CampfireBlock.FACING);
-        NonNullList<ItemStack> nonNullList = blockEntity.getItems();
-        int i = (int)blockEntity.getBlockPos().asLong();
+    public CampfireRenderState createRenderState() {
+        return new CampfireRenderState();
+    }
 
-        for (int j = 0; j < nonNullList.size(); j++) {
-            ItemStack itemStack = nonNullList.get(j);
-            if (itemStack != ItemStack.EMPTY) {
+    public void extractRenderState(
+        CampfireBlockEntity blockEntity,
+        CampfireRenderState renderState,
+        float partialTick,
+        Vec3 cameraPosition,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+    ) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
+        renderState.facing = blockEntity.getBlockState().getValue(CampfireBlock.FACING);
+        int i = (int)blockEntity.getBlockPos().asLong();
+        renderState.items = new ArrayList<>();
+
+        for (int j = 0; j < blockEntity.getItems().size(); j++) {
+            ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
+            this.itemModelResolver
+                .updateForTopItem(itemStackRenderState, blockEntity.getItems().get(j), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, i + j);
+            renderState.items.add(itemStackRenderState);
+        }
+    }
+
+    public void submit(CampfireRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+        Direction direction = renderState.facing;
+        List<ItemStackRenderState> list = renderState.items;
+
+        for (int i = 0; i < list.size(); i++) {
+            ItemStackRenderState itemStackRenderState = list.get(i);
+            if (!itemStackRenderState.isEmpty()) {
                 poseStack.pushPose();
                 poseStack.translate(0.5F, 0.44921875F, 0.5F);
-                Direction direction2 = Direction.from2DDataValue((j + direction.get2DDataValue()) % 4);
+                Direction direction2 = Direction.from2DDataValue((i + direction.get2DDataValue()) % 4);
                 float f = -direction2.toYRot();
                 poseStack.mulPose(Axis.YP.rotationDegrees(f));
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(-0.3125F, -0.3125F, 0.0F);
                 poseStack.scale(0.375F, 0.375F, 0.375F);
-                this.itemRenderer
-                    .renderStatic(itemStack, ItemDisplayContext.FIXED, packedLight, packedOverlay, poseStack, bufferSource, blockEntity.getLevel(), i + j);
+                itemStackRenderState.submit(poseStack, nodeCollector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 poseStack.popPose();
             }
         }

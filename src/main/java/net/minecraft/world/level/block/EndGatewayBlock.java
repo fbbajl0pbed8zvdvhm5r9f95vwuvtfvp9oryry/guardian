@@ -47,7 +47,7 @@ public class EndGatewayBlock extends BaseEntityBlock implements Portal {
         return createTickerHelper(
             blockEntityType,
             BlockEntityType.END_GATEWAY,
-            level.isClientSide ? TheEndGatewayBlockEntity::beamAnimationTick : TheEndGatewayBlockEntity::portalTick
+            level.isClientSide() ? TheEndGatewayBlockEntity::beamAnimationTick : TheEndGatewayBlockEntity::portalTick
         );
     }
 
@@ -94,7 +94,7 @@ public class EndGatewayBlock extends BaseEntityBlock implements Portal {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
         if (entity.canUsePortal(false)
-            && !level.isClientSide
+            && !level.isClientSide()
             && level.getBlockEntity(pos) instanceof TheEndGatewayBlockEntity theEndGatewayBlockEntity
             && !theEndGatewayBlockEntity.isCoolingDown()) {
             entity.setAsInsidePortal(this, pos);

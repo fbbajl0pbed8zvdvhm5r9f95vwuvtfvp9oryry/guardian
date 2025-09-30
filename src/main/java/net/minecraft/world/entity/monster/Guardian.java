@@ -126,7 +126,7 @@ public class Guardian extends Monster {
             return null;
         }
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.clientSideCachedAttackTarget != null) {
                 return this.clientSideCachedAttackTarget;
             } else {
@@ -191,7 +191,7 @@ public class Guardian extends Monster {
     @Override
     public void aiStep() {
         if (this.isAlive()) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.clientSideTailAnimationO = this.clientSideTailAnimation;
                 if (!this.isInWater()) {
                     this.clientSideTailAnimationSpeed = 2.0F;

@@ -64,7 +64,6 @@ import net.minecraft.network.syncher.SyncedDataHolder;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,6 +79,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.debug.DebugEntityBlockIntersection;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
@@ -147,7 +149,7 @@ import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
 
-public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess, ScoreHolder, DataComponentGetter {
+public abstract class Entity implements SyncedDataHolder, DebugValueSource, Nameable, ItemOwner, EntityAccess, ScoreHolder, DataComponentGetter {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String TAG_ID = "id";
     public static final String TAG_UUID = "UUID";
@@ -165,6 +167,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     public static final String TAG_SILENT = "Silent";
     public static final String TAG_GLOWING = "Glowing";
     public static final String TAG_INVULNERABLE = "Invulnerable";
+    public static final String TAG_CUSTOM_NAME = "CustomName";
     private static final AtomicInteger ENTITY_COUNTER = new AtomicInteger();
     public static final int CONTENTS_SLOT_INDEX = 0;
     public static final int BOARDING_COOLDOWN = 60;
@@ -177,12 +180,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     public static final int BASE_TICKS_REQUIRED_TO_FREEZE = 140;
     public static final int FREEZE_HURT_FREQUENCY = 40;
     public static final int BASE_SAFE_FALL_DISTANCE = 3;
-    private static final ImmutableList<Direction.Axis> YXZ_AXIS_ORDER = ImmutableList.of(Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z);
-    private static final ImmutableList<Direction.Axis> YZX_AXIS_ORDER = ImmutableList.of(Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X);
     private static final AABB INITIAL_AABB = new AABB(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static final double WATER_FLOW_SCALE = 0.014;
     private static final double LAVA_FAST_FLOW_SCALE = 0.007;
     private static final double LAVA_SLOW_FLOW_SCALE = 0.0023333333333333335;
+    private static final int MAX_BLOCK_ITERATIONS_ALONG_TRAVEL_PER_TICK = 16;
+    private static final double MAX_MOVEMENT_RESETTING_TRACE_DISTANCE = 8.0;
     private static double viewScale = 1.0;
     private final EntityType<?> type;
     private boolean requiresPrecisePosition;
@@ -319,6 +322,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
      */
     public boolean isSpectator() {
         return false;
+    }
+
+    public boolean canInteractWithLevel() {
+        return this.isAlive() && !this.isRemoved() && !this.isSpectator();
     }
 
     public final void unRide() {
@@ -514,7 +521,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         if (this.level() instanceof ServerLevel serverLevel) {
             if (this.remainingFireTicks > 0) {
                 if (this.fireImmune()) {
-                    this.setRemainingFireTicks(this.remainingFireTicks - 4);
+                    this.clearFire();
                 } else {
                     if (this.remainingFireTicks % 20 == 0 && !this.isInLava()) {
                         this.hurtServer(serverLevel, this.damageSources().onFire(), 1.0F);
@@ -532,7 +539,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
 
         this.checkBelowWorld();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setSharedFlagOnFire(this.remainingFireTicks > 0);
         }
 
@@ -629,7 +636,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
      * Removes fire from entity.
      */
     public void clearFire() {
-        this.setRemainingFireTicks(0);
+        this.setRemainingFireTicks(Math.min(0, this.getRemainingFireTicks()));
     }
 
     protected void onBelowWorld() {
@@ -698,6 +705,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     public void move(MoverType type, Vec3 movement) {
         if (this.noPhysics) {
             this.setPos(this.getX() + movement.x, this.getY() + movement.y, this.getZ() + movement.z);
+            this.horizontalCollision = false;
+            this.verticalCollision = false;
+            this.verticalCollisionBelow = false;
+            this.minorHorizontalCollision = false;
         } else {
             if (type == MoverType.PISTON) {
                 movement = this.limitPistonMovement(movement);
@@ -719,19 +730,19 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             double d = vec3.lengthSqr();
             if (d > 1.0E-7 || movement.lengthSqr() - d < 1.0E-7) {
                 if (this.fallDistance != 0.0 && d >= 1.0) {
+                    double e = Math.min(vec3.length(), 8.0);
+                    Vec3 vec32 = this.position().add(vec3.normalize().scale(e));
                     BlockHitResult blockHitResult = this.level()
-                        .clip(
-                            new ClipContext(this.position(), this.position().add(vec3), ClipContext.Block.FALLDAMAGE_RESETTING, ClipContext.Fluid.WATER, this)
-                        );
+                        .clip(new ClipContext(this.position(), vec32, ClipContext.Block.FALLDAMAGE_RESETTING, ClipContext.Fluid.WATER, this));
                     if (blockHitResult.getType() != HitResult.Type.MISS) {
                         this.resetFallDistance();
                     }
                 }
 
-                Vec3 vec32 = this.position();
-                Vec3 vec33 = vec32.add(vec3);
-                this.addMovementThisTick(new Entity.Movement(vec32, vec33, true));
-                this.setPos(vec33);
+                Vec3 vec33 = this.position();
+                Vec3 vec34 = vec33.add(vec3);
+                this.addMovementThisTick(new Entity.Movement(vec33, vec34, movement));
+                this.setPos(vec34);
             }
 
             profilerFiller.pop();
@@ -761,8 +772,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 profilerFiller.pop();
             } else {
                 if (this.horizontalCollision) {
-                    Vec3 vec34 = this.getDeltaMovement();
-                    this.setDeltaMovement(bl ? 0.0 : vec34.x, vec34.y, bl2 ? 0.0 : vec34.z);
+                    Vec3 vec35 = this.getDeltaMovement();
+                    this.setDeltaMovement(bl ? 0.0 : vec35.x, vec35.y, bl2 ? 0.0 : vec35.z);
                 }
 
                 if (this.canSimulateMovement()) {
@@ -824,9 +835,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.finalMovementsThisTick.addAll(this.movementThisTick);
         this.movementThisTick.clear();
         if (this.finalMovementsThisTick.isEmpty()) {
-            this.finalMovementsThisTick.add(new Entity.Movement(this.oldPosition(), this.position(), false));
+            this.finalMovementsThisTick.add(new Entity.Movement(this.oldPosition(), this.position()));
         } else if (this.finalMovementsThisTick.getLast().to.distanceToSqr(this.position()) > 9.9999994E-11F) {
-            this.finalMovementsThisTick.add(new Entity.Movement(this.finalMovementsThisTick.getLast().to, this.position(), false));
+            this.finalMovementsThisTick.add(new Entity.Movement(this.finalMovementsThisTick.getLast().to, this.position()));
         }
 
         this.applyEffectsFromBlocks(this.finalMovementsThisTick);
@@ -836,7 +847,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         if (this.movementThisTick.size() >= 100) {
             Entity.Movement movement2 = this.movementThisTick.removeFirst();
             Entity.Movement movement3 = this.movementThisTick.removeFirst();
-            Entity.Movement movement4 = new Entity.Movement(movement2.from(), movement3.to(), false);
+            Entity.Movement movement4 = new Entity.Movement(movement2.from(), movement3.to());
             this.movementThisTick.addFirst(movement4);
         }
 
@@ -854,7 +865,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public void applyEffectsFromBlocks(Vec3 oldPosition, Vec3 position) {
-        this.applyEffectsFromBlocks(List.of(new Entity.Movement(oldPosition, position, false)));
+        this.applyEffectsFromBlocks(List.of(new Entity.Movement(oldPosition, position)));
     }
 
     private void applyEffectsFromBlocks(List<Entity.Movement> movements) {
@@ -879,7 +890,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             }
 
             boolean bl3 = this.getRemainingFireTicks() > i;
-            if (!this.level.isClientSide && !this.isOnFire() && !bl3) {
+            if (!this.level().isClientSide() && !this.isOnFire() && !bl3) {
                 this.setRemainingFireTicks(-this.getFireImmuneTicks());
             }
         }
@@ -1038,6 +1049,13 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return distance;
     }
 
+    public double getAvailableSpaceBelow(double distance) {
+        AABB aABB = this.getBoundingBox();
+        AABB aABB2 = aABB.setMinY(aABB.minY - distance).setMaxY(aABB.minY);
+        List<VoxelShape> list = collectAllColliders(this, this.level, aABB2);
+        return list.isEmpty() ? distance : -Shapes.collide(Direction.Axis.Y, aABB, list, -distance);
+    }
+
     /**
      * Given a motion vector, return an updated vector that takes into account restrictions such as collisions (from all directions) and step-up from stepHeight
      */
@@ -1098,6 +1116,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return collideWithShapes(vec, collisionBox, list);
     }
 
+    public static List<VoxelShape> collectAllColliders(@Nullable Entity entity, Level level, AABB boundingBox) {
+        List<VoxelShape> list = level.getEntityCollisions(entity, boundingBox);
+        return collectColliders(entity, level, list, boundingBox);
+    }
+
     private static List<VoxelShape> collectColliders(@Nullable Entity entity, Level level, List<VoxelShape> collisions, AABB boundingBox) {
         Builder<VoxelShape> builder = ImmutableList.builderWithExpectedSize(collisions.size() + 1);
         if (!collisions.isEmpty()) {
@@ -1121,7 +1144,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
         Vec3 vec3 = Vec3.ZERO;
 
-        for (Direction.Axis axis : axisStepOrder(deltaMovement)) {
+        for (Direction.Axis axis : Direction.axisStepOrder(deltaMovement)) {
             double d = deltaMovement.get(axis);
             if (d != 0.0) {
                 double e = Shapes.collide(axis, entityBB.move(vec3), shapes, d);
@@ -1130,10 +1153,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
 
         return vec3;
-    }
-
-    private static Iterable<Direction.Axis> axisStepOrder(Vec3 deltaMovement) {
-        return Math.abs(deltaMovement.x) < Math.abs(deltaMovement.z) ? YZX_AXIS_ORDER : YXZ_AXIS_ORDER;
     }
 
     protected float nextStep() {
@@ -1159,17 +1178,22 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             for (Entity.Movement movement : movements) {
                 Vec3 vec3 = movement.from;
                 Vec3 vec32 = movement.to().subtract(movement.from());
-                if (movement.axisIndependant && vec32.lengthSqr() > 0.0) {
-                    for (Direction.Axis axis : axisStepOrder(vec32)) {
+                int i = 16;
+                if (movement.axisDependentOriginalMovement().isPresent() && vec32.lengthSqr() > 0.0) {
+                    for (Direction.Axis axis : Direction.axisStepOrder(movement.axisDependentOriginalMovement().get())) {
                         double d = vec32.get(axis);
                         if (d != 0.0) {
                             Vec3 vec33 = vec3.relative(axis.getPositive(), d);
-                            this.checkInsideBlocks(vec3, vec33, stepBasedCollector, longSet);
+                            i -= this.checkInsideBlocks(vec3, vec33, stepBasedCollector, longSet, i);
                             vec3 = vec33;
                         }
                     }
                 } else {
-                    this.checkInsideBlocks(movement.from(), movement.to(), stepBasedCollector, longSet);
+                    i -= this.checkInsideBlocks(movement.from(), movement.to(), stepBasedCollector, longSet, 16);
+                }
+
+                if (i <= 0) {
+                    this.checkInsideBlocks(movement.to(), movement.to(), stepBasedCollector, longSet, 1);
                 }
             }
 
@@ -1177,52 +1201,77 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
     }
 
-    private void checkInsideBlocks(Vec3 from, Vec3 to, InsideBlockEffectApplier.StepBasedCollector stepBasedCollector, LongSet visited) {
+    private int checkInsideBlocks(Vec3 from, Vec3 to, InsideBlockEffectApplier.StepBasedCollector stepBasedCollector, LongSet visited, int maxSteps) {
         AABB aABB = this.makeBoundingBox(to).deflate(1.0E-5F);
-        BlockGetter.forEachBlockIntersectedBetween(from, to, aABB, (pos, index) -> {
+        boolean bl = this.level instanceof ServerLevel serverLevel
+            && serverLevel.getServer().debugSubscribers().hasAnySubscriberFor(DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS);
+        AtomicInteger atomicInteger = new AtomicInteger();
+        BlockGetter.forEachBlockIntersectedBetween(from, to, aABB, (blockPos, j) -> {
             if (!this.isAlive()) {
                 return false;
             }
 
-            BlockState blockState = this.level().getBlockState(pos);
+            if (j >= maxSteps) {
+                return false;
+            }
+
+            atomicInteger.set(j);
+            BlockState blockState = this.level().getBlockState(blockPos);
             if (blockState.isAir()) {
-                this.debugBlockIntersection(pos, false, false);
-                return true;
-            }
+                if (bl) {
+                    this.debugBlockIntersection((ServerLevel)this.level(), blockPos.immutable(), false, false);
+                }
 
-            if (!visited.add(pos.asLong())) {
                 return true;
-            }
+            } else {
+                VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
+                boolean bl2 = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(from, to, voxelShape.move(new Vec3(blockPos)).toAabbs());
+                boolean bl3 = this.collidedWithFluid(blockState.getFluidState(), blockPos, from, to);
+                if ((bl2 || bl3) && visited.add(blockPos.asLong())) {
+                    if (bl2) {
+                        try {
+                            stepBasedCollector.advanceStep(j);
+                            blockState.entityInside(this.level(), blockPos, this, stepBasedCollector);
+                            this.onInsideBlock(blockState);
+                        } catch (Throwable throwable) {
+                            CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
+                            CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
+                            CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), blockPos, blockState);
+                            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity being checked for collision");
+                            this.fillCrashReportCategory(crashReportCategory2);
+                            throw new ReportedException(crashReport);
+                        }
+                    }
 
-            VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), pos, this);
-            boolean bl = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(from, to, voxelShape.move(new Vec3(pos)).toAabbs());
-            if (bl) {
-                try {
-                    stepBasedCollector.advanceStep(index);
-                    blockState.entityInside(this.level(), pos, this, stepBasedCollector);
-                    this.onInsideBlock(blockState);
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
-                    CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), pos, blockState);
-                    CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity being checked for collision");
-                    this.fillCrashReportCategory(crashReportCategory2);
-                    throw new ReportedException(crashReport);
+                    if (bl3) {
+                        stepBasedCollector.advanceStep(j);
+                        blockState.getFluidState().entityInside(this.level(), blockPos, this, stepBasedCollector);
+                    }
+
+                    if (bl) {
+                        this.debugBlockIntersection((ServerLevel)this.level(), blockPos.immutable(), bl2, bl3);
+                    }
+
+                    return true;
+                } else {
+                    return true;
                 }
             }
-
-            boolean bl2 = this.collidedWithFluid(blockState.getFluidState(), pos, from, to);
-            if (bl2) {
-                stepBasedCollector.advanceStep(index);
-                blockState.getFluidState().entityInside(this.level(), pos, this, stepBasedCollector);
-            }
-
-            this.debugBlockIntersection(pos, bl, bl2);
-            return true;
         });
+        return atomicInteger.get() + 1;
     }
 
-    private void debugBlockIntersection(BlockPos pos, boolean isBlock, boolean isFluid) {
+    private void debugBlockIntersection(ServerLevel level, BlockPos pos, boolean inFluid, boolean inBlock) {
+        DebugEntityBlockIntersection debugEntityBlockIntersection;
+        if (inBlock) {
+            debugEntityBlockIntersection = DebugEntityBlockIntersection.IN_FLUID;
+        } else if (inFluid) {
+            debugEntityBlockIntersection = DebugEntityBlockIntersection.IN_BLOCK;
+        } else {
+            debugEntityBlockIntersection = DebugEntityBlockIntersection.IN_AIR;
+        }
+
+        level.debugSynchronizers().sendBlockValue(pos, DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS, debugEntityBlockIntersection);
     }
 
     public boolean collidedWithFluid(FluidState fluid, BlockPos pos, Vec3 from, Vec3 to) {
@@ -1240,7 +1289,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public BlockPos adjustSpawnLocation(ServerLevel level, BlockPos pos) {
-        BlockPos blockPos = level.getSharedSpawnPos();
+        BlockPos blockPos = level.getRespawnData().pos();
         Vec3 vec3 = blockPos.getCenter();
         int i = level.getChunkAt(blockPos).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos.getX(), blockPos.getZ()) + 1;
         return BlockPos.containing(vec3.x, i, vec3.z);
@@ -1450,6 +1499,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     public boolean isUnderWater() {
         return this.wasEyeInWater && this.isInWater();
+    }
+
+    public boolean isInShallowWater() {
+        return this.isInWater() && !this.isUnderWater();
     }
 
     public boolean isInClouds() {
@@ -1808,8 +1861,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     /**
      * Gets the interpolated look vector.
      */
-    public final Vec3 getViewVector(float partialTicks) {
-        return this.calculateViewVector(this.getViewXRot(partialTicks), this.getViewYRot(partialTicks));
+    public final Vec3 getViewVector(float partialTick) {
+        return this.calculateViewVector(this.getViewXRot(partialTick), this.getViewYRot(partialTick));
     }
 
     public Direction getNearestViewDirection() {
@@ -1819,8 +1872,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     /**
      * Returns the current X rotation of the entity.
      */
-    public float getViewXRot(float partialTicks) {
-        return this.getXRot(partialTicks);
+    public float getViewXRot(float partialTick) {
+        return this.getXRot(partialTick);
     }
 
     /**
@@ -1870,20 +1923,20 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return new Vec3(d, e, f);
     }
 
-    public Vec3 getLightProbePosition(float partialTicks) {
-        return this.getEyePosition(partialTicks);
+    public Vec3 getLightProbePosition(float partialTick) {
+        return this.getEyePosition(partialTick);
     }
 
-    public final Vec3 getPosition(float partialTicks) {
-        double d = Mth.lerp(partialTicks, this.xo, this.getX());
-        double e = Mth.lerp(partialTicks, this.yo, this.getY());
-        double f = Mth.lerp(partialTicks, this.zo, this.getZ());
+    public final Vec3 getPosition(float partialTick) {
+        double d = Mth.lerp(partialTick, this.xo, this.getX());
+        double e = Mth.lerp(partialTick, this.yo, this.getY());
+        double f = Mth.lerp(partialTick, this.zo, this.getZ());
         return new Vec3(d, e, f);
     }
 
-    public HitResult pick(double hitDistance, float partialTicks, boolean hitFluids) {
-        Vec3 vec3 = this.getEyePosition(partialTicks);
-        Vec3 vec32 = this.getViewVector(partialTicks);
+    public HitResult pick(double hitDistance, float partialTick, boolean hitFluids) {
+        Vec3 vec3 = this.getEyePosition(partialTick);
+        Vec3 vec32 = this.getViewVector(partialTick);
         Vec3 vec33 = vec3.add(vec32.x * hitDistance, vec32.y * hitDistance, vec32.z * hitDistance);
         return this.level().clip(new ClipContext(vec3, vec33, ClipContext.Block.OUTLINE, hitFluids ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, this));
     }
@@ -2093,7 +2146,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     protected final String getEncodeId() {
         EntityType<?> entityType = this.getType();
         ResourceLocation resourceLocation = EntityType.getKey(entityType);
-        return entityType.canSerialize() && resourceLocation != null ? resourceLocation.toString() : null;
+        return !entityType.canSerialize() ? null : resourceLocation.toString();
     }
 
     protected abstract void readAdditionalSaveData(ValueInput input);
@@ -2102,12 +2155,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     @Nullable
     public ItemEntity spawnAtLocation(ServerLevel level, ItemLike item) {
-        return this.spawnAtLocation(level, item, 0);
-    }
-
-    @Nullable
-    public ItemEntity spawnAtLocation(ServerLevel level, ItemLike item, int yOffset) {
-        return this.spawnAtLocation(level, new ItemStack(item), yOffset);
+        return this.spawnAtLocation(level, new ItemStack(item), 0.0F);
     }
 
     @Nullable
@@ -2161,7 +2209,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (!this.level().isClientSide
+        if (!this.level().isClientSide()
             && player.isSecondaryUseActive()
             && this instanceof Leashable leashable
             && leashable.canBeLeashed()
@@ -2269,7 +2317,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             if (equippable != null
                 && equippable.canBeSheared()
                 && (!EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || player.isCreative())) {
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 Vec3 vec3 = this.dimensions.attachments().getAverage(EntityAttachment.PASSENGER);
                 mob.setItemSlotAndDropWhenKilled(equipmentSlot, ItemStack.EMPTY);
                 this.gameEvent(GameEvent.SHEAR, player);
@@ -2340,15 +2388,15 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return attachments.getClamped(EntityAttachment.PASSENGER, i, vehicle.yRot);
     }
 
-    public boolean startRiding(Entity vehicle) {
-        return this.startRiding(vehicle, false);
+    public final boolean startRiding(Entity vehicle) {
+        return this.startRiding(vehicle, false, true);
     }
 
     public boolean showVehicleHealth() {
         return this instanceof LivingEntity;
     }
 
-    public boolean startRiding(Entity vehicle, boolean force) {
+    public boolean startRiding(Entity vehicle, boolean force, boolean sendGameEvent) {
         if (vehicle == this.vehicle) {
             return false;
         }
@@ -2375,9 +2423,13 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             this.setPose(Pose.STANDING);
             this.vehicle = vehicle;
             this.vehicle.addPassenger(this);
-            vehicle.getIndirectPassengersStream()
-                .filter(entityx -> entityx instanceof ServerPlayer)
-                .forEach(entityx -> CriteriaTriggers.START_RIDING_TRIGGER.trigger((ServerPlayer)entityx));
+            if (sendGameEvent) {
+                this.level().gameEvent(this, GameEvent.ENTITY_MOUNT, this.vehicle.position);
+                vehicle.getIndirectPassengersStream()
+                    .filter(entityx -> entityx instanceof ServerPlayer)
+                    .forEach(entityx -> CriteriaTriggers.START_RIDING_TRIGGER.trigger((ServerPlayer)entityx));
+            }
+
             return true;
         } else {
             return false;
@@ -2402,6 +2454,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             Entity entity = this.vehicle;
             this.vehicle = null;
             entity.removePassenger(this);
+            Entity.RemovalReason removalReason = this.getRemovalReason();
+            if (removalReason == null || removalReason.shouldDestroy()) {
+                this.level().gameEvent(this, GameEvent.ENTITY_DISMOUNT, entity.position);
+            }
         }
     }
 
@@ -2421,7 +2477,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             this.passengers = ImmutableList.of(passenger);
         } else {
             List<Entity> list = Lists.newArrayList(this.passengers);
-            if (!this.level().isClientSide && passenger instanceof Player && !(this.getFirstPassenger() instanceof Player)) {
+            if (!this.level().isClientSide() && passenger instanceof Player && !(this.getFirstPassenger() instanceof Player)) {
                 list.add(0, passenger);
             } else {
                 list.add(passenger);
@@ -2429,8 +2485,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
             this.passengers = ImmutableList.copyOf(list);
         }
-
-        this.gameEvent(GameEvent.ENTITY_MOUNT, passenger);
     }
 
     protected void removePassenger(Entity passenger) {
@@ -2445,7 +2499,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
 
         passenger.boardingCooldown = 60;
-        this.gameEvent(GameEvent.ENTITY_DISMOUNT, passenger);
     }
 
     protected boolean canAddPassenger(Entity passenger) {
@@ -2461,12 +2514,27 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public final void moveOrInterpolateTo(Vec3 pos, float yRot, float xRot) {
+        this.moveOrInterpolateTo(Optional.of(pos), Optional.of(yRot), Optional.of(xRot));
+    }
+
+    public final void moveOrInterpolateTo(float yRot, float xRot) {
+        this.moveOrInterpolateTo(Optional.empty(), Optional.of(yRot), Optional.of(xRot));
+    }
+
+    public final void moveOrInterpolateTo(Vec3 pos) {
+        this.moveOrInterpolateTo(Optional.of(pos), Optional.empty(), Optional.empty());
+    }
+
+    public final void moveOrInterpolateTo(Optional<Vec3> pos, Optional<Float> yRot, Optional<Float> xRot) {
         InterpolationHandler interpolationHandler = this.getInterpolation();
         if (interpolationHandler != null) {
-            interpolationHandler.interpolateTo(pos, yRot, xRot);
+            interpolationHandler.interpolateTo(
+                pos.orElse(interpolationHandler.position()), yRot.orElse(interpolationHandler.yRot()), xRot.orElse(interpolationHandler.xRot())
+            );
         } else {
-            this.setPos(pos);
-            this.setRot(yRot, xRot);
+            pos.ifPresent(this::setPos);
+            yRot.ifPresent(float_ -> this.setYRot(float_ % 360.0F));
+            xRot.ifPresent(float_ -> this.setXRot(float_ % 360.0F));
         }
     }
 
@@ -2535,7 +2603,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                     TeleportTransition teleportTransition = this.portalProcess.getPortalDestination(serverLevel, this);
                     if (teleportTransition != null) {
                         ServerLevel serverLevel3 = teleportTransition.newLevel();
-                        if (serverLevel.getServer().isLevelEnabled(serverLevel3)
+                        if (serverLevel.getServer().isAllowedToEnterPortal(serverLevel3)
                             && (serverLevel3.dimension() == serverLevel.dimension() || this.canTeleport(serverLevel, serverLevel3))) {
                             this.teleport(teleportTransition);
                         }
@@ -2557,11 +2625,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return entity instanceof ServerPlayer ? entity.getDimensionChangingDelay() : 300;
     }
 
-    /**
-     * Updates the entity motion clientside, called by packets from the server
-     */
-    public void lerpMotion(double x, double y, double z) {
-        this.setDeltaMovement(x, y, z);
+    public void lerpMotion(Vec3 deltaMovement) {
+        this.setDeltaMovement(deltaMovement);
     }
 
     public void handleDamageEvent(DamageSource damageSource) {
@@ -2584,7 +2649,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
      * Returns {@code true} if the entity is on fire. Used by render to add the fire effect on rendering.
      */
     public boolean isOnFire() {
-        boolean bl = this.level() != null && this.level().isClientSide;
+        boolean bl = this.level() != null && this.level().isClientSide();
         return !this.fireImmune() && (this.remainingFireTicks > 0 || bl && this.getSharedFlag(0));
     }
 
@@ -2850,7 +2915,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         entity.resetFallDistance();
     }
 
-    public boolean killedEntity(ServerLevel level, LivingEntity entity) {
+    public boolean killedEntity(ServerLevel level, LivingEntity entity, DamageSource damageSource) {
         return true;
     }
 
@@ -2965,7 +3030,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 Locale.ROOT,
                 "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f, removed=%s]",
                 this.getClass().getSimpleName(),
-                this.getName().getString(),
+                this.getPlainTextName(),
                 this.id,
                 string,
                 this.getX(),
@@ -2977,7 +3042,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 Locale.ROOT,
                 "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f]",
                 this.getClass().getSimpleName(),
-                this.getName().getString(),
+                this.getPlainTextName(),
                 this.id,
                 string,
                 this.getX(),
@@ -3059,6 +3124,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return this;
     }
 
+    @Nullable
     private Entity teleportCrossDimension(ServerLevel oldLevel, ServerLevel newLevel, TeleportTransition teleportTransition) {
         List<Entity> list = this.getPassengers();
         List<Entity> list2 = new ArrayList<>(list.size());
@@ -3081,11 +3147,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
         entity3.restoreFrom(this);
         this.removeAfterChangingDimensions();
-        entity3.teleportSetPosition(PositionMoveRotation.of(teleportTransition), teleportTransition.relatives());
+        entity3.teleportSetPosition(PositionMoveRotation.of(this), PositionMoveRotation.of(teleportTransition), teleportTransition.relatives());
         newLevel.addDuringTeleport(entity3);
 
         for (Entity entity4 : list2) {
-            entity4.startRiding(entity3, true);
+            entity4.startRiding(entity3, true, false);
         }
 
         newLevel.resetEmptyTime();
@@ -3138,22 +3204,29 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public void teleportSetPosition(PositionMoveRotation positionMovementRotation, Set<Relative> relatives) {
-        PositionMoveRotation positionMoveRotation = PositionMoveRotation.of(this);
-        PositionMoveRotation positionMoveRotation2 = PositionMoveRotation.calculateAbsolute(positionMoveRotation, positionMovementRotation, relatives);
-        this.setPosRaw(positionMoveRotation2.position().x, positionMoveRotation2.position().y, positionMoveRotation2.position().z);
-        this.setYRot(positionMoveRotation2.yRot());
-        this.setYHeadRot(positionMoveRotation2.yRot());
-        this.setXRot(positionMoveRotation2.xRot());
+        this.teleportSetPosition(PositionMoveRotation.of(this), positionMovementRotation, relatives);
+    }
+
+    public void teleportSetPosition(PositionMoveRotation from, PositionMoveRotation to, Set<Relative> relatives) {
+        PositionMoveRotation positionMoveRotation = PositionMoveRotation.calculateAbsolute(from, to, relatives);
+        this.setPosRaw(positionMoveRotation.position().x, positionMoveRotation.position().y, positionMoveRotation.position().z);
+        this.setYRot(positionMoveRotation.yRot());
+        this.setYHeadRot(positionMoveRotation.yRot());
+        this.setXRot(positionMoveRotation.xRot());
         this.reapplyPosition();
         this.setOldPosAndRot();
-        this.setDeltaMovement(positionMoveRotation2.deltaMovement());
+        this.setDeltaMovement(positionMoveRotation.deltaMovement());
         this.clearMovementThisTick();
     }
 
-    public void forceSetRotation(float yRot, float xRot) {
-        this.setYRot(yRot);
-        this.setYHeadRot(yRot);
-        this.setXRot(xRot);
+    public void forceSetRotation(float yRot, boolean yRelative, float xRot, boolean xRelative) {
+        Set<Relative> set = Relative.rotation(yRelative, xRelative);
+        PositionMoveRotation positionMoveRotation = PositionMoveRotation.of(this);
+        PositionMoveRotation positionMoveRotation2 = positionMoveRotation.withRotation(yRot, xRot);
+        PositionMoveRotation positionMoveRotation3 = PositionMoveRotation.calculateAbsolute(positionMoveRotation, positionMoveRotation2, set);
+        this.setYRot(positionMoveRotation3.yRot());
+        this.setYHeadRot(positionMoveRotation3.yRot());
+        this.setXRot(positionMoveRotation3.xRot());
         this.setOldRot();
     }
 
@@ -3224,7 +3297,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     public void fillCrashReportCategory(CrashReportCategory category) {
         category.setDetail("Entity Type", () -> EntityType.getKey(this.getType()) + " (" + this.getClass().getCanonicalName() + ")");
         category.setDetail("Entity ID", this.id);
-        category.setDetail("Entity Name", () -> this.getName().getString());
+        category.setDetail("Entity Name", () -> this.getPlainTextName());
         category.setDetail("Entity's Exact location", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.getX(), this.getY(), this.getZ()));
         category.setDetail(
             "Entity's Block location", CrashReportCategory.formatLocation(this.level(), Mth.floor(this.getX()), Mth.floor(this.getY()), Mth.floor(this.getZ()))
@@ -3367,7 +3440,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.eyeHeight = entityDimensions2.eyeHeight();
         this.reapplyPosition();
         boolean bl = entityDimensions2.width() <= 4.0F && entityDimensions2.height() <= 4.0F;
-        if (!this.level.isClientSide
+        if (!this.level.isClientSide()
             && !this.firstTick
             && !this.noPhysics
             && bl
@@ -3447,14 +3520,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     /**
-     * Get the Minecraft server instance
-     */
-    @Nullable
-    public MinecraftServer getServer() {
-        return this.level().getServer();
-    }
-
-    /**
      * Applies the given player interaction to this Entity.
      */
     public InteractionResult interactAt(Player player, Vec3 vec, InteractionHand hand) {
@@ -3482,16 +3547,13 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
      */
     public float rotate(Rotation transformRotation) {
         float f = Mth.wrapDegrees(this.getYRot());
-        switch (transformRotation) {
-            case CLOCKWISE_180:
-                return f + 180.0F;
-            case COUNTERCLOCKWISE_90:
-                return f + 270.0F;
-            case CLOCKWISE_90:
-                return f + 90.0F;
-            default:
-                return f;
-        }
+
+        return switch (transformRotation) {
+            case CLOCKWISE_180 -> f + 180.0F;
+            case COUNTERCLOCKWISE_90 -> f + 270.0F;
+            case CLOCKWISE_90 -> f + 90.0F;
+            default -> f;
+        };
     }
 
     /**
@@ -3499,14 +3561,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
      */
     public float mirror(Mirror transformMirror) {
         float f = Mth.wrapDegrees(this.getYRot());
-        switch (transformMirror) {
-            case FRONT_BACK:
-                return -f;
-            case LEFT_RIGHT:
-                return 180.0F - f;
-            default:
-                return f;
-        }
+
+        return switch (transformMirror) {
+            case FRONT_BACK -> -f;
+            case LEFT_RIGHT -> 180.0F - f;
+            default -> f;
+        };
     }
 
     public ProjectileDeflection deflection(Projectile projectile) {
@@ -3655,7 +3715,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     public CommandSourceStack createCommandSourceStackForNameResolution(ServerLevel level) {
         return new CommandSourceStack(
-            CommandSource.NULL, this.position(), this.getRotationVector(), level, 0, this.getName().getString(), this.getDisplayName(), level.getServer(), this
+            CommandSource.NULL, this.position(), this.getRotationVector(), level, 0, this.getPlainTextName(), this.getDisplayName(), level.getServer(), this
         );
     }
 
@@ -3780,6 +3840,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return this.dimensions.attachments();
     }
 
+    @Override
     public Vec3 position() {
         return this.position;
     }
@@ -3936,8 +3997,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.snapTo(d, e, f, packet.getYRot(), packet.getXRot());
         this.setId(i);
         this.setUUID(packet.getUUID());
-        Vec3 vec3 = new Vec3(packet.getXa(), packet.getYa(), packet.getZa());
-        this.setDeltaMovement(vec3);
+        this.setDeltaMovement(packet.getMovement());
     }
 
     @Nullable
@@ -3961,6 +4021,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return this.yRot;
     }
 
+    @Override
     public float getVisualRotationYInDegrees() {
         return this.getYRot();
     }
@@ -4052,6 +4113,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return false;
     }
 
+    @Override
     public Level level() {
         return this.level;
     }
@@ -4146,6 +4208,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return new Entity.EntityPathElement(this);
     }
 
+    @Override
+    public void registerDebugValues(ServerLevel level, DebugValueSource.Registration registration) {
+    }
+
     record EntityPathElement(Entity entity) implements ProblemReporter.PathElement {
         @Override
         public String get() {
@@ -4158,7 +4224,14 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         void accept(Entity entity, double x, double y, double z);
     }
 
-    record Movement(Vec3 from, Vec3 to, boolean axisIndependant) {
+    record Movement(Vec3 from, Vec3 to, Optional<Vec3> axisDependentOriginalMovement) {
+        public Movement(Vec3 from, Vec3 to, Vec3 axisDependentOriginalMovement) {
+            this(from, to, Optional.of(axisDependentOriginalMovement));
+        }
+
+        public Movement(Vec3 from, Vec3 to) {
+            this(from, to, Optional.empty());
+        }
     }
 
     public enum MovementEmission {

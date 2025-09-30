@@ -7,24 +7,21 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.SquidModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelType;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderers {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<EntityType<?>, EntityRendererProvider<?>> PROVIDERS = new Object2ObjectOpenHashMap<>();
-    private static final Map<PlayerSkin.Model, EntityRendererProvider<AbstractClientPlayer>> PLAYER_PROVIDERS = Map.of(
-        PlayerSkin.Model.WIDE, context -> new PlayerRenderer(context, false), PlayerSkin.Model.SLIM, context -> new PlayerRenderer(context, true)
-    );
 
     private static <T extends Entity> void register(EntityType<? extends T> entityType, EntityRendererProvider<T> provider) {
         PROVIDERS.put(entityType, provider);
@@ -42,23 +39,19 @@ public class EntityRenderers {
         return builder.build();
     }
 
-    public static Map<PlayerSkin.Model, EntityRenderer<? extends Player, ?>> createPlayerRenderers(EntityRendererProvider.Context context) {
-        Builder<PlayerSkin.Model, EntityRenderer<? extends Player, ?>> builder = ImmutableMap.builder();
-        PLAYER_PROVIDERS.forEach((model, entityRendererProvider) -> {
-            try {
-                builder.put(model, entityRendererProvider.create(context));
-            } catch (Exception exception) {
-                throw new IllegalArgumentException("Failed to create player model for " + model, exception);
-            }
-        });
-        return builder.build();
+    public static <T extends Avatar & ClientAvatarEntity> Map<PlayerModelType, AvatarRenderer<T>> createAvatarRenderers(EntityRendererProvider.Context context) {
+        try {
+            return Map.of(PlayerModelType.WIDE, new AvatarRenderer<>(context, false), PlayerModelType.SLIM, new AvatarRenderer<>(context, true));
+        } catch (Exception exception) {
+            throw new IllegalArgumentException("Failed to create avatar models", exception);
+        }
     }
 
     public static boolean validateRegistrations() {
         boolean bl = true;
 
         for (EntityType<?> entityType : BuiltInRegistries.ENTITY_TYPE) {
-            if (entityType != EntityType.PLAYER && !PROVIDERS.containsKey(entityType)) {
+            if (entityType != EntityType.PLAYER && entityType != EntityType.MANNEQUIN && !PROVIDERS.containsKey(entityType)) {
                 LOGGER.warn("No renderer registered for {}", BuiltInRegistries.ENTITY_TYPE.getKey(entityType));
                 bl = false;
             }
@@ -96,6 +89,7 @@ public class EntityRenderers {
         register(EntityType.CHICKEN, ChickenRenderer::new);
         register(EntityType.COD, CodRenderer::new);
         register(EntityType.COMMAND_BLOCK_MINECART, context -> new MinecartRenderer(context, ModelLayers.COMMAND_BLOCK_MINECART));
+        register(EntityType.COPPER_GOLEM, CopperGolemRenderer::new);
         register(EntityType.COW, CowRenderer::new);
         register(EntityType.CREAKING, CreakingRenderer::new);
         register(EntityType.CREEPER, CreeperRenderer::new);
@@ -173,26 +167,12 @@ public class EntityRenderers {
         register(EntityType.PIG, PigRenderer::new);
         register(
             EntityType.PIGLIN,
-            context -> new PiglinRenderer(
-                context,
-                ModelLayers.PIGLIN,
-                ModelLayers.PIGLIN_BABY,
-                ModelLayers.PIGLIN_INNER_ARMOR,
-                ModelLayers.PIGLIN_OUTER_ARMOR,
-                ModelLayers.PIGLIN_BABY_INNER_ARMOR,
-                ModelLayers.PIGLIN_BABY_OUTER_ARMOR
-            )
+            context -> new PiglinRenderer(context, ModelLayers.PIGLIN, ModelLayers.PIGLIN_BABY, ModelLayers.PIGLIN_ARMOR, ModelLayers.PIGLIN_BABY_ARMOR)
         );
         register(
             EntityType.PIGLIN_BRUTE,
             context -> new PiglinRenderer(
-                context,
-                ModelLayers.PIGLIN_BRUTE,
-                ModelLayers.PIGLIN_BRUTE,
-                ModelLayers.PIGLIN_BRUTE_INNER_ARMOR,
-                ModelLayers.PIGLIN_BRUTE_OUTER_ARMOR,
-                ModelLayers.PIGLIN_BRUTE_INNER_ARMOR,
-                ModelLayers.PIGLIN_BRUTE_OUTER_ARMOR
+                context, ModelLayers.PIGLIN_BRUTE, ModelLayers.PIGLIN_BRUTE, ModelLayers.PIGLIN_BRUTE_ARMOR, ModelLayers.PIGLIN_BRUTE_ARMOR
             )
         );
         register(EntityType.PILLAGER, PillagerRenderer::new);
@@ -255,10 +235,8 @@ public class EntityRenderers {
                 context,
                 ModelLayers.ZOMBIFIED_PIGLIN,
                 ModelLayers.ZOMBIFIED_PIGLIN_BABY,
-                ModelLayers.ZOMBIFIED_PIGLIN_INNER_ARMOR,
-                ModelLayers.ZOMBIFIED_PIGLIN_OUTER_ARMOR,
-                ModelLayers.ZOMBIFIED_PIGLIN_BABY_INNER_ARMOR,
-                ModelLayers.ZOMBIFIED_PIGLIN_BABY_OUTER_ARMOR
+                ModelLayers.ZOMBIFIED_PIGLIN_ARMOR,
+                ModelLayers.ZOMBIFIED_PIGLIN_BABY_ARMOR
             )
         );
     }

@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.options;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,8 +9,10 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.navigation.CommonInputs;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
@@ -68,6 +69,11 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
+    @Override
+    protected boolean panoramaShouldSpin() {
+        return !(this.lastScreen instanceof AccessibilityOnboardingScreen);
+    }
+
     @Environment(EnvType.CLIENT)
     class LanguageSelectionList extends ObjectSelectionList<LanguageSelectScreen.LanguageSelectionList.Entry> {
         public LanguageSelectionList(final Minecraft minecraft) {
@@ -94,7 +100,6 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         public class Entry extends ObjectSelectionList.Entry<LanguageSelectScreen.LanguageSelectionList.Entry> {
             final String code;
             private final Component language;
-            private long lastClickTime;
 
             public Entry(final String code, final LanguageInfo languageInfo) {
                 this.code = code;
@@ -102,52 +107,31 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             }
 
             @Override
-            public void render(
-                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-            ) {
+            public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
                 guiGraphics.drawCenteredString(
-                    LanguageSelectScreen.this.font, this.language, LanguageSelectionList.this.width / 2, top + height / 2 - 9 / 2, -1
+                    LanguageSelectScreen.this.font, this.language, LanguageSelectionList.this.width / 2, this.getContentYMiddle() - 9 / 2, -1
                 );
             }
 
-            /**
-             * Called when a keyboard key is pressed within the GUI element.
-             * <p>
-             * @return {@code true} if the event is consumed, {@code false} otherwise.
-             * 
-             * @param keyCode the key code of the pressed key.
-             * @param scanCode the scan code of the pressed key.
-             * @param modifiers the keyboard modifiers.
-             */
             @Override
-            public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-                if (CommonInputs.selected(keyCode)) {
+            public boolean keyPressed(KeyEvent event) {
+                if (event.isSelection()) {
                     this.select();
                     LanguageSelectScreen.this.onDone();
                     return true;
                 } else {
-                    return super.keyPressed(keyCode, scanCode, modifiers);
+                    return super.keyPressed(event);
                 }
             }
 
-            /**
-             * Called when a mouse button is clicked within the GUI element.
-             * <p>
-             * @return {@code true} if the event is consumed, {@code false} otherwise.
-             * 
-             * @param mouseX the X coordinate of the mouse.
-             * @param mouseY the Y coordinate of the mouse.
-             * @param button the button that was clicked.
-             */
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
                 this.select();
-                if (Util.getMillis() - this.lastClickTime < 250L) {
+                if (isDoubleClick) {
                     LanguageSelectScreen.this.onDone();
                 }
 
-                this.lastClickTime = Util.getMillis();
-                return super.mouseClicked(mouseX, mouseY, button);
+                return super.mouseClicked(event, isDoubleClick);
             }
 
             private void select() {

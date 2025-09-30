@@ -6,6 +6,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class SquidInkParticle extends SimpleAnimatedParticle {
@@ -14,7 +15,7 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
         this.friction = 0.92F;
         this.quadSize = 0.5F;
         this.setAlpha(1.0F);
-        this.setColor(ARGB.red(packedColor), ARGB.green(packedColor), ARGB.blue(packedColor));
+        this.setColor(ARGB.redFloat(packedColor), ARGB.greenFloat(packedColor), ARGB.blueFloat(packedColor));
         this.lifetime = (int)(this.quadSize * 12.0F / (Math.random() * 0.8F + 0.2F));
         this.setSpriteFromAge(sprites);
         this.hasPhysics = false;
@@ -46,8 +47,10 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
             this.sprites = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            return new SquidInkParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, ARGB.color(255, 204, 31, 102), this.sprites);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            return new SquidInkParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, ARGB.colorFromFloat(1.0F, 0.2F, 0.8F, 0.6F), this.sprites);
         }
     }
 
@@ -59,8 +62,10 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
             this.sprites = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            return new SquidInkParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, ARGB.color(255, 255, 255, 255), this.sprites);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            return new SquidInkParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, -16777216, this.sprites);
         }
     }
 }

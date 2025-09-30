@@ -67,6 +67,19 @@ public class PoiTypes {
         .stream()
         .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
         .collect(ImmutableSet.toImmutableSet());
+    private static final Set<BlockState> LIGHTNING_RODS = ImmutableList.of(
+            Blocks.LIGHTNING_ROD,
+            Blocks.EXPOSED_LIGHTNING_ROD,
+            Blocks.WEATHERED_LIGHTNING_ROD,
+            Blocks.OXIDIZED_LIGHTNING_ROD,
+            Blocks.WAXED_LIGHTNING_ROD,
+            Blocks.WAXED_EXPOSED_LIGHTNING_ROD,
+            Blocks.WAXED_WEATHERED_LIGHTNING_ROD,
+            Blocks.WAXED_OXIDIZED_LIGHTNING_ROD
+        )
+        .stream()
+        .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
+        .collect(ImmutableSet.toImmutableSet());
     private static final Map<BlockState, Holder<PoiType>> TYPE_BY_STATE = Maps.newHashMap();
 
     private static Set<BlockState> getBlockStates(Block block) {
@@ -86,11 +99,11 @@ public class PoiTypes {
 
     private static void registerBlockStates(Holder<PoiType> poi, Set<BlockState> states) {
         states.forEach(
-            state -> {
-                Holder<PoiType> holder2 = TYPE_BY_STATE.put(state, poi);
+            blockState -> {
+                Holder<PoiType> holder2 = TYPE_BY_STATE.put(blockState, poi);
                 if (holder2 != null) {
                     throw (IllegalStateException)Util.pauseInIde(
-                        new IllegalStateException(String.format(Locale.ROOT, "%s is defined in more than one PoI type", state))
+                        new IllegalStateException(String.format(Locale.ROOT, "%s is defined in more than one PoI type", blockState))
                     );
                 }
             }
@@ -126,7 +139,7 @@ public class PoiTypes {
         register(registry, NETHER_PORTAL, getBlockStates(Blocks.NETHER_PORTAL), 0, 1);
         register(registry, LODESTONE, getBlockStates(Blocks.LODESTONE), 0, 1);
         register(registry, TEST_INSTANCE, getBlockStates(Blocks.TEST_INSTANCE_BLOCK), 0, 1);
-        return register(registry, LIGHTNING_ROD, getBlockStates(Blocks.LIGHTNING_ROD), 0, 1);
+        return register(registry, LIGHTNING_ROD, LIGHTNING_RODS, 0, 1);
     }
 }
 

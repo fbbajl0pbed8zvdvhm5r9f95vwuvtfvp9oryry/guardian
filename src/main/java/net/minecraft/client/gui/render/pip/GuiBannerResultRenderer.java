@@ -7,14 +7,20 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.state.pip.GuiBannerResultRenderState;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
 
 @Environment(EnvType.CLIENT)
 public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerResultRenderState> {
-    public GuiBannerResultRenderer(MultiBufferSource.BufferSource bufferSource) {
+    private final MaterialSet materials;
+
+    public GuiBannerResultRenderer(MultiBufferSource.BufferSource bufferSource, MaterialSet materials) {
         super(bufferSource);
+        this.materials = materials;
     }
 
     @Override
@@ -22,20 +28,28 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
         return GuiBannerResultRenderState.class;
     }
 
-    protected void renderToTexture(GuiBannerResultRenderState guiBannerResultRenderState, PoseStack poseStack) {
+    protected void renderToTexture(GuiBannerResultRenderState renderState, PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
         poseStack.translate(0.0F, 0.25F, 0.0F);
-        BannerRenderer.renderPatterns(
+        FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
+        SubmitNodeStorage submitNodeStorage = featureRenderDispatcher.getSubmitNodeStorage();
+        BannerRenderer.submitPatterns(
+            this.materials,
             poseStack,
-            this.bufferSource,
+            submitNodeStorage,
             15728880,
             OverlayTexture.NO_OVERLAY,
-            guiBannerResultRenderState.flag(),
+            renderState.flag(),
+            0.0F,
             ModelBakery.BANNER_BASE,
             true,
-            guiBannerResultRenderState.baseColor(),
-            guiBannerResultRenderState.resultBannerPatterns()
+            renderState.baseColor(),
+            renderState.resultBannerPatterns(),
+            false,
+            null,
+            0
         );
+        featureRenderDispatcher.renderAllFeatures();
     }
 
     @Override

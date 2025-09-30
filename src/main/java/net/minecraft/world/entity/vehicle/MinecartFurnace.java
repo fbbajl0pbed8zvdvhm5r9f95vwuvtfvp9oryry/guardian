@@ -111,16 +111,24 @@ public class MinecartFurnace extends AbstractMinecart {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.is(ItemTags.FURNACE_MINECART_FUEL) && this.fuel + 3600 <= 32000) {
+        if (this.addFuel(player.position(), itemStack)) {
             itemStack.consume(1, player);
-            this.fuel += 3600;
-        }
-
-        if (this.fuel > 0) {
-            this.push = this.position().subtract(player.position()).horizontal();
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    public boolean addFuel(Vec3 pos, ItemStack fuelItem) {
+        if (fuelItem.is(ItemTags.FURNACE_MINECART_FUEL) && this.fuel + 3600 <= 32000) {
+            this.fuel += 3600;
+            if (this.fuel > 0) {
+                this.push = this.position().subtract(pos).horizontal();
+            }
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override

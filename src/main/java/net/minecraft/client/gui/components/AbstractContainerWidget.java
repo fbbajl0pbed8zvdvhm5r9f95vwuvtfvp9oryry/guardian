@@ -7,6 +7,7 @@ import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
@@ -55,21 +56,21 @@ public abstract class AbstractContainerWidget extends AbstractScrollArea impleme
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        boolean bl = this.updateScrolling(mouseX, mouseY, button);
-        return ContainerEventHandler.super.mouseClicked(mouseX, mouseY, button) || bl;
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        boolean bl = this.updateScrolling(event);
+        return ContainerEventHandler.super.mouseClicked(event, isDoubleClick) || bl;
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        super.mouseReleased(mouseX, mouseY, button);
-        return ContainerEventHandler.super.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        super.mouseReleased(event);
+        return ContainerEventHandler.super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-        return ContainerEventHandler.super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
+        super.mouseDragged(event, mouseX, mouseY);
+        return ContainerEventHandler.super.mouseDragged(event, mouseX, mouseY);
     }
 
     @Override

@@ -175,7 +175,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         }
 
         this.life++;
-        if (this.level().isClientSide && this.life % 2 < 2) {
+        if (this.level().isClientSide() && this.life % 2 < 2) {
             this.level()
                 .addParticle(
                     ParticleTypes.FIREWORK,
@@ -276,7 +276,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
      */
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == 17 && this.level().isClientSide) {
+        if (id == 17 && this.level().isClientSide()) {
             Vec3 vec3 = this.getDeltaMovement();
             this.level().createFireworks(this.getX(), this.getY(), this.getZ(), vec3.x, vec3.y, vec3.z, this.getExplosions());
         }

@@ -52,11 +52,10 @@ public class ItemEntity extends Entity implements TraceableEntity {
     private EntityReference<Entity> thrower;
     @Nullable
     private UUID target;
-    public final float bobOffs;
+    public final float bobOffs = this.random.nextFloat() * (float) Math.PI * 2.0F;
 
     public ItemEntity(EntityType<? extends ItemEntity> entityType, Level level) {
         super(entityType, level);
-        this.bobOffs = this.random.nextFloat() * (float) Math.PI * 2.0F;
         this.setYRot(this.random.nextFloat() * 360.0F);
     }
 
@@ -71,14 +70,6 @@ public class ItemEntity extends Entity implements TraceableEntity {
         this.setItem(itemStack);
     }
 
-    private ItemEntity(ItemEntity other) {
-        super(other.getType(), other.level());
-        this.setItem(other.getItem().copy());
-        this.copyPosition(other);
-        this.age = other.age;
-        this.bobOffs = other.bobOffs;
-    }
-
     @Override
     public boolean dampensVibrations() {
         return this.getItem().is(ItemTags.DAMPENS_VIBRATIONS);
@@ -87,7 +78,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Nullable
     @Override
     public Entity getOwner() {
-        return EntityReference.get(this.thrower, this.level(), Entity.class);
+        return EntityReference.getEntity(this.thrower, this.level());
     }
 
     /**
@@ -141,7 +132,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
                 this.applyGravity();
             }
 
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.noPhysics = false;
             } else {
                 this.noPhysics = !this.level().noCollision(this, this.getBoundingBox().deflate(1.0E-7));
@@ -171,7 +162,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
                 || Mth.floor(this.yo) != Mth.floor(this.getY())
                 || Mth.floor(this.zo) != Mth.floor(this.getZ());
             int i = bl ? 2 : 40;
-            if (this.tickCount % i == 0 && !this.level().isClientSide && this.isMergable()) {
+            if (this.tickCount % i == 0 && !this.level().isClientSide() && this.isMergable()) {
                 this.mergeWithNeighbours();
             }
 
@@ -180,14 +171,14 @@ public class ItemEntity extends Entity implements TraceableEntity {
             }
 
             this.hasImpulse = this.hasImpulse | this.updateInWaterStateAndDoFluidPushing();
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 double d = this.getDeltaMovement().subtract(vec3).lengthSqr();
                 if (d > 0.01) {
                     this.hasImpulse = true;
                 }
             }
 
-            if (!this.level().isClientSide && this.age >= 6000) {
+            if (!this.level().isClientSide() && this.age >= 6000) {
                 this.discard();
             }
         }
@@ -347,7 +338,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
      */
     @Override
     public void playerTouch(Player entity) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             ItemStack itemStack = this.getItem();
             Item item = itemStack.getItem();
             int i = itemStack.getCount();
@@ -382,7 +373,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Override
     public Entity teleport(TeleportTransition teleportTransition) {
         Entity entity = super.teleport(teleportTransition);
-        if (!this.level().isClientSide && entity instanceof ItemEntity itemEntity) {
+        if (!this.level().isClientSide() && entity instanceof ItemEntity itemEntity) {
             itemEntity.mergeWithNeighbours();
         }
 
@@ -416,7 +407,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     public void setThrower(Entity thrower) {
-        this.thrower = new EntityReference<>(thrower);
+        this.thrower = EntityReference.of(thrower);
     }
 
     public int getAge() {
@@ -458,10 +449,6 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
     public static float getSpin(float age, float bobOffset) {
         return age / 20.0F + bobOffset;
-    }
-
-    public ItemEntity copy() {
-        return new ItemEntity(this);
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -31,27 +32,27 @@ public class JigsawReplacementProcessor extends StructureProcessor {
         StructurePlaceSettings settings
     ) {
         BlockState blockState = relativeBlockInfo.state();
-        if (blockState.is(Blocks.JIGSAW)) {
-            if (relativeBlockInfo.nbt() == null) {
-                LOGGER.warn("Jigsaw block at {} is missing nbt, will not replace", offset);
-                return relativeBlockInfo;
-            }
-
-            String string = relativeBlockInfo.nbt().getStringOr("final_state", "minecraft:air");
-
-            BlockState blockState2;
-            try {
-                BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), string, true);
-                blockState2 = blockResult.blockState();
-            } catch (CommandSyntaxException commandSyntaxException) {
-                LOGGER.error("Failed to parse jigsaw replacement state '{}' at {}: {}", string, offset, commandSyntaxException.getMessage());
-                return null;
-            }
-
-            return blockState2.is(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos(), blockState2, null);
-        } else {
+        if (!blockState.is(Blocks.JIGSAW) || SharedConstants.DEBUG_KEEP_JIGSAW_BLOCKS_DURING_STRUCTURE_GEN) {
             return relativeBlockInfo;
         }
+
+        if (relativeBlockInfo.nbt() == null) {
+            LOGGER.warn("Jigsaw block at {} is missing nbt, will not replace", offset);
+            return relativeBlockInfo;
+        }
+
+        String string = relativeBlockInfo.nbt().getStringOr("final_state", "minecraft:air");
+
+        BlockState blockState2;
+        try {
+            BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), string, true);
+            blockState2 = blockResult.blockState();
+        } catch (CommandSyntaxException commandSyntaxException) {
+            LOGGER.error("Failed to parse jigsaw replacement state '{}' at {}: {}", string, offset, commandSyntaxException.getMessage());
+            return null;
+        }
+
+        return blockState2.is(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos(), blockState2, null);
     }
 
     @Override

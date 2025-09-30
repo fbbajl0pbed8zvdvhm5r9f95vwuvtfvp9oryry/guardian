@@ -15,7 +15,7 @@ public interface GlyphProvider extends AutoCloseable {
     }
 
     @Nullable
-    default GlyphInfo getGlyph(int character) {
+    default UnbakedGlyph getGlyph(int character) {
         return null;
     }
 

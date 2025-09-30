@@ -40,7 +40,7 @@ public class RealmsCreateWorldFlow {
     ) {
         CreateWorldScreen.openFresh(
             minecraft,
-            lastScreen,
+            () -> minecraft.setScreen(lastScreen),
             (createWorldScreen, layeredRegistryAccess, primaryLevelData, path) -> {
                 Path path2;
                 try {
@@ -52,7 +52,7 @@ public class RealmsCreateWorldFlow {
                 }
 
                 RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.createFromSettings(
-                    primaryLevelData.getLevelSettings(), primaryLevelData.getLevelSettings().allowCommands(), SharedConstants.getCurrentVersion().name()
+                    primaryLevelData.getLevelSettings(), SharedConstants.getCurrentVersion().name()
                 );
                 RealmsSlot realmsSlot = new RealmsSlot(
                     slot, realmsWorldOptions, List.of(RealmsSetting.hardcoreSetting(primaryLevelData.getLevelSettings().hardcore()))
@@ -60,7 +60,7 @@ public class RealmsCreateWorldFlow {
                 RealmsWorldUpload realmsWorldUpload = new RealmsWorldUpload(
                     path2, realmsSlot, minecraft.getUser(), server.id, RealmsWorldUploadStatusTracker.noOp()
                 );
-                minecraft.forceSetScreen(
+                minecraft.setScreenAndShow(
                     new AlertScreen(
                         realmsWorldUpload::cancel,
                         Component.translatable("mco.create.world.reset.title"),
@@ -80,7 +80,7 @@ public class RealmsCreateWorldFlow {
                         }
 
                         if (throwable instanceof RealmsUploadCanceledException) {
-                            minecraft.forceSetScreen(resetWorldScreen);
+                            minecraft.setScreenAndShow(resetWorldScreen);
                         } else {
                             if (throwable instanceof RealmsUploadFailedException realmsUploadFailedException) {
                                 LOGGER.warn("Failed to create realms world {}", realmsUploadFailedException.getStatusMessage());
@@ -88,7 +88,7 @@ public class RealmsCreateWorldFlow {
                                 LOGGER.warn("Failed to create realms world {}", throwable.getMessage());
                             }
 
-                            minecraft.forceSetScreen(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), resetWorldScreen));
+                            minecraft.setScreenAndShow(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), resetWorldScreen));
                         }
                     } else {
                         if (lastScreen instanceof RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
@@ -98,7 +98,7 @@ public class RealmsCreateWorldFlow {
                         if (realmCreationTask != null) {
                             RealmsMainScreen.play(server, lastScreen, true);
                         } else {
-                            minecraft.forceSetScreen(lastScreen);
+                            minecraft.setScreenAndShow(lastScreen);
                         }
 
                         RealmsMainScreen.refreshServerList();

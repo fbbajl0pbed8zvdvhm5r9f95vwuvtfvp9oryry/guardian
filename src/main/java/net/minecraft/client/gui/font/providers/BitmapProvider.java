@@ -1,8 +1,9 @@
 package net.minecraft.client.gui.font.providers;
 
+import com.mojang.blaze3d.font.GlyphBitmap;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
-import com.mojang.blaze3d.font.SheetGlyphInfo;
+import com.mojang.blaze3d.font.UnbakedGlyph;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -18,7 +19,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -46,7 +46,7 @@ public class BitmapProvider implements GlyphProvider {
 
     @Nullable
     @Override
-    public GlyphInfo getGlyph(int character) {
+    public UnbakedGlyph getGlyph(int character) {
         return this.glyphs.get(character);
     }
 
@@ -177,16 +177,17 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements GlyphInfo {
+    record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements UnbakedGlyph {
         @Override
-        public float getAdvance() {
-            return this.advance;
+        public GlyphInfo info() {
+            return GlyphInfo.simple(this.advance);
         }
 
         @Override
-        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
-            return glyphProvider.apply(
-                new SheetGlyphInfo() {
+        public BakedGlyph bake(UnbakedGlyph.Stitcher stitcher) {
+            return stitcher.stitch(
+                this.info(),
+                new GlyphBitmap() {
                     @Override
                     public float getOversample() {
                         return 1.0F / Glyph.this.scale;

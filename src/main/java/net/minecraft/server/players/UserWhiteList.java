@@ -1,37 +1,66 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
-import com.mojang.authlib.GameProfile;
 import java.io.File;
 import java.util.Objects;
+import net.minecraft.server.notifications.NotificationService;
 
-public class UserWhiteList extends StoredUserList<GameProfile, UserWhiteListEntry> {
-    public UserWhiteList(File file) {
-        super(file);
+public class UserWhiteList extends StoredUserList<NameAndId, UserWhiteListEntry> {
+    public UserWhiteList(File file, NotificationService notificationService) {
+        super(file, notificationService);
     }
 
     @Override
-    protected StoredUserEntry<GameProfile> createEntry(JsonObject entryData) {
+    protected StoredUserEntry<NameAndId> createEntry(JsonObject entryData) {
         return new UserWhiteListEntry(entryData);
     }
 
-    /**
-     * Returns {@code true} if the profile is in the whitelist.
-     */
-    public boolean isWhiteListed(GameProfile profile) {
-        return this.contains(profile);
+    public boolean isWhiteListed(NameAndId user) {
+        return this.contains(user);
+    }
+
+    public boolean add(UserWhiteListEntry entry) {
+        if (super.add(entry)) {
+            if (entry.getUser() != null) {
+                this.notificationService.playerAddedToAllowlist(entry.getUser());
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean remove(NameAndId key) {
+        if (super.remove(key)) {
+            this.notificationService.playerRemovedFromAllowlist(key);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void clear() {
+        for (UserWhiteListEntry userWhiteListEntry : this.getEntries()) {
+            if (userWhiteListEntry.getUser() != null) {
+                this.notificationService.playerRemovedFromAllowlist(userWhiteListEntry.getUser());
+            }
+        }
+
+        super.clear();
     }
 
     @Override
     public String[] getUserList() {
-        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(GameProfile::getName).toArray(String[]::new);
+        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
     /**
      * Gets the key value for the given object
      */
-    protected String getKeyForUser(GameProfile obj) {
-        return obj.getId().toString();
+    protected String getKeyForUser(NameAndId obj) {
+        return obj.id().toString();
     }
 }
 

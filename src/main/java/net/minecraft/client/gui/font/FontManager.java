@@ -36,8 +36,13 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GlyphSource;
+import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.gui.font.providers.GlyphProviderDefinition;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.model.AtlasManager;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -55,16 +60,28 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     public static final ResourceLocation MISSING_FONT = ResourceLocation.withDefaultNamespace("missing");
     private static final FileToIdConverter FONT_DEFINITIONS = FileToIdConverter.json("font");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private final FontSet missingFontSet;
+    final FontSet missingFontSet;
     private final List<GlyphProvider> providersToClose = new ArrayList<>();
     private final Map<ResourceLocation, FontSet> fontSets = new HashMap<>();
     private final TextureManager textureManager;
-    @Nullable
-    private volatile FontSet lastFontSetCache;
+    private final FontManager.CachedFontProvider anyGlyphs = new FontManager.CachedFontProvider(false);
+    private final FontManager.CachedFontProvider nonFishyGlyphs = new FontManager.CachedFontProvider(true);
+    private final AtlasManager atlasManager;
+    private final Map<ResourceLocation, AtlasGlyphProvider> atlasProviders = new HashMap<>();
+    final PlayerGlyphProvider playerProvider;
 
-    public FontManager(TextureManager textureManager) {
+    public FontManager(TextureManager textureManager, AtlasManager atlasManager, PlayerSkinRenderCache playerSkinRenderCache) {
         this.textureManager = textureManager;
-        this.missingFontSet = Util.make(new FontSet(textureManager, MISSING_FONT), fontSet -> fontSet.reload(List.of(createFallbackProvider()), Set.of()));
+        this.atlasManager = atlasManager;
+        this.missingFontSet = this.createFontSet(MISSING_FONT, List.of(createFallbackProvider()), Set.of());
+        this.playerProvider = new PlayerGlyphProvider(playerSkinRenderCache);
+    }
+
+    private FontSet createFontSet(ResourceLocation name, List<GlyphProvider.Conditional> allProviders, Set<FontOption> options) {
+        GlyphStitcher glyphStitcher = new GlyphStitcher(this.textureManager, name);
+        FontSet fontSet = new FontSet(glyphStitcher);
+        fontSet.reload(allProviders, options);
+        return fontSet;
     }
 
     private static GlyphProvider.Conditional createFallbackProvider() {
@@ -73,11 +90,11 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier barrier, ResourceManager manager, Executor backgroundExecutor, Executor gameExecutor
+        PreparableReloadListener.SharedState sharedState, Executor exectutor, PreparableReloadListener.PreparationBarrier barrier, Executor applyExectutor
     ) {
-        return this.prepare(manager, backgroundExecutor)
+        return this.prepare(sharedState.resourceManager(), exectutor)
             .thenCompose(barrier::wait)
-            .thenAcceptAsync(preparation -> this.apply(preparation, Profiler.get()), gameExecutor);
+            .thenAcceptAsync(preparation -> this.apply(preparation, Profiler.get()), applyExectutor);
     }
 
     private CompletableFuture<FontManager.Preparation> prepare(ResourceManager resourceManager, Executor executor) {
@@ -186,23 +203,27 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
 
     private void apply(FontManager.Preparation preparation, ProfilerFiller profiler) {
         profiler.push("closing");
-        this.lastFontSetCache = null;
+        this.anyGlyphs.invalidate();
+        this.nonFishyGlyphs.invalidate();
         this.fontSets.values().forEach(FontSet::close);
         this.fontSets.clear();
         this.providersToClose.forEach(GlyphProvider::close);
         this.providersToClose.clear();
         Set<FontOption> set = getFontOptions(Minecraft.getInstance().options);
         profiler.popPush("reloading");
-        preparation.fontSets().forEach((resourceLocation, list) -> {
-            FontSet fontSet = new FontSet(this.textureManager, resourceLocation);
-            fontSet.reload(Lists.reverse((List<GlyphProvider.Conditional>)list), set);
-            this.fontSets.put(resourceLocation, fontSet);
-        });
+        preparation.fontSets()
+            .forEach(
+                (resourceLocation, list) -> this.fontSets
+                    .put(resourceLocation, this.createFontSet(resourceLocation, Lists.reverse((List<GlyphProvider.Conditional>)list), set))
+            );
         this.providersToClose.addAll(preparation.allProviders);
         profiler.pop();
         if (!this.fontSets.containsKey(Minecraft.DEFAULT_FONT)) {
             throw new IllegalStateException("Default font failed to load");
         }
+
+        this.atlasProviders.clear();
+        this.atlasManager.forEach((resourceLocation, textureAtlas) -> this.atlasProviders.put(resourceLocation, new AtlasGlyphProvider(textureAtlas)));
     }
 
     public void updateOptions(Options options) {
@@ -237,30 +258,26 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     }
 
     public Font createFont() {
-        return new Font(this::getFontSetCached, false);
+        return new Font(this.anyGlyphs);
     }
 
     public Font createFontFilterFishy() {
-        return new Font(this::getFontSetCached, true);
+        return new Font(this.nonFishyGlyphs);
     }
 
-    private FontSet getFontSetRaw(ResourceLocation fontSet) {
+    FontSet getFontSetRaw(ResourceLocation fontSet) {
         return this.fontSets.getOrDefault(fontSet, this.missingFontSet);
     }
 
-    private FontSet getFontSetCached(ResourceLocation fontSet) {
-        FontSet fontSet2 = this.lastFontSetCache;
-        if (fontSet2 != null && fontSet.equals(fontSet2.name())) {
-            return fontSet2;
-        }
-
-        FontSet fontSet3 = this.getFontSetRaw(fontSet);
-        this.lastFontSetCache = fontSet3;
-        return fontSet3;
+    GlyphSource getSpriteFont(FontDescription.AtlasSprite sprite) {
+        AtlasGlyphProvider atlasGlyphProvider = this.atlasProviders.get(sprite.atlasId());
+        return atlasGlyphProvider == null ? this.missingFontSet.source(false) : atlasGlyphProvider.sourceForSprite(sprite.spriteId());
     }
 
     @Override
     public void close() {
+        this.anyGlyphs.close();
+        this.nonFishyGlyphs.close();
         this.fontSets.values().forEach(FontSet::close);
         this.providersToClose.forEach(GlyphProvider::close);
         this.missingFontSet.close();
@@ -299,6 +316,65 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
 
         private GlyphProvider.Conditional mergeFilters(GlyphProvider.Conditional conditional) {
             return new GlyphProvider.Conditional(conditional.provider(), this.filter.merge(conditional.filter()));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class CachedFontProvider implements Font.Provider, AutoCloseable {
+        private final boolean nonFishyOnly;
+        @Nullable
+        private volatile FontManager.CachedFontProvider.CachedEntry lastEntry;
+        @Nullable
+        private volatile EffectGlyph whiteGlyph;
+
+        CachedFontProvider(final boolean nonFishyOnly) {
+            this.nonFishyOnly = nonFishyOnly;
+        }
+
+        public void invalidate() {
+            this.lastEntry = null;
+            this.whiteGlyph = null;
+        }
+
+        @Override
+        public void close() {
+            this.invalidate();
+        }
+
+        private GlyphSource getGlyphSource(FontDescription fontDescription) {
+            return switch (fontDescription) {
+                case FontDescription.Resource resource -> FontManager.this.getFontSetRaw(resource.id()).source(this.nonFishyOnly);
+                case FontDescription.AtlasSprite atlasSprite -> FontManager.this.getSpriteFont(atlasSprite);
+                case FontDescription.PlayerSprite playerSprite -> FontManager.this.playerProvider.sourceForPlayer(playerSprite);
+                default -> FontManager.this.missingFontSet.source(this.nonFishyOnly);
+            };
+        }
+
+        @Override
+        public GlyphSource glyphs(FontDescription fontDescription) {
+            FontManager.CachedFontProvider.CachedEntry cachedEntry = this.lastEntry;
+            if (cachedEntry != null && fontDescription.equals(cachedEntry.description)) {
+                return cachedEntry.source;
+            }
+
+            GlyphSource glyphSource = this.getGlyphSource(fontDescription);
+            this.lastEntry = new FontManager.CachedFontProvider.CachedEntry(fontDescription, glyphSource);
+            return glyphSource;
+        }
+
+        @Override
+        public EffectGlyph effect() {
+            EffectGlyph effectGlyph = this.whiteGlyph;
+            if (effectGlyph == null) {
+                effectGlyph = FontManager.this.getFontSetRaw(FontDescription.DEFAULT.id()).whiteGlyph();
+                this.whiteGlyph = effectGlyph;
+            }
+
+            return effectGlyph;
+        }
+
+        @Environment(EnvType.CLIENT)
+        record CachedEntry(FontDescription description, GlyphSource source) {
         }
     }
 

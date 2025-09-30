@@ -197,7 +197,7 @@ public class LocateCommand {
                     .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip")))
             );
         source.sendSuccess(() -> Component.translatable(translationKey, elementName, component, i), false);
-        LOGGER.info("Locating element " + elementName + " took " + duration.toMillis() + " ms");
+        LOGGER.info("Locating element {} took {} ms", elementName, duration.toMillis());
         return i;
     }
 

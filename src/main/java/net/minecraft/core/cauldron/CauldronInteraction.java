@@ -56,7 +56,7 @@ public interface CauldronInteraction {
         map.put(Items.POTION, (blockState, level, blockPos, player, interactionHand, itemStack) -> {
             PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
             if (potionContents != null && potionContents.is(Potions.WATER)) {
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     Item item = itemStack.getItem();
                     player.setItemInHand(interactionHand, ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
                     player.awardStat(Stats.USE_CAULDRON);
@@ -90,7 +90,7 @@ public interface CauldronInteraction {
         map2.put(
             Items.GLASS_BOTTLE,
             (blockState, level, blockPos, player, interactionHand, itemStack) -> {
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     Item item = itemStack.getItem();
                     player.setItemInHand(
                         interactionHand, ItemUtils.createFilledResult(itemStack, player, PotionContents.createItemStack(Items.POTION, Potions.WATER))
@@ -112,7 +112,7 @@ public interface CauldronInteraction {
 
             PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
             if (potionContents != null && potionContents.is(Potions.WATER)) {
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     player.setItemInHand(interactionHand, ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
                     player.awardStat(Stats.USE_CAULDRON);
                     player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
@@ -219,7 +219,7 @@ public interface CauldronInteraction {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             Item item = emptyStack.getItem();
             player.setItemInHand(hand, ItemUtils.createFilledResult(emptyStack, player, filledStack));
             player.awardStat(Stats.USE_CAULDRON);
@@ -235,7 +235,7 @@ public interface CauldronInteraction {
     static InteractionResult emptyBucket(
         Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack filledStack, BlockState state, SoundEvent emptySound
     ) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             Item item = filledStack.getItem();
             player.setItemInHand(hand, ItemUtils.createFilledResult(filledStack, player, new ItemStack(Items.BUCKET)));
             player.awardStat(Stats.FILL_CAULDRON);
@@ -286,7 +286,7 @@ public interface CauldronInteraction {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack itemStack = stack.transmuteCopy(Blocks.SHULKER_BOX, 1);
             player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, itemStack, false));
             player.awardStat(Stats.CLEAN_SHULKER_BOX);
@@ -302,7 +302,7 @@ public interface CauldronInteraction {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack itemStack = stack.copyWithCount(1);
             itemStack.set(DataComponents.BANNER_PATTERNS, bannerPatternLayers.removeLast());
             player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, itemStack, false));
@@ -322,7 +322,7 @@ public interface CauldronInteraction {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             stack.remove(DataComponents.DYED_COLOR);
             player.awardStat(Stats.CLEAN_ARMOR);
             LayeredCauldronBlock.lowerFillLevel(state, level, pos);

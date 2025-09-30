@@ -58,7 +58,7 @@ public class CreakingHeartBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return null;
         } else {
             return state.getValue(STATE) != CreakingHeartState.UPROOTED
@@ -198,11 +198,8 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         return true;
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if (state.getValue(STATE) == CreakingHeartState.UPROOTED) {
             return 0;
         } else {

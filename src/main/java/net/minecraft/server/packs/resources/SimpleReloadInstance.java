@@ -79,6 +79,8 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         };
         this.startedTasks.incrementAndGet();
         alsoWaitedFor.thenRun(this.finishedTasks::incrementAndGet);
+        PreparableReloadListener.SharedState sharedState = new PreparableReloadListener.SharedState(resourceManager);
+        listeners.forEach(preparableReloadListenerx -> preparableReloadListenerx.prepareSharedState(sharedState));
         CompletableFuture<?> completableFuture = alsoWaitedFor;
         List<CompletableFuture<S>> list = new ArrayList<>();
 
@@ -86,7 +88,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
             PreparableReloadListener.PreparationBarrier preparationBarrier = this.createBarrierForListener(
                 preparableReloadListener, completableFuture, gameExecutor
             );
-            CompletableFuture<S> completableFuture2 = stateFactory.create(preparationBarrier, resourceManager, preparableReloadListener, executor, executor2);
+            CompletableFuture<S> completableFuture2 = stateFactory.create(sharedState, preparationBarrier, preparableReloadListener, executor, executor2);
             list.add(completableFuture2);
             completableFuture = completableFuture2;
         }
@@ -143,16 +145,16 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
 
     @FunctionalInterface
     protected interface StateFactory<S> {
-        SimpleReloadInstance.StateFactory<Void> SIMPLE = (preperationBarrier, resourceManager, listener, backgroundExecutor, gameExecutor) -> listener.reload(
-            preperationBarrier, resourceManager, backgroundExecutor, gameExecutor
+        SimpleReloadInstance.StateFactory<Void> SIMPLE = (sharedState, preparationBarrier, preparableReloadListener, executor, executor2) -> preparableReloadListener.reload(
+            sharedState, executor, preparationBarrier, executor2
         );
 
         CompletableFuture<S> create(
-            PreparableReloadListener.PreparationBarrier preparationBarrier,
-            ResourceManager resourceManager,
+            PreparableReloadListener.SharedState sharedState,
+            PreparableReloadListener.PreparationBarrier barrier,
             PreparableReloadListener listener,
-            Executor backgroundExecutor,
-            Executor gameExecutor
+            Executor executor,
+            Executor applyExecutor
         );
     }
 }

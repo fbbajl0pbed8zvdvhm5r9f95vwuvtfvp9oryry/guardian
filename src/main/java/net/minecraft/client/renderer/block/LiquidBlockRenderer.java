@@ -3,10 +3,10 @@ package net.minecraft.client.renderer.block;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,12 +31,12 @@ public class LiquidBlockRenderer {
     private final TextureAtlasSprite[] waterIcons = new TextureAtlasSprite[2];
     private TextureAtlasSprite waterOverlay;
 
-    protected void setupSprites() {
-        this.lavaIcons[0] = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(Blocks.LAVA.defaultBlockState()).particleIcon();
-        this.lavaIcons[1] = ModelBakery.LAVA_FLOW.sprite();
-        this.waterIcons[0] = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(Blocks.WATER.defaultBlockState()).particleIcon();
-        this.waterIcons[1] = ModelBakery.WATER_FLOW.sprite();
-        this.waterOverlay = ModelBakery.WATER_OVERLAY.sprite();
+    protected void setupSprites(BlockModelShaper blockModelShaper, MaterialSet materials) {
+        this.lavaIcons[0] = blockModelShaper.getBlockModel(Blocks.LAVA.defaultBlockState()).particleIcon();
+        this.lavaIcons[1] = materials.get(ModelBakery.LAVA_FLOW);
+        this.waterIcons[0] = blockModelShaper.getBlockModel(Blocks.WATER.defaultBlockState()).particleIcon();
+        this.waterIcons[1] = materials.get(ModelBakery.WATER_FLOW);
+        this.waterOverlay = materials.get(ModelBakery.WATER_OVERLAY);
     }
 
     private static boolean isNeighborSameFluid(FluidState firstState, FluidState secondState) {

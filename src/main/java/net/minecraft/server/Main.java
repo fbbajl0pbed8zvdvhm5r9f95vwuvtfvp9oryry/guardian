@@ -29,7 +29,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.network.chat.Component;
@@ -37,7 +36,6 @@ import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.server.dedicated.DedicatedServerSettings;
-import net.minecraft.server.level.progress.LoggerChunkProgressListener;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.util.Mth;
@@ -181,48 +179,21 @@ public class Main {
                 worldStem = Util.<WorldStem>blockUntilDone(
                         executor -> WorldLoader.load(
                             initConfig,
-                            context -> {
-                                Registry<LevelStem> registry = context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
+                            dataLoadContext -> {
+                                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
                                 if (dynamic5 != null) {
                                     LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
-                                        dynamic5, context.dataConfiguration(), registry, context.datapackWorldgen()
+                                        dynamic5, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()
                                     );
                                     return new WorldLoader.DataLoadOutput<>(
                                         levelDataAndDimensions.worldData(), levelDataAndDimensions.dimensions().dimensionsRegistryAccess()
                                     );
-                                }
-
-                                LOGGER.info("No existing world data, creating new world");
-                                LevelSettings levelSettings;
-                                WorldOptions worldOptions;
-                                WorldDimensions worldDimensions;
-                                if (optionSet.has(optionSpec3)) {
-                                    levelSettings = MinecraftServer.DEMO_SETTINGS;
-                                    worldOptions = WorldOptions.DEMO_OPTIONS;
-                                    worldDimensions = WorldPresets.createNormalWorldDimensions(context.datapackWorldgen());
                                 } else {
-                                    DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
-                                    levelSettings = new LevelSettings(
-                                        dedicatedServerProperties.levelName,
-                                        dedicatedServerProperties.gamemode,
-                                        dedicatedServerProperties.hardcore,
-                                        dedicatedServerProperties.difficulty,
-                                        false,
-                                        new GameRules(context.dataConfiguration().enabledFeatures()),
-                                        context.dataConfiguration()
+                                    LOGGER.info("No existing world data, creating new world");
+                                    return createNewWorldData(
+                                        dedicatedServerSettings, dataLoadContext, registry, optionSet.has(optionSpec3), optionSet.has(optionSpec4)
                                     );
-                                    worldOptions = optionSet.has(optionSpec4)
-                                        ? dedicatedServerProperties.worldOptions.withBonusChest(true)
-                                        : dedicatedServerProperties.worldOptions;
-                                    worldDimensions = dedicatedServerProperties.createDimensions(context.datapackWorldgen());
                                 }
-
-                                WorldDimensions.Complete complete = worldDimensions.bake(registry);
-                                Lifecycle lifecycle = complete.lifecycle().add(context.datapackWorldgen().allRegistriesLifecycle());
-                                return new WorldLoader.DataLoadOutput<>(
-                                    new PrimaryLevelData(levelSettings, worldOptions, complete.specialWorldProperty(), lifecycle),
-                                    complete.dimensionsRegistryAccess()
-                                );
                             },
                             WorldStem::new,
                             Util.backgroundExecutor(),
@@ -249,14 +220,7 @@ public class Main {
             final DedicatedServer dedicatedServer = MinecraftServer.spin(
                 threadx -> {
                     DedicatedServer dedicatedServerx = new DedicatedServer(
-                        threadx,
-                        levelStorageAccess,
-                        packRepository,
-                        worldStem,
-                        dedicatedServerSettings,
-                        DataFixers.getDataFixer(),
-                        services,
-                        LoggerChunkProgressListener::createFromGameruleRadius
+                        threadx, levelStorageAccess, packRepository, worldStem, dedicatedServerSettings, DataFixers.getDataFixer(), services
                     );
                     dedicatedServerx.setPort(optionSet.valueOf(optionSpec12));
                     dedicatedServerx.setDemo(optionSet.has(optionSpec3));
@@ -266,7 +230,6 @@ public class Main {
                         dedicatedServerx.showGui();
                     }
 
-                    GameTestTicker.SINGLETON.startTicking();
                     return dedicatedServerx;
                 }
             );
@@ -281,6 +244,38 @@ public class Main {
         } catch (Exception exception4) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", exception4);
         }
+    }
+
+    private static WorldLoader.DataLoadOutput<WorldData> createNewWorldData(
+        DedicatedServerSettings serverSettings, WorldLoader.DataLoadContext context, Registry<LevelStem> levelStemRegistry, boolean demo, boolean bonusChest
+    ) {
+        LevelSettings levelSettings;
+        WorldOptions worldOptions;
+        WorldDimensions worldDimensions;
+        if (demo) {
+            levelSettings = MinecraftServer.DEMO_SETTINGS;
+            worldOptions = WorldOptions.DEMO_OPTIONS;
+            worldDimensions = WorldPresets.createNormalWorldDimensions(context.datapackWorldgen());
+        } else {
+            DedicatedServerProperties dedicatedServerProperties = serverSettings.getProperties();
+            levelSettings = new LevelSettings(
+                dedicatedServerProperties.levelName,
+                dedicatedServerProperties.gameMode.get(),
+                dedicatedServerProperties.hardcore,
+                dedicatedServerProperties.difficulty.get(),
+                false,
+                new GameRules(context.dataConfiguration().enabledFeatures()),
+                context.dataConfiguration()
+            );
+            worldOptions = bonusChest ? dedicatedServerProperties.worldOptions.withBonusChest(true) : dedicatedServerProperties.worldOptions;
+            worldDimensions = dedicatedServerProperties.createDimensions(context.datapackWorldgen());
+        }
+
+        WorldDimensions.Complete complete = worldDimensions.bake(levelStemRegistry);
+        Lifecycle lifecycle = complete.lifecycle().add(context.datapackWorldgen().allRegistriesLifecycle());
+        return new WorldLoader.DataLoadOutput<>(
+            new PrimaryLevelData(levelSettings, worldOptions, complete.specialWorldProperty(), lifecycle), complete.dimensionsRegistryAccess()
+        );
     }
 
     private static void writePidFile(Path path) {

@@ -12,6 +12,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
@@ -57,43 +59,25 @@ public class KeyBindsScreen extends OptionsSubScreen {
         this.keyBindsList.updateSize(this.width, this.layout);
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (this.selectedKey != null) {
-            this.selectedKey.setKey(InputConstants.Type.MOUSE.getOrCreate(button));
+            this.selectedKey.setKey(InputConstants.Type.MOUSE.getOrCreate(event.button()));
             this.selectedKey = null;
             this.keyBindsList.resetMappingAndUpdateButtons();
             return true;
         } else {
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(event, isDoubleClick);
         }
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         if (this.selectedKey != null) {
-            if (keyCode == 256) {
+            if (event.isEscape()) {
                 this.selectedKey.setKey(InputConstants.UNKNOWN);
             } else {
-                this.selectedKey.setKey(InputConstants.getKey(keyCode, scanCode));
+                this.selectedKey.setKey(InputConstants.getKey(event));
             }
 
             this.selectedKey = null;
@@ -101,7 +85,7 @@ public class KeyBindsScreen extends OptionsSubScreen {
             this.keyBindsList.resetMappingAndUpdateButtons();
             return true;
         } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(event);
         }
     }
 

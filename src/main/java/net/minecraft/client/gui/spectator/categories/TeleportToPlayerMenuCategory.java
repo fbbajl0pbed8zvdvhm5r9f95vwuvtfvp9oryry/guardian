@@ -3,6 +3,7 @@ package net.minecraft.client.gui.spectator.categories;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -21,7 +22,7 @@ import net.minecraft.world.level.GameType;
 @Environment(EnvType.CLIENT)
 public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, SpectatorMenuItem {
     private static final ResourceLocation TELEPORT_TO_PLAYER_SPRITE = ResourceLocation.withDefaultNamespace("spectator/teleport_to_player");
-    private static final Comparator<PlayerInfo> PROFILE_ORDER = Comparator.comparing(playerInfo -> playerInfo.getProfile().getId());
+    private static final Comparator<PlayerInfo> PROFILE_ORDER = Comparator.comparing(playerInfo -> playerInfo.getProfile().id());
     private static final Component TELEPORT_TEXT = Component.translatable("spectatorMenu.teleport");
     private static final Component TELEPORT_PROMPT = Component.translatable("spectatorMenu.teleport.prompt");
     private final List<SpectatorMenuItem> items;
@@ -34,8 +35,8 @@ public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, Spec
         this.items = players.stream()
             .filter(playerInfo -> playerInfo.getGameMode() != GameType.SPECTATOR)
             .sorted(PROFILE_ORDER)
-            .map(playerInfo -> new PlayerMenuItem(playerInfo.getProfile()))
-            .toList();
+            .map(PlayerMenuItem::new)
+            .collect(Collectors.toUnmodifiableList());
     }
 
     @Override

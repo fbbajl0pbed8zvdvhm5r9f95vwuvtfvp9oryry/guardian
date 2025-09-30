@@ -81,7 +81,9 @@ public class DialogBodyHandlers {
                 );
                 linearLayout.addChild(itemDisplayWidget);
                 linearLayout.addChild(
-                    new FocusableTextWidget(plainMessage.width(), plainMessage.contents(), dialogScreen.getFont(), false, false, 4)
+                    new FocusableTextWidget(
+                            plainMessage.width(), plainMessage.contents(), dialogScreen.getFont(), false, FocusableTextWidget.BackgroundFill.NEVER, 4
+                        )
                         .configureStyleHandling(true, style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style))
                 );
                 return linearLayout;
@@ -104,7 +106,9 @@ public class DialogBodyHandlers {
     @Environment(EnvType.CLIENT)
     static class PlainMessageHandler implements DialogBodyHandler<PlainMessage> {
         public LayoutElement createControls(DialogScreen<?> dialogScreen, PlainMessage plainMessage) {
-            return new FocusableTextWidget(plainMessage.width(), plainMessage.contents(), dialogScreen.getFont(), false, false, 4)
+            return new FocusableTextWidget(
+                    plainMessage.width(), plainMessage.contents(), dialogScreen.getFont(), false, FocusableTextWidget.BackgroundFill.NEVER, 4
+                )
                 .configureStyleHandling(true, style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style))
                 .setCentered(true);
         }

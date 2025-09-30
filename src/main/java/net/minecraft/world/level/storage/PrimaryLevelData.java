@@ -7,6 +7,7 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -14,7 +15,6 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -47,8 +47,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private final WorldOptions worldOptions;
     private final PrimaryLevelData.SpecialWorldProperty specialWorldProperty;
     private final Lifecycle worldGenSettingsLifecycle;
-    private BlockPos spawnPos;
-    private float spawnAngle;
+    private LevelData.RespawnData respawnData;
     private long gameTime;
     private long dayTime;
     @Nullable
@@ -61,7 +60,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private int thunderTime;
     private boolean initialized;
     private boolean difficultyLocked;
-    private WorldBorder.Settings worldBorder;
+    @Deprecated
+    private Optional<WorldBorder.Settings> legacyWorldBorderSettings;
     private EndDragonFight.Data endDragonFightData;
     @Nullable
     private CompoundTag customBossEvents;
@@ -77,8 +77,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private PrimaryLevelData(
         @Nullable CompoundTag loadedPlayerTag,
         boolean wasModded,
-        BlockPos spawnPos,
-        float spawnAngle,
+        LevelData.RespawnData respawnData,
         long gameTime,
         long dayTime,
         int version,
@@ -89,7 +88,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         boolean thundering,
         boolean initialized,
         boolean difficultyLocked,
-        WorldBorder.Settings worldBorder,
+        Optional<WorldBorder.Settings> legacyWorldBorderSettings,
         int wanderingTraderSpawnDelay,
         int wanderingTraderSpawnChance,
         @Nullable UUID wanderingTraderId,
@@ -104,8 +103,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         Lifecycle worldGenSettingsLifecycle
     ) {
         this.wasModded = wasModded;
-        this.spawnPos = spawnPos;
-        this.spawnAngle = spawnAngle;
+        this.respawnData = respawnData;
         this.gameTime = gameTime;
         this.dayTime = dayTime;
         this.version = version;
@@ -116,7 +114,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.thundering = thundering;
         this.initialized = initialized;
         this.difficultyLocked = difficultyLocked;
-        this.worldBorder = worldBorder;
+        this.legacyWorldBorderSettings = legacyWorldBorderSettings;
         this.wanderingTraderSpawnDelay = wanderingTraderSpawnDelay;
         this.wanderingTraderSpawnChance = wanderingTraderSpawnChance;
         this.wanderingTraderId = wanderingTraderId;
@@ -138,8 +136,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this(
             null,
             false,
-            BlockPos.ZERO,
-            0.0F,
+            LevelData.RespawnData.DEFAULT,
             0L,
             0L,
             19133,
@@ -150,7 +147,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             false,
             false,
             false,
-            WorldBorder.DEFAULT_SETTINGS,
+            Optional.empty(),
             0,
             0,
             null,
@@ -177,8 +174,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         return new PrimaryLevelData(
             tag.get("Player").flatMap(CompoundTag.CODEC::parse).result().orElse(null),
             tag.get("WasModded").asBoolean(false),
-            new BlockPos(tag.get("SpawnX").asInt(0), tag.get("SpawnY").asInt(0), tag.get("SpawnZ").asInt(0)),
-            tag.get("SpawnAngle").asFloat(0.0F),
+            tag.get("spawn").read(LevelData.RespawnData.CODEC).result().orElse(LevelData.RespawnData.DEFAULT),
             l,
             tag.get("DayTime").asLong(l),
             LevelVersion.parse(tag).levelDataVersion(),
@@ -189,7 +185,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             tag.get("thundering").asBoolean(false),
             tag.get("initialized").asBoolean(true),
             tag.get("DifficultyLocked").asBoolean(false),
-            WorldBorder.Settings.read(tag, WorldBorder.DEFAULT_SETTINGS),
+            WorldBorder.Settings.CODEC.parse(tag.get("world_border").orElseEmptyMap()).result(),
             tag.get("WanderingTraderSpawnDelay").asInt(0),
             tag.get("WanderingTraderSpawnChance").asInt(0),
             tag.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse(null),
@@ -241,10 +237,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
             .ifPresent(worldOptionsTag -> nbt.put("WorldGenSettings", worldOptionsTag));
         nbt.putInt("GameType", this.settings.gameType().getId());
-        nbt.putInt("SpawnX", this.spawnPos.getX());
-        nbt.putInt("SpawnY", this.spawnPos.getY());
-        nbt.putInt("SpawnZ", this.spawnPos.getZ());
-        nbt.putFloat("SpawnAngle", this.spawnAngle);
+        nbt.store("spawn", LevelData.RespawnData.CODEC, this.respawnData);
         nbt.putLong("Time", this.gameTime);
         nbt.putLong("DayTime", this.dayTime);
         nbt.putLong("LastPlayed", Util.getEpochMillis());
@@ -258,7 +251,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         nbt.putBoolean("hardcore", this.settings.hardcore());
         nbt.putBoolean("allowCommands", this.settings.allowCommands());
         nbt.putBoolean("initialized", this.initialized);
-        this.worldBorder.write(nbt);
+        this.legacyWorldBorderSettings.ifPresent(settings -> nbt.store("world_border", WorldBorder.Settings.CODEC, settings));
         nbt.putByte("Difficulty", (byte)this.settings.difficulty().getId());
         nbt.putBoolean("DifficultyLocked", this.difficultyLocked);
         nbt.put("GameRules", this.settings.gameRules().createTag());
@@ -285,13 +278,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public BlockPos getSpawnPos() {
-        return this.spawnPos;
-    }
-
-    @Override
-    public float getSpawnAngle() {
-        return this.spawnAngle;
+    public LevelData.RespawnData getRespawnData() {
+        return this.respawnData;
     }
 
     @Override
@@ -327,9 +315,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setSpawn(BlockPos spawnPoint, float angle) {
-        this.spawnPos = spawnPoint.immutable();
-        this.spawnAngle = angle;
+    public void setSpawn(LevelData.RespawnData spawn) {
+        this.respawnData = spawn;
     }
 
     /**
@@ -470,13 +457,13 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public WorldBorder.Settings getWorldBorder() {
-        return this.worldBorder;
+    public Optional<WorldBorder.Settings> getLegacyWorldBorderSettings() {
+        return this.legacyWorldBorderSettings;
     }
 
     @Override
-    public void setWorldBorder(WorldBorder.Settings serializer) {
-        this.worldBorder = serializer;
+    public void setLegacyWorldBorderSettings(Optional<WorldBorder.Settings> legacyWorldBorderSettings) {
+        this.legacyWorldBorderSettings = legacyWorldBorderSettings;
     }
 
     @Override

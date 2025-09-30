@@ -27,7 +27,7 @@ public class DebugStickItem extends Item {
 
     @Override
     public boolean canDestroyBlock(ItemStack stack, BlockState state, Level level, BlockPos pos, LivingEntity entity) {
-        if (!level.isClientSide && entity instanceof Player player) {
+        if (!level.isClientSide() && entity instanceof Player player) {
             this.handleInteraction(player, state, level, pos, false, stack);
         }
 
@@ -41,7 +41,7 @@ public class DebugStickItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
         Level level = context.getLevel();
-        if (!level.isClientSide && player != null) {
+        if (!level.isClientSide() && player != null) {
             BlockPos blockPos = context.getClickedPos();
             if (!this.handleInteraction(player, level.getBlockState(blockPos), level, blockPos, true, context.getItemInHand())) {
                 return InteractionResult.FAIL;

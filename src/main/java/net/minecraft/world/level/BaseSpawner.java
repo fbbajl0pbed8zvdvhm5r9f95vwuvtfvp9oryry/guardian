@@ -85,7 +85,7 @@ public abstract class BaseSpawner {
     }
 
     public void serverTick(ServerLevel serverLevel, BlockPos pos) {
-        if (this.isNearPlayer(serverLevel, pos)) {
+        if (this.isNearPlayer(serverLevel, pos) && serverLevel.getServer().isSpawnerBlockEnabled()) {
             if (this.spawnDelay == -1) {
                 this.delay(serverLevel, pos);
             }
@@ -248,7 +248,7 @@ public abstract class BaseSpawner {
 
     public boolean onEventTriggered(Level level, int id) {
         if (id == 1) {
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 this.spawnDelay = this.minSpawnDelay;
             }
 
@@ -277,7 +277,7 @@ public abstract class BaseSpawner {
         return this.spin;
     }
 
-    public double getoSpin() {
+    public double getOSpin() {
         return this.oSpin;
     }
 }

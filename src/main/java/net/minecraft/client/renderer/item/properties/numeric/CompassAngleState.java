@@ -13,7 +13,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.LodestoneTracker;
@@ -41,12 +41,12 @@ public class CompassAngleState extends NeedleDirectionHelper {
     }
 
     @Override
-    protected float calculate(ItemStack stack, ClientLevel level, int seed, Entity entity) {
-        GlobalPos globalPos = this.compassTarget.get(level, stack, entity);
+    protected float calculate(ItemStack stack, ClientLevel level, int seed, @Nullable ItemOwner owner) {
+        GlobalPos globalPos = this.compassTarget.get(level, stack, owner);
         long l = level.getGameTime();
-        return !isValidCompassTargetPos(entity, globalPos)
+        return !isValidCompassTargetPos(owner, globalPos)
             ? this.getRandomlySpinningRotation(seed, l)
-            : this.getRotationTowardsCompassTarget(entity, l, globalPos.pos());
+            : this.getRotationTowardsCompassTarget(owner, l, globalPos.pos());
     }
 
     private float getRandomlySpinningRotation(int seed, long gameTime) {
@@ -58,11 +58,11 @@ public class CompassAngleState extends NeedleDirectionHelper {
         return Mth.positiveModulo(f, 1.0F);
     }
 
-    private float getRotationTowardsCompassTarget(Entity entity, long gameTime, BlockPos targetPos) {
-        float f = (float)getAngleFromEntityToPos(entity, targetPos);
-        float g = getWrappedVisualRotationY(entity);
+    private float getRotationTowardsCompassTarget(ItemOwner owner, long gameTime, BlockPos pos) {
+        float f = (float)getAngleFromEntityToPos(owner, pos);
+        float g = getWrappedVisualRotationY(owner);
         float h;
-        if (entity instanceof Player player && player.isLocalPlayer() && player.level().tickRateManager().runsNormally()) {
+        if (owner.asLivingEntity() instanceof Player player && player.isLocalPlayer() && player.level().tickRateManager().runsNormally()) {
             if (this.wobbler.shouldUpdate(gameTime)) {
                 this.wobbler.update(gameTime, 0.5F - (g - 0.25F));
             }
@@ -75,17 +75,18 @@ public class CompassAngleState extends NeedleDirectionHelper {
         return Mth.positiveModulo(h, 1.0F);
     }
 
-    private static boolean isValidCompassTargetPos(Entity entity, @Nullable GlobalPos pos) {
-        return pos != null && pos.dimension() == entity.level().dimension() && !(pos.pos().distToCenterSqr(entity.position()) < 1.0E-5F);
+    private static boolean isValidCompassTargetPos(@Nullable ItemOwner owner, @Nullable GlobalPos pos) {
+        return pos != null && owner != null && pos.dimension() == owner.level().dimension() && !(pos.pos().distToCenterSqr(owner.position()) < 1.0E-5F);
     }
 
-    private static double getAngleFromEntityToPos(Entity entity, BlockPos pos) {
+    private static double getAngleFromEntityToPos(ItemOwner owner, BlockPos pos) {
         Vec3 vec3 = Vec3.atCenterOf(pos);
-        return Math.atan2(vec3.z() - entity.getZ(), vec3.x() - entity.getX()) / (float) (Math.PI * 2);
+        Vec3 vec32 = owner.position();
+        return Math.atan2(vec3.z() - vec32.z(), vec3.x() - vec32.x()) / (float) (Math.PI * 2);
     }
 
-    private static float getWrappedVisualRotationY(Entity entity) {
-        return Mth.positiveModulo(entity.getVisualRotationYInDegrees() / 360.0F, 1.0F);
+    private static float getWrappedVisualRotationY(ItemOwner owner) {
+        return Mth.positiveModulo(owner.getVisualRotationYInDegrees() / 360.0F, 1.0F);
     }
 
     private static int hash(int seed) {
@@ -101,29 +102,29 @@ public class CompassAngleState extends NeedleDirectionHelper {
         NONE("none") {
             @Nullable
             @Override
-            public GlobalPos get(ClientLevel level, ItemStack stack, Entity entity) {
+            public GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
                 return null;
             }
         },
         LODESTONE("lodestone") {
             @Nullable
             @Override
-            public GlobalPos get(ClientLevel level, ItemStack stack, Entity entity) {
+            public GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
                 LodestoneTracker lodestoneTracker = stack.get(DataComponents.LODESTONE_TRACKER);
                 return lodestoneTracker != null ? lodestoneTracker.target().orElse(null) : null;
             }
         },
         SPAWN("spawn") {
             @Override
-            public GlobalPos get(ClientLevel level, ItemStack stack, Entity entity) {
-                return GlobalPos.of(level.dimension(), level.getSharedSpawnPos());
+            public GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
+                return level.getRespawnData().globalPos();
             }
         },
         RECOVERY("recovery") {
             @Nullable
             @Override
-            public GlobalPos get(ClientLevel level, ItemStack stack, Entity entity) {
-                return entity instanceof Player player ? player.getLastDeathLocation().orElse(null) : null;
+            public GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
+                return (owner == null ? null : owner.asLivingEntity()) instanceof Player player ? player.getLastDeathLocation().orElse(null) : null;
             }
         };
 
@@ -140,7 +141,7 @@ public class CompassAngleState extends NeedleDirectionHelper {
         }
 
         @Nullable
-        abstract GlobalPos get(ClientLevel level, ItemStack stack, Entity entity);
+        abstract GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner);
     }
 }
 

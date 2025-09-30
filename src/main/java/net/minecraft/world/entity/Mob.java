@@ -3,6 +3,7 @@ package net.minecraft.world.entity;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,6 +26,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.debug.DebugBrainDump;
+import net.minecraft.util.debug.DebugGoalInfo;
+import net.minecraft.util.debug.DebugPathInfo;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Container;
@@ -45,6 +50,7 @@ import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -59,6 +65,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -71,6 +78,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -93,6 +101,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     );
     public static final float MAX_WEARING_ARMOR_CHANCE = 0.15F;
+    public static final float WEARING_ARMOR_UPGRADE_MATERIAL_CHANCE = 0.1087F;
+    public static final float WEARING_ARMOR_UPGRADE_MATERIAL_ATTEMPTS = 3.0F;
     public static final float MAX_PICKUP_LOOT_CHANCE = 0.55F;
     public static final float MAX_ENCHANTED_ARMOR_CHANCE = 0.5F;
     public static final float MAX_ENCHANTED_WEAPON_CHANCE = 0.25F;
@@ -320,7 +330,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
      * Spawns an explosion particle around the Entity's location
      */
     public void spawnAnim() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.makePoofParticles();
         } else {
             this.level().broadcastEntityEvent(this, (byte)20);
@@ -345,7 +355,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide && this.tickCount % 5 == 0) {
+        if (!this.level().isClientSide() && this.tickCount % 5 == 0) {
             this.updateControlFlags();
         }
     }
@@ -631,16 +641,12 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return this.isPassenger();
     }
 
-    protected boolean shouldDespawnInPeaceful() {
-        return false;
-    }
-
     /**
      * Makes the entity despawn if requirements are reached
      */
     @Override
     public void checkDespawn() {
-        if (this.level().getDifficulty() == Difficulty.PEACEFUL && this.shouldDespawnInPeaceful()) {
+        if (this.level().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
             this.discard();
         } else if (!this.isPersistenceRequired() && !this.requiresCustomPersistence()) {
             Entity entity = this.level().getNearestPlayer(this, -1.0);
@@ -704,11 +710,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.jumpControl.tick();
         profilerFiller.pop();
         profilerFiller.pop();
-        this.sendDebugPackets();
-    }
-
-    protected void sendDebugPackets() {
-        DebugPackets.sendGoalSelector(this.level(), this, this.goalSelector);
     }
 
     protected void customServerAiStep(ServerLevel level) {
@@ -940,20 +941,15 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
 
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         if (random.nextFloat() < 0.15F * difficulty.getSpecialMultiplier()) {
-            int i = random.nextInt(2);
+            int i = random.nextInt(3);
+
+            for (int j = 1; j <= 3.0F; j++) {
+                if (random.nextFloat() < 0.1087F) {
+                    i++;
+                }
+            }
+
             float f = this.level().getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
-            if (random.nextFloat() < 0.095F) {
-                i++;
-            }
-
-            if (random.nextFloat() < 0.095F) {
-                i++;
-            }
-
-            if (random.nextFloat() < 0.095F) {
-                i++;
-            }
-
             boolean bl = true;
 
             for (EquipmentSlot equipmentSlot : EQUIPMENT_POPULATION_ORDER) {
@@ -980,48 +976,56 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
                 if (chance == 0) {
                     return Items.LEATHER_HELMET;
                 } else if (chance == 1) {
-                    return Items.GOLDEN_HELMET;
+                    return Items.COPPER_HELMET;
                 } else if (chance == 2) {
-                    return Items.CHAINMAIL_HELMET;
+                    return Items.GOLDEN_HELMET;
                 } else if (chance == 3) {
-                    return Items.IRON_HELMET;
+                    return Items.CHAINMAIL_HELMET;
                 } else if (chance == 4) {
+                    return Items.IRON_HELMET;
+                } else if (chance == 5) {
                     return Items.DIAMOND_HELMET;
                 }
             case CHEST:
                 if (chance == 0) {
                     return Items.LEATHER_CHESTPLATE;
                 } else if (chance == 1) {
-                    return Items.GOLDEN_CHESTPLATE;
+                    return Items.COPPER_CHESTPLATE;
                 } else if (chance == 2) {
-                    return Items.CHAINMAIL_CHESTPLATE;
+                    return Items.GOLDEN_CHESTPLATE;
                 } else if (chance == 3) {
-                    return Items.IRON_CHESTPLATE;
+                    return Items.CHAINMAIL_CHESTPLATE;
                 } else if (chance == 4) {
+                    return Items.IRON_CHESTPLATE;
+                } else if (chance == 5) {
                     return Items.DIAMOND_CHESTPLATE;
                 }
             case LEGS:
                 if (chance == 0) {
                     return Items.LEATHER_LEGGINGS;
                 } else if (chance == 1) {
-                    return Items.GOLDEN_LEGGINGS;
+                    return Items.COPPER_LEGGINGS;
                 } else if (chance == 2) {
-                    return Items.CHAINMAIL_LEGGINGS;
+                    return Items.GOLDEN_LEGGINGS;
                 } else if (chance == 3) {
-                    return Items.IRON_LEGGINGS;
+                    return Items.CHAINMAIL_LEGGINGS;
                 } else if (chance == 4) {
+                    return Items.IRON_LEGGINGS;
+                } else if (chance == 5) {
                     return Items.DIAMOND_LEGGINGS;
                 }
             case FEET:
                 if (chance == 0) {
                     return Items.LEATHER_BOOTS;
                 } else if (chance == 1) {
-                    return Items.GOLDEN_BOOTS;
+                    return Items.COPPER_BOOTS;
                 } else if (chance == 2) {
-                    return Items.CHAINMAIL_BOOTS;
+                    return Items.GOLDEN_BOOTS;
                 } else if (chance == 3) {
-                    return Items.IRON_BOOTS;
+                    return Items.CHAINMAIL_BOOTS;
                 } else if (chance == 4) {
+                    return Items.IRON_BOOTS;
+                } else if (chance == 5) {
                     return Items.DIAMOND_BOOTS;
                 }
             default:
@@ -1164,6 +1168,16 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return InteractionResult.PASS;
     }
 
+    protected void usePlayerItem(Player player, InteractionHand hand, ItemStack stack) {
+        int i = stack.getCount();
+        UseRemainder useRemainder = stack.get(DataComponents.USE_REMAINDER);
+        stack.consume(1, player);
+        if (useRemainder != null) {
+            ItemStack itemStack = useRemainder.convertIntoRemainder(stack, i, player.hasInfiniteMaterials(), player::handleExtraItemsCreatedOnUse);
+            player.setItemInHand(hand, itemStack);
+        }
+    }
+
     public boolean isWithinHome() {
         return this.isWithinHome(this.blockPosition());
     }
@@ -1264,8 +1278,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force) {
-        boolean bl = super.startRiding(entity, force);
+    public boolean startRiding(Entity vehicle, boolean force, boolean sendGameEvent) {
+        boolean bl = super.startRiding(vehicle, force, sendGameEvent);
         if (bl && this.isLeashed()) {
             this.dropLeash();
         }
@@ -1381,7 +1395,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     protected boolean isSunBurnTick() {
-        if (this.level().isBrightOutside() && !this.level().isClientSide) {
+        if (this.level().isBrightOutside() && !this.level().isClientSide()) {
             float f = this.getLightLevelDependentMagicValue();
             BlockPos blockPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
             boolean bl = this.isInWaterOrRain() || this.isInPowderSnow || this.wasInPowderSnow;
@@ -1436,6 +1450,30 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         super.onAttributeUpdated(attribute);
         if (attribute.is(Attributes.FOLLOW_RANGE) || attribute.is(Attributes.TEMPT_RANGE)) {
             this.getNavigation().updatePathfinderMaxVisitedNodes();
+        }
+    }
+
+    @Override
+    public void registerDebugValues(ServerLevel level, DebugValueSource.Registration registration) {
+        registration.register(DebugSubscriptions.ENTITY_PATHS, () -> {
+            Path path = this.getNavigation().getPath();
+            return path != null && path.debugData() != null ? new DebugPathInfo(path.copy(), this.getNavigation().getMaxDistanceToWaypoint()) : null;
+        });
+        registration.register(
+            DebugSubscriptions.GOAL_SELECTORS,
+            () -> {
+                Set<WrappedGoal> set = this.goalSelector.getAvailableGoals();
+                List<DebugGoalInfo.DebugGoal> list = new ArrayList<>(set.size());
+                set.forEach(
+                    wrappedGoal -> list.add(
+                        new DebugGoalInfo.DebugGoal(wrappedGoal.getPriority(), wrappedGoal.isRunning(), wrappedGoal.getGoal().getClass().getSimpleName())
+                    )
+                );
+                return new DebugGoalInfo(list);
+            }
+        );
+        if (!this.brain.isBrainDead()) {
+            registration.register(DebugSubscriptions.BRAINS, () -> DebugBrainDump.takeBrainDump(level, this));
         }
     }
 }

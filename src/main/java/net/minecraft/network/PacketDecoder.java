@@ -26,44 +26,43 @@ public class PacketDecoder<T extends PacketListener> extends ByteToMessageDecode
     @Override
     protected void decode(ChannelHandlerContext context, ByteBuf in, List<Object> out) throws Exception {
         int i = in.readableBytes();
-        if (i != 0) {
-            Packet<? super T> packet;
-            try {
-                packet = this.protocolInfo.codec().decode(in);
-            } catch (Exception exception) {
-                if (exception instanceof SkipPacketException) {
-                    in.skipBytes(in.readableBytes());
-                }
 
-                throw exception;
+        Packet<? super T> packet;
+        try {
+            packet = this.protocolInfo.codec().decode(in);
+        } catch (Exception exception) {
+            if (exception instanceof SkipPacketException) {
+                in.skipBytes(in.readableBytes());
             }
 
-            PacketType<? extends Packet<? super T>> packetType = packet.type();
-            JvmProfiler.INSTANCE.onPacketReceived(this.protocolInfo.id(), packetType, context.channel().remoteAddress(), i);
-            if (in.readableBytes() > 0) {
-                throw new IOException(
-                    "Packet "
-                        + this.protocolInfo.id().id()
-                        + "/"
-                        + packetType
-                        + " ("
-                        + packet.getClass().getSimpleName()
-                        + ") was larger than I expected, found "
-                        + in.readableBytes()
-                        + " bytes extra whilst reading packet "
-                        + packetType
-                );
-            }
-
-            out.add(packet);
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(
-                    Connection.PACKET_RECEIVED_MARKER, " IN: [{}:{}] {} -> {} bytes", this.protocolInfo.id().id(), packetType, packet.getClass().getName(), i
-                );
-            }
-
-            ProtocolSwapHandler.handleInboundTerminalPacket(context, packet);
+            throw exception;
         }
+
+        PacketType<? extends Packet<? super T>> packetType = packet.type();
+        JvmProfiler.INSTANCE.onPacketReceived(this.protocolInfo.id(), packetType, context.channel().remoteAddress(), i);
+        if (in.readableBytes() > 0) {
+            throw new IOException(
+                "Packet "
+                    + this.protocolInfo.id().id()
+                    + "/"
+                    + packetType
+                    + " ("
+                    + packet.getClass().getSimpleName()
+                    + ") was larger than I expected, found "
+                    + in.readableBytes()
+                    + " bytes extra whilst reading packet "
+                    + packetType
+            );
+        }
+
+        out.add(packet);
+        if (LOGGER.isDebugEnabled()) {
+            LOGGER.debug(
+                Connection.PACKET_RECEIVED_MARKER, " IN: [{}:{}] {} -> {} bytes", this.protocolInfo.id().id(), packetType, packet.getClass().getName(), i
+            );
+        }
+
+        ProtocolSwapHandler.handleInboundTerminalPacket(context, packet);
     }
 }
 

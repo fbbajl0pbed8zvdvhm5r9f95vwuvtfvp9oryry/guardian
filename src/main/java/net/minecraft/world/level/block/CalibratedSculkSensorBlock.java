@@ -41,7 +41,7 @@ public class CalibratedSculkSensorBlock extends SculkSensorBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        return !level.isClientSide
+        return !level.isClientSide()
             ? createTickerHelper(
                 blockEntityType,
                 BlockEntityType.CALIBRATED_SCULK_SENSOR,

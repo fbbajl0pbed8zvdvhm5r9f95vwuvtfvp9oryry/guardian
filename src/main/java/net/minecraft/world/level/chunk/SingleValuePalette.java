@@ -9,31 +9,27 @@ import net.minecraft.network.VarInt;
 import org.apache.commons.lang3.Validate;
 
 public class SingleValuePalette<T> implements Palette<T> {
-    private final IdMap<T> registry;
     @Nullable
     private T value;
-    private final PaletteResize<T> resizeHandler;
 
-    public SingleValuePalette(IdMap<T> registry, PaletteResize<T> resizeHandler, List<T> value) {
-        this.registry = registry;
-        this.resizeHandler = resizeHandler;
-        if (value.size() > 0) {
-            Validate.isTrue(value.size() <= 1, "Can't initialize SingleValuePalette with %d values.", value.size());
-            this.value = value.get(0);
+    public SingleValuePalette(List<T> values) {
+        if (values.size() > 0) {
+            Validate.isTrue(values.size() <= 1, "Can't initialize SingleValuePalette with %d values.", values.size());
+            this.value = values.get(0);
         }
     }
 
-    public static <A> Palette<A> create(int bits, IdMap<A> registry, PaletteResize<A> resizeHandler, List<A> value) {
-        return new SingleValuePalette<>(registry, resizeHandler, value);
+    public static <A> Palette<A> create(int bits, List<A> values) {
+        return new SingleValuePalette<>(values);
     }
 
     @Override
-    public int idFor(T state) {
-        if (this.value != null && this.value != state) {
-            return this.resizeHandler.onResize(1, state);
+    public int idFor(T value, PaletteResize<T> resize) {
+        if (this.value != null && this.value != value) {
+            return resize.onResize(1, value);
         }
 
-        this.value = state;
+        this.value = value;
         return 0;
     }
 
@@ -56,25 +52,25 @@ public class SingleValuePalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(FriendlyByteBuf buffer) {
-        this.value = this.registry.byIdOrThrow(buffer.readVarInt());
+    public void read(FriendlyByteBuf buffer, IdMap<T> idMap) {
+        this.value = idMap.byIdOrThrow(buffer.readVarInt());
     }
 
     @Override
-    public void write(FriendlyByteBuf buffer) {
+    public void write(FriendlyByteBuf buffer, IdMap<T> idMap) {
         if (this.value == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         }
 
-        buffer.writeVarInt(this.registry.getId(this.value));
+        buffer.writeVarInt(idMap.getId(this.value));
     }
 
     @Override
-    public int getSerializedSize() {
+    public int getSerializedSize(IdMap<T> idMap) {
         if (this.value == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         } else {
-            return VarInt.getByteSize(this.registry.getId(this.value));
+            return VarInt.getByteSize(idMap.getId(this.value));
         }
     }
 
@@ -84,7 +80,7 @@ public class SingleValuePalette<T> implements Palette<T> {
     }
 
     @Override
-    public Palette<T> copy(PaletteResize<T> resizeHandler) {
+    public Palette<T> copy() {
         if (this.value == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         } else {

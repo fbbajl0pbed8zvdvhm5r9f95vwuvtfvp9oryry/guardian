@@ -3,7 +3,6 @@ package net.minecraft.client.multiplayer;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -12,9 +11,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
-import net.minecraft.core.Holder;
+import net.minecraft.client.gui.screens.multiplayer.CodeOfConductScreen;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -22,20 +20,18 @@ import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
-import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.configuration.ClientConfigurationPacketListener;
+import net.minecraft.network.protocol.configuration.ClientboundCodeOfConductPacket;
 import net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ClientboundRegistryDataPacket;
 import net.minecraft.network.protocol.configuration.ClientboundResetChatPacket;
 import net.minecraft.network.protocol.configuration.ClientboundSelectKnownPacks;
 import net.minecraft.network.protocol.configuration.ClientboundUpdateEnabledFeaturesPacket;
+import net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket;
 import net.minecraft.network.protocol.configuration.ServerboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
 import net.minecraft.network.protocol.game.GameProtocols;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.ServerLinks;
-import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
 import net.minecraft.server.packs.resources.ResourceProvider;
@@ -46,6 +42,8 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketListenerImpl implements ClientConfigurationPacketListener, TickablePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
+    public static final Component DISCONNECTED_MESSAGE = Component.translatable("multiplayer.disconnect.code_of_conduct");
+    private final LevelLoadTracker levelLoadTracker;
     private final GameProfile localGameProfile;
     private FeatureFlagSet enabledFeatures;
     private final RegistryAccess.Frozen receivedRegistries;
@@ -54,9 +52,11 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
     private KnownPacksManager knownPacks;
     @Nullable
     protected ChatComponent.State chatState;
+    private boolean seenCodeOfConduct;
 
     public ClientConfigurationPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         super(minecraft, connection, commonListenerCookie);
+        this.levelLoadTracker = commonListenerCookie.levelLoadTracker();
         this.localGameProfile = commonListenerCookie.localGameProfile();
         this.receivedRegistries = commonListenerCookie.receivedRegistries();
         this.enabledFeatures = commonListenerCookie.enabledFeatures();
@@ -79,13 +79,13 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
 
     @Override
     public void handleRegistryData(ClientboundRegistryDataPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.registryDataCollector.appendContents(packet.registry(), packet.entries());
     }
 
     @Override
     public void handleUpdateTags(ClientboundUpdateTagsPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.registryDataCollector.appendTags(packet.getTags());
     }
 
@@ -96,7 +96,7 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
 
     @Override
     public void handleSelectKnownPacks(ClientboundSelectKnownPacks packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         if (this.knownPacks == null) {
             this.knownPacks = new KnownPacksManager();
         }
@@ -121,8 +121,32 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
     }
 
     @Override
+    public void handleCodeOfConduct(ClientboundCodeOfConductPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        if (this.seenCodeOfConduct) {
+            throw new IllegalStateException("Server sent duplicate Code of Conduct");
+        }
+
+        this.seenCodeOfConduct = true;
+        String string = packet.codeOfConduct();
+        if (this.serverData != null && this.serverData.hasAcceptedCodeOfConduct(string)) {
+            this.send(ServerboundAcceptCodeOfConductPacket.INSTANCE);
+        } else {
+            Screen screen = this.minecraft.screen;
+            this.minecraft.setScreen(new CodeOfConductScreen(this.serverData, screen, string, bl -> {
+                if (bl) {
+                    this.send(ServerboundAcceptCodeOfConductPacket.INSTANCE);
+                    this.minecraft.setScreen(screen);
+                } else {
+                    this.createDialogAccess().disconnect(DISCONNECTED_MESSAGE);
+                }
+            }));
+        }
+    }
+
+    @Override
     public void handleConfigurationFinished(ClientboundFinishConfigurationPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         RegistryAccess.Frozen frozen = this.runWithResources(
             resourceProvider -> this.registryDataCollector
                 .collectGameRegistries(resourceProvider, this.receivedRegistries, this.connection.isMemoryConnection())
@@ -134,6 +158,7 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
                     this.minecraft,
                     this.connection,
                     new CommonListenerCookie(
+                        this.levelLoadTracker,
                         this.localGameProfile,
                         this.telemetryManager,
                         frozen,
@@ -144,7 +169,9 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
                         this.serverCookies,
                         this.chatState,
                         this.customReportDetails,
-                        this.serverLinks()
+                        this.serverLinks(),
+                        this.seenPlayers,
+                        this.seenInsecureChatWarning
                     )
                 )
             );
@@ -170,30 +197,10 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
 
     @Override
     protected DialogConnectionAccess createDialogAccess() {
-        return new DialogConnectionAccess() {
-            @Override
-            public void disconnect(Component message) {
-                ClientConfigurationPacketListenerImpl.this.connection.disconnect(message);
-            }
-
+        return new ClientCommonPacketListenerImpl.CommonDialogAccess() {
             @Override
             public void runCommand(String command, @Nullable Screen previousScreen) {
                 ClientConfigurationPacketListenerImpl.LOGGER.warn("Commands are not supported in configuration phase, trying to run '{}'", command);
-            }
-
-            @Override
-            public void openDialog(Holder<Dialog> dialog, @Nullable Screen previousScreen) {
-                ClientConfigurationPacketListenerImpl.this.showDialog(dialog, this, previousScreen);
-            }
-
-            @Override
-            public void sendCustomAction(ResourceLocation id, Optional<Tag> payload) {
-                ClientConfigurationPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(id, payload));
-            }
-
-            @Override
-            public ServerLinks serverLinks() {
-                return ClientConfigurationPacketListenerImpl.this.serverLinks();
             }
         };
     }

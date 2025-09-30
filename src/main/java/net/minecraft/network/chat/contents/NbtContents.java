@@ -21,22 +21,23 @@ import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.data.DataSource;
+import net.minecraft.network.chat.contents.data.DataSources;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 
 public class NbtContents implements ComponentContents {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final MapCodec<NbtContents> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<NbtContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.STRING.fieldOf("nbt").forGetter(NbtContents::getNbtPath),
                 Codec.BOOL.lenientOptionalFieldOf("interpret", false).forGetter(NbtContents::isInterpreting),
                 ComponentSerialization.CODEC.lenientOptionalFieldOf("separator").forGetter(NbtContents::getSeparator),
-                DataSource.CODEC.forGetter(NbtContents::getDataSource)
+                DataSources.CODEC.forGetter(NbtContents::getDataSource)
             )
             .apply(instance, NbtContents::new)
     );
-    public static final ComponentContents.Type<NbtContents> TYPE = new ComponentContents.Type<>(CODEC, "nbt");
     private final boolean interpreting;
     private final Optional<Component> separator;
     private final String nbtPathPattern;
@@ -44,17 +45,17 @@ public class NbtContents implements ComponentContents {
     @Nullable
     protected final NbtPathArgument.NbtPath compiledNbtPath;
 
-    public NbtContents(String nbtPathPattern, boolean interpreting, Optional<Component> separator, DataSource dataSource) {
-        this(nbtPathPattern, compileNbtPath(nbtPathPattern), interpreting, separator, dataSource);
+    public NbtContents(String nbtPathPattern, boolean interpreting, Optional<Component> seperator, DataSource dataSource) {
+        this(nbtPathPattern, compileNbtPath(nbtPathPattern), interpreting, seperator, dataSource);
     }
 
     private NbtContents(
-        String nbtPathPattern, @Nullable NbtPathArgument.NbtPath compiledNbtPath, boolean interpreting, Optional<Component> separator, DataSource dataSource
+        String nbtPathPattern, @Nullable NbtPathArgument.NbtPath compiledNbtPath, boolean interpreting, Optional<Component> seperator, DataSource dataSource
     ) {
         this.nbtPathPattern = nbtPathPattern;
         this.compiledNbtPath = compiledNbtPath;
         this.interpreting = interpreting;
-        this.separator = separator;
+        this.separator = seperator;
         this.dataSource = dataSource;
     }
 
@@ -151,8 +152,8 @@ public class NbtContents implements ComponentContents {
     }
 
     @Override
-    public ComponentContents.Type<?> type() {
-        return TYPE;
+    public MapCodec<NbtContents> codec() {
+        return MAP_CODEC;
     }
 }
 

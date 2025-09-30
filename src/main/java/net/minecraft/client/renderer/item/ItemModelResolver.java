@@ -9,6 +9,7 @@ import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -33,24 +34,24 @@ public class ItemModelResolver {
     }
 
     public void updateForTopItem(
-        ItemStackRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable Level level, @Nullable LivingEntity entity, int seed
+        ItemStackRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable Level level, @Nullable ItemOwner owner, int seed
     ) {
         renderState.clear();
         if (!stack.isEmpty()) {
             renderState.displayContext = displayContext;
-            this.appendItemLayers(renderState, stack, displayContext, level, entity, seed);
+            this.appendItemLayers(renderState, stack, displayContext, level, owner, seed);
         }
     }
 
     public void appendItemLayers(
-        ItemStackRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable Level level, @Nullable LivingEntity entity, int seed
+        ItemStackRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable Level level, @Nullable ItemOwner owner, int seed
     ) {
         ResourceLocation resourceLocation = stack.get(DataComponents.ITEM_MODEL);
         if (resourceLocation != null) {
             renderState.setOversizedInGui(this.clientProperties.apply(resourceLocation).oversizedInGui());
             this.modelGetter
                 .apply(resourceLocation)
-                .update(renderState, stack, this, displayContext, level instanceof ClientLevel clientLevel ? clientLevel : null, entity, seed);
+                .update(renderState, stack, this, displayContext, level instanceof ClientLevel clientLevel ? clientLevel : null, owner, seed);
         }
     }
 

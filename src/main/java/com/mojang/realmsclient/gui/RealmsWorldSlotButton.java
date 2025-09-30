@@ -67,8 +67,16 @@ public class RealmsWorldSlotButton extends Button {
         this.setMessage(mutableComponent);
     }
 
-    static RealmsWorldSlotButton.Action getAction(RealmsServer realmsServer, boolean isCurrentlyActiveSlot, boolean minigame) {
-        return minigame || isCurrentlyActiveSlot && realmsServer.expired ? RealmsWorldSlotButton.Action.NOTHING : RealmsWorldSlotButton.Action.SWITCH_SLOT;
+    static RealmsWorldSlotButton.Action getAction(boolean activeSlot, boolean empty, boolean expired) {
+        return activeSlot || empty && expired ? RealmsWorldSlotButton.Action.NOTHING : RealmsWorldSlotButton.Action.SWITCH_SLOT;
+    }
+
+    /**
+     * {@return {@code true} if the element is active, {@code false} otherwise}
+     */
+    @Override
+    public boolean isActive() {
+        return this.state.action != RealmsWorldSlotButton.Action.NOTHING && super.isActive();
     }
 
     @Override
@@ -174,7 +182,7 @@ public class RealmsWorldSlotButton extends Button {
                 this.activeSlot = server.activeSlot == slot && !server.isMinigameActive();
             }
 
-            this.action = RealmsWorldSlotButton.getAction(server, this.minigame, this.activeSlot);
+            this.action = RealmsWorldSlotButton.getAction(this.activeSlot, this.empty, server.expired);
         }
     }
 }

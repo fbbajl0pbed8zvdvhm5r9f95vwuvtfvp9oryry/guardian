@@ -17,7 +17,6 @@ import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import org.slf4j.Logger;
@@ -94,7 +93,7 @@ public record Unstitcher(ResourceLocation resource, List<Unstitcher.Region> regi
                 int l = Mth.floor(this.region.height * e);
                 NativeImage nativeImage2 = new NativeImage(NativeImage.Format.RGBA, k, l, false);
                 nativeImage.copyRect(nativeImage2, i, j, 0, 0, k, l, false, false);
-                return new SpriteContents(this.region.sprite, new FrameSize(k, l), nativeImage2, ResourceMetadata.EMPTY);
+                return new SpriteContents(this.region.sprite, new FrameSize(k, l), nativeImage2);
             } catch (Exception exception) {
                 Unstitcher.LOGGER.error("Failed to unstitch region {}", this.region.sprite, exception);
             } finally {

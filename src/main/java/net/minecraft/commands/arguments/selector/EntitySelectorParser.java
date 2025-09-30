@@ -17,15 +17,14 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.WrappedMinMaxBounds;
 import net.minecraft.commands.PermissionSource;
 import net.minecraft.commands.arguments.selector.options.EntitySelectorOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ToFloatFunction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.AABB;
@@ -76,8 +75,10 @@ public class EntitySelectorParser {
     private int maxResults;
     private boolean includesEntities;
     private boolean worldLimited;
-    private MinMaxBounds.Doubles distance = MinMaxBounds.Doubles.ANY;
-    private MinMaxBounds.Ints level = MinMaxBounds.Ints.ANY;
+    @Nullable
+    private MinMaxBounds.Doubles distance;
+    @Nullable
+    private MinMaxBounds.Ints level;
     @Nullable
     private Double x;
     @Nullable
@@ -90,8 +91,10 @@ public class EntitySelectorParser {
     private Double deltaY;
     @Nullable
     private Double deltaZ;
-    private WrappedMinMaxBounds rotX = WrappedMinMaxBounds.ANY;
-    private WrappedMinMaxBounds rotY = WrappedMinMaxBounds.ANY;
+    @Nullable
+    private MinMaxBounds.FloatDegrees rotX;
+    @Nullable
+    private MinMaxBounds.FloatDegrees rotY;
     private final List<Predicate<Entity>> predicates = new ArrayList<>();
     private BiConsumer<Vec3, List<? extends Entity>> order = EntitySelector.ORDER_ARBITRARY;
     private boolean currentEntity;
@@ -128,8 +131,8 @@ public class EntitySelectorParser {
     public EntitySelector getSelector() {
         AABB aABB2;
         if (this.deltaX == null && this.deltaY == null && this.deltaZ == null) {
-            if (this.distance.max().isPresent()) {
-                double d = this.distance.max().get();
+            if (this.distance != null && this.distance.max().isPresent()) {
+                double d = (Double)this.distance.max().get();
                 aABB2 = new AABB(-d, -d, -d, d + 1.0, d + 1.0, d + 1.0);
             } else {
                 aABB2 = null;
@@ -176,25 +179,25 @@ public class EntitySelectorParser {
     }
 
     private void finalizePredicates() {
-        if (this.rotX != WrappedMinMaxBounds.ANY) {
+        if (this.rotX != null) {
             this.predicates.add(this.createRotationPredicate(this.rotX, Entity::getXRot));
         }
 
-        if (this.rotY != WrappedMinMaxBounds.ANY) {
+        if (this.rotY != null) {
             this.predicates.add(this.createRotationPredicate(this.rotY, Entity::getYRot));
         }
 
-        if (!this.level.isAny()) {
-            this.predicates.add(entity -> !(entity instanceof ServerPlayer) ? false : this.level.matches(((ServerPlayer)entity).experienceLevel));
+        if (this.level != null) {
+            this.predicates.add(entity -> entity instanceof ServerPlayer serverPlayer && this.level.matches(serverPlayer.experienceLevel));
         }
     }
 
-    private Predicate<Entity> createRotationPredicate(WrappedMinMaxBounds angleBounds, ToDoubleFunction<Entity> angleFunction) {
-        double d = Mth.wrapDegrees(angleBounds.min() == null ? 0.0F : angleBounds.min());
-        double e = Mth.wrapDegrees(angleBounds.max() == null ? 359.0F : angleBounds.max());
+    private Predicate<Entity> createRotationPredicate(MinMaxBounds.FloatDegrees rotation, ToFloatFunction<Entity> getter) {
+        float f = Mth.wrapDegrees(rotation.min().orElse(0.0F));
+        float g = Mth.wrapDegrees(rotation.max().orElse(359.0F));
         return entity -> {
-            double f = Mth.wrapDegrees(angleFunction.applyAsDouble(entity));
-            return d > e ? f >= d || f <= e : f >= d && f <= e;
+            float h = Mth.wrapDegrees(getter.applyAsFloat(entity));
+            return f > g ? h >= f || h <= g : h >= f && h <= g;
         };
     }
 
@@ -364,6 +367,7 @@ public class EntitySelectorParser {
         this.worldLimited = true;
     }
 
+    @Nullable
     public MinMaxBounds.Doubles getDistance() {
         return this.distance;
     }
@@ -372,6 +376,7 @@ public class EntitySelectorParser {
         this.distance = distance;
     }
 
+    @Nullable
     public MinMaxBounds.Ints getLevel() {
         return this.level;
     }
@@ -380,19 +385,21 @@ public class EntitySelectorParser {
         this.level = level;
     }
 
-    public WrappedMinMaxBounds getRotX() {
+    @Nullable
+    public MinMaxBounds.FloatDegrees getRotX() {
         return this.rotX;
     }
 
-    public void setRotX(WrappedMinMaxBounds rotX) {
+    public void setRotX(MinMaxBounds.FloatDegrees rotX) {
         this.rotX = rotX;
     }
 
-    public WrappedMinMaxBounds getRotY() {
+    @Nullable
+    public MinMaxBounds.FloatDegrees getRotY() {
         return this.rotY;
     }
 
-    public void setRotY(WrappedMinMaxBounds rotY) {
+    public void setRotY(MinMaxBounds.FloatDegrees rotY) {
         this.rotY = rotY;
     }
 

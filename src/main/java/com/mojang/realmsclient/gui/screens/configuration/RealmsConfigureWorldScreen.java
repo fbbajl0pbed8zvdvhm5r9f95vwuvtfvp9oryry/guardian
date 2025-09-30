@@ -39,6 +39,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -65,7 +66,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private Button playButton;
     @Nullable
     private TabNavigationBar tabNavigationBar;
-    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+    final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
     public RealmsConfigureWorldScreen(RealmsMainScreen lastScreen, long serverId, @Nullable RealmsServer serverData, @Nullable PreferredRegionsDto regions) {
         super(Component.empty());
@@ -184,8 +185,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.tabNavigationBar.keyPressed(keyCode) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(KeyEvent event) {
+        return this.tabNavigationBar.keyPressed(event) ? true : super.keyPressed(event);
     }
 
     @Override
@@ -238,20 +239,30 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 }
             }
 
+            int i = -1;
+            if (this.tabNavigationBar != null) {
+                i = this.tabNavigationBar.getTabs().indexOf(this.tabManager.getCurrentTab());
+            }
+
             if (this.tabNavigationBar != null) {
                 this.removeWidget(this.tabNavigationBar);
             }
 
-            this.tabNavigationBar = TabNavigationBar.builder(this.tabManager, this.width)
-                .addTabs(
-                    new RealmsWorldsTab(this, Objects.requireNonNull(this.minecraft), this.serverData),
-                    new RealmsPlayersTab(this, this.minecraft, this.serverData),
-                    new RealmsSubscriptionTab(this, this.minecraft, this.serverData),
-                    new RealmsSettingsTab(this, this.minecraft, this.serverData, this.regionServiceQuality)
-                )
-                .build();
-            this.addRenderableWidget(this.tabNavigationBar);
-            this.tabNavigationBar.selectTab(0, false);
+            this.tabNavigationBar = this.addRenderableWidget(
+                TabNavigationBar.builder(this.tabManager, this.width)
+                    .addTabs(
+                        new RealmsWorldsTab(this, Objects.requireNonNull(this.minecraft), this.serverData),
+                        new RealmsPlayersTab(this, this.minecraft, this.serverData),
+                        new RealmsSubscriptionTab(this, this.minecraft, this.serverData),
+                        new RealmsSettingsTab(this, this.minecraft, this.serverData, this.regionServiceQuality)
+                    )
+                    .build()
+            );
+            this.setFocused(this.tabNavigationBar);
+            if (i != -1) {
+                this.tabNavigationBar.selectTab(i, false);
+            }
+
             this.tabNavigationBar.setTabActiveState(3, !this.serverData.expired);
             if (this.serverData.expired) {
                 this.tabNavigationBar.setTabTooltip(3, Tooltip.create(Component.translatable("mco.configure.world.settings.expired")));

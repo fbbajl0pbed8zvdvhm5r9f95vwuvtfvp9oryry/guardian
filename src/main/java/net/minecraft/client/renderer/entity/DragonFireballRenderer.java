@@ -4,9 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -26,18 +27,18 @@ public class DragonFireballRenderer extends EntityRenderer<DragonFireball, Entit
     }
 
     @Override
-    public void render(EntityRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(EntityRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        PoseStack.Pose pose = poseStack.last();
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RENDER_TYPE);
-        vertex(vertexConsumer, pose, packedLight, 0.0F, 0, 0, 1);
-        vertex(vertexConsumer, pose, packedLight, 1.0F, 0, 1, 1);
-        vertex(vertexConsumer, pose, packedLight, 1.0F, 1, 1, 0);
-        vertex(vertexConsumer, pose, packedLight, 0.0F, 1, 0, 0);
+        poseStack.mulPose(cameraRenderState.orientation);
+        nodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
+            vertex(vertexConsumer, pose, renderState.lightCoords, 0.0F, 0, 0, 1);
+            vertex(vertexConsumer, pose, renderState.lightCoords, 1.0F, 0, 1, 1);
+            vertex(vertexConsumer, pose, renderState.lightCoords, 1.0F, 1, 1, 0);
+            vertex(vertexConsumer, pose, renderState.lightCoords, 0.0F, 1, 0, 0);
+        });
         poseStack.popPose();
-        super.render(renderState, poseStack, bufferSource, packedLight);
+        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, int packedLight, float x, int y, int u, int v) {

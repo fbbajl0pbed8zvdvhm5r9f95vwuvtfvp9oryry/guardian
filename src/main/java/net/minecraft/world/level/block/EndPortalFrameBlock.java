@@ -60,12 +60,9 @@ public class EndPortalFrameBlock extends Block {
         return true;
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
-        return blockState.getValue(HAS_EYE) ? 15 : 0;
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return state.getValue(HAS_EYE) ? 15 : 0;
     }
 
     /**

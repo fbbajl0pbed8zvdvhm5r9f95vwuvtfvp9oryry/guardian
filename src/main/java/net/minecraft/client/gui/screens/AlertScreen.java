@@ -57,7 +57,7 @@ public class AlertScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 70, -1);
-        this.message.renderCentered(guiGraphics, this.width / 2, 90);
+        this.message.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, 90, 9, true, -1);
     }
 
     @Override

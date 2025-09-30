@@ -112,7 +112,7 @@ public class BellBlockEntity extends BlockEntity {
             this.nearbyEntities = this.level.getEntitiesOfClass(LivingEntity.class, aABB);
         }
 
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             for (LivingEntity livingEntity : this.nearbyEntities) {
                 if (livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.closerToCenterThan(livingEntity.position(), 32.0)) {
                     livingEntity.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, this.level.getGameTime());

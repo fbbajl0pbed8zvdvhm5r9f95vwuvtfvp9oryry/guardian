@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
-public abstract class EntityModel<T extends EntityRenderState> extends Model {
+public abstract class EntityModel<T extends EntityRenderState> extends Model<T> {
     public static final float MODEL_Y_OFFSET = -1.501F;
 
     protected EntityModel(ModelPart root) {
@@ -18,10 +18,6 @@ public abstract class EntityModel<T extends EntityRenderState> extends Model {
 
     protected EntityModel(ModelPart root, Function<ResourceLocation, RenderType> renderType) {
         super(root, renderType);
-    }
-
-    public void setupAnim(T renderState) {
-        this.resetPose();
     }
 }
 

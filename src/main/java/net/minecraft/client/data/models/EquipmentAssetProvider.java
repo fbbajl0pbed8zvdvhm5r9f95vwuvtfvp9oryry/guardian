@@ -38,6 +38,7 @@ public class EquipmentAssetProvider implements DataProvider {
                 .build()
         );
         output.accept(EquipmentAssets.CHAINMAIL, onlyHumanoid("chainmail"));
+        output.accept(EquipmentAssets.COPPER, humanoidAndHorse("copper"));
         output.accept(EquipmentAssets.IRON, humanoidAndHorse("iron"));
         output.accept(EquipmentAssets.GOLD, humanoidAndHorse("gold"));
         output.accept(EquipmentAssets.DIAMOND, humanoidAndHorse("diamond"));

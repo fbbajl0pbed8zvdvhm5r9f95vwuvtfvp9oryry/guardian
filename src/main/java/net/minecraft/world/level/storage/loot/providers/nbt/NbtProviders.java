@@ -22,7 +22,7 @@ public class NbtProviders {
             )
     );
     public static final LootNbtProviderType STORAGE = register("storage", StorageNbtProvider.CODEC);
-    public static final LootNbtProviderType CONTEXT = register("context", ContextNbtProvider.CODEC);
+    public static final LootNbtProviderType CONTEXT = register("context", ContextNbtProvider.MAP_CODEC);
 
     private static LootNbtProviderType register(String name, MapCodec<? extends NbtProvider> codec) {
         return Registry.register(BuiltInRegistries.LOOT_NBT_PROVIDER_TYPE, ResourceLocation.withDefaultNamespace(name), new LootNbtProviderType(codec));

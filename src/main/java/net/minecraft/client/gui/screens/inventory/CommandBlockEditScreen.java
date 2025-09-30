@@ -37,6 +37,11 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     @Override
     protected void init() {
         super.init();
+        this.enableControls(false);
+    }
+
+    @Override
+    protected void addExtraControls() {
         this.modeButton = this.addRenderableWidget(
             CycleButton.<CommandBlockEntity.Mode>builder(mode -> {
                     return switch (mode) {
@@ -54,17 +59,16 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
             CycleButton.booleanBuilder(Component.translatable("advMode.mode.conditional"), Component.translatable("advMode.mode.unconditional"))
                 .displayOnlyValue()
                 .withInitialValue(this.conditional)
-                .create(this.width / 2 - 50, 165, 100, 20, Component.translatable("advMode.type"), (cycleButton, conditional) -> this.conditional = conditional)
+                .create(this.width / 2 - 50, 165, 100, 20, Component.translatable("advMode.type"), (cycleButton, boolean_) -> this.conditional = boolean_)
         );
         this.autoexecButton = this.addRenderableWidget(
             CycleButton.booleanBuilder(Component.translatable("advMode.mode.autoexec.bat"), Component.translatable("advMode.mode.redstoneTriggered"))
                 .displayOnlyValue()
                 .withInitialValue(this.autoexec)
                 .create(
-                    this.width / 2 + 50 + 4, 165, 100, 20, Component.translatable("advMode.triggering"), (cycleButton, autoexec) -> this.autoexec = autoexec
+                    this.width / 2 + 50 + 4, 165, 100, 20, Component.translatable("advMode.triggering"), (cycleButton, boolean_) -> this.autoexec = boolean_
                 )
         );
-        this.enableControls(false);
     }
 
     private void enableControls(boolean active) {

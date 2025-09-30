@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 @Environment(EnvType.CLIENT)
 public class PlayerFaceRenderer {
@@ -25,7 +25,7 @@ public class PlayerFaceRenderer {
     }
 
     public static void draw(GuiGraphics guiGraphics, PlayerSkin skin, int x, int y, int size, int color) {
-        draw(guiGraphics, skin.texture(), x, y, size, true, false, color);
+        draw(guiGraphics, skin.body().texturePath(), x, y, size, true, false, color);
     }
 
     public static void draw(GuiGraphics guiGraphics, ResourceLocation skinTexture, int x, int y, int size, boolean drawHat, boolean upsideDown, int color) {

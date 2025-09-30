@@ -50,6 +50,10 @@ public class Varint21FrameDecoder extends ByteToMessageDecoder {
             in.resetReaderIndex();
         } else {
             int i = VarInt.read(this.helperBuf);
+            if (i == 0) {
+                throw new CorruptedFrameException("Frame length cannot be zero");
+            }
+
             if (in.readableBytes() < i) {
                 in.resetReaderIndex();
             } else {

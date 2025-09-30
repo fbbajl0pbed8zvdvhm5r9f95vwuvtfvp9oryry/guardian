@@ -178,15 +178,19 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
                 Items.CRIMSON_SIGN,
                 Items.WARPED_SIGN,
                 Items.WARPED_HANGING_SIGN,
-                Items.CRIMSON_HANGING_SIGN
+                Items.CRIMSON_HANGING_SIGN,
+                Items.WARPED_SHELF,
+                Items.CRIMSON_SHELF
             );
         this.tag(ItemTags.WOODEN_TOOL_MATERIALS).addTag(ItemTags.PLANKS);
         this.tag(ItemTags.STONE_TOOL_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE);
+        this.tag(ItemTags.COPPER_TOOL_MATERIALS).add(Items.COPPER_INGOT);
         this.tag(ItemTags.IRON_TOOL_MATERIALS).add(Items.IRON_INGOT);
         this.tag(ItemTags.GOLD_TOOL_MATERIALS).add(Items.GOLD_INGOT);
         this.tag(ItemTags.DIAMOND_TOOL_MATERIALS).add(Items.DIAMOND);
         this.tag(ItemTags.NETHERITE_TOOL_MATERIALS).add(Items.NETHERITE_INGOT);
         this.tag(ItemTags.REPAIRS_LEATHER_ARMOR).add(Items.LEATHER);
+        this.tag(ItemTags.REPAIRS_COPPER_ARMOR).add(Items.COPPER_INGOT);
         this.tag(ItemTags.REPAIRS_CHAIN_ARMOR).add(Items.IRON_INGOT);
         this.tag(ItemTags.REPAIRS_IRON_ARMOR).add(Items.IRON_INGOT);
         this.tag(ItemTags.REPAIRS_GOLD_ARMOR).add(Items.GOLD_INGOT);
@@ -199,7 +203,15 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
             .add(Items.LEATHER_BOOTS, Items.LEATHER_LEGGINGS, Items.LEATHER_CHESTPLATE, Items.LEATHER_HELMET, Items.LEATHER_HORSE_ARMOR);
         this.tag(ItemTags.AXOLOTL_FOOD).add(Items.TROPICAL_FISH_BUCKET);
         this.tag(ItemTags.CLUSTER_MAX_HARVESTABLES)
-            .add(Items.DIAMOND_PICKAXE, Items.GOLDEN_PICKAXE, Items.IRON_PICKAXE, Items.NETHERITE_PICKAXE, Items.STONE_PICKAXE, Items.WOODEN_PICKAXE);
+            .add(
+                Items.DIAMOND_PICKAXE,
+                Items.GOLDEN_PICKAXE,
+                Items.IRON_PICKAXE,
+                Items.NETHERITE_PICKAXE,
+                Items.STONE_PICKAXE,
+                Items.WOODEN_PICKAXE,
+                Items.COPPER_PICKAXE
+            );
         this.tag(ItemTags.COMPASSES).add(Items.COMPASS).add(Items.RECOVERY_COMPASS);
         this.tag(ItemTags.CREEPER_IGNITERS).add(Items.FLINT_AND_STEEL).add(Items.FIRE_CHARGE);
         this.tag(ItemTags.SWORDS)
@@ -208,35 +220,40 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
             .add(Items.GOLDEN_SWORD)
             .add(Items.NETHERITE_SWORD)
             .add(Items.WOODEN_SWORD)
-            .add(Items.IRON_SWORD);
+            .add(Items.IRON_SWORD)
+            .add(Items.COPPER_SWORD);
         this.tag(ItemTags.AXES)
             .add(Items.DIAMOND_AXE)
             .add(Items.STONE_AXE)
             .add(Items.GOLDEN_AXE)
             .add(Items.NETHERITE_AXE)
             .add(Items.WOODEN_AXE)
-            .add(Items.IRON_AXE);
+            .add(Items.IRON_AXE)
+            .add(Items.COPPER_AXE);
         this.tag(ItemTags.PICKAXES)
             .add(Items.DIAMOND_PICKAXE)
             .add(Items.STONE_PICKAXE)
             .add(Items.GOLDEN_PICKAXE)
             .add(Items.NETHERITE_PICKAXE)
             .add(Items.WOODEN_PICKAXE)
-            .add(Items.IRON_PICKAXE);
+            .add(Items.IRON_PICKAXE)
+            .add(Items.COPPER_PICKAXE);
         this.tag(ItemTags.SHOVELS)
             .add(Items.DIAMOND_SHOVEL)
             .add(Items.STONE_SHOVEL)
             .add(Items.GOLDEN_SHOVEL)
             .add(Items.NETHERITE_SHOVEL)
             .add(Items.WOODEN_SHOVEL)
-            .add(Items.IRON_SHOVEL);
+            .add(Items.IRON_SHOVEL)
+            .add(Items.COPPER_SHOVEL);
         this.tag(ItemTags.HOES)
             .add(Items.DIAMOND_HOE)
             .add(Items.STONE_HOE)
             .add(Items.GOLDEN_HOE)
             .add(Items.NETHERITE_HOE)
             .add(Items.WOODEN_HOE)
-            .add(Items.IRON_HOE);
+            .add(Items.IRON_HOE)
+            .add(Items.COPPER_HOE);
         this.tag(ItemTags.BREAKS_DECORATED_POTS)
             .addTag(ItemTags.SWORDS)
             .addTag(ItemTags.AXES)
@@ -278,12 +295,29 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
             );
         this.tag(ItemTags.DECORATED_POT_INGREDIENTS).add(Items.BRICK).addTag(ItemTags.DECORATED_POT_SHERDS);
         this.tag(ItemTags.FOOT_ARMOR)
-            .add(Items.LEATHER_BOOTS, Items.CHAINMAIL_BOOTS, Items.GOLDEN_BOOTS, Items.IRON_BOOTS, Items.DIAMOND_BOOTS, Items.NETHERITE_BOOTS);
+            .add(
+                Items.LEATHER_BOOTS,
+                Items.COPPER_BOOTS,
+                Items.CHAINMAIL_BOOTS,
+                Items.GOLDEN_BOOTS,
+                Items.IRON_BOOTS,
+                Items.DIAMOND_BOOTS,
+                Items.NETHERITE_BOOTS
+            );
         this.tag(ItemTags.LEG_ARMOR)
-            .add(Items.LEATHER_LEGGINGS, Items.CHAINMAIL_LEGGINGS, Items.GOLDEN_LEGGINGS, Items.IRON_LEGGINGS, Items.DIAMOND_LEGGINGS, Items.NETHERITE_LEGGINGS);
+            .add(
+                Items.LEATHER_LEGGINGS,
+                Items.COPPER_LEGGINGS,
+                Items.CHAINMAIL_LEGGINGS,
+                Items.GOLDEN_LEGGINGS,
+                Items.IRON_LEGGINGS,
+                Items.DIAMOND_LEGGINGS,
+                Items.NETHERITE_LEGGINGS
+            );
         this.tag(ItemTags.CHEST_ARMOR)
             .add(
                 Items.LEATHER_CHESTPLATE,
+                Items.COPPER_CHESTPLATE,
                 Items.CHAINMAIL_CHESTPLATE,
                 Items.GOLDEN_CHESTPLATE,
                 Items.IRON_CHESTPLATE,
@@ -293,6 +327,7 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
         this.tag(ItemTags.HEAD_ARMOR)
             .add(
                 Items.LEATHER_HELMET,
+                Items.COPPER_HELMET,
                 Items.CHAINMAIL_HELMET,
                 Items.GOLDEN_HELMET,
                 Items.IRON_HELMET,
@@ -454,6 +489,7 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
         this.tag(ItemTags.GOAT_FOOD).add(Items.WHEAT);
         this.tag(ItemTags.MAP_INVISIBILITY_EQUIPMENT).add(Items.CARVED_PUMPKIN);
         this.tag(ItemTags.GAZE_DISGUISE_EQUIPMENT).add(Items.CARVED_PUMPKIN);
+        this.tag(ItemTags.SHEARABLE_FROM_COPPER_GOLEM).add(Items.POPPY);
     }
 
     static class BlockToItemConverter implements TagAppender<Block, Block> {

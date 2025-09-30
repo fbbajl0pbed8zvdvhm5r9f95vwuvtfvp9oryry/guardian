@@ -19,11 +19,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,9 +83,9 @@ public class LecternBlock extends BaseEntityBlock {
         ItemStack itemStack = context.getItemInHand();
         Player player = context.getPlayer();
         boolean bl = false;
-        if (!level.isClientSide && player != null && player.canUseGameMasterBlocks()) {
-            CustomData customData = itemStack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY);
-            if (customData.contains("Book")) {
+        if (!level.isClientSide() && player != null && player.canUseGameMasterBlocks()) {
+            TypedEntityData<BlockEntityType<?>> typedEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+            if (typedEntityData != null && typedEntityData.contains("Book")) {
                 bl = true;
             }
         }
@@ -130,7 +131,7 @@ public class LecternBlock extends BaseEntityBlock {
 
     public static boolean tryPlaceBook(@Nullable LivingEntity entity, Level level, BlockPos pos, BlockState state, ItemStack stack) {
         if (!state.getValue(HAS_BOOK)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 placeBook(entity, level, pos, state, stack);
             }
 
@@ -220,12 +221,9 @@ public class LecternBlock extends BaseEntityBlock {
         return true;
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
-        if (blockState.getValue(HAS_BOOK)) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        if (state.getValue(HAS_BOOK)) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof LecternBlockEntity) {
                 return ((LecternBlockEntity)blockEntity).getRedstoneSignal();
@@ -251,7 +249,7 @@ public class LecternBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (state.getValue(HAS_BOOK)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 this.openScreen(level, pos, player);
             }
 

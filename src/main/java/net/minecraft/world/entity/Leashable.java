@@ -131,7 +131,7 @@ public interface Leashable {
                 }
 
                 if (broadcastPacket) {
-                    serverLevel.getChunkSource().broadcast(entity, new ClientboundSetEntityLinkPacket(entity, null));
+                    serverLevel.getChunkSource().sendToTrackingPlayers(entity, new ClientboundSetEntityLinkPacket(entity, null));
                 }
 
                 leashData.leashHolder.notifyLeasheeRemoved(entity);
@@ -146,7 +146,7 @@ public interface Leashable {
         }
 
         if (leashData != null && leashData.leashHolder != null) {
-            if (!entity.isAlive() || !leashData.leashHolder.isAlive()) {
+            if (!entity.canInteractWithLevel() || !leashData.leashHolder.canInteractWithLevel()) {
                 if (level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                     entity.dropLeash();
                 } else {
@@ -315,7 +315,7 @@ public interface Leashable {
         }
 
         if (broadcastPacket && entity.level() instanceof ServerLevel serverLevel) {
-            serverLevel.getChunkSource().broadcast(entity, new ClientboundSetEntityLinkPacket(entity, leashHolder));
+            serverLevel.getChunkSource().sendToTrackingPlayers(entity, new ClientboundSetEntityLinkPacket(entity, leashHolder));
         }
 
         if (entity.isPassenger()) {
@@ -336,7 +336,7 @@ public interface Leashable {
         }
 
         if (leashData.delayedLeashHolderId != 0
-            && entity.level().isClientSide
+            && entity.level().isClientSide()
             && entity.level().getEntity(leashData.delayedLeashHolderId) instanceof Entity entity2) {
             leashData.setLeashHolder(entity2);
         }

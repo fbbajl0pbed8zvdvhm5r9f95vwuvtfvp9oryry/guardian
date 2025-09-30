@@ -4,8 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.MinecartTntRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
@@ -14,15 +13,12 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class TntMinecartRenderer extends AbstractMinecartRenderer<MinecartTNT, MinecartTntRenderState> {
-    private final BlockRenderDispatcher blockRenderer;
-
     public TntMinecartRenderer(EntityRendererProvider.Context context) {
         super(context, ModelLayers.TNT_MINECART);
-        this.blockRenderer = context.getBlockRenderDispatcher();
     }
 
-    protected void renderMinecartContents(
-        MinecartTntRenderState renderState, BlockState state, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight
+    protected void submitMinecartContents(
+        MinecartTntRenderState renderState, BlockState blockState, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight
     ) {
         float f = renderState.fuseRemainingInTicks;
         if (f > -1.0F && f < 10.0F) {
@@ -34,20 +30,20 @@ public class TntMinecartRenderer extends AbstractMinecartRenderer<MinecartTNT, M
             poseStack.scale(h, h, h);
         }
 
-        renderWhiteSolidBlock(this.blockRenderer, state, poseStack, bufferSource, packedLight, f > -1.0F && (int)f / 5 % 2 == 0);
+        submitWhiteSolidBlock(blockState, poseStack, nodeCollector, packedLight, f > -1.0F && (int)f / 5 % 2 == 0, renderState.outlineColor);
     }
 
-    public static void renderWhiteSolidBlock(
-        BlockRenderDispatcher blockRenderDispatcher, BlockState state, PoseStack poseStack, MultiBufferSource buffer, int packedLight, boolean whiteOverlay
+    public static void submitWhiteSolidBlock(
+        BlockState blockState, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, boolean flash, int outlineColor
     ) {
         int i;
-        if (whiteOverlay) {
+        if (flash) {
             i = OverlayTexture.pack(OverlayTexture.u(1.0F), 10);
         } else {
             i = OverlayTexture.NO_OVERLAY;
         }
 
-        blockRenderDispatcher.renderSingleBlock(state, poseStack, buffer, packedLight, i);
+        nodeCollector.submitBlock(poseStack, blockState, packedLight, i, outlineColor);
     }
 
     public MinecartTntRenderState createRenderState() {

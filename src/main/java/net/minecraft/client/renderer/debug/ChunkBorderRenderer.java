@@ -7,7 +7,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import org.joml.Matrix4f;
@@ -23,7 +25,9 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(
+        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
         Entity entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
         float f = (float)(this.minecraft.level.getMinY() - camY);
         float g = (float)(this.minecraft.level.getMaxY() + 1 - camY);

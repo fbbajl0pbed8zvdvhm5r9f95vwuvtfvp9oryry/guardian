@@ -37,7 +37,6 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
@@ -65,6 +64,7 @@ import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.feature.FeatureCountTracker;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -127,6 +127,10 @@ public abstract class ChunkGenerator {
     public Pair<BlockPos, Holder<Structure>> findNearestMapStructure(
         ServerLevel level, HolderSet<Structure> structure, BlockPos pos, int searchRadius, boolean skipKnownStructures
     ) {
+        if (SharedConstants.DEBUG_DISABLE_FEATURES) {
+            return null;
+        }
+
         ChunkGeneratorStructureState chunkGeneratorStructureState = level.getChunkSource().getGeneratorState();
         Map<StructurePlacement, Set<Holder<Structure>>> map = new Object2ObjectArrayMap<>();
 
@@ -397,6 +401,9 @@ public abstract class ChunkGenerator {
                 }
 
                 level.setCurrentlyGenerating(null);
+                if (SharedConstants.DEBUG_FEATURE_COUNT) {
+                    FeatureCountTracker.chunkDecorated(level.getLevel());
+                }
             } catch (Exception exception3) {
                 CrashReport crashReport3 = CrashReport.forThrowable(exception3, "Biome decoration");
                 crashReport3.addCategory("Generation").setDetail("CenterX", chunkPos.x).setDetail("CenterZ", chunkPos.z).setDetail("Decoration Seed", l);
@@ -462,63 +469,29 @@ public abstract class ChunkGenerator {
         StructureTemplateManager structureTemplateManager,
         ResourceKey<Level> level
     ) {
-        ChunkPos chunkPos = chunk.getPos();
-        SectionPos sectionPos = SectionPos.bottomOf(chunk);
-        RandomState randomState = structureState.randomState();
-        structureState.possibleStructureSets()
-            .forEach(
-                structures -> {
-                    StructurePlacement structurePlacement = structures.value().placement();
-                    List<StructureSet.StructureSelectionEntry> list = structures.value().structures();
+        if (!SharedConstants.DEBUG_DISABLE_STRUCTURES) {
+            ChunkPos chunkPos = chunk.getPos();
+            SectionPos sectionPos = SectionPos.bottomOf(chunk);
+            RandomState randomState = structureState.randomState();
+            structureState.possibleStructureSets()
+                .forEach(
+                    structures -> {
+                        StructurePlacement structurePlacement = structures.value().placement();
+                        List<StructureSet.StructureSelectionEntry> list = structures.value().structures();
 
-                    for (StructureSet.StructureSelectionEntry structureSelectionEntry : list) {
-                        StructureStart structureStart = structureManager.getStartForStructure(sectionPos, structureSelectionEntry.structure().value(), chunk);
-                        if (structureStart != null && structureStart.isValid()) {
-                            return;
-                        }
-                    }
-
-                    if (structurePlacement.isStructureChunk(structureState, chunkPos.x, chunkPos.z)) {
-                        if (list.size() == 1) {
-                            this.tryGenerateStructure(
-                                list.get(0),
-                                structureManager,
-                                registryAccess,
-                                randomState,
-                                structureTemplateManager,
-                                structureState.getLevelSeed(),
-                                chunk,
-                                chunkPos,
-                                sectionPos,
-                                level
+                        for (StructureSet.StructureSelectionEntry structureSelectionEntry : list) {
+                            StructureStart structureStart = structureManager.getStartForStructure(
+                                sectionPos, structureSelectionEntry.structure().value(), chunk
                             );
-                        } else {
-                            ArrayList<StructureSet.StructureSelectionEntry> arrayList = new ArrayList<>(list.size());
-                            arrayList.addAll(list);
-                            WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-                            worldgenRandom.setLargeFeatureSeed(structureState.getLevelSeed(), chunkPos.x, chunkPos.z);
-                            int i = 0;
-
-                            for (StructureSet.StructureSelectionEntry structureSelectionEntry2 : arrayList) {
-                                i += structureSelectionEntry2.weight();
+                            if (structureStart != null && structureStart.isValid()) {
+                                return;
                             }
+                        }
 
-                            while (!arrayList.isEmpty()) {
-                                int j = worldgenRandom.nextInt(i);
-                                int k = 0;
-
-                                for (StructureSet.StructureSelectionEntry structureSelectionEntry3 : arrayList) {
-                                    j -= structureSelectionEntry3.weight();
-                                    if (j < 0) {
-                                        break;
-                                    }
-
-                                    k++;
-                                }
-
-                                StructureSet.StructureSelectionEntry structureSelectionEntry4 = arrayList.get(k);
-                                if (this.tryGenerateStructure(
-                                    structureSelectionEntry4,
+                        if (structurePlacement.isStructureChunk(structureState, chunkPos.x, chunkPos.z)) {
+                            if (list.size() == 1) {
+                                this.tryGenerateStructure(
+                                    list.get(0),
                                     structureManager,
                                     registryAccess,
                                     randomState,
@@ -528,17 +501,55 @@ public abstract class ChunkGenerator {
                                     chunkPos,
                                     sectionPos,
                                     level
-                                )) {
-                                    return;
+                                );
+                            } else {
+                                ArrayList<StructureSet.StructureSelectionEntry> arrayList = new ArrayList<>(list.size());
+                                arrayList.addAll(list);
+                                WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
+                                worldgenRandom.setLargeFeatureSeed(structureState.getLevelSeed(), chunkPos.x, chunkPos.z);
+                                int i = 0;
+
+                                for (StructureSet.StructureSelectionEntry structureSelectionEntry2 : arrayList) {
+                                    i += structureSelectionEntry2.weight();
                                 }
 
-                                arrayList.remove(k);
-                                i -= structureSelectionEntry4.weight();
+                                while (!arrayList.isEmpty()) {
+                                    int j = worldgenRandom.nextInt(i);
+                                    int k = 0;
+
+                                    for (StructureSet.StructureSelectionEntry structureSelectionEntry3 : arrayList) {
+                                        j -= structureSelectionEntry3.weight();
+                                        if (j < 0) {
+                                            break;
+                                        }
+
+                                        k++;
+                                    }
+
+                                    StructureSet.StructureSelectionEntry structureSelectionEntry4 = arrayList.get(k);
+                                    if (this.tryGenerateStructure(
+                                        structureSelectionEntry4,
+                                        structureManager,
+                                        registryAccess,
+                                        randomState,
+                                        structureTemplateManager,
+                                        structureState.getLevelSeed(),
+                                        chunk,
+                                        chunkPos,
+                                        sectionPos,
+                                        level
+                                    )) {
+                                        return;
+                                    }
+
+                                    arrayList.remove(k);
+                                    i -= structureSelectionEntry4.weight();
+                                }
                             }
                         }
                     }
-                }
-            );
+                );
+        }
     }
 
     private boolean tryGenerateStructure(
@@ -601,7 +612,6 @@ public abstract class ChunkGenerator {
                     try {
                         if (structureStart.isValid() && structureStart.getBoundingBox().intersects(l, m, l + 15, m + 15)) {
                             structureManager.addReferenceForStructure(sectionPos, structureStart.getStructure(), p, chunk);
-                            DebugPackets.sendStructurePacket(level, structureStart);
                         }
                     } catch (Exception exception) {
                         CrashReport crashReport = CrashReport.forThrowable(exception, "Generating structure reference");

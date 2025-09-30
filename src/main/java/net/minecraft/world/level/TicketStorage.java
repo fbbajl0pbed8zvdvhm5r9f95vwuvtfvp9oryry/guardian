@@ -15,9 +15,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.server.level.ChunkMap;
@@ -115,6 +115,18 @@ public class TicketStorage extends SavedData {
         return !this.tickets.isEmpty();
     }
 
+    public boolean shouldKeepDimensionActive() {
+        for (List<Ticket> list : this.tickets.values()) {
+            for (Ticket ticket : list) {
+                if (ticket.getType().shouldKeepDimensionActive()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public List<Ticket> getTickets(long chunkPos) {
         return this.tickets.getOrDefault(chunkPos, List.of());
     }
@@ -146,6 +158,10 @@ public class TicketStorage extends SavedData {
         int i = getTicketLevelAt(list, true);
         int j = getTicketLevelAt(list, false);
         list.add(ticket);
+        if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
+            LOGGER.debug("ATI {} {}", new ChunkPos(chunkPos), ticket);
+        }
+
         if (ticket.getType().doesSimulate() && ticket.getTicketLevel() < i && this.simulationChunkUpdatedListener != null) {
             this.simulationChunkUpdatedListener.update(chunkPos, ticket.getTicketLevel(), true);
         }
@@ -218,6 +234,10 @@ public class TicketStorage extends SavedData {
             Ticket ticket2 = iterator.next();
             if (isTicketSameTypeAndLevel(ticket, ticket2)) {
                 iterator.remove();
+                if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
+                    LOGGER.debug("RTI {} {}", new ChunkPos(chunkPos), ticket2);
+                }
+
                 bl = true;
                 break;
             }
@@ -258,24 +278,35 @@ public class TicketStorage extends SavedData {
     }
 
     public void purgeStaleTickets(ChunkMap map) {
-        this.removeTicketIf((chunkPos, ticket) -> {
-            ChunkHolder chunkHolder = map.getUpdatingChunkIfPresent(chunkPos);
-            boolean bl = chunkHolder != null && !chunkHolder.isReadyForSaving() && ticket.getType().doesSimulate();
-            if (bl) {
+        this.removeTicketIf((ticket, l) -> {
+            if (this.canTicketExpire(map, ticket, l)) {
+                ticket.decreaseTicksLeft();
+                return ticket.isTimedOut();
+            } else {
                 return false;
             }
-
-            ticket.decreaseTicksLeft();
-            return ticket.isTimedOut();
         }, null);
         this.setDirty();
     }
 
-    public void deactivateTicketsOnClosing() {
-        this.removeTicketIf((long_, ticket) -> ticket.getType() != TicketType.UNKNOWN, this.deactivatedTickets);
+    private boolean canTicketExpire(ChunkMap chunkMap, Ticket ticket, long chunkPos) {
+        if (!ticket.getType().hasTimeout()) {
+            return false;
+        }
+
+        if (ticket.getType().canExpireIfUnloaded()) {
+            return true;
+        }
+
+        ChunkHolder chunkHolder = chunkMap.getUpdatingChunkIfPresent(chunkPos);
+        return chunkHolder == null || chunkHolder.isReadyForSaving();
     }
 
-    public void removeTicketIf(BiPredicate<Long, Ticket> predicate, @Nullable Long2ObjectOpenHashMap<List<Ticket>> tickets) {
+    public void deactivateTicketsOnClosing() {
+        this.removeTicketIf((ticket, l) -> ticket.getType() != TicketType.UNKNOWN, this.deactivatedTickets);
+    }
+
+    public void removeTicketIf(TicketStorage.TicketPredicate predicate, @Nullable Long2ObjectOpenHashMap<List<Ticket>> tickets) {
         ObjectIterator<Entry<List<Ticket>>> objectIterator = this.tickets.long2ObjectEntrySet().fastIterator();
         boolean bl = false;
 
@@ -288,7 +319,7 @@ public class TicketStorage extends SavedData {
 
             while (iterator.hasNext()) {
                 Ticket ticket = iterator.next();
-                if (predicate.test(l, ticket)) {
+                if (predicate.test(ticket, l)) {
                     if (tickets != null) {
                         List<Ticket> list = tickets.computeIfAbsent(l, chunkPos -> new ObjectArrayList<>(entry.getValue().size()));
                         list.add(ticket);
@@ -377,6 +408,10 @@ public class TicketStorage extends SavedData {
     @FunctionalInterface
     public interface ChunkUpdated {
         void update(long chunkPos, int ticketLevel, boolean isDecreasing);
+    }
+
+    public interface TicketPredicate {
+        boolean test(Ticket ticket, long chunkPos);
     }
 }
 

@@ -17,15 +17,15 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.chat.ChatTrustLevel;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
 import net.minecraft.client.multiplayer.chat.report.ChatReport;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -33,6 +33,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 @Environment(EnvType.CLIENT)
 public class ChatSelectionScreen extends Screen {
@@ -113,7 +114,8 @@ public class ChatSelectionScreen extends Screen {
         int j = abuseReportLimits.maxReportedMessageCount();
         Component component = Component.translatable("gui.chatSelection.selected", i, j);
         guiGraphics.drawCenteredString(this.font, component, this.width / 2, 26, -1);
-        this.contextInfoLabel.renderCentered(guiGraphics, this.width / 2, this.chatSelectionList.getFooterTop());
+        int k = this.chatSelectionList.getFooterTop();
+        this.contextInfoLabel.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, k, 9, true, -1);
     }
 
     @Override
@@ -128,6 +130,7 @@ public class ChatSelectionScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public class ChatSelectionList extends ObjectSelectionList<ChatSelectionScreen.ChatSelectionList.Entry> implements ChatSelectionLogFiller.Output {
+        public static final int ITEM_HEIGHT = 16;
         @Nullable
         private ChatSelectionScreen.ChatSelectionList.Heading previousHeading;
 
@@ -185,19 +188,17 @@ public class ChatSelectionScreen extends Screen {
         }
 
         public int getMaxVisibleEntries() {
-            return Mth.positiveCeilDiv(this.height, this.itemHeight);
+            return Mth.positiveCeilDiv(this.height, 16);
         }
 
-        @Override
-        protected void renderItem(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int index, int left, int top, int width, int height) {
-            ChatSelectionScreen.ChatSelectionList.Entry entry = this.getEntry(index);
-            if (this.shouldHighlightEntry(entry)) {
-                boolean bl = this.getSelected() == entry;
+        protected void renderItem(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, ChatSelectionScreen.ChatSelectionList.Entry item) {
+            if (this.shouldHighlightEntry(item)) {
+                boolean bl = this.getSelected() == item;
                 int i = this.isFocused() && bl ? -1 : -8355712;
-                this.renderSelection(guiGraphics, top, width, height, i, -16777216);
+                this.renderSelection(guiGraphics, item, i);
             }
 
-            entry.render(guiGraphics, index, top, left, width, height, mouseX, mouseY, this.getHovered() == entry, partialTick);
+            item.renderContent(guiGraphics, mouseX, mouseY, this.getHovered() == item, partialTick);
         }
 
         private boolean shouldHighlightEntry(ChatSelectionScreen.ChatSelectionList.Entry entry) {
@@ -224,19 +225,10 @@ public class ChatSelectionScreen extends Screen {
             }
         }
 
-        /**
-         * Called when a keyboard key is pressed within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param keyCode the key code of the pressed key.
-         * @param scanCode the scan code of the pressed key.
-         * @param modifiers the keyboard modifiers.
-         */
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        public boolean keyPressed(KeyEvent event) {
             ChatSelectionScreen.ChatSelectionList.Entry entry = this.getSelected();
-            return entry != null && entry.keyPressed(keyCode, scanCode, modifiers) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+            return entry != null && entry.keyPressed(event) ? true : super.keyPressed(event);
         }
 
         public int getFooterTop() {
@@ -252,13 +244,11 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public void render(
-                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-            ) {
-                int i = top + height / 2;
-                int j = left + width - 8;
+            public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+                int i = this.getContentYMiddle();
+                int j = this.getContentRight() - 8;
                 int k = ChatSelectionScreen.this.font.width(this.text);
-                int l = (left + j - k) / 2;
+                int l = (this.getContentX() + j - k) / 2;
                 int m = i - 9 / 2;
                 guiGraphics.drawString(ChatSelectionScreen.this.font, this.text, l, m, -6250336);
             }
@@ -289,7 +279,7 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
                 return this.canSelect();
             }
         }
@@ -348,22 +338,20 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public void render(
-                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-            ) {
+            public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
                 if (this.isSelected() && this.canReport) {
-                    this.renderSelectedCheckmark(guiGraphics, top, left, height);
+                    this.renderSelectedCheckmark(guiGraphics, this.getContentY(), this.getContentX(), this.getContentHeight());
                 }
 
-                int i = left + this.getTextIndent();
-                int j = top + 1 + (height - 9) / 2;
+                int i = this.getContentX() + this.getTextIndent();
+                int j = this.getContentY() + 1 + (this.getContentHeight() - 9) / 2;
                 guiGraphics.drawString(ChatSelectionScreen.this.font, Language.getInstance().getVisualOrder(this.text), i, j, this.canReport ? -1 : -1593835521);
-                if (this.hoverText != null && hovering) {
+                if (this.hoverText != null && isHovering) {
                     guiGraphics.setTooltipForNextFrame(this.hoverText, mouseX, mouseY);
                 }
 
                 int k = ChatSelectionScreen.this.font.width(this.text);
-                this.renderTag(guiGraphics, i + k + 4, top, height, mouseX, mouseY);
+                this.renderTag(guiGraphics, i + k + 4, this.getContentY(), this.getContentHeight(), mouseX, mouseY);
             }
 
             private void renderTag(GuiGraphics guiGraphics, int x, int y, int height, int mouseX, int mouseY) {
@@ -396,33 +384,15 @@ public class ChatSelectionScreen extends Screen {
                 return this.isSelected() ? Component.translatable("narrator.select", this.narration) : this.narration;
             }
 
-            /**
-             * Called when a mouse button is clicked within the GUI element.
-             * <p>
-             * @return {@code true} if the event is consumed, {@code false} otherwise.
-             * 
-             * @param mouseX the X coordinate of the mouse.
-             * @param mouseY the Y coordinate of the mouse.
-             * @param button the button that was clicked.
-             */
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
                 ChatSelectionList.this.setSelected((ChatSelectionScreen.ChatSelectionList.Entry)null);
                 return this.toggleReport();
             }
 
-            /**
-             * Called when a keyboard key is pressed within the GUI element.
-             * <p>
-             * @return {@code true} if the event is consumed, {@code false} otherwise.
-             * 
-             * @param keyCode the key code of the pressed key.
-             * @param scanCode the scan code of the pressed key.
-             * @param modifiers the keyboard modifiers.
-             */
             @Override
-            public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-                return CommonInputs.selected(keyCode) ? this.toggleReport() : false;
+            public boolean keyPressed(KeyEvent event) {
+                return event.isSelection() ? this.toggleReport() : false;
             }
 
             @Override
@@ -462,17 +432,15 @@ public class ChatSelectionScreen extends Screen {
             public MessageHeadingEntry(final GameProfile profile, final Component heading, final boolean canReport) {
                 this.heading = heading;
                 this.canReport = canReport;
-                this.skin = ChatSelectionList.this.minecraft.getSkinManager().lookupInsecure(profile);
+                this.skin = ChatSelectionList.this.minecraft.getSkinManager().createLookup(profile, true);
             }
 
             @Override
-            public void render(
-                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-            ) {
-                int i = left - 12 + 4;
-                int j = top + (height - 12) / 2;
+            public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+                int i = this.getContentX() - 12 + 4;
+                int j = this.getContentY() + (this.getContentHeight() - 12) / 2;
                 PlayerFaceRenderer.draw(guiGraphics, this.skin.get(), i, j, 12);
-                int k = top + 1 + (height - 9) / 2;
+                int k = this.getContentY() + 1 + (this.getContentHeight() - 9) / 2;
                 guiGraphics.drawString(ChatSelectionScreen.this.font, this.heading, i + 12 + 4, k, this.canReport ? -1 : -1593835521);
             }
         }
@@ -480,9 +448,7 @@ public class ChatSelectionScreen extends Screen {
         @Environment(EnvType.CLIENT)
         public static class PaddingEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
             @Override
-            public void render(
-                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-            ) {
+            public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
             }
         }
     }

@@ -44,7 +44,7 @@ public class Bat extends AmbientCreature {
 
     public Bat(EntityType<? extends Bat> entityType, Level level) {
         super(entityType, level);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.setResting(true);
         }
     }

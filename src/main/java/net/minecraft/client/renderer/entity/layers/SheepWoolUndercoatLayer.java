@@ -8,7 +8,7 @@ import net.minecraft.client.model.SheepFurModel;
 import net.minecraft.client.model.SheepModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
 import net.minecraft.resources.ResourceLocation;
@@ -28,11 +28,11 @@ public class SheepWoolUndercoatLayer extends RenderLayer<SheepRenderState, Sheep
         this.babyModel = new SheepFurModel(modelSet.bakeLayer(ModelLayers.SHEEP_BABY_WOOL_UNDERCOAT));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, SheepRenderState renderState, float yRot, float xRot) {
-        if (!renderState.isInvisible && (renderState.isJebSheep() || renderState.woolColor != DyeColor.WHITE)) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, SheepRenderState renderState, float yRot, float xRot) {
+        if (!renderState.isInvisible && (renderState.isJebSheep || renderState.woolColor != DyeColor.WHITE)) {
             EntityModel<SheepRenderState> entityModel = renderState.isBaby ? this.babyModel : this.adultModel;
             coloredCutoutModelCopyLayerRender(
-                entityModel, SHEEP_WOOL_UNDERCOAT_LOCATION, poseStack, bufferSource, packedLight, renderState, renderState.getWoolColor()
+                entityModel, SHEEP_WOOL_UNDERCOAT_LOCATION, poseStack, nodeCollector, packedLight, renderState, renderState.getWoolColor(), 1
             );
         }
     }

@@ -132,7 +132,7 @@ public class SignBlockEntity extends BlockEntity {
             this.setAllowedPlayerEditor(null);
             this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
         } else {
-            LOGGER.warn("Player {} just tried to change non-editable sign", player.getName().getString());
+            LOGGER.warn("Player {} just tried to change non-editable sign", player.getPlainTextName());
         }
     }
 
@@ -213,7 +213,7 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     private static CommandSourceStack createCommandSourceStack(@Nullable Player player, ServerLevel level, BlockPos pos) {
-        String string = player == null ? "Sign" : player.getName().getString();
+        String string = player == null ? "Sign" : player.getPlainTextName();
         Component component = player == null ? Component.literal("Sign") : player.getDisplayName();
         return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(pos), Vec2.ZERO, level, 2, string, component, level.getServer(), player);
     }

@@ -58,7 +58,7 @@ public final class EntitySelector {
                         return false;
                     }
 
-                    if (!entity.level().isClientSide || entity2 instanceof Player player && player.isLocalPlayer()) {
+                    if (!entity.level().isClientSide() || entity2 instanceof Player player && player.isLocalPlayer()) {
                         Team team2 = entity2.getTeam();
                         Team.CollisionRule collisionRule2 = team2 == null ? Team.CollisionRule.ALWAYS : team2.getCollisionRule();
                         if (collisionRule2 == Team.CollisionRule.NEVER) {

@@ -9,9 +9,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
-public abstract class Model {
+public abstract class Model<S> {
     protected final ModelPart root;
     protected final Function<ResourceLocation, RenderType> renderType;
     private final List<ModelPart> allParts;
@@ -42,6 +43,10 @@ public abstract class Model {
         return this.allParts;
     }
 
+    public void setupAnim(S renderState) {
+        this.resetPose();
+    }
+
     public final void resetPose() {
         for (ModelPart modelPart : this.allParts) {
             modelPart.resetPose();
@@ -49,9 +54,12 @@ public abstract class Model {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Simple extends Model {
+    public static class Simple extends Model<Unit> {
         public Simple(ModelPart root, Function<ResourceLocation, RenderType> renderType) {
             super(root, renderType);
+        }
+
+        public void setupAnim(Unit renderState) {
         }
     }
 }

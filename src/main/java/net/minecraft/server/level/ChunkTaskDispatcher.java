@@ -6,6 +6,7 @@ import java.util.concurrent.Executor;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.util.Unit;
 import net.minecraft.util.thread.PriorityConsecutiveExecutor;
 import net.minecraft.util.thread.StrictQueue;
@@ -36,6 +37,10 @@ public class ChunkTaskDispatcher implements ChunkHolder.LevelChangeListener, Aut
     public void onLevelChange(ChunkPos chunkPos, IntSupplier queueLevelGetter, int ticketLevel, IntConsumer queueLevelSetter) {
         this.dispatcher.schedule(new StrictQueue.RunnableWithPriority(0, () -> {
             int j = queueLevelGetter.getAsInt();
+            if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
+                LOGGER.debug("RES {} {} -> {}", chunkPos, j, ticketLevel);
+            }
+
             this.queue.resortChunkTasks(j, chunkPos, ticketLevel);
             queueLevelSetter.accept(ticketLevel);
         }));
@@ -57,6 +62,10 @@ public class ChunkTaskDispatcher implements ChunkHolder.LevelChangeListener, Aut
     public void submit(Runnable task, long chunkPos, IntSupplier queueLevelSupplier) {
         this.dispatcher.schedule(new StrictQueue.RunnableWithPriority(2, () -> {
             int i = queueLevelSupplier.getAsInt();
+            if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
+                LOGGER.debug("SUB {} {} {} {}", new ChunkPos(chunkPos), i, this.executor, this.queue);
+            }
+
             this.queue.submit(task, chunkPos, i);
             if (this.sleeping) {
                 this.sleeping = false;

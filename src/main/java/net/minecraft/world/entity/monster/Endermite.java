@@ -113,7 +113,7 @@ public class Endermite extends Monster {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             for (int i = 0; i < 2; i++) {
                 this.level()
                     .addParticle(

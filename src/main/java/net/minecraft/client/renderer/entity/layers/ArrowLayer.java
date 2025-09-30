@@ -8,21 +8,23 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.TippableArrowRenderer;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 @Environment(EnvType.CLIENT)
-public class ArrowLayer<M extends PlayerModel> extends StuckInBodyLayer<M> {
-    public ArrowLayer(LivingEntityRenderer<?, PlayerRenderState, M> renderer, EntityRendererProvider.Context context) {
+public class ArrowLayer<M extends PlayerModel> extends StuckInBodyLayer<M, ArrowRenderState> {
+    public ArrowLayer(LivingEntityRenderer<?, AvatarRenderState, M> renderer, EntityRendererProvider.Context context) {
         super(
             renderer,
             new ArrowModel(context.bakeLayer(ModelLayers.ARROW)),
+            new ArrowRenderState(),
             TippableArrowRenderer.NORMAL_ARROW_LOCATION,
             StuckInBodyLayer.PlacementStyle.IN_CUBE
         );
     }
 
     @Override
-    protected int numStuck(PlayerRenderState renderState) {
+    protected int numStuck(AvatarRenderState renderState) {
         return renderState.arrowCount;
     }
 }

@@ -12,8 +12,8 @@ public record TelemetryEventInstance(TelemetryEventType type, TelemetryPropertyM
 
     public TelemetryEventInstance {
         properties.propertySet().forEach(telemetryProperty -> {
-            if (!telemetryEventType.contains((TelemetryProperty<?>)telemetryProperty)) {
-                throw new IllegalArgumentException("Property '" + telemetryProperty.id() + "' not expected for event: '" + telemetryEventType.id() + "'");
+            if (!type.contains((TelemetryProperty<?>)telemetryProperty)) {
+                throw new IllegalArgumentException("Property '" + telemetryProperty.id() + "' not expected for event: '" + type.id() + "'");
             }
         });
     }

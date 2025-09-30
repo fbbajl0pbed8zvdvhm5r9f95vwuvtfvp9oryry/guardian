@@ -12,8 +12,8 @@ import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
-import net.minecraft.util.InclusiveRange;
 import net.minecraft.world.flag.FeatureFlagSet;
 import org.slf4j.Logger;
 
@@ -26,8 +26,8 @@ public class Pack {
 
     @Nullable
     public static Pack readMetaAndCreate(PackLocationInfo location, Pack.ResourcesSupplier resources, PackType packType, PackSelectionConfig selectionConfig) {
-        int i = SharedConstants.getCurrentVersion().packVersion(packType);
-        Pack.Metadata metadata = readPackMetadata(location, resources, i);
+        PackFormat packFormat = SharedConstants.getCurrentVersion().packVersion(packType);
+        Pack.Metadata metadata = readPackMetadata(location, resources, packFormat, packType);
         return metadata != null ? new Pack(location, resources, metadata, selectionConfig) : null;
     }
 
@@ -39,39 +39,27 @@ public class Pack {
     }
 
     @Nullable
-    public static Pack.Metadata readPackMetadata(PackLocationInfo location, Pack.ResourcesSupplier resources, int version) {
+    public static Pack.Metadata readPackMetadata(PackLocationInfo location, Pack.ResourcesSupplier resources, PackFormat format, PackType packType) {
         try (PackResources packResources = resources.openPrimary(location)) {
-            PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.TYPE);
+            PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.forPackType(packType));
+            if (packMetadataSection == null) {
+                packMetadataSection = packResources.getMetadataSection(PackMetadataSection.FALLBACK_TYPE);
+            }
+
             if (packMetadataSection == null) {
                 LOGGER.warn("Missing metadata in pack {}", location.id());
                 return null;
             } else {
                 FeatureFlagsMetadataSection featureFlagsMetadataSection = packResources.getMetadataSection(FeatureFlagsMetadataSection.TYPE);
                 FeatureFlagSet featureFlagSet = featureFlagsMetadataSection != null ? featureFlagsMetadataSection.flags() : FeatureFlagSet.of();
-                InclusiveRange<Integer> inclusiveRange = getDeclaredPackVersions(location.id(), packMetadataSection);
-                PackCompatibility packCompatibility = PackCompatibility.forVersion(inclusiveRange, version);
-                OverlayMetadataSection overlayMetadataSection = packResources.getMetadataSection(OverlayMetadataSection.TYPE);
-                List<String> list = overlayMetadataSection != null ? overlayMetadataSection.overlaysForVersion(version) : List.of();
+                PackCompatibility packCompatibility = PackCompatibility.forVersion(packMetadataSection.supportedFormats(), format);
+                OverlayMetadataSection overlayMetadataSection = packResources.getMetadataSection(OverlayMetadataSection.forPackType(packType));
+                List<String> list = overlayMetadataSection != null ? overlayMetadataSection.overlaysForVersion(format) : List.of();
                 return new Pack.Metadata(packMetadataSection.description(), packCompatibility, featureFlagSet, list);
             }
         } catch (Exception exception) {
             LOGGER.warn("Failed to read pack {} metadata", location.id(), exception);
             return null;
-        }
-    }
-
-    private static InclusiveRange<Integer> getDeclaredPackVersions(String id, PackMetadataSection metadata) {
-        int i = metadata.packFormat();
-        if (metadata.supportedFormats().isEmpty()) {
-            return new InclusiveRange<>(i);
-        } else {
-            InclusiveRange<Integer> inclusiveRange = metadata.supportedFormats().get();
-            if (!inclusiveRange.isValueInRange(i)) {
-                LOGGER.warn("Pack {} declared support for versions {} but declared main format is {}, defaulting to {}", id, inclusiveRange, i, i);
-                return new InclusiveRange<>(i);
-            } else {
-                return inclusiveRange;
-            }
         }
     }
 

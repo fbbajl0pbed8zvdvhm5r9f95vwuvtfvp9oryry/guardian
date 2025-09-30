@@ -16,11 +16,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.VisibleForDebug;
+import net.minecraft.util.debug.DebugPoiInfo;
 import org.slf4j.Logger;
 
 public class PoiSection {
@@ -53,10 +55,15 @@ public class PoiSection {
             .filter(status.getTest());
     }
 
-    public void add(BlockPos pos, Holder<PoiType> type) {
-        if (this.add(new PoiRecord(pos, type, this.setDirty))) {
+    @Nullable
+    public PoiRecord add(BlockPos pos, Holder<PoiType> type) {
+        PoiRecord poiRecord = new PoiRecord(pos, type, this.setDirty);
+        if (this.add(poiRecord)) {
             LOGGER.debug("Added POI of type {} @ {}", type.getRegisteredName(), pos);
             this.setDirty.run();
+            return poiRecord;
+        } else {
+            return null;
         }
     }
 
@@ -116,6 +123,10 @@ public class PoiSection {
 
     private Optional<PoiRecord> getPoiRecord(BlockPos pos) {
         return Optional.ofNullable(this.records.get(SectionPos.sectionRelativePos(pos)));
+    }
+
+    public Optional<DebugPoiInfo> getDebugPoiInfo(BlockPos pos) {
+        return this.getPoiRecord(pos).map(DebugPoiInfo::new);
     }
 
     public void refresh(Consumer<BiConsumer<BlockPos, Holder<PoiType>>> posToTypeConsumer) {

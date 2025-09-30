@@ -19,9 +19,11 @@ public record ItemTransforms(
     ItemTransform head,
     ItemTransform gui,
     ItemTransform ground,
-    ItemTransform fixed
+    ItemTransform fixed,
+    ItemTransform fixedFromBottom
 ) {
     public static final ItemTransforms NO_TRANSFORMS = new ItemTransforms(
+        ItemTransform.NO_TRANSFORM,
         ItemTransform.NO_TRANSFORM,
         ItemTransform.NO_TRANSFORM,
         ItemTransform.NO_TRANSFORM,
@@ -42,6 +44,7 @@ public record ItemTransforms(
             case GUI -> this.gui;
             case GROUND -> this.ground;
             case FIXED -> this.fixed;
+            case ON_SHELF -> this.fixedFromBottom;
             default -> ItemTransform.NO_TRANSFORM;
         };
     }
@@ -66,8 +69,9 @@ public record ItemTransforms(
             ItemTransform itemTransform6 = this.getTransform(context, jsonObject, ItemDisplayContext.GUI);
             ItemTransform itemTransform7 = this.getTransform(context, jsonObject, ItemDisplayContext.GROUND);
             ItemTransform itemTransform8 = this.getTransform(context, jsonObject, ItemDisplayContext.FIXED);
+            ItemTransform itemTransform9 = this.getTransform(context, jsonObject, ItemDisplayContext.ON_SHELF);
             return new ItemTransforms(
-                itemTransform2, itemTransform, itemTransform4, itemTransform3, itemTransform5, itemTransform6, itemTransform7, itemTransform8
+                itemTransform2, itemTransform, itemTransform4, itemTransform3, itemTransform5, itemTransform6, itemTransform7, itemTransform8, itemTransform9
             );
         }
 

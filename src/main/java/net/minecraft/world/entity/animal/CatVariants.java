@@ -62,7 +62,7 @@ public interface CatVariants {
     }
 
     private static void register(BootstrapContext<CatVariant> context, ResourceKey<CatVariant> key, String name, SpawnPrioritySelectors spawnConditions) {
-        context.register(key, new CatVariant(new ClientAsset(ResourceLocation.withDefaultNamespace(name)), spawnConditions));
+        context.register(key, new CatVariant(new ClientAsset.ResourceTexture(ResourceLocation.withDefaultNamespace(name)), spawnConditions));
     }
 }
 

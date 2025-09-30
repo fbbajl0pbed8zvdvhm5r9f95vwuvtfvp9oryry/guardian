@@ -44,11 +44,13 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.InputQuirks;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.client.sounds.SoundPreviewHandler;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
@@ -78,9 +80,7 @@ public class Options {
     static final Logger LOGGER = LogUtils.getLogger();
     static final Gson GSON = new Gson();
     private static final TypeToken<List<String>> LIST_OF_STRINGS_TYPE = new TypeToken<List<String>>() {};
-    public static final int RENDER_DISTANCE_TINY = 2;
     public static final int RENDER_DISTANCE_SHORT = 4;
-    public static final int RENDER_DISTANCE_NORMAL = 8;
     public static final int RENDER_DISTANCE_FAR = 12;
     public static final int RENDER_DISTANCE_REALLY_FAR = 16;
     public static final int RENDER_DISTANCE_EXTREME = 32;
@@ -292,7 +292,7 @@ public class Options {
     private final OptionInstance<Boolean> narratorHotkey = OptionInstance.createBoolean(
         "options.accessibility.narrator_hotkey",
         OptionInstance.cachedConstantTooltip(
-            Minecraft.ON_OSX
+            InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY
                 ? Component.translatable("options.accessibility.narrator_hotkey.mac.tooltip")
                 : Component.translatable("options.accessibility.narrator_hotkey.tooltip")
         ),
@@ -407,6 +407,15 @@ public class Options {
             window.updateRawMouseInput(boolean_);
         }
     });
+    private static final Component ALLOW_CURSOR_CHANGES_TOOLTIP = Component.translatable("options.allowCursorChanges.tooltip");
+    private final OptionInstance<Boolean> allowCursorChanges = OptionInstance.createBoolean(
+        "options.allowCursorChanges", OptionInstance.cachedConstantTooltip(ALLOW_CURSOR_CHANGES_TOOLTIP), true, boolean_ -> {
+            Window window = Minecraft.getInstance().getWindow();
+            if (window != null) {
+                window.setAllowCursorChanges(boolean_);
+            }
+        }
+    );
     public int glDebugVerbosity = 1;
     private final OptionInstance<Boolean> autoJump = OptionInstance.createBoolean("options.autoJump", false);
     private static final Component ACCESSIBILITY_TOOLTIP_ROTATE_WITH_MINECART = Component.translatable("options.rotateWithMinecart.tooltip");
@@ -431,7 +440,8 @@ public class Options {
         japaneseGlyphVariantsDefault(),
         boolean_ -> updateFontOptions()
     );
-    private final OptionInstance<Boolean> invertYMouse = OptionInstance.createBoolean("options.invertMouse", false);
+    private final OptionInstance<Boolean> invertXMouse = OptionInstance.createBoolean("options.invertMouseX", false);
+    private final OptionInstance<Boolean> invertYMouse = OptionInstance.createBoolean("options.invertMouseY", false);
     private final OptionInstance<Boolean> discreteMouseScroll = OptionInstance.createBoolean("options.discrete_mouse_scroll", false);
     private static final Component REALMS_NOTIFICATIONS_TOOLTIP = Component.translatable("options.realmsNotifications.tooltip");
     private final OptionInstance<Boolean> realmsNotifications = OptionInstance.createBoolean(
@@ -441,11 +451,16 @@ public class Options {
     private final OptionInstance<Boolean> allowServerListing = OptionInstance.createBoolean(
         "options.allowServerListing", OptionInstance.cachedConstantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, boolean_ -> {}
     );
-    private final OptionInstance<Boolean> reducedDebugInfo = OptionInstance.createBoolean("options.reducedDebugInfo", false);
+    private final OptionInstance<Boolean> reducedDebugInfo = OptionInstance.createBoolean(
+        "options.reducedDebugInfo", OptionInstance.noTooltip(), false, boolean_ -> Minecraft.getInstance().debugEntries.rebuildCurrentList()
+    );
     private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes = Util.makeEnumMap(
         SoundSource.class, soundSource -> this.createSoundSliderOptionInstance("soundCategory." + soundSource.getName(), soundSource)
     );
-    private final OptionInstance<Boolean> showSubtitles = OptionInstance.createBoolean("options.showSubtitles", false);
+    private static final Component CLOSED_CAPTIONS_TOOLTIP = Component.translatable("options.showSubtitles.tooltip");
+    private final OptionInstance<Boolean> showSubtitles = OptionInstance.createBoolean(
+        "options.showSubtitles", OptionInstance.cachedConstantTooltip(CLOSED_CAPTIONS_TOOLTIP), false
+    );
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_ON = Component.translatable("options.directionalAudio.on.tooltip");
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_OFF = Component.translatable("options.directionalAudio.off.tooltip");
     private final OptionInstance<Boolean> directionalAudio = OptionInstance.createBoolean(
@@ -477,12 +492,12 @@ public class Options {
         }
     });
     private final OptionInstance<Boolean> bobView = OptionInstance.createBoolean("options.viewBobbing", true);
-    private static final Component MOVEMENT_TOGGLE = Component.translatable("options.key.toggle");
-    private static final Component MOVEMENT_HOLD = Component.translatable("options.key.hold");
+    private static final Component KEY_TOGGLE = Component.translatable("options.key.toggle");
+    private static final Component KEY_HOLD = Component.translatable("options.key.hold");
     private final OptionInstance<Boolean> toggleCrouch = new OptionInstance<>(
         "key.sneak",
         OptionInstance.noTooltip(),
-        (component, boolean_) -> boolean_ ? MOVEMENT_TOGGLE : MOVEMENT_HOLD,
+        (component, boolean_) -> boolean_ ? KEY_TOGGLE : KEY_HOLD,
         OptionInstance.BOOLEAN_VALUES,
         false,
         boolean_ -> {}
@@ -490,10 +505,32 @@ public class Options {
     private final OptionInstance<Boolean> toggleSprint = new OptionInstance<>(
         "key.sprint",
         OptionInstance.noTooltip(),
-        (component, boolean_) -> boolean_ ? MOVEMENT_TOGGLE : MOVEMENT_HOLD,
+        (component, boolean_) -> boolean_ ? KEY_TOGGLE : KEY_HOLD,
         OptionInstance.BOOLEAN_VALUES,
         false,
         boolean_ -> {}
+    );
+    private final OptionInstance<Boolean> toggleAttack = new OptionInstance<>(
+        "key.attack",
+        OptionInstance.noTooltip(),
+        (component, boolean_) -> boolean_ ? KEY_TOGGLE : KEY_HOLD,
+        OptionInstance.BOOLEAN_VALUES,
+        false,
+        boolean_ -> {}
+    );
+    private final OptionInstance<Boolean> toggleUse = new OptionInstance<>(
+        "key.use", OptionInstance.noTooltip(), (component, boolean_) -> boolean_ ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, boolean_ -> {}
+    );
+    private static final Component SPRINT_WINDOW_TOOLTIP = Component.translatable("options.sprintWindow.tooltip");
+    private final OptionInstance<Integer> sprintWindow = new OptionInstance<>(
+        "options.sprintWindow",
+        OptionInstance.cachedConstantTooltip(SPRINT_WINDOW_TOOLTIP),
+        (component, integer) -> integer == 0
+            ? genericValueLabel(component, Component.translatable("options.off"))
+            : genericValueLabel(component, Component.translatable("options.value", integer)),
+        new OptionInstance.IntRange(0, 10),
+        7,
+        integer -> {}
     );
     public boolean skipMultiplayerWarning;
     private static final Component CHAT_TOOLTIP_HIDE_MATCHED_NAMES = Component.translatable("options.hideMatchedNames.tooltip");
@@ -505,43 +542,50 @@ public class Options {
     private final OptionInstance<Boolean> onlyShowSecureChat = OptionInstance.createBoolean(
         "options.onlyShowSecureChat", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_ONLY_SHOW_SECURE), false
     );
-    public final KeyMapping keyUp = new KeyMapping("key.forward", 87, "key.categories.movement");
-    public final KeyMapping keyLeft = new KeyMapping("key.left", 65, "key.categories.movement");
-    public final KeyMapping keyDown = new KeyMapping("key.back", 83, "key.categories.movement");
-    public final KeyMapping keyRight = new KeyMapping("key.right", 68, "key.categories.movement");
-    public final KeyMapping keyJump = new KeyMapping("key.jump", 32, "key.categories.movement");
-    public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, "key.categories.movement", this.toggleCrouch::get);
-    public final KeyMapping keySprint = new ToggleKeyMapping("key.sprint", 341, "key.categories.movement", this.toggleSprint::get);
-    public final KeyMapping keyInventory = new KeyMapping("key.inventory", 69, "key.categories.inventory");
-    public final KeyMapping keySwapOffhand = new KeyMapping("key.swapOffhand", 70, "key.categories.inventory");
-    public final KeyMapping keyDrop = new KeyMapping("key.drop", 81, "key.categories.inventory");
-    public final KeyMapping keyUse = new KeyMapping("key.use", InputConstants.Type.MOUSE, 1, "key.categories.gameplay");
-    public final KeyMapping keyAttack = new KeyMapping("key.attack", InputConstants.Type.MOUSE, 0, "key.categories.gameplay");
-    public final KeyMapping keyPickItem = new KeyMapping("key.pickItem", InputConstants.Type.MOUSE, 2, "key.categories.gameplay");
-    public final KeyMapping keyChat = new KeyMapping("key.chat", 84, "key.categories.multiplayer");
-    public final KeyMapping keyPlayerList = new KeyMapping("key.playerlist", 258, "key.categories.multiplayer");
-    public final KeyMapping keyCommand = new KeyMapping("key.command", 47, "key.categories.multiplayer");
-    public final KeyMapping keySocialInteractions = new KeyMapping("key.socialInteractions", 80, "key.categories.multiplayer");
-    public final KeyMapping keyScreenshot = new KeyMapping("key.screenshot", 291, "key.categories.misc");
-    public final KeyMapping keyTogglePerspective = new KeyMapping("key.togglePerspective", 294, "key.categories.misc");
-    public final KeyMapping keySmoothCamera = new KeyMapping("key.smoothCamera", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
-    public final KeyMapping keyFullscreen = new KeyMapping("key.fullscreen", 300, "key.categories.misc");
-    public final KeyMapping keySpectatorOutlines = new KeyMapping("key.spectatorOutlines", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
-    public final KeyMapping keyAdvancements = new KeyMapping("key.advancements", 76, "key.categories.misc");
-    public final KeyMapping keyQuickActions = new KeyMapping("key.quickActions", 71, "key.categories.misc");
+    private static final Component CHAT_TOOLTIP_SAVE_DRAFTS = Component.translatable("options.chat.drafts.tooltip");
+    private final OptionInstance<Boolean> saveChatDrafts = OptionInstance.createBoolean(
+        "options.chat.drafts", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_SAVE_DRAFTS), false
+    );
+    public final KeyMapping keyUp = new KeyMapping("key.forward", 87, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyLeft = new KeyMapping("key.left", 65, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyDown = new KeyMapping("key.back", 83, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyRight = new KeyMapping("key.right", 68, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyJump = new KeyMapping("key.jump", 32, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, KeyMapping.Category.MOVEMENT, this.toggleCrouch::get, true);
+    public final KeyMapping keySprint = new ToggleKeyMapping("key.sprint", 341, KeyMapping.Category.MOVEMENT, this.toggleSprint::get, true);
+    public final KeyMapping keyInventory = new KeyMapping("key.inventory", 69, KeyMapping.Category.INVENTORY);
+    public final KeyMapping keySwapOffhand = new KeyMapping("key.swapOffhand", 70, KeyMapping.Category.INVENTORY);
+    public final KeyMapping keyDrop = new KeyMapping("key.drop", 81, KeyMapping.Category.INVENTORY);
+    public final KeyMapping keyUse = new ToggleKeyMapping("key.use", InputConstants.Type.MOUSE, 1, KeyMapping.Category.GAMEPLAY, this.toggleUse::get, false);
+    public final KeyMapping keyAttack = new ToggleKeyMapping(
+        "key.attack", InputConstants.Type.MOUSE, 0, KeyMapping.Category.GAMEPLAY, this.toggleAttack::get, true
+    );
+    public final KeyMapping keyPickItem = new KeyMapping("key.pickItem", InputConstants.Type.MOUSE, 2, KeyMapping.Category.GAMEPLAY);
+    public final KeyMapping keyChat = new KeyMapping("key.chat", 84, KeyMapping.Category.MULTIPLAYER);
+    public final KeyMapping keyPlayerList = new KeyMapping("key.playerlist", 258, KeyMapping.Category.MULTIPLAYER);
+    public final KeyMapping keyCommand = new KeyMapping("key.command", 47, KeyMapping.Category.MULTIPLAYER);
+    public final KeyMapping keySocialInteractions = new KeyMapping("key.socialInteractions", 80, KeyMapping.Category.MULTIPLAYER);
+    public final KeyMapping keyScreenshot = new KeyMapping("key.screenshot", 291, KeyMapping.Category.MISC);
+    public final KeyMapping keyTogglePerspective = new KeyMapping("key.togglePerspective", 294, KeyMapping.Category.MISC);
+    public final KeyMapping keySmoothCamera = new KeyMapping("key.smoothCamera", InputConstants.UNKNOWN.getValue(), KeyMapping.Category.MISC);
+    public final KeyMapping keyFullscreen = new KeyMapping("key.fullscreen", 300, KeyMapping.Category.MISC);
+    public final KeyMapping keyAdvancements = new KeyMapping("key.advancements", 76, KeyMapping.Category.MISC);
+    public final KeyMapping keyQuickActions = new KeyMapping("key.quickActions", 71, KeyMapping.Category.MISC);
     public final KeyMapping[] keyHotbarSlots = new KeyMapping[]{
-        new KeyMapping("key.hotbar.1", 49, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.2", 50, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.3", 51, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.4", 52, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.5", 53, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.6", 54, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.7", 55, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.8", 56, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.9", 57, "key.categories.inventory")
+        new KeyMapping("key.hotbar.1", 49, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.2", 50, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.3", 51, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.4", 52, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.5", 53, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.6", 54, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.7", 55, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.8", 56, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.9", 57, KeyMapping.Category.INVENTORY)
     };
-    public final KeyMapping keySaveHotbarActivator = new KeyMapping("key.saveToolbarActivator", 67, "key.categories.creative");
-    public final KeyMapping keyLoadHotbarActivator = new KeyMapping("key.loadToolbarActivator", 88, "key.categories.creative");
+    public final KeyMapping keySaveHotbarActivator = new KeyMapping("key.saveToolbarActivator", 67, KeyMapping.Category.CREATIVE);
+    public final KeyMapping keyLoadHotbarActivator = new KeyMapping("key.loadToolbarActivator", 88, KeyMapping.Category.CREATIVE);
+    public final KeyMapping keySpectatorOutlines = new KeyMapping("key.spectatorOutlines", InputConstants.UNKNOWN.getValue(), KeyMapping.Category.SPECTATOR);
+    public final KeyMapping keySpectatorHotbar = new KeyMapping("key.spectatorHotbar", InputConstants.Type.MOUSE, 2, KeyMapping.Category.SPECTATOR);
     public final KeyMapping[] keyMappings = ArrayUtils.addAll(
         new KeyMapping[]{
             this.keyAttack,
@@ -565,6 +609,7 @@ public class Options {
             this.keySmoothCamera,
             this.keyFullscreen,
             this.keySpectatorOutlines,
+            this.keySpectatorHotbar,
             this.keySwapOffhand,
             this.keySaveHotbarActivator,
             this.keyLoadHotbarActivator,
@@ -620,7 +665,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        darknessScale -> {}
+        double_ -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_FOV_EFFECT = Component.translatable("options.fovEffectScale.tooltip");
     private final OptionInstance<Double> fovEffectScale = new OptionInstance<>(
@@ -639,7 +684,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE.xmap(Mth::square, Math::sqrt),
         1.0,
-        glintSpeed -> {}
+        double_ -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_GLINT_SPEED = Component.translatable("options.glintSpeed.tooltip");
     private final OptionInstance<Double> glintSpeed = new OptionInstance<>(
@@ -934,6 +979,10 @@ public class Options {
         return this.rawMouseInput;
     }
 
+    public OptionInstance<Boolean> allowCursorChanges() {
+        return this.allowCursorChanges;
+    }
+
     public OptionInstance<Boolean> autoJump() {
         return this.autoJump;
     }
@@ -990,7 +1039,11 @@ public class Options {
         return this.japaneseGlyphVariants;
     }
 
-    public OptionInstance<Boolean> invertYMouse() {
+    public OptionInstance<Boolean> invertMouseX() {
+        return this.invertXMouse;
+    }
+
+    public OptionInstance<Boolean> invertMouseY() {
         return this.invertYMouse;
     }
 
@@ -1025,14 +1078,14 @@ public class Options {
     }
 
     private OptionInstance<Double> createSoundSliderOptionInstance(String text, SoundSource soundSource) {
-        return new OptionInstance<>(
-            text,
-            OptionInstance.noTooltip(),
-            Options::percentValueOrOffLabel,
-            OptionInstance.UnitDouble.INSTANCE,
-            1.0,
-            double_ -> Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource, double_.floatValue())
-        );
+        return new OptionInstance<>(text, OptionInstance.noTooltip(), Options::percentValueOrOffLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, double_ -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            SoundManager soundManager = minecraft.getSoundManager();
+            soundManager.updateSourceVolume(soundSource);
+            if (minecraft.level == null) {
+                SoundPreviewHandler.preview(soundManager, soundSource, double_.floatValue());
+            }
+        });
     }
 
     public OptionInstance<Boolean> showSubtitles() {
@@ -1067,6 +1120,18 @@ public class Options {
         return this.toggleSprint;
     }
 
+    public OptionInstance<Boolean> toggleAttack() {
+        return this.toggleAttack;
+    }
+
+    public OptionInstance<Boolean> toggleUse() {
+        return this.toggleUse;
+    }
+
+    public OptionInstance<Integer> sprintWindow() {
+        return this.sprintWindow;
+    }
+
     public OptionInstance<Boolean> hideMatchedNames() {
         return this.hideMatchedNames;
     }
@@ -1077,6 +1142,10 @@ public class Options {
 
     public OptionInstance<Boolean> onlyShowSecureChat() {
         return this.onlyShowSecureChat;
+    }
+
+    public OptionInstance<Boolean> saveChatDrafts() {
+        return this.saveChatDrafts;
     }
 
     public OptionInstance<Integer> fov() {
@@ -1160,7 +1229,7 @@ public class Options {
             "options.simulationDistance",
             OptionInstance.noTooltip(),
             (component, integer) -> genericValueLabel(component, Component.translatable("options.chunks", integer)),
-            new OptionInstance.IntRange(5, bl ? 32 : 16, false),
+            new OptionInstance.IntRange(SharedConstants.DEBUG_ALLOW_LOW_SIM_DISTANCE ? 2 : 5, bl ? 32 : 16, false),
             12,
             integer -> {}
         );
@@ -1222,6 +1291,7 @@ public class Options {
         accessor.process("chatLinks", this.chatLinks);
         accessor.process("chatLinksPrompt", this.chatLinksPrompt);
         accessor.process("discrete_mouse_scroll", this.discreteMouseScroll);
+        accessor.process("invertXMouse", this.invertXMouse);
         accessor.process("invertYMouse", this.invertYMouse);
         accessor.process("realmsNotifications", this.realmsNotifications);
         accessor.process("showSubtitles", this.showSubtitles);
@@ -1230,6 +1300,9 @@ public class Options {
         accessor.process("bobView", this.bobView);
         accessor.process("toggleCrouch", this.toggleCrouch);
         accessor.process("toggleSprint", this.toggleSprint);
+        accessor.process("toggleAttack", this.toggleAttack);
+        accessor.process("toggleUse", this.toggleUse);
+        accessor.process("sprintWindow", this.sprintWindow);
         accessor.process("darkMojangStudiosBackground", this.darkMojangStudiosBackground);
         accessor.process("hideLightningFlashes", this.hideLightningFlash);
         accessor.process("hideSplashTexts", this.hideSplashTexts);
@@ -1264,6 +1337,7 @@ public class Options {
         this.tutorialStep = accessor.process("tutorialStep", this.tutorialStep, TutorialSteps::getByName, TutorialSteps::getName);
         accessor.process("mouseWheelSensitivity", this.mouseWheelSensitivity);
         accessor.process("rawMouseInput", this.rawMouseInput);
+        accessor.process("allowCursorChanges", this.allowCursorChanges);
         this.glDebugVerbosity = accessor.process("glDebugVerbosity", this.glDebugVerbosity);
         this.skipMultiplayerWarning = accessor.process("skipMultiplayerWarning", this.skipMultiplayerWarning);
         accessor.process("hideMatchedNames", this.hideMatchedNames);
@@ -1272,6 +1346,7 @@ public class Options {
         accessor.process("showAutosaveIndicator", this.showAutosaveIndicator);
         accessor.process("allowServerListing", this.allowServerListing);
         accessor.process("onlyShowSecureChat", this.onlyShowSecureChat);
+        accessor.process("saveChatDrafts", this.saveChatDrafts);
         accessor.process("panoramaScrollSpeed", this.panoramaSpeed);
         accessor.process("telemetryOptInExtra", this.telemetryOptInExtra);
         this.onboardAccessibility = accessor.process("onboardAccessibility", this.onboardAccessibility);
@@ -1453,7 +1528,7 @@ public class Options {
                     public <T> void process(String name, OptionInstance<T> value) {
                         value.codec()
                             .encodeStart(JsonOps.INSTANCE, value.get())
-                            .ifError(error -> Options.LOGGER.error("Error saving option " + value + ": " + error))
+                            .ifError(error -> Options.LOGGER.error("Error saving option {}: {}", value, error.message()))
                             .ifSuccess(jsonElement -> {
                                 this.writePrefix(name);
                                 printWriter.println(Options.GSON.toJson(jsonElement));

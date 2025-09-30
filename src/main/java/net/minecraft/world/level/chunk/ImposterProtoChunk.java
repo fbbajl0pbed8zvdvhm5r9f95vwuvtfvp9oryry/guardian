@@ -9,7 +9,6 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -38,13 +37,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     private final boolean allowWrites;
 
     public ImposterProtoChunk(LevelChunk wrapped, boolean allowWrites) {
-        super(
-            wrapped.getPos(),
-            UpgradeData.EMPTY,
-            wrapped.levelHeightAccessor,
-            wrapped.getLevel().registryAccess().lookupOrThrow(Registries.BIOME),
-            wrapped.getBlendingData()
-        );
+        super(wrapped.getPos(), UpgradeData.EMPTY, wrapped.levelHeightAccessor, wrapped.getLevel().palettedContainerFactory(), wrapped.getBlendingData());
         this.wrapped = wrapped;
         this.allowWrites = allowWrites;
     }

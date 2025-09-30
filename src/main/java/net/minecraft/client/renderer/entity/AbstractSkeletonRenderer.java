@@ -13,23 +13,14 @@ import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSkeletonRenderer<T extends AbstractSkeleton, S extends SkeletonRenderState> extends HumanoidMobRenderer<T, S, SkeletonModel<S>> {
-    public AbstractSkeletonRenderer(
-        EntityRendererProvider.Context context, ModelLayerLocation modelLayer, ModelLayerLocation skeletonLayer, ModelLayerLocation innerModelLayer
-    ) {
-        this(context, skeletonLayer, innerModelLayer, new SkeletonModel<>(context.bakeLayer(modelLayer)));
+    public AbstractSkeletonRenderer(EntityRendererProvider.Context context, ModelLayerLocation skeletonLayer, ArmorModelSet<ModelLayerLocation> armorModelSet) {
+        this(context, armorModelSet, new SkeletonModel<>(context.bakeLayer(skeletonLayer)));
     }
 
-    public AbstractSkeletonRenderer(
-        EntityRendererProvider.Context context, ModelLayerLocation skeletonLayer, ModelLayerLocation innerModelLayer, SkeletonModel<S> model
-    ) {
+    public AbstractSkeletonRenderer(EntityRendererProvider.Context context, ArmorModelSet<ModelLayerLocation> armorModelSet, SkeletonModel<S> model) {
         super(context, model, 0.5F);
         this.addLayer(
-            new HumanoidArmorLayer<>(
-                this,
-                new SkeletonModel(context.bakeLayer(skeletonLayer)),
-                new SkeletonModel(context.bakeLayer(innerModelLayer)),
-                context.getEquipmentRenderer()
-            )
+            new HumanoidArmorLayer<>(this, ArmorModelSet.bake(armorModelSet, context.getModelSet(), SkeletonModel::new), context.getEquipmentRenderer())
         );
     }
 

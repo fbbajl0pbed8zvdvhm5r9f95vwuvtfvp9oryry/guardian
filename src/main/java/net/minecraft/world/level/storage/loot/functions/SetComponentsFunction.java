@@ -17,8 +17,8 @@ public class SetComponentsFunction extends LootItemConditionalFunction {
     );
     private final DataComponentPatch components;
 
-    private SetComponentsFunction(List<LootItemCondition> condition, DataComponentPatch components) {
-        super(condition);
+    private SetComponentsFunction(List<LootItemCondition> predicates, DataComponentPatch components) {
+        super(predicates);
         this.components = components;
     }
 

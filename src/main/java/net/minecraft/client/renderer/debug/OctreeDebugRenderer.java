@@ -11,18 +11,22 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.util.Mth;
+import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.phys.AABB;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 @Environment(EnvType.CLIENT)
-public class OctreeDebugRenderer {
+public class OctreeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
 
     public OctreeDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
-    public void render(PoseStack poseStack, Frustum frustum, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    @Override
+    public void render(
+        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
         Octree octree = this.minecraft.levelRenderer.getSectionOcclusionGraph().getOctree();
         MutableInt mutableInt = new MutableInt(0);
         octree.visitNodes(
@@ -61,7 +65,7 @@ public class OctreeDebugRenderer {
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
         long m = l + 5L;
         ShapeRenderer.renderLineBox(
-            poseStack,
+            poseStack.last(),
             vertexConsumer,
             aABB.deflate(0.1 * recursionDepth).move(-camX, -camY, -camZ),
             getColorComponent(m, 0.3F),

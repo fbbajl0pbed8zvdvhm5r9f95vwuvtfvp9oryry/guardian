@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.PandaModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.PandaRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -17,7 +17,7 @@ public class PandaHoldsItemLayer extends RenderLayer<PandaRenderState, PandaMode
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, PandaRenderState pandaRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, PandaRenderState pandaRenderState, float f, float g) {
         ItemStackRenderState itemStackRenderState = pandaRenderState.heldItem;
         if (!itemStackRenderState.isEmpty() && pandaRenderState.isSitting && !pandaRenderState.isScared) {
             float h = -0.6F;
@@ -29,7 +29,7 @@ public class PandaHoldsItemLayer extends RenderLayer<PandaRenderState, PandaMode
 
             poseStack.pushPose();
             poseStack.translate(0.1F, j, h);
-            itemStackRenderState.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, pandaRenderState.outlineColor);
             poseStack.popPose();
         }
     }

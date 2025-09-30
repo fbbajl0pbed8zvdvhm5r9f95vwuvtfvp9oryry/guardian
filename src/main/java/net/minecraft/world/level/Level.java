@@ -19,6 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,7 +37,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.profiling.Profiler;
-import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.damagesource.DamageSource;
@@ -62,18 +63,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.entity.LevelEntityGetter;
-import net.minecraft.world.level.entity.UUIDLookup;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.redstone.CollectingNeighborUpdater;
-import net.minecraft.world.level.redstone.NeighborUpdater;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -82,8 +82,9 @@ import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
+import org.apache.commons.lang3.mutable.MutableBoolean;
 
-public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCloseable {
+public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registries.DIMENSION);
     public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld"));
     public static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("the_nether"));
@@ -95,8 +96,12 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     public static final int TICKS_PER_DAY = 24000;
     public static final int MAX_ENTITY_SPAWN_Y = 20000000;
     public static final int MIN_ENTITY_SPAWN_Y = -20000000;
+    private static final WeightedList<ExplosionParticleInfo> DEFAULT_EXPLOSION_BLOCK_PARTICLES = WeightedList.<ExplosionParticleInfo>builder()
+        .add(new ExplosionParticleInfo(ParticleTypes.POOF, 0.5F, 1.0F))
+        .add(new ExplosionParticleInfo(ParticleTypes.SMOKE, 1.0F, 1.0F))
+        .build();
     protected final List<TickingBlockEntity> blockEntityTickers = Lists.newArrayList();
-    protected final NeighborUpdater neighborUpdater;
+    protected final CollectingNeighborUpdater neighborUpdater;
     private final List<TickingBlockEntity> pendingBlockEntityTickers = Lists.newArrayList();
     private boolean tickingBlockEntities;
     private final Thread thread;
@@ -116,12 +121,12 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     private final RandomSource threadSafeRandom = RandomSource.createThreadSafe();
     private final Holder<DimensionType> dimensionTypeRegistration;
     protected final WritableLevelData levelData;
-    public final boolean isClientSide;
-    private final WorldBorder worldBorder;
+    private final boolean isClientSide;
     private final BiomeManager biomeManager;
     private final ResourceKey<Level> dimension;
     private final RegistryAccess registryAccess;
     private final DamageSources damageSources;
+    private final PalettedContainerFactory palettedContainerFactory;
     private long subTickCount;
 
     protected Level(
@@ -136,30 +141,15 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     ) {
         this.levelData = levelData;
         this.dimensionTypeRegistration = dimensionTypeRegistration;
-        final DimensionType dimensionType = dimensionTypeRegistration.value();
+        DimensionType dimensionType = dimensionTypeRegistration.value();
         this.dimension = dimension;
         this.isClientSide = isClientSide;
-        if (dimensionType.coordinateScale() != 1.0) {
-            this.worldBorder = new WorldBorder() {
-                @Override
-                public double getCenterX() {
-                    return super.getCenterX() / dimensionType.coordinateScale();
-                }
-
-                @Override
-                public double getCenterZ() {
-                    return super.getCenterZ() / dimensionType.coordinateScale();
-                }
-            };
-        } else {
-            this.worldBorder = new WorldBorder();
-        }
-
         this.thread = Thread.currentThread();
         this.biomeManager = new BiomeManager(this, biomeZoomSeed);
         this.isDebug = isDebug;
         this.neighborUpdater = new CollectingNeighborUpdater(this, maxChainedNeighborUpdates);
         this.registryAccess = registryAccess;
+        this.palettedContainerFactory = PalettedContainerFactory.create(registryAccess);
         this.damageSources = new DamageSources(registryAccess);
     }
 
@@ -234,7 +224,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             return false;
         }
 
-        if (!this.isClientSide && this.isDebug()) {
+        if (!this.isClientSide() && this.isDebug()) {
             return false;
         }
 
@@ -252,14 +242,14 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             }
 
             if ((flags & 2) != 0
-                && (!this.isClientSide || (flags & 4) == 0)
-                && (this.isClientSide || levelChunk.getFullStatus() != null && levelChunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING))) {
+                && (!this.isClientSide() || (flags & 4) == 0)
+                && (this.isClientSide() || levelChunk.getFullStatus() != null && levelChunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING))) {
                 this.sendBlockUpdated(pos, blockState, state, flags);
             }
 
             if ((flags & 1) != 0) {
                 this.updateNeighborsAt(pos, blockState.getBlock());
-                if (!this.isClientSide && state.hasAnalogOutputSignal()) {
+                if (!this.isClientSide() && state.hasAnalogOutputSignal()) {
                     this.updateNeighbourForOutputSignal(pos, block);
                 }
             }
@@ -465,7 +455,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     }
 
     public void addAlwaysVisibleParticle(
-        ParticleOptions particle, boolean ignoreRange, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+        ParticleOptions particle, boolean overrideLimiter, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
     ) {
     }
 
@@ -481,9 +471,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         (this.tickingBlockEntities ? this.pendingBlockEntityTickers : this.blockEntityTickers).add(ticker);
     }
 
-    protected void tickBlockEntities() {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("blockEntities");
+    public void tickBlockEntities() {
         this.tickingBlockEntities = true;
         if (!this.pendingBlockEntityTickers.isEmpty()) {
             this.blockEntityTickers.addAll(this.pendingBlockEntityTickers);
@@ -503,12 +491,11 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         }
 
         this.tickingBlockEntities = false;
-        profilerFiller.pop();
     }
 
-    public <T extends Entity> void guardEntityTick(Consumer<T> consumerEntity, T entity) {
+    public <T extends Entity> void guardEntityTick(Consumer<T> action, T entity) {
         try {
-            consumerEntity.accept(entity);
+            action.accept(entity);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Ticking entity");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being ticked");
@@ -542,6 +529,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             explosionInteraction,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            DEFAULT_EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.GENERIC_EXPLODE
         );
     }
@@ -559,6 +547,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             explosionInteraction,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            DEFAULT_EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.GENERIC_EXPLODE
         );
     }
@@ -584,6 +573,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             explosionInteraction,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            DEFAULT_EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.GENERIC_EXPLODE
         );
     }
@@ -611,6 +601,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             explosionInteraction,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            DEFAULT_EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.GENERIC_EXPLODE
         );
     }
@@ -627,6 +618,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         Level.ExplosionInteraction explosionInteraction,
         ParticleOptions smallExplosionParticles,
         ParticleOptions largeExplosionParticles,
+        WeightedList<ExplosionParticleInfo> blockParticles,
         Holder<SoundEvent> explosionSound
     );
 
@@ -641,7 +633,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         if (this.isOutsideBuildHeight(pos)) {
             return null;
         } else {
-            return !this.isClientSide && Thread.currentThread() != this.thread
+            return !this.isClientSide() && Thread.currentThread() != this.thread
                 ? null
                 : this.getChunkAt(pos).getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
         }
@@ -693,19 +685,20 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         this.getChunkSource().setSpawnSettings(spawnSettings);
     }
 
-    public BlockPos getSharedSpawnPos() {
-        BlockPos blockPos = this.levelData.getSpawnPos();
-        if (!this.getWorldBorder().isWithinBounds(blockPos)) {
-            blockPos = this.getHeightmapPos(
-                Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())
+    public abstract void setRespawnData(LevelData.RespawnData respawnData);
+
+    public abstract LevelData.RespawnData getRespawnData();
+
+    public LevelData.RespawnData getWorldBorderAdjustedRespawnData(LevelData.RespawnData respawnData) {
+        WorldBorder worldBorder = this.getWorldBorder();
+        if (!worldBorder.isWithinBounds(respawnData.pos())) {
+            BlockPos blockPos = this.getHeightmapPos(
+                Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(worldBorder.getCenterX(), 0.0, worldBorder.getCenterZ())
             );
+            return LevelData.RespawnData.of(respawnData.dimension(), blockPos, respawnData.yaw(), respawnData.pitch());
+        } else {
+            return respawnData;
         }
-
-        return blockPos;
-    }
-
-    public float getSharedSpawnAngle() {
-        return this.levelData.getSpawnAngle();
     }
 
     /**
@@ -795,6 +788,30 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         });
     }
 
+    public <T extends Entity> boolean hasEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB bounds, Predicate<? super T> predicate) {
+        Profiler.get().incrementCounter("hasEntities");
+        MutableBoolean mutableBoolean = new MutableBoolean();
+        this.getEntities().get(entityTypeTest, bounds, entity -> {
+            if (predicate.test(entity)) {
+                mutableBoolean.setTrue();
+                return AbortableIterationConsumer.Continuation.ABORT;
+            }
+
+            if (entity instanceof EnderDragon enderDragon) {
+                for (EnderDragonPart enderDragonPart : enderDragon.getSubEntities()) {
+                    T entity2 = entityTypeTest.tryCast(enderDragonPart);
+                    if (entity2 != null && predicate.test(entity2)) {
+                        mutableBoolean.setTrue();
+                        return AbortableIterationConsumer.Continuation.ABORT;
+                    }
+                }
+            }
+
+            return AbortableIterationConsumer.Continuation.CONTINUE;
+        });
+        return mutableBoolean.isTrue();
+    }
+
     public List<Entity> getPushableEntities(Entity entity, AABB boundingBox) {
         return this.getEntities(entity, boundingBox, EntitySelector.pushableBy(entity));
     }
@@ -808,6 +825,16 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     @Nullable
     public Entity getEntity(UUID uuid) {
         return this.getEntities().get(uuid);
+    }
+
+    @Nullable
+    public Entity getEntityInAnyDimension(UUID uuid) {
+        return this.getEntity(uuid);
+    }
+
+    @Nullable
+    public Player getPlayerInAnyDimension(UUID uuid) {
+        return this.getPlayerByUUID(uuid);
     }
 
     public abstract Collection<EnderDragonPart> dragonParts();
@@ -999,11 +1026,6 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     public void setSkyFlashTime(int timeFlash) {
     }
 
-    @Override
-    public WorldBorder getWorldBorder() {
-        return this.worldBorder;
-    }
-
     public void sendPacketToServer(Packet<?> packet) {
         throw new UnsupportedOperationException("Can't send packets to server unless you're on the client.");
     }
@@ -1079,6 +1101,10 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
 
     public int getClientLeafTintColor(BlockPos pos) {
         return 0;
+    }
+
+    public PalettedContainerFactory palettedContainerFactory() {
+        return this.palettedContainerFactory;
     }
 
     public enum ExplosionInteraction implements StringRepresentable {

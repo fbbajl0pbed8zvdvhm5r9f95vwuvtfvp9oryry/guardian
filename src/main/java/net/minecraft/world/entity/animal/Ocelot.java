@@ -163,7 +163,7 @@ public class Ocelot extends Animal {
         ItemStack itemStack = player.getItemInHand(hand);
         if ((this.temptGoal == null || this.temptGoal.isRunning()) && !this.isTrusting() && this.isFood(itemStack) && player.distanceToSqr(this) < 9.0) {
             this.usePlayerItem(player, hand, itemStack);
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTrusting(true);
                     this.spawnTrustingParticles(true);

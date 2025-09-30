@@ -12,12 +12,12 @@ import net.minecraft.resources.ResourceLocation;
 public record GlyphRenderTypes(RenderType normal, RenderType seeThrough, RenderType polygonOffset, RenderPipeline guiPipeline) {
     public static GlyphRenderTypes createForIntensityTexture(ResourceLocation id) {
         return new GlyphRenderTypes(
-            RenderType.textIntensity(id), RenderType.textIntensitySeeThrough(id), RenderType.textIntensityPolygonOffset(id), RenderPipelines.TEXT_INTENSITY
+            RenderType.textIntensity(id), RenderType.textIntensitySeeThrough(id), RenderType.textIntensityPolygonOffset(id), RenderPipelines.GUI_TEXT_INTENSITY
         );
     }
 
     public static GlyphRenderTypes createForColorTexture(ResourceLocation id) {
-        return new GlyphRenderTypes(RenderType.text(id), RenderType.textSeeThrough(id), RenderType.textPolygonOffset(id), RenderPipelines.TEXT);
+        return new GlyphRenderTypes(RenderType.text(id), RenderType.textSeeThrough(id), RenderType.textPolygonOffset(id), RenderPipelines.GUI_TEXT);
     }
 
     public RenderType select(Font.DisplayMode displayMode) {

@@ -54,7 +54,7 @@ public class WitherSkullBlock extends SkullBlock {
     }
 
     public static void checkSpawn(Level level, BlockPos pos, SkullBlockEntity blockEntity) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             BlockState blockState = blockEntity.getBlockState();
             boolean bl = blockState.is(Blocks.WITHER_SKELETON_SKULL) || blockState.is(Blocks.WITHER_SKELETON_WALL_SKULL);
             if (bl && pos.getY() >= level.getMinY() && level.getDifficulty() != Difficulty.PEACEFUL) {
@@ -90,7 +90,7 @@ public class WitherSkullBlock extends SkullBlock {
         return stack.is(Items.WITHER_SKELETON_SKULL)
                 && pos.getY() >= level.getMinY() + 2
                 && level.getDifficulty() != Difficulty.PEACEFUL
-                && !level.isClientSide
+                && !level.isClientSide()
             ? getOrCreateWitherBase().find(level, pos) != null
             : false;
     }

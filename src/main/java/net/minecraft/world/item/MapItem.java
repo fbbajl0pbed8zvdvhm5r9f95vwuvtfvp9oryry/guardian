@@ -322,7 +322,7 @@ public class MapItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         BlockState blockState = context.getLevel().getBlockState(context.getClickedPos());
         if (blockState.is(BlockTags.BANNERS)) {
-            if (!context.getLevel().isClientSide) {
+            if (!context.getLevel().isClientSide()) {
                 MapItemSavedData mapItemSavedData = getSavedData(context.getItemInHand(), context.getLevel());
                 if (mapItemSavedData != null && !mapItemSavedData.toggleBanner(context.getLevel(), context.getClickedPos())) {
                     return InteractionResult.FAIL;

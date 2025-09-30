@@ -16,7 +16,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.AbstractIllager;
 
 @Environment(EnvType.CLIENT)
-public class IllagerModel<S extends IllagerRenderState> extends EntityModel<S> implements ArmedModel, HeadedModel {
+public class IllagerModel<S extends IllagerRenderState> extends EntityModel<S> implements ArmedModel<S>, HeadedModel {
     private final ModelPart head;
     private final ModelPart hat;
     private final ModelPart arms;
@@ -175,10 +175,9 @@ public class IllagerModel<S extends IllagerRenderState> extends EntityModel<S> i
         return this.head;
     }
 
-    @Override
-    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
+    public void translateToHand(IllagerRenderState renderState, HumanoidArm arm, PoseStack poseStack) {
         this.root.translateAndRotate(poseStack);
-        this.getArm(side).translateAndRotate(poseStack);
+        this.getArm(arm).translateAndRotate(poseStack);
     }
 }
 

@@ -3,17 +3,19 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class WaterCurrentDownParticle extends TextureSheetParticle {
+public class WaterCurrentDownParticle extends SingleQuadParticle {
     private float angle;
 
-    WaterCurrentDownParticle(ClientLevel level, double x, double y, double z) {
-        super(level, x, y, z);
+    WaterCurrentDownParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
+        super(level, x, y, z, sprite);
         this.lifetime = (int)(Math.random() * 60.0) + 30;
         this.hasPhysics = false;
         this.xd = 0.0;
@@ -25,8 +27,8 @@ public class WaterCurrentDownParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -59,10 +61,10 @@ public class WaterCurrentDownParticle extends TextureSheetParticle {
             this.sprite = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            WaterCurrentDownParticle waterCurrentDownParticle = new WaterCurrentDownParticle(level, x, y, z);
-            waterCurrentDownParticle.pickSprite(this.sprite);
-            return waterCurrentDownParticle;
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            return new WaterCurrentDownParticle(level, x, y, z, this.sprite.get(random));
         }
     }
 }

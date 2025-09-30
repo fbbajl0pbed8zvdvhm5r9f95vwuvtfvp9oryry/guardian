@@ -4,11 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -36,12 +37,11 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
 
     public void extractRenderState(ItemEntity entity, ItemEntityRenderState reusedState, float partialTick) {
         super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.ageInTicks = entity.getAge() + partialTick;
         reusedState.bobOffset = entity.bobOffs;
         reusedState.extractItemGroupRenderState(entity, entity.getItem(), this.itemModelResolver);
     }
 
-    public void render(ItemEntityRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void submit(ItemEntityRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
         if (!renderState.item.isEmpty()) {
             poseStack.pushPose();
             AABB aABB = renderState.item.getModelBoundingBox();
@@ -50,20 +50,20 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             poseStack.translate(0.0F, g + f, 0.0F);
             float h = ItemEntity.getSpin(renderState.ageInTicks, renderState.bobOffset);
             poseStack.mulPose(Axis.YP.rotation(h));
-            renderMultipleFromCount(poseStack, bufferSource, packedLight, renderState, this.random, aABB);
+            submitMultipleFromCount(poseStack, nodeCollector, renderState.lightCoords, renderState, this.random, aABB);
             poseStack.popPose();
-            super.render(renderState, poseStack, bufferSource, packedLight);
+            super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
         }
     }
 
-    public static void renderMultipleFromCount(
-        PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, ItemClusterRenderState renderState, RandomSource random
+    public static void submitMultipleFromCount(
+        PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, ItemClusterRenderState renderState, RandomSource random
     ) {
-        renderMultipleFromCount(poseStack, bufferSource, packedLight, renderState, random, renderState.item.getModelBoundingBox());
+        submitMultipleFromCount(poseStack, nodeCollector, packedLight, renderState, random, renderState.item.getModelBoundingBox());
     }
 
-    public static void renderMultipleFromCount(
-        PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, ItemClusterRenderState renderState, RandomSource random, AABB boundingBox
+    public static void submitMultipleFromCount(
+        PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, ItemClusterRenderState renderState, RandomSource random, AABB boundingBox
     ) {
         int i = renderState.count;
         if (i != 0) {
@@ -71,7 +71,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             ItemStackRenderState itemStackRenderState = renderState.item;
             float f = (float)boundingBox.getZsize();
             if (f > 0.0625F) {
-                itemStackRenderState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+                itemStackRenderState.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
 
                 for (int j = 1; j < i; j++) {
                     poseStack.pushPose();
@@ -79,13 +79,13 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float h = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float k = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     poseStack.translate(g, h, k);
-                    itemStackRenderState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+                    itemStackRenderState.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
                     poseStack.popPose();
                 }
             } else {
                 float l = f * 1.5F;
                 poseStack.translate(0.0F, 0.0F, -(l * (i - 1) / 2.0F));
-                itemStackRenderState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+                itemStackRenderState.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
                 poseStack.translate(0.0F, 0.0F, l);
 
                 for (int m = 1; m < i; m++) {
@@ -93,7 +93,47 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float n = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float o = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     poseStack.translate(n, o, 0.0F);
-                    itemStackRenderState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+                    itemStackRenderState.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+                    poseStack.popPose();
+                    poseStack.translate(0.0F, 0.0F, l);
+                }
+            }
+        }
+    }
+
+    public static void renderMultipleFromCount(
+        PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, ItemClusterRenderState renderState, RandomSource random
+    ) {
+        AABB aABB = renderState.item.getModelBoundingBox();
+        int i = renderState.count;
+        if (i != 0) {
+            random.setSeed(renderState.seed);
+            ItemStackRenderState itemStackRenderState = renderState.item;
+            float f = (float)aABB.getZsize();
+            if (f > 0.0625F) {
+                itemStackRenderState.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+
+                for (int j = 1; j < i; j++) {
+                    poseStack.pushPose();
+                    float g = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float h = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float k = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    poseStack.translate(g, h, k);
+                    itemStackRenderState.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+                    poseStack.popPose();
+                }
+            } else {
+                float l = f * 1.5F;
+                poseStack.translate(0.0F, 0.0F, -(l * (i - 1) / 2.0F));
+                itemStackRenderState.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+                poseStack.translate(0.0F, 0.0F, l);
+
+                for (int m = 1; m < i; m++) {
+                    poseStack.pushPose();
+                    float n = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    float o = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    poseStack.translate(n, o, 0.0F);
+                    itemStackRenderState.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
                     poseStack.popPose();
                     poseStack.translate(0.0F, 0.0F, l);
                 }

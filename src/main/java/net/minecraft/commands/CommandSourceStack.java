@@ -157,7 +157,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.rotation,
                 this.level,
                 this.permissionLevel,
-                entity.getName().getString(),
+                entity.getPlainTextName(),
                 entity.getDisplayName(),
                 this.server,
                 entity,
@@ -499,7 +499,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         Component component = Component.translatable("chat.type.admin", this.getDisplayName(), message).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         if (this.server.getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
             for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
-                if (serverPlayer.commandSource() != this.source && this.server.getPlayerList().isOp(serverPlayer.getGameProfile())) {
+                if (serverPlayer.commandSource() != this.source && this.server.getPlayerList().isOp(serverPlayer.nameAndId())) {
                     serverPlayer.sendSystemMessage(component);
                 }
             }

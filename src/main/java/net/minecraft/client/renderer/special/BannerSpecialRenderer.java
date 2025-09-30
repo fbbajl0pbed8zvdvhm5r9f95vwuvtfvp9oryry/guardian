@@ -8,8 +8,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.DyeColor;
@@ -33,17 +32,26 @@ public class BannerSpecialRenderer implements SpecialModelRenderer<BannerPattern
         return stack.get(DataComponents.BANNER_PATTERNS);
     }
 
-    public void render(
-        @Nullable BannerPatternLayers patterns,
+    public void submit(
+        @Nullable BannerPatternLayers argument,
         ItemDisplayContext displayContext,
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
+        SubmitNodeCollector nodeCollector,
         int packedLight,
         int packedOverlay,
-        boolean hasFoilType
+        boolean hasFoil,
+        int outlineColor
     ) {
         this.bannerRenderer
-            .renderInHand(poseStack, bufferSource, packedLight, packedOverlay, this.baseColor, Objects.requireNonNullElse(patterns, BannerPatternLayers.EMPTY));
+            .submitSpecial(
+                poseStack,
+                nodeCollector,
+                packedLight,
+                packedOverlay,
+                this.baseColor,
+                Objects.requireNonNullElse(argument, BannerPatternLayers.EMPTY),
+                outlineColor
+            );
     }
 
     @Override
@@ -64,8 +72,8 @@ public class BannerSpecialRenderer implements SpecialModelRenderer<BannerPattern
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
-            return new BannerSpecialRenderer(this.baseColor, new BannerRenderer(modelSet));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+            return new BannerSpecialRenderer(this.baseColor, new BannerRenderer(context));
         }
     }
 }

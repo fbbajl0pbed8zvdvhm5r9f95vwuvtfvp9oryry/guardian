@@ -1,34 +1,66 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
-import com.mojang.authlib.GameProfile;
 import java.io.File;
 import java.util.Objects;
+import net.minecraft.server.notifications.NotificationService;
 
-public class UserBanList extends StoredUserList<GameProfile, UserBanListEntry> {
-    public UserBanList(File file) {
-        super(file);
+public class UserBanList extends StoredUserList<NameAndId, UserBanListEntry> {
+    public UserBanList(File file, NotificationService notificationService) {
+        super(file, notificationService);
     }
 
     @Override
-    protected StoredUserEntry<GameProfile> createEntry(JsonObject entryData) {
+    protected StoredUserEntry<NameAndId> createEntry(JsonObject entryData) {
         return new UserBanListEntry(entryData);
     }
 
-    public boolean isBanned(GameProfile profile) {
-        return this.contains(profile);
+    public boolean isBanned(NameAndId user) {
+        return this.contains(user);
     }
 
     @Override
     public String[] getUserList() {
-        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(GameProfile::getName).toArray(String[]::new);
+        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
     /**
      * Gets the key value for the given object
      */
-    protected String getKeyForUser(GameProfile obj) {
-        return obj.getId().toString();
+    protected String getKeyForUser(NameAndId obj) {
+        return obj.id().toString();
+    }
+
+    public boolean add(UserBanListEntry entry) {
+        if (super.add(entry)) {
+            if (entry.getUser() != null) {
+                this.notificationService.playerBanned(entry);
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean remove(NameAndId key) {
+        if (super.remove(key)) {
+            this.notificationService.playerUnbanned(key);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void clear() {
+        for (UserBanListEntry userBanListEntry : this.getEntries()) {
+            if (userBanListEntry.getUser() != null) {
+                this.notificationService.playerUnbanned(userBanListEntry.getUser());
+            }
+        }
+
+        super.clear();
     }
 }
 

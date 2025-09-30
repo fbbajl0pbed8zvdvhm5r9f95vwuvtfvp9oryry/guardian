@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -14,8 +13,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.component.BlockItemStateProperties;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -152,26 +151,21 @@ public class BlockItem extends Item {
     }
 
     public static boolean updateCustomBlockEntityTag(Level level, @Nullable Player player, BlockPos pos, ItemStack stack) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return false;
         }
 
-        CustomData customData = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY);
-        if (!customData.isEmpty()) {
-            BlockEntityType<?> blockEntityType = customData.parseEntityType(level.registryAccess(), Registries.BLOCK_ENTITY_TYPE);
-            if (blockEntityType == null) {
-                return false;
-            }
-
+        TypedEntityData<BlockEntityType<?>> typedEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (typedEntityData != null) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity != null) {
-                BlockEntityType<?> blockEntityType2 = blockEntity.getType();
-                if (blockEntityType2 != blockEntityType) {
+                BlockEntityType<?> blockEntityType = blockEntity.getType();
+                if (blockEntityType != typedEntityData.type()) {
                     return false;
                 }
 
-                if (!blockEntityType2.onlyOpCanSetNbt() || player != null && player.canUseGameMasterBlocks()) {
-                    return customData.loadInto(blockEntity, level.registryAccess());
+                if (!blockEntityType.onlyOpCanSetNbt() || player != null && player.canUseGameMasterBlocks()) {
+                    return typedEntityData.loadInto(blockEntity, level.registryAccess());
                 }
 
                 return false;
@@ -184,10 +178,9 @@ public class BlockItem extends Item {
     @Override
     public boolean shouldPrintOpWarning(ItemStack stack, @Nullable Player player) {
         if (player != null && player.getPermissionLevel() >= 2) {
-            CustomData customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
-            if (customData != null) {
-                BlockEntityType<?> blockEntityType = customData.parseEntityType(player.level().registryAccess(), Registries.BLOCK_ENTITY_TYPE);
-                return blockEntityType != null && blockEntityType.onlyOpCanSetNbt();
+            TypedEntityData<BlockEntityType<?>> typedEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+            if (typedEntityData != null) {
+                return typedEntityData.type().onlyOpCanSetNbt();
             }
         }
 
@@ -221,7 +214,7 @@ public class BlockItem extends Item {
             stack.remove(DataComponents.BLOCK_ENTITY_DATA);
         } else {
             BlockEntity.addEntityType(output, blockEntityType);
-            stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(output.buildResult()));
+            stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(blockEntityType, output.buildResult()));
         }
     }
 

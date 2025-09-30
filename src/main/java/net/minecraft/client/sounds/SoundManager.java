@@ -245,14 +245,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.resume();
     }
 
-    /**
-     * Updates the volume of the specified sound source category.
-     * 
-     * @param category The sound source category
-     * @param volume The new volume
-     */
-    public void updateSourceVolume(SoundSource category, float volume) {
-        this.soundEngine.updateCategoryVolume(category, volume);
+    public void updateSourceVolume(SoundSource source) {
+        this.soundEngine.updateCategoryVolume(source);
     }
 
     public void stop(SoundInstance sound) {

@@ -8,11 +8,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
-public class TerrainParticle extends TextureSheetParticle {
+public class TerrainParticle extends SingleQuadParticle {
     private final BlockPos pos;
     private final float uo;
     private final float vo;
@@ -22,9 +23,8 @@ public class TerrainParticle extends TextureSheetParticle {
     }
 
     public TerrainParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, BlockState state, BlockPos pos) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
+        super(level, x, y, z, xSpeed, ySpeed, zSpeed, Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
         this.pos = pos;
-        this.setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
         this.gravity = 1.0F;
         this.rCol = 0.6F;
         this.gCol = 0.6F;
@@ -42,8 +42,8 @@ public class TerrainParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.TERRAIN_SHEET;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TERRAIN;
     }
 
     @Override
@@ -86,12 +86,20 @@ public class TerrainParticle extends TextureSheetParticle {
     public static class CrumblingProvider implements ParticleProvider<BlockParticleOption> {
         @Nullable
         public Particle createParticle(
-            BlockParticleOption blockParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            BlockParticleOption blockParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             Particle particle = TerrainParticle.createTerrainParticle(blockParticleOption, clientLevel, d, e, f, g, h, i);
             if (particle != null) {
                 particle.setParticleSpeed(0.0, 0.0, 0.0);
-                particle.setLifetime(clientLevel.random.nextInt(10) + 1);
+                particle.setLifetime(randomSource.nextInt(10) + 1);
             }
 
             return particle;
@@ -102,14 +110,20 @@ public class TerrainParticle extends TextureSheetParticle {
     public static class DustPillarProvider implements ParticleProvider<BlockParticleOption> {
         @Nullable
         public Particle createParticle(
-            BlockParticleOption blockParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            BlockParticleOption blockParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             Particle particle = TerrainParticle.createTerrainParticle(blockParticleOption, clientLevel, d, e, f, g, h, i);
             if (particle != null) {
-                particle.setParticleSpeed(
-                    clientLevel.random.nextGaussian() / 30.0, h + clientLevel.random.nextGaussian() / 2.0, clientLevel.random.nextGaussian() / 30.0
-                );
-                particle.setLifetime(clientLevel.random.nextInt(20) + 20);
+                particle.setParticleSpeed(randomSource.nextGaussian() / 30.0, h + randomSource.nextGaussian() / 2.0, randomSource.nextGaussian() / 30.0);
+                particle.setLifetime(randomSource.nextInt(20) + 20);
             }
 
             return particle;
@@ -119,8 +133,18 @@ public class TerrainParticle extends TextureSheetParticle {
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<BlockParticleOption> {
         @Nullable
-        public Particle createParticle(BlockParticleOption type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            return TerrainParticle.createTerrainParticle(type, level, x, y, z, xSpeed, ySpeed, zSpeed);
+        public Particle createParticle(
+            BlockParticleOption blockParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
+        ) {
+            return TerrainParticle.createTerrainParticle(blockParticleOption, clientLevel, d, e, f, g, h, i);
         }
     }
 }

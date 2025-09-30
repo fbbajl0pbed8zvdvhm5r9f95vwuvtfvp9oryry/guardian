@@ -10,9 +10,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SkullModelBase;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -32,10 +31,16 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void render(
-        ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, boolean hasFoilType
+    public void submit(
+        ItemDisplayContext displayContext,
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        int packedOverlay,
+        boolean hasFoil,
+        int outlineColor
     ) {
-        SkullBlockRenderer.renderSkull(null, 180.0F, this.animation, poseStack, bufferSource, packedLight, this.model, this.renderType);
+        SkullBlockRenderer.submitSkull(null, 180.0F, this.animation, poseStack, nodeCollector, packedLight, this.model, this.renderType, outlineColor, null);
     }
 
     @Override
@@ -43,7 +48,10 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        this.model.setupAnim(this.animation, 180.0F, 0.0F);
+        SkullModelBase.State state = new SkullModelBase.State();
+        state.animationPos = this.animation;
+        state.yRot = 180.0F;
+        this.model.setupAnim(state);
         this.model.root().getExtentsForGui(poseStack, output);
     }
 
@@ -69,8 +77,8 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
 
         @Nullable
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
-            SkullModelBase skullModelBase = SkullBlockRenderer.createModel(modelSet, this.kind);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+            SkullModelBase skullModelBase = SkullBlockRenderer.createModel(context.entityModelSet(), this.kind);
             ResourceLocation resourceLocation = this.textureOverride
                 .<ResourceLocation>map(location -> location.withPath(name -> "textures/entity/" + name + ".png"))
                 .orElse(null);

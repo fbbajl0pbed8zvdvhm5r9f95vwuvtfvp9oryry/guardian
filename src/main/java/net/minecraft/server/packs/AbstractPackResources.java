@@ -31,17 +31,17 @@ public abstract class AbstractPackResources implements PackResources {
         }
 
         try (InputStream inputStream = ioSupplier.get()) {
-            return getMetadataFromStream(type, inputStream);
+            return getMetadataFromStream(type, inputStream, this.location);
         }
     }
 
     @Nullable
-    public static <T> T getMetadataFromStream(MetadataSectionType<T> type, InputStream stream) {
+    public static <T> T getMetadataFromStream(MetadataSectionType<T> type, InputStream stream, PackLocationInfo location) {
         JsonObject jsonObject;
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             jsonObject = GsonHelper.parse(bufferedReader);
         } catch (Exception exception) {
-            LOGGER.error("Couldn't load {} metadata", type.name(), exception);
+            LOGGER.error("Couldn't load {} {} metadata: {}", location.id(), type.name(), exception.getMessage());
             return null;
         }
 
@@ -49,7 +49,7 @@ public abstract class AbstractPackResources implements PackResources {
             ? null
             : type.codec()
                 .parse(JsonOps.INSTANCE, jsonObject.get(type.name()))
-                .ifError(error -> LOGGER.error("Couldn't load {} metadata: {}", type.name(), error))
+                .ifError(error -> LOGGER.error("Couldn't load {} {} metadata: {}", location.id(), type.name(), error.message()))
                 .result()
                 .orElse(null);
     }

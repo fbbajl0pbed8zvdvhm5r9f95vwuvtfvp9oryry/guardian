@@ -1,28 +1,27 @@
 package net.minecraft.client.renderer.debug;
 
-import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Locale;
-import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 
 @Environment(EnvType.CLIENT)
 public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
-    private final Map<Integer, Path> pathMap = Maps.newHashMap();
-    private final Map<Integer, Float> pathMaxDist = Maps.newHashMap();
-    private final Map<Integer, Long> creationMap = Maps.newHashMap();
-    private static final long TIMEOUT = 5000L;
     private static final float MAX_RENDER_DIST = 80.0F;
+    private static final int MAX_TARGETING_DIST = 8;
+    private static final boolean SHOW_ONLY_SELECTED = false;
     private static final boolean SHOW_OPEN_CLOSED = true;
     private static final boolean SHOW_OPEN_CLOSED_COST_MALUS = false;
     private static final boolean SHOW_OPEN_CLOSED_NODE_TYPE_WITH_TEXT = false;
@@ -30,30 +29,18 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final boolean SHOW_GROUND_LABELS = true;
     private static final float TEXT_SCALE = 0.02F;
 
-    public void addPath(int entityId, Path path, float maxDistanceToWaypoint) {
-        this.pathMap.put(entityId, path);
-        this.creationMap.put(entityId, Util.getMillis());
-        this.pathMaxDist.put(entityId, maxDistanceToWaypoint);
+    @Override
+    public void render(
+        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
+        debugValueAccess.forEachEntity(
+            DebugSubscriptions.ENTITY_PATHS,
+            (entity, debugPathInfo) -> renderPath(poseStack, bufferSource, camX, camY, camZ, debugPathInfo.path(), debugPathInfo.maxNodeDistance())
+        );
     }
 
-    @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
-        if (!this.pathMap.isEmpty()) {
-            long l = Util.getMillis();
-
-            for (Integer integer : this.pathMap.keySet()) {
-                Path path = this.pathMap.get(integer);
-                float f = this.pathMaxDist.get(integer);
-                renderPath(poseStack, bufferSource, path, f, true, true, camX, camY, camZ);
-            }
-
-            for (Integer integer2 : this.creationMap.keySet().toArray(new Integer[0])) {
-                if (l - this.creationMap.get(integer2) > 5000L) {
-                    this.pathMap.remove(integer2);
-                    this.creationMap.remove(integer2);
-                }
-            }
-        }
+    private static void renderPath(PoseStack poseStack, MultiBufferSource bufferSource, double x, double y, double z, Path path, float nodeSize) {
+        renderPath(poseStack, bufferSource, path, nodeSize, true, true, x, y, z);
     }
 
     public static void renderPath(
@@ -191,11 +178,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             Node node = path.getNode(i);
             if (!(distanceToCamera(node.asBlockPos(), x, y, z) > 80.0F)) {
                 float f = (float)i / path.getNodeCount() * 0.33F;
-                int j = i == 0 ? 0 : Mth.hsvToRgb(f, 0.9F, 0.9F);
-                int k = j >> 16 & 0xFF;
-                int l = j >> 8 & 0xFF;
-                int m = j & 0xFF;
-                consumer.addVertex(poseStack.last(), (float)(node.x - x + 0.5), (float)(node.y - y + 0.5), (float)(node.z - z + 0.5)).setColor(k, l, m, 255);
+                int j = i == 0 ? -16777216 : ARGB.opaque(Mth.hsvToRgb(f, 0.9F, 0.9F));
+                consumer.addVertex(poseStack.last(), (float)(node.x - x + 0.5), (float)(node.y - y + 0.5), (float)(node.z - z + 0.5)).setColor(j);
             }
         }
     }

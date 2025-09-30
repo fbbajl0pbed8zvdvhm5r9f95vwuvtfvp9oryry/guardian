@@ -9,12 +9,9 @@ import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
@@ -36,7 +33,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.TimeSource;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
-import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.lwjgl.system.MemoryUtil;
@@ -84,13 +80,10 @@ public class RenderSystem {
     private static GpuBufferSlice projectionMatrixBuffer;
     @Nullable
     private static GpuBufferSlice savedProjectionMatrixBuffer;
-    private static final Vector3f modelOffset = new Vector3f();
     private static float shaderLineWidth = 1.0F;
     private static String apiDescription = "Unknown";
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
-    @Nullable
-    private static GpuBuffer QUAD_VERTEX_BUFFER;
     private static final ArrayListDeque<RenderSystem.GpuAsyncTask> PENDING_FENCES = new ArrayListDeque<>();
     @Nullable
     public static GpuTextureView outputColorTextureOverride;
@@ -135,12 +128,12 @@ public class RenderSystem {
         return pollingEvents.get() && Util.getMillis() - pollEventsWaitStart.get() > 200L;
     }
 
-    public static void flipFrame(long window, @Nullable TracyFrameCapture tracyFrameCapture) {
+    public static void flipFrame(Window window, @Nullable TracyFrameCapture frameCapture) {
         pollEvents();
         Tesselator.getInstance().clear();
-        GLFW.glfwSwapBuffers(window);
-        if (tracyFrameCapture != null) {
-            tracyFrameCapture.endFrame();
+        GLFW.glfwSwapBuffers(window.handle());
+        if (frameCapture != null) {
+            frameCapture.endFrame();
         }
 
         dynamicUniforms.reset();
@@ -217,18 +210,6 @@ public class RenderSystem {
         DEVICE = new GlDevice(window, glDebugVerbosity, synchronous, defaultShaderSource, renderDebugLabels);
         apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
-
-        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
-            BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F);
-            bufferBuilder.addVertex(1.0F, 0.0F, 0.0F);
-            bufferBuilder.addVertex(1.0F, 1.0F, 0.0F);
-            bufferBuilder.addVertex(0.0F, 1.0F, 0.0F);
-
-            try (MeshData meshData = bufferBuilder.buildOrThrow()) {
-                QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", 32, meshData.vertexBuffer());
-            }
-        }
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI callback) {
@@ -334,29 +315,6 @@ public class RenderSystem {
     public static ProjectionType getProjectionType() {
         assertOnRenderThread();
         return projectionType;
-    }
-
-    public static GpuBuffer getQuadVertexBuffer() {
-        if (QUAD_VERTEX_BUFFER == null) {
-            throw new IllegalStateException("Can't getQuadVertexBuffer() before renderer was initialized");
-        } else {
-            return QUAD_VERTEX_BUFFER;
-        }
-    }
-
-    public static void setModelOffset(float x, float y, float z) {
-        assertOnRenderThread();
-        modelOffset.set(x, y, z);
-    }
-
-    public static void resetModelOffset() {
-        assertOnRenderThread();
-        modelOffset.set(0.0F, 0.0F, 0.0F);
-    }
-
-    public static Vector3f getModelOffset() {
-        assertOnRenderThread();
-        return modelOffset;
     }
 
     public static void queueFencedTask(Runnable task) {

@@ -8,19 +8,21 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class AxeItem extends Item {
@@ -79,7 +81,7 @@ public class AxeItem extends Item {
         level.setBlock(blockPos, optional.get(), 11);
         level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, optional.get()));
         if (player != null) {
-            itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+            itemStack.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
         }
 
         return InteractionResult.SUCCESS;
@@ -100,20 +102,28 @@ public class AxeItem extends Item {
         } else {
             Optional<BlockState> optional2 = WeatheringCopper.getPrevious(state);
             if (optional2.isPresent()) {
-                level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.levelEvent(player, 3005, pos, 0);
+                spawnSoundAndParticle(level, pos, player, state, SoundEvents.AXE_SCRAPE, 3005);
                 return optional2;
             } else {
                 Optional<BlockState> optional3 = Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(state.getBlock()))
                     .map(block -> block.withPropertiesOf(state));
                 if (optional3.isPresent()) {
-                    level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    level.levelEvent(player, 3004, pos, 0);
+                    spawnSoundAndParticle(level, pos, player, state, SoundEvents.AXE_WAX_OFF, 3004);
                     return optional3;
                 } else {
                     return Optional.empty();
                 }
             }
+        }
+    }
+
+    private static void spawnSoundAndParticle(Level level, BlockPos pos, @Nullable Player player, BlockState state, SoundEvent sount, int event) {
+        level.playSound(player, pos, sount, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.levelEvent(player, event, pos, 0);
+        if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            BlockPos blockPos = ChestBlock.getConnectedBlockPos(pos, state);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, level.getBlockState(blockPos)));
+            level.levelEvent(player, event, blockPos, 0);
         }
     }
 

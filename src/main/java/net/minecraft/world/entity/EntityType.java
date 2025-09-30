@@ -20,7 +20,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.DependantName;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -57,6 +60,7 @@ import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -77,6 +81,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
+import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -162,7 +167,7 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -183,6 +188,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Holder.Reference<EntityType<?>> builtInRegistryHolder = BuiltInRegistries.ENTITY_TYPE.createIntrusiveHolder(this);
     public static final Codec<EntityType<?>> CODEC = BuiltInRegistries.ENTITY_TYPE.byNameCodec();
+    public static final StreamCodec<RegistryFriendlyByteBuf, EntityType<?>> STREAM_CODEC = ByteBufCodecs.registry(Registries.ENTITY_TYPE);
     private static final float MAGIC_HORSE_WIDTH = 1.3964844F;
     private static final int DISPLAY_TRACKING_RANGE = 10;
     public static final EntityType<Boat> ACACIA_BOAT = register(
@@ -271,17 +277,18 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .clientTrackingRange(10)
     );
     public static final EntityType<Blaze> BLAZE = register(
-        "blaze", EntityType.Builder.of(Blaze::new, MobCategory.MONSTER).fireImmune().sized(0.6F, 1.8F).clientTrackingRange(8)
+        "blaze", EntityType.Builder.of(Blaze::new, MobCategory.MONSTER).fireImmune().sized(0.6F, 1.8F).clientTrackingRange(8).notInPeaceful()
     );
     public static final EntityType<Display.BlockDisplay> BLOCK_DISPLAY = register(
         "block_display",
         EntityType.Builder.of(Display.BlockDisplay::new, MobCategory.MISC).noLootTable().sized(0.0F, 0.0F).clientTrackingRange(10).updateInterval(1)
     );
     public static final EntityType<Bogged> BOGGED = register(
-        "bogged", EntityType.Builder.of(Bogged::new, MobCategory.MONSTER).sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F).clientTrackingRange(8)
+        "bogged",
+        EntityType.Builder.of(Bogged::new, MobCategory.MONSTER).sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F).clientTrackingRange(8).notInPeaceful()
     );
     public static final EntityType<Breeze> BREEZE = register(
-        "breeze", EntityType.Builder.of(Breeze::new, MobCategory.MONSTER).sized(0.6F, 1.77F).eyeHeight(1.3452F).clientTrackingRange(10)
+        "breeze", EntityType.Builder.of(Breeze::new, MobCategory.MONSTER).sized(0.6F, 1.77F).eyeHeight(1.3452F).clientTrackingRange(10).notInPeaceful()
     );
     public static final EntityType<BreezeWindCharge> BREEZE_WIND_CHARGE = register(
         "breeze_wind_charge",
@@ -299,7 +306,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "cat", EntityType.Builder.of(Cat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).eyeHeight(0.35F).passengerAttachments(0.5125F).clientTrackingRange(8)
     );
     public static final EntityType<CaveSpider> CAVE_SPIDER = register(
-        "cave_spider", EntityType.Builder.of(CaveSpider::new, MobCategory.MONSTER).sized(0.7F, 0.5F).eyeHeight(0.45F).clientTrackingRange(8)
+        "cave_spider", EntityType.Builder.of(CaveSpider::new, MobCategory.MONSTER).sized(0.7F, 0.5F).eyeHeight(0.45F).clientTrackingRange(8).notInPeaceful()
     );
     public static final EntityType<Boat> CHERRY_BOAT = register(
         "cherry_boat",
@@ -332,6 +339,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     public static final EntityType<Cod> COD = register(
         "cod", EntityType.Builder.of(Cod::new, MobCategory.WATER_AMBIENT).sized(0.5F, 0.3F).eyeHeight(0.195F).clientTrackingRange(4)
     );
+    public static final EntityType<CopperGolem> COPPER_GOLEM = register(
+        "copper_golem", EntityType.Builder.of(CopperGolem::new, MobCategory.MISC).sized(0.49F, 0.98F).eyeHeight(0.8125F).clientTrackingRange(10)
+    );
     public static final EntityType<MinecartCommandBlock> COMMAND_BLOCK_MINECART = register(
         "command_block_minecart",
         EntityType.Builder.of(MinecartCommandBlock::new, MobCategory.MISC)
@@ -344,10 +354,10 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "cow", EntityType.Builder.of(Cow::new, MobCategory.CREATURE).sized(0.9F, 1.4F).eyeHeight(1.3F).passengerAttachments(1.36875F).clientTrackingRange(10)
     );
     public static final EntityType<Creaking> CREAKING = register(
-        "creaking", EntityType.Builder.of(Creaking::new, MobCategory.MONSTER).sized(0.9F, 2.7F).eyeHeight(2.3F).clientTrackingRange(8)
+        "creaking", EntityType.Builder.of(Creaking::new, MobCategory.MONSTER).sized(0.9F, 2.7F).eyeHeight(2.3F).clientTrackingRange(8).notInPeaceful()
     );
     public static final EntityType<Creeper> CREEPER = register(
-        "creeper", EntityType.Builder.of(Creeper::new, MobCategory.MONSTER).sized(0.6F, 1.7F).clientTrackingRange(8)
+        "creeper", EntityType.Builder.of(Creeper::new, MobCategory.MONSTER).sized(0.6F, 1.7F).clientTrackingRange(8).notInPeaceful()
     );
     public static final EntityType<Boat> DARK_OAK_BOAT = register(
         "dark_oak_boat",
@@ -388,6 +398,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(2.0125F)
             .ridingOffset(-0.7F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<ThrownEgg> EGG = register(
         "egg", EntityType.Builder.<ThrownEgg>of(ThrownEgg::new, MobCategory.MISC).noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
@@ -399,14 +410,25 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .eyeHeight(0.99875F)
             .passengerAttachments(2.350625F)
             .clientTrackingRange(10)
+            .notInPeaceful()
     );
     public static final EntityType<EnderMan> ENDERMAN = register(
         "enderman",
-        EntityType.Builder.of(EnderMan::new, MobCategory.MONSTER).sized(0.6F, 2.9F).eyeHeight(2.55F).passengerAttachments(2.80625F).clientTrackingRange(8)
+        EntityType.Builder.of(EnderMan::new, MobCategory.MONSTER)
+            .sized(0.6F, 2.9F)
+            .eyeHeight(2.55F)
+            .passengerAttachments(2.80625F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Endermite> ENDERMITE = register(
         "endermite",
-        EntityType.Builder.of(Endermite::new, MobCategory.MONSTER).sized(0.4F, 0.3F).eyeHeight(0.13F).passengerAttachments(0.2375F).clientTrackingRange(8)
+        EntityType.Builder.of(Endermite::new, MobCategory.MONSTER)
+            .sized(0.4F, 0.3F)
+            .eyeHeight(0.13F)
+            .passengerAttachments(0.2375F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<EnderDragon> ENDER_DRAGON = register(
         "ender_dragon",
@@ -431,7 +453,12 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Evoker> EVOKER = register(
         "evoker",
-        EntityType.Builder.of(Evoker::new, MobCategory.MONSTER).sized(0.6F, 1.95F).passengerAttachments(2.0F).ridingOffset(-0.6F).clientTrackingRange(8)
+        EntityType.Builder.of(Evoker::new, MobCategory.MONSTER)
+            .sized(0.6F, 1.95F)
+            .passengerAttachments(2.0F)
+            .ridingOffset(-0.6F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<EvokerFangs> EVOKER_FANGS = register(
         "evoker_fangs",
@@ -499,6 +526,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(4.0625F)
             .ridingOffset(0.5F)
             .clientTrackingRange(10)
+            .notInPeaceful()
     );
     public static final EntityType<HappyGhast> HAPPY_GHAST = register(
         "happy_ghast",
@@ -510,7 +538,13 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .clientTrackingRange(10)
     );
     public static final EntityType<Giant> GIANT = register(
-        "giant", EntityType.Builder.of(Giant::new, MobCategory.MONSTER).sized(3.6F, 12.0F).eyeHeight(10.44F).ridingOffset(-3.75F).clientTrackingRange(10)
+        "giant",
+        EntityType.Builder.of(Giant::new, MobCategory.MONSTER)
+            .sized(3.6F, 12.0F)
+            .eyeHeight(10.44F)
+            .ridingOffset(-3.75F)
+            .clientTrackingRange(10)
+            .notInPeaceful()
     );
     public static final EntityType<GlowItemFrame> GLOW_ITEM_FRAME = register(
         "glow_item_frame",
@@ -529,7 +563,12 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Guardian> GUARDIAN = register(
         "guardian",
-        EntityType.Builder.of(Guardian::new, MobCategory.MONSTER).sized(0.85F, 0.85F).eyeHeight(0.425F).passengerAttachments(0.975F).clientTrackingRange(8)
+        EntityType.Builder.of(Guardian::new, MobCategory.MONSTER)
+            .sized(0.85F, 0.85F)
+            .eyeHeight(0.425F)
+            .passengerAttachments(0.975F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Hoglin> HOGLIN = register(
         "hoglin", EntityType.Builder.of(Hoglin::new, MobCategory.MONSTER).sized(1.3964844F, 1.4F).passengerAttachments(1.49375F).clientTrackingRange(8)
@@ -550,10 +589,16 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(2.075F)
             .ridingOffset(-0.7F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Illusioner> ILLUSIONER = register(
         "illusioner",
-        EntityType.Builder.of(Illusioner::new, MobCategory.MONSTER).sized(0.6F, 1.95F).passengerAttachments(2.0F).ridingOffset(-0.6F).clientTrackingRange(8)
+        EntityType.Builder.of(Illusioner::new, MobCategory.MONSTER)
+            .sized(0.6F, 1.95F)
+            .passengerAttachments(2.0F)
+            .ridingOffset(-0.6F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Interaction> INTERACTION = register(
         "interaction", EntityType.Builder.of(Interaction::new, MobCategory.MISC).noLootTable().sized(0.0F, 0.0F).clientTrackingRange(10)
@@ -638,6 +683,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .eyeHeight(0.325F)
             .spawnDimensionsScale(4.0F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Boat> MANGROVE_BOAT = register(
         "mangrove_boat",
@@ -654,6 +700,15 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .sized(1.375F, 0.5625F)
             .eyeHeight(0.5625F)
             .clientTrackingRange(10)
+    );
+    public static final EntityType<Mannequin> MANNEQUIN = register(
+        "mannequin",
+        EntityType.Builder.of(Mannequin::create, MobCategory.MISC)
+            .sized(0.6F, 1.8F)
+            .eyeHeight(1.62F)
+            .vehicleAttachment(Avatar.DEFAULT_VEHICLE_ATTACHMENT)
+            .clientTrackingRange(32)
+            .updateInterval(2)
     );
     public static final EntityType<Marker> MARKER = register(
         "marker", EntityType.Builder.of(Marker::new, MobCategory.MISC).noLootTable().sized(0.0F, 0.0F).clientTrackingRange(0)
@@ -731,6 +786,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(0.3375F)
             .ridingOffset(-0.125F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Pig> PIG = register(
         "pig", EntityType.Builder.of(Pig::new, MobCategory.CREATURE).sized(0.9F, 0.9F).passengerAttachments(0.86875F).clientTrackingRange(10)
@@ -752,6 +808,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(2.0125F)
             .ridingOffset(-0.7F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Pillager> PILLAGER = register(
         "pillager",
@@ -761,6 +818,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(2.0F)
             .ridingOffset(-0.6F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<PolarBear> POLAR_BEAR = register(
         "polar_bear", EntityType.Builder.of(PolarBear::new, MobCategory.CREATURE).immuneTo(Blocks.POWDER_SNOW).sized(1.4F, 1.4F).clientTrackingRange(10)
@@ -793,6 +851,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .sized(1.95F, 2.2F)
             .passengerAttachments(new Vec3(0.0, 2.2625, -0.0625))
             .clientTrackingRange(10)
+            .notInPeaceful()
     );
     public static final EntityType<Salmon> SALMON = register(
         "salmon", EntityType.Builder.of(Salmon::new, MobCategory.WATER_AMBIENT).sized(0.7F, 0.4F).eyeHeight(0.26F).clientTrackingRange(4)
@@ -811,10 +870,21 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Silverfish> SILVERFISH = register(
         "silverfish",
-        EntityType.Builder.of(Silverfish::new, MobCategory.MONSTER).sized(0.4F, 0.3F).eyeHeight(0.13F).passengerAttachments(0.2375F).clientTrackingRange(8)
+        EntityType.Builder.of(Silverfish::new, MobCategory.MONSTER)
+            .sized(0.4F, 0.3F)
+            .eyeHeight(0.13F)
+            .passengerAttachments(0.2375F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Skeleton> SKELETON = register(
-        "skeleton", EntityType.Builder.of(Skeleton::new, MobCategory.MONSTER).sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F).clientTrackingRange(8)
+        "skeleton",
+        EntityType.Builder.of(Skeleton::new, MobCategory.MONSTER)
+            .sized(0.6F, 1.99F)
+            .eyeHeight(1.74F)
+            .ridingOffset(-0.7F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<SkeletonHorse> SKELETON_HORSE = register(
         "skeleton_horse",
@@ -826,7 +896,12 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Slime> SLIME = register(
         "slime",
-        EntityType.Builder.of(Slime::new, MobCategory.MONSTER).sized(0.52F, 0.52F).eyeHeight(0.325F).spawnDimensionsScale(4.0F).clientTrackingRange(10)
+        EntityType.Builder.of(Slime::new, MobCategory.MONSTER)
+            .sized(0.52F, 0.52F)
+            .eyeHeight(0.325F)
+            .spawnDimensionsScale(4.0F)
+            .clientTrackingRange(10)
+            .notInPeaceful()
     );
     public static final EntityType<SmallFireball> SMALL_FIREBALL = register(
         "small_fireball",
@@ -868,7 +943,12 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Spider> SPIDER = register(
         "spider",
-        EntityType.Builder.of(Spider::new, MobCategory.MONSTER).sized(1.4F, 0.9F).eyeHeight(0.65F).passengerAttachments(0.765F).clientTrackingRange(8)
+        EntityType.Builder.of(Spider::new, MobCategory.MONSTER)
+            .sized(1.4F, 0.9F)
+            .eyeHeight(0.65F)
+            .passengerAttachments(0.765F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Boat> SPRUCE_BOAT = register(
         "spruce_boat",
@@ -897,6 +977,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .ridingOffset(-0.7F)
             .immuneTo(Blocks.POWDER_SNOW)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Strider> STRIDER = register(
         "strider", EntityType.Builder.of(Strider::new, MobCategory.CREATURE).fireImmune().sized(0.9F, 1.7F).clientTrackingRange(10)
@@ -955,13 +1036,19 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(0.7375F)
             .ridingOffset(0.04F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Villager> VILLAGER = register(
         "villager", EntityType.Builder.<Villager>of(Villager::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10)
     );
     public static final EntityType<Vindicator> VINDICATOR = register(
         "vindicator",
-        EntityType.Builder.of(Vindicator::new, MobCategory.MONSTER).sized(0.6F, 1.95F).passengerAttachments(2.0F).ridingOffset(-0.6F).clientTrackingRange(8)
+        EntityType.Builder.of(Vindicator::new, MobCategory.MONSTER)
+            .sized(0.6F, 1.95F)
+            .passengerAttachments(2.0F)
+            .ridingOffset(-0.6F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<WanderingTrader> WANDERING_TRADER = register(
         "wandering_trader", EntityType.Builder.of(WanderingTrader::new, MobCategory.CREATURE).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10)
@@ -974,6 +1061,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .attach(EntityAttachment.WARDEN_CHEST, 0.0F, 1.6F, 0.0F)
             .clientTrackingRange(16)
             .fireImmune()
+            .notInPeaceful()
     );
     public static final EntityType<WindCharge> WIND_CHARGE = register(
         "wind_charge",
@@ -986,11 +1074,21 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Witch> WITCH = register(
         "witch",
-        EntityType.Builder.of(Witch::new, MobCategory.MONSTER).sized(0.6F, 1.95F).eyeHeight(1.62F).passengerAttachments(2.2625F).clientTrackingRange(8)
+        EntityType.Builder.of(Witch::new, MobCategory.MONSTER)
+            .sized(0.6F, 1.95F)
+            .eyeHeight(1.62F)
+            .passengerAttachments(2.2625F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<WitherBoss> WITHER = register(
         "wither",
-        EntityType.Builder.of(WitherBoss::new, MobCategory.MONSTER).fireImmune().immuneTo(Blocks.WITHER_ROSE).sized(0.9F, 3.5F).clientTrackingRange(10)
+        EntityType.Builder.of(WitherBoss::new, MobCategory.MONSTER)
+            .fireImmune()
+            .immuneTo(Blocks.WITHER_ROSE)
+            .sized(0.9F, 3.5F)
+            .clientTrackingRange(10)
+            .notInPeaceful()
     );
     public static final EntityType<WitherSkeleton> WITHER_SKELETON = register(
         "wither_skeleton",
@@ -1001,6 +1099,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .eyeHeight(2.1F)
             .ridingOffset(-0.875F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<WitherSkull> WITHER_SKULL = register(
         "wither_skull",
@@ -1016,7 +1115,12 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Zoglin> ZOGLIN = register(
         "zoglin",
-        EntityType.Builder.of(Zoglin::new, MobCategory.MONSTER).fireImmune().sized(1.3964844F, 1.4F).passengerAttachments(1.49375F).clientTrackingRange(8)
+        EntityType.Builder.of(Zoglin::new, MobCategory.MONSTER)
+            .fireImmune()
+            .sized(1.3964844F, 1.4F)
+            .passengerAttachments(1.49375F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Zombie> ZOMBIE = register(
         "zombie",
@@ -1026,6 +1130,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(2.0125F)
             .ridingOffset(-0.7F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<ZombieHorse> ZOMBIE_HORSE = register(
         "zombie_horse",
@@ -1043,6 +1148,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .ridingOffset(-0.7F)
             .eyeHeight(1.74F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<ZombifiedPiglin> ZOMBIFIED_PIGLIN = register(
         "zombified_piglin",
@@ -1053,6 +1159,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(2.0F)
             .ridingOffset(-0.7F)
             .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<Player> PLAYER = register(
         "player",
@@ -1061,7 +1168,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .noSummon()
             .sized(0.6F, 1.8F)
             .eyeHeight(1.62F)
-            .vehicleAttachment(Player.DEFAULT_VEHICLE_ATTACHMENT)
+            .vehicleAttachment(Avatar.DEFAULT_VEHICLE_ATTACHMENT)
             .clientTrackingRange(32)
             .updateInterval(2)
     );
@@ -1092,6 +1199,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     private final EntityDimensions dimensions;
     private final float spawnDimensionsScale;
     private final FeatureFlagSet requiredFeatures;
+    private final boolean allowedInPeaceful;
 
     private static <T extends Entity> EntityType<T> register(ResourceKey<EntityType<?>> key, EntityType.Builder<T> builder) {
         return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
@@ -1130,7 +1238,8 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         int updateInterval,
         String descriptionId,
         Optional<ResourceKey<LootTable>> lootTable,
-        FeatureFlagSet requiredFeatures
+        FeatureFlagSet requiredFeatures,
+        boolean allowdInPeaceful
     ) {
         this.factory = factory;
         this.category = category;
@@ -1146,6 +1255,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         this.descriptionId = descriptionId;
         this.lootTable = lootTable;
         this.requiredFeatures = requiredFeatures;
+        this.allowedInPeaceful = allowdInPeaceful;
     }
 
     @Nullable
@@ -1181,8 +1291,8 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     public static <T extends Entity> Consumer<T> appendCustomEntityStackConfig(Consumer<T> consumer, Level level, ItemStack stack, @Nullable LivingEntity owner) {
-        CustomData customData = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
-        return !customData.isEmpty() ? consumer.andThen(entity -> updateCustomEntityTag(level, owner, entity, customData)) : consumer;
+        TypedEntityData<EntityType<?>> typedEntityData = stack.get(DataComponents.ENTITY_DATA);
+        return typedEntityData != null ? consumer.andThen(entity -> updateCustomEntityTag(level, owner, entity, typedEntityData)) : consumer;
     }
 
     @Nullable
@@ -1242,15 +1352,14 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return 1.0 + Shapes.collide(Direction.Axis.Y, box, iterable, shouldOffsetYMore ? -2.0 : -1.0);
     }
 
-    public static void updateCustomEntityTag(Level level, @Nullable LivingEntity owner, @Nullable Entity entity, CustomData customData) {
+    public static void updateCustomEntityTag(Level level, @Nullable LivingEntity owner, @Nullable Entity entity, TypedEntityData<EntityType<?>> data) {
         MinecraftServer minecraftServer = level.getServer();
         if (minecraftServer != null && entity != null) {
-            EntityType<?> entityType = customData.parseEntityType(minecraftServer.registryAccess(), Registries.ENTITY_TYPE);
-            if (entity.getType() == entityType) {
-                if (level.isClientSide
+            if (entity.getType() == data.type()) {
+                if (level.isClientSide()
                     || !entity.getType().onlyOpCanSetNbt()
-                    || owner instanceof Player player && minecraftServer.getPlayerList().isOp(player.getGameProfile())) {
-                    customData.loadInto(entity);
+                    || owner instanceof Player player && minecraftServer.getPlayerList().isOp(player.nameAndId())) {
+                    data.loadInto(entity);
                 }
             }
         }
@@ -1328,6 +1437,12 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         );
     }
 
+    public static Optional<Entity> create(EntityType<?> entityType, ValueInput input, Level level, EntitySpawnReason spawnReason) {
+        Optional<Entity> optional = Optional.ofNullable(entityType.create(level, spawnReason));
+        optional.ifPresent(entity -> entity.load(input));
+        return optional;
+    }
+
     public AABB getSpawnAABB(double x, double y, double z) {
         float f = this.spawnDimensionsScale * this.getWidth() / 2.0F;
         float g = this.spawnDimensionsScale * this.getHeight();
@@ -1360,17 +1475,43 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     @Nullable
-    public static Entity loadEntityRecursive(ValueInput input, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter) {
-        return loadStaticEntity(input, level, spawnReason).map(adapter).map(entity -> {
-            for (ValueInput valueInput2 : input.childrenListOrEmpty("Passengers")) {
-                Entity entity2 = loadEntityRecursive(valueInput2, level, spawnReason, adapter);
-                if (entity2 != null) {
-                    entity2.startRiding(entity, true);
-                }
-            }
+    public static Entity loadEntityRecursive(
+        EntityType<?> entityType, CompoundTag tag, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter
+    ) {
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
+            return loadEntityRecursive(entityType, TagValueInput.create(scopedCollector, level.registryAccess(), tag), level, spawnReason, adapter);
+        }
+    }
 
-            return (Entity)entity;
-        }).orElse(null);
+    @Nullable
+    public static Entity loadEntityRecursive(ValueInput input, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter) {
+        return loadStaticEntity(input, level, spawnReason)
+            .map(adapter)
+            .map(entity -> loadPassengersRecursive(entity, input, level, spawnReason, adapter))
+            .orElse(null);
+    }
+
+    @Nullable
+    public static Entity loadEntityRecursive(
+        EntityType<?> entityType, ValueInput valueInput, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter
+    ) {
+        return loadStaticEntity(entityType, valueInput, level, spawnReason)
+            .map(adapter)
+            .map(entity -> loadPassengersRecursive(entity, valueInput, level, spawnReason, adapter))
+            .orElse(null);
+    }
+
+    private static Entity loadPassengersRecursive(
+        Entity entityType, ValueInput valueInput, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter
+    ) {
+        for (ValueInput valueInput2 : valueInput.childrenListOrEmpty("Passengers")) {
+            Entity entity = loadEntityRecursive(valueInput2, level, spawnReason, adapter);
+            if (entity != null) {
+                entity.startRiding(entityType, true, false);
+            }
+        }
+
+        return entityType;
     }
 
     public static Stream<Entity> loadEntitiesRecursive(ValueInput.ValueInputList input, Level level, EntitySpawnReason spawnReason) {
@@ -1383,6 +1524,15 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     private static Optional<Entity> loadStaticEntity(ValueInput input, Level level, EntitySpawnReason spawnReason) {
         try {
             return create(input, level, spawnReason);
+        } catch (RuntimeException runtimeException) {
+            LOGGER.warn("Exception loading entity: ", runtimeException);
+            return Optional.empty();
+        }
+    }
+
+    private static Optional<Entity> loadStaticEntity(EntityType<?> entityType, ValueInput valueInput, Level level, EntitySpawnReason spawnReason) {
+        try {
+            return create(entityType, valueInput, level, spawnReason);
         } catch (RuntimeException runtimeException) {
             LOGGER.warn("Exception loading entity: ", runtimeException);
             return Optional.empty();
@@ -1436,6 +1586,10 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return this.builtInRegistryHolder;
     }
 
+    public boolean isAllowedInPeaceful() {
+        return this.allowedInPeaceful;
+    }
+
     private static EntityType.EntityFactory<Boat> boatFactory(Supplier<Item> boatItemGetter) {
         return (entityType, level) -> new Boat(entityType, level, boatItemGetter);
     }
@@ -1474,6 +1628,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             ResourceKey.create(Registries.LOOT_TABLE, resourceKey.location().withPrefix("entities/"))
         );
         private final DependantName<EntityType<?>, String> descriptionId = resourceKey -> Util.makeDescriptionId("entity", resourceKey.location());
+        private boolean allowedInPeaceful = true;
 
         private Builder(EntityType.EntityFactory<T> factory, MobCategory category) {
             this.factory = factory;
@@ -1587,6 +1742,11 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             return this;
         }
 
+        public EntityType.Builder<T> notInPeaceful() {
+            this.allowedInPeaceful = false;
+            return this;
+        }
+
         public EntityType<T> build(ResourceKey<EntityType<?>> entityType) {
             if (this.serialize) {
                 Util.fetchChoiceType(References.ENTITY_TREE, entityType.location().toString());
@@ -1606,7 +1766,8 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
                 this.updateInterval,
                 this.descriptionId.get(entityType),
                 this.lootTable.get(entityType),
-                this.requiredFeatures
+                this.requiredFeatures,
+                this.allowedInPeaceful
             );
         }
     }

@@ -14,12 +14,13 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.BoundedFloatFunction;
 import net.minecraft.util.CubicSpline;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.ToFloatFunction;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
@@ -70,7 +71,8 @@ public final class DensityFunctions {
 
         register(registry, "spline", DensityFunctions.Spline.CODEC);
         register(registry, "constant", DensityFunctions.Constant.CODEC);
-        return register(registry, "y_clamped_gradient", DensityFunctions.YClampedGradient.CODEC);
+        register(registry, "y_clamped_gradient", DensityFunctions.YClampedGradient.CODEC);
+        return register(registry, "find_top_surface", DensityFunctions.FindTopSurface.CODEC);
     }
 
     private static MapCodec<? extends DensityFunction> register(
@@ -252,6 +254,10 @@ public final class DensityFunctions {
 
     public static DensityFunction lerp(DensityFunction deltaFunction, double min, DensityFunction maxFunction) {
         return add(mul(deltaFunction, add(maxFunction, constant(-min))), constant(min));
+    }
+
+    public static DensityFunction findTopSurface(DensityFunction density, DensityFunction upperBound, int lowerBound, int cellHeight) {
+        return new DensityFunctions.FindTopSurface(density, upperBound, lowerBound, cellHeight);
     }
 
     record Ap2(DensityFunctions.TwoArgumentSimpleFunction.Type type, DensityFunction argument1, DensityFunction argument2, double minValue, double maxValue)
@@ -555,6 +561,64 @@ public final class DensityFunctions {
         }
     }
 
+    record FindTopSurface(DensityFunction density, DensityFunction upperBound, int lowerBound, int cellHeight) implements DensityFunction {
+        private static final MapCodec<DensityFunctions.FindTopSurface> DATA_CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("density").forGetter(DensityFunctions.FindTopSurface::density),
+                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("upper_bound").forGetter(DensityFunctions.FindTopSurface::upperBound),
+                    Codec.intRange(DimensionType.MIN_Y * 2, DimensionType.MAX_Y * 2)
+                        .fieldOf("lower_bound")
+                        .forGetter(DensityFunctions.FindTopSurface::lowerBound),
+                    ExtraCodecs.POSITIVE_INT.fieldOf("cell_height").forGetter(DensityFunctions.FindTopSurface::cellHeight)
+                )
+                .apply(instance, DensityFunctions.FindTopSurface::new)
+        );
+        public static final KeyDispatchDataCodec<DensityFunctions.FindTopSurface> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
+
+        @Override
+        public double compute(DensityFunction.FunctionContext context) {
+            int i = Mth.floor(this.upperBound.compute(context) / this.cellHeight) * this.cellHeight;
+            if (i <= this.lowerBound) {
+                return this.lowerBound;
+            }
+
+            for (int j = i; j >= this.lowerBound; j -= this.cellHeight) {
+                if (this.density.compute(new DensityFunction.SinglePointContext(context.blockX(), j, context.blockZ())) > 0.0) {
+                    return j;
+                }
+            }
+
+            return this.lowerBound;
+        }
+
+        @Override
+        public void fillArray(double[] array, DensityFunction.ContextProvider contextProvider) {
+            contextProvider.fillAllDirectly(array, this);
+        }
+
+        @Override
+        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
+            return visitor.apply(
+                new DensityFunctions.FindTopSurface(this.density.mapAll(visitor), this.upperBound.mapAll(visitor), this.lowerBound, this.cellHeight)
+            );
+        }
+
+        @Override
+        public double minValue() {
+            return this.lowerBound;
+        }
+
+        @Override
+        public double maxValue() {
+            return Math.max(this.lowerBound, this.upperBound.maxValue());
+        }
+
+        @Override
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
+            return CODEC;
+        }
+    }
+
     @VisibleForDebug
     public record HolderHolder(Holder<DensityFunction> function) implements DensityFunction {
         @Override
@@ -592,11 +656,18 @@ public final class DensityFunctions {
         implements DensityFunctions.PureTransformer {
         public static DensityFunctions.Mapped create(DensityFunctions.Mapped.Type type, DensityFunction input) {
             double d = input.minValue();
-            double e = transform(type, d);
-            double f = transform(type, input.maxValue());
-            return type != DensityFunctions.Mapped.Type.ABS && type != DensityFunctions.Mapped.Type.SQUARE
-                ? new DensityFunctions.Mapped(type, input, e, f)
-                : new DensityFunctions.Mapped(type, input, Math.max(0.0, d), Math.max(e, f));
+            double e = input.maxValue();
+            double f = transform(type, d);
+            double g = transform(type, e);
+            if (type == DensityFunctions.Mapped.Type.INVERT) {
+                return d < 0.0 && e > 0.0
+                    ? new DensityFunctions.Mapped(type, input, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY)
+                    : new DensityFunctions.Mapped(type, input, g, f);
+            } else {
+                return type != DensityFunctions.Mapped.Type.ABS && type != DensityFunctions.Mapped.Type.SQUARE
+                    ? new DensityFunctions.Mapped(type, input, f, g)
+                    : new DensityFunctions.Mapped(type, input, Math.max(0.0, d), Math.max(f, g));
+            }
         }
 
         private static double transform(DensityFunctions.Mapped.Type type, double value) {
@@ -606,6 +677,7 @@ public final class DensityFunctions {
                 case CUBE -> value * value * value;
                 case HALF_NEGATIVE -> value > 0.0 ? value : value * 0.5;
                 case QUARTER_NEGATIVE -> value > 0.0 ? value : value * 0.25;
+                case INVERT -> 1.0 / value;
                 case SQUEEZE -> {
                     double d = Mth.clamp(value, -1.0, 1.0);
                     yield d / 2.0 - d * d * d / 24.0;
@@ -633,6 +705,7 @@ public final class DensityFunctions {
             CUBE("cube"),
             HALF_NEGATIVE("half_negative"),
             QUARTER_NEGATIVE("quarter_negative"),
+            INVERT("invert"),
             SQUEEZE("squeeze");
 
             private final String name;
@@ -1070,7 +1143,7 @@ public final class DensityFunctions {
             return CODEC;
         }
 
-        public record Coordinate(Holder<DensityFunction> function) implements ToFloatFunction<DensityFunctions.Spline.Point> {
+        public record Coordinate(Holder<DensityFunction> function) implements BoundedFloatFunction<DensityFunctions.Spline.Point> {
             public static final Codec<DensityFunctions.Spline.Coordinate> CODEC = DensityFunction.CODEC
                 .xmap(DensityFunctions.Spline.Coordinate::new, DensityFunctions.Spline.Coordinate::function);
 
@@ -1099,8 +1172,8 @@ public final class DensityFunctions {
                 return "Coordinate[" + this.function + "]";
             }
 
-            public float apply(DensityFunctions.Spline.Point object) {
-                return (float)this.function.value().compute(object.context());
+            public float apply(DensityFunctions.Spline.Point input) {
+                return (float)this.function.value().compute(input.context());
             }
 
             @Override
@@ -1156,7 +1229,7 @@ public final class DensityFunctions {
                 boolean bl = d >= g;
                 boolean bl2 = e >= f;
                 if (bl || bl2) {
-                    LOGGER.warn("Creating a " + type + " function between two non-overlapping inputs: " + argument1 + " and " + argument2);
+                    LOGGER.warn("Creating a {} function between two non-overlapping inputs: {} and {}", type, argument1, argument2);
                 }
             }
             double h = switch (type) {

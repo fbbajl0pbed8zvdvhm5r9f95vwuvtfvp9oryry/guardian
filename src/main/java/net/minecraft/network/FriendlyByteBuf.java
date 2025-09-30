@@ -46,7 +46,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.EndTag;
@@ -471,25 +470,6 @@ public class FriendlyByteBuf extends ByteBuf {
         buffer.writeLong(chunkPos.toLong());
     }
 
-    /**
-     * Reads a SectionPos encoded as a long from the buffer.
-     * 
-     * @see #writeSectionPos
-     */
-    public SectionPos readSectionPos() {
-        return SectionPos.of(this.readLong());
-    }
-
-    /**
-     * Writes a SectionPos encoded as a long to the buffer.
-     * 
-     * @see #readSectionPos
-     */
-    public FriendlyByteBuf writeSectionPos(SectionPos sectionPos) {
-        this.writeLong(sectionPos.asLong());
-        return this;
-    }
-
     public GlobalPos readGlobalPos() {
         ResourceKey<Level> resourceKey = this.readResourceKey(Registries.DIMENSION);
         BlockPos blockPos = this.readBlockPos();
@@ -554,6 +534,14 @@ public class FriendlyByteBuf extends ByteBuf {
 
     public void writeVec3(Vec3 vec3) {
         writeVec3(this, vec3);
+    }
+
+    public Vec3 readLpVec3() {
+        return LpVec3.read(this);
+    }
+
+    public void writeLpVec3(Vec3 vec3) {
+        LpVec3.write(this, vec3);
     }
 
     /**

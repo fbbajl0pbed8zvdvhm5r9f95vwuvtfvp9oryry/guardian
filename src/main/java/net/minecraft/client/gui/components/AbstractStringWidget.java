@@ -33,5 +33,11 @@ public abstract class AbstractStringWidget extends AbstractWidget {
     protected final int getColor() {
         return ARGB.color(this.alpha, this.color);
     }
+
+    @Override
+    public void setMessage(Component message) {
+        super.setMessage(message);
+        this.setWidth(this.getFont().width(message.getVisualOrderText()));
+    }
 }
 

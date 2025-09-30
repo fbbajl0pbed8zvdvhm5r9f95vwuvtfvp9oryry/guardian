@@ -19,7 +19,12 @@ public class CreakingRenderer<T extends Creaking> extends MobRenderer<T, Creakin
         super(context, new CreakingModel(context.bakeLayer(ModelLayers.CREAKING)), 0.6F);
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
-                this, EYES_TEXTURE_LOCATION, (creakingRenderState, f) -> 1.0F, CreakingModel::getHeadModelParts, RenderType::eyes, true
+                this,
+                creakingRenderState -> EYES_TEXTURE_LOCATION,
+                (creakingRenderState, f) -> creakingRenderState.eyesGlowing ? 1.0F : 0.0F,
+                new CreakingModel(context.bakeLayer(ModelLayers.CREAKING_EYES)),
+                RenderType::eyes,
+                true
             )
         );
     }

@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.decoration;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,7 +40,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.apache.commons.lang3.Validate;
 
 public class ItemFrame extends HangingEntity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.ITEM_STACK);
@@ -82,7 +82,7 @@ public class ItemFrame extends HangingEntity {
      */
     @Override
     protected void setDirection(Direction facingDirection) {
-        Validate.notNull(facingDirection);
+        Objects.requireNonNull(facingDirection);
         super.setDirectionRaw(facingDirection);
         if (facingDirection.getAxis().isHorizontal()) {
             this.setXRot(0.0F);
@@ -110,11 +110,14 @@ public class ItemFrame extends HangingEntity {
     protected AABB calculateBoundingBox(BlockPos pos, Direction direction) {
         float f = 0.46875F;
         Vec3 vec3 = Vec3.atCenterOf(pos).relative(direction, -0.46875);
+        boolean bl = this.hasFramedMap();
+        float g = bl ? 1.0F : 0.75F;
+        float h = bl ? 1.0F : 0.75F;
         Direction.Axis axis = direction.getAxis();
-        double d = axis == Direction.Axis.X ? 0.0625 : 0.75;
-        double e = axis == Direction.Axis.Y ? 0.0625 : 0.75;
-        double g = axis == Direction.Axis.Z ? 0.0625 : 0.75;
-        return AABB.ofSize(vec3, d, e, g);
+        double d = axis == Direction.Axis.X ? 0.0625 : g;
+        double e = axis == Direction.Axis.Y ? 0.0625 : h;
+        double i = axis == Direction.Axis.Z ? 0.0625 : g;
+        return AABB.ofSize(vec3, d, e, i);
     }
 
     /**
@@ -131,9 +134,7 @@ public class ItemFrame extends HangingEntity {
         }
 
         BlockState blockState = this.level().getBlockState(this.pos.relative(this.getDirection().getOpposite()));
-        return blockState.isSolid() || this.getDirection().getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
-            ? this.level().getEntities(this, this.getBoundingBox(), HANGING_ENTITY).isEmpty()
-            : false;
+        return blockState.isSolid() || this.getDirection().getAxis().isHorizontal() && DiodeBlock.isDiode(blockState) ? this.canCoexist(true) : false;
     }
 
     @Override
@@ -382,7 +383,7 @@ public class ItemFrame extends HangingEntity {
             return InteractionResult.PASS;
         }
 
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             if (!bl) {
                 if (bl2 && !this.isRemoved()) {
                     MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, this.level());

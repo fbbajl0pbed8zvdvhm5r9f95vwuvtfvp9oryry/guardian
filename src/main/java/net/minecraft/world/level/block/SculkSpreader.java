@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -106,6 +107,15 @@ public class SculkSpreader {
 
     public void save(ValueOutput output) {
         output.store("cursors", SculkSpreader.ChargeCursor.CODEC.listOf(), this.cursors);
+        if (SharedConstants.DEBUG_SCULK_CATALYST) {
+            int i = this.getCursors().stream().map(SculkSpreader.ChargeCursor::getCharge).reduce(0, Integer::sum);
+            int j = this.getCursors().stream().map(chargeCursor -> 1).reduce(0, Integer::sum);
+            int k = this.getCursors().stream().map(SculkSpreader.ChargeCursor::getCharge).reduce(0, Math::max);
+            output.putInt("stats.total", i);
+            output.putInt("stats.count", j);
+            output.putInt("stats.max", k);
+            output.putInt("stats.avg", i / (j + 1));
+        }
     }
 
     public void addCursors(BlockPos pos, int charge) {

@@ -97,7 +97,9 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     default Iterable<VoxelShape> getBlockAndLiquidCollisions(@Nullable Entity entity, AABB collisionBox) {
-        return this.getBlockCollisionsFromContext(entity == null ? CollisionContext.empty() : CollisionContext.of(entity, true), collisionBox);
+        return this.getBlockCollisionsFromContext(
+            entity == null ? CollisionContext.emptyWithFluidCollisions() : CollisionContext.of(entity, true), collisionBox
+        );
     }
 
     private Iterable<VoxelShape> getBlockCollisionsFromContext(CollisionContext context, AABB collisionBox) {

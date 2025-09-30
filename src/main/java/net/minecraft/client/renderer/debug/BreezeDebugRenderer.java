@@ -2,24 +2,22 @@ package net.minecraft.client.renderer.debug;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.network.protocol.common.custom.BreezeDebugPayload;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.util.ARGB;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class BreezeDebugRenderer {
+public class BreezeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int JUMP_TARGET_LINE_COLOR = ARGB.color(255, 255, 100, 255);
     private static final int TARGET_LINE_COLOR = ARGB.color(255, 100, 255, 255);
     private static final int INNER_CIRCLE_COLOR = ARGB.color(255, 0, 255, 0);
@@ -28,75 +26,75 @@ public class BreezeDebugRenderer {
     private static final int CIRCLE_VERTICES = 20;
     private static final float SEGMENT_SIZE_RADIANS = (float) (Math.PI / 10);
     private final Minecraft minecraft;
-    private final Map<Integer, BreezeDebugPayload.BreezeInfo> perEntity = new HashMap<>();
 
     public BreezeDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double xOffset, double yOffset, double zOffset) {
-        LocalPlayer localPlayer = this.minecraft.player;
-        localPlayer.level()
-            .getEntities(EntityType.BREEZE, localPlayer.getBoundingBox().inflate(100.0), breeze -> true)
-            .forEach(
-                breeze -> {
-                    Optional<BreezeDebugPayload.BreezeInfo> optional = Optional.ofNullable(this.perEntity.get(breeze.getId()));
-                    optional.map(BreezeDebugPayload.BreezeInfo::attackTarget)
-                        .map(attackTarget -> localPlayer.level().getEntity(attackTarget))
-                        .map(entity -> entity.getPosition(this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)))
-                        .ifPresent(
-                            vector -> {
-                                drawLine(poseStack, buffer, xOffset, yOffset, zOffset, breeze.position(), vector, TARGET_LINE_COLOR);
-                                Vec3 vec3 = vector.add(0.0, 0.01F, 0.0);
-                                drawCircle(
-                                    poseStack.last().pose(),
-                                    xOffset,
-                                    yOffset,
-                                    zOffset,
-                                    buffer.getBuffer(RenderType.debugLineStrip(2.0)),
-                                    vec3,
-                                    4.0F,
-                                    INNER_CIRCLE_COLOR
-                                );
-                                drawCircle(
-                                    poseStack.last().pose(),
-                                    xOffset,
-                                    yOffset,
-                                    zOffset,
-                                    buffer.getBuffer(RenderType.debugLineStrip(2.0)),
-                                    vec3,
-                                    8.0F,
-                                    MIDDLE_CIRCLE_COLOR
-                                );
-                                drawCircle(
-                                    poseStack.last().pose(),
-                                    xOffset,
-                                    yOffset,
-                                    zOffset,
-                                    buffer.getBuffer(RenderType.debugLineStrip(2.0)),
-                                    vec3,
-                                    24.0F,
-                                    OUTER_CIRCLE_COLOR
-                                );
-                            }
-                        );
-                    optional.map(BreezeDebugPayload.BreezeInfo::jumpTarget)
-                        .ifPresent(
-                            blockPos -> {
-                                drawLine(poseStack, buffer, xOffset, yOffset, zOffset, breeze.position(), blockPos.getCenter(), JUMP_TARGET_LINE_COLOR);
-                                DebugRenderer.renderFilledBox(
-                                    poseStack,
-                                    buffer,
-                                    AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(blockPos)).move(-xOffset, -yOffset, -zOffset),
-                                    1.0F,
-                                    0.0F,
-                                    0.0F,
-                                    1.0F
-                                );
-                            }
-                        );
-                }
-            );
+    @Override
+    public void render(
+        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
+        ClientLevel clientLevel = this.minecraft.level;
+        debugValueAccess.forEachEntity(
+            DebugSubscriptions.BREEZES,
+            (entity, debugBreezeInfo) -> {
+                debugBreezeInfo.attackTarget()
+                    .map(clientLevel::getEntity)
+                    .map(entityx -> entityx.getPosition(this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)))
+                    .ifPresent(
+                        vec3 -> {
+                            drawLine(poseStack, bufferSource, camX, camY, camZ, entity.position(), vec3, TARGET_LINE_COLOR);
+                            Vec3 vec32 = vec3.add(0.0, 0.01F, 0.0);
+                            drawCircle(
+                                poseStack.last().pose(),
+                                camX,
+                                camY,
+                                camZ,
+                                bufferSource.getBuffer(RenderType.debugLineStrip(2.0)),
+                                vec32,
+                                4.0F,
+                                INNER_CIRCLE_COLOR
+                            );
+                            drawCircle(
+                                poseStack.last().pose(),
+                                camX,
+                                camY,
+                                camZ,
+                                bufferSource.getBuffer(RenderType.debugLineStrip(2.0)),
+                                vec32,
+                                8.0F,
+                                MIDDLE_CIRCLE_COLOR
+                            );
+                            drawCircle(
+                                poseStack.last().pose(),
+                                camX,
+                                camY,
+                                camZ,
+                                bufferSource.getBuffer(RenderType.debugLineStrip(2.0)),
+                                vec32,
+                                24.0F,
+                                OUTER_CIRCLE_COLOR
+                            );
+                        }
+                    );
+                debugBreezeInfo.jumpTarget()
+                    .ifPresent(
+                        blockPos -> {
+                            drawLine(poseStack, bufferSource, camX, camY, camZ, entity.position(), blockPos.getCenter(), JUMP_TARGET_LINE_COLOR);
+                            DebugRenderer.renderFilledBox(
+                                poseStack,
+                                bufferSource,
+                                AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(blockPos)).move(-camX, -camY, -camZ),
+                                1.0F,
+                                0.0F,
+                                0.0F,
+                                1.0F
+                            );
+                        }
+                    );
+            }
+        );
     }
 
     private static void drawLine(
@@ -121,14 +119,6 @@ public class BreezeDebugRenderer {
         float f = index * (float) (Math.PI / 10);
         Vec3 vec3 = circleCenter.add(radius * Math.cos(f), 0.0, radius * Math.sin(f));
         consumer.addVertex(pose, (float)(vec3.x - xOffset), (float)(vec3.y - yOffset), (float)(vec3.z - zOffset)).setColor(color);
-    }
-
-    public void clear() {
-        this.perEntity.clear();
-    }
-
-    public void add(BreezeDebugPayload.BreezeInfo breeze) {
-        this.perEntity.put(breeze.id(), breeze);
     }
 }
 

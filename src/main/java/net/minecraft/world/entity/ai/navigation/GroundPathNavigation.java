@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class GroundPathNavigation extends PathNavigation {
     private boolean avoidSun;
+    private boolean canPathToTargetsBelowSurface;
 
     public GroundPathNavigation(Mob mob, Level level) {
         super(mob, level);
@@ -53,37 +54,45 @@ public class GroundPathNavigation extends PathNavigation {
             return null;
         }
 
-        if (levelChunk.getBlockState(pos).isAir()) {
+        if (!this.canPathToTargetsBelowSurface) {
+            pos = this.findSurfacePosition(levelChunk, pos, accuracy);
+        }
+
+        return super.createPath(pos, accuracy);
+    }
+
+    final BlockPos findSurfacePosition(LevelChunk chunk, BlockPos pos, int accuracy) {
+        if (chunk.getBlockState(pos).isAir()) {
             BlockPos.MutableBlockPos mutableBlockPos = pos.mutable().move(Direction.DOWN);
 
-            while (mutableBlockPos.getY() >= this.level.getMinY() && levelChunk.getBlockState(mutableBlockPos).isAir()) {
+            while (mutableBlockPos.getY() >= this.level.getMinY() && chunk.getBlockState(mutableBlockPos).isAir()) {
                 mutableBlockPos.move(Direction.DOWN);
             }
 
             if (mutableBlockPos.getY() >= this.level.getMinY()) {
-                return super.createPath(mutableBlockPos.above(), accuracy);
+                return mutableBlockPos.above();
             }
 
             mutableBlockPos.setY(pos.getY() + 1);
 
-            while (mutableBlockPos.getY() <= this.level.getMaxY() && levelChunk.getBlockState(mutableBlockPos).isAir()) {
+            while (mutableBlockPos.getY() <= this.level.getMaxY() && chunk.getBlockState(mutableBlockPos).isAir()) {
                 mutableBlockPos.move(Direction.UP);
             }
 
             pos = mutableBlockPos;
         }
 
-        if (!levelChunk.getBlockState(pos).isSolid()) {
-            return super.createPath(pos, accuracy);
+        if (!chunk.getBlockState(pos).isSolid()) {
+            return pos;
         }
 
         BlockPos.MutableBlockPos mutableBlockPos2 = pos.mutable().move(Direction.UP);
 
-        while (mutableBlockPos2.getY() <= this.level.getMaxY() && levelChunk.getBlockState(mutableBlockPos2).isSolid()) {
+        while (mutableBlockPos2.getY() <= this.level.getMaxY() && chunk.getBlockState(mutableBlockPos2).isSolid()) {
             mutableBlockPos2.move(Direction.UP);
         }
 
-        return super.createPath(mutableBlockPos2.immutable(), accuracy);
+        return mutableBlockPos2.immutable();
     }
 
     /**
@@ -156,6 +165,10 @@ public class GroundPathNavigation extends PathNavigation {
 
     public void setCanWalkOverFences(boolean canWalkOverFences) {
         this.nodeEvaluator.setCanWalkOverFences(canWalkOverFences);
+    }
+
+    public void setCanPathToTargetsBelowSurface(boolean canPathToTargetsBelowSurface) {
+        this.canPathToTargetsBelowSurface = canPathToTargetsBelowSurface;
     }
 }
 

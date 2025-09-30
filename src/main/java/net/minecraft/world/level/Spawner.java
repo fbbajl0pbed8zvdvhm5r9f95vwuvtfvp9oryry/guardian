@@ -7,13 +7,14 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public interface Spawner {
     void setEntityId(EntityType<?> entityType, RandomSource random);
 
-    static void appendHoverText(CustomData customData, Consumer<Component> tooltipAdder, String spawnDataKey) {
-        Component component = getSpawnEntityDisplayName(customData, spawnDataKey);
+    static void appendHoverText(@Nullable TypedEntityData<BlockEntityType<?>> data, Consumer<Component> tooltipAdder, String key) {
+        Component component = getSpawnEntityDisplayName(data, key);
         if (component != null) {
             tooltipAdder.accept(component);
         } else {
@@ -24,13 +25,15 @@ public interface Spawner {
     }
 
     @Nullable
-    static Component getSpawnEntityDisplayName(CustomData customData, String spawnDataKey) {
-        return customData.getUnsafe()
-            .getCompound(spawnDataKey)
-            .flatMap(compoundTag -> compoundTag.getCompound("entity"))
-            .flatMap(compoundTag -> compoundTag.read("id", EntityType.CODEC))
-            .map(entityType -> Component.translatable(entityType.getDescriptionId()).withStyle(ChatFormatting.GRAY))
-            .orElse(null);
+    static Component getSpawnEntityDisplayName(@Nullable TypedEntityData<BlockEntityType<?>> data, String key) {
+        return data == null
+            ? null
+            : data.getUnsafe()
+                .getCompound(key)
+                .flatMap(compoundTag -> compoundTag.getCompound("entity"))
+                .flatMap(compoundTag -> compoundTag.read("id", EntityType.CODEC))
+                .map(entityType -> Component.translatable(entityType.getDescriptionId()).withStyle(ChatFormatting.GRAY))
+                .orElse(null);
     }
 }
 

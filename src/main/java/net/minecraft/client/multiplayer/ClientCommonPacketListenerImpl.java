@@ -10,6 +10,7 @@ import java.net.URL;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,7 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.ServerboundPacketListener;
@@ -60,6 +62,7 @@ import net.minecraft.network.protocol.common.ClientboundServerLinksPacket;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundStoreCookiePacket;
 import net.minecraft.network.protocol.common.ClientboundTransferPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
@@ -91,6 +94,8 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     protected final Map<ResourceLocation, byte[]> serverCookies;
     protected Map<String, String> customReportDetails;
     private ServerLinks serverLinks;
+    protected final Map<UUID, PlayerInfo> seenPlayers;
+    protected boolean seenInsecureChatWarning;
 
     protected ClientCommonPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         this.minecraft = minecraft;
@@ -102,6 +107,8 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         this.serverCookies = commonListenerCookie.serverCookies();
         this.customReportDetails = commonListenerCookie.customReportDetails();
         this.serverLinks = commonListenerCookie.serverLinks();
+        this.seenPlayers = new HashMap<>(commonListenerCookie.seenPlayers());
+        this.seenInsecureChatWarning = commonListenerCookie.seenInsecureChatWarning();
     }
 
     public ServerLinks serverLinks() {
@@ -147,7 +154,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handlePing(ClientboundPingPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.send(new ServerboundPongPacket(packet.getId()));
     }
 
@@ -155,7 +162,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     public void handleCustomPayload(ClientboundCustomPayloadPacket packet) {
         CustomPacketPayload customPacketPayload = packet.payload();
         if (!(customPacketPayload instanceof DiscardedPayload)) {
-            PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+            PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
             if (customPacketPayload instanceof BrandPayload brandPayload) {
                 this.serverBrand = brandPayload.brand();
                 this.telemetryManager.onServerBrandReceived(brandPayload.brand());
@@ -169,7 +176,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleResourcePackPush(ClientboundResourcePackPushPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         UUID uUID = packet.id();
         URL uRL = parseResourcePackUrl(packet.url());
         if (uRL == null) {
@@ -190,7 +197,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleResourcePackPop(ClientboundResourcePackPopPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         packet.id().ifPresentOrElse(uUID -> this.minecraft.getDownloadedPackSource().popPack(uUID), () -> this.minecraft.getDownloadedPackSource().popAll());
     }
 
@@ -211,25 +218,25 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleRequestCookie(ClientboundCookieRequestPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.connection.send(new ServerboundCookieResponsePacket(packet.key(), this.serverCookies.get(packet.key())));
     }
 
     @Override
     public void handleStoreCookie(ClientboundStoreCookiePacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.serverCookies.put(packet.key(), packet.payload());
     }
 
     @Override
     public void handleCustomReportDetails(ClientboundCustomReportDetailsPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.customReportDetails = packet.details();
     }
 
     @Override
     public void handleServerLinks(ClientboundServerLinksPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         List<ServerLinks.UntrustedEntry> list = packet.links();
         Builder<ServerLinks.Entry> builder = ImmutableList.builderWithExpectedSize(list.size());
 
@@ -247,7 +254,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleShowDialog(ClientboundShowDialogPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.showDialog(packet.dialog(), this.minecraft.screen);
     }
 
@@ -288,7 +295,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleClearDialog(ClientboundClearDialogPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.clearDialog();
     }
 
@@ -305,7 +312,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void handleTransfer(ClientboundTransferPacket packet) {
         this.isTransferring = true;
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         if (this.serverData == null) {
             throw new IllegalStateException("Cannot transfer to server from singleplayer");
         }
@@ -320,7 +327,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             serverAddress,
             this.serverData,
             false,
-            new TransferState(this.serverCookies)
+            new TransferState(this.serverCookies, this.seenPlayers, this.seenInsecureChatWarning)
         );
     }
 
@@ -366,7 +373,9 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     }
 
     protected Screen createDisconnectScreen(DisconnectionDetails details) {
-        Screen screen = Objects.requireNonNullElseGet(this.postDisconnectScreen, () -> new JoinMultiplayerScreen(new TitleScreen()));
+        Screen screen = Objects.requireNonNullElseGet(
+            this.postDisconnectScreen, () -> this.serverData != null ? new JoinMultiplayerScreen(new TitleScreen()) : new TitleScreen()
+        );
         return this.serverData != null && this.serverData.isRealm()
             ? new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, details, CommonComponents.GUI_BACK)
             : new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, details);
@@ -392,6 +401,30 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             : new ClientCommonPacketListenerImpl.PackConfirmScreen(
                 this.minecraft, screen, List.of(new ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest(id, url, hash)), required, prompt
             );
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected abstract class CommonDialogAccess implements DialogConnectionAccess {
+        @Override
+        public void disconnect(Component message) {
+            ClientCommonPacketListenerImpl.this.connection.disconnect(message);
+            ClientCommonPacketListenerImpl.this.connection.handleDisconnection();
+        }
+
+        @Override
+        public void openDialog(Holder<Dialog> dialog, @Nullable Screen previousScreen) {
+            ClientCommonPacketListenerImpl.this.showDialog(dialog, this, previousScreen);
+        }
+
+        @Override
+        public void sendCustomAction(ResourceLocation id, Optional<Tag> payload) {
+            ClientCommonPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(id, payload));
+        }
+
+        @Override
+        public ServerLinks serverLinks() {
+            return ClientCommonPacketListenerImpl.this.serverLinks();
+        }
     }
 
     @Environment(EnvType.CLIENT)

@@ -6,7 +6,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameModeArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 
 public class DefaultGameModeCommands {
@@ -25,18 +24,9 @@ public class DefaultGameModeCommands {
      * Sets the {@link net.minecraft.world.level.GameType} of the player who ran the command.
      */
     private static int setMode(CommandSourceStack commandSource, GameType gamemode) {
-        int i = 0;
         MinecraftServer minecraftServer = commandSource.getServer();
         minecraftServer.setDefaultGameType(gamemode);
-        GameType gameType = minecraftServer.getForcedGameType();
-        if (gameType != null) {
-            for (ServerPlayer serverPlayer : minecraftServer.getPlayerList().getPlayers()) {
-                if (serverPlayer.setGameMode(gameType)) {
-                    i++;
-                }
-            }
-        }
-
+        int i = minecraftServer.enforceGameTypeForPlayers(minecraftServer.getForcedGameType());
         commandSource.sendSuccess(() -> Component.translatable("commands.defaultgamemode.success", gamemode.getLongDisplayName()), true);
         return i;
     }

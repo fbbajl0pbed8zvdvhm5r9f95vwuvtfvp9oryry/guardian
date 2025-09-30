@@ -19,9 +19,10 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.resources.ResourceLocation;
+import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
@@ -431,8 +432,8 @@ public abstract class RenderType extends RenderStateShard {
         RenderType.CompositeState.builder()
             .setTextureState(
                 RenderStateShard.MultiTextureStateShard.builder()
-                    .add(TheEndPortalRenderer.END_SKY_LOCATION, false)
-                    .add(TheEndPortalRenderer.END_PORTAL_LOCATION, false)
+                    .add(AbstractEndPortalRenderer.END_SKY_LOCATION, false)
+                    .add(AbstractEndPortalRenderer.END_PORTAL_LOCATION, false)
                     .build()
             )
             .createCompositeState(false)
@@ -446,8 +447,8 @@ public abstract class RenderType extends RenderStateShard {
         RenderType.CompositeState.builder()
             .setTextureState(
                 RenderStateShard.MultiTextureStateShard.builder()
-                    .add(TheEndPortalRenderer.END_SKY_LOCATION, false)
-                    .add(TheEndPortalRenderer.END_PORTAL_LOCATION, false)
+                    .add(AbstractEndPortalRenderer.END_SKY_LOCATION, false)
+                    .add(AbstractEndPortalRenderer.END_PORTAL_LOCATION, false)
                     .build()
             )
             .createCompositeState(false)
@@ -515,48 +516,8 @@ public abstract class RenderType extends RenderStateShard {
         RenderPipelines.DEBUG_SECTION_QUADS,
         RenderType.CompositeState.builder().setLayeringState(VIEW_OFFSET_Z_LAYERING).createCompositeState(false)
     );
-    private static final Function<ResourceLocation, RenderType> OPAQUE_PARTICLE = Util.memoize(
-        texture -> create(
-            "opaque_particle",
-            1536,
-            false,
-            false,
-            RenderPipelines.OPAQUE_PARTICLE,
-            RenderType.CompositeState.builder()
-                .setTextureState(new RenderStateShard.TextureStateShard(texture, false))
-                .setLightmapState(LIGHTMAP)
-                .createCompositeState(false)
-        )
-    );
-    private static final Function<ResourceLocation, RenderType> TRANSLUCENT_PARTICLE = Util.memoize(
-        texture -> create(
-            "translucent_particle",
-            1536,
-            false,
-            false,
-            RenderPipelines.TRANSLUCENT_PARTICLE,
-            RenderType.CompositeState.builder()
-                .setTextureState(new RenderStateShard.TextureStateShard(texture, false))
-                .setOutputState(PARTICLES_TARGET)
-                .setLightmapState(LIGHTMAP)
-                .createCompositeState(false)
-        )
-    );
     private static final Function<ResourceLocation, RenderType> WEATHER_DEPTH_WRITE = createWeather(RenderPipelines.WEATHER_DEPTH_WRITE);
     private static final Function<ResourceLocation, RenderType> WEATHER_NO_DEPTH_WRITE = createWeather(RenderPipelines.WEATHER_NO_DEPTH_WRITE);
-    private static final RenderType SUNRISE_SUNSET = create(
-        "sunrise_sunset", 1536, false, false, RenderPipelines.SUNRISE_SUNSET, RenderType.CompositeState.builder().createCompositeState(false)
-    );
-    private static final Function<ResourceLocation, RenderType> CELESTIAL = Util.memoize(
-        texture -> create(
-            "celestial",
-            1536,
-            false,
-            false,
-            RenderPipelines.CELESTIAL,
-            RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(texture, false)).createCompositeState(false)
-        )
-    );
     private static final Function<ResourceLocation, RenderType> BLOCK_SCREEN_EFFECT = Util.memoize(
         texture -> create(
             "block_screen_effect",
@@ -568,13 +529,13 @@ public abstract class RenderType extends RenderStateShard {
         )
     );
     private static final Function<ResourceLocation, RenderType> FIRE_SCREEN_EFFECT = Util.memoize(
-        texture -> create(
+        resourceLocation -> create(
             "fire_screen_effect",
             1536,
             false,
             false,
             RenderPipelines.FIRE_SCREEN_EFFECT,
-            RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(texture, false)).createCompositeState(false)
+            RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false)).createCompositeState(false)
         )
     );
     private final int bufferSize;
@@ -851,14 +812,6 @@ public abstract class RenderType extends RenderStateShard {
         return DEBUG_SECTION_QUADS;
     }
 
-    public static RenderType opaqueParticle(ResourceLocation texture) {
-        return OPAQUE_PARTICLE.apply(texture);
-    }
-
-    public static RenderType translucentParticle(ResourceLocation texture) {
-        return TRANSLUCENT_PARTICLE.apply(texture);
-    }
-
     private static Function<ResourceLocation, RenderType> createWeather(RenderPipeline renderPipeline) {
         return Util.memoize(
             resourceLocation -> create(
@@ -878,14 +831,6 @@ public abstract class RenderType extends RenderStateShard {
 
     public static RenderType weather(ResourceLocation texture, boolean depthWrite) {
         return (depthWrite ? WEATHER_DEPTH_WRITE : WEATHER_NO_DEPTH_WRITE).apply(texture);
-    }
-
-    public static RenderType sunriseSunset() {
-        return SUNRISE_SUNSET;
-    }
-
-    public static RenderType celestial(ResourceLocation texture) {
-        return CELESTIAL.apply(texture);
     }
 
     public static RenderType blockScreenEffect(ResourceLocation texture) {
@@ -930,6 +875,8 @@ public abstract class RenderType extends RenderStateShard {
     public boolean isOutline() {
         return false;
     }
+
+    public abstract RenderPipeline pipeline();
 
     public boolean affectsCrumbling() {
         return this.affectsCrumbling;
@@ -1001,13 +948,18 @@ public abstract class RenderType extends RenderStateShard {
         }
 
         @Override
+        public RenderPipeline pipeline() {
+            return this.renderPipeline;
+        }
+
+        @Override
         public void draw(MeshData meshData) {
             this.setupRenderState();
             GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
                 .writeTransform(
                     RenderSystem.getModelViewMatrix(),
                     new Vector4f(1.0F, 1.0F, 1.0F, 1.0F),
-                    RenderSystem.getModelOffset(),
+                    new Vector3f(),
                     RenderSystem.getTextureMatrix(),
                     RenderSystem.getShaderLineWidth()
                 );

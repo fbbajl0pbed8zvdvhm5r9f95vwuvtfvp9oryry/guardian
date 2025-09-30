@@ -15,6 +15,7 @@ import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.LazyLoadedValue;
@@ -128,11 +129,11 @@ public class InputConstants {
     public static final int KEY_LALT = 342;
     public static final int KEY_LCONTROL = 341;
     public static final int KEY_LSHIFT = 340;
-    public static final int KEY_LWIN = 343;
+    public static final int KEY_LSUPER = 343;
     public static final int KEY_RALT = 346;
     public static final int KEY_RCONTROL = 345;
     public static final int KEY_RSHIFT = 344;
-    public static final int KEY_RWIN = 347;
+    public static final int KEY_RSUPER = 347;
     public static final int KEY_RETURN = 257;
     public static final int KEY_ESCAPE = 256;
     public static final int KEY_BACKSPACE = 259;
@@ -152,14 +153,19 @@ public class InputConstants {
     public static final int MOUSE_BUTTON_LEFT = 0;
     public static final int MOUSE_BUTTON_MIDDLE = 2;
     public static final int MOUSE_BUTTON_RIGHT = 1;
+    public static final int MOD_SHIFT = 1;
     public static final int MOD_CONTROL = 2;
+    public static final int MOD_ALT = 4;
+    public static final int MOD_SUPER = 8;
+    public static final int MOD_CAPS_LOCK = 16;
+    public static final int MOD_NUM_LOCK = 32;
     public static final int CURSOR = 208897;
     public static final int CURSOR_DISABLED = 212995;
     public static final int CURSOR_NORMAL = 212993;
     public static final InputConstants.Key UNKNOWN;
 
-    public static InputConstants.Key getKey(int keyCode, int scanCode) {
-        return keyCode == -1 ? InputConstants.Type.SCANCODE.getOrCreate(scanCode) : InputConstants.Type.KEYSYM.getOrCreate(keyCode);
+    public static InputConstants.Key getKey(KeyEvent event) {
+        return event.key() == -1 ? InputConstants.Type.SCANCODE.getOrCreate(event.scancode()) : InputConstants.Type.KEYSYM.getOrCreate(event.key());
     }
 
     public static InputConstants.Key getKey(String name) {
@@ -182,31 +188,31 @@ public class InputConstants {
         throw new IllegalArgumentException("Unknown key name: " + name);
     }
 
-    public static boolean isKeyDown(long window, int key) {
-        return GLFW.glfwGetKey(window, key) == 1;
+    public static boolean isKeyDown(Window window, int key) {
+        return GLFW.glfwGetKey(window.handle(), key) == 1;
     }
 
-    public static void setupKeyboardCallbacks(long window, GLFWKeyCallbackI keyCallback, GLFWCharModsCallbackI charModifierCallback) {
-        GLFW.glfwSetKeyCallback(window, keyCallback);
-        GLFW.glfwSetCharModsCallback(window, charModifierCallback);
+    public static void setupKeyboardCallbacks(Window window, GLFWKeyCallbackI keyCallback, GLFWCharModsCallbackI charModsCallback) {
+        GLFW.glfwSetKeyCallback(window.handle(), keyCallback);
+        GLFW.glfwSetCharModsCallback(window.handle(), charModsCallback);
     }
 
     public static void setupMouseCallbacks(
-        long window,
-        GLFWCursorPosCallbackI cursorPositionCallback,
+        Window window,
+        GLFWCursorPosCallbackI cursorPosCallback,
         GLFWMouseButtonCallbackI mouseButtonCallback,
         GLFWScrollCallbackI scrollCallback,
-        GLFWDropCallbackI dragAndDropCallback
+        GLFWDropCallbackI dropCallback
     ) {
-        GLFW.glfwSetCursorPosCallback(window, cursorPositionCallback);
-        GLFW.glfwSetMouseButtonCallback(window, mouseButtonCallback);
-        GLFW.glfwSetScrollCallback(window, scrollCallback);
-        GLFW.glfwSetDropCallback(window, dragAndDropCallback);
+        GLFW.glfwSetCursorPosCallback(window.handle(), cursorPosCallback);
+        GLFW.glfwSetMouseButtonCallback(window.handle(), mouseButtonCallback);
+        GLFW.glfwSetScrollCallback(window.handle(), scrollCallback);
+        GLFW.glfwSetDropCallback(window.handle(), dropCallback);
     }
 
-    public static void grabOrReleaseMouse(long window, int cursorValue, double xPos, double yPos) {
-        GLFW.glfwSetCursorPos(window, xPos, yPos);
-        GLFW.glfwSetInputMode(window, 208897, cursorValue);
+    public static void grabOrReleaseMouse(Window window, int inputMode, double mouseX, double mouseY) {
+        GLFW.glfwSetCursorPos(window.handle(), mouseX, mouseY);
+        GLFW.glfwSetInputMode(window.handle(), 208897, inputMode);
     }
 
     public static boolean isRawMouseInputSupported() {
@@ -217,9 +223,9 @@ public class InputConstants {
         }
     }
 
-    public static void updateRawMouseInput(long window, boolean enableRawMouseMotion) {
+    public static void updateRawMouseInput(Window window, boolean rawMouseInput) {
         if (isRawMouseInputSupported()) {
-            GLFW.glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, enableRawMouseMotion ? 1 : 0);
+            GLFW.glfwSetInputMode(window.handle(), GLFW_RAW_MOUSE_MOTION, rawMouseInput ? 1 : 0);
         }
     }
 

@@ -40,6 +40,7 @@ public class EntitySelector {
     private final boolean includesEntities;
     private final boolean worldLimited;
     private final List<Predicate<Entity>> contextFreePredicates;
+    @Nullable
     private final MinMaxBounds.Doubles range;
     private final Function<Vec3, Vec3> position;
     @Nullable
@@ -58,7 +59,7 @@ public class EntitySelector {
         boolean includesEntities,
         boolean worldLimited,
         List<Predicate<Entity>> contextFreePredicates,
-        MinMaxBounds.Doubles range,
+        @Nullable MinMaxBounds.Doubles range,
         Function<Vec3, Vec3> position,
         @Nullable AABB aabb,
         BiConsumer<Vec3, List<? extends Entity>> order,
@@ -238,7 +239,7 @@ public class EntitySelector {
     private Predicate<Entity> getPredicate(Vec3 pos, @Nullable AABB box, @Nullable FeatureFlagSet enabledFeatures) {
         boolean bl = enabledFeatures != null;
         boolean bl2 = box != null;
-        boolean bl3 = !this.range.isAny();
+        boolean bl3 = this.range != null;
         int i = (bl ? 1 : 0) + (bl2 ? 1 : 0) + (bl3 ? 1 : 0);
         List<Predicate<Entity>> list;
         if (i == 0) {

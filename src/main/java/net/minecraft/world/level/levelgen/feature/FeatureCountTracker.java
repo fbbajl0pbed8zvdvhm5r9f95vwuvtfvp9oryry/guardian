@@ -13,7 +13,6 @@ import java.util.concurrent.TimeUnit;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -63,19 +62,17 @@ public class FeatureCountTracker {
                     Registry<PlacedFeature> registry = serverLevel.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
                     String string2 = (bl ? "running" : "dead") + " " + string;
                     Integer integer = levelData.chunksWithFeatures().getValue();
-                    LOGGER.debug(string2 + " total_chunks: " + integer);
+                    LOGGER.debug("{} total_chunks: {}", string2, integer);
                     levelData.featureData()
                         .forEach(
                             (featureData, integer2) -> LOGGER.debug(
-                                string2
-                                    + " "
-                                    + String.format(Locale.ROOT, "%10d ", integer2)
-                                    + String.format(Locale.ROOT, "%10f ", (double)integer2.intValue() / integer.intValue())
-                                    + featureData.topFeature().flatMap(registry::getResourceKey).<ResourceLocation>map(ResourceKey::location)
-                                    + " "
-                                    + featureData.feature().feature()
-                                    + " "
-                                    + featureData.feature()
+                                "{} {} {} {} {} {}",
+                                string2,
+                                String.format(Locale.ROOT, "%10d", integer2),
+                                String.format(Locale.ROOT, "%10f", (double)integer2.intValue() / integer.intValue()),
+                                featureData.topFeature().flatMap(registry::getResourceKey).map(ResourceKey::location),
+                                featureData.feature().feature(),
+                                featureData.feature()
                             )
                         );
                 }

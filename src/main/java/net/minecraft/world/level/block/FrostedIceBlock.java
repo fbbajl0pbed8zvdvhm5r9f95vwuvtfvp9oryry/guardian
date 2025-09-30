@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -42,21 +43,24 @@ public class FrostedIceBlock extends IceBlock {
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if ((random.nextInt(3) == 0 || this.fewerNeigboursThan(level, pos, 4))
-            && level.getMaxLocalRawBrightness(pos) > 11 - state.getValue(AGE) - state.getLightBlock()
-            && this.slightlyMelt(state, level, pos)) {
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        if (random.nextInt(3) == 0 || this.fewerNeigboursThan(level, pos, 4)) {
+            int i = level.dimension() == Level.END ? level.getBrightness(LightLayer.BLOCK, pos) : level.getMaxLocalRawBrightness(pos);
+            if (i > 11 - state.getValue(AGE) - state.getLightBlock() && this.slightlyMelt(state, level, pos)) {
+                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-            for (Direction direction : Direction.values()) {
-                mutableBlockPos.setWithOffset(pos, direction);
-                BlockState blockState = level.getBlockState(mutableBlockPos);
-                if (blockState.is(this) && !this.slightlyMelt(blockState, level, mutableBlockPos)) {
-                    level.scheduleTick(mutableBlockPos, this, Mth.nextInt(random, 20, 40));
+                for (Direction direction : Direction.values()) {
+                    mutableBlockPos.setWithOffset(pos, direction);
+                    BlockState blockState = level.getBlockState(mutableBlockPos);
+                    if (blockState.is(this) && !this.slightlyMelt(blockState, level, mutableBlockPos)) {
+                        level.scheduleTick(mutableBlockPos, this, Mth.nextInt(random, 20, 40));
+                    }
                 }
+
+                return;
             }
-        } else {
-            level.scheduleTick(pos, this, Mth.nextInt(random, 20, 40));
         }
+
+        level.scheduleTick(pos, this, Mth.nextInt(random, 20, 40));
     }
 
     private boolean slightlyMelt(BlockState state, Level level, BlockPos pos) {

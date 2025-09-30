@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -63,6 +64,7 @@ public class GameModeSwitcherScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        this.slots.clear();
         this.currentlyHovered = this.previousHovered;
 
         for (int i = 0; i < GameModeSwitcherScreen.GameModeIcon.VALUES.length; i++) {
@@ -114,7 +116,7 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private static void switchToHoveredGameMode(Minecraft minecraft, GameModeSwitcherScreen.GameModeIcon gameModeIcon) {
-        if (minecraft.gameMode != null && minecraft.player != null) {
+        if (minecraft.canSwitchGameMode()) {
             GameModeSwitcherScreen.GameModeIcon gameModeIcon2 = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
             if (minecraft.player.hasPermissions(2) && gameModeIcon != gameModeIcon2) {
                 minecraft.player.connection.send(new ServerboundChangeGameModePacket(gameModeIcon.mode));
@@ -123,7 +125,7 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private boolean checkToClose() {
-        if (!InputConstants.isKeyDown(this.minecraft.getWindow().getWindow(), 292)) {
+        if (!InputConstants.isKeyDown(this.minecraft.getWindow(), 292)) {
             this.switchToHoveredGameMode();
             this.minecraft.setScreen(null);
             return true;
@@ -132,23 +134,14 @@ public class GameModeSwitcherScreen extends Screen {
         }
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 293) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == 293) {
             this.setFirstMousePos = false;
             this.currentlyHovered = this.currentlyHovered.getNext();
             return true;
         } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(event);
         }
     }
 

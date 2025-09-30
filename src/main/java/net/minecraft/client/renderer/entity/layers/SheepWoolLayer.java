@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
@@ -9,8 +8,8 @@ import net.minecraft.client.model.SheepFurModel;
 import net.minecraft.client.model.SheepModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
@@ -28,18 +27,27 @@ public class SheepWoolLayer extends RenderLayer<SheepRenderState, SheepModel> {
         this.babyModel = new SheepFurModel(modelSet.bakeLayer(ModelLayers.SHEEP_BABY_WOOL));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, SheepRenderState renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, SheepRenderState renderState, float yRot, float xRot) {
         if (!renderState.isSheared) {
             EntityModel<SheepRenderState> entityModel = renderState.isBaby ? this.babyModel : this.adultModel;
             if (renderState.isInvisible) {
-                if (renderState.appearsGlowing) {
-                    entityModel.setupAnim(renderState);
-                    VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.outline(SHEEP_WOOL_LOCATION));
-                    entityModel.renderToBuffer(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(renderState, 0.0F), -16777216);
+                if (renderState.appearsGlowing()) {
+                    nodeCollector.submitModel(
+                        entityModel,
+                        renderState,
+                        poseStack,
+                        RenderType.outline(SHEEP_WOOL_LOCATION),
+                        packedLight,
+                        LivingEntityRenderer.getOverlayCoords(renderState, 0.0F),
+                        -16777216,
+                        null,
+                        renderState.outlineColor,
+                        null
+                    );
                 }
             } else {
                 coloredCutoutModelCopyLayerRender(
-                    entityModel, SHEEP_WOOL_LOCATION, poseStack, bufferSource, packedLight, renderState, renderState.getWoolColor()
+                    entityModel, SHEEP_WOOL_LOCATION, poseStack, nodeCollector, packedLight, renderState, renderState.getWoolColor(), 0
                 );
             }
         }

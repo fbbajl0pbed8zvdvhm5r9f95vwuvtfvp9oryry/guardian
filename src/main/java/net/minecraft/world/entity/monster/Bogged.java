@@ -76,7 +76,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
             if (this.level() instanceof ServerLevel serverLevel) {
                 this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemStack.hurtAndBreak(1, player, getSlotForHand(hand));
+                itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
             }
 
             return InteractionResult.SUCCESS;
@@ -134,7 +134,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
 
     private void spawnShearedMushrooms(ServerLevel level, ItemStack stack) {
         this.dropFromShearingLootTable(
-            level, BuiltInLootTables.BOGGED_SHEAR, stack, (serverLevel, itemStack) -> this.spawnAtLocation(serverLevel, itemStack, (float)this.getBbHeight())
+            level, BuiltInLootTables.BOGGED_SHEAR, stack, (serverLevel, itemStack) -> this.spawnAtLocation(serverLevel, itemStack, this.getBbHeight())
         );
     }
 

@@ -79,14 +79,14 @@ public class PistonBaseBlock extends DirectionalBlock {
      */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.checkIfExtend(level, pos, state);
         }
     }
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.checkIfExtend(level, pos, state);
         }
     }
@@ -94,7 +94,7 @@ public class PistonBaseBlock extends DirectionalBlock {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         if (!oldState.is(state.getBlock())) {
-            if (!level.isClientSide && level.getBlockEntity(pos) == null) {
+            if (!level.isClientSide() && level.getBlockEntity(pos) == null) {
                 this.checkIfExtend(level, pos, state);
             }
         }
@@ -161,7 +161,7 @@ public class PistonBaseBlock extends DirectionalBlock {
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
         Direction direction = state.getValue(FACING);
         BlockState blockState = state.setValue(EXTENDED, true);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             boolean bl = this.getNeighborSignal(level, pos, direction);
             if (bl && (id == 1 || id == 2)) {
                 level.setBlock(pos, blockState, 2);

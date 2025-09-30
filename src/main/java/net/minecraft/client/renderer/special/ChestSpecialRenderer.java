@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -9,12 +8,12 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ChestModel;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;
@@ -25,23 +24,44 @@ public class ChestSpecialRenderer implements NoDataSpecialModelRenderer {
     public static final ResourceLocation NORMAL_CHEST_TEXTURE = ResourceLocation.withDefaultNamespace("normal");
     public static final ResourceLocation TRAPPED_CHEST_TEXTURE = ResourceLocation.withDefaultNamespace("trapped");
     public static final ResourceLocation ENDER_CHEST_TEXTURE = ResourceLocation.withDefaultNamespace("ender");
+    public static final ResourceLocation COPPER_CHEST_TEXTURE = ResourceLocation.withDefaultNamespace("copper");
+    public static final ResourceLocation EXPOSED_COPPER_CHEST_TEXTURE = ResourceLocation.withDefaultNamespace("copper_exposed");
+    public static final ResourceLocation WEATHERED_COPPER_CHEST_TEXTURE = ResourceLocation.withDefaultNamespace("copper_weathered");
+    public static final ResourceLocation OXIDIZED_COPPER_CHEST_TEXTURE = ResourceLocation.withDefaultNamespace("copper_oxidized");
+    private final MaterialSet materials;
     private final ChestModel model;
     private final Material material;
     private final float openness;
 
-    public ChestSpecialRenderer(ChestModel model, Material material, float openness) {
+    public ChestSpecialRenderer(MaterialSet materials, ChestModel model, Material material, float openness) {
+        this.materials = materials;
         this.model = model;
         this.material = material;
         this.openness = openness;
     }
 
     @Override
-    public void render(
-        ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, boolean hasFoilType
+    public void submit(
+        ItemDisplayContext displayContext,
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        int packedOverlay,
+        boolean hasFoil,
+        int outlineColor
     ) {
-        VertexConsumer vertexConsumer = this.material.buffer(bufferSource, RenderType::entitySolid);
-        this.model.setupAnim(this.openness);
-        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
+        nodeCollector.submitModel(
+            this.model,
+            this.openness,
+            poseStack,
+            this.material.renderType(RenderType::entitySolid),
+            packedLight,
+            packedOverlay,
+            -1,
+            this.materials.get(this.material),
+            outlineColor,
+            null
+        );
     }
 
     @Override
@@ -71,10 +91,10 @@ public class ChestSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
-            ChestModel chestModel = new ChestModel(modelSet.bakeLayer(ModelLayers.CHEST));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+            ChestModel chestModel = new ChestModel(context.entityModelSet().bakeLayer(ModelLayers.CHEST));
             Material material = Sheets.CHEST_MAPPER.apply(this.texture);
-            return new ChestSpecialRenderer(chestModel, material, this.openness);
+            return new ChestSpecialRenderer(context.materials(), chestModel, material, this.openness);
         }
     }
 }

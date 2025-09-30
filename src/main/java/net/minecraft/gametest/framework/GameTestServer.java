@@ -9,8 +9,11 @@ import com.mojang.serialization.Lifecycle;
 import java.net.Proxy;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
@@ -35,9 +38,13 @@ import net.minecraft.server.Services;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.progress.LoggerChunkProgressListener;
+import net.minecraft.server.level.progress.LoggingLevelLoadListener;
+import net.minecraft.server.notifications.EmptyNotificationService;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.server.players.ProfileResolver;
+import net.minecraft.server.players.UserNameToIdResolver;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.util.debugchart.SampleLogger;
@@ -54,6 +61,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import org.slf4j.Logger;
@@ -62,7 +70,9 @@ public class GameTestServer extends MinecraftServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int PROGRESS_REPORT_INTERVAL = 20;
     private static final int TEST_POSITION_RANGE = 14999992;
-    private static final Services NO_SERVICES = new Services(null, ServicesKeySet.EMPTY, null, null);
+    private static final Services NO_SERVICES = new Services(
+        null, ServicesKeySet.EMPTY, null, new GameTestServer.MockUserNameToIdResolver(), new GameTestServer.MockProfileResolver()
+    );
     private static final FeatureFlagSet ENABLED_FEATURES = FeatureFlags.REGISTRY
         .allFlags()
         .subtract(FeatureFlagSet.of(FeatureFlags.REDSTONE_EXPERIMENTS, FeatureFlags.MINECART_IMPROVEMENTS));
@@ -140,7 +150,7 @@ public class GameTestServer extends MinecraftServer {
             Proxy.NO_PROXY,
             DataFixers.getDataFixer(),
             NO_SERVICES,
-            LoggerChunkProgressListener::createFromGameruleRadius
+            LoggingLevelLoadListener.forDedicatedServer()
         );
         this.testSelection = testSelection;
         this.verify = verify;
@@ -151,7 +161,7 @@ public class GameTestServer extends MinecraftServer {
      */
     @Override
     public boolean initServer() {
-        this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, 1) {});
+        this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, new EmptyNotificationService()) {});
         this.loadLevel();
         ServerLevel serverLevel = this.overworld();
         this.testBatches = this.evaluateTestsToRun(serverLevel);
@@ -288,7 +298,7 @@ public class GameTestServer extends MinecraftServer {
         BlockPos blockPos = new BlockPos(
             serverLevel.random.nextIntBetweenInclusive(-14999992, 14999992), -59, serverLevel.random.nextIntBetweenInclusive(-14999992, 14999992)
         );
-        serverLevel.setDefaultSpawnPos(blockPos, 0.0F);
+        serverLevel.setRespawnData(LevelData.RespawnData.of(serverLevel.dimension(), blockPos, 0.0F, 0.0F));
         GameTestRunner gameTestRunner = GameTestRunner.Builder.fromBatches(this.testBatches, serverLevel)
             .newStructureSpawner(new StructureGridSpawner(blockPos, 8, false))
             .build();
@@ -313,7 +323,7 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public int getOperatorUserPermissionLevel() {
+    public int operatorUserPermissionLevel() {
         return 0;
     }
 
@@ -353,6 +363,11 @@ public class GameTestServer extends MinecraftServer {
         return true;
     }
 
+    @Override
+    public boolean isSpawnerBlockEnabled() {
+        return true;
+    }
+
     /**
      * Returns {@code true} if this integrated server is open to LAN
      */
@@ -367,8 +382,56 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isSingleplayerOwner(GameProfile profile) {
+    public boolean isSingleplayerOwner(NameAndId player) {
         return false;
+    }
+
+    @Override
+    public int getMaxPlayers() {
+        return 1;
+    }
+
+    static class MockProfileResolver implements ProfileResolver {
+        @Override
+        public Optional<GameProfile> fetchByName(String name) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<GameProfile> fetchById(UUID id) {
+            return Optional.empty();
+        }
+    }
+
+    static class MockUserNameToIdResolver implements UserNameToIdResolver {
+        private final Set<NameAndId> savedIds = new HashSet<>();
+
+        @Override
+        public void add(NameAndId nameAndId) {
+            this.savedIds.add(nameAndId);
+        }
+
+        @Override
+        public Optional<NameAndId> get(String username) {
+            return this.savedIds
+                .stream()
+                .filter(nameAndId -> nameAndId.name().equals(username))
+                .findFirst()
+                .or(() -> Optional.of(NameAndId.createOffline(username)));
+        }
+
+        @Override
+        public Optional<NameAndId> get(UUID uuid) {
+            return this.savedIds.stream().filter(nameAndId -> nameAndId.id().equals(uuid)).findFirst();
+        }
+
+        @Override
+        public void resolveOfflineUsers(boolean resolveOfflineUsers) {
+        }
+
+        @Override
+        public void save() {
+        }
     }
 }
 

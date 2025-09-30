@@ -30,11 +30,9 @@ import net.minecraft.world.level.validation.DirectoryValidator;
 @Environment(EnvType.CLIENT)
 public class ClientPackSource extends BuiltInPackSource {
     private static final PackMetadataSection VERSION_METADATA_SECTION = new PackMetadataSection(
-        Component.translatable("resourcePack.vanilla.description"),
-        SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES),
-        Optional.empty()
+        Component.translatable("resourcePack.vanilla.description"), SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES).minorRange()
     );
-    private static final BuiltInMetadata BUILT_IN_METADATA = BuiltInMetadata.of(PackMetadataSection.TYPE, VERSION_METADATA_SECTION);
+    private static final BuiltInMetadata BUILT_IN_METADATA = BuiltInMetadata.of(PackMetadataSection.CLIENT_TYPE, VERSION_METADATA_SECTION);
     public static final String HIGH_CONTRAST_PACK = "high_contrast";
     private static final Map<String, Component> SPECIAL_PACK_NAMES = Map.of(
         "programmer_art",

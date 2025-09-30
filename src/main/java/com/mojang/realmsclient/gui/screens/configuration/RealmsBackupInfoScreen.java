@@ -43,7 +43,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
 
     @Override
     protected void repositionElements() {
-        this.backupInfoList.setSize(this.width, this.layout.getContentHeight());
+        this.backupInfoList.updateSize(this.width, this.layout);
         this.layout.arrangeElements();
     }
 
@@ -117,12 +117,14 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(
-            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-        ) {
-            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.translateKey(this.key), left, top, -6250336);
+        public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.translateKey(this.key), this.getContentX(), this.getContentY(), -6250336);
             guiGraphics.drawString(
-                RealmsBackupInfoScreen.this.font, RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value), left, top + 12, -1
+                RealmsBackupInfoScreen.this.font,
+                RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value),
+                this.getContentX(),
+                this.getContentY() + 12,
+                -1
             );
         }
 

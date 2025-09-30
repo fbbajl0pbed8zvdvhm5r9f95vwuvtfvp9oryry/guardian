@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.ints.IntArrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public interface VertexSorting {
@@ -15,17 +16,18 @@ public interface VertexSorting {
         return byDistance(new Vector3f(x, y, z));
     }
 
-    static VertexSorting byDistance(Vector3f vector) {
-        return byDistance(vector::distanceSquared);
+    static VertexSorting byDistance(Vector3fc origin) {
+        return byDistance(origin::distanceSquared);
     }
 
     static VertexSorting byDistance(VertexSorting.DistanceFunction distanceFunction) {
-        return vector3fs -> {
-            float[] fs = new float[vector3fs.length];
-            int[] is = new int[vector3fs.length];
+        return compactVectorArray -> {
+            Vector3f vector3f = new Vector3f();
+            float[] fs = new float[compactVectorArray.size()];
+            int[] is = new int[compactVectorArray.size()];
 
-            for (int i = 0; i < vector3fs.length; is[i] = i++) {
-                fs[i] = distanceFunction.apply(vector3fs[i]);
+            for (int i = 0; i < compactVectorArray.size(); is[i] = i++) {
+                fs[i] = distanceFunction.apply(compactVectorArray.get(i, vector3f));
             }
 
             IntArrays.mergeSort(is, (ix, j) -> Floats.compare(fs[j], fs[ix]));
@@ -33,8 +35,9 @@ public interface VertexSorting {
         };
     }
 
-    int[] sort(Vector3f[] vectors);
+    int[] sort(CompactVectorArray vectors);
 
+    @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface DistanceFunction {
         float apply(Vector3f vector);

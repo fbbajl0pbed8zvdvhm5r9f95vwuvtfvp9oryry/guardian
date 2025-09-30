@@ -126,7 +126,10 @@ public abstract class BiomeSource implements BiomeResolver {
         int o = n;
 
         while (o <= k) {
-            for (int p = SharedConstants.debugGenerateSquareTerrainWithoutNoise ? 0 : -o; p <= o; p += increment) {
+            for (int p = !SharedConstants.DEBUG_ONLY_GENERATE_HALF_THE_WORLD && !SharedConstants.debugGenerateSquareTerrainWithoutNoise ? -o : 0;
+                p <= o;
+                p += increment
+            ) {
                 boolean bl = Math.abs(p) == o;
 
                 for (int q = -o; q <= o; q += increment) {

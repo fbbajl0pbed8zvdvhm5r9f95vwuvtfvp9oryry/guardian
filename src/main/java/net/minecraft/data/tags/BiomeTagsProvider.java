@@ -168,6 +168,7 @@ public class BiomeTagsProvider extends KeyTagProvider<Biome> {
             .add(Biomes.ERODED_BADLANDS)
             .add(Biomes.WOODED_BADLANDS)
             .add(Biomes.MEADOW)
+            .add(Biomes.CHERRY_GROVE)
             .add(Biomes.GROVE)
             .add(Biomes.SNOWY_SLOPES)
             .add(Biomes.FROZEN_PEAKS)

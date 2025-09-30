@@ -40,14 +40,14 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.font.glyphs.BakedGlyph;
+import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.OversizedItemRenderer;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.gui.render.state.BlitRenderState;
-import net.minecraft.client.gui.render.state.GlyphEffectRenderState;
 import net.minecraft.client.gui.render.state.GlyphRenderState;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.gui.render.state.GuiItemRenderState;
@@ -58,6 +58,8 @@ import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
@@ -73,7 +75,7 @@ import org.slf4j.Logger;
 public class GuiRenderer implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final float MAX_GUI_Z = 10000.0F;
-    private static final float MIN_GUI_Z = 0.0F;
+    public static final float MIN_GUI_Z = 0.0F;
     private static final float GUI_Z_NEAR = 1000.0F;
     public static final int GUI_3D_Z_FAR = 1000;
     public static final int GUI_3D_Z_NEAR = -1000;
@@ -104,6 +106,8 @@ public class GuiRenderer implements AutoCloseable {
     private final CachedOrthoProjectionMatrixBuffer guiProjectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer("gui", 1000.0F, 11000.0F, true);
     private final CachedOrthoProjectionMatrixBuffer itemsProjectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer("items", -1000.0F, 1000.0F, true);
     private final MultiBufferSource.BufferSource bufferSource;
+    private final SubmitNodeCollector submitNodeCollector;
+    private final FeatureRenderDispatcher featureRenderDispatcher;
     private final Map<Class<? extends PictureInPictureRenderState>, PictureInPictureRenderer<?>> pictureInPictureRenderers;
     @Nullable
     private GpuTexture itemsAtlas;
@@ -126,9 +130,17 @@ public class GuiRenderer implements AutoCloseable {
     @Nullable
     private BufferBuilder bufferBuilder = null;
 
-    public GuiRenderer(GuiRenderState renderState, MultiBufferSource.BufferSource bufferSource, List<PictureInPictureRenderer<?>> pictureInPictureRenderers) {
+    public GuiRenderer(
+        GuiRenderState renderState,
+        MultiBufferSource.BufferSource bufferSource,
+        SubmitNodeCollector submitNodeCollector,
+        FeatureRenderDispatcher featureRenderDispatcher,
+        List<PictureInPictureRenderer<?>> pictureInPictureRenderers
+    ) {
         this.renderState = renderState;
         this.bufferSource = bufferSource;
+        this.submitNodeCollector = submitNodeCollector;
+        this.featureRenderDispatcher = featureRenderDispatcher;
         Builder<Class<? extends PictureInPictureRenderState>, PictureInPictureRenderer<?>> builder = ImmutableMap.builder();
 
         for (PictureInPictureRenderer<?> pictureInPictureRenderer : pictureInPictureRenderers) {
@@ -155,6 +167,10 @@ public class GuiRenderer implements AutoCloseable {
         this.renderState.reset();
         this.firstDrawIndexAfterBlur = Integer.MAX_VALUE;
         this.clearUnusedOversizedItemRenderers();
+        if (SharedConstants.DEBUG_SHUFFLE_UI_RENDERING_ORDER) {
+            RenderPipeline.updateSortKeySeed();
+            TextureSetup.updateSortKeySeed();
+        }
     }
 
     private void clearUnusedOversizedItemRenderers() {
@@ -272,7 +288,7 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void addElementToMesh(GuiElementRenderState renderState, int layer) {
+    private void addElementToMesh(GuiElementRenderState renderState) {
         RenderPipeline renderPipeline = renderState.pipeline();
         TextureSetup textureSetup = renderState.textureSetup();
         ScreenRectangle screenRectangle = renderState.scissorArea();
@@ -289,7 +305,7 @@ public class GuiRenderer implements AutoCloseable {
             this.previousScissorArea = screenRectangle;
         }
 
-        renderState.buildVertices(this.bufferBuilder, 0.0F + layer);
+        renderState.buildVertices(this.bufferBuilder);
     }
 
     private void prepareText() {
@@ -298,17 +314,17 @@ public class GuiRenderer implements AutoCloseable {
             final ScreenRectangle screenRectangle = renderState.scissor;
             renderState.ensurePrepared().visit(new Font.GlyphVisitor() {
                 @Override
-                public void acceptGlyph(BakedGlyph.GlyphInstance glyph) {
-                    if (glyph.glyph().textureView() != null) {
-                        GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2f, glyph, screenRectangle));
-                    }
+                public void acceptGlyph(TextRenderable glyph) {
+                    this.accept(glyph);
                 }
 
                 @Override
-                public void acceptEffect(BakedGlyph glyph, BakedGlyph.Effect effect) {
-                    if (glyph.textureView() != null) {
-                        GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphEffectRenderState(matrix3x2f, glyph, effect, screenRectangle));
-                    }
+                public void acceptEffect(TextRenderable effect) {
+                    this.accept(effect);
+                }
+
+                private void accept(TextRenderable textRenderable) {
+                    GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2f, textRenderable, screenRectangle));
                 }
             });
         });
@@ -426,7 +442,8 @@ public class GuiRenderer implements AutoCloseable {
         }
 
         RenderSystem.enableScissorForRenderTypeDraws(x, this.itemsAtlas.getHeight(0) - y - size, size, size);
-        renderState.render(poseStack, this.bufferSource, 15728880, OverlayTexture.NO_OVERLAY);
+        renderState.submit(poseStack, this.submitNodeCollector, 15728880, OverlayTexture.NO_OVERLAY, 0);
+        this.featureRenderDispatcher.renderAllFeatures();
         this.bufferSource.endBatch();
         RenderSystem.disableScissorForRenderTypeDraws();
         poseStack.popPose();
@@ -537,8 +554,10 @@ public class GuiRenderer implements AutoCloseable {
     }
 
     private void recordMesh(BufferBuilder bufferBuilder, RenderPipeline pipeline, TextureSetup textureSetup, @Nullable ScreenRectangle scissorArea) {
-        MeshData meshData = bufferBuilder.buildOrThrow();
-        this.meshesToDraw.add(new GuiRenderer.MeshToDraw(meshData, pipeline, textureSetup, scissorArea));
+        MeshData meshData = bufferBuilder.build();
+        if (meshData != null) {
+            this.meshesToDraw.add(new GuiRenderer.MeshToDraw(meshData, pipeline, textureSetup, scissorArea));
+        }
     }
 
     private void recordDraws() {
@@ -644,7 +663,7 @@ public class GuiRenderer implements AutoCloseable {
         return new BufferBuilder(this.byteBufferBuilder, pipeline.getVertexFormatMode(), pipeline.getVertexFormat());
     }
 
-    private boolean scissorChanged(@Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle oldScissorArea) {
+    private boolean scissorChanged(ScreenRectangle scissorArea, @Nullable ScreenRectangle oldScissorArea) {
         if (scissorArea == oldScissorArea) {
             return false;
         } else {

@@ -33,6 +33,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.commands.Commands;
@@ -100,7 +102,7 @@ public class CommandSuggestions {
         this.suggestionLineLimit = suggestionLineLimit;
         this.anchorToBottom = anchorToBottom;
         this.fillColor = fillColor;
-        input.setFormatter(this::formatChat);
+        input.addFormatter(this::formatChat);
     }
 
     public void setAllowSuggestions(boolean autoSuggest) {
@@ -114,13 +116,13 @@ public class CommandSuggestions {
         this.allowHiding = allowHiding;
     }
 
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         boolean bl = this.suggestions != null;
-        if (bl && this.suggestions.keyPressed(keyCode, scanCode, modifiers)) {
+        if (bl && this.suggestions.keyPressed(event)) {
             return true;
         }
 
-        if (this.screen.getFocused() != this.input || keyCode != 258 || this.allowHiding && !bl) {
+        if (this.screen.getFocused() != this.input || !event.isCycleFocus() || this.allowHiding && !bl) {
             return false;
         }
 
@@ -132,8 +134,8 @@ public class CommandSuggestions {
         return this.suggestions != null && this.suggestions.mouseScrolled(Mth.clamp(delta, -1.0, 1.0));
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
-        return this.suggestions != null && this.suggestions.mouseClicked((int)mouseX, (int)mouseY, mouseButton);
+    public boolean mouseClicked(MouseButtonEvent event) {
+        return this.suggestions != null && this.suggestions.mouseClicked((int)event.x(), (int)event.y());
     }
 
     public void showSuggestions(boolean narrateFirstSuggestion) {
@@ -274,7 +276,12 @@ public class CommandSuggestions {
                 }
 
                 if (i > 0) {
-                    this.commandUsage.add(getExceptionMessage(CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create()));
+                    this.commandUsage
+                        .add(
+                            getExceptionMessage(
+                                CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(this.currentParse.getReader())
+                            )
+                        );
                 }
             } else if (this.currentParse.getReader().canRead()) {
                 bl = true;
@@ -324,8 +331,9 @@ public class CommandSuggestions {
         }
     }
 
+    @Nullable
     private FormattedCharSequence formatChat(String command, int maxLength) {
-        return this.currentParse != null ? formatText(this.currentParse, command, maxLength) : FormattedCharSequence.forward(command, Style.EMPTY);
+        return this.currentParse != null ? formatText(this.currentParse, command, maxLength) : null;
     }
 
     @Nullable
@@ -508,7 +516,7 @@ public class CommandSuggestions {
             }
         }
 
-        public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        public boolean mouseClicked(int mouseX, int mouseY) {
             if (!this.rect.contains(mouseX, mouseY)) {
                 return false;
             }
@@ -533,27 +541,27 @@ public class CommandSuggestions {
             }
         }
 
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (keyCode == 265) {
+        public boolean keyPressed(KeyEvent event) {
+            if (event.isUp()) {
                 this.cycle(-1);
                 this.tabCycles = false;
                 return true;
             }
 
-            if (keyCode == 264) {
+            if (event.isDown()) {
                 this.cycle(1);
                 this.tabCycles = false;
                 return true;
             }
 
-            if (keyCode == 258) {
+            if (event.isCycleFocus()) {
                 if (this.tabCycles) {
-                    this.cycle(Screen.hasShiftDown() ? -1 : 1);
+                    this.cycle(event.hasShiftDown() ? -1 : 1);
                 }
 
                 this.useSuggestion();
                 return true;
-            } else if (keyCode == 256) {
+            } else if (event.isEscape()) {
                 CommandSuggestions.this.hide();
                 CommandSuggestions.this.input.setSuggestion(null);
                 return true;

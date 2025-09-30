@@ -61,7 +61,7 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             BlockState blockState = state.cycle(POWERED);
             if (blockState.getValue(POWERED)) {
                 makeParticle(blockState, level, pos, 1.0F);

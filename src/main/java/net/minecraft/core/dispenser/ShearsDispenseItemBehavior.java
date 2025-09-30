@@ -22,7 +22,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
         ServerLevel serverLevel = blockSource.level();
         if (!serverLevel.isClientSide()) {
             BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
-            this.setSuccess(tryShearBeehive(serverLevel, blockPos) || tryShearEntity(serverLevel, blockPos, item));
+            this.setSuccess(tryShearBeehive(serverLevel, item, blockPos) || tryShearEntity(serverLevel, blockPos, item));
             if (this.isSuccess()) {
                 item.hurtAndBreak(1, serverLevel, null, itemx -> {});
             }
@@ -31,7 +31,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
         return item;
     }
 
-    private static boolean tryShearBeehive(ServerLevel level, BlockPos pos) {
+    private static boolean tryShearBeehive(ServerLevel level, ItemStack stack, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
         if (blockState.is(
             BlockTags.BEEHIVES, blockStateBase -> blockStateBase.hasProperty(BeehiveBlock.HONEY_LEVEL) && blockStateBase.getBlock() instanceof BeehiveBlock
@@ -39,7 +39,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
             int i = blockState.getValue(BeehiveBlock.HONEY_LEVEL);
             if (i >= 5) {
                 level.playSound(null, pos, SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
-                BeehiveBlock.dropHoneycomb(level, pos);
+                BeehiveBlock.dropHoneycomb(level, stack, blockState, level.getBlockEntity(pos), null, pos);
                 ((BeehiveBlock)blockState.getBlock())
                     .releaseBeesAndResetHoneyLevel(level, blockState, pos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
                 level.gameEvent(null, GameEvent.SHEAR, pos);

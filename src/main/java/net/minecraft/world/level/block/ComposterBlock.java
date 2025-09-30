@@ -250,7 +250,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     ) {
         int i = state.getValue(LEVEL);
         if (i < 8 && COMPOSTABLES.containsKey(stack.getItem())) {
-            if (i < 7 && !level.isClientSide) {
+            if (i < 7 && !level.isClientSide()) {
                 BlockState blockState = addItem(player, state, level, pos, stack);
                 level.levelEvent(1500, pos, state != blockState ? 1 : 0);
                 player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
@@ -286,7 +286,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     public static BlockState extractProduce(Entity entity, BlockState state, Level level, BlockPos pos) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(level.random, 0.7F);
             ItemEntity itemEntity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), new ItemStack(Items.BONE_MEAL));
             itemEntity.setDefaultPickUpDelay();
@@ -336,12 +336,9 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         return true;
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
-        return blockState.getValue(LEVEL);
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return state.getValue(LEVEL);
     }
 
     @Override

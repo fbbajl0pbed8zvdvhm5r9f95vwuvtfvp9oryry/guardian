@@ -16,14 +16,19 @@ import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
+import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.ModCheck;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -31,12 +36,15 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedServer extends MinecraftServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MIN_SIM_DISTANCE = 2;
+    public static final int MAX_PLAYERS = 8;
     private final Minecraft minecraft;
     private boolean paused = true;
     private int publishedPort = -1;
@@ -55,9 +63,9 @@ public class IntegratedServer extends MinecraftServer {
         PackRepository packRepository,
         WorldStem worldStem,
         Services services,
-        ChunkProgressListenerFactory progressListenerFactory
+        LevelLoadListener levelLoadListener
     ) {
-        super(serverThread, storageSource, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), services, progressListenerFactory);
+        super(serverThread, storageSource, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), services, levelLoadListener);
         this.setSingleplayerProfile(minecraft.getGameProfile());
         this.setDemo(minecraft.isDemo());
         this.setPlayerList(new IntegratedPlayerList(this, this.registries(), this.playerDataStorage));
@@ -71,13 +79,11 @@ public class IntegratedServer extends MinecraftServer {
     public boolean initServer() {
         LOGGER.info("Starting integrated minecraft server version {}", SharedConstants.getCurrentVersion().name());
         this.setUsesAuthentication(true);
-        this.setPvpAllowed(true);
-        this.setFlightAllowed(true);
         this.initializeKeyPair();
         this.loadLevel();
         GameProfile gameProfile = this.getSingleplayerProfile();
         String string = this.getWorldData().getLevelName();
-        this.setMotd(gameProfile != null ? gameProfile.getName() + " - " + string : string);
+        this.setMotd(gameProfile != null ? gameProfile.name() + " - " + string : string);
         return true;
     }
 
@@ -92,7 +98,7 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public void tickServer(BooleanSupplier hasTimeLeft) {
         boolean bl = this.paused;
-        this.paused = Minecraft.getInstance().isPaused();
+        this.paused = Minecraft.getInstance().isPaused() || this.getPlayerList().getPlayers().isEmpty();
         ProfilerFiller profilerFiller = Profiler.get();
         if (!bl && this.paused) {
             profilerFiller.push("autoSave");
@@ -101,11 +107,10 @@ public class IntegratedServer extends MinecraftServer {
             profilerFiller.pop();
         }
 
-        boolean bl2 = Minecraft.getInstance().getConnection() != null;
-        if (bl2 && this.paused) {
+        if (this.paused) {
             this.tickPaused();
         } else {
-            if (bl && !this.paused) {
+            if (bl) {
                 this.forceTimeSynchronization();
             }
 
@@ -135,6 +140,8 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     private void tickPaused() {
+        this.tickConnection();
+
         for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
             serverPlayer.awardStat(Stats.TOTAL_WORLD_TIME);
         }
@@ -206,7 +213,7 @@ public class IntegratedServer extends MinecraftServer {
             this.lanPinger.start();
             this.publishedGameType = gameMode;
             this.getPlayerList().setAllowCommandsForAllPlayers(cheats);
-            int i = this.getProfilePermissions(this.minecraft.player.getGameProfile());
+            int i = this.getProfilePermissions(this.minecraft.player.nameAndId());
             this.minecraft.player.setPermissionLevel(i);
 
             for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
@@ -275,16 +282,8 @@ public class IntegratedServer extends MinecraftServer {
         this.publishedGameType = null;
     }
 
-    /**
-     * Return whether command blocks are enabled.
-     */
     @Override
-    public boolean isCommandBlockEnabled() {
-        return true;
-    }
-
-    @Override
-    public int getOperatorUserPermissionLevel() {
+    public int operatorUserPermissionLevel() {
         return 2;
     }
 
@@ -298,8 +297,8 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isSingleplayerOwner(GameProfile profile) {
-        return this.getSingleplayerProfile() != null && profile.getName().equalsIgnoreCase(this.getSingleplayerProfile().getName());
+    public boolean isSingleplayerOwner(NameAndId player) {
+        return this.getSingleplayerProfile() != null && player.name().equalsIgnoreCase(this.getSingleplayerProfile().name());
     }
 
     @Override
@@ -319,8 +318,26 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean saveEverything(boolean suppressLog, boolean flush, boolean forced) {
-        boolean bl = super.saveEverything(suppressLog, flush, forced);
+    public GlobalPos selectLevelLoadFocusPos() {
+        CompoundTag compoundTag = this.worldData.getLoadedPlayerTag();
+        if (compoundTag == null) {
+            return super.selectLevelLoadFocusPos();
+        }
+
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
+            ValueInput valueInput = TagValueInput.create(scopedCollector, this.registryAccess(), compoundTag);
+            ServerPlayer.SavedPosition savedPosition = valueInput.read(ServerPlayer.SavedPosition.MAP_CODEC).orElse(ServerPlayer.SavedPosition.EMPTY);
+            if (savedPosition.dimension().isPresent() && savedPosition.position().isPresent()) {
+                return new GlobalPos(savedPosition.dimension().get(), BlockPos.containing(savedPosition.position().get()));
+            }
+        }
+
+        return super.selectLevelLoadFocusPos();
+    }
+
+    @Override
+    public boolean saveEverything(boolean suppressLogs, boolean flush, boolean force) {
+        boolean bl = super.saveEverything(suppressLogs, flush, force);
         this.warnOnLowDiskSpace();
         return bl;
     }
@@ -343,6 +360,11 @@ public class IntegratedServer extends MinecraftServer {
         super.reportChunkSaveFailure(throwable, regionStorageInfo, chunkPos);
         this.warnOnLowDiskSpace();
         this.minecraft.execute(() -> SystemToast.onChunkSaveFailure(this.minecraft, chunkPos));
+    }
+
+    @Override
+    public int getMaxPlayers() {
+        return 8;
     }
 }
 

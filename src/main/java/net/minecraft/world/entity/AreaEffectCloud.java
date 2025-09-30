@@ -77,7 +77,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     public void setRadius(float radius) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.getEntityData().set(DATA_RADIUS, Mth.clamp(radius, 0.0F, 32.0F));
         }
     }
@@ -311,12 +311,12 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     public void setOwner(@Nullable LivingEntity owner) {
-        this.owner = owner != null ? new EntityReference<>(owner) : null;
+        this.owner = EntityReference.of(owner);
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        return EntityReference.get(this.owner, this.level(), LivingEntity.class);
+        return EntityReference.getLivingEntity(this.owner, this.level());
     }
 
     @Override

@@ -32,6 +32,7 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
@@ -69,12 +70,12 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.component.Consumable;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TooltipProvider;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.component.Weapon;
@@ -88,6 +89,7 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Spawner;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import org.apache.commons.lang3.function.TriConsumer;
@@ -272,7 +274,6 @@ public final class ItemStack implements DataComponentHolder {
         this.item = item.asItem();
         this.count = count;
         this.components = components;
-        this.getItem().verifyComponentsAfterLoad(this);
     }
 
     private ItemStack(@Nullable Void unused) {
@@ -513,7 +514,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public void hurtAndBreak(int amount, LivingEntity entity, InteractionHand hand) {
-        this.hurtAndBreak(amount, entity, LivingEntity.getSlotForHand(hand));
+        this.hurtAndBreak(amount, entity, hand.asEquipmentSlot());
     }
 
     public void hurtAndBreak(int amount, LivingEntity entity, EquipmentSlot slot) {
@@ -761,6 +762,11 @@ public final class ItemStack implements DataComponentHolder {
         return this.components.set(component, value);
     }
 
+    @Nullable
+    public <T> T set(TypedDataComponent<T> component) {
+        return this.components.set(component);
+    }
+
     public <T> void copyFrom(DataComponentType<T> componentType, DataComponentGetter componentGetter) {
         this.set(componentType, componentGetter.get(componentType));
     }
@@ -788,19 +794,15 @@ public final class ItemStack implements DataComponentHolder {
         if (optional.isPresent()) {
             LOGGER.error("Failed to apply component patch '{}' to item: '{}'", components, optional.get().message());
             this.components.restorePatch(dataComponentPatch);
-        } else {
-            this.getItem().verifyComponentsAfterLoad(this);
         }
     }
 
     public void applyComponents(DataComponentPatch components) {
         this.components.applyPatch(components);
-        this.getItem().verifyComponentsAfterLoad(this);
     }
 
     public void applyComponents(DataComponentMap components) {
         this.components.setAll(components);
-        this.getItem().verifyComponentsAfterLoad(this);
     }
 
     public Component getHoverName() {
@@ -883,6 +885,7 @@ public final class ItemStack implements DataComponentHolder {
         this.addToTooltip(DataComponents.STORED_ENCHANTMENTS, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.ENCHANTMENTS, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.DYED_COLOR, context, tooltipDisplay, tooltipAdder, tooltipFlag);
+        this.addToTooltip(DataComponents.PROFILE, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.LORE, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addAttributeTooltips(tooltipAdder, tooltipDisplay, player);
         if (this.has(DataComponents.UNBREAKABLE) && tooltipDisplay.shows(DataComponents.UNBREAKABLE)) {
@@ -892,9 +895,10 @@ public final class ItemStack implements DataComponentHolder {
         this.addToTooltip(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.SUSPICIOUS_STEW_EFFECTS, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.BLOCK_STATE, context, tooltipDisplay, tooltipAdder, tooltipFlag);
+        this.addToTooltip(DataComponents.ENTITY_DATA, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         if ((this.is(Items.SPAWNER) || this.is(Items.TRIAL_SPAWNER)) && tooltipDisplay.shows(DataComponents.BLOCK_ENTITY_DATA)) {
-            CustomData customData = this.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY);
-            Spawner.appendHoverText(customData, tooltipAdder, "SpawnData");
+            TypedEntityData<BlockEntityType<?>> typedEntityData = this.get(DataComponents.BLOCK_ENTITY_DATA);
+            Spawner.appendHoverText(typedEntityData, tooltipAdder, "SpawnData");
         }
 
         AdventureModePredicate adventureModePredicate = this.get(DataComponents.CAN_BREAK);

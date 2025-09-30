@@ -83,7 +83,7 @@ public record Consumable(
         }
 
         stack.getAllOfType(ConsumableListener.class).forEach(consumableListener -> consumableListener.onConsume(level, entity, stack, this));
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.onConsumeEffects.forEach(consumeEffect -> consumeEffect.apply(level, stack, entity));
         }
 

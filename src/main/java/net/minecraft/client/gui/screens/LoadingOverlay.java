@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
@@ -85,7 +86,9 @@ public class LoadingOverlay extends Overlay {
         float h;
         if (f >= 1.0F) {
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.renderWithTooltip(guiGraphics, 0, 0, partialTick);
+                this.minecraft.screen.renderWithTooltipAndSubtitles(guiGraphics, 0, 0, partialTick);
+            } else {
+                this.minecraft.gui.renderDeferredSubtitles();
             }
 
             int k = Mth.ceil((1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F)) * 255.0F);
@@ -94,7 +97,9 @@ public class LoadingOverlay extends Overlay {
             h = 1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
             if (this.minecraft.screen != null && g < 1.0F) {
-                this.minecraft.screen.renderWithTooltip(guiGraphics, mouseX, mouseY, partialTick);
+                this.minecraft.screen.renderWithTooltipAndSubtitles(guiGraphics, mouseX, mouseY, partialTick);
+            } else {
+                this.minecraft.gui.renderDeferredSubtitles();
             }
 
             int m = Mth.ceil(Mth.clamp(g, 0.15, 1.0) * 255.0);
@@ -126,8 +131,11 @@ public class LoadingOverlay extends Overlay {
         if (f >= 2.0F) {
             this.minecraft.setOverlay(null);
         }
+    }
 
-        if (this.fadeOutStart == -1L && this.reload.isDone() && (!this.fadeIn || g >= 2.0F)) {
+    @Override
+    public void tick() {
+        if (this.fadeOutStart == -1L && this.reload.isDone() && this.isReadyToFadeOut()) {
             try {
                 this.reload.checkExceptions();
                 this.onFinish.accept(Optional.empty());
@@ -137,9 +145,14 @@ public class LoadingOverlay extends Overlay {
 
             this.fadeOutStart = Util.getMillis();
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.init(this.minecraft, guiGraphics.guiWidth(), guiGraphics.guiHeight());
+                Window window = this.minecraft.getWindow();
+                this.minecraft.screen.init(this.minecraft, window.getGuiScaledWidth(), window.getGuiScaledHeight());
             }
         }
+    }
+
+    private boolean isReadyToFadeOut() {
+        return !this.fadeIn || this.fadeInStart > -1L && Util.getMillis() - this.fadeInStart >= 1000L;
     }
 
     private void drawProgressBar(GuiGraphics guiGraphics, int minX, int minY, int maxX, int maxY, float partialTick) {

@@ -117,7 +117,7 @@ public class ActiveProfiler implements ProfileCollector {
         } else {
             long l = Util.getNanos();
             long m = this.startTimes.removeLong(this.startTimes.size() - 1);
-            this.paths.remove(this.paths.size() - 1);
+            this.paths.removeLast();
             long n = l - m;
             ActiveProfiler.PathEntry pathEntry = this.getCurrentEntry();
             pathEntry.accumulatedDuration += n;
@@ -132,7 +132,7 @@ public class ActiveProfiler implements ProfileCollector {
                 );
             }
 
-            this.path = this.paths.isEmpty() ? "" : this.paths.get(this.paths.size() - 1);
+            this.path = this.paths.isEmpty() ? "" : this.paths.getLast();
             this.currentEntry = null;
         }
     }

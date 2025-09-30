@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.font;
 
-import com.mojang.blaze3d.font.SheetGlyphInfo;
+import com.mojang.blaze3d.font.GlyphBitmap;
+import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -11,7 +12,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.font.glyphs.BakedGlyph;
+import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.Dumpable;
 import net.minecraft.resources.ResourceLocation;
@@ -34,27 +35,28 @@ public class FontTexture extends AbstractTexture implements Dumpable {
     }
 
     @Nullable
-    public BakedGlyph add(SheetGlyphInfo glyphInfo) {
-        if (glyphInfo.isColored() != this.colored) {
+    public BakedSheetGlyph add(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
+        if (glyphBitmap.isColored() != this.colored) {
             return null;
         } else {
-            FontTexture.Node node = this.root.insert(glyphInfo);
-            if (node != null && this.texture != null && this.textureView != null) {
-                glyphInfo.upload(node.x, node.y, this.texture);
+            FontTexture.Node node = this.root.insert(glyphBitmap);
+            if (node != null) {
+                glyphBitmap.upload(node.x, node.y, this.getTexture());
                 float f = 256.0F;
                 float g = 256.0F;
                 float h = 0.01F;
-                return new BakedGlyph(
+                return new BakedSheetGlyph(
+                    glyphInfo,
                     this.renderTypes,
-                    this.textureView,
+                    this.getTextureView(),
                     (node.x + 0.01F) / 256.0F,
-                    (node.x - 0.01F + glyphInfo.getPixelWidth()) / 256.0F,
+                    (node.x - 0.01F + glyphBitmap.getPixelWidth()) / 256.0F,
                     (node.y + 0.01F) / 256.0F,
-                    (node.y - 0.01F + glyphInfo.getPixelHeight()) / 256.0F,
-                    glyphInfo.getLeft(),
-                    glyphInfo.getRight(),
-                    glyphInfo.getTop(),
-                    glyphInfo.getBottom()
+                    (node.y - 0.01F + glyphBitmap.getPixelHeight()) / 256.0F,
+                    glyphBitmap.getLeft(),
+                    glyphBitmap.getRight(),
+                    glyphBitmap.getTop(),
+                    glyphBitmap.getBottom()
                 );
             } else {
                 return null;
@@ -90,11 +92,11 @@ public class FontTexture extends AbstractTexture implements Dumpable {
         }
 
         @Nullable
-        FontTexture.Node insert(SheetGlyphInfo glyphInfo) {
+        FontTexture.Node insert(GlyphBitmap glyphBitmap) {
             if (this.left != null && this.right != null) {
-                FontTexture.Node node = this.left.insert(glyphInfo);
+                FontTexture.Node node = this.left.insert(glyphBitmap);
                 if (node == null) {
-                    node = this.right.insert(glyphInfo);
+                    node = this.right.insert(glyphBitmap);
                 }
 
                 return node;
@@ -103,8 +105,8 @@ public class FontTexture extends AbstractTexture implements Dumpable {
                     return null;
                 }
 
-                int i = glyphInfo.getPixelWidth();
-                int j = glyphInfo.getPixelHeight();
+                int i = glyphBitmap.getPixelWidth();
+                int j = glyphBitmap.getPixelHeight();
                 if (i > this.width || j > this.height) {
                     return null;
                 }
@@ -124,7 +126,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
                     this.right = new FontTexture.Node(this.x, this.y + j + 1, this.width, this.height - j - 1);
                 }
 
-                return this.left.insert(glyphInfo);
+                return this.left.insert(glyphBitmap);
             }
         }
     }

@@ -29,7 +29,8 @@ public class ChatOptionsScreen extends OptionsSubScreen {
             options.autoSuggestions(),
             options.hideMatchedNames(),
             options.reducedDebugInfo(),
-            options.onlyShowSecureChat()
+            options.onlyShowSecureChat(),
+            options.saveChatDrafts()
         };
     }
 

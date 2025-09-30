@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SpellParticleOption;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -122,7 +123,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
             if (this.level() instanceof ServerLevel serverLevel) {
                 this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemStack.hurtAndBreak(1, player, getSlotForHand(hand));
+                itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
             }
 
             return InteractionResult.SUCCESS;
@@ -147,11 +148,12 @@ public class MushroomCow extends AbstractCow implements Shearable {
                 }
             } else {
                 itemStack.consume(1, player);
+                SpellParticleOption spellParticleOption = SpellParticleOption.create(ParticleTypes.EFFECT, -1, 1.0F);
 
                 for (int j = 0; j < 4; j++) {
                     this.level()
                         .addParticle(
-                            ParticleTypes.EFFECT,
+                            spellParticleOption,
                             this.getX() + this.random.nextDouble() / 2.0,
                             this.getY(0.5),
                             this.getZ() + this.random.nextDouble() / 2.0,

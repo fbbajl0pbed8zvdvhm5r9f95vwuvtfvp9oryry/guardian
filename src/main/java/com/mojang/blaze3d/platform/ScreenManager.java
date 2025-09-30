@@ -48,7 +48,7 @@ public class ScreenManager {
 
     @Nullable
     public Monitor findBestMonitor(Window window) {
-        long l = GLFW.glfwGetWindowMonitor(window.getWindow());
+        long l = GLFW.glfwGetWindowMonitor(window.handle());
         if (l != 0L) {
             return this.getMonitor(l);
         }

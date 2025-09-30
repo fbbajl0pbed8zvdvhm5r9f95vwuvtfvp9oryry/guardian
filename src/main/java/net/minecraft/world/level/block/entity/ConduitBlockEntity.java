@@ -83,7 +83,7 @@ public class ConduitBlockEntity extends BlockEntity {
             updateHunting(blockEntity, list);
         }
 
-        LivingEntity livingEntity = EntityReference.get(blockEntity.destroyTarget, level, LivingEntity.class);
+        LivingEntity livingEntity = EntityReference.getLivingEntity(blockEntity.destroyTarget, level);
         animationTick(level, pos, list, livingEntity, blockEntity.tickCount);
         if (blockEntity.isActive()) {
             blockEntity.activeRotation++;
@@ -181,7 +181,7 @@ public class ConduitBlockEntity extends BlockEntity {
 
     private static void updateAndAttackTarget(ServerLevel level, BlockPos pos, BlockState state, ConduitBlockEntity blockEntity, boolean canDestroy) {
         EntityReference<LivingEntity> entityReference = updateDestroyTarget(blockEntity.destroyTarget, level, pos, canDestroy);
-        LivingEntity livingEntity = EntityReference.get(entityReference, level, LivingEntity.class);
+        LivingEntity livingEntity = EntityReference.getLivingEntity(entityReference, level);
         if (livingEntity != null) {
             level.playSound(
                 null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), SoundEvents.CONDUIT_ATTACK_TARGET, SoundSource.BLOCKS, 1.0F, 1.0F
@@ -207,7 +207,7 @@ public class ConduitBlockEntity extends BlockEntity {
             return selectNewTarget(level, pos);
         }
 
-        LivingEntity livingEntity = EntityReference.get(destroyTarget, level, LivingEntity.class);
+        LivingEntity livingEntity = EntityReference.getLivingEntity(destroyTarget, level);
         return livingEntity != null && livingEntity.isAlive() && pos.closerThan(livingEntity.blockPosition(), 8.0) ? destroyTarget : null;
     }
 
@@ -216,7 +216,7 @@ public class ConduitBlockEntity extends BlockEntity {
         List<LivingEntity> list = level.getEntitiesOfClass(
             LivingEntity.class, getDestroyRangeAABB(pos), livingEntity -> livingEntity instanceof Enemy && livingEntity.isInWaterOrRain()
         );
-        return list.isEmpty() ? null : new EntityReference<>(Util.getRandom(list, level.random));
+        return list.isEmpty() ? null : EntityReference.of(Util.getRandom(list, level.random));
     }
 
     private static AABB getDestroyRangeAABB(BlockPos pos) {

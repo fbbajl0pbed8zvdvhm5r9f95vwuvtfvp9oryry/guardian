@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,10 +9,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.StringUtil;
 
 @Environment(EnvType.CLIENT)
 public class MultiLineEditBox extends AbstractTextAreaWidget {
@@ -83,44 +85,31 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        this.textField.setSelecting(Screen.hasShiftDown());
-        this.seekCursorScreen(mouseX, mouseY);
+    public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
+        if (isDoubleClick) {
+            this.textField.selectWordAtCursor();
+        } else {
+            this.textField.setSelecting(event.hasShiftDown());
+            this.seekCursorScreen(event.x(), event.y());
+        }
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
+    protected void onDrag(MouseButtonEvent event, double mouseX, double mouseY) {
         this.textField.setSelecting(true);
-        this.seekCursorScreen(mouseX, mouseY);
-        this.textField.setSelecting(Screen.hasShiftDown());
+        this.seekCursorScreen(event.x(), event.y());
+        this.textField.setSelecting(event.hasShiftDown());
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.textField.keyPressed(keyCode);
+    public boolean keyPressed(KeyEvent event) {
+        return this.textField.keyPressed(event);
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        if (this.visible && this.isFocused() && StringUtil.isAllowedChatCharacter(codePoint)) {
-            this.textField.insertText(Character.toString(codePoint));
+    public boolean charTyped(CharacterEvent event) {
+        if (this.visible && this.isFocused() && event.isAllowedChatCharacter()) {
+            this.textField.insertText(event.codepointAsString());
             return true;
         } else {
             return false;
@@ -139,20 +128,25 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
             int j = 0;
             int k = 0;
             int l = this.getInnerTop();
+            boolean bl3 = false;
 
             for (MultilineTextField.StringView stringView : this.textField.iterateLines()) {
-                boolean bl3 = this.withinContentAreaTopBottom(l, l + 9);
+                boolean bl4 = this.withinContentAreaTopBottom(l, l + 9);
                 int m = this.getInnerLeft();
-                if (bl && bl2 && i >= stringView.beginIndex() && i < stringView.endIndex()) {
-                    if (bl3) {
+                if (bl && bl2 && i >= stringView.beginIndex() && i <= stringView.endIndex()) {
+                    if (bl4) {
                         String string2 = string.substring(stringView.beginIndex(), i);
                         guiGraphics.drawString(this.font, string2, m, l, this.textColor, this.textShadow);
                         j = m + this.font.width(string2);
-                        guiGraphics.fill(j, l - 1, j + 1, l + 1 + 9, this.cursorColor);
+                        if (!bl3) {
+                            guiGraphics.fill(j, l - 1, j + 1, l + 1 + 9, this.cursorColor);
+                            bl3 = true;
+                        }
+
                         guiGraphics.drawString(this.font, string.substring(i, stringView.endIndex()), j, l, this.textColor, this.textShadow);
                     }
                 } else {
-                    if (bl3) {
+                    if (bl4) {
                         String string3 = string.substring(stringView.beginIndex(), stringView.endIndex());
                         guiGraphics.drawString(this.font, string3, m, l, this.textColor, this.textShadow);
                         j = m + this.font.width(string3) - 1;
@@ -165,7 +159,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
             }
 
             if (bl && !bl2 && this.withinContentAreaTopBottom(k, k + 9)) {
-                guiGraphics.drawString(this.font, "_", j, k, this.cursorColor, this.textShadow);
+                guiGraphics.drawString(this.font, "_", j + 1, k, this.cursorColor, this.textShadow);
             }
 
             if (this.textField.hasSelection()) {
@@ -196,6 +190,10 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
                         l += 9;
                     }
                 }
+            }
+
+            if (this.isHovered()) {
+                guiGraphics.requestCursor(CursorTypes.IBEAM);
             }
         }
     }

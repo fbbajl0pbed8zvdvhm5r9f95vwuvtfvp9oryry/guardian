@@ -24,6 +24,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -88,7 +89,7 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
     public void setFocused(boolean focused) {
         super.setFocused(focused);
         if (this.getFocused() != null) {
-            this.getFocused().setFocused(focused);
+            this.setFocused(null);
         }
     }
 
@@ -99,8 +100,8 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
      */
     @Override
     public void setFocused(@Nullable GuiEventListener listener) {
+        super.setFocused(listener);
         if (listener instanceof TabButton tabButton && tabButton.isActive()) {
-            super.setFocused(listener);
             this.tabManager.setCurrentTab(tabButton.tab(), true);
         }
     }
@@ -263,16 +264,10 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         }
     }
 
-    /**
-     * Handles key pressed events.
-     * <p>
-     * @return {@code true} if the key press was handled, {@code false} otherwise.
-     * 
-     * @param keycode the keycode of the pressed key.
-     */
-    public boolean keyPressed(int keycode) {
-        if (Screen.hasControlDown()) {
-            int i = this.getNextTabIndex(keycode);
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.hasControlDown()) {
+            int i = this.getNextTabIndex(event);
             if (i != -1) {
                 this.selectTab(Mth.clamp(i, 0, this.tabs.size() - 1), true);
                 return true;
@@ -282,24 +277,18 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         return false;
     }
 
-    /**
-     * Returns the index of the next tab based on the given key code.
-     * <p>
-     * @return the index of the next tab, or -1 if no valid tab index is found.
-     * 
-     * @param keycode the keycode of the pressed key.
-     */
-    private int getNextTabIndex(int keycode) {
-        return this.getNextTabIndex(this.currentTabIndex(), keycode);
+    private int getNextTabIndex(KeyEvent event) {
+        return this.getNextTabIndex(this.currentTabIndex(), event);
     }
 
-    private int getNextTabIndex(int currentTabIndex, int keyCode) {
-        if (keyCode >= 49 && keyCode <= 57) {
-            return keyCode - 49;
-        } else if (keyCode == 258 && currentTabIndex != -1) {
-            int i = Screen.hasShiftDown() ? currentTabIndex - 1 : currentTabIndex + 1;
-            int j = Math.floorMod(i, this.tabs.size());
-            return this.tabButtons.get(j).active ? j : this.getNextTabIndex(j, keyCode);
+    private int getNextTabIndex(int tabIndex, KeyEvent event) {
+        int i = event.getDigit();
+        if (i != -1) {
+            return Math.floorMod(i - 1, 10);
+        } else if (event.isCycleFocus() && tabIndex != -1) {
+            int j = event.hasShiftDown() ? tabIndex - 1 : tabIndex + 1;
+            int k = Math.floorMod(j, this.tabs.size());
+            return this.tabButtons.get(k).active ? k : this.getNextTabIndex(k, event);
         } else {
             return -1;
         }

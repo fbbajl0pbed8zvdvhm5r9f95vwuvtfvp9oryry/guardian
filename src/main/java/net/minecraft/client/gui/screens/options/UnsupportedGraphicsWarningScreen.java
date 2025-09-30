@@ -70,7 +70,7 @@ public class UnsupportedGraphicsWarningScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, this.contentTop - 9 * 2, -1);
-        this.messageLines.renderCentered(guiGraphics, this.width / 2, this.contentTop);
+        this.messageLines.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, this.contentTop, 9, true, -1);
     }
 
     @Override

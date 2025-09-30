@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
@@ -63,44 +64,48 @@ public class Blender {
     }
 
     public static Blender of(@Nullable WorldGenRegion region) {
-        if (region == null) {
-            return EMPTY;
-        }
+        if (!SharedConstants.DEBUG_DISABLE_BLENDING && region != null) {
+            ChunkPos chunkPos = region.getCenter();
+            if (!region.isOldChunkAround(chunkPos, HEIGHT_BLENDING_RANGE_CHUNKS)) {
+                return EMPTY;
+            }
 
-        ChunkPos chunkPos = region.getCenter();
-        if (!region.isOldChunkAround(chunkPos, HEIGHT_BLENDING_RANGE_CHUNKS)) {
-            return EMPTY;
-        }
+            Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap = new Long2ObjectOpenHashMap<>();
+            Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap2 = new Long2ObjectOpenHashMap<>();
+            int i = Mth.square(HEIGHT_BLENDING_RANGE_CHUNKS + 1);
 
-        Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap = new Long2ObjectOpenHashMap<>();
-        Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap2 = new Long2ObjectOpenHashMap<>();
-        int i = Mth.square(HEIGHT_BLENDING_RANGE_CHUNKS + 1);
-
-        for (int j = -HEIGHT_BLENDING_RANGE_CHUNKS; j <= HEIGHT_BLENDING_RANGE_CHUNKS; j++) {
-            for (int k = -HEIGHT_BLENDING_RANGE_CHUNKS; k <= HEIGHT_BLENDING_RANGE_CHUNKS; k++) {
-                if (j * j + k * k <= i) {
-                    int l = chunkPos.x + j;
-                    int m = chunkPos.z + k;
-                    BlendingData blendingData = BlendingData.getOrUpdateBlendingData(region, l, m);
-                    if (blendingData != null) {
-                        long2ObjectOpenHashMap.put(ChunkPos.asLong(l, m), blendingData);
-                        if (j >= -DENSITY_BLENDING_RANGE_CHUNKS
-                            && j <= DENSITY_BLENDING_RANGE_CHUNKS
-                            && k >= -DENSITY_BLENDING_RANGE_CHUNKS
-                            && k <= DENSITY_BLENDING_RANGE_CHUNKS) {
-                            long2ObjectOpenHashMap2.put(ChunkPos.asLong(l, m), blendingData);
+            for (int j = -HEIGHT_BLENDING_RANGE_CHUNKS; j <= HEIGHT_BLENDING_RANGE_CHUNKS; j++) {
+                for (int k = -HEIGHT_BLENDING_RANGE_CHUNKS; k <= HEIGHT_BLENDING_RANGE_CHUNKS; k++) {
+                    if (j * j + k * k <= i) {
+                        int l = chunkPos.x + j;
+                        int m = chunkPos.z + k;
+                        BlendingData blendingData = BlendingData.getOrUpdateBlendingData(region, l, m);
+                        if (blendingData != null) {
+                            long2ObjectOpenHashMap.put(ChunkPos.asLong(l, m), blendingData);
+                            if (j >= -DENSITY_BLENDING_RANGE_CHUNKS
+                                && j <= DENSITY_BLENDING_RANGE_CHUNKS
+                                && k >= -DENSITY_BLENDING_RANGE_CHUNKS
+                                && k <= DENSITY_BLENDING_RANGE_CHUNKS) {
+                                long2ObjectOpenHashMap2.put(ChunkPos.asLong(l, m), blendingData);
+                            }
                         }
                     }
                 }
             }
-        }
 
-        return long2ObjectOpenHashMap.isEmpty() && long2ObjectOpenHashMap2.isEmpty() ? EMPTY : new Blender(long2ObjectOpenHashMap, long2ObjectOpenHashMap2);
+            return long2ObjectOpenHashMap.isEmpty() && long2ObjectOpenHashMap2.isEmpty() ? EMPTY : new Blender(long2ObjectOpenHashMap, long2ObjectOpenHashMap2);
+        } else {
+            return EMPTY;
+        }
     }
 
     Blender(Long2ObjectOpenHashMap<BlendingData> heightAndBiomeBlendingData, Long2ObjectOpenHashMap<BlendingData> densityBlendingData) {
         this.heightAndBiomeBlendingData = heightAndBiomeBlendingData;
         this.densityBlendingData = densityBlendingData;
+    }
+
+    public boolean isEmpty() {
+        return this.heightAndBiomeBlendingData.isEmpty() && this.densityBlendingData.isEmpty();
     }
 
     public Blender.BlendingOutput blendOffsetAndFactor(int x, int z) {
@@ -251,38 +256,40 @@ public class Blender {
     }
 
     public static void generateBorderTicks(WorldGenRegion region, ChunkAccess chunk) {
-        ChunkPos chunkPos = chunk.getPos();
-        boolean bl = chunk.isOldNoiseGeneration();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), 0, chunkPos.getMinBlockZ());
-        BlendingData blendingData = chunk.getBlendingData();
-        if (blendingData != null) {
-            int i = blendingData.getAreaWithOldGeneration().getMinY();
-            int j = blendingData.getAreaWithOldGeneration().getMaxY();
-            if (bl) {
-                for (int k = 0; k < 16; k++) {
-                    for (int l = 0; l < 16; l++) {
-                        generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, k, i - 1, l));
-                        generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, k, i, l));
-                        generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, k, j, l));
-                        generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, k, j + 1, l));
+        if (!SharedConstants.DEBUG_DISABLE_BLENDING) {
+            ChunkPos chunkPos = chunk.getPos();
+            boolean bl = chunk.isOldNoiseGeneration();
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), 0, chunkPos.getMinBlockZ());
+            BlendingData blendingData = chunk.getBlendingData();
+            if (blendingData != null) {
+                int i = blendingData.getAreaWithOldGeneration().getMinY();
+                int j = blendingData.getAreaWithOldGeneration().getMaxY();
+                if (bl) {
+                    for (int k = 0; k < 16; k++) {
+                        for (int l = 0; l < 16; l++) {
+                            generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, k, i - 1, l));
+                            generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, k, i, l));
+                            generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, k, j, l));
+                            generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, k, j + 1, l));
+                        }
                     }
                 }
-            }
 
-            for (Direction direction : Direction.Plane.HORIZONTAL) {
-                if (region.getChunk(chunkPos.x + direction.getStepX(), chunkPos.z + direction.getStepZ()).isOldNoiseGeneration() != bl) {
-                    int m = direction == Direction.EAST ? 15 : 0;
-                    int n = direction == Direction.WEST ? 0 : 15;
-                    int o = direction == Direction.SOUTH ? 15 : 0;
-                    int p = direction == Direction.NORTH ? 0 : 15;
+                for (Direction direction : Direction.Plane.HORIZONTAL) {
+                    if (region.getChunk(chunkPos.x + direction.getStepX(), chunkPos.z + direction.getStepZ()).isOldNoiseGeneration() != bl) {
+                        int m = direction == Direction.EAST ? 15 : 0;
+                        int n = direction == Direction.WEST ? 0 : 15;
+                        int o = direction == Direction.SOUTH ? 15 : 0;
+                        int p = direction == Direction.NORTH ? 0 : 15;
 
-                    for (int q = m; q <= n; q++) {
-                        for (int r = o; r <= p; r++) {
-                            int s = Math.min(j, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, q, r)) + 1;
+                        for (int q = m; q <= n; q++) {
+                            for (int r = o; r <= p; r++) {
+                                int s = Math.min(j, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, q, r)) + 1;
 
-                            for (int t = i; t < s; t++) {
-                                generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, q, t, r));
+                                for (int t = i; t < s; t++) {
+                                    generateBorderTick(chunk, mutableBlockPos.setWithOffset(blockPos, q, t, r));
+                                }
                             }
                         }
                     }
@@ -304,28 +311,30 @@ public class Blender {
     }
 
     public static void addAroundOldChunksCarvingMaskFilter(WorldGenLevel level, ProtoChunk chunk) {
-        ChunkPos chunkPos = chunk.getPos();
-        Builder<Direction8, BlendingData> builder = ImmutableMap.builder();
+        if (!SharedConstants.DEBUG_DISABLE_BLENDING) {
+            ChunkPos chunkPos = chunk.getPos();
+            Builder<Direction8, BlendingData> builder = ImmutableMap.builder();
 
-        for (Direction8 direction8 : Direction8.values()) {
-            int i = chunkPos.x + direction8.getStepX();
-            int j = chunkPos.z + direction8.getStepZ();
-            BlendingData blendingData = level.getChunk(i, j).getBlendingData();
-            if (blendingData != null) {
-                builder.put(direction8, blendingData);
+            for (Direction8 direction8 : Direction8.values()) {
+                int i = chunkPos.x + direction8.getStepX();
+                int j = chunkPos.z + direction8.getStepZ();
+                BlendingData blendingData = level.getChunk(i, j).getBlendingData();
+                if (blendingData != null) {
+                    builder.put(direction8, blendingData);
+                }
             }
-        }
 
-        ImmutableMap<Direction8, BlendingData> immutableMap = builder.build();
-        if (chunk.isOldNoiseGeneration() || !immutableMap.isEmpty()) {
-            Blender.DistanceGetter distanceGetter = makeOldChunkDistanceGetter(chunk.getBlendingData(), immutableMap);
-            CarvingMask.Mask mask = (ix, jx, k) -> {
-                double d = ix + 0.5 + SHIFT_NOISE.getValue(ix, jx, k) * 4.0;
-                double e = jx + 0.5 + SHIFT_NOISE.getValue(jx, k, ix) * 4.0;
-                double f = k + 0.5 + SHIFT_NOISE.getValue(k, ix, jx) * 4.0;
-                return distanceGetter.getDistance(d, e, f) < 4.0;
-            };
-            chunk.getOrCreateCarvingMask().setAdditionalMask(mask);
+            ImmutableMap<Direction8, BlendingData> immutableMap = builder.build();
+            if (chunk.isOldNoiseGeneration() || !immutableMap.isEmpty()) {
+                Blender.DistanceGetter distanceGetter = makeOldChunkDistanceGetter(chunk.getBlendingData(), immutableMap);
+                CarvingMask.Mask mask = (ix, jx, k) -> {
+                    double d = ix + 0.5 + SHIFT_NOISE.getValue(ix, jx, k) * 4.0;
+                    double e = jx + 0.5 + SHIFT_NOISE.getValue(jx, k, ix) * 4.0;
+                    double f = k + 0.5 + SHIFT_NOISE.getValue(k, ix, jx) * 4.0;
+                    return distanceGetter.getDistance(d, e, f) < 4.0;
+                };
+                chunk.getOrCreateCarvingMask().setAdditionalMask(mask);
+            }
         }
     }
 

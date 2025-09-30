@@ -74,7 +74,9 @@ public class RotateCommand {
 
     private static int rotate(CommandSourceStack source, Entity entity, Coordinates coordinates) {
         Vec2 vec2 = coordinates.getRotation(source);
-        entity.forceSetRotation(vec2.y, vec2.x);
+        float f = coordinates.isYRelative() ? vec2.y - entity.getYRot() : vec2.y;
+        float g = coordinates.isXRelative() ? vec2.x - entity.getXRot() : vec2.x;
+        entity.forceSetRotation(f, coordinates.isYRelative(), g, coordinates.isXRelative());
         source.sendSuccess(() -> Component.translatable("commands.rotate.success", entity.getDisplayName()), true);
         return 1;
     }

@@ -12,9 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.DeathScreen;
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
-import net.minecraft.client.gui.screens.WinScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.gui.screens.inventory.CommandBlockEditScreen;
@@ -194,16 +192,16 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force) {
-        if (!super.startRiding(entity, force)) {
+    public boolean startRiding(Entity vehicle, boolean force, boolean sendGameEvent) {
+        if (!super.startRiding(vehicle, force, sendGameEvent)) {
             return false;
         }
 
-        if (entity instanceof AbstractMinecart) {
-            this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity, true));
-            this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity, false));
-        } else if (entity instanceof HappyGhast) {
-            this.minecraft.getSoundManager().play(new RidingHappyGhastSoundInstance(this, (HappyGhast)entity));
+        if (vehicle instanceof AbstractMinecart) {
+            this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)vehicle, true));
+            this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)vehicle, false));
+        } else if (vehicle instanceof HappyGhast) {
+            this.minecraft.getSoundManager().play(new RidingHappyGhastSoundInstance(this, (HappyGhast)vehicle));
         }
 
         return true;
@@ -391,6 +389,12 @@ public class LocalPlayer extends AbstractClientPlayer {
     @Override
     public void onUpdateAbilities() {
         this.connection.send(new ServerboundPlayerAbilitiesPacket(this.getAbilities()));
+    }
+
+    @Override
+    public void setReducedDebugInfo(boolean reducedDebugInfo) {
+        super.setReducedDebugInfo(reducedDebugInfo);
+        this.minecraft.debugEntries.rebuildCurrentList();
     }
 
     /**
@@ -757,7 +761,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.sprintTriggerTime--;
         }
 
-        if (!(this.minecraft.screen instanceof ReceivingLevelScreen)) {
+        if (!(this.minecraft.screen instanceof LevelLoadingScreen)) {
             this.handlePortalTransitionEffect(this.getActivePortalLocalTransition() == Portal.Transition.CONFUSION);
             this.processPortalCooldown();
         }
@@ -796,7 +800,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                 if (this.sprintTriggerTime > 0) {
                     this.setSprinting(true);
                 } else {
-                    this.sprintTriggerTime = 7;
+                    this.sprintTriggerTime = this.minecraft.options.sprintWindow().get();
                 }
             }
 
@@ -907,24 +911,13 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private boolean shouldStopRunSprinting() {
-        return this.hasBlindness()
-            || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle())
+        return !this.isSprintingPossible(this.getAbilities().flying)
             || !this.input.hasForwardImpulse()
-            || !this.hasEnoughFoodToSprint()
-            || this.horizontalCollision && !this.minorHorizontalCollision
-            || this.isInWater() && !this.isUnderWater();
+            || this.horizontalCollision && !this.minorHorizontalCollision;
     }
 
     private boolean shouldStopSwimSprinting() {
-        return this.hasBlindness()
-            || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle())
-            || !this.isInWater()
-            || !this.input.hasForwardImpulse() && !this.onGround() && !this.input.keyPresses.shift()
-            || !this.hasEnoughFoodToSprint();
-    }
-
-    private boolean hasBlindness() {
-        return this.hasEffect(MobEffects.BLINDNESS);
+        return !this.isSprintingPossible(true) || !this.isInWater() || !this.input.hasForwardImpulse() && !this.onGround() && !this.input.keyPresses.shift();
     }
 
     public Portal.Transition getActivePortalLocalTransition() {
@@ -946,10 +939,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.oPortalEffectIntensity = this.portalEffectIntensity;
         float f = 0.0F;
         if (inPortal && this.portalProcess != null && this.portalProcess.isInsidePortalThisTick()) {
-            if (this.minecraft.screen != null
-                && !this.minecraft.screen.isPauseScreen()
-                && !(this.minecraft.screen instanceof DeathScreen)
-                && !(this.minecraft.screen instanceof WinScreen)) {
+            if (this.minecraft.screen != null && !this.minecraft.screen.isAllowedInPortal()) {
                 if (this.minecraft.screen instanceof AbstractContainerScreen) {
                     this.closeContainer();
                 }
@@ -1000,7 +990,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         float f = (float)(this.getX() - d);
         float g = (float)(this.getZ() - e);
         this.updateAutoJump(f, g);
-        this.walkDist = this.walkDist + Mth.length(f, g) * 0.6F;
+        this.addWalkedDistance(Mth.length(f, g) * 0.6F);
     }
 
     public boolean isAutoJumpEnabled() {
@@ -1144,16 +1134,20 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.input.getMoveVector().lengthSquared() > 0.0F;
     }
 
+    private boolean isSprintingPossible(boolean flying) {
+        return !this.isMobilityRestricted()
+            && this.hasEnoughFoodToSprint()
+            && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
+            && (flying || !this.isInShallowWater());
+    }
+
     private boolean canStartSprinting() {
         return !this.isSprinting()
             && this.input.hasForwardImpulse()
-            && this.hasEnoughFoodToSprint()
+            && this.isSprintingPossible(this.getAbilities().flying)
             && !this.isUsingItem()
-            && !this.hasBlindness()
-            && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
             && (!this.isFallFlying() || this.isUnderWater())
-            && (!this.isMovingSlowly() || this.isUnderWater())
-            && (!this.isInWater() || this.isUnderWater());
+            && (!this.isMovingSlowly() || this.isUnderWater());
     }
 
     private boolean vehicleCanSprint(Entity vehicle) {

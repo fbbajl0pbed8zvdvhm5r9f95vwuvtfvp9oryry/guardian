@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -20,6 +21,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
@@ -91,6 +93,16 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
 
         this.sprites = List.copyOf(list);
         this.animatedTextures = List.copyOf(list2);
+        if (SharedConstants.DEBUG_DUMP_TEXTURE_ATLAS) {
+            Path path = TextureUtil.getDebugTexturePath();
+
+            try {
+                Files.createDirectories(path);
+                this.dumpContents(this.location, path);
+            } catch (IOException iOException) {
+                LOGGER.warn("Failed to dump atlas contents to {}", path);
+            }
+        }
     }
 
     @Override
@@ -143,6 +155,10 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
         } else {
             return textureAtlasSprite;
         }
+    }
+
+    public TextureAtlasSprite missingSprite() {
+        return Objects.requireNonNull(this.missingSprite, "Atlas not initialized");
     }
 
     public void clearTextureData() {

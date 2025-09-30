@@ -21,7 +21,7 @@ public class RootSystemConfiguration implements FeatureConfiguration {
                 Codec.intRange(1, 256).fieldOf("root_placement_attempts").forGetter(config -> config.rootPlacementAttempts),
                 Codec.intRange(1, 4096).fieldOf("root_column_max_height").forGetter(config -> config.rootColumnMaxHeight),
                 Codec.intRange(1, 64).fieldOf("hanging_root_radius").forGetter(config -> config.hangingRootRadius),
-                Codec.intRange(0, 16).fieldOf("hanging_roots_vertical_span").forGetter(config -> config.hangingRootsVerticalSpan),
+                Codec.intRange(1, 16).fieldOf("hanging_roots_vertical_span").forGetter(config -> config.hangingRootsVerticalSpan),
                 BlockStateProvider.CODEC.fieldOf("hanging_root_state_provider").forGetter(config -> config.hangingRootStateProvider),
                 Codec.intRange(1, 256).fieldOf("hanging_root_placement_attempts").forGetter(config -> config.hangingRootPlacementAttempts),
                 Codec.intRange(1, 64).fieldOf("allowed_vertical_water_for_tree").forGetter(config -> config.allowedVerticalWaterForTree),

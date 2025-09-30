@@ -17,6 +17,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -139,18 +140,9 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         super.removed();
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (super.mouseClicked(mouseX, mouseY, button)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (super.mouseClicked(event, isDoubleClick)) {
             if (this.gpuWarnlistManager.isShowingWarning()) {
                 List<Component> list = Lists.newArrayList(WARNING_MESSAGE, CommonComponents.NEW_LINE);
                 String string = this.gpuWarnlistManager.getRendererWarnings();
@@ -174,12 +166,12 @@ public class VideoSettingsScreen extends OptionsSubScreen {
                 this.minecraft
                     .setScreen(
                         new UnsupportedGraphicsWarningScreen(
-                            WARNING_TITLE, list, ImmutableList.of(new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_ACCEPT, buttonx -> {
+                            WARNING_TITLE, list, ImmutableList.of(new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_ACCEPT, button -> {
                                 this.options.graphicsMode().set(GraphicsStatus.FABULOUS);
                                 Minecraft.getInstance().levelRenderer.allChanged();
                                 this.gpuWarnlistManager.dismissWarning();
                                 this.minecraft.setScreen(this);
-                            }), new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_CANCEL, buttonx -> {
+                            }), new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_CANCEL, button -> {
                                 this.gpuWarnlistManager.dismissWarningAndSkipFabulous();
                                 this.minecraft.setScreen(this);
                             }))
@@ -195,7 +187,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (Screen.hasControlDown()) {
+        if (this.minecraft.hasControlDown()) {
             OptionInstance<Integer> optionInstance = this.options.guiScale();
             if (optionInstance.values() instanceof OptionInstance.ClampingLazyMaxIntRange clampingLazyMaxIntRange) {
                 int i = optionInstance.get();

@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -357,7 +356,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.level().isClientSide ? null : HoglinAi.getSoundForCurrentActivity(this).orElse(null);
+        return this.level().isClientSide() ? null : HoglinAi.getSoundForCurrentActivity(this).orElse(null);
     }
 
     @Override
@@ -383,12 +382,6 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     @Override
     protected void playStepSound(BlockPos pos, BlockState block) {
         this.playSound(SoundEvents.HOGLIN_STEP, 0.15F, 1.0F);
-    }
-
-    @Override
-    protected void sendDebugPackets() {
-        super.sendDebugPackets();
-        DebugPackets.sendEntityBrain(this);
     }
 
     /**

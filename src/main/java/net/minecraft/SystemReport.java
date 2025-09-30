@@ -2,6 +2,7 @@ package net.minecraft;
 
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+import java.lang.management.ManagementFactory;
 import java.nio.file.FileStore;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -9,6 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -56,10 +58,14 @@ public class SystemReport {
         });
         this.setDetail("CPUs", () -> String.valueOf(Runtime.getRuntime().availableProcessors()));
         this.ignoreErrors("hardware", () -> this.putHardware(new SystemInfo()));
-        this.setDetail("JVM Flags", () -> {
-            List<String> list = Util.getVmArguments().collect(Collectors.toList());
-            return String.format(Locale.ROOT, "%d total; %s", list.size(), String.join(" ", list));
-        });
+        this.setDetail("JVM Flags", () -> printJvmFlags(string -> string.startsWith("-X")));
+        this.setDetail("Debug Flags", () -> printJvmFlags(string -> string.startsWith("-DMC_DEBUG_")));
+    }
+
+    private static String printJvmFlags(Predicate<String> predicate) {
+        List<String> list = ManagementFactory.getRuntimeMXBean().getInputArguments();
+        List<String> list2 = list.stream().filter(predicate).toList();
+        return String.format(Locale.ROOT, "%d total; %s", list2.size(), String.join(" ", list2));
     }
 
     public void setDetail(String identifier, String value) {

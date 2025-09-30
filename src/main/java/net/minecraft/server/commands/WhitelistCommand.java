@@ -1,6 +1,5 @@
 package net.minecraft.server.commands;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -10,9 +9,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.players.UserWhiteList;
 import net.minecraft.server.players.UserWhiteListEntry;
+import net.minecraft.world.entity.player.Player;
 
 public class WhitelistCommand {
     private static final SimpleCommandExceptionType ERROR_ALREADY_ENABLED = new SimpleCommandExceptionType(
@@ -45,8 +46,9 @@ public class WhitelistCommand {
                                         return SharedSuggestionProvider.suggest(
                                             playerList.getPlayers()
                                                 .stream()
-                                                .filter(serverPlayer -> !playerList.getWhiteList().isWhiteListed(serverPlayer.getGameProfile()))
-                                                .map(serverPlayer -> serverPlayer.getGameProfile().getName()),
+                                                .map(Player::nameAndId)
+                                                .filter(nameAndId -> !playerList.getWhiteList().isWhiteListed(nameAndId))
+                                                .map(NameAndId::name),
                                             suggestionsBuilder
                                         );
                                     }
@@ -70,26 +72,26 @@ public class WhitelistCommand {
                                 )
                         )
                 )
-                .then(Commands.literal("reload").executes(context -> reload(context.getSource())))
+                .then(Commands.literal("reload").executes(commandContext -> reload(commandContext.getSource())))
         );
     }
 
     private static int reload(CommandSourceStack source) {
         source.getServer().getPlayerList().reloadWhiteList();
         source.sendSuccess(() -> Component.translatable("commands.whitelist.reloaded"), true);
-        source.getServer().kickUnlistedPlayers(source);
+        source.getServer().kickUnlistedPlayers();
         return 1;
     }
 
-    private static int addPlayers(CommandSourceStack source, Collection<GameProfile> players) throws CommandSyntaxException {
+    private static int addPlayers(CommandSourceStack source, Collection<NameAndId> players) throws CommandSyntaxException {
         UserWhiteList userWhiteList = source.getServer().getPlayerList().getWhiteList();
         int i = 0;
 
-        for (GameProfile gameProfile : players) {
-            if (!userWhiteList.isWhiteListed(gameProfile)) {
-                UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(gameProfile);
+        for (NameAndId nameAndId : players) {
+            if (!userWhiteList.isWhiteListed(nameAndId)) {
+                UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(nameAndId);
                 userWhiteList.add(userWhiteListEntry);
-                source.sendSuccess(() -> Component.translatable("commands.whitelist.add.success", Component.literal(gameProfile.getName())), true);
+                source.sendSuccess(() -> Component.translatable("commands.whitelist.add.success", Component.literal(nameAndId.name())), true);
                 i++;
             }
         }
@@ -101,15 +103,15 @@ public class WhitelistCommand {
         }
     }
 
-    private static int removePlayers(CommandSourceStack source, Collection<GameProfile> players) throws CommandSyntaxException {
+    private static int removePlayers(CommandSourceStack source, Collection<NameAndId> players) throws CommandSyntaxException {
         UserWhiteList userWhiteList = source.getServer().getPlayerList().getWhiteList();
         int i = 0;
 
-        for (GameProfile gameProfile : players) {
-            if (userWhiteList.isWhiteListed(gameProfile)) {
-                UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(gameProfile);
+        for (NameAndId nameAndId : players) {
+            if (userWhiteList.isWhiteListed(nameAndId)) {
+                UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(nameAndId);
                 userWhiteList.remove(userWhiteListEntry);
-                source.sendSuccess(() -> Component.translatable("commands.whitelist.remove.success", Component.literal(gameProfile.getName())), true);
+                source.sendSuccess(() -> Component.translatable("commands.whitelist.remove.success", Component.literal(nameAndId.name())), true);
                 i++;
             }
         }
@@ -118,29 +120,27 @@ public class WhitelistCommand {
             throw ERROR_NOT_WHITELISTED.create();
         }
 
-        source.getServer().kickUnlistedPlayers(source);
+        source.getServer().kickUnlistedPlayers();
         return i;
     }
 
     private static int enableWhitelist(CommandSourceStack source) throws CommandSyntaxException {
-        PlayerList playerList = source.getServer().getPlayerList();
-        if (playerList.isUsingWhitelist()) {
+        if (source.getServer().isUsingWhitelist()) {
             throw ERROR_ALREADY_ENABLED.create();
         }
 
-        playerList.setUsingWhiteList(true);
+        source.getServer().setUsingWhitelist(true);
         source.sendSuccess(() -> Component.translatable("commands.whitelist.enabled"), true);
-        source.getServer().kickUnlistedPlayers(source);
+        source.getServer().kickUnlistedPlayers();
         return 1;
     }
 
     private static int disableWhitelist(CommandSourceStack source) throws CommandSyntaxException {
-        PlayerList playerList = source.getServer().getPlayerList();
-        if (!playerList.isUsingWhitelist()) {
+        if (!source.getServer().isUsingWhitelist()) {
             throw ERROR_ALREADY_DISABLED.create();
         }
 
-        playerList.setUsingWhiteList(false);
+        source.getServer().setUsingWhitelist(false);
         source.sendSuccess(() -> Component.translatable("commands.whitelist.disabled"), true);
         return 1;
     }

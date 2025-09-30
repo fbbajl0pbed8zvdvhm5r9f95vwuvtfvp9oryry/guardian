@@ -76,7 +76,7 @@ public class ThreadingDetector {
         CrashReport crashReport = new CrashReport(string2, new IllegalStateException(string2));
         CrashReportCategory crashReportCategory = crashReport.addCategory("Thread dumps");
         crashReportCategory.setDetail("Thread dumps", string);
-        LOGGER.error("Thread dumps: \n" + string);
+        LOGGER.error("Thread dumps: \n{}", string);
         return new ReportedException(crashReport);
     }
 

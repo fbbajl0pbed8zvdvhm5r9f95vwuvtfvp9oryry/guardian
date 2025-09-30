@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.IllagerModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.EvokerRenderState;
 import net.minecraft.resources.ResourceLocation;
@@ -18,9 +18,9 @@ public class EvokerRenderer<T extends SpellcasterIllager> extends IllagerRendere
     public EvokerRenderer(EntityRendererProvider.Context context) {
         super(context, new IllagerModel<>(context.bakeLayer(ModelLayers.EVOKER)), 0.5F);
         this.addLayer(new ItemInHandLayer<EvokerRenderState, IllagerModel<EvokerRenderState>>(this) {
-            public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, EvokerRenderState evokerRenderState, float f, float g) {
+            public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, EvokerRenderState evokerRenderState, float f, float g) {
                 if (evokerRenderState.isCastingSpell) {
-                    super.render(poseStack, multiBufferSource, i, evokerRenderState, f, g);
+                    super.submit(poseStack, submitNodeCollector, i, evokerRenderState, f, g);
                 }
             }
         });

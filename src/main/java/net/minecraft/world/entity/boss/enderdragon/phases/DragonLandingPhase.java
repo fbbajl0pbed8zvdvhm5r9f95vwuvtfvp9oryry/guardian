@@ -2,6 +2,7 @@ package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -37,7 +38,15 @@ public class DragonLandingPhase extends AbstractDragonPhaseInstance {
             Vec3 vec32 = this.dragon.getDeltaMovement();
             this.dragon
                 .level()
-                .addParticle(ParticleTypes.DRAGON_BREATH, g, h, j, -vec3.x * 0.08F + vec32.x, -vec3.y * 0.3F + vec32.y, -vec3.z * 0.08F + vec32.z);
+                .addParticle(
+                    PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F),
+                    g,
+                    h,
+                    j,
+                    -vec3.x * 0.08F + vec32.x,
+                    -vec3.y * 0.3F + vec32.y,
+                    -vec3.z * 0.08F + vec32.z
+                );
             vec3.yRot((float) (Math.PI / 16));
         }
     }

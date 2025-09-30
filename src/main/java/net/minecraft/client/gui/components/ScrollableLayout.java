@@ -117,7 +117,7 @@ public class ScrollableLayout implements Layout {
             }
 
             guiGraphics.disableScissor();
-            this.renderScrollbar(guiGraphics);
+            this.renderScrollbar(guiGraphics, mouseX, mouseY);
         }
 
         @Override

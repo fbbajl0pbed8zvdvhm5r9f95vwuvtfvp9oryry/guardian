@@ -1,10 +1,10 @@
 package net.minecraft.server.dedicated;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.server.RegistryLayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import org.slf4j.Logger;
@@ -13,11 +13,9 @@ public class DedicatedPlayerList extends PlayerList {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public DedicatedPlayerList(DedicatedServer server, LayeredRegistryAccess<RegistryLayer> registries, PlayerDataStorage playerIo) {
-        super(server, registries, playerIo, server.getProperties().maxPlayers);
-        DedicatedServerProperties dedicatedServerProperties = server.getProperties();
-        this.setViewDistance(dedicatedServerProperties.viewDistance);
-        this.setSimulationDistance(dedicatedServerProperties.simulationDistance);
-        super.setUsingWhiteList(dedicatedServerProperties.whiteList.get());
+        super(server, registries, playerIo, server.notificationManager());
+        this.setViewDistance(server.viewDistance());
+        this.setSimulationDistance(server.simulationDistance());
         this.loadUserBanList();
         this.saveUserBanList();
         this.loadIpBanList();
@@ -28,24 +26,6 @@ public class DedicatedPlayerList extends PlayerList {
         if (!this.getWhiteList().getFile().exists()) {
             this.saveWhiteList();
         }
-    }
-
-    @Override
-    public void setUsingWhiteList(boolean whitelistEnabled) {
-        super.setUsingWhiteList(whitelistEnabled);
-        this.getServer().storeUsingWhiteList(whitelistEnabled);
-    }
-
-    @Override
-    public void op(GameProfile profile) {
-        super.op(profile);
-        this.saveOps();
-    }
-
-    @Override
-    public void deop(GameProfile profile) {
-        super.deop(profile);
-        this.saveOps();
     }
 
     @Override
@@ -118,8 +98,8 @@ public class DedicatedPlayerList extends PlayerList {
     }
 
     @Override
-    public boolean isWhiteListed(GameProfile profile) {
-        return !this.isUsingWhitelist() || this.isOp(profile) || this.getWhiteList().isWhiteListed(profile);
+    public boolean isWhiteListed(NameAndId nameAndId) {
+        return !this.isUsingWhitelist() || this.isOp(nameAndId) || this.getWhiteList().isWhiteListed(nameAndId);
     }
 
     public DedicatedServer getServer() {
@@ -127,8 +107,8 @@ public class DedicatedPlayerList extends PlayerList {
     }
 
     @Override
-    public boolean canBypassPlayerLimit(GameProfile profile) {
-        return this.getOps().canBypassPlayerLimit(profile);
+    public boolean canBypassPlayerLimit(NameAndId nameAndId) {
+        return this.getOps().canBypassPlayerLimit(nameAndId);
     }
 }
 

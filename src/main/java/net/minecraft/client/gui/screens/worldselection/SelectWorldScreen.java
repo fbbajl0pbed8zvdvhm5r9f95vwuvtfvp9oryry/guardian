@@ -1,16 +1,30 @@
 package net.minecraft.client.gui.screens.worldselection;
 
 import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.FileUtil;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.slf4j.Logger;
 
@@ -19,11 +33,18 @@ public class SelectWorldScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final WorldOptions TEST_OPTIONS = new WorldOptions("test1".hashCode(), true, false);
     protected final Screen lastScreen;
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 8 + 9 + 8 + 20 + 4, 60);
+    @Nullable
     private Button deleteButton;
+    @Nullable
     private Button selectButton;
+    @Nullable
     private Button renameButton;
+    @Nullable
     private Button copyButton;
+    @Nullable
     protected EditBox searchBox;
+    @Nullable
     private WorldSelectionList list;
 
     public SelectWorldScreen(Screen lastScreen) {
@@ -33,56 +54,122 @@ public class SelectWorldScreen extends Screen {
 
     @Override
     protected void init() {
-        this.searchBox = new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, Component.translatable("selectWorld.search"));
-        this.searchBox.setResponder(string -> this.list.updateFilter(string));
-        this.addWidget(this.searchBox);
-        this.list = this.addRenderableWidget(
-            new WorldSelectionList(this, this.minecraft, this.width, this.height - 112, 48, 36, this.searchBox.getValue(), this.list)
+        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
+        linearLayout.defaultCellSetting().alignHorizontallyCenter();
+        linearLayout.addChild(new StringWidget(this.title, this.font));
+        LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal().spacing(4));
+        if (SharedConstants.DEBUG_WORLD_RECREATE) {
+            linearLayout2.addChild(this.createDebugWorldRecreateButton());
+        }
+
+        this.searchBox = linearLayout2.addChild(
+            new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, Component.translatable("selectWorld.search"))
         );
-        this.selectButton = this.addRenderableWidget(
-            Button.builder(LevelSummary.PLAY_WORLD, button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::joinWorld))
-                .bounds(this.width / 2 - 154, this.height - 52, 150, 20)
-                .build()
-        );
-        this.addRenderableWidget(
-            Button.builder(Component.translatable("selectWorld.create"), button -> CreateWorldScreen.openFresh(this.minecraft, this))
-                .bounds(this.width / 2 + 4, this.height - 52, 150, 20)
-                .build()
-        );
-        this.renameButton = this.addRenderableWidget(
-            Button.builder(
-                    Component.translatable("selectWorld.edit"), button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::editWorld)
-                )
-                .bounds(this.width / 2 - 154, this.height - 28, 72, 20)
-                .build()
-        );
-        this.deleteButton = this.addRenderableWidget(
-            Button.builder(
-                    Component.translatable("selectWorld.delete"),
-                    button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::deleteWorld)
-                )
-                .bounds(this.width / 2 - 76, this.height - 28, 72, 20)
-                .build()
-        );
-        this.copyButton = this.addRenderableWidget(
-            Button.builder(
-                    Component.translatable("selectWorld.recreate"),
-                    button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::recreateWorld)
-                )
-                .bounds(this.width / 2 + 4, this.height - 28, 72, 20)
-                .build()
-        );
-        this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen))
-                .bounds(this.width / 2 + 82, this.height - 28, 72, 20)
-                .build()
-        );
+        this.searchBox.setResponder(string -> {
+            if (this.list != null) {
+                this.list.updateFilter(string);
+            }
+        });
+        Consumer<WorldSelectionList.WorldListEntry> consumer = WorldSelectionList.WorldListEntry::joinWorld;
+        this.list = this.layout
+            .addToContents(
+                new WorldSelectionList.Builder(this.minecraft, this)
+                    .width(this.width)
+                    .height(this.layout.getContentHeight())
+                    .filter(this.searchBox.getValue())
+                    .oldList(this.list)
+                    .onEntrySelect(this::updateButtonStatus)
+                    .onEntryInteract(consumer)
+                    .build()
+            );
+        this.createFooterButtons(consumer, this.list);
+        this.layout.visitWidgets(guiEventListener -> {
+            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        });
+        this.repositionElements();
         this.updateButtonStatus(null);
+    }
+
+    private void createFooterButtons(Consumer<WorldSelectionList.WorldListEntry> joinConsumer, WorldSelectionList list) {
+        GridLayout gridLayout = this.layout.addToFooter(new GridLayout().columnSpacing(8).rowSpacing(4));
+        gridLayout.defaultCellSetting().alignHorizontallyCenter();
+        GridLayout.RowHelper rowHelper = gridLayout.createRowHelper(4);
+        this.selectButton = rowHelper.addChild(Button.builder(LevelSummary.PLAY_WORLD, button -> list.getSelectedOpt().ifPresent(joinConsumer)).build(), 2);
+        rowHelper.addChild(
+            Button.builder(Component.translatable("selectWorld.create"), button -> CreateWorldScreen.openFresh(this.minecraft, list::returnToScreen)).build(),
+            2
+        );
+        this.renameButton = rowHelper.addChild(
+            Button.builder(Component.translatable("selectWorld.edit"), button -> list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::editWorld))
+                .width(71)
+                .build()
+        );
+        this.deleteButton = rowHelper.addChild(
+            Button.builder(
+                    Component.translatable("selectWorld.delete"), button -> list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::deleteWorld)
+                )
+                .width(71)
+                .build()
+        );
+        this.copyButton = rowHelper.addChild(
+            Button.builder(
+                    Component.translatable("selectWorld.recreate"), button -> list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::recreateWorld)
+                )
+                .width(71)
+                .build()
+        );
+        rowHelper.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen)).width(71).build());
+    }
+
+    private Button createDebugWorldRecreateButton() {
+        return Button.builder(
+                Component.literal("DEBUG recreate"),
+                button -> {
+                    try {
+                        String string = "DEBUG world";
+                        if (this.list != null && !this.list.children().isEmpty()) {
+                            WorldSelectionList.Entry entry = this.list.children().getFirst();
+                            if (entry instanceof WorldSelectionList.WorldListEntry worldListEntry && worldListEntry.getLevelName().equals("DEBUG world")) {
+                                worldListEntry.doDeleteWorld();
+                            }
+                        }
+
+                        LevelSettings levelSettings = new LevelSettings(
+                            "DEBUG world",
+                            GameType.SPECTATOR,
+                            false,
+                            Difficulty.NORMAL,
+                            true,
+                            new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()),
+                            WorldDataConfiguration.DEFAULT
+                        );
+                        String string2 = FileUtil.findAvailableName(this.minecraft.getLevelSource().getBaseDir(), "DEBUG world", "");
+                        this.minecraft
+                            .createWorldOpenFlows()
+                            .createFreshLevel(string2, levelSettings, TEST_OPTIONS, WorldPresets::createNormalWorldDimensions, this);
+                    } catch (IOException iOException) {
+                        LOGGER.error("Failed to recreate the debug world", iOException);
+                    }
+                }
+            )
+            .width(72)
+            .build();
+    }
+
+    @Override
+    protected void repositionElements() {
+        if (this.list != null) {
+            this.list.updateSize(this.width, this.layout);
+        }
+
+        this.layout.arrangeElements();
     }
 
     @Override
     protected void setInitialFocus() {
-        this.setInitialFocus(this.searchBox);
+        if (this.searchBox != null) {
+            this.setInitialFocus(this.searchBox);
+        }
     }
 
     @Override
@@ -90,34 +177,21 @@ public class SelectWorldScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.searchBox.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, -1);
-    }
-
     public void updateButtonStatus(@Nullable LevelSummary levelSummary) {
-        if (levelSummary == null) {
-            this.selectButton.setMessage(LevelSummary.PLAY_WORLD);
-            this.selectButton.active = false;
-            this.renameButton.active = false;
-            this.copyButton.active = false;
-            this.deleteButton.active = false;
-        } else {
-            this.selectButton.setMessage(levelSummary.primaryActionMessage());
-            this.selectButton.active = levelSummary.primaryActionActive();
-            this.renameButton.active = levelSummary.canEdit();
-            this.copyButton.active = levelSummary.canRecreate();
-            this.deleteButton.active = levelSummary.canDelete();
+        if (this.selectButton != null && this.renameButton != null && this.copyButton != null && this.deleteButton != null) {
+            if (levelSummary == null) {
+                this.selectButton.setMessage(LevelSummary.PLAY_WORLD);
+                this.selectButton.active = false;
+                this.renameButton.active = false;
+                this.copyButton.active = false;
+                this.deleteButton.active = false;
+            } else {
+                this.selectButton.setMessage(levelSummary.primaryActionMessage());
+                this.selectButton.active = levelSummary.primaryActionActive();
+                this.renameButton.active = levelSummary.canEdit();
+                this.copyButton.active = levelSummary.canRecreate();
+                this.deleteButton.active = levelSummary.canDelete();
+            }
         }
     }
 

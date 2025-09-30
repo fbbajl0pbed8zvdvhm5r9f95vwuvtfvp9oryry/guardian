@@ -17,8 +17,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.server.notifications.NotificationService;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 
@@ -27,26 +29,33 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private final File file;
     private final Map<String, V> map = Maps.newHashMap();
+    protected final NotificationService notificationService;
 
-    public StoredUserList(File file) {
+    public StoredUserList(File file, NotificationService notificationService) {
         this.file = file;
+        this.notificationService = notificationService;
     }
 
     public File getFile() {
         return this.file;
     }
 
-    /**
-     * Adds an entry to the list
-     */
-    public void add(V entry) {
-        this.map.put(this.getKeyForUser(entry.getUser()), entry);
+    public boolean add(V entry) {
+        String string = this.getKeyForUser(entry.getUser());
+        V storedUserEntry = this.map.get(string);
+        if (entry.equals(storedUserEntry)) {
+            return false;
+        }
+
+        this.map.put(string, entry);
 
         try {
             this.save();
         } catch (IOException iOException) {
             LOGGER.warn("Could not save the list after adding a user.", iOException);
         }
+
+        return true;
     }
 
     @Nullable
@@ -55,18 +64,33 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
         return this.map.get(this.getKeyForUser(obj));
     }
 
-    public void remove(K user) {
-        this.map.remove(this.getKeyForUser(user));
+    public boolean remove(K key) {
+        V storedUserEntry = this.map.remove(this.getKeyForUser(key));
+        if (storedUserEntry == null) {
+            return false;
+        }
 
         try {
             this.save();
         } catch (IOException iOException) {
             LOGGER.warn("Could not save the list after removing a user.", iOException);
         }
+
+        return true;
     }
 
-    public void remove(StoredUserEntry<K> entry) {
-        this.remove(entry.getUser());
+    public boolean remove(StoredUserEntry<K> entry) {
+        return this.remove(Objects.requireNonNull(entry.getUser()));
+    }
+
+    public void clear() {
+        this.map.clear();
+
+        try {
+            this.save();
+        } catch (IOException iOException) {
+            LOGGER.warn("Could not save the list after removing a user.", iOException);
+        }
     }
 
     public String[] getUserList() {

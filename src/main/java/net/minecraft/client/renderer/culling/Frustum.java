@@ -31,6 +31,13 @@ public class Frustum {
         this.viewVector = other.viewVector;
     }
 
+    public Frustum offset(float offset) {
+        this.camX = this.camX + this.viewVector.x * offset;
+        this.camY = this.camY + this.viewVector.y * offset;
+        this.camZ = this.camZ + this.viewVector.z * offset;
+        return this;
+    }
+
     public Frustum offsetToFullyIncludeCameraCube(int offset) {
         double d = Math.floor(this.camX / offset) * offset;
         double e = Math.floor(this.camY / offset) * offset;
@@ -89,6 +96,10 @@ public class Frustum {
         float j = (float)(maxY - this.camY);
         float k = (float)(maxZ - this.camZ);
         return this.intersection.intersectAab(f, g, h, i, j, k);
+    }
+
+    public boolean pointInFrustum(double x, double y, double z) {
+        return this.intersection.testPoint((float)(x - this.camX), (float)(y - this.camY), (float)(z - this.camZ));
     }
 
     public Vector4f[] getFrustumPoints() {

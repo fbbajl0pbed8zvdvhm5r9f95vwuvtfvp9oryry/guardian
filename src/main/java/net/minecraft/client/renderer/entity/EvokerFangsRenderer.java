@@ -1,14 +1,14 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EvokerFangsModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EvokerFangsRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.projectile.EvokerFangs;
@@ -23,18 +23,27 @@ public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs, EvokerFangs
         this.model = new EvokerFangsModel(context.bakeLayer(ModelLayers.EVOKER_FANGS));
     }
 
-    public void render(EvokerFangsRenderState evokerFangsRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(
+        EvokerFangsRenderState evokerFangsRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         float f = evokerFangsRenderState.biteProgress;
         if (f != 0.0F) {
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F - evokerFangsRenderState.yRot));
             poseStack.scale(-1.0F, -1.0F, 1.0F);
             poseStack.translate(0.0F, -1.501F, 0.0F);
-            this.model.setupAnim(evokerFangsRenderState);
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(this.model.renderType(TEXTURE_LOCATION));
-            this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
+            submitNodeCollector.submitModel(
+                this.model,
+                evokerFangsRenderState,
+                poseStack,
+                this.model.renderType(TEXTURE_LOCATION),
+                evokerFangsRenderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                evokerFangsRenderState.outlineColor,
+                null
+            );
             poseStack.popPose();
-            super.render(evokerFangsRenderState, poseStack, multiBufferSource, i);
+            super.submit(evokerFangsRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 

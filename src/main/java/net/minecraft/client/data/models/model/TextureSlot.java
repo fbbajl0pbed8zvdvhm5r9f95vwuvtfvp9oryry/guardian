@@ -50,6 +50,7 @@ public final class TextureSlot {
     public static final TextureSlot INNER_TOP = create("inner_top");
     public static final TextureSlot FLOWERBED = create("flowerbed");
     public static final TextureSlot TENTACLES = create("tentacles");
+    public static final TextureSlot BARS = create("bars");
     private final String id;
     @Nullable
     private final TextureSlot parent;

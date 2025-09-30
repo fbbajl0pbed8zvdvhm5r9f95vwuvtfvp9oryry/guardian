@@ -7,6 +7,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.model.BannerFlagModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -24,6 +26,7 @@ import net.minecraft.world.inventory.LoomMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
@@ -51,7 +54,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private static final float BANNER_PATTERN_TEXTURE_SIZE = 64.0F;
     private static final float BANNER_PATTERN_WIDTH = 21.0F;
     private static final float BANNER_PATTERN_HEIGHT = 40.0F;
-    private ModelPart flag;
+    private BannerFlagModel flag;
     @Nullable
     private BannerPatternLayers resultBannerPatterns;
     private ItemStack bannerStack = ItemStack.EMPTY;
@@ -72,7 +75,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     @Override
     protected void init() {
         super.init();
-        this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER_FLAG).getChild("flag");
+        ModelPart modelPart = this.minecraft.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER_FLAG);
+        this.flag = new BannerFlagModel(modelPart);
     }
 
     /**
@@ -142,18 +146,21 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
                     int t = n + q * 14;
                     int u = o + p * 14;
+                    Holder<BannerPattern> holder = list.get(s);
                     boolean bl = mouseX >= t && mouseY >= u && mouseX < t + 14 && mouseY < u + 14;
                     ResourceLocation resourceLocation2;
                     if (s == this.menu.getSelectedBannerPatternIndex()) {
                         resourceLocation2 = PATTERN_SELECTED_SPRITE;
                     } else if (bl) {
                         resourceLocation2 = PATTERN_HIGHLIGHTED_SPRITE;
+                        DyeColor dyeColor2 = ((DyeItem)this.dyeStack.getItem()).getDyeColor();
+                        guiGraphics.setTooltipForNextFrame(Component.translatable(holder.value().translationKey() + "." + dyeColor2.getName()), mouseX, mouseY);
                     } else {
                         resourceLocation2 = PATTERN_SPRITE;
                     }
 
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, t, u, 14, 14);
-                    TextureAtlasSprite textureAtlasSprite = Sheets.getBannerMaterial(list.get(s)).sprite();
+                    TextureAtlasSprite textureAtlasSprite = guiGraphics.getSprite(Sheets.getBannerMaterial(holder));
                     this.renderBannerOnButton(guiGraphics, t, u, textureAtlasSprite);
                 }
             }
@@ -177,17 +184,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         guiGraphics.pose().popMatrix();
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         this.scrolling = false;
         if (this.displayPatterns) {
             int i = this.leftPos + 60;
@@ -195,8 +193,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
             for (int k = 0; k < 4; k++) {
                 for (int l = 0; l < 4; l++) {
-                    double d = mouseX - (i + l * 14);
-                    double e = mouseY - (j + k * 14);
+                    double d = event.x() - (i + l * 14);
+                    double e = event.y() - (j + k * 14);
                     int m = k + this.startRow;
                     int n = m * 4 + l;
                     if (d >= 0.0 && e >= 0.0 && d < 14.0 && e < 14.0 && this.menu.clickMenuButton(this.minecraft.player, n)) {
@@ -209,37 +207,26 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
             i = this.leftPos + 119;
             j = this.topPos + 9;
-            if (mouseX >= i && mouseX < i + 12 && mouseY >= j && mouseY < j + 56) {
+            if (event.x() >= i && event.x() < i + 12 && event.y() >= j && event.y() < j + 56) {
                 this.scrolling = true;
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, isDoubleClick);
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
         int i = this.totalRowCount() - 4;
         if (this.scrolling && this.displayPatterns && i > 0) {
             int j = this.topPos + 13;
             int k = j + 56;
-            this.scrollOffs = ((float)mouseY - j - 7.5F) / (k - j - 15.0F);
+            this.scrollOffs = ((float)event.y() - j - 7.5F) / (k - j - 15.0F);
             this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
             this.startRow = Math.max((int)(this.scrollOffs * i + 0.5), 0);
             return true;
         } else {
-            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+            return super.mouseDragged(event, mouseX, mouseY);
         }
     }
 
@@ -260,8 +247,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
-        return mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + this.imageWidth || mouseY >= guiTop + this.imageHeight;
+    protected boolean hasClickedOutside(double x, double y, int left, int top) {
+        return x < left || y < top || x >= left + this.imageWidth || y >= top + this.imageHeight;
     }
 
     private void containerChanged() {

@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,9 +18,10 @@ public record UseDuration(boolean remaining) implements RangeSelectItemModelProp
     );
 
     @Override
-    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
-        if (entity != null && entity.getUseItem() == stack) {
-            return this.remaining ? entity.getUseItemRemainingTicks() : useDuration(stack, entity);
+    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+        LivingEntity livingEntity = owner == null ? null : owner.asLivingEntity();
+        if (livingEntity != null && livingEntity.getUseItem() == stack) {
+            return this.remaining ? livingEntity.getUseItemRemainingTicks() : useDuration(stack, livingEntity);
         } else {
             return 0.0F;
         }

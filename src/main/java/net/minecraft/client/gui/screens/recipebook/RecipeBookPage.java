@@ -13,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -149,11 +150,11 @@ public class RecipeBookPage {
         this.overlay.setVisible(false);
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button, int x, int y, int width, int height) {
+    public boolean mouseClicked(MouseButtonEvent event, int x, int y, int width, int height, boolean isDoubleClick) {
         this.lastClickedRecipe = null;
         this.lastClickedRecipeCollection = null;
         if (this.overlay.isVisible()) {
-            if (this.overlay.mouseClicked(mouseX, mouseY, button)) {
+            if (this.overlay.mouseClicked(event, isDoubleClick)) {
                 this.lastClickedRecipe = this.overlay.getLastRecipeClicked();
                 this.lastClickedRecipeCollection = this.overlay.getRecipeCollection();
             } else {
@@ -162,13 +163,13 @@ public class RecipeBookPage {
 
             return true;
         } else {
-            if (this.forwardButton.mouseClicked(mouseX, mouseY, button)) {
+            if (this.forwardButton.mouseClicked(event, isDoubleClick)) {
                 this.currentPage++;
                 this.updateButtonsForPage();
                 return true;
             }
 
-            if (this.backButton.mouseClicked(mouseX, mouseY, button)) {
+            if (this.backButton.mouseClicked(event, isDoubleClick)) {
                 this.currentPage--;
                 this.updateButtonsForPage();
                 return true;
@@ -177,11 +178,11 @@ public class RecipeBookPage {
             ContextMap contextMap = SlotDisplayContext.fromLevel(this.minecraft.level);
 
             for (RecipeButton recipeButton : this.buttons) {
-                if (recipeButton.mouseClicked(mouseX, mouseY, button)) {
-                    if (button == 0) {
+                if (recipeButton.mouseClicked(event, isDoubleClick)) {
+                    if (event.button() == 0) {
                         this.lastClickedRecipe = recipeButton.getCurrentRecipe();
                         this.lastClickedRecipeCollection = recipeButton.getCollection();
-                    } else if (button == 1 && !this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
+                    } else if (event.button() == 1 && !this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
                         this.overlay
                             .init(
                                 recipeButton.getCollection(),

@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -97,7 +98,9 @@ public class AccessibilityOnboardingScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.fadeOutStart = (float)Util.getMillis();
+        if (this.fadeOutStart == 0.0F) {
+            this.fadeOutStart = (float)Util.getMillis();
+        }
     }
 
     private void closeAndSetScreen(Screen screen) {
@@ -161,8 +164,8 @@ public class AccessibilityOnboardingScreen extends Screen {
     }
 
     @Override
-    protected void renderPanorama(GuiGraphics guiGraphics, float partialTick) {
-        this.minecraft.gameRenderer.getPanorama().render(guiGraphics, this.width, this.height, false);
+    protected boolean panoramaShouldSpin() {
+        return false;
     }
 
     private void handleInitialNarrationDelay() {
@@ -170,7 +173,7 @@ public class AccessibilityOnboardingScreen extends Screen {
             if (this.timer < 40.0F) {
                 this.timer++;
             } else if (this.minecraft.isWindowActive()) {
-                Narrator.getNarrator().say(ONBOARDING_NARRATOR_MESSAGE.getString(), true, 1.0F);
+                Narrator.getNarrator().say(ONBOARDING_NARRATOR_MESSAGE.getString(), true, this.minecraft.options.getFinalSoundSourceVolume(SoundSource.VOICE));
                 this.hasNarrated = true;
             }
         }

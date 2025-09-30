@@ -68,7 +68,7 @@ public class PistonHeadBlock extends DirectionalBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.preventsBlockDrops()) {
+        if (!level.isClientSide() && player.preventsBlockDrops()) {
             BlockPos blockPos = pos.relative(state.getValue(FACING).getOpposite());
             if (this.isFittingBase(state, level.getBlockState(blockPos))) {
                 level.destroyBlock(blockPos, false);

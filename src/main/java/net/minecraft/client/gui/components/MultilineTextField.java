@@ -9,7 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
@@ -181,37 +181,44 @@ public class MultilineTextField {
         this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex + k);
     }
 
-    public boolean keyPressed(int keyCode) {
-        this.selecting = Screen.hasShiftDown();
-        if (Screen.isSelectAll(keyCode)) {
+    public void selectWordAtCursor() {
+        MultilineTextField.StringView stringView = this.getPreviousWord();
+        this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex);
+        this.setSelecting(true);
+        this.seekCursor(Whence.ABSOLUTE, stringView.endIndex);
+    }
+
+    public boolean keyPressed(KeyEvent event) {
+        this.selecting = event.hasShiftDown();
+        if (event.isSelectAll()) {
             this.cursor = this.value.length();
             this.selectCursor = 0;
             return true;
         }
 
-        if (Screen.isCopy(keyCode)) {
+        if (event.isCopy()) {
             Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
             return true;
         }
 
-        if (Screen.isPaste(keyCode)) {
+        if (event.isPaste()) {
             this.insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
             return true;
         }
 
-        if (Screen.isCut(keyCode)) {
+        if (event.isCut()) {
             Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
             this.insertText("");
             return true;
         }
 
-        switch (keyCode) {
+        switch (event.key()) {
             case 257:
             case 335:
                 this.insertText("\n");
                 return true;
             case 259:
-                if (Screen.hasControlDown()) {
+                if (event.hasControlDown()) {
                     MultilineTextField.StringView stringView3 = this.getPreviousWord();
                     this.deleteText(stringView3.beginIndex - this.cursor);
                 } else {
@@ -220,7 +227,7 @@ public class MultilineTextField {
 
                 return true;
             case 261:
-                if (Screen.hasControlDown()) {
+                if (event.hasControlDown()) {
                     MultilineTextField.StringView stringView4 = this.getNextWord();
                     this.deleteText(stringView4.beginIndex - this.cursor);
                 } else {
@@ -229,7 +236,7 @@ public class MultilineTextField {
 
                 return true;
             case 262:
-                if (Screen.hasControlDown()) {
+                if (event.hasControlDown()) {
                     MultilineTextField.StringView stringView2 = this.getNextWord();
                     this.seekCursor(Whence.ABSOLUTE, stringView2.beginIndex);
                 } else {
@@ -238,7 +245,7 @@ public class MultilineTextField {
 
                 return true;
             case 263:
-                if (Screen.hasControlDown()) {
+                if (event.hasControlDown()) {
                     MultilineTextField.StringView stringView = this.getPreviousWord();
                     this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex);
                 } else {
@@ -247,13 +254,13 @@ public class MultilineTextField {
 
                 return true;
             case 264:
-                if (!Screen.hasControlDown()) {
+                if (!event.hasControlDown()) {
                     this.seekCursorLine(1);
                 }
 
                 return true;
             case 265:
-                if (!Screen.hasControlDown()) {
+                if (!event.hasControlDown()) {
                     this.seekCursorLine(-1);
                 }
 
@@ -265,7 +272,7 @@ public class MultilineTextField {
                 this.seekCursor(Whence.END, 0);
                 return true;
             case 268:
-                if (Screen.hasControlDown()) {
+                if (event.hasControlDown()) {
                     this.seekCursor(Whence.ABSOLUTE, 0);
                 } else {
                     this.seekCursor(Whence.ABSOLUTE, this.getCursorLineView().beginIndex);
@@ -273,7 +280,7 @@ public class MultilineTextField {
 
                 return true;
             case 269:
-                if (Screen.hasControlDown()) {
+                if (event.hasControlDown()) {
                     this.seekCursor(Whence.END, 0);
                 } else {
                     this.seekCursor(Whence.ABSOLUTE, this.getCursorLineView().endIndex);

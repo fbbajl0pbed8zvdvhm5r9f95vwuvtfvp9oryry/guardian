@@ -32,7 +32,7 @@ public class GLX {
 
     public static int _getRefreshRate(Window window) {
         RenderSystem.assertOnRenderThread();
-        long l = GLFW.glfwGetWindowMonitor(window.getWindow());
+        long l = GLFW.glfwGetWindowMonitor(window.handle());
         if (l == 0L) {
             l = GLFW.glfwGetPrimaryMonitor();
         }
@@ -76,7 +76,7 @@ public class GLX {
     }
 
     public static boolean _shouldClose(Window window) {
-        return GLFW.glfwWindowShouldClose(window.getWindow());
+        return GLFW.glfwWindowShouldClose(window.handle());
     }
 
     public static String _getCpuInfo() {

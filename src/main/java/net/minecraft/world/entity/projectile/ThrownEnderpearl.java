@@ -66,28 +66,13 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     @Nullable
     @Override
     public Entity getOwner() {
-        return this.owner != null && this.level() instanceof ServerLevel serverLevel
-            ? this.owner.getEntity(uUID -> findOwnerInAnyDimension(serverLevel, uUID), Entity.class)
-            : super.getOwner();
+        return this.owner != null && this.level() instanceof ServerLevel serverLevel ? this.owner.getEntity(serverLevel, Entity.class) : super.getOwner();
     }
 
     @Nullable
-    private static Entity findOwnerInAnyDimension(ServerLevel level, UUID uuid) {
-        Entity entity = level.getEntity(uuid);
-        if (entity != null) {
-            return entity;
-        }
-
-        for (ServerLevel serverLevel : level.getServer().getAllLevels()) {
-            if (serverLevel != level) {
-                entity = serverLevel.getEntity(uuid);
-                if (entity != null) {
-                    return entity;
-                }
-            }
-        }
-
-        return null;
+    private static Entity findOwnerIncludingDeadPlayer(ServerLevel level, UUID uuid) {
+        Entity entity = level.getEntityInAnyDimension(uuid);
+        return entity != null ? entity : level.getServer().getPlayerList().getPlayer(uuid);
     }
 
     /**
@@ -125,7 +110,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                 Vec3 vec3 = this.oldPosition();
                 if (entity instanceof ServerPlayer serverPlayer) {
                     if (serverPlayer.connection.isAcceptingMessages()) {
-                        if (this.random.nextFloat() < 0.05F && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+                        if (this.random.nextFloat() < 0.05F && serverLevel.isSpawningMonsters()) {
                             Endermite endermite = EntityType.ENDERMITE.create(serverLevel, EntitySpawnReason.TRIGGERED);
                             if (endermite != null) {
                                 endermite.snapTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
@@ -181,23 +166,28 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
      */
     @Override
     public void tick() {
-        int i = SectionPos.blockToSectionCoord(this.position().x());
-        int j = SectionPos.blockToSectionCoord(this.position().z());
-        Entity entity = this.getOwner();
-        if (entity instanceof ServerPlayer serverPlayer
-            && !entity.isAlive()
-            && serverPlayer.level().getGameRules().getBoolean(GameRules.RULE_ENDER_PEARLS_VANISH_ON_DEATH)) {
-            this.discard();
+        if (this.level() instanceof ServerLevel serverLevel) {
+            int i = SectionPos.blockToSectionCoord(this.position().x());
+            int j = SectionPos.blockToSectionCoord(this.position().z());
+            Entity entity = this.owner != null ? findOwnerIncludingDeadPlayer(serverLevel, this.owner.getUUID()) : null;
+            if (entity instanceof ServerPlayer serverPlayer
+                && !entity.isAlive()
+                && !serverPlayer.wonGame
+                && serverPlayer.level().getGameRules().getBoolean(GameRules.RULE_ENDER_PEARLS_VANISH_ON_DEATH)) {
+                this.discard();
+            } else {
+                super.tick();
+            }
+
+            if (this.isAlive()) {
+                BlockPos blockPos = BlockPos.containing(this.position());
+                if ((--this.ticketTimer <= 0L || i != SectionPos.blockToSectionCoord(blockPos.getX()) || j != SectionPos.blockToSectionCoord(blockPos.getZ()))
+                    && entity instanceof ServerPlayer serverPlayer2) {
+                    this.ticketTimer = serverPlayer2.registerAndUpdateEnderPearlTicket(this);
+                }
+            }
         } else {
             super.tick();
-        }
-
-        if (this.isAlive()) {
-            BlockPos blockPos = BlockPos.containing(this.position());
-            if ((--this.ticketTimer <= 0L || i != SectionPos.blockToSectionCoord(blockPos.getX()) || j != SectionPos.blockToSectionCoord(blockPos.getZ()))
-                && entity instanceof ServerPlayer serverPlayer2) {
-                this.ticketTimer = serverPlayer2.registerAndUpdateEnderPearlTicket(this);
-            }
         }
     }
 

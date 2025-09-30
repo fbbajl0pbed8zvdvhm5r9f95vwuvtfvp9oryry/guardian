@@ -46,7 +46,7 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     }
 
     public void popOutTheItem() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             BlockPos blockPos = this.getBlockPos();
             ItemStack itemStack = this.getTheItem();
             if (!itemStack.isEmpty()) {
@@ -119,6 +119,16 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         } else {
             this.jukeboxSongPlayer.stop(this.level, this.getBlockState());
         }
+    }
+
+    /**
+     * Marks this {@code BlockEntity} as no longer valid (removed from the level).
+     */
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        this.level.gameEvent(GameEvent.JUKEBOX_STOP_PLAY, this.getBlockPos(), GameEvent.Context.of(this.getBlockState()));
+        this.level.levelEvent(1011, this.getBlockPos(), 0);
     }
 
     /**

@@ -3,20 +3,24 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class FlyStraightTowardsParticle extends TextureSheetParticle {
+public class FlyStraightTowardsParticle extends SingleQuadParticle {
     private final double xStart;
     private final double yStart;
     private final double zStart;
     private final int startColor;
     private final int endColor;
 
-    FlyStraightTowardsParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, int startColor, int endColor) {
-        super(level, x, y, z);
+    FlyStraightTowardsParticle(
+        ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, int startColor, int endColor, TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, sprite);
         this.xd = xSpeed;
         this.yd = ySpeed;
         this.zd = zSpeed;
@@ -37,8 +41,8 @@ public class FlyStraightTowardsParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -77,10 +81,13 @@ public class FlyStraightTowardsParticle extends TextureSheetParticle {
             this.sprite = sprite;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            FlyStraightTowardsParticle flyStraightTowardsParticle = new FlyStraightTowardsParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, -12210434, -1);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            FlyStraightTowardsParticle flyStraightTowardsParticle = new FlyStraightTowardsParticle(
+                level, x, y, z, xSpeed, ySpeed, zSpeed, -12210434, -1, this.sprite.get(random)
+            );
             flyStraightTowardsParticle.scale(Mth.randomBetween(level.getRandom(), 3.0F, 5.0F));
-            flyStraightTowardsParticle.pickSprite(this.sprite);
             return flyStraightTowardsParticle;
         }
     }

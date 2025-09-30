@@ -13,6 +13,8 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -100,49 +102,31 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (event.button() == 0) {
             int i = (this.width - 252) / 2;
             int j = (this.height - 140) / 2;
 
             for (AdvancementTab advancementTab : this.tabs.values()) {
-                if (advancementTab.isMouseOver(i, j, mouseX, mouseY)) {
+                if (advancementTab.isMouseOver(i, j, event.x(), event.y())) {
                     this.advancements.setSelectedTab(advancementTab.getRootNode().holder(), true);
                     break;
                 }
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, isDoubleClick);
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.minecraft.options.keyAdvancements.matches(keyCode, scanCode)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (this.minecraft.options.keyAdvancements.matches(event)) {
             this.minecraft.setScreen(null);
             this.minecraft.mouseHandler.grabMouse();
             return true;
         } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(event);
         }
     }
 
@@ -166,20 +150,9 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         this.renderTooltips(guiGraphics, mouseX, mouseY, i, j);
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (button != 0) {
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
+        if (event.button() != 0) {
             this.isScrolling = false;
             return false;
         }
@@ -187,7 +160,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         if (!this.isScrolling) {
             this.isScrolling = true;
         } else if (this.selectedTab != null) {
-            this.selectedTab.scroll(dragX, dragY);
+            this.selectedTab.scroll(mouseX, mouseY);
         }
 
         return true;

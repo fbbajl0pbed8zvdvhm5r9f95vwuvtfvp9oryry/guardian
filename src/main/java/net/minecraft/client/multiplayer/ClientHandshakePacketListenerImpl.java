@@ -7,7 +7,6 @@ import com.mojang.authlib.exceptions.ForcedUsernameChangeException;
 import com.mojang.authlib.exceptions.InsufficientPrivilegesException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.exceptions.UserBannedException;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.security.PublicKey;
@@ -15,6 +14,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -70,8 +70,11 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final Duration worldLoadDuration;
     @Nullable
     private String minigameName;
+    private final LevelLoadTracker levelLoadTracker;
     private final Map<ResourceLocation, byte[]> cookies;
     private final boolean wasTransferredTo;
+    private final Map<UUID, PlayerInfo> seenPlayers;
+    private final boolean seenInsecureChatWarning;
     private final AtomicReference<ClientHandshakePacketListenerImpl.State> state = new AtomicReference<>(ClientHandshakePacketListenerImpl.State.CONNECTING);
 
     public ClientHandshakePacketListenerImpl(
@@ -82,7 +85,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         boolean newWorld,
         @Nullable Duration worldLoadDuration,
         Consumer<Component> updateStatus,
-        @Nullable TransferState cookies
+        LevelLoadTracker levelLoadTracker,
+        @Nullable TransferState transferState
     ) {
         this.connection = connection;
         this.minecraft = minecraft;
@@ -91,8 +95,11 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.updateStatus = updateStatus;
         this.newWorld = newWorld;
         this.worldLoadDuration = worldLoadDuration;
-        this.cookies = cookies != null ? new HashMap<>(cookies.cookies()) : new HashMap<>();
-        this.wasTransferredTo = cookies != null;
+        this.levelLoadTracker = levelLoadTracker;
+        this.cookies = transferState != null ? new HashMap<>(transferState.cookies()) : new HashMap<>();
+        this.seenPlayers = transferState != null ? transferState.seenPlayers() : Map.of();
+        this.seenInsecureChatWarning = transferState != null ? transferState.seenInsecureChatWarning() : false;
+        this.wasTransferredTo = transferState != null;
     }
 
     private void switchState(ClientHandshakePacketListenerImpl.State state) {
@@ -153,7 +160,10 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     @Nullable
     private Component authenticateServer(String serverHash) {
         try {
-            this.getMinecraftSessionService().joinServer(this.minecraft.getUser().getProfileId(), this.minecraft.getUser().getAccessToken(), serverHash);
+            this.minecraft
+                .services()
+                .sessionService()
+                .joinServer(this.minecraft.getUser().getProfileId(), this.minecraft.getUser().getAccessToken(), serverHash);
             return null;
         } catch (AuthenticationUnavailableException authenticationUnavailableException) {
             return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.serversUnavailable"));
@@ -168,10 +178,6 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         }
     }
 
-    private MinecraftSessionService getMinecraftSessionService() {
-        return this.minecraft.getMinecraftSessionService();
-    }
-
     @Override
     public void handleLoginFinished(ClientboundLoginFinishedPacket packet) {
         this.switchState(ClientHandshakePacketListenerImpl.State.JOINING);
@@ -183,6 +189,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                     this.minecraft,
                     this.connection,
                     new CommonListenerCookie(
+                        this.levelLoadTracker,
                         gameProfile,
                         this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration, this.minigameName),
                         ClientRegistryLayer.createRegistryAccess().compositeAccess(),
@@ -193,7 +200,9 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                         this.cookies,
                         null,
                         Map.of(),
-                        ServerLinks.EMPTY
+                        ServerLinks.EMPTY,
+                        this.seenPlayers,
+                        false
                     )
                 )
             );

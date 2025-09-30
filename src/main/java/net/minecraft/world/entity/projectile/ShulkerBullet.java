@@ -54,7 +54,7 @@ public class ShulkerBullet extends Projectile {
         this.setOwner(shooter);
         Vec3 vec3 = shooter.getBoundingBox().getCenter();
         this.snapTo(vec3.x, vec3.y, vec3.z, this.getYRot(), this.getXRot());
-        this.finalTarget = new EntityReference<>(finalTarget);
+        this.finalTarget = EntityReference.of(finalTarget);
         this.currentMoveDirection = Direction.UP;
         this.selectNextMoveDirection(axis, finalTarget);
     }
@@ -197,9 +197,9 @@ public class ShulkerBullet extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        Entity entity = !this.level().isClientSide() ? EntityReference.get(this.finalTarget, this.level(), Entity.class) : null;
+        Entity entity = !this.level().isClientSide() ? EntityReference.getEntity(this.finalTarget, this.level()) : null;
         HitResult hitResult = null;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (entity == null) {
                 this.finalTarget = null;
             }
@@ -229,7 +229,7 @@ public class ShulkerBullet extends Projectile {
         }
 
         ProjectileUtil.rotateTowardsMovement(this, 0.5F);
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.level().addParticle(ParticleTypes.END_ROD, this.getX() - vec32.x, this.getY() - vec32.y + 0.15, this.getZ() - vec32.z, 0.0, 0.0, 0.0);
         } else if (entity != null) {
             if (this.flightSteps > 0) {
@@ -354,10 +354,7 @@ public class ShulkerBullet extends Projectile {
     @Override
     public void recreateFromPacket(ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
-        double d = packet.getXa();
-        double e = packet.getYa();
-        double f = packet.getZa();
-        this.setDeltaMovement(d, e, f);
+        this.setDeltaMovement(packet.getMovement());
     }
 }
 

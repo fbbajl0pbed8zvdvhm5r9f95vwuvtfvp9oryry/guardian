@@ -1,13 +1,14 @@
 package net.minecraft.world.level.pathfinder;
 
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -23,12 +24,16 @@ public class PathFinder {
     private final Node[] neighbors = new Node[32];
     private int maxVisitedNodes;
     private final NodeEvaluator nodeEvaluator;
-    private static final boolean DEBUG = false;
     private final BinaryHeap openSet = new BinaryHeap();
+    private BooleanSupplier captureDebug = () -> false;
 
     public PathFinder(NodeEvaluator nodeEvaluator, int maxVisitedNodes) {
         this.nodeEvaluator = nodeEvaluator;
         this.maxVisitedNodes = maxVisitedNodes;
+    }
+
+    public void setCaptureDebug(BooleanSupplier captureDebug) {
+        this.captureDebug = captureDebug;
     }
 
     public void setMaxVisitedNodes(int maxVisitedNodes) {
@@ -48,7 +53,7 @@ public class PathFinder {
         }
 
         Map<Target, BlockPos> map = targetPositions.stream()
-            .collect(Collectors.toMap(pos -> this.nodeEvaluator.getTarget(pos.getX(), pos.getY(), pos.getZ()), Function.identity()));
+            .collect(Collectors.toMap(blockPos -> this.nodeEvaluator.getTarget(blockPos.getX(), blockPos.getY(), blockPos.getZ()), Function.identity()));
         Path path = this.findPath(node, map, maxRange, accuracy, searchDepthMultiplier);
         this.nodeEvaluator.done();
         return path;
@@ -68,7 +73,8 @@ public class PathFinder {
         node.f = node.h;
         this.openSet.clear();
         this.openSet.insert(node);
-        Set<Node> set2 = ImmutableSet.of();
+        boolean bl = this.captureDebug.getAsBoolean();
+        Set<Node> set2 = bl ? new HashSet<>() : Set.of();
         int i = 0;
         Set<Target> set3 = Sets.newHashSetWithExpectedSize(set.size());
         int j = (int)(this.maxVisitedNodes * searchDepthMultiplier);
@@ -86,6 +92,10 @@ public class PathFinder {
 
             if (!set3.isEmpty()) {
                 break;
+            }
+
+            if (bl) {
+                set2.add(node2);
             }
 
             if (!(node2.distanceTo(node) >= maxRange)) {
@@ -116,10 +126,19 @@ public class PathFinder {
                 .map(pathfinder -> this.reconstructPath(pathfinder.getBestNode(), targetPositions.get(pathfinder), true))
                 .min(Comparator.comparingInt(Path::getNodeCount))
             : set.stream()
-                .map(pathfinder -> this.reconstructPath(pathfinder.getBestNode(), targetPositions.get(pathfinder), false))
+                .map(target -> this.reconstructPath(target.getBestNode(), targetPositions.get(target), false))
                 .min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
         profilerFiller.pop();
-        return optional.isEmpty() ? null : optional.get();
+        if (optional.isEmpty()) {
+            return null;
+        }
+
+        Path path = optional.get();
+        if (bl) {
+            path.setDebug(this.openSet.getHeap(), set2.toArray(Node[]::new), set);
+        }
+
+        return path;
     }
 
     protected float distance(Node first, Node second) {

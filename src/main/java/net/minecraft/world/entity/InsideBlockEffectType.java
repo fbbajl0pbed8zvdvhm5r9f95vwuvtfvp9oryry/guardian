@@ -10,6 +10,7 @@ public enum InsideBlockEffectType {
             entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze(), entity.getTicksFrozen() + 1));
         }
     }),
+    CLEAR_FREEZE(Entity::clearFreeze),
     FIRE_IGNITE(BaseFireBlock::fireIgnite),
     LAVA_IGNITE(Entity::lavaIgnite),
     EXTINGUISH(Entity::clearFire);

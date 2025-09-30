@@ -145,7 +145,7 @@ public final class OptionInstance<T> {
 
     public void set(T value) {
         T object = this.values.validateValue(value).orElseGet(() -> {
-            LOGGER.error("Illegal option value " + value + " for " + this.caption);
+            LOGGER.error("Illegal option value {} for {}", value, this.caption.getString());
             return this.initialValue;
         });
         if (!Minecraft.getInstance().isRunning()) {

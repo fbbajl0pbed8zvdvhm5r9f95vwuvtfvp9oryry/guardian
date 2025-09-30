@@ -200,7 +200,7 @@ public class Fox extends Animal {
      */
     @Override
     public void aiStep() {
-        if (!this.level().isClientSide && this.isAlive() && this.isEffectiveAi()) {
+        if (!this.level().isClientSide() && this.isAlive() && this.isEffectiveAi()) {
             this.ticksSinceEaten++;
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (this.canEat(itemStack)) {
@@ -410,7 +410,7 @@ public class Fox extends Animal {
     }
 
     void addTrustedEntity(LivingEntity entity) {
-        this.addTrustedEntity(new EntityReference<>(entity));
+        this.addTrustedEntity(EntityReference.of(entity));
     }
 
     private void addTrustedEntity(EntityReference<LivingEntity> entityReference) {
@@ -510,7 +510,7 @@ public class Fox extends Animal {
     }
 
     private void spitOutItem(ItemStack stack) {
-        if (!stack.isEmpty() && !this.level().isClientSide) {
+        if (!stack.isEmpty() && !this.level().isClientSide()) {
             ItemEntity itemEntity = new ItemEntity(
                 this.level(), this.getX() + this.getLookAngle().x, this.getY() + 1.0, this.getZ() + this.getLookAngle().z, stack
             );

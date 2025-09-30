@@ -4,8 +4,9 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,11 +25,14 @@ import org.slf4j.Logger;
 public interface SpriteResourceLoader {
     Logger LOGGER = LogUtils.getLogger();
 
-    static SpriteResourceLoader create(Collection<MetadataSectionType<?>> sectionSerializers) {
+    static SpriteResourceLoader create(Set<MetadataSectionType<?>> sectionTypes) {
         return (resourceLocation, resource) -> {
-            ResourceMetadata resourceMetadata;
+            Optional<AnimationMetadataSection> optional;
+            List<MetadataSectionType.WithValue<?>> list;
             try {
-                resourceMetadata = resource.metadata().copySections(sectionSerializers);
+                ResourceMetadata resourceMetadata = resource.metadata();
+                optional = resourceMetadata.getSection(AnimationMetadataSection.TYPE);
+                list = resourceMetadata.getTypedSections(sectionTypes);
             } catch (Exception exception) {
                 LOGGER.error("Unable to parse metadata from {}", resourceLocation, exception);
                 return null;
@@ -42,7 +46,6 @@ public interface SpriteResourceLoader {
                 return null;
             }
 
-            Optional<AnimationMetadataSection> optional = resourceMetadata.getSection(AnimationMetadataSection.TYPE);
             FrameSize frameSize;
             if (optional.isPresent()) {
                 frameSize = optional.get().calculateFrameSize(nativeImage.getWidth(), nativeImage.getHeight());
@@ -62,7 +65,7 @@ public interface SpriteResourceLoader {
                 frameSize = new FrameSize(nativeImage.getWidth(), nativeImage.getHeight());
             }
 
-            return new SpriteContents(resourceLocation, frameSize, nativeImage, resourceMetadata);
+            return new SpriteContents(resourceLocation, frameSize, nativeImage, optional, list);
         };
     }
 

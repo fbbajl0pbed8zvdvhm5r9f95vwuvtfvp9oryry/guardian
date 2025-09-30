@@ -66,12 +66,7 @@ public class GameNarrator {
     }
 
     private void narrateMessage(String message, boolean interrupt) {
-        this.narrator
-            .say(
-                message,
-                interrupt,
-                this.minecraft.options.getSoundSourceVolume(SoundSource.VOICE) * this.minecraft.options.getSoundSourceVolume(SoundSource.MASTER)
-            );
+        this.narrator.say(message, interrupt, this.minecraft.options.getFinalSoundSourceVolume(SoundSource.VOICE));
     }
 
     private NarratorStatus getStatus() {

@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.options;
 
+import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.OptionInstance;
@@ -8,8 +9,10 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
@@ -24,7 +27,6 @@ public class AccessibilityOptionsScreen extends OptionsSubScreen {
             options.narrator(),
             options.showSubtitles(),
             options.highContrast(),
-            options.autoJump(),
             options.menuBackgroundBlurriness(),
             options.textBackgroundOpacity(),
             options.backgroundForChatOnly(),
@@ -33,8 +35,6 @@ public class AccessibilityOptionsScreen extends OptionsSubScreen {
             options.chatDelay(),
             options.notificationDisplayTime(),
             options.bobView(),
-            options.toggleCrouch(),
-            options.toggleSprint(),
             options.screenEffectScale(),
             options.fovEffectScale(),
             options.darknessEffectScale(),
@@ -72,7 +72,11 @@ public class AccessibilityOptionsScreen extends OptionsSubScreen {
 
     @Override
     protected void addOptions() {
-        this.list.addSmall(options(this.options));
+        OptionInstance<?>[] optionInstances = options(this.options);
+        Button button = Button.builder(OptionsScreen.CONTROLS, buttonx -> this.minecraft.setScreen(new ControlsScreen(this, this.options))).build();
+        OptionInstance<?> optionInstance = optionInstances[0];
+        this.list.addSmall(optionInstance.createButton(this.options), button);
+        this.list.addSmall(Arrays.stream(optionInstances).filter(optionInstance2 -> optionInstance2 != optionInstance).toArray(OptionInstance[]::new));
     }
 
     @Override
@@ -82,6 +86,11 @@ public class AccessibilityOptionsScreen extends OptionsSubScreen {
             Button.builder(Component.translatable("options.accessibility.link"), ConfirmLinkScreen.confirmLink(this, CommonLinks.ACCESSIBILITY_HELP)).build()
         );
         linearLayout.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen)).build());
+    }
+
+    @Override
+    protected boolean panoramaShouldSpin() {
+        return !(this.lastScreen instanceof AccessibilityOnboardingScreen);
     }
 
     private boolean isMinecartOptionEnabled() {

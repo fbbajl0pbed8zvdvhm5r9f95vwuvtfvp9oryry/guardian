@@ -27,8 +27,6 @@ import it.unimi.dsi.fastutil.objects.ReferenceImmutableList;
 import it.unimi.dsi.fastutil.objects.ReferenceList;
 import java.io.File;
 import java.io.IOException;
-import java.lang.management.ManagementFactory;
-import java.lang.management.RuntimeMXBean;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -501,11 +499,6 @@ public class Util {
         }
     }
 
-    public static Stream<String> getVmArguments() {
-        RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-        return runtimeMXBean.getInputArguments().stream().filter(argument -> argument.startsWith("-X"));
-    }
-
     public static <T> T lastOf(List<T> list) {
         return list.get(list.size() - 1);
     }
@@ -613,14 +606,14 @@ public class Util {
     ) {
         List<V> list = Lists.newArrayListWithCapacity(completableFutures.size());
         CompletableFuture<?>[] completableFutures2 = new CompletableFuture[completableFutures.size()];
-        completableFutures.forEach(future -> {
+        completableFutures.forEach(completableFuture -> {
             int i = list.size();
             list.add(null);
-            completableFutures2[i] = future.whenComplete((result, throwable) -> {
+            completableFutures2[i] = completableFuture.whenComplete((object, throwable) -> {
                 if (throwable != null) {
                     throwableConsumer.accept(throwable);
                 } else {
-                    list.set(i, (V)result);
+                    list.set(i, (V)object);
                 }
             });
         });
@@ -637,12 +630,42 @@ public class Util {
         return optional;
     }
 
-    public static <T> Supplier<T> name(Supplier<T> item, Supplier<String> nameSupplier) {
-        return item;
+    public static <T> Supplier<T> name(final Supplier<T> item, Supplier<String> nameSupplier) {
+        if (SharedConstants.DEBUG_NAMED_RUNNABLES) {
+            final String string = nameSupplier.get();
+            return new Supplier<T>() {
+                @Override
+                public T get() {
+                    return item.get();
+                }
+
+                @Override
+                public String toString() {
+                    return string;
+                }
+            };
+        } else {
+            return item;
+        }
     }
 
-    public static Runnable name(Runnable item, Supplier<String> nameSupplier) {
-        return item;
+    public static Runnable name(final Runnable item, Supplier<String> nameSupplier) {
+        if (SharedConstants.DEBUG_NAMED_RUNNABLES) {
+            final String string = nameSupplier.get();
+            return new Runnable() {
+                @Override
+                public void run() {
+                    item.run();
+                }
+
+                @Override
+                public String toString() {
+                    return string;
+                }
+            };
+        } else {
+            return item;
+        }
     }
 
     public static void logAndPauseIfInIde(String error) {

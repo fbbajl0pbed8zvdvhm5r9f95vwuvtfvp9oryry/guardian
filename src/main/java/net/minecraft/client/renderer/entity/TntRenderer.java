@@ -4,23 +4,20 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.TntRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.PrimedTnt;
 
 @Environment(EnvType.CLIENT)
 public class TntRenderer extends EntityRenderer<PrimedTnt, TntRenderState> {
-    private final BlockRenderDispatcher blockRenderer;
-
     public TntRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.5F;
-        this.blockRenderer = context.getBlockRenderDispatcher();
     }
 
-    public void render(TntRenderState tntRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(TntRenderState tntRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.5F, 0.0F);
         float f = tntRenderState.fuseRemainingInTicks;
@@ -37,11 +34,13 @@ public class TntRenderer extends EntityRenderer<PrimedTnt, TntRenderState> {
         poseStack.translate(-0.5F, -0.5F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         if (tntRenderState.blockState != null) {
-            TntMinecartRenderer.renderWhiteSolidBlock(this.blockRenderer, tntRenderState.blockState, poseStack, multiBufferSource, i, (int)f / 5 % 2 == 0);
+            TntMinecartRenderer.submitWhiteSolidBlock(
+                tntRenderState.blockState, poseStack, submitNodeCollector, tntRenderState.lightCoords, (int)f / 5 % 2 == 0, tntRenderState.outlineColor
+            );
         }
 
         poseStack.popPose();
-        super.render(tntRenderState, poseStack, multiBufferSource, i);
+        super.submit(tntRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public TntRenderState createRenderState() {

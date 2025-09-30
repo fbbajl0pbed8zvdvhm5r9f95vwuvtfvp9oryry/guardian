@@ -47,7 +47,6 @@ public class WindChargeModel extends EntityModel<EntityRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
-    @Override
     public void setupAnim(EntityRenderState renderState) {
         super.setupAnim(renderState);
         this.windCharge.yRot = -renderState.ageInTicks * 16.0F * (float) (Math.PI / 180.0);

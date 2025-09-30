@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.item.properties.conditional.ConditionalItem
 import net.minecraft.client.renderer.item.properties.conditional.ItemModelPropertyTest;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.util.RegistryContextSwapper;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -35,12 +35,12 @@ public class ConditionalItemModel implements ItemModel {
         ItemModelResolver itemModelResolver,
         ItemDisplayContext displayContext,
         @Nullable ClientLevel level,
-        @Nullable LivingEntity entity,
+        @Nullable ItemOwner owner,
         int seed
     ) {
         renderState.appendModelIdentityElement(this);
-        (this.property.get(stack, level, entity, seed, displayContext) ? this.onTrue : this.onFalse)
-            .update(renderState, stack, itemModelResolver, displayContext, level, entity, seed);
+        (this.property.get(stack, level, owner == null ? null : owner.asLivingEntity(), seed, displayContext) ? this.onTrue : this.onFalse)
+            .update(renderState, stack, itemModelResolver, displayContext, level, owner, seed);
     }
 
     @Environment(EnvType.CLIENT)

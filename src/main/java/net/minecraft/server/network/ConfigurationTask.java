@@ -6,6 +6,10 @@ import net.minecraft.network.protocol.Packet;
 public interface ConfigurationTask {
     void start(Consumer<Packet<?>> task);
 
+    default boolean tick() {
+        return false;
+    }
+
     ConfigurationTask.Type type();
 
     record Type(String id) {

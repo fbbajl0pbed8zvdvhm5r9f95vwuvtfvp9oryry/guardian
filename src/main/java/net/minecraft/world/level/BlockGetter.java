@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -21,8 +22,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public interface BlockGetter extends LevelHeightAccessor {
-    int MAX_BLOCK_ITERATIONS_ALONG_TRAVEL = 16;
-
     @Nullable
     BlockEntity getBlockEntity(BlockPos pos);
 
@@ -180,7 +179,7 @@ public interface BlockGetter extends LevelHeightAccessor {
 
     static boolean forEachBlockIntersectedBetween(Vec3 from, Vec3 to, AABB boundingBox, BlockGetter.BlockStepVisitor visitor) {
         Vec3 vec3 = to.subtract(from);
-        if (vec3.lengthSqr() < Mth.square(0.99999F)) {
+        if (vec3.lengthSqr() < Mth.square(1.0E-5F)) {
             for (BlockPos blockPos : BlockPos.betweenClosed(boundingBox)) {
                 if (!visitor.visit(blockPos, 0)) {
                     return false;
@@ -190,15 +189,22 @@ public interface BlockGetter extends LevelHeightAccessor {
             return true;
         } else {
             LongSet longSet = new LongOpenHashSet();
-            Vec3 vec32 = boundingBox.getMinPosition();
-            Vec3 vec33 = vec32.subtract(vec3);
-            int i = addCollisionsAlongTravel(longSet, vec33, vec32, boundingBox, visitor);
+
+            for (BlockPos blockPos2 : BlockPos.betweenCornersInDirection(boundingBox.move(vec3.scale(-1.0)), vec3)) {
+                if (!visitor.visit(blockPos2, 0)) {
+                    return false;
+                }
+
+                longSet.add(blockPos2.asLong());
+            }
+
+            int i = addCollisionsAlongTravel(longSet, vec3, boundingBox, visitor);
             if (i < 0) {
                 return false;
             }
 
-            for (BlockPos blockPos2 : BlockPos.betweenClosed(boundingBox)) {
-                if (!longSet.contains(blockPos2.asLong()) && !visitor.visit(blockPos2, i + 1)) {
+            for (BlockPos blockPos3 : BlockPos.betweenCornersInDirection(boundingBox, vec3)) {
+                if (longSet.add(blockPos3.asLong()) && !visitor.visit(blockPos3, i + 1)) {
                     return false;
                 }
             }
@@ -207,67 +213,80 @@ public interface BlockGetter extends LevelHeightAccessor {
         }
     }
 
-    private static int addCollisionsAlongTravel(LongSet output, Vec3 from, Vec3 to, AABB boundingBox, BlockGetter.BlockStepVisitor stepVisitor) {
-        Vec3 vec3 = to.subtract(from);
-        int i = Mth.floor(from.x);
-        int j = Mth.floor(from.y);
-        int k = Mth.floor(from.z);
-        int l = Mth.sign(vec3.x);
-        int m = Mth.sign(vec3.y);
-        int n = Mth.sign(vec3.z);
-        double d = l == 0 ? Double.MAX_VALUE : l / vec3.x;
-        double e = m == 0 ? Double.MAX_VALUE : m / vec3.y;
-        double f = n == 0 ? Double.MAX_VALUE : n / vec3.z;
-        double g = d * (l > 0 ? 1.0 - Mth.frac(from.x) : Mth.frac(from.x));
-        double h = e * (m > 0 ? 1.0 - Mth.frac(from.y) : Mth.frac(from.y));
-        double o = f * (n > 0 ? 1.0 - Mth.frac(from.z) : Mth.frac(from.z));
-        int p = 0;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    private static int addCollisionsAlongTravel(LongSet visited, Vec3 travelVector, AABB boundingBox, BlockGetter.BlockStepVisitor visitor) {
+        double d = boundingBox.getXsize();
+        double e = boundingBox.getYsize();
+        double f = boundingBox.getZsize();
+        Vec3i vec3i = getFurthestCorner(travelVector);
+        Vec3 vec3 = boundingBox.getCenter();
+        Vec3 vec32 = new Vec3(vec3.x() + d * 0.5 * vec3i.getX(), vec3.y() + e * 0.5 * vec3i.getY(), vec3.z() + f * 0.5 * vec3i.getZ());
+        Vec3 vec33 = vec32.subtract(travelVector);
+        int i = Mth.floor(vec33.x);
+        int j = Mth.floor(vec33.y);
+        int k = Mth.floor(vec33.z);
+        int l = Mth.sign(travelVector.x);
+        int m = Mth.sign(travelVector.y);
+        int n = Mth.sign(travelVector.z);
+        double g = l == 0 ? Double.MAX_VALUE : l / travelVector.x;
+        double h = m == 0 ? Double.MAX_VALUE : m / travelVector.y;
+        double o = n == 0 ? Double.MAX_VALUE : n / travelVector.z;
+        double p = g * (l > 0 ? 1.0 - Mth.frac(vec33.x) : Mth.frac(vec33.x));
+        double q = h * (m > 0 ? 1.0 - Mth.frac(vec33.y) : Mth.frac(vec33.y));
+        double r = o * (n > 0 ? 1.0 - Mth.frac(vec33.z) : Mth.frac(vec33.z));
+        int s = 0;
 
-        while (g <= 1.0 || h <= 1.0 || o <= 1.0) {
-            if (g < h) {
-                if (g < o) {
+        while (p <= 1.0 || q <= 1.0 || r <= 1.0) {
+            if (p < q) {
+                if (p < r) {
                     i += l;
-                    g += d;
+                    p += g;
                 } else {
                     k += n;
-                    o += f;
+                    r += o;
                 }
-            } else if (h < o) {
+            } else if (q < r) {
                 j += m;
-                h += e;
+                q += h;
             } else {
                 k += n;
-                o += f;
+                r += o;
             }
 
-            if (p++ > 16) {
-                break;
-            }
-
-            Optional<Vec3> optional = AABB.clip(i, j, k, i + 1, j + 1, k + 1, from, to);
+            Optional<Vec3> optional = AABB.clip(i, j, k, i + 1, j + 1, k + 1, vec33, vec32);
             if (!optional.isEmpty()) {
-                Vec3 vec32 = optional.get();
-                double q = Mth.clamp(vec32.x, i + 1.0E-5F, i + 1.0 - 1.0E-5F);
-                double r = Mth.clamp(vec32.y, j + 1.0E-5F, j + 1.0 - 1.0E-5F);
-                double s = Mth.clamp(vec32.z, k + 1.0E-5F, k + 1.0 - 1.0E-5F);
-                int t = Mth.floor(q + boundingBox.getXsize());
-                int u = Mth.floor(r + boundingBox.getYsize());
-                int v = Mth.floor(s + boundingBox.getZsize());
+                s++;
+                Vec3 vec34 = optional.get();
+                double t = Mth.clamp(vec34.x, i + 1.0E-5F, i + 1.0 - 1.0E-5F);
+                double u = Mth.clamp(vec34.y, j + 1.0E-5F, j + 1.0 - 1.0E-5F);
+                double v = Mth.clamp(vec34.z, k + 1.0E-5F, k + 1.0 - 1.0E-5F);
+                int w = Mth.floor(t - d * vec3i.getX());
+                int x = Mth.floor(u - e * vec3i.getY());
+                int y = Mth.floor(v - f * vec3i.getZ());
+                int z = s;
 
-                for (int w = i; w <= t; w++) {
-                    for (int x = j; x <= u; x++) {
-                        for (int y = k; y <= v; y++) {
-                            if (output.add(BlockPos.asLong(w, x, y)) && !stepVisitor.visit(mutableBlockPos.set(w, x, y), p)) {
-                                return -1;
-                            }
-                        }
+                for (BlockPos blockPos : BlockPos.betweenCornersInDirection(i, j, k, w, x, y, travelVector)) {
+                    if (visited.add(blockPos.asLong()) && !visitor.visit(blockPos, z)) {
+                        return -1;
                     }
                 }
             }
         }
 
-        return p;
+        return s;
+    }
+
+    private static Vec3i getFurthestCorner(Vec3 travelVector) {
+        double d = Math.abs(Vec3.X_AXIS.dot(travelVector));
+        double e = Math.abs(Vec3.Y_AXIS.dot(travelVector));
+        double f = Math.abs(Vec3.Z_AXIS.dot(travelVector));
+        int i = travelVector.x >= 0.0 ? 1 : -1;
+        int j = travelVector.y >= 0.0 ? 1 : -1;
+        int k = travelVector.z >= 0.0 ? 1 : -1;
+        if (d <= e && d <= f) {
+            return new Vec3i(-i, -k, j);
+        } else {
+            return e <= f ? new Vec3i(k, -j, -i) : new Vec3i(-j, i, -k);
+        }
     }
 
     @FunctionalInterface

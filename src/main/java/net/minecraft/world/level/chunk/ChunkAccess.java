@@ -28,7 +28,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.QuartPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -88,7 +87,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         ChunkPos chunkPos,
         UpgradeData upgradeData,
         LevelHeightAccessor levelHeightAccessor,
-        Registry<Biome> biomeRegistry,
+        PalettedContainerFactory palettedContainerFactory,
         long inhabitedTime,
         @Nullable LevelChunkSection[] sections,
         @Nullable BlendingData blendingData
@@ -109,13 +108,13 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
             }
         }
 
-        replaceMissingSections(biomeRegistry, this.sections);
+        replaceMissingSections(palettedContainerFactory, this.sections);
     }
 
-    private static void replaceMissingSections(Registry<Biome> biomeRegistry, LevelChunkSection[] sections) {
+    private static void replaceMissingSections(PalettedContainerFactory palettedContainerFactory, LevelChunkSection[] sections) {
         for (int i = 0; i < sections.length; i++) {
             if (sections[i] == null) {
-                sections[i] = new LevelChunkSection(biomeRegistry);
+                sections[i] = new LevelChunkSection(palettedContainerFactory);
             }
         }
     }
@@ -189,7 +188,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         Heightmap heightmap = this.heightmaps.get(type);
         if (heightmap == null) {
             if (SharedConstants.IS_RUNNING_IN_IDE && this instanceof LevelChunk) {
-                LOGGER.error("Unprimed heightmap: " + type + " " + x + " " + z);
+                LOGGER.error("Unprimed heightmap: {} {} {}", type, x, z);
             }
 
             Heightmap.primeHeightmaps(this, EnumSet.of(type));

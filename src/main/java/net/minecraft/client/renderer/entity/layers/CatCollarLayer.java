@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CatModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.CatRenderState;
 import net.minecraft.resources.ResourceLocation;
@@ -24,12 +24,12 @@ public class CatCollarLayer extends RenderLayer<CatRenderState, CatModel> {
         this.babyModel = new CatModel(modelSet.bakeLayer(ModelLayers.CAT_BABY_COLLAR));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, CatRenderState renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, CatRenderState renderState, float yRot, float xRot) {
         DyeColor dyeColor = renderState.collarColor;
         if (dyeColor != null) {
             int i = dyeColor.getTextureDiffuseColor();
             CatModel catModel = renderState.isBaby ? this.babyModel : this.adultModel;
-            coloredCutoutModelCopyLayerRender(catModel, CAT_COLLAR_LOCATION, poseStack, bufferSource, packedLight, renderState, i);
+            coloredCutoutModelCopyLayerRender(catModel, CAT_COLLAR_LOCATION, poseStack, nodeCollector, packedLight, renderState, i, 1);
         }
     }
 }

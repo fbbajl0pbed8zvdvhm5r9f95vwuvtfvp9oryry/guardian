@@ -37,7 +37,7 @@ public class GuiBookModelRenderer extends PictureInPictureRenderer<GuiBookModelR
         float h = Mth.clamp(Mth.frac(g + 0.25F) * 1.6F - 0.3F, 0.0F, 1.0F);
         float i = Mth.clamp(Mth.frac(g + 0.75F) * 1.6F - 0.3F, 0.0F, 1.0F);
         BookModel bookModel = guiBookModelRenderState.bookModel();
-        bookModel.setupAnim(0.0F, h, i, f);
+        bookModel.setupAnim(new BookModel.State(0.0F, h, i, f));
         ResourceLocation resourceLocation = guiBookModelRenderState.texture();
         VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bookModel.renderType(resourceLocation));
         bookModel.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);

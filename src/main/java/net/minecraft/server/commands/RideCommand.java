@@ -74,7 +74,7 @@ public class RideCommand {
             throw ERROR_WRONG_DIMENSION.create();
         }
 
-        if (!target.startRiding(vehicle, true)) {
+        if (!target.startRiding(vehicle, true, true)) {
             throw ERROR_MOUNT_FAILED.create(target.getDisplayName(), vehicle.getDisplayName());
         }
 

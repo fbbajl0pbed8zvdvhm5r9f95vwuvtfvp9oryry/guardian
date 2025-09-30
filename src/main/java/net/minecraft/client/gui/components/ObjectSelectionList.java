@@ -9,6 +9,7 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationSupplier;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
@@ -17,10 +18,6 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
 
     public ObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l) {
         super(minecraft, i, j, k, l);
-    }
-
-    public ObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
-        super(minecraft, i, j, k, l, m);
     }
 
     @Nullable
@@ -36,6 +33,7 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
                 return ComponentPath.path(this, ComponentPath.leaf(entry));
             }
 
+            this.setFocused(null);
             this.setSelected(null);
             return null;
         } else if (!this.isFocused()) {
@@ -74,7 +72,7 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
         public abstract Component getNarration();
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
             return true;
         }
 

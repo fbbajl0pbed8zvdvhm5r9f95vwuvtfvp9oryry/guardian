@@ -1,14 +1,15 @@
 package net.minecraft.client.gui.font.glyphs;
 
+import com.mojang.blaze3d.font.GlyphBitmap;
 import com.mojang.blaze3d.font.GlyphInfo;
-import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.GlyphStitcher;
 
 @Environment(EnvType.CLIENT)
 public enum SpecialGlyphs implements GlyphInfo {
@@ -46,10 +47,11 @@ public enum SpecialGlyphs implements GlyphInfo {
         return this.image.getWidth() + 1;
     }
 
-    @Override
-    public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
-        return glyphProvider.apply(
-            new SheetGlyphInfo() {
+    @Nullable
+    public BakedSheetGlyph bake(GlyphStitcher stitcher) {
+        return stitcher.stitch(
+            this,
+            new GlyphBitmap() {
                 @Override
                 public int getPixelWidth() {
                     return SpecialGlyphs.this.image.getWidth();

@@ -1,19 +1,24 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -32,9 +37,10 @@ public class EditBox extends AbstractWidget {
     public static final int BACKWARDS = -1;
     public static final int FORWARDS = 1;
     private static final int CURSOR_INSERT_WIDTH = 1;
-    private static final int CURSOR_INSERT_COLOR = -3092272;
     private static final String CURSOR_APPEND_CHARACTER = "_";
     public static final int DEFAULT_TEXT_COLOR = -2039584;
+    public static final Style DEFAULT_HINT_STYLE = Style.EMPTY.withColor(ChatFormatting.DARK_GRAY);
+    public static final Style SEARCH_HINT_STYLE = Style.EMPTY.applyFormats(ChatFormatting.GRAY, ChatFormatting.ITALIC);
     private static final int CURSOR_BLINK_INTERVAL_MS = 300;
     private final Font font;
     /**
@@ -72,7 +78,7 @@ public class EditBox extends AbstractWidget {
      * Called to check if the text is valid
      */
     private Predicate<String> filter = Objects::nonNull;
-    private BiFunction<String, Integer, FormattedCharSequence> formatter = (text, codePoint) -> FormattedCharSequence.forward(text, Style.EMPTY);
+    private final List<EditBox.TextFormatter> formatters = new ArrayList<>();
     @Nullable
     private Component hint;
     private long focusedTime = Util.getMillis();
@@ -101,8 +107,8 @@ public class EditBox extends AbstractWidget {
         this.responder = responder;
     }
 
-    public void setFormatter(BiFunction<String, Integer, FormattedCharSequence> textFormatter) {
-        this.formatter = textFormatter;
+    public void addFormatter(EditBox.TextFormatter formatter) {
+        this.formatters.add(formatter);
     }
 
     @Override
@@ -197,11 +203,11 @@ public class EditBox extends AbstractWidget {
         this.updateTextPosition();
     }
 
-    private void deleteText(int count) {
-        if (Screen.hasControlDown()) {
-            this.deleteWords(count);
+    private void deleteText(int num, boolean words) {
+        if (words) {
+            this.deleteWords(num);
         } else {
-            this.deleteChars(count);
+            this.deleteChars(num);
         }
     }
 
@@ -320,22 +326,13 @@ public class EditBox extends AbstractWidget {
         this.moveCursorTo(this.value.length(), select);
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         if (this.isActive() && this.isFocused()) {
-            switch (keyCode) {
+            switch (event.key()) {
                 case 259:
                     if (this.isEditable) {
-                        this.deleteText(-1);
+                        this.deleteText(-1, event.hasControlDown());
                     }
 
                     return true;
@@ -345,21 +342,21 @@ public class EditBox extends AbstractWidget {
                 case 266:
                 case 267:
                 default:
-                    if (Screen.isSelectAll(keyCode)) {
+                    if (event.isSelectAll()) {
                         this.moveCursorToEnd(false);
                         this.setHighlightPos(0);
                         return true;
-                    } else if (Screen.isCopy(keyCode)) {
+                    } else if (event.isCopy()) {
                         Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
                         return true;
-                    } else if (Screen.isPaste(keyCode)) {
+                    } else if (event.isPaste()) {
                         if (this.isEditable()) {
                             this.insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
                         }
 
                         return true;
                     } else {
-                        if (Screen.isCut(keyCode)) {
+                        if (event.isCut()) {
                             Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
                             if (this.isEditable()) {
                                 this.insertText("");
@@ -372,31 +369,31 @@ public class EditBox extends AbstractWidget {
                     }
                 case 261:
                     if (this.isEditable) {
-                        this.deleteText(1);
+                        this.deleteText(1, event.hasControlDown());
                     }
 
                     return true;
                 case 262:
-                    if (Screen.hasControlDown()) {
-                        this.moveCursorTo(this.getWordPosition(1), Screen.hasShiftDown());
+                    if (event.hasControlDown()) {
+                        this.moveCursorTo(this.getWordPosition(1), event.hasShiftDown());
                     } else {
-                        this.moveCursor(1, Screen.hasShiftDown());
+                        this.moveCursor(1, event.hasShiftDown());
                     }
 
                     return true;
                 case 263:
-                    if (Screen.hasControlDown()) {
-                        this.moveCursorTo(this.getWordPosition(-1), Screen.hasShiftDown());
+                    if (event.hasControlDown()) {
+                        this.moveCursorTo(this.getWordPosition(-1), event.hasShiftDown());
                     } else {
-                        this.moveCursor(-1, Screen.hasShiftDown());
+                        this.moveCursor(-1, event.hasShiftDown());
                     }
 
                     return true;
                 case 268:
-                    this.moveCursorToStart(Screen.hasShiftDown());
+                    this.moveCursorToStart(event.hasShiftDown());
                     return true;
                 case 269:
-                    this.moveCursorToEnd(Screen.hasShiftDown());
+                    this.moveCursorToEnd(event.hasShiftDown());
                     return true;
             }
         } else {
@@ -408,23 +405,15 @@ public class EditBox extends AbstractWidget {
         return this.isActive() && this.isFocused() && this.isEditable();
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
         if (!this.canConsumeInput()) {
             return false;
         }
 
-        if (StringUtil.isAllowedChatCharacter(codePoint)) {
+        if (event.isAllowedChatCharacter()) {
             if (this.isEditable) {
-                this.insertText(Character.toString(codePoint));
+                this.insertText(event.codepointAsString());
             }
 
             return true;
@@ -433,11 +422,32 @@ public class EditBox extends AbstractWidget {
         }
     }
 
+    private int findClickedPositionInText(MouseButtonEvent event) {
+        int i = Math.min(Mth.floor(event.x()) - this.textX, this.getInnerWidth());
+        String string = this.value.substring(this.displayPos);
+        return this.displayPos + this.font.plainSubstrByWidth(string, i).length();
+    }
+
+    private void selectWord(MouseButtonEvent event) {
+        int i = this.findClickedPositionInText(event);
+        int j = this.getWordPosition(-1, i);
+        int k = this.getWordPosition(1, i);
+        this.moveCursorTo(j, false);
+        this.moveCursorTo(k, true);
+    }
+
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        int i = Mth.floor(mouseX) - this.textX;
-        String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
-        this.moveCursorTo(this.font.plainSubstrByWidth(string, i).length() + this.displayPos, Screen.hasShiftDown());
+    public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
+        if (isDoubleClick) {
+            this.selectWord(event);
+        } else {
+            this.moveCursorTo(this.findClickedPositionInText(event), event.hasShiftDown());
+        }
+    }
+
+    @Override
+    protected void onDrag(MouseButtonEvent event, double mouseX, double mouseY) {
+        this.moveCursorTo(this.findClickedPositionInText(event), true);
     }
 
     @Override
@@ -461,7 +471,7 @@ public class EditBox extends AbstractWidget {
             int l = Mth.clamp(this.highlightPos - this.displayPos, 0, string.length());
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, j) : string;
-                FormattedCharSequence formattedCharSequence = this.formatter.apply(string2, this.displayPos);
+                FormattedCharSequence formattedCharSequence = this.applyFormat(string2, this.displayPos);
                 guiGraphics.drawString(this.font, formattedCharSequence, k, this.textY, i, this.textShadow);
                 k += this.font.width(formattedCharSequence) + 1;
             }
@@ -476,7 +486,7 @@ public class EditBox extends AbstractWidget {
             }
 
             if (!string.isEmpty() && bl && j < string.length()) {
-                guiGraphics.drawString(this.font, this.formatter.apply(string.substring(j), this.cursorPos), k, this.textY, i, this.textShadow);
+                guiGraphics.drawString(this.font, this.applyFormat(string.substring(j), this.cursorPos), k, this.textY, i, this.textShadow);
             }
 
             if (this.hint != null && string.isEmpty() && !this.isFocused()) {
@@ -494,12 +504,27 @@ public class EditBox extends AbstractWidget {
 
             if (bl2) {
                 if (bl3) {
-                    guiGraphics.fill(m, this.textY - 1, m + 1, this.textY + 1 + 9, -3092272);
+                    guiGraphics.fill(m, this.textY - 1, m + 1, this.textY + 1 + 9, i);
                 } else {
                     guiGraphics.drawString(this.font, "_", m, this.textY, i, this.textShadow);
                 }
             }
+
+            if (this.isHovered()) {
+                guiGraphics.requestCursor(this.isEditable() ? CursorTypes.IBEAM : CursorTypes.NOT_ALLOWED);
+            }
         }
+    }
+
+    private FormattedCharSequence applyFormat(String text, int displayPos) {
+        for (EditBox.TextFormatter textFormatter : this.formatters) {
+            FormattedCharSequence formattedCharSequence = textFormatter.format(text, displayPos);
+            if (formattedCharSequence != null) {
+                return formattedCharSequence;
+            }
+        }
+
+        return FormattedCharSequence.forward(text, Style.EMPTY);
     }
 
     private void updateTextPosition() {
@@ -673,7 +698,15 @@ public class EditBox extends AbstractWidget {
     }
 
     public void setHint(Component hint) {
-        this.hint = hint;
+        boolean bl = hint.getStyle().equals(Style.EMPTY);
+        this.hint = bl ? hint.copy().withStyle(DEFAULT_HINT_STYLE) : hint;
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface TextFormatter {
+        @Nullable
+        FormattedCharSequence format(String text, int displayPos);
     }
 }
 

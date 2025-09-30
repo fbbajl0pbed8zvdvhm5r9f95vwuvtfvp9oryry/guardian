@@ -61,7 +61,7 @@ public class BanIpCommands {
         List<ServerPlayer> list = source.getServer().getPlayerList().getPlayersWithAddress(ip);
         IpBanListEntry ipBanListEntry = new IpBanListEntry(ip, null, source.getTextName(), null, reason == null ? null : reason.getString());
         ipBanList.add(ipBanListEntry);
-        source.sendSuccess(() -> Component.translatable("commands.banip.success", ip, ipBanListEntry.getReason()), true);
+        source.sendSuccess(() -> Component.translatable("commands.banip.success", ip, ipBanListEntry.getReasonMessage()), true);
         if (!list.isEmpty()) {
             source.sendSuccess(() -> Component.translatable("commands.banip.info", list.size(), EntitySelector.joinNames(list)), true);
         }

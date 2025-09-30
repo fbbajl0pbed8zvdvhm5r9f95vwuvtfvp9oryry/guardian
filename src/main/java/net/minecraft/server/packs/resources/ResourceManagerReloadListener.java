@@ -9,14 +9,15 @@ import net.minecraft.util.profiling.ProfilerFiller;
 public interface ResourceManagerReloadListener extends PreparableReloadListener {
     @Override
     default CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier barrier, ResourceManager manager, Executor backgroundExecutor, Executor gameExecutor
+        PreparableReloadListener.SharedState sharedState, Executor exectutor, PreparableReloadListener.PreparationBarrier barrier, Executor applyExectutor
     ) {
+        ResourceManager resourceManager = sharedState.resourceManager();
         return barrier.wait(Unit.INSTANCE).thenRunAsync(() -> {
             ProfilerFiller profilerFiller = Profiler.get();
             profilerFiller.push("listener");
-            this.onResourceManagerReload(manager);
+            this.onResourceManagerReload(resourceManager);
             profilerFiller.pop();
-        }, gameExecutor);
+        }, applyExectutor);
     }
 
     void onResourceManagerReload(ResourceManager resourceManager);

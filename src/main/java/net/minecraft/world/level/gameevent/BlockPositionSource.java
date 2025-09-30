@@ -9,18 +9,13 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public class BlockPositionSource implements PositionSource {
+public record BlockPositionSource(BlockPos pos) implements PositionSource {
     public static final MapCodec<BlockPositionSource> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockPos.CODEC.fieldOf("pos").forGetter(positionSource -> positionSource.pos)).apply(instance, BlockPositionSource::new)
+        instance -> instance.group(BlockPos.CODEC.fieldOf("pos").forGetter(BlockPositionSource::pos)).apply(instance, BlockPositionSource::new)
     );
     public static final StreamCodec<ByteBuf, BlockPositionSource> STREAM_CODEC = StreamCodec.composite(
-        BlockPos.STREAM_CODEC, blockPositionSource -> blockPositionSource.pos, BlockPositionSource::new
+        BlockPos.STREAM_CODEC, BlockPositionSource::pos, BlockPositionSource::new
     );
-    private final BlockPos pos;
-
-    public BlockPositionSource(BlockPos pos) {
-        this.pos = pos;
-    }
 
     @Override
     public Optional<Vec3> getPosition(Level level) {

@@ -9,9 +9,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
-public class BeeStingerModel extends Model {
+public class BeeStingerModel extends Model<Unit> {
     public BeeStingerModel(ModelPart root) {
         super(root, RenderType::entityCutout);
     }

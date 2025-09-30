@@ -52,7 +52,7 @@ public record JukeboxPlayable(EitherHolder<JukeboxSong> song) implements Tooltip
 
         BlockState blockState = level.getBlockState(pos);
         if (blockState.is(Blocks.JUKEBOX) && !blockState.getValue(JukeboxBlock.HAS_RECORD)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 ItemStack itemStack = stack.consumeAndReturn(1, player);
                 if (level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity) {
                     jukeboxBlockEntity.setTheItem(itemStack);

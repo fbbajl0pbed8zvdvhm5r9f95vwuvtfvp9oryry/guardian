@@ -1,19 +1,18 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
+import net.minecraft.client.renderer.blockentity.state.PistonHeadRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonHeadBlock;
@@ -23,66 +22,69 @@ import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlockEntity> {
-    private final BlockRenderDispatcher blockRenderer;
-
-    public PistonHeadRenderer(BlockEntityRendererProvider.Context context) {
-        this.blockRenderer = context.getBlockRenderDispatcher();
+public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlockEntity, PistonHeadRenderState> {
+    public PistonHeadRenderState createRenderState() {
+        return new PistonHeadRenderState();
     }
 
-    public void render(
+    public void extractRenderState(
         PistonMovingBlockEntity blockEntity,
+        PistonHeadRenderState renderState,
         float partialTick,
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int packedLight,
-        int packedOverlay,
-        Vec3 cameraPos
+        Vec3 cameraPosition,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
     ) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
+        renderState.xOffset = blockEntity.getXOff(partialTick);
+        renderState.yOffset = blockEntity.getYOff(partialTick);
+        renderState.zOffset = blockEntity.getZOff(partialTick);
+        renderState.block = null;
+        renderState.base = null;
+        BlockState blockState = blockEntity.getMovedState();
         Level level = blockEntity.getLevel();
-        if (level != null) {
+        if (level != null && !blockState.isAir()) {
             BlockPos blockPos = blockEntity.getBlockPos().relative(blockEntity.getMovementDirection().getOpposite());
-            BlockState blockState = blockEntity.getMovedState();
-            if (!blockState.isAir()) {
-                ModelBlockRenderer.enableCaching();
-                poseStack.pushPose();
-                poseStack.translate(blockEntity.getXOff(partialTick), blockEntity.getYOff(partialTick), blockEntity.getZOff(partialTick));
-                if (blockState.is(Blocks.PISTON_HEAD) && blockEntity.getProgress(partialTick) <= 4.0F) {
-                    blockState = blockState.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) <= 0.5F);
-                    this.renderBlock(blockPos, blockState, poseStack, bufferSource, level, false, packedOverlay);
-                } else if (blockEntity.isSourcePiston() && !blockEntity.isExtending()) {
-                    PistonType pistonType = blockState.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT;
-                    BlockState blockState2 = Blocks.PISTON_HEAD
-                        .defaultBlockState()
-                        .setValue(PistonHeadBlock.TYPE, pistonType)
-                        .setValue(PistonHeadBlock.FACING, blockState.getValue(PistonBaseBlock.FACING));
-                    blockState2 = blockState2.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) >= 0.5F);
-                    this.renderBlock(blockPos, blockState2, poseStack, bufferSource, level, false, packedOverlay);
-                    BlockPos blockPos2 = blockPos.relative(blockEntity.getMovementDirection());
-                    poseStack.popPose();
-                    poseStack.pushPose();
-                    blockState = blockState.setValue(PistonBaseBlock.EXTENDED, true);
-                    this.renderBlock(blockPos2, blockState, poseStack, bufferSource, level, true, packedOverlay);
-                } else {
-                    this.renderBlock(blockPos, blockState, poseStack, bufferSource, level, false, packedOverlay);
-                }
-
-                poseStack.popPose();
-                ModelBlockRenderer.clearCache();
+            Holder<Biome> holder = level.getBiome(blockPos);
+            if (blockState.is(Blocks.PISTON_HEAD) && blockEntity.getProgress(partialTick) <= 4.0F) {
+                blockState = blockState.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) <= 0.5F);
+                renderState.block = createMovingBlock(blockPos, blockState, holder, level);
+            } else if (blockEntity.isSourcePiston() && !blockEntity.isExtending()) {
+                PistonType pistonType = blockState.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT;
+                BlockState blockState2 = Blocks.PISTON_HEAD
+                    .defaultBlockState()
+                    .setValue(PistonHeadBlock.TYPE, pistonType)
+                    .setValue(PistonHeadBlock.FACING, blockState.getValue(PistonBaseBlock.FACING));
+                blockState2 = blockState2.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) >= 0.5F);
+                renderState.block = createMovingBlock(blockPos, blockState2, holder, level);
+                BlockPos blockPos2 = blockPos.relative(blockEntity.getMovementDirection());
+                blockState = blockState.setValue(PistonBaseBlock.EXTENDED, true);
+                renderState.base = createMovingBlock(blockPos2, blockState, holder, level);
+            } else {
+                renderState.block = createMovingBlock(blockPos, blockState, holder, level);
             }
         }
     }
 
-    /**
-     * @param extended if {@code true}, checks all sides before rendering via {@link net.minecraft.world.level.block.Block#shouldRenderFace(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos)}
-     */
-    private void renderBlock(
-        BlockPos pos, BlockState state, PoseStack poseStack, MultiBufferSource bufferSource, Level level, boolean extended, int packedOverlay
-    ) {
-        RenderType renderType = ItemBlockRenderTypes.getMovingBlockRenderType(state);
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(renderType);
-        List<BlockModelPart> list = this.blockRenderer.getBlockModel(state).collectParts(RandomSource.create(state.getSeed(pos)));
-        this.blockRenderer.getModelRenderer().tesselateBlock(level, list, state, pos, poseStack, vertexConsumer, extended, packedOverlay);
+    public void submit(PistonHeadRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+        if (renderState.block != null) {
+            poseStack.pushPose();
+            poseStack.translate(renderState.xOffset, renderState.yOffset, renderState.zOffset);
+            nodeCollector.submitMovingBlock(poseStack, renderState.block);
+            poseStack.popPose();
+            if (renderState.base != null) {
+                nodeCollector.submitMovingBlock(poseStack, renderState.base);
+            }
+        }
+    }
+
+    private static MovingBlockRenderState createMovingBlock(BlockPos pos, BlockState state, Holder<Biome> biome, Level level) {
+        MovingBlockRenderState movingBlockRenderState = new MovingBlockRenderState();
+        movingBlockRenderState.randomSeedPos = pos;
+        movingBlockRenderState.blockPos = pos;
+        movingBlockRenderState.blockState = state;
+        movingBlockRenderState.biome = biome;
+        movingBlockRenderState.level = level;
+        return movingBlockRenderState;
     }
 
     @Override

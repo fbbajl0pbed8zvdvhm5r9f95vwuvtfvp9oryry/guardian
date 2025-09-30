@@ -72,7 +72,6 @@ public class SilverfishModel extends EntityModel<EntityRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
-    @Override
     public void setupAnim(EntityRenderState renderState) {
         super.setupAnim(renderState);
 

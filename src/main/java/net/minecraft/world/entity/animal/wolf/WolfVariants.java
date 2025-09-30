@@ -48,7 +48,11 @@ public class WolfVariants {
         context.register(
             key,
             new WolfVariant(
-                new WolfVariant.AssetInfo(new ClientAsset(resourceLocation), new ClientAsset(resourceLocation2), new ClientAsset(resourceLocation3)),
+                new WolfVariant.AssetInfo(
+                    new ClientAsset.ResourceTexture(resourceLocation),
+                    new ClientAsset.ResourceTexture(resourceLocation2),
+                    new ClientAsset.ResourceTexture(resourceLocation3)
+                ),
                 spawnConditions
             )
         );

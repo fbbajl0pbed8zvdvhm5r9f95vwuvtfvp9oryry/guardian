@@ -27,7 +27,7 @@ public class VillageSiege implements CustomSpawner {
     private int spawnZ;
 
     @Override
-    public void tick(ServerLevel level, boolean spawnEnemies, boolean spawnFriendlies) {
+    public void tick(ServerLevel level, boolean spawnEnemies) {
         if (!level.isBrightOutside() && spawnEnemies) {
             float f = level.getTimeOfDay(0.0F);
             if (f == 0.5) {

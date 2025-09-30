@@ -137,11 +137,6 @@ public class Slime extends Mob implements Enemy {
         return ParticleTypes.ITEM_SLIME;
     }
 
-    @Override
-    protected boolean shouldDespawnInPeaceful() {
-        return this.getSize() > 0;
-    }
-
     /**
      * Called to update the entity's position/logic.
      */
@@ -214,7 +209,7 @@ public class Slime extends Mob implements Enemy {
     @Override
     public void remove(Entity.RemovalReason reason) {
         int i = this.getSize();
-        if (!this.level().isClientSide && i > 1 && this.isDeadOrDying()) {
+        if (!this.level().isClientSide() && i > 1 && this.isDeadOrDying()) {
             float f = this.getDimensions(this.getPose()).width();
             float g = f / 2.0F;
             int j = i / 2;

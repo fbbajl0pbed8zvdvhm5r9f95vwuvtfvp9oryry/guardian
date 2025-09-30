@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public record AnimationChannel(AnimationChannel.Target target, Keyframe... keyframes) {
@@ -16,19 +17,19 @@ public record AnimationChannel(AnimationChannel.Target target, Keyframe... keyfr
     @Environment(EnvType.CLIENT)
     public static class Interpolations {
         public static final AnimationChannel.Interpolation LINEAR = (animationVecCache, keyframeDelta, keyframes, currentKeyframeIdx, nextKeyframeIdx, scale) -> {
-            Vector3f vector3f = keyframes[currentKeyframeIdx].target();
-            Vector3f vector3f2 = keyframes[nextKeyframeIdx].target();
-            return vector3f.lerp(vector3f2, keyframeDelta, animationVecCache).mul(scale);
+            Vector3fc vector3fc = keyframes[currentKeyframeIdx].postTarget();
+            Vector3fc vector3fc2 = keyframes[nextKeyframeIdx].preTarget();
+            return vector3fc.lerp(vector3fc2, keyframeDelta, animationVecCache).mul(scale);
         };
         public static final AnimationChannel.Interpolation CATMULLROM = (animationVecCache, keyframeDelta, keyframes, currentKeyframeIdx, nextKeyframeIdx, scale) -> {
-            Vector3f vector3f = keyframes[Math.max(0, currentKeyframeIdx - 1)].target();
-            Vector3f vector3f2 = keyframes[currentKeyframeIdx].target();
-            Vector3f vector3f3 = keyframes[nextKeyframeIdx].target();
-            Vector3f vector3f4 = keyframes[Math.min(keyframes.length - 1, nextKeyframeIdx + 1)].target();
+            Vector3fc vector3fc = keyframes[Math.max(0, currentKeyframeIdx - 1)].postTarget();
+            Vector3fc vector3fc2 = keyframes[currentKeyframeIdx].postTarget();
+            Vector3fc vector3fc3 = keyframes[nextKeyframeIdx].postTarget();
+            Vector3fc vector3fc4 = keyframes[Math.min(keyframes.length - 1, nextKeyframeIdx + 1)].postTarget();
             animationVecCache.set(
-                Mth.catmullrom(keyframeDelta, vector3f.x(), vector3f2.x(), vector3f3.x(), vector3f4.x()) * scale,
-                Mth.catmullrom(keyframeDelta, vector3f.y(), vector3f2.y(), vector3f3.y(), vector3f4.y()) * scale,
-                Mth.catmullrom(keyframeDelta, vector3f.z(), vector3f2.z(), vector3f3.z(), vector3f4.z()) * scale
+                Mth.catmullrom(keyframeDelta, vector3fc.x(), vector3fc2.x(), vector3fc3.x(), vector3fc4.x()) * scale,
+                Mth.catmullrom(keyframeDelta, vector3fc.y(), vector3fc2.y(), vector3fc3.y(), vector3fc4.y()) * scale,
+                Mth.catmullrom(keyframeDelta, vector3fc.z(), vector3fc2.z(), vector3fc3.z(), vector3fc4.z()) * scale
             );
             return animationVecCache;
         };

@@ -101,14 +101,14 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
         BlockPos blockPos = pos.relative(direction);
         BlockState blockState = level.getBlockState(blockPos);
         if (blockState.hasAnalogOutputSignal()) {
-            i = blockState.getAnalogOutputSignal(level, blockPos);
+            i = blockState.getAnalogOutputSignal(level, blockPos, direction.getOpposite());
         } else if (i < 15 && blockState.isRedstoneConductor(level, blockPos)) {
             blockPos = blockPos.relative(direction);
             blockState = level.getBlockState(blockPos);
             ItemFrame itemFrame = this.getItemFrame(level, direction, blockPos);
             int j = Math.max(
                 itemFrame == null ? Integer.MIN_VALUE : itemFrame.getAnalogOutput(),
-                blockState.hasAnalogOutputSignal() ? blockState.getAnalogOutputSignal(level, blockPos) : Integer.MIN_VALUE
+                blockState.hasAnalogOutputSignal() ? blockState.getAnalogOutputSignal(level, blockPos, direction.getOpposite()) : Integer.MIN_VALUE
             );
             if (j != Integer.MIN_VALUE) {
                 i = j;

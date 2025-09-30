@@ -293,33 +293,31 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(
-            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-        ) {
-            int i = top + height / 2;
+        public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+            int i = this.getContentYMiddle();
             int j = i - 9 - 2;
             int k = i + 2;
             int l = this.backup.isUploadedVersion() ? -8388737 : -1;
             guiGraphics.drawString(
                 RealmsBackupScreen.this.font,
                 Component.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentationFromInstant(this.backup.lastModifiedDate)),
-                left,
+                this.getContentX(),
                 j,
                 l
             );
-            guiGraphics.drawString(RealmsBackupScreen.this.font, this.getMediumDatePresentation(this.backup.lastModifiedDate), left, k, -11776948);
+            guiGraphics.drawString(RealmsBackupScreen.this.font, this.getMediumDatePresentation(this.backup.lastModifiedDate), this.getContentX(), k, -11776948);
             int m = 0;
-            int n = top + height / 2 - 10;
+            int n = this.getContentYMiddle() - 10;
             if (this.restoreButton != null) {
                 m += this.restoreButton.getWidth() + 8;
-                this.restoreButton.setX(left + width - m);
+                this.restoreButton.setX(this.getContentRight() - m);
                 this.restoreButton.setY(n);
                 this.restoreButton.render(guiGraphics, mouseX, mouseY, partialTick);
             }
 
             if (this.changesButton != null) {
                 m += this.changesButton.getWidth() + 8;
-                this.changesButton.setX(left + width - m);
+                this.changesButton.setX(this.getContentRight() - m);
                 this.changesButton.setY(n);
                 this.changesButton.render(guiGraphics, mouseX, mouseY, partialTick);
             }

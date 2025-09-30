@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
@@ -14,250 +15,288 @@ import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Mth;
 
-public interface MinMaxBounds<T extends Number> {
+public interface MinMaxBounds<T extends Number & Comparable<T>> {
     SimpleCommandExceptionType ERROR_EMPTY = new SimpleCommandExceptionType(Component.translatable("argument.range.empty"));
     SimpleCommandExceptionType ERROR_SWAPPED = new SimpleCommandExceptionType(Component.translatable("argument.range.swapped"));
 
-    Optional<T> min();
+    MinMaxBounds.Bounds<T> bounds();
 
-    Optional<T> max();
+    default Optional<T> min() {
+        return this.bounds().min;
+    }
+
+    default Optional<T> max() {
+        return this.bounds().max;
+    }
 
     default boolean isAny() {
-        return this.min().isEmpty() && this.max().isEmpty();
+        return this.bounds().isAny();
     }
 
-    default Optional<T> unwrapPoint() {
-        Optional<T> optional = this.min();
-        Optional<T> optional2 = this.max();
-        return optional.equals(optional2) ? optional : Optional.empty();
-    }
+    record Bounds<T extends Number & Comparable<T>>(Optional<T> min, Optional<T> max) {
+        public boolean isAny() {
+            return this.min().isEmpty() && this.max().isEmpty();
+        }
 
-    static <T extends Number, R extends MinMaxBounds<T>> Codec<R> createCodec(Codec<T> codec, MinMaxBounds.BoundsFactory<T, R> boundsFactory) {
-        Codec<R> codec2 = RecordCodecBuilder.create(
-            instance -> instance.group(codec.optionalFieldOf("min").forGetter(MinMaxBounds::min), codec.optionalFieldOf("max").forGetter(MinMaxBounds::max))
-                .apply(instance, boundsFactory::create)
-        );
-        return Codec.either(codec2, codec)
-            .xmap(either -> either.map(min -> (R)min, max -> boundsFactory.create(Optional.of((T)max), Optional.of((T)max))), bounds -> {
-                Optional<T> optional = bounds.unwrapPoint();
-                return optional.isPresent() ? Either.right(optional.get()) : Either.left((R)bounds);
+        public DataResult<MinMaxBounds.Bounds<T>> validateSwappedBoundsInCodec() {
+            return this.areSwapped()
+                ? DataResult.error(() -> "Swapped bounds in range: " + this.min() + " is higher than " + this.max())
+                : DataResult.success(this);
+        }
+
+        public boolean areSwapped() {
+            return this.min.isPresent() && this.max.isPresent() && this.min.get().compareTo(this.max.get()) > 0;
+        }
+
+        public Optional<T> asPoint() {
+            Optional<T> optional = this.min();
+            Optional<T> optional2 = this.max();
+            return optional.equals(optional2) ? optional : Optional.empty();
+        }
+
+        public static <T extends Number & Comparable<T>> MinMaxBounds.Bounds<T> any() {
+            return new MinMaxBounds.Bounds<>(Optional.empty(), Optional.empty());
+        }
+
+        public static <T extends Number & Comparable<T>> MinMaxBounds.Bounds<T> exactly(T value) {
+            Optional<T> optional = Optional.of(value);
+            return new MinMaxBounds.Bounds<>(optional, optional);
+        }
+
+        public static <T extends Number & Comparable<T>> MinMaxBounds.Bounds<T> between(T min, T max) {
+            return new MinMaxBounds.Bounds<>(Optional.of(min), Optional.of(max));
+        }
+
+        public static <T extends Number & Comparable<T>> MinMaxBounds.Bounds<T> atLeast(T min) {
+            return new MinMaxBounds.Bounds<>(Optional.of(min), Optional.empty());
+        }
+
+        public static <T extends Number & Comparable<T>> MinMaxBounds.Bounds<T> atMost(T max) {
+            return new MinMaxBounds.Bounds<>(Optional.empty(), Optional.of(max));
+        }
+
+        public <U extends Number & Comparable<U>> MinMaxBounds.Bounds<U> map(Function<T, U> mapper) {
+            return new MinMaxBounds.Bounds<>(this.min.map(mapper), this.max.map(mapper));
+        }
+
+        static <T extends Number & Comparable<T>> Codec<MinMaxBounds.Bounds<T>> createCodec(Codec<T> valueCodec) {
+            Codec<MinMaxBounds.Bounds<T>> codec = RecordCodecBuilder.create(
+                instance -> instance.group(
+                        valueCodec.optionalFieldOf("min").forGetter(MinMaxBounds.Bounds::min),
+                        valueCodec.optionalFieldOf("max").forGetter(MinMaxBounds.Bounds::max)
+                    )
+                    .apply(instance, MinMaxBounds.Bounds::new)
+            );
+            return Codec.either(codec, valueCodec).xmap(either -> either.map(bounds -> bounds, object -> exactly((T)object)), bounds -> {
+                Optional<T> optional = bounds.asPoint();
+                return optional.isPresent() ? Either.right(optional.get()) : Either.left((MinMaxBounds.Bounds<T>)bounds);
             });
-    }
-
-    static <B extends ByteBuf, T extends Number, R extends MinMaxBounds<T>> StreamCodec<B, R> createStreamCodec(
-        final StreamCodec<B, T> streamCodec, final MinMaxBounds.BoundsFactory<T, R> boundsFactory
-    ) {
-        return new StreamCodec<B, R>() {
-            private static final int MIN_FLAG = 1;
-            public static final int MAX_FLAG = 2;
-
-            public R decode(B buffer) {
-                byte b = buffer.readByte();
-                Optional<T> optional = (b & 1) != 0 ? Optional.of(streamCodec.decode(buffer)) : Optional.empty();
-                Optional<T> optional2 = (b & 2) != 0 ? Optional.of(streamCodec.decode(buffer)) : Optional.empty();
-                return boundsFactory.create(optional, optional2);
-            }
-
-            public void encode(B buffer, R value) {
-                Optional<T> optional = value.min();
-                Optional<T> optional2 = value.max();
-                buffer.writeByte((optional.isPresent() ? 1 : 0) | (optional2.isPresent() ? 2 : 0));
-                optional.ifPresent(min -> streamCodec.encode(buffer, (T)min));
-                optional2.ifPresent(max -> streamCodec.encode(buffer, (T)max));
-            }
-        };
-    }
-
-    static <T extends Number, R extends MinMaxBounds<T>> R fromReader(
-        StringReader reader,
-        MinMaxBounds.BoundsFromReaderFactory<T, R> boundedFactory,
-        Function<String, T> valueFactory,
-        Supplier<DynamicCommandExceptionType> commandExceptionSupplier,
-        Function<T, T> formatter
-    ) throws CommandSyntaxException {
-        if (!reader.canRead()) {
-            throw ERROR_EMPTY.createWithContext(reader);
         }
 
-        int i = reader.getCursor();
+        static <B extends ByteBuf, T extends Number & Comparable<T>> StreamCodec<B, MinMaxBounds.Bounds<T>> createStreamCodec(
+            final StreamCodec<B, T> valueCodec
+        ) {
+            return new StreamCodec<B, MinMaxBounds.Bounds<T>>() {
+                private static final int MIN_FLAG = 1;
+                private static final int MAX_FLAG = 2;
 
-        try {
-            Optional<T> optional = readNumber(reader, valueFactory, commandExceptionSupplier).map(formatter);
-            Optional<T> optional2;
-            if (reader.canRead(2) && reader.peek() == '.' && reader.peek(1) == '.') {
-                reader.skip();
-                reader.skip();
-                optional2 = readNumber(reader, valueFactory, commandExceptionSupplier).map(formatter);
-                if (optional.isEmpty() && optional2.isEmpty()) {
-                    throw ERROR_EMPTY.createWithContext(reader);
+                public MinMaxBounds.Bounds<T> decode(B byteBuf) {
+                    byte b = byteBuf.readByte();
+                    Optional<T> optional = (b & 1) != 0 ? Optional.of(valueCodec.decode(byteBuf)) : Optional.empty();
+                    Optional<T> optional2 = (b & 2) != 0 ? Optional.of(valueCodec.decode(byteBuf)) : Optional.empty();
+                    return new MinMaxBounds.Bounds<>(optional, optional2);
                 }
-            } else {
-                optional2 = optional;
+
+                public void encode(B byteBuf, MinMaxBounds.Bounds<T> bounds) {
+                    Optional<T> optional = bounds.min();
+                    Optional<T> optional2 = bounds.max();
+                    byteBuf.writeByte((optional.isPresent() ? 1 : 0) | (optional2.isPresent() ? 2 : 0));
+                    optional.ifPresent(number -> valueCodec.encode(byteBuf, (T)number));
+                    optional2.ifPresent(number -> valueCodec.encode(byteBuf, (T)number));
+                }
+            };
+        }
+
+        public static <T extends Number & Comparable<T>> MinMaxBounds.Bounds<T> fromReader(
+            StringReader reader, Function<String, T> parser, Supplier<DynamicCommandExceptionType> exceptionSupplier
+        ) throws CommandSyntaxException {
+            if (!reader.canRead()) {
+                throw MinMaxBounds.ERROR_EMPTY.createWithContext(reader);
             }
 
-            if (optional.isEmpty() && optional2.isEmpty()) {
-                throw ERROR_EMPTY.createWithContext(reader);
-            } else {
-                return boundedFactory.create(reader, optional, optional2);
-            }
-        } catch (CommandSyntaxException commandSyntaxException) {
-            reader.setCursor(i);
-            throw new CommandSyntaxException(commandSyntaxException.getType(), commandSyntaxException.getRawMessage(), commandSyntaxException.getInput(), i);
-        }
-    }
+            int i = reader.getCursor();
 
-    private static <T extends Number> Optional<T> readNumber(
-        StringReader reader, Function<String, T> stringToValueFunction, Supplier<DynamicCommandExceptionType> commandExceptionSupplier
-    ) throws CommandSyntaxException {
-        int i = reader.getCursor();
+            try {
+                Optional<T> optional = readNumber(reader, parser, exceptionSupplier);
+                Optional<T> optional2;
+                if (reader.canRead(2) && reader.peek() == '.' && reader.peek(1) == '.') {
+                    reader.skip();
+                    reader.skip();
+                    optional2 = readNumber(reader, parser, exceptionSupplier);
+                } else {
+                    optional2 = optional;
+                }
 
-        while (reader.canRead() && isAllowedInputChat(reader)) {
-            reader.skip();
-        }
-
-        String string = reader.getString().substring(i, reader.getCursor());
-        if (string.isEmpty()) {
-            return Optional.empty();
-        }
-
-        try {
-            return Optional.of(stringToValueFunction.apply(string));
-        } catch (NumberFormatException numberFormatException) {
-            throw commandExceptionSupplier.get().createWithContext(reader, string);
-        }
-    }
-
-    private static boolean isAllowedInputChat(StringReader reader) {
-        char c = reader.peek();
-        if ((c < '0' || c > '9') && c != '-') {
-            return c != '.' ? false : !reader.canRead(2) || reader.peek(1) != '.';
-        } else {
-            return true;
-        }
-    }
-
-    @FunctionalInterface
-    interface BoundsFactory<T extends Number, R extends MinMaxBounds<T>> {
-        R create(Optional<T> min, Optional<T> max);
-    }
-
-    @FunctionalInterface
-    interface BoundsFromReaderFactory<T extends Number, R extends MinMaxBounds<T>> {
-        R create(StringReader reader, Optional<T> min, Optional<T> max) throws CommandSyntaxException;
-    }
-
-    record Doubles(Optional<Double> min, Optional<Double> max, Optional<Double> minSq, Optional<Double> maxSq) implements MinMaxBounds<Double> {
-        public static final MinMaxBounds.Doubles ANY = new MinMaxBounds.Doubles(Optional.empty(), Optional.empty());
-        public static final Codec<MinMaxBounds.Doubles> CODEC = MinMaxBounds.createCodec(Codec.DOUBLE, MinMaxBounds.Doubles::new);
-        public static final StreamCodec<ByteBuf, MinMaxBounds.Doubles> STREAM_CODEC = MinMaxBounds.createStreamCodec(
-            ByteBufCodecs.DOUBLE, MinMaxBounds.Doubles::new
-        );
-
-        private Doubles(Optional<Double> min, Optional<Double> max) {
-            this(min, max, squareOpt(min), squareOpt(max));
-        }
-
-        private static MinMaxBounds.Doubles create(StringReader reader, Optional<Double> min, Optional<Double> max) throws CommandSyntaxException {
-            if (min.isPresent() && max.isPresent() && min.get() > max.get()) {
-                throw ERROR_SWAPPED.createWithContext(reader);
-            } else {
-                return new MinMaxBounds.Doubles(min, max);
+                if (optional.isEmpty() && optional2.isEmpty()) {
+                    throw MinMaxBounds.ERROR_EMPTY.createWithContext(reader);
+                } else {
+                    return new MinMaxBounds.Bounds<>(optional, optional2);
+                }
+            } catch (CommandSyntaxException commandSyntaxException) {
+                reader.setCursor(i);
+                throw new CommandSyntaxException(commandSyntaxException.getType(), commandSyntaxException.getRawMessage(), commandSyntaxException.getInput(), i);
             }
         }
 
-        private static Optional<Double> squareOpt(Optional<Double> value) {
-            return value.map(val -> val * val);
+        private static <T extends Number> Optional<T> readNumber(
+            StringReader reader, Function<String, T> parser, Supplier<DynamicCommandExceptionType> exceptionSupplier
+        ) throws CommandSyntaxException {
+            int i = reader.getCursor();
+
+            while (reader.canRead() && isAllowedInputChar(reader)) {
+                reader.skip();
+            }
+
+            String string = reader.getString().substring(i, reader.getCursor());
+            if (string.isEmpty()) {
+                return Optional.empty();
+            }
+
+            try {
+                return Optional.of(parser.apply(string));
+            } catch (NumberFormatException numberFormatException) {
+                throw exceptionSupplier.get().createWithContext(reader, string);
+            }
+        }
+
+        private static boolean isAllowedInputChar(StringReader reader) {
+            char c = reader.peek();
+            if ((c < '0' || c > '9') && c != '-') {
+                return c != '.' ? false : !reader.canRead(2) || reader.peek(1) != '.';
+            } else {
+                return true;
+            }
+        }
+    }
+
+    record Doubles(MinMaxBounds.Bounds<Double> bounds, MinMaxBounds.Bounds<Double> boundsSqr) implements MinMaxBounds<Double> {
+        public static final MinMaxBounds.Doubles ANY = new MinMaxBounds.Doubles(MinMaxBounds.Bounds.any());
+        public static final Codec<MinMaxBounds.Doubles> CODEC = MinMaxBounds.Bounds.createCodec(Codec.DOUBLE)
+            .validate(MinMaxBounds.Bounds::validateSwappedBoundsInCodec)
+            .xmap(MinMaxBounds.Doubles::new, MinMaxBounds.Doubles::bounds);
+        public static final StreamCodec<ByteBuf, MinMaxBounds.Doubles> STREAM_CODEC = MinMaxBounds.Bounds.createStreamCodec(ByteBufCodecs.DOUBLE)
+            .map(MinMaxBounds.Doubles::new, MinMaxBounds.Doubles::bounds);
+
+        private Doubles(MinMaxBounds.Bounds<Double> bounds) {
+            this(bounds, bounds.map(Mth::square));
         }
 
         public static MinMaxBounds.Doubles exactly(double value) {
-            return new MinMaxBounds.Doubles(Optional.of(value), Optional.of(value));
+            return new MinMaxBounds.Doubles(MinMaxBounds.Bounds.exactly(value));
         }
 
         public static MinMaxBounds.Doubles between(double min, double max) {
-            return new MinMaxBounds.Doubles(Optional.of(min), Optional.of(max));
+            return new MinMaxBounds.Doubles(MinMaxBounds.Bounds.between(min, max));
         }
 
         public static MinMaxBounds.Doubles atLeast(double min) {
-            return new MinMaxBounds.Doubles(Optional.of(min), Optional.empty());
+            return new MinMaxBounds.Doubles(MinMaxBounds.Bounds.atLeast(min));
         }
 
         public static MinMaxBounds.Doubles atMost(double max) {
-            return new MinMaxBounds.Doubles(Optional.empty(), Optional.of(max));
+            return new MinMaxBounds.Doubles(MinMaxBounds.Bounds.atMost(max));
         }
 
         public boolean matches(double value) {
-            return this.min.isPresent() && this.min.get() > value ? false : this.max.isEmpty() || !(this.max.get() < value);
+            return this.bounds.min.isPresent() && this.bounds.min.get() > value ? false : this.bounds.max.isEmpty() || !(this.bounds.max.get() < value);
         }
 
         public boolean matchesSqr(double value) {
-            return this.minSq.isPresent() && this.minSq.get() > value ? false : this.maxSq.isEmpty() || !(this.maxSq.get() < value);
+            return this.boundsSqr.min.isPresent() && this.boundsSqr.min.get() > value
+                ? false
+                : this.boundsSqr.max.isEmpty() || !(this.boundsSqr.max.get() < value);
         }
 
         public static MinMaxBounds.Doubles fromReader(StringReader reader) throws CommandSyntaxException {
-            return fromReader(reader, value -> value);
-        }
-
-        public static MinMaxBounds.Doubles fromReader(StringReader reader, Function<Double, Double> formatter) throws CommandSyntaxException {
-            return MinMaxBounds.fromReader(
-                reader, MinMaxBounds.Doubles::create, Double::parseDouble, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidDouble, formatter
+            int i = reader.getCursor();
+            MinMaxBounds.Bounds<Double> bounds = MinMaxBounds.Bounds.fromReader(
+                reader, Double::parseDouble, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidDouble
             );
+            if (bounds.areSwapped()) {
+                reader.setCursor(i);
+                throw ERROR_SWAPPED.createWithContext(reader);
+            } else {
+                return new MinMaxBounds.Doubles(bounds);
+            }
         }
     }
 
-    record Ints(Optional<Integer> min, Optional<Integer> max, Optional<Long> minSq, Optional<Long> maxSq) implements MinMaxBounds<Integer> {
-        public static final MinMaxBounds.Ints ANY = new MinMaxBounds.Ints(Optional.empty(), Optional.empty());
-        public static final Codec<MinMaxBounds.Ints> CODEC = MinMaxBounds.createCodec(Codec.INT, MinMaxBounds.Ints::new);
-        public static final StreamCodec<ByteBuf, MinMaxBounds.Ints> STREAM_CODEC = MinMaxBounds.createStreamCodec(ByteBufCodecs.INT, MinMaxBounds.Ints::new);
+    record FloatDegrees(MinMaxBounds.Bounds<Float> bounds) implements MinMaxBounds<Float> {
+        public static final MinMaxBounds.FloatDegrees ANY = new MinMaxBounds.FloatDegrees(MinMaxBounds.Bounds.any());
+        public static final Codec<MinMaxBounds.FloatDegrees> CODEC = MinMaxBounds.Bounds.createCodec(Codec.FLOAT)
+            .xmap(MinMaxBounds.FloatDegrees::new, MinMaxBounds.FloatDegrees::bounds);
+        public static final StreamCodec<ByteBuf, MinMaxBounds.FloatDegrees> STREAM_CODEC = MinMaxBounds.Bounds.createStreamCodec(ByteBufCodecs.FLOAT)
+            .map(MinMaxBounds.FloatDegrees::new, MinMaxBounds.FloatDegrees::bounds);
 
-        private Ints(Optional<Integer> min, Optional<Integer> max) {
-            this(min, max, min.map(integer -> integer.longValue() * integer.longValue()), squareOpt(max));
+        public static MinMaxBounds.FloatDegrees fromReader(StringReader reader) throws CommandSyntaxException {
+            MinMaxBounds.Bounds<Float> bounds = MinMaxBounds.Bounds.fromReader(
+                reader, Float::parseFloat, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidFloat
+            );
+            return new MinMaxBounds.FloatDegrees(bounds);
         }
+    }
 
-        private static MinMaxBounds.Ints create(StringReader reader, Optional<Integer> min, Optional<Integer> max) throws CommandSyntaxException {
-            if (min.isPresent() && max.isPresent() && min.get() > max.get()) {
-                throw ERROR_SWAPPED.createWithContext(reader);
-            } else {
-                return new MinMaxBounds.Ints(min, max);
-            }
-        }
+    record Ints(MinMaxBounds.Bounds<Integer> bounds, MinMaxBounds.Bounds<Long> boundsSqr) implements MinMaxBounds<Integer> {
+        public static final MinMaxBounds.Ints ANY = new MinMaxBounds.Ints(MinMaxBounds.Bounds.any());
+        public static final Codec<MinMaxBounds.Ints> CODEC = MinMaxBounds.Bounds.createCodec(Codec.INT)
+            .validate(MinMaxBounds.Bounds::validateSwappedBoundsInCodec)
+            .xmap(MinMaxBounds.Ints::new, MinMaxBounds.Ints::bounds);
+        public static final StreamCodec<ByteBuf, MinMaxBounds.Ints> STREAM_CODEC = MinMaxBounds.Bounds.createStreamCodec(ByteBufCodecs.INT)
+            .map(MinMaxBounds.Ints::new, MinMaxBounds.Ints::bounds);
 
-        private static Optional<Long> squareOpt(Optional<Integer> value) {
-            return value.map(integer -> integer.longValue() * integer.longValue());
+        private Ints(MinMaxBounds.Bounds<Integer> bounds) {
+            this(bounds, bounds.map(integer -> Mth.square(integer.longValue())));
         }
 
         public static MinMaxBounds.Ints exactly(int value) {
-            return new MinMaxBounds.Ints(Optional.of(value), Optional.of(value));
+            return new MinMaxBounds.Ints(MinMaxBounds.Bounds.exactly(value));
         }
 
         public static MinMaxBounds.Ints between(int min, int max) {
-            return new MinMaxBounds.Ints(Optional.of(min), Optional.of(max));
+            return new MinMaxBounds.Ints(MinMaxBounds.Bounds.between(min, max));
         }
 
         public static MinMaxBounds.Ints atLeast(int min) {
-            return new MinMaxBounds.Ints(Optional.of(min), Optional.empty());
+            return new MinMaxBounds.Ints(MinMaxBounds.Bounds.atLeast(min));
         }
 
         public static MinMaxBounds.Ints atMost(int max) {
-            return new MinMaxBounds.Ints(Optional.empty(), Optional.of(max));
+            return new MinMaxBounds.Ints(MinMaxBounds.Bounds.atMost(max));
         }
 
         public boolean matches(int value) {
-            return this.min.isPresent() && this.min.get() > value ? false : this.max.isEmpty() || this.max.get() >= value;
+            return this.bounds.min.isPresent() && this.bounds.min.get() > value ? false : this.bounds.max.isEmpty() || this.bounds.max.get() >= value;
         }
 
         public boolean matchesSqr(long value) {
-            return this.minSq.isPresent() && this.minSq.get() > value ? false : this.maxSq.isEmpty() || this.maxSq.get() >= value;
+            return this.boundsSqr.min.isPresent() && this.boundsSqr.min.get() > value
+                ? false
+                : this.boundsSqr.max.isEmpty() || this.boundsSqr.max.get() >= value;
         }
 
         public static MinMaxBounds.Ints fromReader(StringReader reader) throws CommandSyntaxException {
-            return fromReader(reader, integer -> integer);
-        }
-
-        public static MinMaxBounds.Ints fromReader(StringReader reader, Function<Integer, Integer> valueFunction) throws CommandSyntaxException {
-            return MinMaxBounds.fromReader(
-                reader, MinMaxBounds.Ints::create, Integer::parseInt, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidInt, valueFunction
+            int i = reader.getCursor();
+            MinMaxBounds.Bounds<Integer> bounds = MinMaxBounds.Bounds.fromReader(
+                reader, Integer::parseInt, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidInt
             );
+            if (bounds.areSwapped()) {
+                reader.setCursor(i);
+                throw ERROR_SWAPPED.createWithContext(reader);
+            } else {
+                return new MinMaxBounds.Ints(bounds);
+            }
         }
     }
 }

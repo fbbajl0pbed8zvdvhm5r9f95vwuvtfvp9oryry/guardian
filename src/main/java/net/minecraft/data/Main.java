@@ -52,6 +52,7 @@ import net.minecraft.data.tags.VanillaItemTagsProvider;
 import net.minecraft.data.tags.WorldPresetTagsProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.obfuscate.DontObfuscate;
+import net.minecraft.server.jsonrpc.dataprovider.JsonRpcApiSchema;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
@@ -131,6 +132,7 @@ public class Main {
         packGenerator2.addProvider(RegistryDumpReport::new);
         packGenerator2.addProvider(PacketReport::new);
         packGenerator2.addProvider(DatapackStructureReport::new);
+        packGenerator2.addProvider(JsonRpcApiSchema::new);
         CompletableFuture<RegistrySetBuilder.PatchedRegistries> completableFuture2 = TradeRebalanceRegistries.createLookup(completableFuture);
         CompletableFuture<HolderLookup.Provider> completableFuture3 = completableFuture2.thenApply(RegistrySetBuilder.PatchedRegistries::patches);
         DataGenerator.PackGenerator packGenerator5 = dataGenerator.getBuiltinDatapack(server, "trade_rebalance");

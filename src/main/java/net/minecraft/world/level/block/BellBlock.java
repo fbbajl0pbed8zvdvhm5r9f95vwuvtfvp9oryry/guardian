@@ -135,7 +135,7 @@ public class BellBlock extends BaseEntityBlock {
 
     public boolean attemptToRing(@Nullable Entity entity, Level level, BlockPos pos, @Nullable Direction direction) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (!level.isClientSide && blockEntity instanceof BellBlockEntity) {
+        if (!level.isClientSide() && blockEntity instanceof BellBlockEntity) {
             if (direction == null) {
                 direction = level.getBlockState(pos).getValue(FACING);
             }
@@ -282,7 +282,7 @@ public class BellBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        return createTickerHelper(blockEntityType, BlockEntityType.BELL, level.isClientSide ? BellBlockEntity::clientTick : BellBlockEntity::serverTick);
+        return createTickerHelper(blockEntityType, BlockEntityType.BELL, level.isClientSide() ? BellBlockEntity::clientTick : BellBlockEntity::serverTick);
     }
 
     @Override

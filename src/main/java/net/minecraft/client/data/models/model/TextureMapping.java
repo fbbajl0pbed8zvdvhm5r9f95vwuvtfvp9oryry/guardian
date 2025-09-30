@@ -385,6 +385,10 @@ public class TextureMapping {
             .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.SCULK_SHRIEKER, "_bottom"));
     }
 
+    public static TextureMapping bars(Block block) {
+        return new TextureMapping().put(TextureSlot.BARS, getBlockTexture(block)).put(TextureSlot.EDGE, getBlockTexture(block));
+    }
+
     public static TextureMapping layer0(Item item) {
         return new TextureMapping().put(TextureSlot.LAYER0, getItemTexture(item));
     }

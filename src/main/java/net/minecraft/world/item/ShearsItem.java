@@ -81,7 +81,7 @@ public class ShearsItem extends Item {
             level.setBlockAndUpdate(blockPos, blockState2);
             level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(context.getPlayer(), blockState2));
             if (player != null) {
-                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+                itemStack.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
             }
 
             return InteractionResult.SUCCESS;

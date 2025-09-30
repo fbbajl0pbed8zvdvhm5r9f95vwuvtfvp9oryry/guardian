@@ -23,7 +23,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.DependantName;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -269,6 +268,10 @@ public abstract class BlockBehaviour implements FeatureElement {
         return this.requiredFeatures;
     }
 
+    protected boolean shouldChangedStateKeepBlockEntity(BlockState state) {
+        return false;
+    }
+
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
      */
@@ -342,10 +345,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         return state.isCollisionShapeFullBlock(level, pos) ? 0.2F : 1.0F;
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         return 0;
     }
 
@@ -685,8 +685,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().hasAnalogOutputSignal(this.asState());
         }
 
-        public int getAnalogOutputSignal(Level level, BlockPos pos) {
-            return this.getBlock().getAnalogOutputSignal(this.asState(), level, pos);
+        public int getAnalogOutputSignal(Level level, BlockPos pos, Direction direction) {
+            return this.getBlock().getAnalogOutputSignal(this.asState(), level, pos, direction);
         }
 
         public float getDestroySpeed(BlockGetter level, BlockPos pos) {
@@ -774,7 +774,6 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public void handleNeighborChanged(Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
-            DebugPackets.sendNeighborsUpdatePacket(level, pos);
             this.getBlock().neighborChanged(this.asState(), level, pos, neighborBlock, orientation, movedByPiston);
         }
 
@@ -914,6 +913,10 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public boolean hasBlockEntity() {
             return this.getBlock() instanceof EntityBlock;
+        }
+
+        public boolean shouldChangedStateKeepBlockEntity(BlockState state) {
+            return this.getBlock().shouldChangedStateKeepBlockEntity(state);
         }
 
         @Nullable
@@ -1152,7 +1155,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this;
         }
 
-        public BlockBehaviour.Properties noCollission() {
+        public BlockBehaviour.Properties noCollision() {
             this.hasCollision = false;
             this.canOcclude = false;
             return this;

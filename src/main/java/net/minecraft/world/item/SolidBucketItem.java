@@ -44,7 +44,7 @@ public class SolidBucketItem extends BlockItem implements DispensibleContainerIt
     @Override
     public boolean emptyContents(@Nullable LivingEntity entity, Level level, BlockPos pos, @Nullable BlockHitResult hitResult) {
         if (level.isInWorldBounds(pos) && level.isEmptyBlock(pos)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 level.setBlock(pos, this.getBlock().defaultBlockState(), 3);
             }
 

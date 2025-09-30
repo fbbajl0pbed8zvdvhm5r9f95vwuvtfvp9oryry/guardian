@@ -5,7 +5,9 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
@@ -17,13 +19,15 @@ import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.debug.DebugStructureInfo;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
@@ -46,6 +50,9 @@ import net.minecraft.world.level.gameevent.GameEventListenerRegistry;
 import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.lighting.LightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -55,7 +62,7 @@ import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.TickContainerAccess;
 import org.slf4j.Logger;
 
-public class LevelChunk extends ChunkAccess {
+public class LevelChunk extends ChunkAccess implements DebugValueSource {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final TickingBlockEntity NULL_TICKER = new TickingBlockEntity() {
         @Override
@@ -104,7 +111,7 @@ public class LevelChunk extends ChunkAccess {
         @Nullable LevelChunk.PostLoadProcessor postLoad,
         @Nullable BlendingData blendingData
     ) {
-        super(pos, data, level, level.registryAccess().lookupOrThrow(Registries.BIOME), inhabitedTime, sections, blendingData);
+        super(pos, data, level, level.palettedContainerFactory(), inhabitedTime, sections, blendingData);
         this.level = level;
         this.gameEventListenerRegistrySections = new Int2ObjectOpenHashMap<>();
 
@@ -299,8 +306,8 @@ public class LevelChunk extends ChunkAccess {
         boolean bl3 = !blockState.is(block);
         boolean bl4 = (flags & 64) != 0;
         boolean bl5 = (flags & 256) == 0;
-        if (bl3 && blockState.hasBlockEntity()) {
-            if (!this.level.isClientSide && bl5) {
+        if (bl3 && blockState.hasBlockEntity() && !state.shouldChangedStateKeepBlockEntity(blockState)) {
+            if (!this.level.isClientSide() && bl5) {
                 BlockEntity blockEntity = this.level.getBlockEntity(pos);
                 if (blockEntity != null) {
                     blockEntity.preRemoveSideEffects(pos, blockState);
@@ -318,7 +325,7 @@ public class LevelChunk extends ChunkAccess {
             return null;
         }
 
-        if (!this.level.isClientSide && (flags & 512) == 0) {
+        if (!this.level.isClientSide() && (flags & 512) == 0) {
             state.onPlace(this.level, pos, blockState, bl4);
         }
 
@@ -474,6 +481,7 @@ public class LevelChunk extends ChunkAccess {
             if (blockEntity != null) {
                 if (this.level instanceof ServerLevel serverLevel) {
                     this.removeGameEventListener(blockEntity, serverLevel);
+                    serverLevel.debugSynchronizers().dropBlockEntity(pos);
                 }
 
                 blockEntity.setRemoved();
@@ -635,6 +643,32 @@ public class LevelChunk extends ChunkAccess {
     }
 
     @Override
+    public void registerDebugValues(ServerLevel level, DebugValueSource.Registration registration) {
+        if (!this.getAllStarts().isEmpty()) {
+            registration.register(DebugSubscriptions.STRUCTURES, () -> {
+                List<DebugStructureInfo> list = new ArrayList<>();
+
+                for (StructureStart structureStart : this.getAllStarts().values()) {
+                    BoundingBox boundingBox = structureStart.getBoundingBox();
+                    List<StructurePiece> list2 = structureStart.getPieces();
+                    List<DebugStructureInfo.Piece> list3 = new ArrayList<>(list2.size());
+
+                    for (int i = 0; i < list2.size(); i++) {
+                        boolean bl = i == 0;
+                        list3.add(new DebugStructureInfo.Piece(list2.get(i).getBoundingBox(), bl));
+                    }
+
+                    list.add(new DebugStructureInfo(boundingBox, list3));
+                }
+
+                return list;
+            });
+        }
+
+        registration.register(DebugSubscriptions.RAIDS, () -> level.getRaids().getRaidCentersInChunk(this.chunkPos));
+    }
+
+    @Override
     public ChunkStatus getPersistedStatus() {
         return ChunkStatus.FULL;
     }
@@ -650,7 +684,7 @@ public class LevelChunk extends ChunkAccess {
     public void clearAllBlockEntities() {
         this.blockEntities.values().forEach(BlockEntity::setRemoved);
         this.blockEntities.clear();
-        this.tickersInLevel.values().forEach(ticker -> ticker.rebind(NULL_TICKER));
+        this.tickersInLevel.values().forEach(rebindableTickingBlockEntityWrapper -> rebindableTickingBlockEntityWrapper.rebind(NULL_TICKER));
         this.tickersInLevel.clear();
     }
 
@@ -684,17 +718,17 @@ public class LevelChunk extends ChunkAccess {
             this.tickersInLevel
                 .compute(
                     blockEntity.getBlockPos(),
-                    (pos, ticker) -> {
+                    (blockPos, rebindableTickingBlockEntityWrapper) -> {
                         TickingBlockEntity tickingBlockEntity = this.createTicker(blockEntity, blockEntityTicker);
-                        if (ticker != null) {
-                            ticker.rebind(tickingBlockEntity);
-                            return (LevelChunk.RebindableTickingBlockEntityWrapper)ticker;
+                        if (rebindableTickingBlockEntityWrapper != null) {
+                            rebindableTickingBlockEntityWrapper.rebind(tickingBlockEntity);
+                            return (LevelChunk.RebindableTickingBlockEntityWrapper)rebindableTickingBlockEntityWrapper;
                         } else if (this.isInLevel()) {
-                            LevelChunk.RebindableTickingBlockEntityWrapper rebindableTickingBlockEntityWrapper = new LevelChunk.RebindableTickingBlockEntityWrapper(
+                            LevelChunk.RebindableTickingBlockEntityWrapper rebindableTickingBlockEntityWrapper2 = new LevelChunk.RebindableTickingBlockEntityWrapper(
                                 tickingBlockEntity
                             );
-                            this.level.addBlockEntityTicker(rebindableTickingBlockEntityWrapper);
-                            return rebindableTickingBlockEntityWrapper;
+                            this.level.addBlockEntityTicker(rebindableTickingBlockEntityWrapper2);
+                            return rebindableTickingBlockEntityWrapper2;
                         } else {
                             return null;
                         }

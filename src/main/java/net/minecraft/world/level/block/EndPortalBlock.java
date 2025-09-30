@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.EndPlatformFeature;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -59,7 +60,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
         if (entity.canUsePortal(false)) {
-            if (!level.isClientSide && level.dimension() == Level.END && entity instanceof ServerPlayer serverPlayer && !serverPlayer.seenCredits) {
+            if (!level.isClientSide() && level.dimension() == Level.END && entity instanceof ServerPlayer serverPlayer && !serverPlayer.seenCredits) {
                 serverPlayer.showEndCredits();
             } else {
                 entity.setAsInsidePortal(this, pos);
@@ -70,26 +71,31 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
     @Nullable
     @Override
     public TeleportTransition getPortalDestination(ServerLevel level, Entity entity, BlockPos pos) {
-        ResourceKey<Level> resourceKey = level.dimension() == Level.END ? Level.OVERWORLD : Level.END;
-        ServerLevel serverLevel = level.getServer().getLevel(resourceKey);
+        LevelData.RespawnData respawnData = level.getRespawnData();
+        ResourceKey<Level> resourceKey = level.dimension();
+        boolean bl = resourceKey == Level.END;
+        ResourceKey<Level> resourceKey2 = bl ? respawnData.dimension() : Level.END;
+        BlockPos blockPos = bl ? respawnData.pos() : ServerLevel.END_SPAWN_POINT;
+        ServerLevel serverLevel = level.getServer().getLevel(resourceKey2);
         if (serverLevel == null) {
             return null;
         }
 
-        boolean bl = resourceKey == Level.END;
-        BlockPos blockPos = bl ? ServerLevel.END_SPAWN_POINT : serverLevel.getSharedSpawnPos();
         Vec3 vec3 = blockPos.getBottomCenter();
         float f;
+        float g;
         Set<Relative> set;
-        if (bl) {
+        if (!bl) {
             EndPlatformFeature.createEndPlatform(serverLevel, BlockPos.containing(vec3).below(), true);
             f = Direction.WEST.toYRot();
+            g = 0.0F;
             set = Relative.union(Relative.DELTA, Set.of(Relative.X_ROT));
             if (entity instanceof ServerPlayer) {
                 vec3 = vec3.subtract(0.0, 1.0, 0.0);
             }
         } else {
-            f = serverLevel.getSharedSpawnAngle();
+            f = respawnData.yaw();
+            g = respawnData.pitch();
             set = Relative.union(Relative.DELTA, Relative.ROTATION);
             if (entity instanceof ServerPlayer serverPlayer) {
                 return serverPlayer.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
@@ -99,7 +105,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
         }
 
         return new TeleportTransition(
-            serverLevel, vec3, Vec3.ZERO, f, 0.0F, set, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)
+            serverLevel, vec3, Vec3.ZERO, f, g, set, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)
         );
     }
 

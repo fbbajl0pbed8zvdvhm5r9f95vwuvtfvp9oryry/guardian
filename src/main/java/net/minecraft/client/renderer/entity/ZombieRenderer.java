@@ -11,15 +11,7 @@ import net.minecraft.world.entity.monster.Zombie;
 @Environment(EnvType.CLIENT)
 public class ZombieRenderer extends AbstractZombieRenderer<Zombie, ZombieRenderState, ZombieModel<ZombieRenderState>> {
     public ZombieRenderer(EntityRendererProvider.Context context) {
-        this(
-            context,
-            ModelLayers.ZOMBIE,
-            ModelLayers.ZOMBIE_BABY,
-            ModelLayers.ZOMBIE_INNER_ARMOR,
-            ModelLayers.ZOMBIE_OUTER_ARMOR,
-            ModelLayers.ZOMBIE_BABY_INNER_ARMOR,
-            ModelLayers.ZOMBIE_BABY_OUTER_ARMOR
-        );
+        this(context, ModelLayers.ZOMBIE, ModelLayers.ZOMBIE_BABY, ModelLayers.ZOMBIE_ARMOR, ModelLayers.ZOMBIE_BABY_ARMOR);
     }
 
     public ZombieRenderState createRenderState() {
@@ -28,21 +20,17 @@ public class ZombieRenderer extends AbstractZombieRenderer<Zombie, ZombieRenderS
 
     public ZombieRenderer(
         EntityRendererProvider.Context context,
-        ModelLayerLocation adultModel,
-        ModelLayerLocation babyModel,
-        ModelLayerLocation innerModel,
-        ModelLayerLocation outerModel,
-        ModelLayerLocation innerModelBaby,
-        ModelLayerLocation outerModelBaby
+        ModelLayerLocation modelLayer,
+        ModelLayerLocation babyModelLayer,
+        ArmorModelSet<ModelLayerLocation> armorModelSet,
+        ArmorModelSet<ModelLayerLocation> babyArmorModelSet
     ) {
         super(
             context,
-            new ZombieModel<>(context.bakeLayer(adultModel)),
-            new ZombieModel<>(context.bakeLayer(babyModel)),
-            new ZombieModel<>(context.bakeLayer(innerModel)),
-            new ZombieModel<>(context.bakeLayer(outerModel)),
-            new ZombieModel<>(context.bakeLayer(innerModelBaby)),
-            new ZombieModel<>(context.bakeLayer(outerModelBaby))
+            new ZombieModel<>(context.bakeLayer(modelLayer)),
+            new ZombieModel<>(context.bakeLayer(babyModelLayer)),
+            ArmorModelSet.bake(armorModelSet, context.getModelSet(), ZombieModel::new),
+            ArmorModelSet.bake(babyArmorModelSet, context.getModelSet(), ZombieModel::new)
         );
     }
 }

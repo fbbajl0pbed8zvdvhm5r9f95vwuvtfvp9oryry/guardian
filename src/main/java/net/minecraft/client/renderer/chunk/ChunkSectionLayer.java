@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.chunk;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
@@ -55,20 +54,6 @@ public enum ChunkSectionLayer {
         AbstractTexture abstractTexture = textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS);
         abstractTexture.setUseMipmaps(this.useMipmaps);
         return abstractTexture.getTextureView();
-    }
-
-    public RenderTarget outputTarget() {
-        Minecraft minecraft = Minecraft.getInstance();
-        switch (this) {
-            case TRANSLUCENT:
-                RenderTarget renderTarget2 = minecraft.levelRenderer.getTranslucentTarget();
-                return renderTarget2 != null ? renderTarget2 : minecraft.getMainRenderTarget();
-            case TRIPWIRE:
-                RenderTarget renderTarget = minecraft.levelRenderer.getWeatherTarget();
-                return renderTarget != null ? renderTarget : minecraft.getMainRenderTarget();
-            default:
-                return minecraft.getMainRenderTarget();
-        }
     }
 }
 

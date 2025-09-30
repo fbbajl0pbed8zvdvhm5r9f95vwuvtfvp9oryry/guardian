@@ -1,47 +1,69 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.LecternRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> {
+public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, LecternRenderState> {
+    private final MaterialSet materials;
     private final BookModel bookModel;
+    private final BookModel.State bookState = new BookModel.State(0.0F, 0.1F, 0.9F, 1.2F);
 
     public LecternRenderer(BlockEntityRendererProvider.Context context) {
+        this.materials = context.materials();
         this.bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
 
-    public void render(
+    public LecternRenderState createRenderState() {
+        return new LecternRenderState();
+    }
+
+    public void extractRenderState(
         LecternBlockEntity blockEntity,
+        LecternRenderState renderState,
         float partialTick,
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int packedLight,
-        int packedOverlay,
-        Vec3 cameraPos
+        Vec3 cameraPosition,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
     ) {
-        BlockState blockState = blockEntity.getBlockState();
-        if (blockState.getValue(LecternBlock.HAS_BOOK)) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
+        renderState.hasBook = blockEntity.getBlockState().getValue(LecternBlock.HAS_BOOK);
+        renderState.yRot = blockEntity.getBlockState().getValue(LecternBlock.FACING).getClockWise().toYRot();
+    }
+
+    public void submit(LecternRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+        if (renderState.hasBook) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.0625F, 0.5F);
-            float f = blockState.getValue(LecternBlock.FACING).getClockWise().toYRot();
-            poseStack.mulPose(Axis.YP.rotationDegrees(-f));
+            poseStack.mulPose(Axis.YP.rotationDegrees(-renderState.yRot));
             poseStack.mulPose(Axis.ZP.rotationDegrees(67.5F));
             poseStack.translate(0.0F, -0.125F, 0.0F);
-            this.bookModel.setupAnim(0.0F, 0.1F, 0.9F, 1.2F);
-            VertexConsumer vertexConsumer = EnchantTableRenderer.BOOK_LOCATION.buffer(bufferSource, RenderType::entitySolid);
-            this.bookModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
+            nodeCollector.submitModel(
+                this.bookModel,
+                this.bookState,
+                poseStack,
+                EnchantTableRenderer.BOOK_LOCATION.renderType(RenderType::entitySolid),
+                renderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                -1,
+                this.materials.get(EnchantTableRenderer.BOOK_LOCATION),
+                0,
+                renderState.breakProgress
+            );
             poseStack.popPose();
         }
     }

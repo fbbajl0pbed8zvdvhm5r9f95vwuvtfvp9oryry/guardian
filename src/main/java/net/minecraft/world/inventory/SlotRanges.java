@@ -44,8 +44,8 @@ public class SlotRanges {
         addSingleSlot(list, "player.cursor", 499);
         addSlotRange(list, "player.crafting.", 500, 4);
     });
-    public static final Codec<SlotRange> CODEC = StringRepresentable.fromValues(() -> SLOTS.toArray(new SlotRange[0]));
-    private static final Function<String, SlotRange> NAME_LOOKUP = StringRepresentable.createNameLookup(SLOTS.toArray(new SlotRange[0]), string -> string);
+    public static final Codec<SlotRange> CODEC = StringRepresentable.fromValues(() -> SLOTS.toArray(SlotRange[]::new));
+    private static final Function<String, SlotRange> NAME_LOOKUP = StringRepresentable.createNameLookup(SLOTS.toArray(SlotRange[]::new));
 
     private static SlotRange create(String name, int value) {
         return SlotRange.of(name, IntLists.singleton(value));

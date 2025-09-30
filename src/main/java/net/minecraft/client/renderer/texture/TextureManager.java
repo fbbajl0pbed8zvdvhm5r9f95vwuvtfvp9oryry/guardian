@@ -124,12 +124,13 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier barrier, ResourceManager manager, Executor backgroundExecutor, Executor gameExecutor
+        PreparableReloadListener.SharedState sharedState, Executor exectutor, PreparableReloadListener.PreparationBarrier barrier, Executor applyExectutor
     ) {
+        ResourceManager resourceManager = sharedState.resourceManager();
         List<TextureManager.PendingReload> list = new ArrayList<>();
         this.byPath.forEach((resourceLocation, abstractTexture) -> {
             if (abstractTexture instanceof ReloadableTexture reloadableTexture) {
-                list.add(scheduleLoad(manager, resourceLocation, reloadableTexture, backgroundExecutor));
+                list.add(scheduleLoad(resourceManager, resourceLocation, reloadableTexture, exectutor));
             }
         });
         return CompletableFuture.allOf(list.stream().map(TextureManager.PendingReload::newContents).toArray(CompletableFuture[]::new))
@@ -140,7 +141,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
                 for (TextureManager.PendingReload pendingReload : list) {
                     pendingReload.texture.apply(pendingReload.newContents.join());
                 }
-            }, gameExecutor);
+            }, applyExectutor);
     }
 
     public void dumpAllSheets(Path path) {

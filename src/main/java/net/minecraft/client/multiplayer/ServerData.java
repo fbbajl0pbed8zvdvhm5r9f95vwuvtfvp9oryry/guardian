@@ -36,6 +36,7 @@ public class ServerData {
     @Nullable
     private byte[] iconBytes;
     private ServerData.Type type;
+    private int acceptedCodeOfConduct;
     private ServerData.State state = ServerData.State.INITIAL;
 
     public ServerData(String name, String ip, ServerData.Type type) {
@@ -53,6 +54,10 @@ public class ServerData {
         compoundTag.putString("ip", this.ip);
         compoundTag.storeNullable("icon", ExtraCodecs.BASE64_STRING, this.iconBytes);
         compoundTag.store(ServerData.ServerPackStatus.FIELD_CODEC, this.packStatus);
+        if (this.acceptedCodeOfConduct != 0) {
+            compoundTag.putInt("acceptedCodeOfConduct", this.acceptedCodeOfConduct);
+        }
+
         return compoundTag;
     }
 
@@ -71,6 +76,7 @@ public class ServerData {
         ServerData serverData = new ServerData(nbtCompound.getStringOr("name", ""), nbtCompound.getStringOr("ip", ""), ServerData.Type.OTHER);
         serverData.setIconBytes(nbtCompound.read("icon", ExtraCodecs.BASE64_STRING).orElse(null));
         serverData.setResourcePackStatus(nbtCompound.read(ServerData.ServerPackStatus.FIELD_CODEC).orElse(ServerData.ServerPackStatus.PROMPT));
+        serverData.acceptedCodeOfConduct = nbtCompound.getIntOr("acceptedCodeOfConduct", 0);
         return serverData;
     }
 
@@ -96,6 +102,18 @@ public class ServerData {
 
     public ServerData.Type type() {
         return this.type;
+    }
+
+    public boolean hasAcceptedCodeOfConduct(String codeOfConduct) {
+        return this.acceptedCodeOfConduct == codeOfConduct.hashCode();
+    }
+
+    public void acceptCodeOfConduct(String codeOfConduct) {
+        this.acceptedCodeOfConduct = codeOfConduct.hashCode();
+    }
+
+    public void clearCodeOfConduct() {
+        this.acceptedCodeOfConduct = 0;
     }
 
     public void copyNameIconFrom(ServerData other) {
@@ -152,7 +170,7 @@ public class ServerData {
         private final Component name;
 
         ServerPackStatus(final String name) {
-            this.name = Component.translatable("addServer.resourcePack." + name);
+            this.name = Component.translatable("manageServer.resourcePack." + name);
         }
 
         public Component getName() {

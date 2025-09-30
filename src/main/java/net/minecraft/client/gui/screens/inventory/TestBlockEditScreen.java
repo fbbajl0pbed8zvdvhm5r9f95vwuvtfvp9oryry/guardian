@@ -78,6 +78,11 @@ public class TestBlockEditScreen extends Screen {
         return false;
     }
 
+    @Override
+    public boolean isInGameUi() {
+        return true;
+    }
+
     private void onDone() {
         this.message = this.messageEdit.getValue();
         this.minecraft.getConnection().send(new ServerboundSetTestBlockPacket(this.position, this.mode, this.message));
@@ -96,11 +101,6 @@ public class TestBlockEditScreen extends Screen {
     private void updateMode(TestBlockMode mode) {
         this.mode = mode;
         this.messageEdit.visible = mode != TestBlockMode.START;
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(guiGraphics);
     }
 }
 

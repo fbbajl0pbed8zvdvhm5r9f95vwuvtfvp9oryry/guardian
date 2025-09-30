@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 
@@ -71,7 +72,7 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
     public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
         BlockPos pos, int radius, int horizontalStep, int verticalStep, Predicate<Holder<Biome>> biomePredicate, Climate.Sampler sampler, LevelReader level
     ) {
-        return biomePredicate.test(this.biome) ? Pair.of(pos, this.biome) : null;
+        return biomePredicate.test(this.biome) ? Pair.of(pos.atY(Mth.clamp(pos.getY(), level.getMinY() + 1, level.getMaxY() + 1)), this.biome) : null;
     }
 
     @Override

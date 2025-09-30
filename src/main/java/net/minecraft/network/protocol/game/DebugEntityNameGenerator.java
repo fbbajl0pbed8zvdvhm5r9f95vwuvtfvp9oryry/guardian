@@ -78,7 +78,7 @@ public class DebugEntityNameGenerator {
 
     public static String getEntityName(Entity entity) {
         if (entity instanceof Player) {
-            return entity.getName().getString();
+            return entity.getPlainTextName();
         }
 
         Component component = entity.getCustomName();

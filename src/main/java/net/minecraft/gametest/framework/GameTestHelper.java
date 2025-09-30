@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -51,12 +52,14 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -140,6 +143,20 @@ public class GameTestHelper {
         return this.spawn(type, Vec3.atBottomCenterOf(pos));
     }
 
+    public <E extends Entity> List<E> spawn(EntityType<E> type, BlockPos pos, int count) {
+        return this.spawn(type, Vec3.atBottomCenterOf(pos), count);
+    }
+
+    public <E extends Entity> List<E> spawn(EntityType<E> type, Vec3 pos, int count) {
+        List<E> list = new ArrayList<>();
+
+        for (int i = 0; i < count; i++) {
+            list.add(this.spawn(type, pos));
+        }
+
+        return list;
+    }
+
     public <E extends Entity> E spawn(EntityType<E> type, Vec3 pos) {
         ServerLevel serverLevel = this.getLevel();
         E entity = type.create(serverLevel, EntitySpawnReason.STRUCTURE);
@@ -152,7 +169,10 @@ public class GameTestHelper {
         }
 
         Vec3 vec3 = this.absoluteVec(pos);
-        entity.snapTo(vec3.x, vec3.y, vec3.z, entity.getYRot(), entity.getXRot());
+        float f = entity.rotate(this.getTestRotation());
+        entity.snapTo(vec3.x, vec3.y, vec3.z, f, entity.getXRot());
+        entity.setYBodyRot(f);
+        entity.setYHeadRot(f);
         serverLevel.addFreshEntity(entity);
         return entity;
     }
@@ -355,6 +375,23 @@ public class GameTestHelper {
         this.getLevel().setBlock(this.absolutePos(pos), state, 3);
     }
 
+    public void setBlock(BlockPos pos, Block block, Direction facing) {
+        this.setBlock(pos, block.defaultBlockState(), facing);
+    }
+
+    public void setBlock(BlockPos pos, BlockState state, Direction facing) {
+        BlockState blockState = state;
+        if (state.hasProperty(HorizontalDirectionalBlock.FACING)) {
+            blockState = state.setValue(HorizontalDirectionalBlock.FACING, facing);
+        }
+
+        if (state.hasProperty(BlockStateProperties.FACING)) {
+            blockState = state.setValue(BlockStateProperties.FACING, facing);
+        }
+
+        this.getLevel().setBlock(this.absolutePos(pos), blockState, 3);
+    }
+
     public void setNight() {
         this.setDayTime(13000);
     }
@@ -461,8 +498,7 @@ public class GameTestHelper {
     }
 
     public void assertEntityPresent(EntityType<?> type) {
-        List<? extends Entity> list = this.getLevel().getEntities(type, this.getBounds(), Entity::isAlive);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(type, this.getBounds(), Entity::isAlive)) {
             throw this.assertionException("test.error.expected_entity_in_test", type.getDescription());
         }
     }
@@ -473,16 +509,14 @@ public class GameTestHelper {
 
     public void assertEntityPresent(EntityType<?> type, BlockPos pos) {
         BlockPos blockPos = this.absolutePos(pos);
-        List<? extends Entity> list = this.getLevel().getEntities(type, new AABB(blockPos), Entity::isAlive);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(type, new AABB(blockPos), Entity::isAlive)) {
             throw this.assertionException(pos, "test.error.expected_entity", type.getDescription());
         }
     }
 
     public void assertEntityPresent(EntityType<?> type, AABB box) {
         AABB aABB = this.absoluteAABB(box);
-        List<? extends Entity> list = this.getLevel().getEntities(type, aABB, Entity::isAlive);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(type, aABB, Entity::isAlive)) {
             throw this.assertionException(BlockPos.containing(box.getCenter()), "test.error.expected_entity", type.getDescription());
         }
     }
@@ -551,45 +585,31 @@ public class GameTestHelper {
 
     public void assertItemEntityPresent(Item item, BlockPos pos, double expansionAmount) {
         BlockPos blockPos = this.absolutePos(pos);
-
-        for (Entity entity : this.getLevel().getEntities(EntityType.ITEM, new AABB(blockPos).inflate(expansionAmount), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                return;
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getItem().is(item);
+        if (!this.getLevel().hasEntities(EntityType.ITEM, new AABB(blockPos).inflate(expansionAmount), predicate)) {
+            throw this.assertionException(pos, "test.error.expected_item", item.getName());
         }
-
-        throw this.assertionException(pos, "test.error.expected_item", item.getName());
     }
 
     public void assertItemEntityNotPresent(Item item, BlockPos pos, double radius) {
         BlockPos blockPos = this.absolutePos(pos);
-
-        for (Entity entity : this.getLevel().getEntities(EntityType.ITEM, new AABB(blockPos).inflate(radius), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                throw this.assertionException(pos, "test.error.unexpected_item", item.getName());
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getItem().is(item);
+        if (this.getLevel().hasEntities(EntityType.ITEM, new AABB(blockPos).inflate(radius), predicate)) {
+            throw this.assertionException(pos, "test.error.unexpected_item", item.getName());
         }
     }
 
     public void assertItemEntityPresent(Item item) {
-        for (Entity entity : this.getLevel().getEntities(EntityType.ITEM, this.getBounds(), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                return;
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getItem().is(item);
+        if (!this.getLevel().hasEntities(EntityType.ITEM, this.getBounds(), predicate)) {
+            throw this.assertionException("test.error.expected_item", item.getName());
         }
-
-        throw this.assertionException("test.error.expected_item", item.getName());
     }
 
     public void assertItemEntityNotPresent(Item item) {
-        for (Entity entity : this.getLevel().getEntities(EntityType.ITEM, this.getBounds(), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                throw this.assertionException("test.error.unexpected_item", item.getName());
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getItem().is(item);
+        if (this.getLevel().hasEntities(EntityType.ITEM, this.getBounds(), predicate)) {
+            throw this.assertionException("test.error.unexpected_item", item.getName());
         }
     }
 
@@ -606,8 +626,7 @@ public class GameTestHelper {
 
     public void assertEntityNotPresent(EntityType<?> type, BlockPos pos) {
         BlockPos blockPos = this.absolutePos(pos);
-        List<? extends Entity> list = this.getLevel().getEntities(type, new AABB(blockPos), Entity::isAlive);
-        if (!list.isEmpty()) {
+        if (this.getLevel().hasEntities(type, new AABB(blockPos), Entity::isAlive)) {
             throw this.assertionException(pos, "test.error.unexpected_entity", type.getDescription());
         }
     }
@@ -624,8 +643,7 @@ public class GameTestHelper {
         Vec3 vec3 = new Vec3(x, y, z);
         Vec3 vec32 = this.absoluteVec(vec3);
         Predicate<? super Entity> predicate = entity -> entity.getBoundingBox().intersects(vec32, vec32);
-        List<? extends Entity> list = this.getLevel().getEntities(type, this.getBounds(), predicate);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(type, this.getBounds(), predicate)) {
             throw this.assertionException("test.error.expected_entity_touching", type.getDescription(), vec32.x(), vec32.y(), vec32.z(), x, y, z);
         }
     }
@@ -634,8 +652,7 @@ public class GameTestHelper {
         Vec3 vec3 = new Vec3(x, y, z);
         Vec3 vec32 = this.absoluteVec(vec3);
         Predicate<? super Entity> predicate = entity -> !entity.getBoundingBox().intersects(vec32, vec32);
-        List<? extends Entity> list = this.getLevel().getEntities(type, this.getBounds(), predicate);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(type, this.getBounds(), predicate)) {
             throw this.assertionException("test.error.expected_entity_not_touching", type.getDescription(), vec32.x(), vec32.y(), vec32.z(), x, y, z);
         }
     }
@@ -687,13 +704,13 @@ public class GameTestHelper {
 
     public <E extends Entity & InventoryCarrier> void assertEntityInventoryContains(BlockPos pos, EntityType<E> entityType, Item item) {
         BlockPos blockPos = this.absolutePos(pos);
-        List<E> list = this.getLevel().getEntities(entityType, new AABB(blockPos), entityx -> ((Entity)entityx).isAlive());
+        List<E> list = this.getLevel().getEntities(entityType, new AABB(blockPos), object -> object.isAlive());
         if (list.isEmpty()) {
             throw this.assertionException(pos, "test.error.expected_entity", entityType.getDescription());
         }
 
         for (E entity : list) {
-            if (entity.getInventory().hasAnyMatching(stack -> stack.is(item))) {
+            if (entity.getInventory().hasAnyMatching(itemStack -> itemStack.is(item))) {
                 return;
             }
         }
@@ -723,10 +740,15 @@ public class GameTestHelper {
     }
 
     public void assertSameBlockStates(BoundingBox boundingBox, BlockPos pos) {
-        BlockPos.betweenClosedStream(boundingBox).forEach(blockPos -> {
-            BlockPos blockPos3 = pos.offset(blockPos.getX() - boundingBox.minX(), blockPos.getY() - boundingBox.minY(), blockPos.getZ() - boundingBox.minZ());
-            this.assertSameBlockState(blockPos, blockPos3);
-        });
+        BlockPos.betweenClosedStream(boundingBox)
+            .forEach(
+                blockPos2 -> {
+                    BlockPos blockPos3 = pos.offset(
+                        blockPos2.getX() - boundingBox.minX(), blockPos2.getY() - boundingBox.minY(), blockPos2.getZ() - boundingBox.minZ()
+                    );
+                    this.assertSameBlockState(blockPos2, blockPos3);
+                }
+            );
     }
 
     public void assertSameBlockState(BlockPos testPos, BlockPos comparisonPos) {
@@ -874,6 +896,10 @@ public class GameTestHelper {
         throw this.assertionException(message);
     }
 
+    public void fail(String message) {
+        throw this.assertionException(Component.literal(message));
+    }
+
     public void failIf(Runnable criterion) {
         this.testInfo.createSequence().thenWaitUntil(criterion).thenFail(() -> this.assertionException("test.error.fail"));
     }
@@ -923,6 +949,10 @@ public class GameTestHelper {
 
     public Rotation getTestRotation() {
         return this.testInfo.getRotation();
+    }
+
+    public Direction getTestDirection() {
+        return this.testInfo.getRotation().rotate(Direction.SOUTH);
     }
 
     public void assertTrue(boolean condition, Component message) {

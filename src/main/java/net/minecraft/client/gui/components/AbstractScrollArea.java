@@ -1,8 +1,10 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -31,27 +33,27 @@ public abstract class AbstractScrollArea extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
         if (this.scrolling) {
-            if (mouseY < this.getY()) {
+            if (event.y() < this.getY()) {
                 this.setScrollAmount(0.0);
-            } else if (mouseY > this.getBottom()) {
+            } else if (event.y() > this.getBottom()) {
                 this.setScrollAmount(this.maxScrollAmount());
             } else {
                 double d = Math.max(1, this.maxScrollAmount());
                 int i = this.scrollerHeight();
                 double e = Math.max(1.0, d / (this.height - i));
-                this.setScrollAmount(this.scrollAmount() + dragY * e);
+                this.setScrollAmount(this.scrollAmount() + mouseY * e);
             }
 
             return true;
         } else {
-            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+            return super.mouseDragged(event, mouseX, mouseY);
         }
     }
 
     @Override
-    public void onRelease(double mouseX, double mouseY) {
+    public void onRelease(MouseButtonEvent event) {
         this.scrolling = false;
     }
 
@@ -63,14 +65,13 @@ public abstract class AbstractScrollArea extends AbstractWidget {
         this.scrollAmount = Mth.clamp(scrollAmount, 0.0, this.maxScrollAmount());
     }
 
-    public boolean updateScrolling(double mouseX, double mouseY, int button) {
-        this.scrolling = this.scrollbarVisible()
-            && this.isValidClickButton(button)
-            && mouseX >= this.scrollBarX()
-            && mouseX <= this.scrollBarX() + 6
-            && mouseY >= this.getY()
-            && mouseY < this.getBottom();
+    public boolean updateScrolling(MouseButtonEvent event) {
+        this.scrolling = this.scrollbarVisible() && this.isValidClickButton(event.buttonInfo()) && this.isOverScrollbar(event.x(), event.y());
         return this.scrolling;
+    }
+
+    protected boolean isOverScrollbar(double mouseX, double mouseY) {
+        return mouseX >= this.scrollBarX() && mouseX <= this.scrollBarX() + 6 && mouseY >= this.getY() && mouseY < this.getBottom();
     }
 
     public void refreshScrollAmount() {
@@ -97,13 +98,16 @@ public abstract class AbstractScrollArea extends AbstractWidget {
         return Math.max(this.getY(), (int)this.scrollAmount * (this.height - this.scrollerHeight()) / this.maxScrollAmount() + this.getY());
     }
 
-    protected void renderScrollbar(GuiGraphics guiGraphics) {
+    protected void renderScrollbar(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (this.scrollbarVisible()) {
             int i = this.scrollBarX();
             int j = this.scrollerHeight();
             int k = this.scrollBarY();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_SPRITE, i, this.getY(), 6, this.getHeight());
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, i, k, 6, j);
+            if (this.isOverScrollbar(mouseX, mouseY)) {
+                guiGraphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+            }
         }
     }
 

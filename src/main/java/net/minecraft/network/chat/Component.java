@@ -12,13 +12,15 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.selector.SelectorPattern;
-import net.minecraft.network.chat.contents.DataSource;
 import net.minecraft.network.chat.contents.KeybindContents;
 import net.minecraft.network.chat.contents.NbtContents;
+import net.minecraft.network.chat.contents.ObjectContents;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.ScoreContents;
 import net.minecraft.network.chat.contents.SelectorContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.chat.contents.data.DataSource;
+import net.minecraft.network.chat.contents.objects.ObjectInfo;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.ChunkPos;
@@ -188,8 +190,8 @@ public interface Component extends Message, FormattedText {
         return MutableComponent.create(new KeybindContents(name));
     }
 
-    static MutableComponent nbt(String nbtPathPattern, boolean interpreting, Optional<Component> separator, DataSource dataSource) {
-        return MutableComponent.create(new NbtContents(nbtPathPattern, interpreting, separator, dataSource));
+    static MutableComponent nbt(String nbtPathPattern, boolean interpreting, Optional<Component> seperator, DataSource dataSource) {
+        return MutableComponent.create(new NbtContents(nbtPathPattern, interpreting, seperator, dataSource));
     }
 
     static MutableComponent score(SelectorPattern selectorPattern, String objective) {
@@ -202,6 +204,10 @@ public interface Component extends Message, FormattedText {
 
     static MutableComponent selector(SelectorPattern selectorPattern, Optional<Component> separator) {
         return MutableComponent.create(new SelectorContents(selectorPattern, separator));
+    }
+
+    static MutableComponent object(ObjectInfo contents) {
+        return MutableComponent.create(new ObjectContents(contents));
     }
 
     static Component translationArg(Date date) {

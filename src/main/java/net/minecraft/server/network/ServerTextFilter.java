@@ -231,7 +231,7 @@ public abstract class ServerTextFilter implements AutoCloseable {
 
         protected PlayerContext(final GameProfile profile) {
             this.profile = profile;
-            ConsecutiveExecutor consecutiveExecutor = new ConsecutiveExecutor(ServerTextFilter.this.workerPool, "chat stream for " + profile.getName());
+            ConsecutiveExecutor consecutiveExecutor = new ConsecutiveExecutor(ServerTextFilter.this.workerPool, "chat stream for " + profile.name());
             this.streamExecutor = consecutiveExecutor::schedule;
         }
 

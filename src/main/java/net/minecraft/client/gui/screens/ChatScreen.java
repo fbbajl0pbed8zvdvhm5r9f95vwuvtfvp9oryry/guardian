@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,9 +12,12 @@ import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -35,12 +39,15 @@ public class ChatScreen extends Screen {
     /**
      * is the text that appears when you press the chat key and the input box appears pre-filled
      */
-    private String initial;
+    protected String initial;
+    protected boolean isDraft;
+    protected ChatScreen.ExitReason exitReason = ChatScreen.ExitReason.INTERRUPTED;
     CommandSuggestions commandSuggestions;
 
-    public ChatScreen(String initial) {
+    public ChatScreen(String initial, boolean isDraft) {
         super(Component.translatable("chat_screen.title"));
         this.initial = initial;
+        this.isDraft = isDraft;
     }
 
     @Override
@@ -56,10 +63,12 @@ public class ChatScreen extends Screen {
         this.input.setBordered(false);
         this.input.setValue(this.initial);
         this.input.setResponder(this::onEdited);
+        this.input.addFormatter(this::formatChat);
         this.input.setCanLoseFocus(false);
         this.addRenderableWidget(this.input);
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.input, this.font, false, false, 1, 10, true, -805306368);
         this.commandSuggestions.setAllowHiding(false);
+        this.commandSuggestions.setAllowSuggestions(false);
         this.commandSuggestions.updateCommandInfo();
     }
 
@@ -70,51 +79,79 @@ public class ChatScreen extends Screen {
 
     @Override
     public void resize(Minecraft minecraft, int width, int height) {
-        String string = this.input.getValue();
+        this.initial = this.input.getValue();
         this.init(minecraft, width, height);
-        this.setChatLine(string);
-        this.commandSuggestions.updateCommandInfo();
+    }
+
+    @Override
+    public void onClose() {
+        this.exitReason = ChatScreen.ExitReason.INTENTIONAL;
+        super.onClose();
     }
 
     @Override
     public void removed() {
         this.minecraft.gui.getChat().resetChatScroll();
+        this.initial = this.input.getValue();
+        if (this.shouldDiscardDraft() || StringUtils.isBlank(this.initial)) {
+            this.minecraft.gui.getChat().discardDraft();
+        } else if (!this.isDraft) {
+            this.minecraft.gui.getChat().saveAsDraft(this.initial);
+        }
+    }
+
+    protected boolean shouldDiscardDraft() {
+        return this.exitReason != ChatScreen.ExitReason.INTERRUPTED
+            && (this.exitReason != ChatScreen.ExitReason.INTENTIONAL || !this.minecraft.options.saveChatDrafts().get());
     }
 
     private void onEdited(String value) {
-        String string = this.input.getValue();
-        this.commandSuggestions.setAllowSuggestions(!string.equals(this.initial));
+        this.commandSuggestions.setAllowSuggestions(true);
         this.commandSuggestions.updateCommandInfo();
+        this.isDraft = false;
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.commandSuggestions.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (this.commandSuggestions.keyPressed(event)) {
             return true;
-        } else if (super.keyPressed(keyCode, scanCode, modifiers)) {
-            return true;
-        } else if (keyCode == 256) {
-            this.minecraft.setScreen(null);
-            return true;
-        } else if (keyCode == 257 || keyCode == 335) {
-            this.handleChatInput(this.input.getValue(), true);
-            this.minecraft.setScreen(null);
-            return true;
-        } else if (keyCode == 265) {
-            this.moveInHistory(-1);
-            return true;
-        } else if (keyCode == 264) {
-            this.moveInHistory(1);
-            return true;
-        } else if (keyCode == 266) {
-            this.minecraft.gui.getChat().scrollChat(this.minecraft.gui.getChat().getLinesPerPage() - 1);
-            return true;
-        } else if (keyCode == 267) {
-            this.minecraft.gui.getChat().scrollChat(-this.minecraft.gui.getChat().getLinesPerPage() + 1);
-            return true;
-        } else {
-            return false;
         }
+
+        if (this.isDraft && event.key() == 259) {
+            this.input.setValue("");
+            this.isDraft = false;
+            return true;
+        }
+
+        if (super.keyPressed(event)) {
+            return true;
+        }
+
+        if (event.isConfirmation()) {
+            this.handleChatInput(this.input.getValue(), true);
+            this.exitReason = ChatScreen.ExitReason.DONE;
+            this.minecraft.setScreen(null);
+            return true;
+        }
+
+        switch (event.key()) {
+            case 264:
+                this.moveInHistory(1);
+                break;
+            case 265:
+                this.moveInHistory(-1);
+                break;
+            case 266:
+                this.minecraft.gui.getChat().scrollChat(this.minecraft.gui.getChat().getLinesPerPage() - 1);
+                break;
+            case 267:
+                this.minecraft.gui.getChat().scrollChat(-this.minecraft.gui.getChat().getLinesPerPage() + 1);
+                break;
+            default:
+                return false;
+        }
+
+        return true;
     }
 
     @Override
@@ -124,7 +161,7 @@ public class ChatScreen extends Screen {
             return true;
         }
 
-        if (!hasShiftDown()) {
+        if (!this.minecraft.hasShiftDown()) {
             scrollY *= 7.0;
         }
 
@@ -132,39 +169,30 @@ public class ChatScreen extends Screen {
         return true;
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.commandSuggestions.mouseClicked((int)mouseX, (int)mouseY, button)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (this.commandSuggestions.mouseClicked(event)) {
             return true;
         }
 
-        if (button == 0) {
+        if (event.button() == 0) {
             ChatComponent chatComponent = this.minecraft.gui.getChat();
-            if (chatComponent.handleChatQueueClicked(mouseX, mouseY)) {
+            if (chatComponent.handleChatQueueClicked(event.x(), event.y())) {
                 return true;
             }
 
-            Style style = this.getComponentStyleAt(mouseX, mouseY);
+            Style style = this.getComponentStyleAt(event.x(), event.y());
             if (style != null && this.handleComponentClicked(style)) {
                 this.initial = this.input.getValue();
                 return true;
             }
         }
 
-        return this.input.mouseClicked(mouseX, mouseY, button) ? true : super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, isDoubleClick);
     }
 
     @Override
-    protected void insertText(String text, boolean overwrite) {
+    public void insertText(String text, boolean overwrite) {
         if (overwrite) {
             this.input.setValue(text);
         } else {
@@ -195,6 +223,11 @@ public class ChatScreen extends Screen {
         }
     }
 
+    @Nullable
+    private FormattedCharSequence formatChat(String text, int displayPos) {
+        return this.isDraft ? FormattedCharSequence.forward(text, Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true)) : null;
+    }
+
     /**
      * Renders the graphical user interface (GUI) element.
      * 
@@ -214,9 +247,7 @@ public class ChatScreen extends Screen {
             guiGraphics.setTooltipForNextFrame(this.font, this.font.split(guiMessageTag.text(), 210), mouseX, mouseY);
         } else {
             Style style = this.getComponentStyleAt(mouseX, mouseY);
-            if (style != null && style.getHoverEvent() != null) {
-                guiGraphics.renderComponentHoverEffect(this.font, style, mouseX, mouseY);
-            }
+            guiGraphics.renderComponentHoverEffect(this.font, style, mouseX, mouseY);
         }
     }
 
@@ -229,8 +260,9 @@ public class ChatScreen extends Screen {
         return false;
     }
 
-    private void setChatLine(String chatLine) {
-        this.input.setValue(chatLine);
+    @Override
+    public boolean isAllowedInPortal() {
+        return true;
     }
 
     @Override
@@ -265,6 +297,19 @@ public class ChatScreen extends Screen {
 
     public String normalizeChatMessage(String message) {
         return StringUtil.trimChatMessage(StringUtils.normalizeSpace(message.trim()));
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface ChatConstructor<T extends ChatScreen> {
+        T create(String initial, boolean isDraft);
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected enum ExitReason {
+        INTENTIONAL,
+        INTERRUPTED,
+        DONE;
     }
 }
 

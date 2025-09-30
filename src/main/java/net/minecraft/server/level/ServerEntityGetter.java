@@ -3,6 +3,8 @@ package net.minecraft.server.level;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
@@ -32,6 +34,26 @@ public interface ServerEntityGetter extends EntityGetter {
         Class<? extends T> entityClass, TargetingConditions targetingConditions, @Nullable LivingEntity source, double x, double y, double z, AABB area
     ) {
         return this.getNearestEntity(this.getEntitiesOfClass(entityClass, area, entity -> true), targetingConditions, source, x, y, z);
+    }
+
+    @Nullable
+    default LivingEntity getNearestEntity(
+        TagKey<EntityType<?>> tag, TargetingConditions targetingConditions, @Nullable LivingEntity source, double x, double y, double z, AABB area
+    ) {
+        double d = Double.MAX_VALUE;
+        LivingEntity livingEntity = null;
+
+        for (LivingEntity livingEntity2 : this.getEntitiesOfClass(LivingEntity.class, area, livingEntityx -> livingEntityx.getType().is(tag))) {
+            if (targetingConditions.test(this.getLevel(), source, livingEntity2)) {
+                double e = livingEntity2.distanceToSqr(x, y, z);
+                if (e < d) {
+                    d = e;
+                    livingEntity = livingEntity2;
+                }
+            }
+        }
+
+        return livingEntity;
     }
 
     @Nullable
@@ -67,7 +89,7 @@ public interface ServerEntityGetter extends EntityGetter {
     }
 
     default <T extends LivingEntity> List<T> getNearbyEntities(Class<T> entityClass, TargetingConditions targetingConditions, LivingEntity source, AABB area) {
-        List<T> list = this.getEntitiesOfClass(entityClass, area, entity -> true);
+        List<T> list = this.getEntitiesOfClass(entityClass, area, livingEntityx -> true);
         List<T> list2 = new ArrayList<>();
 
         for (T livingEntity : list) {

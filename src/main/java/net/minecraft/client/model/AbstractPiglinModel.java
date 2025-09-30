@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 
@@ -39,6 +40,16 @@ public class AbstractPiglinModel<S extends HumanoidRenderState> extends Humanoid
         PartDefinition partDefinition2 = addHead(cubeDeformation, meshDefinition);
         partDefinition2.clearChild("hat");
         return meshDefinition;
+    }
+
+    public static ArmorModelSet<MeshDefinition> createArmorMeshSet(CubeDeformation innerArmorCubeDeformation, CubeDeformation outerArmorCubeDeformation) {
+        return PlayerModel.createArmorMeshSet(innerArmorCubeDeformation, outerArmorCubeDeformation).map(meshDefinition -> {
+            PartDefinition partDefinition = meshDefinition.getRoot();
+            PartDefinition partDefinition2 = partDefinition.getChild("head");
+            partDefinition2.addOrReplaceChild("left_ear", CubeListBuilder.create(), PartPose.ZERO);
+            partDefinition2.addOrReplaceChild("right_ear", CubeListBuilder.create(), PartPose.ZERO);
+            return (MeshDefinition)meshDefinition;
+        });
     }
 
     public static PartDefinition addHead(CubeDeformation cubeDeformation, MeshDefinition mesh) {

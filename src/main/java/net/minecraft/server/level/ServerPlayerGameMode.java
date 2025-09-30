@@ -1,8 +1,10 @@
 package net.minecraft.server.level;
 
 import com.mojang.logging.LogUtils;
+import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,7 +14,9 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -24,9 +28,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.slf4j.Logger;
 
 public class ServerPlayerGameMode {
+    private static final double FLIGHT_DISABLE_RANGE = 1.0;
     private static final Logger LOGGER = LogUtils.getLogger();
     protected ServerLevel level;
     protected final ServerPlayer player;
@@ -52,7 +58,12 @@ public class ServerPlayerGameMode {
             return false;
         }
 
-        this.setGameModeForPlayer(gameModeForPlayer, this.previousGameModeForPlayer);
+        Abilities abilities = this.player.getAbilities();
+        this.setGameModeForPlayer(gameModeForPlayer, this.gameModeForPlayer);
+        if (abilities.flying && gameModeForPlayer != GameType.SPECTATOR && this.isInRangeOfGround()) {
+            abilities.flying = false;
+        }
+
         this.player.onUpdateAbilities();
         this.level
             .getServer()
@@ -66,10 +77,16 @@ public class ServerPlayerGameMode {
         return true;
     }
 
-    protected void setGameModeForPlayer(GameType gameModeForPlayer, @Nullable GameType previousGameModeForPlayer) {
-        this.previousGameModeForPlayer = previousGameModeForPlayer;
-        this.gameModeForPlayer = gameModeForPlayer;
-        gameModeForPlayer.updatePlayerAbilities(this.player.getAbilities());
+    protected void setGameModeForPlayer(GameType gameMode, @Nullable GameType previousGameMode) {
+        this.previousGameModeForPlayer = previousGameMode;
+        this.gameModeForPlayer = gameMode;
+        Abilities abilities = this.player.getAbilities();
+        gameMode.updatePlayerAbilities(abilities);
+    }
+
+    private boolean isInRangeOfGround() {
+        List<VoxelShape> list = Entity.collectAllColliders(this.player, this.level, this.player.getBoundingBox());
+        return list.isEmpty() && this.player.getAvailableSpaceBelow(1.0) < 1.0;
     }
 
     public GameType getGameModeForPlayer() {
@@ -130,6 +147,9 @@ public class ServerPlayerGameMode {
     }
 
     private void debugLogging(BlockPos pos, boolean terminate, int sequence, String message) {
+        if (SharedConstants.DEBUG_BLOCK_BREAK) {
+            LOGGER.debug("Server ACK {} {} {} {}", sequence, pos, terminate, message);
+        }
     }
 
     public void handleBlockBreakAction(BlockPos pos, ServerboundPlayerActionPacket.Action action, Direction face, int maxBuildHeight, int sequence) {
@@ -258,6 +278,10 @@ public class ServerPlayerGameMode {
 
         BlockState blockState2 = block.playerWillDestroy(this.level, pos, blockState, this.player);
         boolean bl = this.level.removeBlock(pos, false);
+        if (SharedConstants.DEBUG_BLOCK_BREAK) {
+            LOGGER.info("server broke {} {} -> {}", pos, blockState2, this.level.getBlockState(pos));
+        }
+
         if (bl) {
             block.destroy(this.level, pos, blockState2);
         }

@@ -6,8 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SalmonModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.SalmonRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Salmon;
@@ -56,16 +57,13 @@ public class SalmonRenderer extends MobRenderer<Salmon, SalmonRenderState, Salmo
         }
     }
 
-    public void render(SalmonRenderState salmonRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        if (salmonRenderState.variant == Salmon.Variant.SMALL) {
-            this.model = this.smallSalmonModel;
-        } else if (salmonRenderState.variant == Salmon.Variant.LARGE) {
-            this.model = this.largeSalmonModel;
-        } else {
-            this.model = this.mediumSalmonModel;
-        }
-
-        super.render(salmonRenderState, poseStack, multiBufferSource, i);
+    public void submit(SalmonRenderState salmonRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        this.model = switch (salmonRenderState.variant) {
+            case SMALL -> this.smallSalmonModel;
+            case MEDIUM -> this.mediumSalmonModel;
+            case LARGE -> this.largeSalmonModel;
+        };
+        super.submit(salmonRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 }
 

@@ -25,6 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nonnull;
@@ -283,6 +284,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.brain = this.makeBrain(EMPTY_BRAIN);
     }
 
+    @Nullable
+    @Override
+    public LivingEntity asLivingEntity() {
+        return this;
+    }
+
     @Contract(pure = true)
     protected EntityEquipment createEquipment() {
         return new EntityEquipment();
@@ -407,16 +414,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         super.baseTick();
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("livingEntityBaseTick");
-        if (this.fireImmune() || this.level().isClientSide) {
-            this.clearFire();
-        }
-
         if (this.isAlive() && this.level() instanceof ServerLevel serverLevel2) {
             boolean bl = this instanceof Player;
             if (this.isInWall()) {
                 this.hurtServer(serverLevel2, this.damageSources().inWall(), 1.0F);
             } else if (bl && !serverLevel2.getWorldBorder().isWithinBounds(this.getBoundingBox())) {
-                double d = serverLevel2.getWorldBorder().getDistanceToBorder(this) + serverLevel2.getWorldBorder().getDamageSafeZone();
+                double d = serverLevel2.getWorldBorder().getDistanceToBorder(this) + serverLevel2.getWorldBorder().getSafeZone();
                 if (d < 0.0) {
                     double e = serverLevel2.getWorldBorder().getDamagePerBlock();
                     if (e > 0.0) {
@@ -430,7 +433,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 boolean bl2 = !this.canBreatheUnderwater() && !MobEffectUtil.hasWaterBreathing(this) && (!bl || !((Player)this).getAbilities().invulnerable);
                 if (bl2) {
                     this.setAirSupply(this.decreaseAirSupply(this.getAirSupply()));
-                    if (this.getAirSupply() == -20) {
+                    if (this.shouldTakeDrowningDamage()) {
                         this.setAirSupply(0);
                         serverLevel2.broadcastEntityEvent(this, (byte)67);
                         this.hurtServer(serverLevel2, this.damageSources().drown(), 2.0F);
@@ -490,6 +493,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
         profilerFiller.pop();
+    }
+
+    protected boolean shouldTakeDrowningDamage() {
+        return this.getAirSupply() <= -20;
     }
 
     @Override
@@ -571,11 +578,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return !this.isBaby();
     }
 
-    /**
-     * Entity won't drop items if this returns false
-     */
-    protected boolean shouldDropLoot() {
-        return !this.isBaby();
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return !this.isBaby() && level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT);
     }
 
     /**
@@ -614,12 +618,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
     @Nullable
     public LivingEntity getLastHurtByMob() {
-        return EntityReference.get(this.lastHurtByMob, this.level(), LivingEntity.class);
+        return EntityReference.getLivingEntity(this.lastHurtByMob, this.level());
     }
 
     @Nullable
     public Player getLastHurtByPlayer() {
-        return EntityReference.get(this.lastHurtByPlayer, this.level(), Player.class);
+        return EntityReference.getPlayer(this.lastHurtByPlayer, this.level());
     }
 
     @Override
@@ -632,11 +636,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public void setLastHurtByPlayer(Player player, int memoryTime) {
-        this.setLastHurtByPlayer(new EntityReference<>(player), memoryTime);
+        this.setLastHurtByPlayer(EntityReference.of(player), memoryTime);
     }
 
     public void setLastHurtByPlayer(UUID uuid, int memoryTime) {
-        this.setLastHurtByPlayer(new EntityReference<>(uuid), memoryTime);
+        this.setLastHurtByPlayer(EntityReference.of(uuid), memoryTime);
     }
 
     private void setLastHurtByPlayer(EntityReference<Player> player, int memoryTime) {
@@ -648,7 +652,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      * Hint to AI tasks that we were attacked by the passed EntityLivingBase and should retaliate. Is not guaranteed to change our actual active target (for example if we are currently busy attacking someone else)
      */
     public void setLastHurtByMob(@Nullable LivingEntity livingEntity) {
-        this.lastHurtByMob = livingEntity != null ? new EntityReference<>(livingEntity) : null;
+        this.lastHurtByMob = EntityReference.of(livingEntity);
         this.lastHurtByMobTimestamp = this.tickCount;
     }
 
@@ -788,7 +792,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             return null;
         }
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.swing(InteractionHand.MAIN_HAND);
             return null;
         }
@@ -804,7 +808,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         this.internalSetAbsorptionAmount(input.getFloatOr("AbsorptionAmount", 0.0F));
-        if (this.level() != null && !this.level().isClientSide) {
+        if (this.level() != null && !this.level().isClientSide()) {
             input.read("attributes", AttributeInstance.Packed.LIST_CODEC).ifPresent(this.getAttributes()::apply);
         }
 
@@ -978,7 +982,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public boolean removeAllEffects() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return false;
         }
 
@@ -1086,7 +1090,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     protected void onEffectAdded(MobEffectInstance effectInstance, @Nullable Entity entity) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.effectsDirty = true;
             effectInstance.getEffect().value().addAttributeModifiers(this.getAttributes(), effectInstance.getAmplifier());
             this.sendEffectToPassengers(effectInstance);
@@ -1102,7 +1106,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     protected void onEffectUpdated(MobEffectInstance effectInstance, boolean forced, @Nullable Entity entity) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.effectsDirty = true;
             if (forced) {
                 MobEffect mobEffect = effectInstance.getEffect().value();
@@ -1116,7 +1120,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     protected void onEffectsRemoved(Collection<MobEffectInstance> effects) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.effectsDirty = true;
 
             for (MobEffectInstance mobEffectInstance : effects) {
@@ -1212,6 +1216,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
 
         float f = amount;
+        ItemStack itemStack = this.getUseItem();
         float g = this.applyItemBlocking(level, damageSource, amount);
         amount -= g;
         boolean bl = g > 0.0F;
@@ -1248,7 +1253,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.resolveMobResponsibleForDamage(damageSource);
         this.resolvePlayerResponsibleForDamage(damageSource);
         if (bl2) {
-            BlocksAttacks blocksAttacks = this.getUseItem().get(DataComponents.BLOCKS_ATTACKS);
+            BlocksAttacks blocksAttacks = itemStack.get(DataComponents.BLOCKS_ATTACKS);
             if (bl && blocksAttacks != null) {
                 blocksAttacks.onBlocked(level, this);
             } else {
@@ -1344,7 +1349,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
                 float f = blocksAttacks.resolveBlockedDamage(damageSource, damageAmount, d);
                 blocksAttacks.hurtBlockingItem(this.level(), itemStack, this, this.getUsedItemHand(), f);
-                if (!damageSource.is(DamageTypeTags.IS_PROJECTILE) && damageSource.getDirectEntity() instanceof LivingEntity livingEntity) {
+                if (f > 0.0F && !damageSource.is(DamageTypeTags.IS_PROJECTILE) && damageSource.getDirectEntity() instanceof LivingEntity livingEntity) {
                     this.blockUsingItem(level, livingEntity);
                 }
 
@@ -1384,7 +1389,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             }
         }
 
-        return EntityReference.get(this.lastHurtByPlayer, this.level(), Player.class);
+        return EntityReference.getPlayer(this.lastHurtByPlayer, this.level());
     }
 
     protected void blockUsingItem(ServerLevel level, LivingEntity entity) {
@@ -1486,14 +1491,14 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 this.stopSleeping();
             }
 
-            if (!this.level().isClientSide && this.hasCustomName()) {
+            if (!this.level().isClientSide() && this.hasCustomName()) {
                 LOGGER.info("Named entity {} died: {}", this, this.getCombatTracker().getDeathMessage().getString());
             }
 
             this.dead = true;
             this.getCombatTracker().recheckStatus();
             if (this.level() instanceof ServerLevel serverLevel) {
-                if (entity == null || entity.killedEntity(serverLevel, this)) {
+                if (entity == null || entity.killedEntity(serverLevel, this, damageSource)) {
                     this.gameEvent(GameEvent.ENTITY_DIE);
                     this.dropAllDeathLoot(serverLevel, damageSource);
                     this.createWitherRose(livingEntity);
@@ -1529,7 +1534,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
     protected void dropAllDeathLoot(ServerLevel level, DamageSource damageSource) {
         boolean bl = this.lastHurtByPlayerMemoryTime > 0;
-        if (this.shouldDropLoot() && level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+        if (this.shouldDropLoot(level)) {
             this.dropFromLootTable(level, damageSource, bl);
             this.dropCustomDeathLoot(level, damageSource, bl);
         }
@@ -1568,21 +1573,45 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     protected void dropFromLootTable(ServerLevel level, DamageSource damageSource, boolean playerKill) {
         Optional<ResourceKey<LootTable>> optional = this.getLootTable();
         if (!optional.isEmpty()) {
-            LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(optional.get());
-            LootParams.Builder builder = new LootParams.Builder(level)
-                .withParameter(LootContextParams.THIS_ENTITY, this)
-                .withParameter(LootContextParams.ORIGIN, this.position())
-                .withParameter(LootContextParams.DAMAGE_SOURCE, damageSource)
-                .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, damageSource.getEntity())
-                .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, damageSource.getDirectEntity());
-            Player player = this.getLastHurtByPlayer();
-            if (playerKill && player != null) {
-                builder = builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player).withLuck(player.getLuck());
-            }
-
-            LootParams lootParams = builder.create(LootContextParamSets.ENTITY);
-            lootTable.getRandomItems(lootParams, this.getLootTableSeed(), itemStack -> this.spawnAtLocation(level, itemStack));
+            this.dropFromLootTable(level, damageSource, playerKill, optional.get());
         }
+    }
+
+    public void dropFromLootTable(ServerLevel level, DamageSource damageSource, boolean playerKill, ResourceKey<LootTable> lootTable) {
+        this.dropFromLootTable(level, damageSource, playerKill, lootTable, itemStack -> this.spawnAtLocation(level, itemStack));
+    }
+
+    public void dropFromLootTable(
+        ServerLevel level, DamageSource damageSource, boolean playerKill, ResourceKey<LootTable> lootTable, Consumer<ItemStack> dropConsumer
+    ) {
+        LootTable lootTable2 = level.getServer().reloadableRegistries().getLootTable(lootTable);
+        LootParams.Builder builder = new LootParams.Builder(level)
+            .withParameter(LootContextParams.THIS_ENTITY, this)
+            .withParameter(LootContextParams.ORIGIN, this.position())
+            .withParameter(LootContextParams.DAMAGE_SOURCE, damageSource)
+            .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, damageSource.getEntity())
+            .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, damageSource.getDirectEntity());
+        Player player = this.getLastHurtByPlayer();
+        if (playerKill && player != null) {
+            builder = builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player).withLuck(player.getLuck());
+        }
+
+        LootParams lootParams = builder.create(LootContextParamSets.ENTITY);
+        lootTable2.getRandomItems(lootParams, this.getLootTableSeed(), dropConsumer);
+    }
+
+    public boolean dropFromEntityInteractLootTable(
+        ServerLevel level, ResourceKey<LootTable> lootTable, @Nullable Entity entity, ItemStack tool, BiConsumer<ServerLevel, ItemStack> dropConsumer
+    ) {
+        return this.dropFromLootTable(
+            level,
+            lootTable,
+            builder -> builder.withParameter(LootContextParams.TARGET_ENTITY, this)
+                .withOptionalParameter(LootContextParams.INTERACTING_ENTITY, entity)
+                .withParameter(LootContextParams.TOOL, tool)
+                .create(LootContextParamSets.ENTITY_INTERACT),
+            dropConsumer
+        );
     }
 
     public boolean dropFromGiftLootTable(ServerLevel level, ResourceKey<LootTable> lootTable, BiConsumer<ServerLevel, ItemStack> dropConsumer) {
@@ -1992,9 +2021,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 ClientboundAnimatePacket clientboundAnimatePacket = new ClientboundAnimatePacket(this, hand == InteractionHand.MAIN_HAND ? 0 : 3);
                 ServerChunkCache serverChunkCache = ((ServerLevel)this.level()).getChunkSource();
                 if (updateSelf) {
-                    serverChunkCache.broadcastAndSend(this, clientboundAnimatePacket);
+                    serverChunkCache.sendToTrackingPlayersAndSelf(this, clientboundAnimatePacket);
                 } else {
-                    serverChunkCache.broadcast(this, clientboundAnimatePacket);
+                    serverChunkCache.sendToTrackingPlayers(this, clientboundAnimatePacket);
                 }
             }
         }
@@ -2408,7 +2437,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         MobEffectInstance mobEffectInstance = this.getEffect(MobEffects.LEVITATION);
         if (mobEffectInstance != null) {
             d += (0.05 * (mobEffectInstance.getAmplifier() + 1) - vec3.y) * 0.2;
-        } else if (!this.level().isClientSide || this.level().hasChunkAt(blockPos)) {
+        } else if (!this.level().isClientSide() || this.level().hasChunkAt(blockPos)) {
             d -= this.getEffectiveGravity();
         } else if (this.getY() > this.level().getMinY()) {
             d = -0.1;
@@ -2485,7 +2514,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             double d = vec3.horizontalDistance();
             this.setDeltaMovement(this.updateFallFlyingMovement(vec3));
             this.move(MoverType.SELF, this.getDeltaMovement());
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 double e = this.getDeltaMovement().horizontalDistance();
                 this.handleFallFlyingCollisions(d, e);
             }
@@ -2648,7 +2677,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         super.tick();
         this.updatingUsingItem();
         this.updateSwimAmount();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             int i = this.getArrowCount();
             if (i > 0) {
                 if (this.removeArrowTime <= 0) {
@@ -2678,7 +2707,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 this.getCombatTracker().recheckStatus();
             }
 
-            if (this.isSleeping() && !this.checkBedExists()) {
+            if (this.isSleeping() && (!this.canInteractWithLevel() || !this.checkBedExists())) {
                 this.stopSleeping();
             }
         }
@@ -2821,7 +2850,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             && itemStack2 != null
             && ItemStack.matches(itemStack, this.lastEquipmentItems.get(EquipmentSlot.OFFHAND))
             && ItemStack.matches(itemStack2, this.lastEquipmentItems.get(EquipmentSlot.MAINHAND))) {
-            ((ServerLevel)this.level()).getChunkSource().broadcast(this, new ClientboundEntityEventPacket(this, (byte)55));
+            ((ServerLevel)this.level()).getChunkSource().sendToTrackingPlayers(this, new ClientboundEntityEventPacket(this, (byte)55));
             hands.remove(EquipmentSlot.MAINHAND);
             hands.remove(EquipmentSlot.OFFHAND);
             this.lastEquipmentItems.put(EquipmentSlot.MAINHAND, itemStack.copy());
@@ -2836,7 +2865,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             list.add(Pair.of(equipmentSlot, itemStack2));
             this.lastEquipmentItems.put(equipmentSlot, itemStack2);
         });
-        ((ServerLevel)this.level()).getChunkSource().broadcast(this, new ClientboundSetEquipmentPacket(this.getId(), list));
+        ((ServerLevel)this.level()).getChunkSource().sendToTrackingPlayers(this, new ClientboundSetEquipmentPacket(this.getId(), list));
     }
 
     protected void tickHeadTurn(float yBodyRot) {
@@ -2904,7 +2933,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             this.jumping = false;
             this.xxa = 0.0F;
             this.zza = 0.0F;
-        } else if (this.isEffectiveAi() && !this.level().isClientSide) {
+        } else if (this.isEffectiveAi() && !this.level().isClientSide()) {
             profilerFiller.push("newAi");
             this.serverAiStep();
             profilerFiller.pop();
@@ -3011,7 +3040,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      */
     protected void updateFallFlying() {
         this.checkFallDistanceAccumulation();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (!this.canGlide()) {
                 this.setSharedFlag(7, false);
                 return;
@@ -3093,7 +3122,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             this.autoSpinAttackTicks = 0;
         }
 
-        if (!this.level().isClientSide && this.autoSpinAttackTicks <= 0) {
+        if (!this.level().isClientSide() && this.autoSpinAttackTicks <= 0) {
             this.setLivingEntityFlag(4, false);
             this.autoSpinAttackDmg = 0.0F;
             this.autoSpinAttackItemStack = null;
@@ -3118,7 +3147,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     public void stopRiding() {
         Entity entity = this.getVehicle();
         super.stopRiding();
-        if (entity != null && entity != this.getVehicle() && !this.level().isClientSide) {
+        if (entity != null && entity != this.getVehicle() && !this.level().isClientSide()) {
             this.dismountVehicle(entity);
         }
     }
@@ -3159,9 +3188,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      */
     public void take(Entity entity, int amount) {
         if (!entity.isRemoved()
-            && !this.level().isClientSide
+            && !this.level().isClientSide()
             && (entity instanceof ItemEntity || entity instanceof AbstractArrow || entity instanceof ExperienceOrb)) {
-            ((ServerLevel)this.level()).getChunkSource().broadcast(entity, new ClientboundTakeItemEntityPacket(entity.getId(), this.getId(), amount));
+            ((ServerLevel)this.level())
+                .getChunkSource()
+                .sendToTrackingPlayers(entity, new ClientboundTakeItemEntityPacket(entity.getId(), this.getId(), amount));
         }
     }
 
@@ -3332,7 +3363,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
     protected void updateUsingItem(ItemStack usingItem) {
         usingItem.onUseTick(this.level(), this, this.getUseItemRemainingTicks());
-        if (--this.useItemRemaining == 0 && !this.level().isClientSide && !usingItem.useOnRelease()) {
+        if (--this.useItemRemaining == 0 && !this.level().isClientSide() && !usingItem.useOnRelease()) {
             this.completeUsingItem();
         }
     }
@@ -3362,7 +3393,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         if (!itemStack.isEmpty() && !this.isUsingItem()) {
             this.useItem = itemStack;
             this.useItemRemaining = itemStack.getUseDuration(this);
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.setLivingEntityFlag(1, true);
                 this.setLivingEntityFlag(2, hand == InteractionHand.OFF_HAND);
                 this.gameEvent(GameEvent.ITEM_INTERACT_START);
@@ -3374,10 +3405,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (SLEEPING_POS_ID.equals(key)) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.getSleepingPos().ifPresent(this::setPosToBed);
             }
-        } else if (DATA_LIVING_ENTITY_FLAGS.equals(key) && this.level().isClientSide) {
+        } else if (DATA_LIVING_ENTITY_FLAGS.equals(key) && this.level().isClientSide()) {
             if (this.isUsingItem() && this.useItem.isEmpty()) {
                 this.useItem = this.getItemInHand(this.getUsedItemHand());
                 if (!this.useItem.isEmpty()) {
@@ -3421,7 +3452,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      * Used for when item use count runs out, ie: eating completed
      */
     protected void completeUsingItem() {
-        if (!this.level().isClientSide || this.isUsingItem()) {
+        if (!this.level().isClientSide() || this.isUsingItem()) {
             InteractionHand interactionHand = this.getUsedItemHand();
             if (!this.useItem.equals(this.getItemInHand(interactionHand))) {
                 this.releaseUsingItem();
@@ -3467,7 +3498,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public void stopUsingItem() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             boolean bl = this.isUsingItem();
             this.setLivingEntityFlag(1, false);
             if (bl) {
@@ -3738,10 +3769,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         EnchantmentHelper.stopLocationBasedEffects(stack, this, slot);
     }
 
-    public static EquipmentSlot getSlotForHand(InteractionHand hand) {
-        return hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-    }
-
     public final boolean canEquipWithDispenser(ItemStack stack) {
         if (this.isAlive() && !this.isSpectator()) {
             Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
@@ -3847,7 +3874,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.setId(packet.getId());
         this.setUUID(packet.getUUID());
         this.absSnapTo(d, e, f, g, h);
-        this.setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
+        this.setDeltaMovement(packet.getMovement());
     }
 
     public float getSecondsToDisableBlocking() {

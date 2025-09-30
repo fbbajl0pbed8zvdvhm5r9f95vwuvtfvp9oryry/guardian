@@ -50,7 +50,7 @@ public class HoneyBlock extends HalfTransparentBlock {
     @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         entity.playSound(SoundEvents.HONEY_BLOCK_SLIDE, 1.0F, 1.0F);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             level.broadcastEntityEvent(entity, (byte)54);
         }
 
@@ -121,7 +121,7 @@ public class HoneyBlock extends HalfTransparentBlock {
                 entity.playSound(SoundEvents.HONEY_BLOCK_SLIDE, 1.0F, 1.0F);
             }
 
-            if (!level.isClientSide && level.random.nextInt(5) == 0) {
+            if (!level.isClientSide() && level.random.nextInt(5) == 0) {
                 level.broadcastEntityEvent(entity, (byte)53);
             }
         }
@@ -136,7 +136,7 @@ public class HoneyBlock extends HalfTransparentBlock {
     }
 
     private static void showParticles(Entity entity, int particleCount) {
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             BlockState blockState = Blocks.HONEY_BLOCK.defaultBlockState();
 
             for (int i = 0; i < particleCount; i++) {

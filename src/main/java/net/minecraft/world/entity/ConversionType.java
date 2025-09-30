@@ -33,7 +33,7 @@ public enum ConversionType {
             Entity entity3 = oldMob.getVehicle();
             if (entity3 != null) {
                 oldMob.stopRiding();
-                newMob.startRiding(entity3);
+                newMob.startRiding(entity3, false, false);
             }
 
             if (conversionParams.keepEquipment()) {

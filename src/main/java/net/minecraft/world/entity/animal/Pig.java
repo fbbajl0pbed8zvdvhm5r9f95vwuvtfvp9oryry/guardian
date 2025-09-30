@@ -93,7 +93,7 @@ public class Pig extends Animal implements ItemSteerable {
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        if (DATA_BOOST_TIME.equals(key) && this.level().isClientSide) {
+        if (DATA_BOOST_TIME.equals(key) && this.level().isClientSide()) {
             this.steering.onSynced();
         }
 
@@ -143,7 +143,7 @@ public class Pig extends Animal implements ItemSteerable {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         boolean bl = this.isFood(player.getItemInHand(hand));
         if (!bl && this.isSaddled() && !this.isVehicle() && !player.isSecondaryUseActive()) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 player.startRiding(this);
             }
 

@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.serialization.MapCodec;
 import java.util.Objects;
 import java.util.Set;
@@ -9,15 +8,15 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ShieldModel;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -26,9 +25,11 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponentMap> {
+    private final MaterialSet materials;
     private final ShieldModel model;
 
-    public ShieldSpecialRenderer(ShieldModel model) {
+    public ShieldSpecialRenderer(MaterialSet materials, ShieldModel model) {
+        this.materials = materials;
         this.model = model;
     }
 
@@ -37,44 +38,68 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         return stack.immutableComponents();
     }
 
-    public void render(
-        @Nullable DataComponentMap patterns,
+    public void submit(
+        @Nullable DataComponentMap argument,
         ItemDisplayContext displayContext,
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
+        SubmitNodeCollector nodeCollector,
         int packedLight,
         int packedOverlay,
-        boolean hasFoilType
+        boolean hasFoil,
+        int outlineColor
     ) {
-        BannerPatternLayers bannerPatternLayers = patterns != null
-            ? patterns.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
+        BannerPatternLayers bannerPatternLayers = argument != null
+            ? argument.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
             : BannerPatternLayers.EMPTY;
-        DyeColor dyeColor = patterns != null ? patterns.get(DataComponents.BASE_COLOR) : null;
+        DyeColor dyeColor = argument != null ? argument.get(DataComponents.BASE_COLOR) : null;
         boolean bl = !bannerPatternLayers.layers().isEmpty() || dyeColor != null;
         poseStack.pushPose();
         poseStack.scale(1.0F, -1.0F, -1.0F);
         Material material = bl ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
-        VertexConsumer vertexConsumer = material.sprite()
-            .wrap(
-                ItemRenderer.getFoilBuffer(bufferSource, this.model.renderType(material.atlasLocation()), displayContext == ItemDisplayContext.GUI, hasFoilType)
-            );
-        this.model.handle().render(poseStack, vertexConsumer, packedLight, packedOverlay);
+        nodeCollector.submitModelPart(
+            this.model.handle(),
+            poseStack,
+            this.model.renderType(material.atlasLocation()),
+            packedLight,
+            packedOverlay,
+            this.materials.get(material),
+            false,
+            false,
+            -1,
+            null,
+            outlineColor
+        );
         if (bl) {
-            BannerRenderer.renderPatterns(
+            BannerRenderer.submitPatterns(
+                this.materials,
                 poseStack,
-                bufferSource,
+                nodeCollector,
                 packedLight,
                 packedOverlay,
-                this.model.plate(),
+                this.model,
+                Unit.INSTANCE,
                 material,
                 false,
                 Objects.requireNonNullElse(dyeColor, DyeColor.WHITE),
                 bannerPatternLayers,
-                hasFoilType,
-                false
+                hasFoil,
+                null,
+                outlineColor
             );
         } else {
-            this.model.plate().render(poseStack, vertexConsumer, packedLight, packedOverlay);
+            nodeCollector.submitModelPart(
+                this.model.plate(),
+                poseStack,
+                this.model.renderType(material.atlasLocation()),
+                packedLight,
+                packedOverlay,
+                this.materials.get(material),
+                false,
+                hasFoil,
+                -1,
+                null,
+                outlineColor
+            );
         }
 
         poseStack.popPose();
@@ -98,8 +123,8 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
-            return new ShieldSpecialRenderer(new ShieldModel(modelSet.bakeLayer(ModelLayers.SHIELD)));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+            return new ShieldSpecialRenderer(context.materials(), new ShieldModel(context.entityModelSet().bakeLayer(ModelLayers.SHIELD)));
         }
     }
 }

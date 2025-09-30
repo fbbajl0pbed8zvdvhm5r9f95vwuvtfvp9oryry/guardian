@@ -79,7 +79,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS_SERVER;
         }
 
@@ -182,7 +182,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.preventsBlockDrops()) {
+        if (!level.isClientSide() && player.preventsBlockDrops()) {
             BedPart bedPart = state.getValue(PART);
             if (bedPart == BedPart.FOOT) {
                 BlockPos blockPos = pos.relative(getNeighbourDirection(bedPart, state.getValue(FACING)));
@@ -302,7 +302,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             BlockPos blockPos = pos.relative(state.getValue(FACING));
             level.setBlock(blockPos, state.setValue(PART, BedPart.HEAD), 3);
             level.updateNeighborsAt(pos, Blocks.AIR);

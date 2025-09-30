@@ -4,7 +4,8 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableMap.Builder;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.ImmutableMultimap.Builder;
 import com.google.common.primitives.UnsignedBytes;
 import com.google.gson.JsonElement;
 import com.mojang.authlib.GameProfile;
@@ -41,12 +42,15 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.BitSet;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -189,17 +193,17 @@ public class ExtraCodecs {
     );
     public static final Codec<PropertyMap> PROPERTY_MAP = Codec.either(Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()), PROPERTY.listOf())
         .xmap(either -> {
-            PropertyMap propertyMap = new PropertyMap();
+            Builder<String, Property> builder = ImmutableMultimap.builder();
             either.ifLeft(map -> map.forEach((string, list) -> {
                 for (String string2 : list) {
-                    propertyMap.put(string, new Property(string, string2));
+                    builder.put(string, new Property(string, string2));
                 }
             })).ifRight(list -> {
                 for (Property property : list) {
-                    propertyMap.put(property.name(), property);
+                    builder.put(property.name(), property);
                 }
             });
-            return propertyMap;
+            return new PropertyMap(builder.build());
         }, propertyMap -> Either.right(propertyMap.values().stream().toList()));
     public static final Codec<String> PLAYER_NAME = Codec.string(0, 16)
         .validate(
@@ -207,24 +211,10 @@ public class ExtraCodecs {
                 ? DataResult.success(value)
                 : DataResult.error(() -> "Player name contained disallowed characters: '" + value + "'")
         );
-    private static final MapCodec<GameProfile> GAME_PROFILE_WITHOUT_PROPERTIES = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                UUIDUtil.AUTHLIB_CODEC.fieldOf("id").forGetter(GameProfile::getId), PLAYER_NAME.fieldOf("name").forGetter(GameProfile::getName)
-            )
-            .apply(instance, GameProfile::new)
-    );
-    public static final Codec<GameProfile> GAME_PROFILE = RecordCodecBuilder.create(
-        instance -> instance.group(
-                GAME_PROFILE_WITHOUT_PROPERTIES.forGetter(Function.identity()),
-                PROPERTY_MAP.lenientOptionalFieldOf("properties", new PropertyMap()).forGetter(GameProfile::getProperties)
-            )
-            .apply(instance, (gameProfile, propertyMap) -> {
-                propertyMap.forEach((string, property) -> gameProfile.getProperties().put(string, property));
-                return gameProfile;
-            })
-    );
+    public static final Codec<GameProfile> AUTHLIB_GAME_PROFILE = gameProfileCodec(UUIDUtil.AUTHLIB_CODEC).codec();
+    public static final MapCodec<GameProfile> STORED_GAME_PROFILE = gameProfileCodec(UUIDUtil.CODEC);
     public static final Codec<String> NON_EMPTY_STRING = Codec.STRING
-        .validate(value -> value.isEmpty() ? DataResult.error(() -> "Expected non-empty string") : DataResult.success(value));
+        .validate(string -> string.isEmpty() ? DataResult.error(() -> "Expected non-empty string") : DataResult.success(string));
     public static final Codec<Integer> CODEPOINT = Codec.STRING.comapFlatMap(string -> {
         int[] is = string.codePoints().toArray();
         return is.length != 1 ? DataResult.error(() -> "Expected one codepoint, got: " + string) : DataResult.success(is[0]);
@@ -526,6 +516,17 @@ public class ExtraCodecs {
         return codec.xmap(toOptionalLong, fromOptionalLong);
     }
 
+    private static MapCodec<GameProfile> gameProfileCodec(Codec<UUID> uuidCodec) {
+        return RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    uuidCodec.fieldOf("id").forGetter(GameProfile::id),
+                    PLAYER_NAME.fieldOf("name").forGetter(GameProfile::name),
+                    PROPERTY_MAP.optionalFieldOf("properties", PropertyMap.EMPTY).forGetter(GameProfile::properties)
+                )
+                .apply(instance, GameProfile::new)
+        );
+    }
+
     public static <K, V> Codec<Map<K, V>> sizeLimitedMap(Codec<Map<K, V>> mapCodec, int maxSize) {
         return mapCodec.validate(
             map -> map.size() > maxSize
@@ -623,12 +624,16 @@ public class ExtraCodecs {
             this.idToValue.put(id, value);
             return this;
         }
+
+        public Set<V> values() {
+            return Collections.unmodifiableSet(this.idToValue.values());
+        }
     }
 
     public record StrictUnboundedMapCodec<K, V>(Codec<K> keyCodec, Codec<V> elementCodec) implements Codec<Map<K, V>>, BaseMapCodec<K, V> {
         @Override
         public <T> DataResult<Map<K, V>> decode(DynamicOps<T> ops, MapLike<T> input) {
-            Builder<K, V> builder = ImmutableMap.builder();
+            com.google.common.collect.ImmutableMap.Builder<K, V> builder = ImmutableMap.builder();
 
             for (Pair<T, T> pair : input.entries().toList()) {
                 DataResult<K> dataResult = this.keyCodec().parse(ops, pair.getFirst());

@@ -128,7 +128,7 @@ public class Heightmap {
         if (ls.length == data.length) {
             System.arraycopy(data, 0, ls, 0, data.length);
         } else {
-            LOGGER.warn("Ignoring heightmap data for chunk " + chunk.getPos() + ", size does not match; expected: " + ls.length + ", got: " + data.length);
+            LOGGER.warn("Ignoring heightmap data for chunk {}, size does not match; expected: {}, got: {}", chunk.getPos(), ls.length, data.length);
             primeHeightmaps(chunk, EnumSet.of(type));
         }
     }

@@ -3,15 +3,19 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class CampfireSmokeParticle extends TextureSheetParticle {
-    CampfireSmokeParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, boolean signal) {
-        super(level, x, y, z);
+public class CampfireSmokeParticle extends SingleQuadParticle {
+    CampfireSmokeParticle(
+        ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, boolean boosted, TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, sprite);
         this.scale(3.0F);
         this.setSize(0.25F, 0.25F);
-        if (signal) {
+        if (boosted) {
             this.lifetime = this.random.nextInt(50) + 280;
         } else {
             this.lifetime = this.random.nextInt(50) + 80;
@@ -42,8 +46,8 @@ public class CampfireSmokeParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -54,10 +58,11 @@ public class CampfireSmokeParticle extends TextureSheetParticle {
             this.sprites = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, false);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, false, this.sprites.get(random));
             campfireSmokeParticle.setAlpha(0.9F);
-            campfireSmokeParticle.pickSprite(this.sprites);
             return campfireSmokeParticle;
         }
     }
@@ -70,10 +75,11 @@ public class CampfireSmokeParticle extends TextureSheetParticle {
             this.sprites = sprites;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, true);
+        public Particle createParticle(
+            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+        ) {
+            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, true, this.sprites.get(random));
             campfireSmokeParticle.setAlpha(0.95F);
-            campfireSmokeParticle.pickSprite(this.sprites);
             return campfireSmokeParticle;
         }
     }

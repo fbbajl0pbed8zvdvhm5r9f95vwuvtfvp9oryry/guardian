@@ -8,11 +8,11 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -20,19 +20,27 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
-    private final Model model;
+    private final MaterialSet materials;
+    private final Model.Simple model;
     private final Material material;
 
-    public StandingSignSpecialRenderer(Model model, Material material) {
+    public StandingSignSpecialRenderer(MaterialSet materials, Model.Simple model, Material material) {
+        this.materials = materials;
         this.model = model;
         this.material = material;
     }
 
     @Override
-    public void render(
-        ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, boolean hasFoilType
+    public void submit(
+        ItemDisplayContext displayContext,
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        int packedLight,
+        int packedOverlay,
+        boolean hasFoil,
+        int outlineColor
     ) {
-        SignRenderer.renderInHand(poseStack, bufferSource, packedLight, packedOverlay, this.model, this.material);
+        SignRenderer.submitSpecial(this.materials, poseStack, nodeCollector, packedLight, packedOverlay, this.model, this.material);
     }
 
     @Override
@@ -62,10 +70,10 @@ public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
-            Model model = SignRenderer.createSignModel(modelSet, this.woodType, true);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+            Model.Simple simple = SignRenderer.createSignModel(context.entityModelSet(), this.woodType, true);
             Material material = this.texture.map(Sheets.SIGN_MAPPER::apply).orElseGet(() -> Sheets.getSignMaterial(this.woodType));
-            return new StandingSignSpecialRenderer(model, material);
+            return new StandingSignSpecialRenderer(context.materials(), simple, material);
         }
     }
 }

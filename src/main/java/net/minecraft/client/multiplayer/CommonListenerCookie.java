@@ -2,6 +2,7 @@ package net.minecraft.client.multiplayer;
 
 import com.mojang.authlib.GameProfile;
 import java.util.Map;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +16,7 @@ import net.minecraft.world.flag.FeatureFlagSet;
 
 @Environment(EnvType.CLIENT)
 public record CommonListenerCookie(
+    LevelLoadTracker levelLoadTracker,
     GameProfile localGameProfile,
     WorldSessionTelemetryManager telemetryManager,
     RegistryAccess.Frozen receivedRegistries,
@@ -25,7 +27,9 @@ public record CommonListenerCookie(
     Map<ResourceLocation, byte[]> serverCookies,
     @Nullable ChatComponent.State chatState,
     Map<String, String> customReportDetails,
-    ServerLinks serverLinks
+    ServerLinks serverLinks,
+    Map<UUID, PlayerInfo> seenPlayers,
+    boolean seenInsecureChatWarning
 ) {
 }
 

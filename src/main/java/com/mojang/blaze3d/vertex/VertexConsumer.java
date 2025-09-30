@@ -47,10 +47,6 @@ public interface VertexConsumer {
         return this.setColor(ARGB.red(color), ARGB.green(color), ARGB.blue(color), ARGB.alpha(color));
     }
 
-    default VertexConsumer setWhiteAlpha(int alpha) {
-        return this.setColor(ARGB.color(alpha, -1));
-    }
-
     default VertexConsumer setLight(int packedLight) {
         return this.setUv2(packedLight & 65535, packedLight >> 16 & 65535);
     }
@@ -148,9 +144,9 @@ public interface VertexConsumer {
         return this.addVertex(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
-    default VertexConsumer addVertexWith2DPose(Matrix3x2f pose, float x, float y, float z) {
+    default VertexConsumer addVertexWith2DPose(Matrix3x2f pose, float x, float y) {
         Vector2f vector2f = pose.transformPosition(x, y, new Vector2f());
-        return this.addVertex(vector2f.x(), vector2f.y(), z);
+        return this.addVertex(vector2f.x(), vector2f.y(), 0.0F);
     }
 
     default VertexConsumer setNormal(PoseStack.Pose pose, float normalX, float normalY, float normalZ) {

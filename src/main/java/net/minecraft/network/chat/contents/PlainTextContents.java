@@ -9,10 +9,9 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 
 public interface PlainTextContents extends ComponentContents {
-    MapCodec<PlainTextContents> CODEC = RecordCodecBuilder.mapCodec(
+    MapCodec<PlainTextContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(Codec.STRING.fieldOf("text").forGetter(PlainTextContents::text)).apply(instance, PlainTextContents::create)
     );
-    ComponentContents.Type<PlainTextContents> TYPE = new ComponentContents.Type<>(CODEC, "text");
     PlainTextContents EMPTY = new PlainTextContents() {
         @Override
         public String toString() {
@@ -32,8 +31,8 @@ public interface PlainTextContents extends ComponentContents {
     String text();
 
     @Override
-    default ComponentContents.Type<?> type() {
-        return TYPE;
+    default MapCodec<PlainTextContents> codec() {
+        return MAP_CODEC;
     }
 
     record LiteralContents(String text) implements PlainTextContents {

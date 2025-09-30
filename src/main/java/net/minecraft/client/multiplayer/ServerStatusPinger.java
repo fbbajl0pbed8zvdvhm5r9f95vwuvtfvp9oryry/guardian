@@ -1,7 +1,6 @@
 package net.minecraft.client.multiplayer;
 
 import com.google.common.collect.Lists;
-import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
@@ -35,6 +34,8 @@ import net.minecraft.network.protocol.status.ClientStatusPacketListener;
 import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.players.NameAndId;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -83,8 +84,15 @@ public class ServerStatusPinger {
                             if (!player.sample().isEmpty()) {
                                 List<Component> list = new ArrayList<>(player.sample().size());
 
-                                for (GameProfile gameProfile : player.sample()) {
-                                    list.add(Component.literal(gameProfile.getName()));
+                                for (NameAndId nameAndId : player.sample()) {
+                                    Component component;
+                                    if (nameAndId.equals(MinecraftServer.ANONYMOUS_PLAYER_PROFILE)) {
+                                        component = Component.translatable("multiplayer.status.anonymous_player");
+                                    } else {
+                                        component = Component.literal(nameAndId.name());
+                                    }
+
+                                    list.add(component);
                                 }
 
                                 if (player.sample().size() < player.online()) {

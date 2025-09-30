@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.mutable.MutableLong;
-import org.joml.Vector3f;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
@@ -22,17 +21,17 @@ public class MeshData implements AutoCloseable {
         this.drawState = drawState;
     }
 
-    private static Vector3f[] unpackQuadCentroids(ByteBuffer byteBuffer, int vertexCount, VertexFormat format) {
+    private static CompactVectorArray unpackQuadCentroids(ByteBuffer buffer, int vertexCount, VertexFormat format) {
         int i = format.getOffset(VertexFormatElement.POSITION);
         if (i == -1) {
             throw new IllegalArgumentException("Cannot identify quad centers with no position element");
         }
 
-        FloatBuffer floatBuffer = byteBuffer.asFloatBuffer();
+        FloatBuffer floatBuffer = buffer.asFloatBuffer();
         int j = format.getVertexSize() / 4;
         int k = j * 4;
         int l = vertexCount / 4;
-        Vector3f[] vector3fs = new Vector3f[l];
+        CompactVectorArray compactVectorArray = new CompactVectorArray(l);
 
         for (int m = 0; m < l; m++) {
             int n = m * k + i;
@@ -43,10 +42,13 @@ public class MeshData implements AutoCloseable {
             float p = floatBuffer.get(o + 0);
             float q = floatBuffer.get(o + 1);
             float r = floatBuffer.get(o + 2);
-            vector3fs[m] = new Vector3f((f + p) / 2.0F, (g + q) / 2.0F, (h + r) / 2.0F);
+            float s = (f + p) / 2.0F;
+            float t = (g + q) / 2.0F;
+            float u = (h + r) / 2.0F;
+            compactVectorArray.set(m, s, t, u);
         }
 
-        return vector3fs;
+        return compactVectorArray;
     }
 
     public ByteBuffer vertexBuffer() {
@@ -68,8 +70,8 @@ public class MeshData implements AutoCloseable {
             return null;
         }
 
-        Vector3f[] vector3fs = unpackQuadCentroids(this.vertexBuffer.byteBuffer(), this.drawState.vertexCount(), this.drawState.format());
-        MeshData.SortState sortState = new MeshData.SortState(vector3fs, this.drawState.indexType());
+        CompactVectorArray compactVectorArray = unpackQuadCentroids(this.vertexBuffer.byteBuffer(), this.drawState.vertexCount(), this.drawState.format());
+        MeshData.SortState sortState = new MeshData.SortState(compactVectorArray, this.drawState.indexType());
         this.indexBuffer = sortState.buildSortedIndexBuffer(bufferBuilder, sorting);
         return sortState;
     }
@@ -87,7 +89,7 @@ public class MeshData implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    public record SortState(Vector3f[] centroids, VertexFormat.IndexType indexType) {
+    public record SortState(CompactVectorArray centroids, VertexFormat.IndexType indexType) {
         @Nullable
         public ByteBufferBuilder.Result buildSortedIndexBuffer(ByteBufferBuilder bufferBuilder, VertexSorting sorting) {
             int[] is = sorting.sort(this.centroids);

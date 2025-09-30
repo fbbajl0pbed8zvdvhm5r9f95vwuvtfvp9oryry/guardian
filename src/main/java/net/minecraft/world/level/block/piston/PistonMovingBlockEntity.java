@@ -281,7 +281,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
      * Removes the piston's BlockEntity and stops any movement
      */
     public void finalTick() {
-        if (this.level != null && (this.progressO < 1.0F || this.level.isClientSide)) {
+        if (this.level != null && (this.progressO < 1.0F || this.level.isClientSide())) {
             this.progress = 1.0F;
             this.progressO = this.progress;
             this.level.removeBlockEntity(this.worldPosition);
@@ -316,7 +316,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
         blockEntity.lastTicked = level.getGameTime();
         blockEntity.progressO = blockEntity.progress;
         if (blockEntity.progressO >= 1.0F) {
-            if (level.isClientSide && blockEntity.deathTicks < 5) {
+            if (level.isClientSide() && blockEntity.deathTicks < 5) {
                 blockEntity.deathTicks++;
             } else {
                 level.removeBlockEntity(pos);

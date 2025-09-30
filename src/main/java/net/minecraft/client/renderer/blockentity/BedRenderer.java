@@ -1,9 +1,9 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
@@ -14,32 +14,43 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BedRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.Level;
+import net.minecraft.util.Unit;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoubleBlockCombiner;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
-    private final Model headModel;
-    private final Model footModel;
+public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRenderState> {
+    private final MaterialSet materials;
+    private final Model.Simple headModel;
+    private final Model.Simple footModel;
 
     public BedRenderer(BlockEntityRendererProvider.Context context) {
-        this(context.getModelSet());
+        this(context.materials(), context.entityModelSet());
     }
 
-    public BedRenderer(EntityModelSet modelSet) {
+    public BedRenderer(SpecialModelRenderer.BakingContext context) {
+        this(context.materials(), context.entityModelSet());
+    }
+
+    public BedRenderer(MaterialSet materials, EntityModelSet modelSet) {
+        this.materials = materials;
         this.headModel = new Model.Simple(modelSet.bakeLayer(ModelLayers.BED_HEAD), RenderType::entitySolid);
         this.footModel = new Model.Simple(modelSet.bakeLayer(ModelLayers.BED_FOOT), RenderType::entitySolid);
     }
@@ -78,56 +89,83 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void render(
-        BedBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, Vec3 cameraPos
+    public BedRenderState createRenderState() {
+        return new BedRenderState();
+    }
+
+    public void extractRenderState(
+        BedBlockEntity blockEntity,
+        BedRenderState renderState,
+        float partialTick,
+        Vec3 cameraPosition,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
     ) {
-        Level level = blockEntity.getLevel();
-        if (level != null) {
-            Material material = Sheets.getBedMaterial(blockEntity.getColor());
-            BlockState blockState = blockEntity.getBlockState();
+        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
+        renderState.color = blockEntity.getColor();
+        renderState.facing = blockEntity.getBlockState().getValue(BedBlock.FACING);
+        renderState.isHead = blockEntity.getBlockState().getValue(BedBlock.PART) == BedPart.HEAD;
+        if (blockEntity.getLevel() != null) {
             DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborCombineResult = DoubleBlockCombiner.combineWithNeigbour(
                 BlockEntityType.BED,
                 BedBlock::getBlockType,
                 BedBlock::getConnectedDirection,
                 ChestBlock.FACING,
-                blockState,
-                level,
+                blockEntity.getBlockState(),
+                blockEntity.getLevel(),
                 blockEntity.getBlockPos(),
-                (levelAccessor, pos) -> false
+                (levelAccessor, blockPos) -> false
             );
-            int i = neighborCombineResult.apply(new BrightnessCombiner<>()).get(packedLight);
-            this.renderPiece(
-                poseStack,
-                bufferSource,
-                blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headModel : this.footModel,
-                blockState.getValue(BedBlock.FACING),
-                material,
-                i,
-                packedOverlay,
-                false
-            );
+            renderState.lightCoords = neighborCombineResult.apply(new BrightnessCombiner<>()).get(renderState.lightCoords);
         }
     }
 
-    public void renderInHand(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, Material material) {
-        this.renderPiece(poseStack, bufferSource, this.headModel, Direction.SOUTH, material, packedLight, packedOverlay, false);
-        this.renderPiece(poseStack, bufferSource, this.footModel, Direction.SOUTH, material, packedLight, packedOverlay, true);
+    public void submit(BedRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+        Material material = Sheets.getBedMaterial(renderState.color);
+        this.submitPiece(
+            poseStack,
+            nodeCollector,
+            renderState.isHead ? this.headModel : this.footModel,
+            renderState.facing,
+            material,
+            renderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            false,
+            renderState.breakProgress,
+            0
+        );
     }
 
-    private void renderPiece(
+    public void submitSpecial(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, int packedOverlay, Material material, int outlineColor) {
+        this.submitPiece(poseStack, nodeCollector, this.headModel, Direction.SOUTH, material, packedLight, packedOverlay, false, null, outlineColor);
+        this.submitPiece(poseStack, nodeCollector, this.footModel, Direction.SOUTH, material, packedLight, packedOverlay, true, null, outlineColor);
+    }
+
+    private void submitPiece(
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        Model model,
+        SubmitNodeCollector nodeCollector,
+        Model.Simple model,
         Direction direction,
         Material material,
         int packedLight,
         int packedOverlay,
-        boolean isFeet
+        boolean isFeet,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        int outlineColor
     ) {
         poseStack.pushPose();
         preparePose(poseStack, isFeet, direction);
-        VertexConsumer vertexConsumer = material.buffer(bufferSource, RenderType::entitySolid);
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
+        nodeCollector.submitModel(
+            model,
+            Unit.INSTANCE,
+            poseStack,
+            material.renderType(RenderType::entitySolid),
+            packedLight,
+            packedOverlay,
+            -1,
+            this.materials.get(material),
+            outlineColor,
+            crumblingOverlay
+        );
         poseStack.popPose();
     }
 

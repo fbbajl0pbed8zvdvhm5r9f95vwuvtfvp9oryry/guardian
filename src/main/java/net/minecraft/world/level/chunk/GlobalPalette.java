@@ -1,6 +1,5 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
@@ -12,13 +11,9 @@ public class GlobalPalette<T> implements Palette<T> {
         this.registry = registry;
     }
 
-    public static <A> Palette<A> create(int bits, IdMap<A> registry, PaletteResize<A> resizeHandler, List<A> values) {
-        return new GlobalPalette<>(registry);
-    }
-
     @Override
-    public int idFor(T state) {
-        int i = this.registry.getId(state);
+    public int idFor(T value, PaletteResize<T> resize) {
+        int i = this.registry.getId(value);
         return i == -1 ? 0 : i;
     }
 
@@ -38,15 +33,15 @@ public class GlobalPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(FriendlyByteBuf buffer) {
+    public void read(FriendlyByteBuf buffer, IdMap<T> idMap) {
     }
 
     @Override
-    public void write(FriendlyByteBuf buffer) {
+    public void write(FriendlyByteBuf buffer, IdMap<T> idMap) {
     }
 
     @Override
-    public int getSerializedSize() {
+    public int getSerializedSize(IdMap<T> idMap) {
         return 0;
     }
 
@@ -56,7 +51,7 @@ public class GlobalPalette<T> implements Palette<T> {
     }
 
     @Override
-    public Palette<T> copy(PaletteResize<T> resizeHandler) {
+    public Palette<T> copy() {
         return this;
     }
 }

@@ -552,6 +552,60 @@ public abstract class BlockItemTagsProvider {
                 Blocks.WHITE_SHULKER_BOX,
                 Blocks.YELLOW_SHULKER_BOX
             );
+        this.tag(BlockTags.COPPER_CHESTS, ItemTags.COPPER_CHESTS)
+            .add(Blocks.COPPER_CHEST)
+            .add(Blocks.EXPOSED_COPPER_CHEST)
+            .add(Blocks.WEATHERED_COPPER_CHEST)
+            .add(Blocks.OXIDIZED_COPPER_CHEST)
+            .add(Blocks.WAXED_COPPER_CHEST)
+            .add(Blocks.WAXED_EXPOSED_COPPER_CHEST)
+            .add(Blocks.WAXED_WEATHERED_COPPER_CHEST)
+            .add(Blocks.WAXED_OXIDIZED_COPPER_CHEST);
+        this.tag(BlockTags.LIGHTNING_RODS, ItemTags.LIGHTNING_RODS)
+            .add(Blocks.LIGHTNING_ROD)
+            .add(Blocks.EXPOSED_LIGHTNING_ROD)
+            .add(Blocks.WEATHERED_LIGHTNING_ROD)
+            .add(Blocks.OXIDIZED_LIGHTNING_ROD)
+            .add(Blocks.WAXED_LIGHTNING_ROD)
+            .add(Blocks.WAXED_EXPOSED_LIGHTNING_ROD)
+            .add(Blocks.WAXED_WEATHERED_LIGHTNING_ROD)
+            .add(Blocks.WAXED_OXIDIZED_LIGHTNING_ROD);
+        this.tag(BlockTags.COPPER_GOLEM_STATUES, ItemTags.COPPER_GOLEM_STATUES)
+            .add(Blocks.COPPER_GOLEM_STATUE)
+            .add(Blocks.EXPOSED_COPPER_GOLEM_STATUE)
+            .add(Blocks.WEATHERED_COPPER_GOLEM_STATUE)
+            .add(Blocks.OXIDIZED_COPPER_GOLEM_STATUE)
+            .add(Blocks.WAXED_COPPER_GOLEM_STATUE)
+            .add(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE)
+            .add(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE)
+            .add(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE);
+        this.tag(BlockTags.COPPER, ItemTags.COPPER)
+            .add(Blocks.COPPER_BLOCK)
+            .add(Blocks.EXPOSED_COPPER)
+            .add(Blocks.WEATHERED_COPPER)
+            .add(Blocks.OXIDIZED_COPPER)
+            .add(Blocks.WAXED_COPPER_BLOCK)
+            .add(Blocks.WAXED_EXPOSED_COPPER)
+            .add(Blocks.WAXED_WEATHERED_COPPER)
+            .add(Blocks.WAXED_OXIDIZED_COPPER);
+        this.tag(BlockTags.CHAINS, ItemTags.CHAINS).add(Blocks.IRON_CHAIN).addAll(Blocks.COPPER_CHAIN.asList());
+        this.tag(BlockTags.WOODEN_SHELVES, ItemTags.WOODEN_SHELVES)
+            .add(
+                Blocks.ACACIA_SHELF,
+                Blocks.BAMBOO_SHELF,
+                Blocks.BIRCH_SHELF,
+                Blocks.CHERRY_SHELF,
+                Blocks.CRIMSON_SHELF,
+                Blocks.DARK_OAK_SHELF,
+                Blocks.JUNGLE_SHELF,
+                Blocks.MANGROVE_SHELF,
+                Blocks.OAK_SHELF,
+                Blocks.PALE_OAK_SHELF,
+                Blocks.SPRUCE_SHELF,
+                Blocks.WARPED_SHELF
+            );
+        this.tag(BlockTags.LANTERNS, ItemTags.LANTERNS).add(Blocks.LANTERN, Blocks.SOUL_LANTERN).addAll(Blocks.COPPER_LANTERN.asList());
+        this.tag(BlockTags.BARS, ItemTags.BARS).add(Blocks.IRON_BARS).addAll(Blocks.COPPER_BARS.asList());
         this.tag(BlockTags.STANDING_SIGNS, ItemTags.SIGNS)
             .add(
                 Blocks.OAK_SIGN,

@@ -7,8 +7,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.jtracy.DiscontinuousFrame;
 import com.mojang.jtracy.TracyClient;
@@ -62,6 +60,7 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
@@ -70,27 +69,32 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.MiscOverworldFeatures;
 import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.PacketProcessor;
 import net.minecraft.network.chat.ChatDecorator;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
+import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.bossevents.CustomBossEvents;
+import net.minecraft.server.level.ChunkLoadCounter;
+import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.DemoMode;
-import net.minecraft.server.level.PlayerRespawnLogic;
+import net.minecraft.server.level.PlayerSpawnFinder;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
-import net.minecraft.server.level.progress.ChunkProgressListener;
-import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
+import net.minecraft.server.level.progress.ChunkLoadStatusView;
+import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.server.network.ServerConnectionListener;
 import net.minecraft.server.network.TextFilter;
+import net.minecraft.server.notifications.NotificationManager;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -98,7 +102,7 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.players.GameProfileCache;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.server.players.UserWhiteList;
@@ -109,9 +113,8 @@ import net.minecraft.util.ModCheck;
 import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.SignatureValidator;
 import net.minecraft.util.TimeUtil;
-import net.minecraft.util.debugchart.RemoteDebugSampleType;
+import net.minecraft.util.debug.ServerDebugSubscribers;
 import net.minecraft.util.debugchart.SampleLogger;
 import net.minecraft.util.debugchart.TpsDebugDimensions;
 import net.minecraft.util.profiling.EmptyProfileResults;
@@ -120,6 +123,7 @@ import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.ResultField;
 import net.minecraft.util.profiling.SingleTickProfiler;
+import net.minecraft.util.profiling.jfr.Environment;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.util.profiling.metrics.profiling.ActiveMetricsRecorder;
@@ -150,8 +154,8 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.FuelValues;
-import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.storage.ChunkIOErrorReporter;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -173,7 +177,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements ServerInfo, ChunkIOErrorReporter, CommandSource {
+public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements ServerInfo, CommandSource, ChunkIOErrorReporter {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String VANILLA_BRAND = "vanilla";
     private static final float AVERAGE_TICK_TIME_SMOOTHING = 0.8F;
@@ -185,7 +189,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private static final long STATUS_EXPIRE_TIME_NANOS = 5L * TimeUtil.NANOSECONDS_PER_SECOND;
     private static final long PREPARE_LEVELS_DEFAULT_DELAY_NANOS = 10L * TimeUtil.NANOSECONDS_PER_MILLISECOND;
     private static final int MAX_STATUS_PLAYER_SAMPLE = 12;
-    private static final int SPAWN_POSITION_SEARCH_RADIUS = 5;
+    public static final int SPAWN_POSITION_SEARCH_RADIUS = 5;
     private static final int AUTOSAVE_INTERVAL = 6000;
     private static final int MIMINUM_AUTOSAVE_TICKS = 100;
     private static final int MAX_TICK_LATENCY = 3;
@@ -193,7 +197,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public static final LevelSettings DEMO_SETTINGS = new LevelSettings(
         "Demo World", GameType.SURVIVAL, false, Difficulty.NORMAL, false, new GameRules(FeatureFlags.DEFAULT_FLAGS), WorldDataConfiguration.DEFAULT
     );
-    public static final GameProfile ANONYMOUS_PLAYER_PROFILE = new GameProfile(Util.NIL_UUID, "Anonymous Player");
+    public static final NameAndId ANONYMOUS_PLAYER_PROFILE = new NameAndId(Util.NIL_UUID, "Anonymous Player");
     protected final LevelStorageSource.LevelStorageAccess storageSource;
     protected final PlayerDataStorage playerDataStorage;
     private final List<Runnable> tickables = Lists.newArrayList();
@@ -205,7 +209,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private MinecraftServer.TimeProfiler debugCommandProfiler;
     private boolean debugCommandProfilerDelayStart;
     private final ServerConnectionListener connection;
-    private final ChunkProgressListenerFactory progressListenerFactory;
+    private final LevelLoadListener levelLoadListener;
     @Nullable
     private ServerStatus status;
     @Nullable
@@ -224,8 +228,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     protected final Proxy proxy;
     private boolean onlineMode;
     private boolean preventProxyConnections;
-    private boolean pvp;
-    private boolean allowFlight;
     @Nullable
     private String motd;
     private int playerIdleTimeout;
@@ -239,6 +241,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private volatile boolean isReady;
     private long lastOverloadWarningNanos;
     protected final Services services;
+    private final NotificationManager notificationManager;
     private long lastServerStatus;
     private final Thread serverThread;
     private long lastTickNanos = Util.getNanos();
@@ -255,6 +258,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private final CustomBossEvents customBossEvents = new CustomBossEvents();
     private final ServerFunctionManager functionManager;
     private boolean enforceWhitelist;
+    private boolean usingWhitelist;
     private float smoothedTickTimeMillis;
     private final Executor executor;
     @Nullable
@@ -262,7 +266,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private MinecraftServer.ReloadableResources resources;
     private final StructureTemplateManager structureTemplateManager;
     private final ServerTickRateManager tickRateManager;
+    private final ServerDebugSubscribers debugSubscribers = new ServerDebugSubscribers(this);
     protected final WorldData worldData;
+    private LevelData.RespawnData effectiveRespawnData = LevelData.RespawnData.DEFAULT;
     private final PotionBrewing potionBrewing;
     private FuelValues fuelValues;
     private int emptyTicks;
@@ -270,6 +276,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private static final AtomicReference<RuntimeException> fatalException = new AtomicReference<>();
     private final SuppressedExceptionCollector suppressedExceptions = new SuppressedExceptionCollector();
     private final DiscontinuousFrame tickFrame;
+    private final PacketProcessor packetProcessor;
 
     public static <S extends MinecraftServer> S spin(Function<Thread, S> threadFunction) {
         AtomicReference<S> atomicReference = new AtomicReference<>();
@@ -293,7 +300,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         Proxy proxy,
         DataFixer fixerUpper,
         Services services,
-        ChunkProgressListenerFactory progressListenerFactory
+        LevelLoadListener levelLoadListener
     ) {
         super("Server");
         this.registries = worldStem.registries();
@@ -306,13 +313,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.packRepository = packRepository;
         this.resources = new MinecraftServer.ReloadableResources(worldStem.resourceManager(), worldStem.dataPackResources());
         this.services = services;
-        if (services.profileCache() != null) {
-            services.profileCache().setExecutor(this);
-        }
-
         this.connection = new ServerConnectionListener(this);
         this.tickRateManager = new ServerTickRateManager(this);
-        this.progressListenerFactory = progressListenerFactory;
+        this.levelLoadListener = levelLoadListener;
         this.storageSource = storageSource;
         this.playerDataStorage = storageSource.createPlayerStorage();
         this.fixerUpper = fixerUpper;
@@ -325,6 +328,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.resources.managers.getRecipeManager().finalizeRecipeLoading(this.worldData.enabledFeatures());
         this.fuelValues = FuelValues.vanillaBurnTimes(this.registries.compositeAccess(), this.worldData.enabledFeatures());
         this.tickFrame = TracyClient.createDiscontinuousFrame("Server Tick");
+        this.notificationManager = new NotificationManager();
+        this.packetProcessor = new PacketProcessor(serverThread);
     }
 
     private void readScoreboard(DimensionDataStorage dataStorage) {
@@ -336,18 +341,45 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      */
     protected abstract boolean initServer() throws IOException;
 
-    protected void loadLevel() {
-        if (!JvmProfiler.INSTANCE.isRunning()) {
-        }
+    public ChunkLoadStatusView createChunkLoadStatusView(final int radius) {
+        return new ChunkLoadStatusView() {
+            @Nullable
+            private ChunkMap chunkMap;
+            private int centerChunkX;
+            private int centerChunkZ;
 
-        boolean bl = false;
+            @Override
+            public void moveTo(ResourceKey<Level> dimension, ChunkPos chunkPos) {
+                ServerLevel serverLevel = MinecraftServer.this.getLevel(dimension);
+                this.chunkMap = serverLevel != null ? serverLevel.getChunkSource().chunkMap : null;
+                this.centerChunkX = chunkPos.x;
+                this.centerChunkZ = chunkPos.z;
+            }
+
+            @Nullable
+            @Override
+            public ChunkStatus get(int x, int z) {
+                return this.chunkMap == null
+                    ? null
+                    : this.chunkMap.getLatestStatus(ChunkPos.asLong(x + this.centerChunkX - radius, z + this.centerChunkZ - radius));
+            }
+
+            @Override
+            public int radius() {
+                return radius;
+            }
+        };
+    }
+
+    protected void loadLevel() {
+        boolean bl = !JvmProfiler.INSTANCE.isRunning()
+            && SharedConstants.DEBUG_JFR_PROFILING_ENABLE_LEVEL_LOADING
+            && JvmProfiler.INSTANCE.start(Environment.from(this));
         ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onWorldLoadedStarted();
         this.worldData.setModdedInfo(this.getServerModName(), this.getModdedStatus().shouldReportAsModified());
-        ChunkProgressListener chunkProgressListener = this.progressListenerFactory
-            .create(this.worldData.getGameRules().getInt(GameRules.RULE_SPAWN_CHUNK_RADIUS));
-        this.createLevels(chunkProgressListener);
+        this.createLevels();
         this.forceDifficulty();
-        this.prepareLevels(chunkProgressListener);
+        this.prepareLevels();
         if (profiledDuration != null) {
             profiledDuration.finish(true);
         }
@@ -364,7 +396,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     protected void forceDifficulty() {
     }
 
-    protected void createLevels(ChunkProgressListener listener) {
+    protected void createLevels() {
         ServerLevelData serverLevelData = this.worldData.overworldData();
         boolean bl = this.worldData.isDebugWorld();
         Registry<LevelStem> registry = this.registries.compositeAccess().lookupOrThrow(Registries.LEVEL_STEM);
@@ -375,17 +407,14 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             new PhantomSpawner(), new PatrolSpawner(), new CatSpawner(), new VillageSiege(), new WanderingTraderSpawner(serverLevelData)
         );
         LevelStem levelStem = registry.getValue(LevelStem.OVERWORLD);
-        ServerLevel serverLevel = new ServerLevel(
-            this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, levelStem, listener, bl, m, list, true, null
-        );
+        ServerLevel serverLevel = new ServerLevel(this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, levelStem, bl, m, list, true, null);
         this.levels.put(Level.OVERWORLD, serverLevel);
         DimensionDataStorage dimensionDataStorage = serverLevel.getDataStorage();
         this.readScoreboard(dimensionDataStorage);
         this.commandStorage = new CommandStorage(dimensionDataStorage);
-        WorldBorder worldBorder = serverLevel.getWorldBorder();
         if (!serverLevelData.isInitialized()) {
             try {
-                setInitialSpawn(serverLevel, serverLevelData, worldOptions.generateBonusChest(), bl);
+                setInitialSpawn(serverLevel, serverLevelData, worldOptions.generateBonusChest(), bl, this.levelLoadListener);
                 serverLevelData.setInitialized(true);
                 if (bl) {
                     this.setupDebugLevel(this.worldData);
@@ -395,7 +424,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
                 try {
                     serverLevel.fillReportDetails(crashReport);
-                } catch (Throwable var22) {
+                } catch (Throwable var26) {
                 }
 
                 throw new ReportedException(crashReport);
@@ -404,53 +433,88 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             serverLevelData.setInitialized(true);
         }
 
-        this.getPlayerList().addWorldborderListener(serverLevel);
+        GlobalPos globalPos = this.selectLevelLoadFocusPos();
+        this.levelLoadListener.updateFocus(globalPos.dimension(), new ChunkPos(globalPos.pos()));
         if (this.worldData.getCustomBossEvents() != null) {
             this.getCustomBossEvents().load(this.worldData.getCustomBossEvents(), this.registryAccess());
         }
 
         RandomSequences randomSequences = serverLevel.getRandomSequences();
+        boolean bl2 = false;
 
         for (Entry<ResourceKey<LevelStem>, LevelStem> entry : registry.entrySet()) {
             ResourceKey<LevelStem> resourceKey = entry.getKey();
+            ServerLevel serverLevel2;
             if (resourceKey != LevelStem.OVERWORLD) {
                 ResourceKey<Level> resourceKey2 = ResourceKey.create(Registries.DIMENSION, resourceKey.location());
                 DerivedLevelData derivedLevelData = new DerivedLevelData(this.worldData, serverLevelData);
-                ServerLevel serverLevel2 = new ServerLevel(
+                serverLevel2 = new ServerLevel(
                     this,
                     this.executor,
                     this.storageSource,
                     derivedLevelData,
                     resourceKey2,
                     entry.getValue(),
-                    listener,
                     bl,
                     m,
                     ImmutableList.of(),
                     false,
                     randomSequences
                 );
-                worldBorder.addListener(new BorderChangeListener.DelegateBorderChangeListener(serverLevel2.getWorldBorder()));
                 this.levels.put(resourceKey2, serverLevel2);
+            } else {
+                serverLevel2 = serverLevel;
             }
+
+            Optional<WorldBorder.Settings> optional = serverLevelData.getLegacyWorldBorderSettings();
+            if (optional.isPresent()) {
+                WorldBorder.Settings settings = optional.get();
+                DimensionDataStorage dimensionDataStorage2 = serverLevel2.getDataStorage();
+                if (dimensionDataStorage2.get(WorldBorder.TYPE) == null) {
+                    double d = serverLevel2.dimensionType().coordinateScale();
+                    WorldBorder.Settings settings2 = new WorldBorder.Settings(
+                        settings.centerX() / d,
+                        settings.centerZ() / d,
+                        settings.damagePerBlock(),
+                        settings.safeZone(),
+                        settings.warningBlocks(),
+                        settings.warningTime(),
+                        settings.size(),
+                        settings.lerpTime(),
+                        settings.lerpTarget()
+                    );
+                    dimensionDataStorage2.set(WorldBorder.TYPE, settings2.toWorldBorder());
+                }
+
+                bl2 = true;
+            }
+
+            serverLevel2.getWorldBorder().setAbsoluteMaxSize(this.getAbsoluteMaxWorldSize());
+            this.getPlayerList().addWorldborderListener(serverLevel2);
         }
 
-        worldBorder.applySettings(serverLevelData.getWorldBorder());
+        if (bl2) {
+            serverLevelData.setLegacyWorldBorderSettings(Optional.empty());
+        }
     }
 
-    private static void setInitialSpawn(ServerLevel level, ServerLevelData levelData, boolean generateBonusChest, boolean debug) {
-        if (debug) {
-            levelData.setSpawn(BlockPos.ZERO.above(80), 0.0F);
+    private static void setInitialSpawn(ServerLevel level, ServerLevelData levelData, boolean generateBonusChest, boolean debug, LevelLoadListener listener) {
+        if (SharedConstants.DEBUG_ONLY_GENERATE_HALF_THE_WORLD && SharedConstants.DEBUG_WORLD_RECREATE) {
+            levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), new BlockPos(0, 64, -100), 0.0F, 0.0F));
+        } else if (debug) {
+            levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), BlockPos.ZERO.above(80), 0.0F, 0.0F));
         } else {
             ServerChunkCache serverChunkCache = level.getChunkSource();
             ChunkPos chunkPos = new ChunkPos(serverChunkCache.randomState().sampler().findSpawnPosition());
+            listener.start(LevelLoadListener.Stage.PREPARE_GLOBAL_SPAWN, 0);
+            listener.updateFocus(level.dimension(), chunkPos);
             int i = serverChunkCache.getGenerator().getSpawnHeight(level);
             if (i < level.getMinY()) {
                 BlockPos blockPos = chunkPos.getWorldPosition();
                 i = level.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX() + 8, blockPos.getZ() + 8);
             }
 
-            levelData.setSpawn(chunkPos.getWorldPosition().offset(8, i, 8), 0.0F);
+            levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), chunkPos.getWorldPosition().offset(8, i, 8), 0.0F, 0.0F));
             int j = 0;
             int k = 0;
             int l = 0;
@@ -458,9 +522,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
             for (int n = 0; n < Mth.square(11); n++) {
                 if (j >= -5 && j <= 5 && k >= -5 && k <= 5) {
-                    BlockPos blockPos2 = PlayerRespawnLogic.getSpawnPosInChunk(level, new ChunkPos(chunkPos.x + j, chunkPos.z + k));
+                    BlockPos blockPos2 = PlayerSpawnFinder.getSpawnPosInChunk(level, new ChunkPos(chunkPos.x + j, chunkPos.z + k));
                     if (blockPos2 != null) {
-                        levelData.setSpawn(blockPos2, 0.0F);
+                        levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), blockPos2, 0.0F, 0.0F));
                         break;
                     }
                 }
@@ -479,8 +543,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 level.registryAccess()
                     .lookup(Registries.CONFIGURED_FEATURE)
                     .flatMap(registry -> registry.get(MiscOverworldFeatures.BONUS_CHEST))
-                    .ifPresent(holder -> holder.value().place(level, serverChunkCache.getGenerator(), level.random, levelData.getSpawnPos()));
+                    .ifPresent(holder -> holder.value().place(level, serverChunkCache.getGenerator(), level.random, levelData.getRespawnData().pos()));
             }
+
+            listener.finish(LevelLoadListener.Stage.PREPARE_GLOBAL_SPAWN);
         }
     }
 
@@ -495,39 +561,33 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         serverLevelData.setGameType(GameType.SPECTATOR);
     }
 
-    /**
-     * Loads the spawn chunks and any forced chunks
-     */
-    private void prepareLevels(ChunkProgressListener listener) {
-        ServerLevel serverLevel = this.overworld();
-        LOGGER.info("Preparing start region for dimension {}", serverLevel.dimension().location());
-        BlockPos blockPos = serverLevel.getSharedSpawnPos();
-        listener.updateSpawnPos(new ChunkPos(blockPos));
-        ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
-        this.nextTickTimeNanos = Util.getNanos();
-        serverLevel.setDefaultSpawnPos(blockPos, serverLevel.getSharedSpawnAngle());
-        int i = this.getGameRules().getInt(GameRules.RULE_SPAWN_CHUNK_RADIUS);
-        int j = i > 0 ? Mth.square(ChunkProgressListener.calculateDiameter(i)) : 0;
+    private void prepareLevels() {
+        ChunkLoadCounter chunkLoadCounter = new ChunkLoadCounter();
 
-        while (serverChunkCache.getTickingGenerated() < j) {
+        for (ServerLevel serverLevel : this.levels.values()) {
+            chunkLoadCounter.track(serverLevel, () -> {
+                TicketStorage ticketStorage = serverLevel.getDataStorage().get(TicketStorage.TYPE);
+                if (ticketStorage != null) {
+                    ticketStorage.activateAllDeactivatedTickets();
+                }
+            });
+        }
+
+        this.levelLoadListener.start(LevelLoadListener.Stage.LOAD_INITIAL_CHUNKS, chunkLoadCounter.totalChunks());
+
+        do {
+            this.levelLoadListener.update(LevelLoadListener.Stage.LOAD_INITIAL_CHUNKS, chunkLoadCounter.readyChunks(), chunkLoadCounter.totalChunks());
             this.nextTickTimeNanos = Util.getNanos() + PREPARE_LEVELS_DEFAULT_DELAY_NANOS;
             this.waitUntilNextTick();
-        }
+        } while (chunkLoadCounter.pendingChunks() > 0);
 
-        this.nextTickTimeNanos = Util.getNanos() + PREPARE_LEVELS_DEFAULT_DELAY_NANOS;
-        this.waitUntilNextTick();
-
-        for (ServerLevel serverLevel2 : this.levels.values()) {
-            TicketStorage ticketStorage = serverLevel2.getDataStorage().get(TicketStorage.TYPE);
-            if (ticketStorage != null) {
-                ticketStorage.activateAllDeactivatedTickets();
-            }
-        }
-
-        this.nextTickTimeNanos = Util.getNanos() + PREPARE_LEVELS_DEFAULT_DELAY_NANOS;
-        this.waitUntilNextTick();
-        listener.stop();
+        this.levelLoadListener.finish(LevelLoadListener.Stage.LOAD_INITIAL_CHUNKS);
         this.updateMobSpawningFlags();
+        this.updateEffectiveRespawnData();
+    }
+
+    public GlobalPos selectLevelLoadFocusPos() {
+        return this.worldData.overworldData().getRespawnData().globalPos();
     }
 
     public GameType getDefaultGameType() {
@@ -541,32 +601,29 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.worldData.isHardcore();
     }
 
-    public abstract int getOperatorUserPermissionLevel();
+    public abstract int operatorUserPermissionLevel();
 
     public abstract int getFunctionCompilationLevel();
 
     public abstract boolean shouldRconBroadcast();
 
-    public boolean saveAllChunks(boolean suppressLog, boolean flush, boolean forced) {
+    public boolean saveAllChunks(boolean suppressLogs, boolean flush, boolean force) {
         boolean bl = false;
 
         for (ServerLevel serverLevel : this.getAllLevels()) {
-            if (!suppressLog) {
+            if (!suppressLogs) {
                 LOGGER.info("Saving chunks for level '{}'/{}", serverLevel, serverLevel.dimension().location());
             }
 
-            serverLevel.save(null, flush, serverLevel.noSave && !forced);
+            serverLevel.save(null, flush, SharedConstants.DEBUG_DONT_SAVE_WORLD || serverLevel.noSave && !force);
             bl = true;
         }
 
-        ServerLevel serverLevel2 = this.overworld();
-        ServerLevelData serverLevelData = this.worldData.overworldData();
-        serverLevelData.setWorldBorder(serverLevel2.getWorldBorder().createSettings());
         this.worldData.setCustomBossEvents(this.getCustomBossEvents().save(this.registryAccess()));
         this.storageSource.saveDataTag(this.registryAccess(), this.worldData, this.getPlayerList().getSingleplayerData());
         if (flush) {
-            for (ServerLevel serverLevel3 : this.getAllLevels()) {
-                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", serverLevel3.getChunkSource().chunkMap.getStorageName());
+            for (ServerLevel serverLevel2 : this.getAllLevels()) {
+                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", serverLevel2.getChunkSource().chunkMap.getStorageName());
             }
 
             LOGGER.info("ThreadedAnvilChunkStorage: All dimensions are saved");
@@ -575,11 +632,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return bl;
     }
 
-    public boolean saveEverything(boolean suppressLog, boolean flush, boolean forced) {
+    public boolean saveEverything(boolean suppressLogs, boolean flush, boolean force) {
         try {
             this.isSaving = true;
             this.getPlayerList().saveAll();
-            return this.saveAllChunks(suppressLog, flush, forced);
+            return this.saveAllChunks(suppressLogs, flush, force);
         } finally {
             this.isSaving = false;
         }
@@ -594,6 +651,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      * Saves all necessary data as preparation for stopping the server.
      */
     public void stopServer() {
+        this.packetProcessor.close();
         if (this.metricsRecorder.isRecording()) {
             this.cancelRecordingMetrics();
         }
@@ -615,7 +673,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             }
         }
 
-        while (this.levels.values().stream().anyMatch(level -> level.getChunkSource().chunkMap.hasWork())) {
+        while (this.levels.values().stream().anyMatch(serverLevel -> serverLevel.getChunkSource().chunkMap.hasWork())) {
             this.nextTickTimeNanos = Util.getNanos() + TimeUtil.NANOSECONDS_PER_MILLISECOND;
 
             for (ServerLevel serverLevel2 : this.getAllLevels()) {
@@ -666,9 +724,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     /**
      * Sets the serverRunning variable to false, in order to get the server to shut down.
      */
-    public void halt(boolean waitForServer) {
+    public void halt(boolean waitForShutdown) {
         this.running = false;
-        if (waitForServer) {
+        if (waitForShutdown) {
             try {
                 this.serverThread.join();
             } catch (InterruptedException interruptedException) {
@@ -757,10 +815,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             } catch (Throwable throwable4) {
                 LOGGER.error("Exception stopping the server", throwable4);
             } finally {
-                if (this.services.profileCache() != null) {
-                    this.services.profileCache().clearExecutor();
-                }
-
                 this.onServerExit();
             }
         }
@@ -837,10 +891,18 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         super.managedBlock(() -> throwIfFatalException() && isDone.getAsBoolean());
     }
 
+    public NotificationManager notificationManager() {
+        return this.notificationManager;
+    }
+
     /**
      * Runs all pending tasks and waits for more tasks until serverTime is reached.
      */
     protected void waitUntilNextTick() {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("scheduledPacketProcessing");
+        this.packetProcessor.processQueuedPackets();
+        profilerFiller.pop();
         this.runAllTasks();
         this.waitingForNextTick = true;
 
@@ -882,7 +944,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             return true;
         }
 
-        if (this.tickRateManager.isSprinting() || this.haveTime()) {
+        if (this.tickRateManager.isSprinting() || this.shouldRunAllTasks() || this.haveTime()) {
             for (ServerLevel serverLevel : this.getAllLevels()) {
                 if (serverLevel.getChunkSource().pollTask()) {
                     return true;
@@ -946,7 +1008,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      */
     public void tickServer(BooleanSupplier hasTimeLeft) {
         long l = Util.getNanos();
-        int i = this.pauseWhileEmptySeconds() * 20;
+        int i = this.pauseWhenEmptySeconds() * 20;
         if (i > 0) {
             if (this.playerList.getPlayerCount() == 0 && !this.tickRateManager.isSprinting()) {
                 this.emptyTicks++;
@@ -956,7 +1018,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
             if (this.emptyTicks >= i) {
                 if (this.emptyTicks == i) {
-                    LOGGER.info("Server empty for {} seconds, pausing", this.pauseWhileEmptySeconds());
+                    LOGGER.info("Server empty for {} seconds, pausing", this.pauseWhenEmptySeconds());
                     this.autoSave();
                 }
 
@@ -1033,7 +1095,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private ServerStatus buildServerStatus() {
         ServerStatus.Players players = this.buildPlayerStatus();
         return new ServerStatus(
-            Component.nullToEmpty(this.motd),
+            Component.nullToEmpty(this.getMotd()),
             Optional.of(players),
             Optional.of(ServerStatus.Version.current()),
             Optional.ofNullable(this.statusIcon),
@@ -1049,12 +1111,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         int j = Math.min(list.size(), 12);
-        ObjectArrayList<GameProfile> objectArrayList = new ObjectArrayList<>(j);
+        ObjectArrayList<NameAndId> objectArrayList = new ObjectArrayList<>(j);
         int k = Mth.nextInt(this.random, 0, list.size() - j);
 
         for (int l = 0; l < j; l++) {
             ServerPlayer serverPlayer = list.get(k + l);
-            objectArrayList.add(serverPlayer.allowsListing() ? serverPlayer.getGameProfile() : ANONYMOUS_PLAYER_PROFILE);
+            objectArrayList.add(serverPlayer.allowsListing() ? serverPlayer.nameAndId() : ANONYMOUS_PLAYER_PROFILE);
         }
 
         Util.shuffle(objectArrayList, this.random);
@@ -1067,6 +1129,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         profilerFiller.push("commandFunctions");
         this.getFunctions().tick();
         profilerFiller.popPush("levels");
+        this.updateEffectiveRespawnData();
 
         for (ServerLevel serverLevel : this.getAllLevels()) {
             profilerFiller.push(() -> serverLevel + " " + serverLevel.dimension().location());
@@ -1094,7 +1157,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.tickConnection();
         profilerFiller.popPush("players");
         this.playerList.tick();
+        profilerFiller.popPush("debugSubscribers");
+        this.debugSubscribers.tick();
         if (this.tickRateManager.runsNormally()) {
+            profilerFiller.popPush("gameTests");
             GameTestTicker.SINGLETON.tick();
         }
 
@@ -1112,6 +1178,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         profilerFiller.pop();
+    }
+
+    private void updateEffectiveRespawnData() {
+        LevelData.RespawnData respawnData = this.worldData.overworldData().getRespawnData();
+        ServerLevel serverLevel = this.findRespawnDimension();
+        this.effectiveRespawnData = serverLevel.getWorldBorderAdjustedRespawnData(respawnData);
     }
 
     public void tickConnection() {
@@ -1137,8 +1209,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         profilerFiller.pop();
     }
 
-    public boolean isLevelEnabled(Level level) {
-        return true;
+    public boolean isAllowedToEnterPortal(Level level) {
+        return level.dimension() == Level.NETHER ? this.getGameRules().getBoolean(GameRules.RULE_ALLOW_NETHER) : true;
     }
 
     public void addTickable(Runnable tickable) {
@@ -1191,14 +1263,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     @Override
     public int getPlayerCount() {
         return this.playerList.getPlayerCount();
-    }
-
-    /**
-     * Returns the maximum number of players allowed on the server.
-     */
-    @Override
-    public int getMaxPlayers() {
-        return this.playerList.getMaxPlayers();
     }
 
     /**
@@ -1301,7 +1365,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return trackingDistance;
     }
 
-    private void updateMobSpawningFlags() {
+    public void updateMobSpawningFlags() {
         for (ServerLevel serverLevel : this.getAllLevels()) {
             serverLevel.setSpawnSettings(this.isSpawningMonsters());
         }
@@ -1318,7 +1382,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public boolean isSpawningMonsters() {
-        return this.worldData.getDifficulty() != Difficulty.PEACEFUL;
+        return this.worldData.getDifficulty() != Difficulty.PEACEFUL
+            && this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+            && this.getGameRules().getBoolean(GameRules.RULE_SPAWN_MONSTERS);
     }
 
     /**
@@ -1333,6 +1399,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      */
     public void setDemo(boolean demo) {
         this.isDemo = demo;
+    }
+
+    public Map<String, String> getCodeOfConducts() {
+        return Map.of();
     }
 
     public Optional<MinecraftServer.ServerResourcePackInfo> getServerResourcePack() {
@@ -1369,25 +1439,23 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public abstract boolean isEpollEnabled();
 
     public boolean isPvpAllowed() {
-        return this.pvp;
+        return this.getGameRules().getBoolean(GameRules.RULE_PVP);
     }
 
-    public void setPvpAllowed(boolean allowPvp) {
-        this.pvp = allowPvp;
-    }
-
-    public boolean isFlightAllowed() {
-        return this.allowFlight;
-    }
-
-    public void setFlightAllowed(boolean allow) {
-        this.allowFlight = allow;
+    public boolean allowFlight() {
+        return true;
     }
 
     /**
      * Return whether command blocks are enabled.
      */
-    public abstract boolean isCommandBlockEnabled();
+    public boolean isCommandBlockEnabled() {
+        return this.getGameRules().getBoolean(GameRules.RULE_COMMAND_BLOCKS_ENABLED);
+    }
+
+    public boolean isSpawnerBlockEnabled() {
+        return this.getGameRules().getBoolean(GameRules.RULE_SPAWNER_BLOCKS_ENABLED);
+    }
 
     @Override
     public String getMotd() {
@@ -1422,6 +1490,22 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.worldData.setGameType(gameMode);
     }
 
+    public int enforceGameTypeForPlayers(@Nullable GameType gameMode) {
+        if (gameMode == null) {
+            return 0;
+        }
+
+        int i = 0;
+
+        for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
+            if (serverPlayer.setGameMode(gameMode)) {
+                i++;
+            }
+        }
+
+        return i;
+    }
+
     public ServerConnectionListener getConnection() {
         return this.connection;
     }
@@ -1442,13 +1526,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.tickCount;
     }
 
-    /**
-     * Return the spawn protection area's size.
-     */
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     public boolean isUnderSpawnProtection(ServerLevel level, BlockPos pos, Player player) {
         return false;
     }
@@ -1465,7 +1542,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.proxy;
     }
 
-    public int getPlayerIdleTimeout() {
+    public int playerIdleTimeout() {
         return this.playerIdleTimeout;
     }
 
@@ -1473,22 +1550,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.playerIdleTimeout = idleTimeout;
     }
 
-    public MinecraftSessionService getSessionService() {
-        return this.services.sessionService();
-    }
-
-    @Nullable
-    public SignatureValidator getProfileKeySignatureValidator() {
-        return this.services.profileKeySignatureValidator();
-    }
-
-    public GameProfileRepository getProfileRepository() {
-        return this.services.profileRepository();
-    }
-
-    @Nullable
-    public GameProfileCache getProfileCache() {
-        return this.services.profileCache();
+    public Services services() {
+        return this.services;
     }
 
     @Nullable
@@ -1540,10 +1603,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public DataFixer getFixerUpper() {
         return this.fixerUpper;
-    }
-
-    public int getSpawnRadius(@Nullable ServerLevel level) {
-        return level != null ? level.getGameRules().getInt(GameRules.RULE_SPAWN_RADIUS) : 10;
     }
 
     public ServerAdvancementManager getAdvancements() {
@@ -1710,17 +1769,17 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private static DataPackConfig getSelectedPacks(PackRepository packRepository, boolean safeMode) {
         Collection<String> collection = packRepository.getSelectedIds();
         List<String> list = ImmutableList.copyOf(collection);
-        List<String> list2 = safeMode ? packRepository.getAvailableIds().stream().filter(packId -> !collection.contains(packId)).toList() : List.of();
+        List<String> list2 = safeMode ? packRepository.getAvailableIds().stream().filter(string -> !collection.contains(string)).toList() : List.of();
         return new DataPackConfig(list, list2);
     }
 
-    public void kickUnlistedPlayers(CommandSourceStack commandSource) {
-        if (this.isEnforceWhitelist()) {
-            PlayerList playerList = commandSource.getServer().getPlayerList();
+    public void kickUnlistedPlayers() {
+        if (this.isEnforceWhitelist() && this.isUsingWhitelist()) {
+            PlayerList playerList = this.getPlayerList();
             UserWhiteList userWhiteList = playerList.getWhiteList();
 
             for (ServerPlayer serverPlayer : Lists.newArrayList(playerList.getPlayers())) {
-                if (!userWhiteList.isWhiteListed(serverPlayer.getGameProfile())) {
+                if (!userWhiteList.isWhiteListed(serverPlayer.nameAndId())) {
                     serverPlayer.connection.disconnect(Component.translatable("multiplayer.disconnect.not_whitelisted"));
                 }
             }
@@ -1736,10 +1795,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public CommandSourceStack createCommandSourceStack() {
-        ServerLevel serverLevel = this.overworld();
+        ServerLevel serverLevel = this.findRespawnDimension();
         return new CommandSourceStack(
             this,
-            serverLevel == null ? Vec3.ZERO : Vec3.atLowerCornerOf(serverLevel.getSharedSpawnPos()),
+            serverLevel == null ? Vec3.ZERO : Vec3.atLowerCornerOf(this.getRespawnData().pos()),
             Vec2.ZERO,
             serverLevel,
             4,
@@ -1748,6 +1807,27 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this,
             null
         );
+    }
+
+    public ServerLevel findRespawnDimension() {
+        LevelData.RespawnData respawnData = this.getWorldData().overworldData().getRespawnData();
+        ResourceKey<Level> resourceKey = respawnData.dimension();
+        ServerLevel serverLevel = this.getLevel(resourceKey);
+        return serverLevel != null ? serverLevel : this.overworld();
+    }
+
+    public void setRespawnData(LevelData.RespawnData respawnData) {
+        ServerLevelData serverLevelData = this.worldData.overworldData();
+        LevelData.RespawnData respawnData2 = serverLevelData.getRespawnData();
+        if (!respawnData2.equals(respawnData)) {
+            serverLevelData.setSpawn(respawnData);
+            this.getPlayerList().broadcastAll(new ClientboundSetDefaultSpawnPositionPacket(respawnData));
+            this.updateEffectiveRespawnData();
+        }
+    }
+
+    public LevelData.RespawnData getRespawnData() {
+        return this.effectiveRespawnData;
     }
 
     @Override
@@ -1795,6 +1875,14 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.enforceWhitelist = whitelistEnabled;
     }
 
+    public boolean isUsingWhitelist() {
+        return this.usingWhitelist;
+    }
+
+    public void setUsingWhitelist(boolean usingWhitelist) {
+        this.usingWhitelist = usingWhitelist;
+    }
+
     public float getCurrentSmoothedTickTime() {
         return this.smoothedTickTimeMillis;
     }
@@ -1811,24 +1899,24 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.tickTimesNanos;
     }
 
-    public int getProfilePermissions(GameProfile profile) {
-        if (this.getPlayerList().isOp(profile)) {
-            ServerOpListEntry serverOpListEntry = this.getPlayerList().getOps().get(profile);
+    public int getProfilePermissions(NameAndId user) {
+        if (this.getPlayerList().isOp(user)) {
+            ServerOpListEntry serverOpListEntry = this.getPlayerList().getOps().get(user);
             if (serverOpListEntry != null) {
                 return serverOpListEntry.getLevel();
-            } else if (this.isSingleplayerOwner(profile)) {
+            } else if (this.isSingleplayerOwner(user)) {
                 return 4;
             } else if (this.isSingleplayer()) {
                 return this.getPlayerList().isAllowCommandsForAllPlayers() ? 4 : 0;
             } else {
-                return this.getOperatorUserPermissionLevel();
+                return this.operatorUserPermissionLevel();
             }
         } else {
             return 0;
         }
     }
 
-    public abstract boolean isSingleplayerOwner(GameProfile profile);
+    public abstract boolean isSingleplayerOwner(NameAndId player);
 
     public void dumpServerProperties(Path path) throws IOException {
     }
@@ -2062,11 +2150,39 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return true;
     }
 
-    public void subscribeToDebugSample(ServerPlayer player, RemoteDebugSampleType sampleType) {
-    }
-
     public void handleCustomClickAction(ResourceLocation id, Optional<Tag> payload) {
         LOGGER.debug("Received custom click action {} with payload {}", id, payload.orElse(null));
+    }
+
+    public LevelLoadListener getLevelLoadListener() {
+        return this.levelLoadListener;
+    }
+
+    public boolean setAutoSave(boolean autoSave) {
+        boolean bl = false;
+
+        for (ServerLevel serverLevel : this.getAllLevels()) {
+            if (serverLevel != null && serverLevel.noSave == autoSave) {
+                serverLevel.noSave = !autoSave;
+                bl = true;
+            }
+        }
+
+        return bl;
+    }
+
+    public boolean isAutoSave() {
+        for (ServerLevel serverLevel : this.getAllLevels()) {
+            if (serverLevel != null && !serverLevel.noSave) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void onGameRuleChanged(String gameRule, GameRules.Value<?> value) {
+        this.notificationManager().onGameRuleChanged(gameRule, value);
     }
 
     public boolean acceptsTransfers() {
@@ -2130,8 +2246,16 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return ServerLinks.EMPTY;
     }
 
-    protected int pauseWhileEmptySeconds() {
+    protected int pauseWhenEmptySeconds() {
         return 0;
+    }
+
+    public PacketProcessor packetProcessor() {
+        return this.packetProcessor;
+    }
+
+    public ServerDebugSubscribers debugSubscribers() {
+        return this.debugSubscribers;
     }
 
     record ReloadableResources(CloseableResourceManager resourceManager, ReloadableServerResources managers) implements AutoCloseable {

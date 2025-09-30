@@ -143,7 +143,7 @@ public class StructuresBecomeConfiguredFix extends DataFix {
             if (!dynamic3.get("id").asString("INVALID").equals("INVALID")) {
                 Dynamic<?> dynamic4 = this.findUpdatedStructureType((Dynamic<?>)dynamic2, data);
                 if (dynamic4 == null) {
-                    LOGGER.warn("Encountered unknown structure in datafixer: " + dynamic2.asString("<missing key>"));
+                    LOGGER.warn("Encountered unknown structure in datafixer: {}", dynamic2.asString("<missing key>"));
                 } else {
                     hashMap.computeIfAbsent(dynamic4, dynamic3x -> dynamic3.set("id", dynamic4));
                 }
@@ -160,7 +160,7 @@ public class StructuresBecomeConfiguredFix extends DataFix {
                 if (dynamic3.asLongStream().count() != 0L) {
                     Dynamic<?> dynamic4 = this.findUpdatedStructureType((Dynamic<?>)dynamic2, data);
                     if (dynamic4 == null) {
-                        LOGGER.warn("Encountered unknown structure in datafixer: " + dynamic2.asString("<missing key>"));
+                        LOGGER.warn("Encountered unknown structure in datafixer: {}", dynamic2.asString("<missing key>"));
                     } else {
                         hashMap.compute(
                             dynamic4,

@@ -158,11 +158,9 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
             }
 
             @Override
-            public void render(
-                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
-            ) {
-                guiGraphics.drawString(DetailsScreen.this.minecraft.font, this.packId, left, top, -1);
-                this.splitMessage.renderLeftAligned(guiGraphics, left, top + 12, 9, -1);
+            public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovering, float partialTick) {
+                guiGraphics.drawString(DetailsScreen.this.minecraft.font, this.packId, this.getContentX(), this.getContentY(), -1);
+                this.splitMessage.render(guiGraphics, MultiLineLabel.Align.LEFT, this.getContentX(), this.getContentY() + 12, 9, true, -1);
             }
 
             @Override

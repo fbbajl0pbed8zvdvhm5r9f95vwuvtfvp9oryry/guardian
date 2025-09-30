@@ -39,7 +39,7 @@ public interface LoggedChatMessage extends LoggedChatEvent {
     record Player(GameProfile profile, PlayerChatMessage message, ChatTrustLevel trustLevel) implements LoggedChatMessage {
         public static final MapCodec<LoggedChatMessage.Player> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ExtraCodecs.GAME_PROFILE.fieldOf("profile").forGetter(LoggedChatMessage.Player::profile),
+                    ExtraCodecs.AUTHLIB_GAME_PROFILE.fieldOf("profile").forGetter(LoggedChatMessage.Player::profile),
                     PlayerChatMessage.MAP_CODEC.forGetter(LoggedChatMessage.Player::message),
                     ChatTrustLevel.CODEC.optionalFieldOf("trust_level", ChatTrustLevel.SECURE).forGetter(LoggedChatMessage.Player::trustLevel)
                 )
@@ -61,12 +61,12 @@ public interface LoggedChatMessage extends LoggedChatEvent {
         public Component toNarrationComponent() {
             Component component = this.toContentComponent();
             Component component2 = this.getTimeComponent();
-            return Component.translatable("gui.chatSelection.message.narrate", this.profile.getName(), component, component2);
+            return Component.translatable("gui.chatSelection.message.narrate", this.profile.name(), component, component2);
         }
 
         public Component toHeadingComponent() {
             Component component = this.getTimeComponent();
-            return Component.translatable("gui.chatSelection.heading", this.profile.getName(), component);
+            return Component.translatable("gui.chatSelection.heading", this.profile.name(), component);
         }
 
         private Component getTimeComponent() {
@@ -80,7 +80,7 @@ public interface LoggedChatMessage extends LoggedChatEvent {
         }
 
         public UUID profileId() {
-            return this.profile.getId();
+            return this.profile.id();
         }
 
         @Override

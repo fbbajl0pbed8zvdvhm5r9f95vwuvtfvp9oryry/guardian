@@ -6,11 +6,16 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 
 @Environment(EnvType.CLIENT)
-public abstract class SkullModelBase extends Model {
+public abstract class SkullModelBase extends Model<SkullModelBase.State> {
     public SkullModelBase(ModelPart root) {
         super(root, RenderType::entityTranslucent);
     }
 
-    public abstract void setupAnim(float mouthAnimation, float yRot, float xRot);
+    @Environment(EnvType.CLIENT)
+    public static class State {
+        public float animationPos;
+        public float yRot;
+        public float xRot;
+    }
 }
 

@@ -34,7 +34,7 @@ public class SheepRenderer extends AgeableMobRenderer<Sheep, SheepRenderState, S
         sheepRenderState.headEatPositionScale = sheep.getHeadEatPositionScale(f);
         sheepRenderState.isSheared = sheep.isSheared();
         sheepRenderState.woolColor = sheep.getColor();
-        sheepRenderState.id = sheep.getId();
+        sheepRenderState.isJebSheep = checkMagicName(sheep, "jeb_");
     }
 }
 

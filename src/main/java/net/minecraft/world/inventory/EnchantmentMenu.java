@@ -185,7 +185,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
             });
             return true;
         } else {
-            Util.logAndPauseIfInIde(player.getName() + " pressed invalid button id: " + id);
+            Util.logAndPauseIfInIde(player.getPlainTextName() + " pressed invalid button id: " + id);
             return false;
         }
     }

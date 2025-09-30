@@ -86,7 +86,7 @@ public class WorkAtComposter extends WorkAtPoi {
                 simpleContainer.removeItemType(Items.WHEAT, m);
                 ItemStack itemStack = simpleContainer.addItem(new ItemStack(Items.BREAD, l));
                 if (!itemStack.isEmpty()) {
-                    villager.spawnAtLocation(level, itemStack, (float)0.5F);
+                    villager.spawnAtLocation(level, itemStack, 0.5F);
                 }
             }
         }

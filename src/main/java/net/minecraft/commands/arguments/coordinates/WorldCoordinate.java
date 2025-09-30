@@ -5,17 +5,10 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.network.chat.Component;
 
-public class WorldCoordinate {
+public record WorldCoordinate(boolean relative, double value) {
     private static final char PREFIX_RELATIVE = '~';
     public static final SimpleCommandExceptionType ERROR_EXPECTED_DOUBLE = new SimpleCommandExceptionType(Component.translatable("argument.pos.missing.double"));
     public static final SimpleCommandExceptionType ERROR_EXPECTED_INT = new SimpleCommandExceptionType(Component.translatable("argument.pos.missing.int"));
-    private final boolean relative;
-    private final double value;
-
-    public WorldCoordinate(boolean relative, double value) {
-        this.relative = relative;
-        this.value = value;
-    }
 
     public double get(double coord) {
         return this.relative ? this.value + coord : this.value;
@@ -75,24 +68,6 @@ public class WorldCoordinate {
         }
 
         return bl;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        } else if (!(other instanceof WorldCoordinate worldCoordinate)) {
-            return false;
-        } else {
-            return this.relative != worldCoordinate.relative ? false : Double.compare(worldCoordinate.value, this.value) == 0;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        int i = this.relative ? 1 : 0;
-        long l = Double.doubleToLongBits(this.value);
-        return 31 * i + (int)(l ^ l >>> 32);
     }
 
     public boolean isRelative() {

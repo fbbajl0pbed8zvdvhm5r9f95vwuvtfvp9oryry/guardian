@@ -9,9 +9,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.util.Mth;
-import net.minecraft.util.StringUtil;
 
 @Environment(EnvType.CLIENT)
 public class TextFieldHelper {
@@ -54,61 +54,61 @@ public class TextFieldHelper {
         minecraft.keyboardHandler.setClipboard(text);
     }
 
-    public boolean charTyped(char character) {
-        if (StringUtil.isAllowedChatCharacter(character)) {
-            this.insertText(this.getMessageFn.get(), Character.toString(character));
+    public boolean charTyped(CharacterEvent event) {
+        if (event.isAllowedChatCharacter()) {
+            this.insertText(this.getMessageFn.get(), event.codepointAsString());
         }
 
         return true;
     }
 
-    public boolean keyPressed(int key) {
-        if (Screen.isSelectAll(key)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isSelectAll()) {
             this.selectAll();
             return true;
         }
 
-        if (Screen.isCopy(key)) {
+        if (event.isCopy()) {
             this.copy();
             return true;
         }
 
-        if (Screen.isPaste(key)) {
+        if (event.isPaste()) {
             this.paste();
             return true;
         }
 
-        if (Screen.isCut(key)) {
+        if (event.isCut()) {
             this.cut();
             return true;
         }
 
-        TextFieldHelper.CursorStep cursorStep = Screen.hasControlDown() ? TextFieldHelper.CursorStep.WORD : TextFieldHelper.CursorStep.CHARACTER;
-        if (key == 259) {
+        TextFieldHelper.CursorStep cursorStep = event.hasControlDown() ? TextFieldHelper.CursorStep.WORD : TextFieldHelper.CursorStep.CHARACTER;
+        if (event.key() == 259) {
             this.removeFromCursor(-1, cursorStep);
             return true;
         }
 
-        if (key == 261) {
+        if (event.key() == 261) {
             this.removeFromCursor(1, cursorStep);
         } else {
-            if (key == 263) {
-                this.moveBy(-1, Screen.hasShiftDown(), cursorStep);
+            if (event.isLeft()) {
+                this.moveBy(-1, event.hasShiftDown(), cursorStep);
                 return true;
             }
 
-            if (key == 262) {
-                this.moveBy(1, Screen.hasShiftDown(), cursorStep);
+            if (event.isRight()) {
+                this.moveBy(1, event.hasShiftDown(), cursorStep);
                 return true;
             }
 
-            if (key == 268) {
-                this.setCursorToStart(Screen.hasShiftDown());
+            if (event.key() == 268) {
+                this.setCursorToStart(event.hasShiftDown());
                 return true;
             }
 
-            if (key == 269) {
-                this.setCursorToEnd(Screen.hasShiftDown());
+            if (event.key() == 269) {
+                this.setCursorToEnd(event.hasShiftDown());
                 return true;
             }
         }

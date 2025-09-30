@@ -12,6 +12,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.CommonComponents;
@@ -178,10 +180,10 @@ public class StructureBlockEditScreen extends Screen {
         }).bounds(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20).build());
         this.nameEdit = new EditBox(this.font, this.width / 2 - 152, 40, 300, 20, Component.translatable("structure_block.structure_name")) {
             @Override
-            public boolean charTyped(char codePoint, int modifiers) {
-                return !StructureBlockEditScreen.this.isValidCharacterForName(this.getValue(), codePoint, this.getCursorPosition())
+            public boolean charTyped(CharacterEvent event) {
+                return !StructureBlockEditScreen.this.isValidCharacterForName(this.getValue(), event.codepoint(), this.getCursorPosition())
                     ? false
-                    : super.charTyped(codePoint, modifiers);
+                    : super.charTyped(event);
             }
         };
         this.nameEdit.setMaxLength(128);
@@ -232,11 +234,6 @@ public class StructureBlockEditScreen extends Screen {
     @Override
     protected void setInitialFocus() {
         this.setInitialFocus(this.nameEdit);
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(guiGraphics);
     }
 
     @Override
@@ -410,27 +407,16 @@ public class StructureBlockEditScreen extends Screen {
         this.onCancel();
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (super.keyPressed(event)) {
             return true;
-        }
-
-        if (keyCode != 257 && keyCode != 335) {
+        } else if (event.isConfirmation()) {
+            this.onDone();
+            return true;
+        } else {
             return false;
         }
-
-        this.onDone();
-        return true;
     }
 
     /**
@@ -487,6 +473,11 @@ public class StructureBlockEditScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 }
 

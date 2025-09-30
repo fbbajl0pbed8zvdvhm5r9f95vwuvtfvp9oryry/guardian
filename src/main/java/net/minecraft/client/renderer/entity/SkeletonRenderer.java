@@ -12,7 +12,7 @@ public class SkeletonRenderer extends AbstractSkeletonRenderer<Skeleton, Skeleto
     private static final ResourceLocation SKELETON_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png");
 
     public SkeletonRenderer(EntityRendererProvider.Context context) {
-        super(context, ModelLayers.SKELETON, ModelLayers.SKELETON_INNER_ARMOR, ModelLayers.SKELETON_OUTER_ARMOR);
+        super(context, ModelLayers.SKELETON, ModelLayers.SKELETON_ARMOR);
     }
 
     public ResourceLocation getTextureLocation(SkeletonRenderState skeletonRenderState) {

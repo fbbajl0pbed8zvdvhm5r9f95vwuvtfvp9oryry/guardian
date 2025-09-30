@@ -2,22 +2,24 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PiglinHeadModel;
 import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.dragon.DragonHeadModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.SkullBlockRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.Direction;
@@ -32,7 +34,7 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity> {
+public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity, SkullBlockRenderState> {
     private final Function<SkullBlock.Type, SkullModelBase> modelByType;
     private static final Map<SkullBlock.Type, ResourceLocation> SKIN_BY_TYPE = Util.make(Maps.newHashMap(), skinByType -> {
         skinByType.put(SkullBlock.Types.SKELETON, ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png"));
@@ -43,6 +45,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         skinByType.put(SkullBlock.Types.PIGLIN, ResourceLocation.withDefaultNamespace("textures/entity/piglin/piglin.png"));
         skinByType.put(SkullBlock.Types.PLAYER, DefaultPlayerSkin.getDefaultTexture());
     });
+    private final PlayerSkinRenderCache playerSkinRenderCache;
 
     @Nullable
     public static SkullModelBase createModel(EntityModelSet modelSet, SkullBlock.Type type) {
@@ -62,40 +65,60 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
     }
 
     public SkullBlockRenderer(BlockEntityRendererProvider.Context context) {
-        EntityModelSet entityModelSet = context.getModelSet();
+        EntityModelSet entityModelSet = context.entityModelSet();
+        this.playerSkinRenderCache = context.playerSkinRenderCache();
         this.modelByType = Util.memoize(type -> createModel(entityModelSet, type));
     }
 
-    public void render(
-        SkullBlockEntity blockEntity,
-        float partialTick,
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int packedLight,
-        int packedOverlay,
-        Vec3 cameraPos
-    ) {
-        float f = blockEntity.getAnimation(partialTick);
-        BlockState blockState = blockEntity.getBlockState();
-        boolean bl = blockState.getBlock() instanceof WallSkullBlock;
-        Direction direction = bl ? blockState.getValue(WallSkullBlock.FACING) : null;
-        int i = bl ? RotationSegment.convertToSegment(direction.getOpposite()) : blockState.getValue(SkullBlock.ROTATION);
-        float g = RotationSegment.convertToDegrees(i);
-        SkullBlock.Type type = ((AbstractSkullBlock)blockState.getBlock()).getType();
-        SkullModelBase skullModelBase = this.modelByType.apply(type);
-        RenderType renderType = getRenderType(type, blockEntity.getOwnerProfile());
-        renderSkull(direction, g, f, poseStack, bufferSource, packedLight, skullModelBase, renderType);
+    public SkullBlockRenderState createRenderState() {
+        return new SkullBlockRenderState();
     }
 
-    public static void renderSkull(
+    public void extractRenderState(
+        SkullBlockEntity blockEntity,
+        SkullBlockRenderState renderState,
+        float partialTick,
+        Vec3 cameraPosition,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+    ) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
+        renderState.animationProgress = blockEntity.getAnimation(partialTick);
+        BlockState blockState = blockEntity.getBlockState();
+        boolean bl = blockState.getBlock() instanceof WallSkullBlock;
+        renderState.direction = bl ? blockState.getValue(WallSkullBlock.FACING) : null;
+        int i = bl ? RotationSegment.convertToSegment(renderState.direction.getOpposite()) : blockState.getValue(SkullBlock.ROTATION);
+        renderState.rotationDegrees = RotationSegment.convertToDegrees(i);
+        renderState.skullType = ((AbstractSkullBlock)blockState.getBlock()).getType();
+        renderState.renderType = this.resolveSkullRenderType(renderState.skullType, blockEntity);
+    }
+
+    public void submit(SkullBlockRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+        SkullModelBase skullModelBase = this.modelByType.apply(renderState.skullType);
+        submitSkull(
+            renderState.direction,
+            renderState.rotationDegrees,
+            renderState.animationProgress,
+            poseStack,
+            nodeCollector,
+            renderState.lightCoords,
+            skullModelBase,
+            renderState.renderType,
+            0,
+            renderState.breakProgress
+        );
+    }
+
+    public static void submitSkull(
         @Nullable Direction direction,
         float yRot,
-        float mouthAnimation,
+        float animationPos,
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
+        SubmitNodeCollector nodeCollector,
         int packedLight,
         SkullModelBase model,
-        RenderType renderType
+        RenderType renderType,
+        int outlineColor,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
         poseStack.pushPose();
         if (direction == null) {
@@ -106,16 +129,22 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(renderType);
-        model.setupAnim(mouthAnimation, yRot, 0.0F);
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        SkullModelBase.State state = new SkullModelBase.State();
+        state.animationPos = animationPos;
+        state.yRot = yRot;
+        nodeCollector.submitModel(model, state, poseStack, renderType, packedLight, OverlayTexture.NO_OVERLAY, outlineColor, crumblingOverlay);
         poseStack.popPose();
     }
 
-    public static RenderType getRenderType(SkullBlock.Type type, @Nullable ResolvableProfile profile) {
-        return type == SkullBlock.Types.PLAYER && profile != null
-            ? getPlayerSkinRenderType(Minecraft.getInstance().getSkinManager().getInsecureSkin(profile.gameProfile()).texture())
-            : getSkullRenderType(type, null);
+    private RenderType resolveSkullRenderType(SkullBlock.Type type, SkullBlockEntity blockEntity) {
+        if (type == SkullBlock.Types.PLAYER) {
+            ResolvableProfile resolvableProfile = blockEntity.getOwnerProfile();
+            if (resolvableProfile != null) {
+                return this.playerSkinRenderCache.getOrDefault(resolvableProfile).renderType();
+            }
+        }
+
+        return getSkullRenderType(type, null);
     }
 
     public static RenderType getSkullRenderType(SkullBlock.Type type, @Nullable ResourceLocation textureLocation) {

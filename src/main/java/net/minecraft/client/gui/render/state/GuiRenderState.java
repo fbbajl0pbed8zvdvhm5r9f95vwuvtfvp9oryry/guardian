@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.render.state;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -9,9 +10,12 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
-import org.apache.commons.lang3.mutable.MutableInt;
+import net.minecraft.client.renderer.RenderPipelines;
+import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
@@ -48,14 +52,6 @@ public class GuiRenderState {
         this.current = this.current.up;
     }
 
-    public void down() {
-        if (this.current.down == null) {
-            this.current.down = new GuiRenderState.Node(this.current);
-        }
-
-        this.current = this.current.down;
-    }
-
     public void submitItem(GuiItemRenderState renderState) {
         if (this.findAppropriateNode(renderState)) {
             this.itemModelIdentities.add(renderState.itemStackRenderState().getModelIdentity());
@@ -86,6 +82,15 @@ public class GuiRenderState {
     }
 
     private void sumbitDebugRectangleIfEnabled(@Nullable ScreenRectangle debugRectangle) {
+        if (SharedConstants.DEBUG_RENDER_UI_LAYERING_RECTANGLES && debugRectangle != null) {
+            this.up();
+            this.current
+                .submitGuiElement(
+                    new ColoredRectangleRenderState(
+                        RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(), 0, 0, 10000, 10000, 2000962815, 2000962815, debugRectangle
+                    )
+                );
+        }
     }
 
     private boolean findAppropriateNode(ScreenArea screenArea) {
@@ -158,20 +163,18 @@ public class GuiRenderState {
         return this.itemModelIdentities;
     }
 
-    public void forEachElement(GuiRenderState.LayeredElementConsumer action, GuiRenderState.TraverseRange traverseRange) {
-        MutableInt mutableInt = new MutableInt(0);
+    public void forEachElement(Consumer<GuiElementRenderState> action, GuiRenderState.TraverseRange traverseRange) {
         this.traverse(node -> {
             if (node.elementStates != null || node.glyphStates != null) {
-                int i = mutableInt.incrementAndGet();
                 if (node.elementStates != null) {
                     for (GuiElementRenderState guiElementRenderState : node.elementStates) {
-                        action.accept(guiElementRenderState, i);
+                        action.accept(guiElementRenderState);
                     }
                 }
 
                 if (node.glyphStates != null) {
                     for (GuiElementRenderState guiElementRenderState2 : node.glyphStates) {
-                        action.accept(guiElementRenderState2, i);
+                        action.accept(guiElementRenderState2);
                     }
                 }
             }
@@ -222,6 +225,10 @@ public class GuiRenderState {
     public void sortElements(Comparator<GuiElementRenderState> comparator) {
         this.traverse(node -> {
             if (node.elementStates != null) {
+                if (SharedConstants.DEBUG_SHUFFLE_UI_RENDERING_ORDER) {
+                    Collections.shuffle(node.elementStates);
+                }
+
                 node.elementStates.sort(comparator);
             }
         }, GuiRenderState.TraverseRange.ALL);
@@ -243,10 +250,6 @@ public class GuiRenderState {
     }
 
     private void traverse(GuiRenderState.Node node, Consumer<GuiRenderState.Node> action) {
-        if (node.down != null) {
-            this.traverse(node.down, action);
-        }
-
         action.accept(node);
         if (node.up != null) {
             this.traverse(node.up, action);
@@ -261,18 +264,11 @@ public class GuiRenderState {
     }
 
     @Environment(EnvType.CLIENT)
-    public interface LayeredElementConsumer {
-        void accept(GuiElementRenderState renderState, int layer);
-    }
-
-    @Environment(EnvType.CLIENT)
     static class Node {
         @Nullable
         public final GuiRenderState.Node parent;
         @Nullable
         public GuiRenderState.Node up;
-        @Nullable
-        public GuiRenderState.Node down;
         @Nullable
         public List<GuiElementRenderState> elementStates;
         @Nullable

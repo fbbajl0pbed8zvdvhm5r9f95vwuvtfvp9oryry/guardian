@@ -7,41 +7,49 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public abstract class StuckInBodyLayer<M extends PlayerModel> extends RenderLayer<PlayerRenderState, M> {
-    private final Model model;
+public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderLayer<AvatarRenderState, M> {
+    private final Model<S> model;
+    private final S modelState;
     private final ResourceLocation texture;
     private final StuckInBodyLayer.PlacementStyle placementStyle;
 
     public StuckInBodyLayer(
-        LivingEntityRenderer<?, PlayerRenderState, M> renderer, Model model, ResourceLocation texture, StuckInBodyLayer.PlacementStyle placementStyle
+        LivingEntityRenderer<?, AvatarRenderState, M> renderer,
+        Model<S> model,
+        S modelState,
+        ResourceLocation texture,
+        StuckInBodyLayer.PlacementStyle placementStyle
     ) {
         super(renderer);
         this.model = model;
+        this.modelState = modelState;
         this.texture = texture;
         this.placementStyle = placementStyle;
     }
 
-    protected abstract int numStuck(PlayerRenderState renderState);
+    protected abstract int numStuck(AvatarRenderState renderState);
 
-    private void renderStuckItem(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, float x, float y, float z) {
+    private void submitStuckItem(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, float x, float y, float z, int outlineColor) {
         float f = Mth.sqrt(x * x + z * z);
         float g = (float)(Math.atan2(x, z) * 180.0F / (float)Math.PI);
         float h = (float)(Math.atan2(y, f) * 180.0F / (float)Math.PI);
         poseStack.mulPose(Axis.YP.rotationDegrees(g - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(h));
-        this.model.renderToBuffer(poseStack, bufferSource.getBuffer(this.model.renderType(this.texture)), packedLight, OverlayTexture.NO_OVERLAY);
+        nodeCollector.submitModel(
+            this.model, this.modelState, poseStack, this.model.renderType(this.texture), packedLight, OverlayTexture.NO_OVERLAY, outlineColor, null
+        );
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, PlayerRenderState renderState, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, AvatarRenderState renderState, float yRot, float xRot) {
         int i = this.numStuck(renderState);
         if (i > 0) {
             RandomSource randomSource = RandomSource.create(renderState.id);
@@ -71,7 +79,9 @@ public abstract class StuckInBodyLayer<M extends PlayerModel> extends RenderLaye
                 poseStack.translate(
                     Mth.lerp(f, cube.minX, cube.maxX) / 16.0F, Mth.lerp(g, cube.minY, cube.maxY) / 16.0F, Mth.lerp(h, cube.minZ, cube.maxZ) / 16.0F
                 );
-                this.renderStuckItem(poseStack, bufferSource, packedLight, -(f * 2.0F - 1.0F), -(g * 2.0F - 1.0F), -(h * 2.0F - 1.0F));
+                this.submitStuckItem(
+                    poseStack, nodeCollector, packedLight, -(f * 2.0F - 1.0F), -(g * 2.0F - 1.0F), -(h * 2.0F - 1.0F), renderState.outlineColor
+                );
                 poseStack.popPose();
             }
         }

@@ -1,6 +1,5 @@
 package net.minecraft.server.commands;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -12,6 +11,7 @@ import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.UserBanList;
 import net.minecraft.server.players.UserBanListEntry;
 
@@ -41,21 +41,21 @@ public class BanPlayerCommands {
         );
     }
 
-    private static int banPlayers(CommandSourceStack source, Collection<GameProfile> gameProfiles, @Nullable Component reason) throws CommandSyntaxException {
+    private static int banPlayers(CommandSourceStack source, Collection<NameAndId> gameProfiles, @Nullable Component reason) throws CommandSyntaxException {
         UserBanList userBanList = source.getServer().getPlayerList().getBans();
         int i = 0;
 
-        for (GameProfile gameProfile : gameProfiles) {
-            if (!userBanList.isBanned(gameProfile)) {
+        for (NameAndId nameAndId : gameProfiles) {
+            if (!userBanList.isBanned(nameAndId)) {
                 UserBanListEntry userBanListEntry = new UserBanListEntry(
-                    gameProfile, null, source.getTextName(), null, reason == null ? null : reason.getString()
+                    nameAndId, null, source.getTextName(), null, reason == null ? null : reason.getString()
                 );
                 userBanList.add(userBanListEntry);
                 i++;
                 source.sendSuccess(
-                    () -> Component.translatable("commands.ban.success", Component.literal(gameProfile.getName()), userBanListEntry.getReason()), true
+                    () -> Component.translatable("commands.ban.success", Component.literal(nameAndId.name()), userBanListEntry.getReasonMessage()), true
                 );
-                ServerPlayer serverPlayer = source.getServer().getPlayerList().getPlayer(gameProfile.getId());
+                ServerPlayer serverPlayer = source.getServer().getPlayerList().getPlayer(nameAndId.id());
                 if (serverPlayer != null) {
                     serverPlayer.connection.disconnect(Component.translatable("multiplayer.disconnect.banned"));
                 }

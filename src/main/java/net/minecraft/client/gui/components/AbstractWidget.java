@@ -17,6 +17,8 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -120,80 +122,51 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         renderScrollingString(guiGraphics, font, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
     }
 
-    public void onClick(double mouseX, double mouseY) {
+    public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
     }
 
-    public void onRelease(double mouseX, double mouseY) {
+    public void onRelease(MouseButtonEvent event) {
     }
 
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
+    protected void onDrag(MouseButtonEvent event, double mouseX, double mouseY) {
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.active && this.visible) {
-            if (this.isValidClickButton(button)) {
-                boolean bl = this.isMouseOver(mouseX, mouseY);
-                if (bl) {
-                    this.playDownSound(Minecraft.getInstance().getSoundManager());
-                    this.onClick(mouseX, mouseY);
-                    return true;
-                }
-            }
-
-            return false;
-        } else {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (!this.isActive()) {
             return false;
         }
+
+        if (this.isValidClickButton(event.buttonInfo())) {
+            boolean bl = this.isMouseOver(event.x(), event.y());
+            if (bl) {
+                this.playDownSound(Minecraft.getInstance().getSoundManager());
+                this.onClick(event, isDoubleClick);
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    /**
-     * Called when a mouse button is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was released.
-     */
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (this.isValidClickButton(button)) {
-            this.onRelease(mouseX, mouseY);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (this.isValidClickButton(event.buttonInfo())) {
+            this.onRelease(event);
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean isValidClickButton(int button) {
-        return button == 0;
+    protected boolean isValidClickButton(MouseButtonInfo buttonInfo) {
+        return buttonInfo.button() == 0;
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (this.isValidClickButton(button)) {
-            this.onDrag(mouseX, mouseY, dragX, dragY);
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
+        if (this.isValidClickButton(event.buttonInfo())) {
+            this.onDrag(event, mouseX, mouseY);
             return true;
         } else {
             return false;
@@ -210,7 +183,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
-        if (!this.active || !this.visible) {
+        if (!this.isActive()) {
             return null;
         } else {
             return !this.isFocused() ? ComponentPath.leaf(this) : null;
@@ -227,7 +200,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
      */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.active && this.visible && this.areCoordinatesInRectangle(mouseX, mouseY);
+        return this.isActive() && this.areCoordinatesInRectangle(mouseX, mouseY);
     }
 
     public void playDownSound(SoundManager handler) {

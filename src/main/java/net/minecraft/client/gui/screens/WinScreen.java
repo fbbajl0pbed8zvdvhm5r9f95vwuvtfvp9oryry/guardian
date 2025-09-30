@@ -19,8 +19,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -89,52 +90,34 @@ public class WinScreen extends Screen {
         }
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 265) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isUp()) {
             this.direction = -1;
-        } else if (keyCode == 341 || keyCode == 345) {
-            this.speedupModifiers.add(keyCode);
-        } else if (keyCode == 32) {
+        } else if (event.key() == 341 || event.key() == 345) {
+            this.speedupModifiers.add(event.key());
+        } else if (event.key() == 32) {
             this.speedupActive = true;
         }
 
         this.scrollSpeed = this.calculateScrollSpeed();
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
-    /**
-     * Called when a keyboard key is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the released key.
-     * @param scanCode the scan code of the released key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 265) {
+    public boolean keyReleased(KeyEvent event) {
+        if (event.isUp()) {
             this.direction = 1;
         }
 
-        if (keyCode == 32) {
+        if (event.key() == 32) {
             this.speedupActive = false;
-        } else if (keyCode == 341 || keyCode == 345) {
-            this.speedupModifiers.remove(keyCode);
+        } else if (event.key() == 341 || event.key() == 345) {
+            this.speedupModifiers.remove(event.key());
         }
 
         this.scrollSpeed = this.calculateScrollSpeed();
-        return super.keyReleased(keyCode, scanCode, modifiers);
+        return super.keyReleased(event);
     }
 
     @Override
@@ -315,8 +298,8 @@ public class WinScreen extends Screen {
         if (this.poem) {
             TextureManager textureManager = Minecraft.getInstance().getTextureManager();
             TextureSetup textureSetup = TextureSetup.doubleTexture(
-                textureManager.getTexture(TheEndPortalRenderer.END_SKY_LOCATION).getTextureView(),
-                textureManager.getTexture(TheEndPortalRenderer.END_PORTAL_LOCATION).getTextureView()
+                textureManager.getTexture(AbstractEndPortalRenderer.END_SKY_LOCATION).getTextureView(),
+                textureManager.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION).getTextureView()
             );
             guiGraphics.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
         } else {
@@ -333,6 +316,11 @@ public class WinScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return !this.poem;
+    }
+
+    @Override
+    public boolean isAllowedInPortal() {
+        return true;
     }
 
     @Override

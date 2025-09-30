@@ -146,6 +146,10 @@ public abstract class Settings<T extends Settings<T>> {
         return this.getMutable(key, wrapNumberDeserializer(Integer::parseInt), defaultValue);
     }
 
+    protected Settings<T>.MutableValue<String> getMutable(String key, String defaultValue) {
+        return this.getMutable(key, String::new, defaultValue);
+    }
+
     protected int get(String key, UnaryOperator<Integer> modifier, int defaultValue) {
         return this.get(key, wrapNumberDeserializer(Integer::parseInt), modifier, Objects::toString, defaultValue);
     }

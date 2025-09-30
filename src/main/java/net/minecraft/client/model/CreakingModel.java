@@ -1,6 +1,6 @@
 package net.minecraft.client.model;
 
-import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.animation.KeyframeAnimation;
@@ -15,24 +15,21 @@ import net.minecraft.client.renderer.entity.state.CreakingRenderState;
 
 @Environment(EnvType.CLIENT)
 public class CreakingModel extends EntityModel<CreakingRenderState> {
-    public static final List<ModelPart> NO_PARTS = List.of();
     private final ModelPart head;
-    private final List<ModelPart> headParts;
     private final KeyframeAnimation walkAnimation;
     private final KeyframeAnimation attackAnimation;
     private final KeyframeAnimation invulnerableAnimation;
     private final KeyframeAnimation deathAnimation;
 
-    public CreakingModel(ModelPart root) {
-        super(root);
-        ModelPart modelPart = root.getChild("root");
-        ModelPart modelPart2 = modelPart.getChild("upper_body");
-        this.head = modelPart2.getChild("head");
-        this.headParts = List.of(this.head);
-        this.walkAnimation = CreakingAnimation.CREAKING_WALK.bake(modelPart);
-        this.attackAnimation = CreakingAnimation.CREAKING_ATTACK.bake(modelPart);
-        this.invulnerableAnimation = CreakingAnimation.CREAKING_INVULNERABLE.bake(modelPart);
-        this.deathAnimation = CreakingAnimation.CREAKING_DEATH.bake(modelPart);
+    public CreakingModel(ModelPart modelPart) {
+        super(modelPart);
+        ModelPart modelPart2 = modelPart.getChild("root");
+        ModelPart modelPart3 = modelPart2.getChild("upper_body");
+        this.head = modelPart3.getChild("head");
+        this.walkAnimation = CreakingAnimation.CREAKING_WALK.bake(modelPart2);
+        this.attackAnimation = CreakingAnimation.CREAKING_ATTACK.bake(modelPart2);
+        this.invulnerableAnimation = CreakingAnimation.CREAKING_INVULNERABLE.bake(modelPart2);
+        this.deathAnimation = CreakingAnimation.CREAKING_DEATH.bake(modelPart2);
     }
 
     private static MeshDefinition createMesh() {
@@ -106,21 +103,23 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(CreakingRenderState renderState) {
-        super.setupAnim(renderState);
-        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
-        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
-        if (renderState.canMove) {
-            this.walkAnimation.applyWalk(renderState.walkAnimationPos, renderState.walkAnimationSpeed, 1.0F, 1.0F);
-        }
-
-        this.attackAnimation.apply(renderState.attackAnimationState, renderState.ageInTicks);
-        this.invulnerableAnimation.apply(renderState.invulnerabilityAnimationState, renderState.ageInTicks);
-        this.deathAnimation.apply(renderState.deathAnimationState, renderState.ageInTicks);
+    public static LayerDefinition createEyesLayer() {
+        MeshDefinition meshDefinition = createMesh();
+        meshDefinition.getRoot().retainExactParts(Set.of("head"));
+        return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public List<ModelPart> getHeadModelParts(CreakingRenderState renderState) {
-        return !renderState.eyesGlowing ? NO_PARTS : this.headParts;
+    public void setupAnim(CreakingRenderState creakingRenderState) {
+        super.setupAnim(creakingRenderState);
+        this.head.xRot = creakingRenderState.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = creakingRenderState.yRot * (float) (Math.PI / 180.0);
+        if (creakingRenderState.canMove) {
+            this.walkAnimation.applyWalk(creakingRenderState.walkAnimationPos, creakingRenderState.walkAnimationSpeed, 1.0F, 1.0F);
+        }
+
+        this.attackAnimation.apply(creakingRenderState.attackAnimationState, creakingRenderState.ageInTicks);
+        this.invulnerableAnimation.apply(creakingRenderState.invulnerabilityAnimationState, creakingRenderState.ageInTicks);
+        this.deathAnimation.apply(creakingRenderState.deathAnimationState, creakingRenderState.ageInTicks);
     }
 }
 
