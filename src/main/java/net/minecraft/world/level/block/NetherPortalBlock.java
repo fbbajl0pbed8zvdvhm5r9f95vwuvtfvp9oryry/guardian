@@ -106,7 +106,9 @@ public class NetherPortalBlock extends Block implements Portal {
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+    protected void entityInside(
+        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+    ) {
         if (entity.canUsePortal(false)) {
             entity.setAsInsidePortal(this, blockPos);
         }

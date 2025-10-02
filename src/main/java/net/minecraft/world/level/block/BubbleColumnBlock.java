@@ -48,13 +48,17 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
-        BlockState blockState2 = level.getBlockState(blockPos.above());
-        boolean bl = blockState2.getCollisionShape(level, blockPos).isEmpty() && blockState2.getFluidState().isEmpty();
+    protected void entityInside(
+        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+    ) {
         if (bl) {
-            entity.onAboveBubbleColumn(blockState.getValue(DRAG_DOWN), blockPos);
-        } else {
-            entity.onInsideBubbleColumn(blockState.getValue(DRAG_DOWN));
+            BlockState blockState2 = level.getBlockState(blockPos.above());
+            boolean bl2 = blockState2.getCollisionShape(level, blockPos).isEmpty() && blockState2.getFluidState().isEmpty();
+            if (bl2) {
+                entity.onAboveBubbleColumn(blockState.getValue(DRAG_DOWN), blockPos);
+            } else {
+                entity.onInsideBubbleColumn(blockState.getValue(DRAG_DOWN));
+            }
         }
     }
 

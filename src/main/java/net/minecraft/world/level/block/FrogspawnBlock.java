@@ -89,7 +89,9 @@ public class FrogspawnBlock extends Block {
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+    protected void entityInside(
+        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+    ) {
         if (entity.getType().equals(EntityType.FALLING_BLOCK)) {
             this.destroyBlock(level, blockPos);
         }

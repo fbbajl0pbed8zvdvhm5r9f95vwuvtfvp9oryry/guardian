@@ -60,14 +60,16 @@ public class HoneyBlock extends HalfTransparentBlock {
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+    protected void entityInside(
+        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+    ) {
         if (this.isSlidingDown(blockPos, entity)) {
             this.maybeDoSlideAchievement(entity, blockPos);
             this.doSlideMovement(entity);
             this.maybeDoSlideEffects(level, entity);
         }
 
-        super.entityInside(blockState, level, blockPos, entity, insideBlockEffectApplier);
+        super.entityInside(blockState, level, blockPos, entity, insideBlockEffectApplier, bl);
     }
 
     private static double getOldDeltaY(double d) {
