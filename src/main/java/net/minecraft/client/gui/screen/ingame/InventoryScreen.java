@@ -8,7 +8,7 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenPos;
-import net.minecraft.client.gui.screen.recipebook.AbstractCraftingRecipeBookWidget;
+import net.minecraft.client.gui.screen.recipebook.CraftingRecipeBookWidget;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -30,7 +30,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
     public InventoryScreen(PlayerEntity player) {
         super(
             player.playerScreenHandler,
-            new AbstractCraftingRecipeBookWidget(player.playerScreenHandler),
+            new CraftingRecipeBookWidget(player.playerScreenHandler),
             player.getInventory(),
             Text.translatable("container.crafting")
         );

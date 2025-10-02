@@ -227,7 +227,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
     protected void writeCustomData(WriteView view) {
         super.writeCustomData(view);
         view.put("CollarColor", DyeColor.INDEX_CODEC, this.getCollarColor());
-        Variants.writeVariantToNbt(view, this.getVariant());
+        Variants.writeData(view, this.getVariant());
         this.writeAngerToData(view);
         this.getSoundVariant()
             .getKey()
@@ -239,7 +239,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        Variants.readVariantFromNbt(view, RegistryKeys.WOLF_VARIANT).ifPresent(this::setVariant);
+        Variants.fromData(view, RegistryKeys.WOLF_VARIANT).ifPresent(this::setVariant);
         this.setCollarColor(view.read("CollarColor", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLLAR_COLOR));
         this.readAngerFromData(this.getEntityWorld(), view);
         view.read("sound_variant", RegistryKey.createCodec(RegistryKeys.WOLF_SOUND_VARIANT))

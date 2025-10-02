@@ -80,7 +80,7 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
 
     @Override
     public boolean canStayAttached() {
-        if (!this.getEntityWorld().isSpaceEmpty(this)) {
+        if (!this.getEntityWorld().isSpaceEmpty(this, this.method_74963())) {
             return false;
         }
 
@@ -101,7 +101,11 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
             boolean bl3 = entity.getHorizontalFacing() == this.getHorizontalFacing();
             return entity != this && (bl2 || bl3);
         };
-        return !this.getEntityWorld().hasEntities(TypeFilter.instanceOf(AbstractDecorationEntity.class), this.getBoundingBox(), predicate);
+        return !this.getEntityWorld().hasEntities(TypeFilter.instanceOf(AbstractDecorationEntity.class), this.method_74963(), predicate);
+    }
+
+    protected Box method_74963() {
+        return this.getBoundingBox();
     }
 
     public abstract void onPlace();

@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenPos;
-import net.minecraft.client.gui.screen.recipebook.AbstractFurnaceRecipeBookWidget;
+import net.minecraft.client.gui.screen.recipebook.FurnaceRecipeBookWidget;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookWidget;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.AbstractFurnaceScreenHandler;
@@ -30,7 +30,7 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceScreenHandl
         Identifier burnProgressTexture,
         List<RecipeBookWidget.Tab> recipeBookTabs
     ) {
-        super(handler, new AbstractFurnaceRecipeBookWidget(handler, toggleCraftableButtonText, recipeBookTabs), playerInventory, title);
+        super(handler, new FurnaceRecipeBookWidget(handler, toggleCraftableButtonText, recipeBookTabs), playerInventory, title);
         this.background = background;
         this.litProgressTexture = litProgressTexture;
         this.burnProgressTexture = burnProgressTexture;

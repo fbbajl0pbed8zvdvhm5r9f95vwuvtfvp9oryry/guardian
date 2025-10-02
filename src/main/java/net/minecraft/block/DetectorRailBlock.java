@@ -48,7 +48,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
         if (!world.isClient()) {
             if (!state.get(POWERED)) {
                 this.updatePoweredStatus(world, pos, state);

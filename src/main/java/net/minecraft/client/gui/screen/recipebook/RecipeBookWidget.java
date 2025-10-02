@@ -212,10 +212,13 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
         this.sendBookDataPacket();
     }
 
-    protected abstract boolean isValid(Slot slot);
+    /**
+     * {@return whether a slot is involved in crafting for this recipe book widget's recipes}
+     */
+    protected abstract boolean isCraftingSlot(Slot slot);
 
     public void onMouseClick(@Nullable Slot slot) {
-        if (slot != null && this.isValid(slot)) {
+        if (slot != null && this.isCraftingSlot(slot)) {
             this.selectedRecipeId = null;
             this.ghostRecipe.clear();
             if (this.isOpen()) {

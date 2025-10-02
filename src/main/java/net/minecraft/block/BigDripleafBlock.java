@@ -182,7 +182,7 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
     }
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
         if (!world.isClient()) {
             if (state.get(TILT) == Tilt.NONE && isEntityAbove(pos, entity) && !world.isReceivingRedstonePower(pos)) {
                 this.changeTilt(state, world, pos, Tilt.UNSTABLE, null);

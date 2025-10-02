@@ -92,7 +92,7 @@ public abstract class ThrownEntity extends ProjectileEntity {
             for (BlockPos blockPos : BlockPos.iterate(this.getBoundingBox())) {
                 BlockState blockState = this.getEntityWorld().getBlockState(blockPos);
                 if (blockState.isOf(Blocks.BUBBLE_COLUMN)) {
-                    blockState.onEntityCollision(this.getEntityWorld(), blockPos, this, EntityCollisionHandler.DUMMY);
+                    blockState.onEntityCollision(this.getEntityWorld(), blockPos, this, EntityCollisionHandler.DUMMY, true);
                 }
             }
         }

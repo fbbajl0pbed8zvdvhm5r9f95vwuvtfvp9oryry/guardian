@@ -27,7 +27,7 @@ public class ShapelessRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     private final RecipeCategory category;
     private final ItemStack output;
     private final List<Ingredient> inputs = new ArrayList<>();
-    private final Map<String, AdvancementCriterion<?>> advancementBuilder = new LinkedHashMap<>();
+    private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
     @Nullable
     private String group;
 
@@ -78,7 +78,7 @@ public class ShapelessRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     }
 
     public ShapelessRecipeJsonBuilder criterion(String string, AdvancementCriterion<?> advancementCriterion) {
-        this.advancementBuilder.put(string, advancementCriterion);
+        this.criteria.put(string, advancementCriterion);
         return this;
     }
 
@@ -99,7 +99,7 @@ public class ShapelessRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
             .criterion("has_the_recipe", RecipeUnlockedCriterion.create(recipeKey))
             .rewards(AdvancementRewards.Builder.recipe(recipeKey))
             .criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
-        this.advancementBuilder.forEach(builder::criterion);
+        this.criteria.forEach(builder::criterion);
         ShapelessRecipe shapelessRecipe = new ShapelessRecipe(
             Objects.requireNonNullElse(this.group, ""), CraftingRecipeJsonBuilder.toCraftingCategory(this.category), this.output, this.inputs
         );
@@ -107,7 +107,7 @@ public class ShapelessRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     }
 
     private void validate(RegistryKey<Recipe<?>> recipeKey) {
-        if (this.advancementBuilder.isEmpty()) {
+        if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + recipeKey.getValue());
         }
     }

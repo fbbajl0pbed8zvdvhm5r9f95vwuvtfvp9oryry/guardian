@@ -19,8 +19,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.context.ContextParameterMap;
 
 @Environment(EnvType.CLIENT)
-public class AbstractCraftingRecipeBookWidget extends RecipeBookWidget<AbstractCraftingScreenHandler> {
-    private static final ButtonTextures TEXTURES = new ButtonTextures(
+public class CraftingRecipeBookWidget extends RecipeBookWidget<AbstractCraftingScreenHandler> {
+    private static final ButtonTextures FILTER_BUTTON_TEXTURES = new ButtonTextures(
         Identifier.ofVanilla("recipe_book/filter_enabled"),
         Identifier.ofVanilla("recipe_book/filter_disabled"),
         Identifier.ofVanilla("recipe_book/filter_enabled_highlighted"),
@@ -35,12 +35,12 @@ public class AbstractCraftingRecipeBookWidget extends RecipeBookWidget<AbstractC
         new RecipeBookWidget.Tab(Items.REDSTONE, RecipeBookCategories.CRAFTING_REDSTONE)
     );
 
-    public AbstractCraftingRecipeBookWidget(AbstractCraftingScreenHandler screenHandler) {
+    public CraftingRecipeBookWidget(AbstractCraftingScreenHandler screenHandler) {
         super(screenHandler, TABS);
     }
 
     @Override
-    protected boolean isValid(Slot slot) {
+    protected boolean isCraftingSlot(Slot slot) {
         return this.craftingScreenHandler.getOutputSlot() == slot || this.craftingScreenHandler.getInputSlots().contains(slot);
     }
 
@@ -90,7 +90,7 @@ public class AbstractCraftingRecipeBookWidget extends RecipeBookWidget<AbstractC
 
     @Override
     protected void setBookButtonTexture() {
-        this.toggleCraftableButton.setTextures(TEXTURES);
+        this.toggleCraftableButton.setTextures(FILTER_BUTTON_TEXTURES);
     }
 
     @Override

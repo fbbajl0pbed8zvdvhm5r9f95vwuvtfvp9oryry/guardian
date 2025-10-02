@@ -818,6 +818,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                     Profiler profiler = Profilers.get();
                     profiler.push("tick");
                     this.discontinuousFrame.start();
+                    profiler.push("scheduledPacketProcessing");
+                    this.packetApplyBatcher.apply();
+                    profiler.pop();
                     this.tick(bl ? () -> false : this::shouldKeepTicking);
                     this.discontinuousFrame.end();
                     profiler.swap("nextTickWait");

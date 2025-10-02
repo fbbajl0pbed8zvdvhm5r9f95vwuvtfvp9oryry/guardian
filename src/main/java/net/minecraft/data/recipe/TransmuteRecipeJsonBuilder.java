@@ -23,7 +23,7 @@ public class TransmuteRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     private final RegistryEntry<Item> result;
     private final Ingredient input;
     private final Ingredient material;
-    private final Map<String, AdvancementCriterion<?>> advancementBuilder = new LinkedHashMap<>();
+    private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
     @Nullable
     private String group;
 
@@ -39,7 +39,7 @@ public class TransmuteRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     }
 
     public TransmuteRecipeJsonBuilder criterion(String string, AdvancementCriterion<?> advancementCriterion) {
-        this.advancementBuilder.put(string, advancementCriterion);
+        this.criteria.put(string, advancementCriterion);
         return this;
     }
 
@@ -60,7 +60,7 @@ public class TransmuteRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
             .criterion("has_the_recipe", RecipeUnlockedCriterion.create(recipeKey))
             .rewards(AdvancementRewards.Builder.recipe(recipeKey))
             .criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
-        this.advancementBuilder.forEach(builder::criterion);
+        this.criteria.forEach(builder::criterion);
         TransmuteRecipe transmuteRecipe = new TransmuteRecipe(
             Objects.requireNonNullElse(this.group, ""),
             CraftingRecipeJsonBuilder.toCraftingCategory(this.category),
@@ -72,7 +72,7 @@ public class TransmuteRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     }
 
     private void validate(RegistryKey<Recipe<?>> recipeKey) {
-        if (this.advancementBuilder.isEmpty()) {
+        if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + recipeKey.getValue());
         }
     }

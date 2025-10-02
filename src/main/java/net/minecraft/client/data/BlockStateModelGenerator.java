@@ -311,7 +311,7 @@ public class BlockStateModelGenerator {
         Block block, ModelVariant variant, TextureMap textures, BiConsumer<Identifier, ModelSupplier> modelCollector
     ) {
         ModelVariant modelVariant = createModelVariant(Models.CUBE_COLUMN_MIRRORED.upload(block, textures, modelCollector));
-        return VariantsBlockModelDefinitionCreator.of(block, modelWithMirroring(variant, modelVariant)).coordinate(createAxisRotatedVariantMap());
+        return VariantsBlockModelDefinitionCreator.of(block, modelWithMirroring(variant, modelVariant)).apply(createAxisRotatedVariantMap());
     }
 
     public BlockStateModelGenerator(
@@ -414,7 +414,7 @@ public class BlockStateModelGenerator {
     static BlockModelDefinitionCreator createButtonBlockState(Block buttonBlock, WeightedVariant unpressedModel, WeightedVariant pressedModel) {
         return VariantsBlockModelDefinitionCreator.of(buttonBlock)
             .with(BlockStateVariantMap.models(Properties.POWERED).register(false, unpressedModel).register(true, pressedModel))
-            .coordinate(
+            .apply(
                 BlockStateVariantMap.operations(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
                     .register(BlockFace.FLOOR, Direction.EAST, ROTATE_Y_90)
                     .register(BlockFace.FLOOR, Direction.WEST, ROTATE_Y_270)
@@ -537,7 +537,7 @@ public class BlockStateModelGenerator {
                     .register(true, true, openWallModel)
             )
             .apply(uvlock ? UV_LOCK : NO_OP)
-            .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS);
+            .apply(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS);
     }
 
     static BlockModelDefinitionCreator createStairsBlockState(
@@ -664,7 +664,7 @@ public class BlockStateModelGenerator {
     }
 
     static BlockModelDefinitionCreator createAxisRotatedBlockState(Block block, WeightedVariant model) {
-        return VariantsBlockModelDefinitionCreator.of(block, model).coordinate(createAxisRotatedVariantMap());
+        return VariantsBlockModelDefinitionCreator.of(block, model).apply(createAxisRotatedVariantMap());
     }
 
     private void registerAxisRotated(Block block, WeightedVariant model) {
@@ -676,10 +676,9 @@ public class BlockStateModelGenerator {
         this.blockStateCollector.accept(createAxisRotatedBlockState(block, weightedVariant));
     }
 
-    private void registerNorthDefaultHorizontalRotated(Block block, TexturedModel.Factory modelFactory) {
+    private void registerNorthDefaultHorizontalRotatable(Block block, TexturedModel.Factory modelFactory) {
         WeightedVariant weightedVariant = createWeightedVariant(modelFactory.upload(block, this.modelCollector));
-        this.blockStateCollector
-            .accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
     }
 
     static BlockModelDefinitionCreator createAxisRotatedBlockState(Block block, WeightedVariant verticalModel, WeightedVariant horizontalModel) {
@@ -886,7 +885,7 @@ public class BlockStateModelGenerator {
                             .register(Tilt.PARTIAL, weightedVariant2)
                             .register(Tilt.FULL, weightedVariant3)
                     )
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -957,7 +956,7 @@ public class BlockStateModelGenerator {
             Models.CORAL_WALL_FAN.upload(coralWallFanBlock, texturedModel.getTextures(), this.modelCollector)
         );
         this.blockStateCollector
-            .accept(VariantsBlockModelDefinitionCreator.of(coralWallFanBlock, weightedVariant2).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+            .accept(VariantsBlockModelDefinitionCreator.of(coralWallFanBlock, weightedVariant2).apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
         this.registerItemModel(coralFanBlock);
     }
 
@@ -969,7 +968,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(attachedStemBlock, weightedVariant)
-                    .coordinate(
+                    .apply(
                         BlockStateVariantMap.operations(Properties.HORIZONTAL_FACING)
                             .register(Direction.WEST, NO_OP)
                             .register(Direction.SOUTH, ROTATE_Y_270)
@@ -1068,7 +1067,7 @@ public class BlockStateModelGenerator {
                             .register(DoubleBlockHalf.LOWER, weightedVariant2)
                             .register(DoubleBlockHalf.UPPER, weightedVariant)
                     )
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -1281,8 +1280,7 @@ public class BlockStateModelGenerator {
     private void registerSouthDefaultHorizontalFacing(TexturedModel.Factory modelFactory, Block... blocks) {
         for (Block block : blocks) {
             WeightedVariant weightedVariant = createWeightedVariant(modelFactory.upload(block, this.modelCollector));
-            this.blockStateCollector
-                .accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+            this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).apply(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
         }
     }
 
@@ -1321,13 +1319,13 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(commandBlock)
                     .with(createBooleanModelMap(Properties.CONDITIONAL, weightedVariant2, weightedVariant))
-                    .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
     private void registerAnvil(Block anvil) {
         WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.TEMPLATE_ANVIL.upload(anvil, this.modelCollector));
-        this.blockStateCollector.accept(createSingletonBlockState(anvil, weightedVariant).coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+        this.blockStateCollector.accept(createSingletonBlockState(anvil, weightedVariant).apply(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
     }
 
     private static WeightedVariant getBambooBlockStateVariants(int age) {
@@ -1371,7 +1369,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.BARREL)
                     .with(BlockStateVariantMap.models(Properties.OPEN).register(false, weightedVariant).register(true, weightedVariant2))
-                    .coordinate(UP_DEFAULT_ROTATION_OPERATIONS)
+                    .apply(UP_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
@@ -1395,7 +1393,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(beehive)
                     .with(createValueFencedModelMap(BeehiveBlock.HONEY_LEVEL, 5, createWeightedVariant(identifier2), createWeightedVariant(identifier)))
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -1447,7 +1445,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.GRINDSTONE, createWeightedVariant(ModelIds.getBlockModelId(Blocks.GRINDSTONE)))
-                    .coordinate(
+                    .apply(
                         BlockStateVariantMap.operations(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
                             .register(BlockFace.FLOOR, Direction.NORTH, NO_OP)
                             .register(BlockFace.FLOOR, Direction.EAST, ROTATE_Y_90)
@@ -1475,7 +1473,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(cooker)
                     .with(createBooleanModelMap(Properties.LIT, weightedVariant2, weightedVariant))
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -1489,7 +1487,7 @@ public class BlockStateModelGenerator {
                 .accept(
                     VariantsBlockModelDefinitionCreator.of(block)
                         .with(createBooleanModelMap(Properties.LIT, weightedVariant2, weightedVariant))
-                        .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                        .apply(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
                 );
         }
     }
@@ -1592,7 +1590,7 @@ public class BlockStateModelGenerator {
                             .register(ComparatorMode.SUBTRACT, false, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_subtract")))
                             .register(ComparatorMode.SUBTRACT, true, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COMPARATOR, "_on_subtract")))
                     )
-                    .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -1750,8 +1748,7 @@ public class BlockStateModelGenerator {
         WeightedVariant weightedVariant = createWeightedVariant(
             Models.ORIENTABLE.upload(block, texture.copyAndAdd(TextureKey.FRONT, TextureMap.getId(block)), this.modelCollector)
         );
-        this.blockStateCollector
-            .accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS));
     }
 
     private void registerCauldrons() {
@@ -1883,7 +1880,7 @@ public class BlockStateModelGenerator {
                             .register(true, false, weightedVariant2)
                             .register(false, true, weightedVariant3)
                     )
-                    .coordinate(BlockStateVariantMap.operations(Properties.ORIENTATION).generate(BlockStateModelGenerator::addJigsawOrientationToVariant))
+                    .apply(BlockStateVariantMap.operations(Properties.ORIENTATION).generate(BlockStateModelGenerator::addJigsawOrientationToVariant))
             );
     }
 
@@ -1919,7 +1916,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.END_PORTAL_FRAME)
                     .with(BlockStateVariantMap.models(Properties.EYE).register(false, weightedVariant).register(true, weightedVariant2))
-                    .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -2083,7 +2080,7 @@ public class BlockStateModelGenerator {
 
     private void registerAmethyst(Block block) {
         WeightedVariant weightedVariant = createWeightedVariant(Models.CROSS.upload(block, TextureMap.cross(block), this.modelCollector));
-        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).coordinate(UP_DEFAULT_ROTATION_OPERATIONS));
+        this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block, weightedVariant).apply(UP_DEFAULT_ROTATION_OPERATIONS));
     }
 
     private void registerAmethysts() {
@@ -2152,10 +2149,7 @@ public class BlockStateModelGenerator {
 
     private void registerRod(Block block) {
         this.blockStateCollector
-            .accept(
-                VariantsBlockModelDefinitionCreator.of(block, createWeightedVariant(ModelIds.getBlockModelId(block)))
-                    .coordinate(UP_DEFAULT_ROTATION_OPERATIONS)
-            );
+            .accept(VariantsBlockModelDefinitionCreator.of(block, createWeightedVariant(ModelIds.getBlockModelId(block))).apply(UP_DEFAULT_ROTATION_OPERATIONS));
     }
 
     private void registerLightningRod(Block unwaxed, Block waxed) {
@@ -2167,13 +2161,13 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(unwaxed)
                     .with(createBooleanModelMap(Properties.POWERED, weightedVariant, weightedVariant2))
-                    .coordinate(UP_DEFAULT_ROTATION_OPERATIONS)
+                    .apply(UP_DEFAULT_ROTATION_OPERATIONS)
             );
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(waxed)
                     .with(createBooleanModelMap(Properties.POWERED, weightedVariant, weightedVariant2))
-                    .coordinate(UP_DEFAULT_ROTATION_OPERATIONS)
+                    .apply(UP_DEFAULT_ROTATION_OPERATIONS)
             );
         this.itemModelOutput.acceptAlias(unwaxed.asItem(), waxed.asItem());
     }
@@ -2390,7 +2384,7 @@ public class BlockStateModelGenerator {
                             .register(1, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage1")))
                             .register(2, createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.COCOA, "_stage2")))
                     )
-                    .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -2531,11 +2525,11 @@ public class BlockStateModelGenerator {
             );
     }
 
-    private void registerNorthDefaultHorizontalRotation(Block block) {
+    private void registerNorthDefaultHorizontalRotatable(Block block) {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(block, createWeightedVariant(ModelIds.getBlockModelId(block)))
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -2547,7 +2541,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.LEVER)
                     .with(createBooleanModelMap(Properties.POWERED, weightedVariant, weightedVariant2))
-                    .coordinate(
+                    .apply(
                         BlockStateVariantMap.operations(Properties.BLOCK_FACE, Properties.HORIZONTAL_FACING)
                             .register(BlockFace.CEILING, Direction.NORTH, ROTATE_X_180.then(ROTATE_Y_180))
                             .register(BlockFace.CEILING, Direction.EAST, ROTATE_X_180.then(ROTATE_Y_270))
@@ -2624,7 +2618,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.OBSERVER)
                     .with(createBooleanModelMap(Properties.POWERED, weightedVariant2, weightedVariant))
-                    .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
@@ -2653,7 +2647,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(piston)
                     .with(createBooleanModelMap(Properties.EXTENDED, weightedVariant, weightedVariant2))
-                    .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
@@ -2691,7 +2685,7 @@ public class BlockStateModelGenerator {
                                 )
                             )
                     )
-                    .coordinate(NORTH_DEFAULT_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_ROTATION_OPERATIONS)
             );
     }
 
@@ -2765,7 +2759,7 @@ public class BlockStateModelGenerator {
                             case EJECTING -> ominous ? weightedVariant8 : weightedVariant4;
                         };
                     }))
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -2796,7 +2790,7 @@ public class BlockStateModelGenerator {
                         BlockStateVariantMap.models(Properties.SCULK_SENSOR_PHASE)
                             .generate(phase -> phase != SculkSensorPhase.ACTIVE && phase != SculkSensorPhase.COOLDOWN ? weightedVariant : weightedVariant2)
                     )
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -2857,7 +2851,7 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(
                         wallTorch, createWeightedVariant(Models.TEMPLATE_TORCH_WALL.upload(wallTorch, textureMap, this.modelCollector))
                     )
-                    .coordinate(EAST_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(EAST_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
         this.registerItemModel(torch);
     }
@@ -2883,7 +2877,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.REDSTONE_WALL_TORCH)
                     .with(createBooleanModelMap(Properties.LIT, weightedVariant3, weightedVariant4))
-                    .coordinate(EAST_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(EAST_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
         this.registerItemModel(Blocks.REDSTONE_TORCH);
     }
@@ -2906,7 +2900,7 @@ public class BlockStateModelGenerator {
 
                         return createWeightedVariant(TextureMap.getSubId(Blocks.REPEATER, stringBuilder.toString()));
                     }))
-                    .coordinate(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(SOUTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -2952,7 +2946,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.STONECUTTER, createWeightedVariant(ModelIds.getBlockModelId(Blocks.STONECUTTER)))
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -3163,7 +3157,7 @@ public class BlockStateModelGenerator {
                                 )
                             )
                     )
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -3224,7 +3218,7 @@ public class BlockStateModelGenerator {
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.DRIED_GHAST)
                     .with(BlockStateVariantMap.models(DriedGhastBlock.HYDRATION).generate(hydration -> createWeightedVariant(function.apply(hydration))))
-                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
+                    .apply(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -3496,7 +3490,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.INFESTED_DEEPSLATE, modelWithMirroring(modelVariant, modelVariant2))
-                    .coordinate(createAxisRotatedVariantMap())
+                    .apply(createAxisRotatedVariantMap())
             );
         this.registerParentedItemModel(Blocks.INFESTED_DEEPSLATE, identifier);
     }
@@ -3567,7 +3561,7 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(
                         Blocks.JIGSAW, createWeightedVariant(Models.CUBE_DIRECTIONAL.upload(Blocks.JIGSAW, textureMap, this.modelCollector))
                     )
-                    .coordinate(BlockStateVariantMap.operations(Properties.ORIENTATION).generate(BlockStateModelGenerator::addJigsawOrientationToVariant))
+                    .apply(BlockStateVariantMap.operations(Properties.ORIENTATION).generate(BlockStateModelGenerator::addJigsawOrientationToVariant))
             );
     }
 
@@ -4003,11 +3997,11 @@ public class BlockStateModelGenerator {
         this.registerMuddyMangroveRoots();
         this.registerTrialSpawner();
         this.registerVault();
-        this.registerNorthDefaultHorizontalRotation(Blocks.LADDER);
+        this.registerNorthDefaultHorizontalRotatable(Blocks.LADDER);
         this.registerItemModel(Blocks.LADDER);
-        this.registerNorthDefaultHorizontalRotation(Blocks.LECTERN);
+        this.registerNorthDefaultHorizontalRotatable(Blocks.LECTERN);
         this.registerBigDripleaf();
-        this.registerNorthDefaultHorizontalRotation(Blocks.BIG_DRIPLEAF_STEM);
+        this.registerNorthDefaultHorizontalRotatable(Blocks.BIG_DRIPLEAF_STEM);
         this.registerTorch(Blocks.TORCH, Blocks.WALL_TORCH);
         this.registerTorch(Blocks.SOUL_TORCH, Blocks.SOUL_WALL_TORCH);
         this.registerTorch(Blocks.COPPER_TORCH, Blocks.COPPER_WALL_TORCH);
@@ -4041,7 +4035,7 @@ public class BlockStateModelGenerator {
         this.registerAxisRotated(Blocks.OCHRE_FROGLIGHT, TexturedModel.CUBE_COLUMN, TexturedModel.CUBE_COLUMN_HORIZONTAL);
         this.registerAxisRotated(Blocks.VERDANT_FROGLIGHT, TexturedModel.CUBE_COLUMN, TexturedModel.CUBE_COLUMN_HORIZONTAL);
         this.registerAxisRotated(Blocks.PEARLESCENT_FROGLIGHT, TexturedModel.CUBE_COLUMN, TexturedModel.CUBE_COLUMN_HORIZONTAL);
-        this.registerNorthDefaultHorizontalRotated(Blocks.LOOM, TexturedModel.ORIENTABLE_WITH_BOTTOM);
+        this.registerNorthDefaultHorizontalRotatable(Blocks.LOOM, TexturedModel.ORIENTABLE_WITH_BOTTOM);
         this.registerPumpkins();
         this.registerBeehive(Blocks.BEE_NEST, TextureMap::sideFrontTopBottom);
         this.registerBeehive(Blocks.BEEHIVE, TextureMap::sideFrontEnd);

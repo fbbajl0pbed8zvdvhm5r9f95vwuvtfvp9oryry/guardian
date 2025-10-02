@@ -1042,7 +1042,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
      * @see Block#onSteppedOn
      * @see #onProjectileHit
      */
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
     }
 
     /**
@@ -1487,8 +1487,8 @@ public abstract class AbstractBlock implements ToggleableFeature {
             this.getBlock().randomTick(this.asBlockState(), world, pos, random);
         }
 
-        public void onEntityCollision(World world, BlockPos pos, Entity entity, EntityCollisionHandler entityCollisionHandler) {
-            this.getBlock().onEntityCollision(this.asBlockState(), world, pos, entity, entityCollisionHandler);
+        public void onEntityCollision(World world, BlockPos pos, Entity entity, EntityCollisionHandler entityCollisionHandler, boolean bl) {
+            this.getBlock().onEntityCollision(this.asBlockState(), world, pos, entity, entityCollisionHandler, bl);
         }
 
         public void onStacksDropped(ServerWorld world, BlockPos pos, ItemStack tool, boolean dropExperience) {

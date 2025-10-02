@@ -126,7 +126,7 @@ public abstract class AbstractFireBlock extends Block {
     protected abstract boolean isFlammable(BlockState state);
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
         handler.addEvent(CollisionEvent.CLEAR_FREEZE);
         handler.addEvent(CollisionEvent.FIRE_IGNITE);
         handler.addPostCallback(CollisionEvent.FIRE_IGNITE, entityx -> entityx.serverDamage(entityx.getEntityWorld().getDamageSources().inFire(), this.damage));

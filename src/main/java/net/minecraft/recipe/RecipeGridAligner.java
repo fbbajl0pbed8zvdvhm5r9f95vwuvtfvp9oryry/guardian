@@ -4,15 +4,15 @@ import java.util.Iterator;
 import net.minecraft.util.math.MathHelper;
 
 public interface RecipeGridAligner {
-    static <T> void alignRecipeToGrid(int width, int height, Recipe<?> recipe, Iterable<T> slots, RecipeGridAligner.Filler<T> filter) {
+    static <T> void alignRecipeToGrid(int width, int height, Recipe<?> recipe, Iterable<T> slots, RecipeGridAligner.Filler<T> filler) {
         if (recipe instanceof ShapedRecipe shapedRecipe) {
-            alignRecipeToGrid(width, height, shapedRecipe.getWidth(), shapedRecipe.getHeight(), slots, filter);
+            alignRecipeToGrid(width, height, shapedRecipe.getWidth(), shapedRecipe.getHeight(), slots, filler);
         } else {
-            alignRecipeToGrid(width, height, width, height, slots, filter);
+            alignRecipeToGrid(width, height, width, height, slots, filler);
         }
     }
 
-    static <T> void alignRecipeToGrid(int width, int height, int recipeWidth, int recipeHeight, Iterable<T> slots, RecipeGridAligner.Filler<T> filter) {
+    static <T> void alignRecipeToGrid(int width, int height, int recipeWidth, int recipeHeight, Iterable<T> slots, RecipeGridAligner.Filler<T> filler) {
         Iterator<T> iterator = slots.iterator();
         int i = 0;
 
@@ -39,7 +39,7 @@ public interface RecipeGridAligner {
                 }
 
                 if (bl2) {
-                    filter.addItemToSlot(iterator.next(), i, l, j);
+                    filler.addItemToSlot(iterator.next(), i, l, j);
                 } else if (m == l) {
                     i += width - l;
                     break;

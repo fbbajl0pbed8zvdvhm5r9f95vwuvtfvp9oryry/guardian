@@ -24,11 +24,11 @@ public class Variants {
         return registries.getOrThrow(registryRef).getDefaultEntry().orElseThrow();
     }
 
-    public static <T> void writeVariantToNbt(WriteView view, RegistryEntry<T> variantEntry) {
+    public static <T> void writeData(WriteView view, RegistryEntry<T> variantEntry) {
         variantEntry.getKey().ifPresent(key -> view.put("variant", Identifier.CODEC, key.getValue()));
     }
 
-    public static <T> Optional<RegistryEntry<T>> readVariantFromNbt(ReadView view, RegistryKey<? extends Registry<T>> registryRef) {
+    public static <T> Optional<RegistryEntry<T>> fromData(ReadView view, RegistryKey<? extends Registry<T>> registryRef) {
         return view.read("variant", Identifier.CODEC).map(id -> RegistryKey.of(registryRef, id)).flatMap(view.getRegistries()::getOptionalEntry);
     }
 

@@ -206,7 +206,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
         BlockPos blockPos = new BlockPos(blockHitResult.getBlockPos());
-        this.getEntityWorld().getBlockState(blockPos).onEntityCollision(this.getEntityWorld(), blockPos, this, EntityCollisionHandler.DUMMY);
+        this.getEntityWorld().getBlockState(blockPos).onEntityCollision(this.getEntityWorld(), blockPos, this, EntityCollisionHandler.DUMMY, true);
         if (this.getEntityWorld() instanceof ServerWorld serverWorld && this.hasExplosionEffects()) {
             this.explodeAndRemove(serverWorld);
         }

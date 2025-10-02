@@ -455,7 +455,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     public void executeQueuedCommands() {
         while (!this.commandQueue.isEmpty()) {
             PendingServerCommand pendingServerCommand = this.commandQueue.remove(0);
-            this.getCommandManager().executeWithPrefix(pendingServerCommand.source, pendingServerCommand.command);
+            this.getCommandManager().parseAndExecute(pendingServerCommand.source, pendingServerCommand.command);
         }
     }
 
@@ -726,7 +726,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public String executeRconCommand(String command) {
         this.rconCommandOutput.clear();
-        this.submitAndJoin(() -> this.getCommandManager().executeWithPrefix(this.rconCommandOutput.createRconCommandSource(), command));
+        this.submitAndJoin(() -> this.getCommandManager().parseAndExecute(this.rconCommandOutput.createRconCommandSource(), command));
         return this.rconCommandOutput.asString();
     }
 

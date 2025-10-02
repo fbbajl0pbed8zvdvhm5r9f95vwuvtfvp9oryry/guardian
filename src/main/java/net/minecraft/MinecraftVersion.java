@@ -18,12 +18,12 @@ public class MinecraftVersion {
     public static final GameVersion DEVELOPMENT = create(UUID.randomUUID().toString().replaceAll("-", ""), "Development Version");
 
     public static GameVersion create(String id, String name) {
-        return create(id, name, true);
+        return create(id, name, false);
     }
 
     public static GameVersion create(String id, String name, boolean stable) {
         return new GameVersion.Impl(
-            id, name, new SaveVersion(4554, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(69, 0), PackVersion.of(88, 0), new Date(), stable
+            id, name, new SaveVersion(4555, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(69, 0), PackVersion.of(88, 0), new Date(), stable
         );
     }
 

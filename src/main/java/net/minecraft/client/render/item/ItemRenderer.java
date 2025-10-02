@@ -75,8 +75,8 @@ public class ItemRenderer {
         }
     }
 
-    public static List<RenderLayer> getGlintRenderLayers(RenderLayer renderLayer, boolean solid, boolean transparent) {
-        if (transparent) {
+    public static List<RenderLayer> getGlintRenderLayers(RenderLayer renderLayer, boolean solid, boolean glint) {
+        if (glint) {
             return useTransparentGlint(renderLayer)
                 ? List.of(renderLayer, RenderLayer.getGlintTranslucent())
                 : List.of(renderLayer, solid ? RenderLayer.getGlint() : RenderLayer.getEntityGlint());

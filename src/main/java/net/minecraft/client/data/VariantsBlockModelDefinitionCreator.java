@@ -45,22 +45,37 @@ public class VariantsBlockModelDefinitionCreator implements BlockModelDefinition
     }
 
     /**
-     * Appends a block state variant map to this block state information.
+     * Applies a model variant operator map to this model definition creator.
      * 
-     * <p>A block state variant map defines some of the variant settings based
+     * <p>A model variant operator transforms some of the variant settings based
      * on a defined set of properties in the block state, such as the model
      * of the block state is determined by a coordinated map of power and
      * machine type property, and the y rotation determined by a facing
      * property, etc.
      * 
-     * @return this block state file
+     * @return this model definition creator
+     * 
+     * @param operators the operators to apply based on block state properties
      */
-    public VariantsBlockModelDefinitionCreator coordinate(BlockStateVariantMap<ModelVariantOperator> variantMap) {
-        Set<Property<?>> set = validateAndAddProperties(this.definedProperties, this.block, variantMap);
-        List<VariantsBlockModelDefinitionCreator.Entry> list = this.variants.stream().flatMap(variant -> variant.apply(variantMap)).toList();
+    public VariantsBlockModelDefinitionCreator apply(BlockStateVariantMap<ModelVariantOperator> operators) {
+        Set<Property<?>> set = validateAndAddProperties(this.definedProperties, this.block, operators);
+        List<VariantsBlockModelDefinitionCreator.Entry> list = this.variants.stream().flatMap(variant -> variant.apply(operators)).toList();
         return new VariantsBlockModelDefinitionCreator(this.block, list, set);
     }
 
+    /**
+     * Applies a model variant operator to this model definition creator.
+     * 
+     * <p>A model variant operator transforms some of the variant settings based
+     * on a defined set of properties in the block state, such as the model
+     * of the block state is determined by a coordinated map of power and
+     * machine type property, and the y rotation determined by a facing
+     * property, etc.
+     * 
+     * @return this model definition creator
+     * 
+     * @param operator the operator to apply to all variants
+     */
     public VariantsBlockModelDefinitionCreator apply(ModelVariantOperator operator) {
         List<VariantsBlockModelDefinitionCreator.Entry> list = this.variants.stream().flatMap(variant -> variant.apply(operator)).toList();
         return new VariantsBlockModelDefinitionCreator(this.block, list, this.definedProperties);

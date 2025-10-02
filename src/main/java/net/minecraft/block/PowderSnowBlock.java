@@ -56,13 +56,13 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
         if (!(entity instanceof LivingEntity) || entity.getBlockStateAtPos().isOf(this)) {
             entity.slowMovement(state, new Vec3d(0.9F, 1.5, 0.9F));
             if (world.isClient()) {
                 Random random = world.getRandom();
-                boolean bl = entity.lastRenderX != entity.getX() || entity.lastRenderZ != entity.getZ();
-                if (bl && random.nextBoolean()) {
+                boolean bl2 = entity.lastRenderX != entity.getX() || entity.lastRenderZ != entity.getZ();
+                if (bl2 && random.nextBoolean()) {
                     world.addParticleClient(
                         ParticleTypes.SNOWFLAKE,
                         entity.getX(),

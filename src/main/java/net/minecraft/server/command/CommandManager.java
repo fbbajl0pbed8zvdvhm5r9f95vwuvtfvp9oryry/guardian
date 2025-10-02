@@ -227,10 +227,10 @@ public class CommandManager {
     }
 
     /**
-     * Executes {@code command}. Unlike {@link #execute} the command can be prefixed
-     * with a slash.
+     * Parses and executes {@code command}. Unlike {@link #execute} the command can be prefixed
+     * with a slash, which is removed before parsing.
      */
-    public void executeWithPrefix(ServerCommandSource source, String command) {
+    public void parseAndExecute(ServerCommandSource source, String command) {
         command = stripLeadingSlash(command);
         this.execute(this.dispatcher.parse(command, source), command);
     }

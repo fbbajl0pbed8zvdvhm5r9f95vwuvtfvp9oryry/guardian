@@ -192,7 +192,7 @@ public class SignBlockEntity extends BlockEntity {
             ClickEvent clickEvent = style.getClickEvent();
             switch (clickEvent) {
                 case ClickEvent.RunCommand runCommand:
-                    world.getServer().getCommandManager().executeWithPrefix(createCommandSource(player, world, pos), runCommand.command());
+                    world.getServer().getCommandManager().parseAndExecute(createCommandSource(player, world, pos), runCommand.command());
                     bl = true;
                     break;
                 case ClickEvent.ShowDialog showDialog:

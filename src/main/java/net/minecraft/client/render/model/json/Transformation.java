@@ -51,8 +51,8 @@ public record Transformation(Vector3fc rotation, Vector3fc translation, Vector3f
         private static final Vector3f DEFAULT_ROTATION = new Vector3f(0.0F, 0.0F, 0.0F);
         private static final Vector3f DEFAULT_TRANSLATION = new Vector3f(0.0F, 0.0F, 0.0F);
         private static final Vector3f DEFAULT_SCALE = new Vector3f(1.0F, 1.0F, 1.0F);
-        public static final float field_32808 = 5.0F;
-        public static final float field_32809 = 4.0F;
+        public static final float MAX_TRANSLATION = 5.0F;
+        public static final float MAX_SCALE = 4.0F;
 
         public Transformation deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
