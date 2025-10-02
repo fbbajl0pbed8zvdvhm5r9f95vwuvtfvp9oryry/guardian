@@ -79,7 +79,9 @@ public class SweetBerryBushBlock extends VegetationBlock implements Bonemealable
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+    protected void entityInside(
+        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+    ) {
         if (entity instanceof LivingEntity && entity.getType() != EntityType.FOX && entity.getType() != EntityType.BEE) {
             entity.makeStuckInBlock(blockState, new Vec3(0.8F, 0.75, 0.8F));
             if (level instanceof ServerLevel serverLevel && blockState.getValue(AGE) != 0) {

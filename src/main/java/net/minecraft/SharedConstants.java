@@ -11,15 +11,15 @@ import net.minecraft.world.level.ChunkPos;
 @SuppressForbidden(a = "System.out needed before bootstrap")
 public class SharedConstants {
     @Deprecated
-    public static final boolean SNAPSHOT = false;
+    public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4554;
+    public static final int WORLD_VERSION = 4555;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 773;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 273;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 274;
     public static final int SNBT_NAG_VERSION = 4531;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean CRASH_EAGERLY = false;
@@ -208,7 +208,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 773;
+        return 1073742098;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

@@ -687,7 +687,10 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
             ProfilerFiller profilerFiller = Profiler.get();
             profilerFiller.push("move");
             if (this.stuckSpeedMultiplier.lengthSqr() > 1.0E-7) {
-                vec3 = vec3.multiply(this.stuckSpeedMultiplier);
+                if (moverType != MoverType.PISTON) {
+                    vec3 = vec3.multiply(this.stuckSpeedMultiplier);
+                }
+
                 this.stuckSpeedMultiplier = Vec3.ZERO;
                 this.setDeltaMovement(Vec3.ZERO);
             }
@@ -1165,7 +1168,8 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
 
     private int checkInsideBlocks(Vec3 vec3, Vec3 vec32, InsideBlockEffectApplier.StepBasedCollector stepBasedCollector, LongSet longSet, int i) {
         AABB aABB = this.makeBoundingBox(vec32).deflate(1.0E-5F);
-        boolean bl = this.level instanceof ServerLevel serverLevel
+        boolean bl = vec3.distanceToSqr(vec32) > Mth.square(0.9999900000002526);
+        boolean bl2 = this.level instanceof ServerLevel serverLevel
             && serverLevel.getServer().debugSubscribers().hasAnySubscriberFor(DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS);
         AtomicInteger atomicInteger = new AtomicInteger();
         BlockGetter.forEachBlockIntersectedBetween(vec3, vec32, aABB, (blockPos, j) -> {
@@ -1180,20 +1184,21 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
             atomicInteger.set(j);
             BlockState blockState = this.level().getBlockState(blockPos);
             if (blockState.isAir()) {
-                if (bl) {
+                if (bl2) {
                     this.debugBlockIntersection((ServerLevel)this.level(), blockPos.immutable(), false, false);
                 }
 
                 return true;
             } else {
                 VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
-                boolean bl2 = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
-                boolean bl3 = this.collidedWithFluid(blockState.getFluidState(), blockPos, vec3, vec32);
-                if ((bl2 || bl3) && longSet.add(blockPos.asLong())) {
-                    if (bl2) {
+                boolean bl3 = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
+                boolean bl4 = this.collidedWithFluid(blockState.getFluidState(), blockPos, vec3, vec32);
+                if ((bl3 || bl4) && longSet.add(blockPos.asLong())) {
+                    if (bl3) {
                         try {
+                            boolean bl5 = bl || aABB.intersects(blockPos);
                             stepBasedCollector.advanceStep(j);
-                            blockState.entityInside(this.level(), blockPos, this, stepBasedCollector);
+                            blockState.entityInside(this.level(), blockPos, this, stepBasedCollector, bl5);
                             this.onInsideBlock(blockState);
                         } catch (Throwable throwable) {
                             CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
@@ -1205,13 +1210,13 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
                         }
                     }
 
-                    if (bl3) {
+                    if (bl4) {
                         stepBasedCollector.advanceStep(j);
                         blockState.getFluidState().entityInside(this.level(), blockPos, this, stepBasedCollector);
                     }
 
-                    if (bl) {
-                        this.debugBlockIntersection((ServerLevel)this.level(), blockPos.immutable(), bl2, bl3);
+                    if (bl2) {
+                        this.debugBlockIntersection((ServerLevel)this.level(), blockPos.immutable(), bl3, bl4);
                     }
 
                     return true;

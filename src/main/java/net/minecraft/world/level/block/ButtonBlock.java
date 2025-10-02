@@ -151,7 +151,9 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+    protected void entityInside(
+        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+    ) {
         if (!level.isClientSide() && this.type.canButtonBeActivatedByArrows() && !blockState.getValue(POWERED)) {
             this.checkPressed(blockState, level, blockPos);
         }

@@ -764,6 +764,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                     ProfilerFiller profilerFiller = Profiler.get();
                     profilerFiller.push("tick");
                     this.tickFrame.start();
+                    profilerFiller.push("scheduledPacketProcessing");
+                    this.packetProcessor.processQueuedPackets();
+                    profilerFiller.pop();
                     this.tickServer(bl ? () -> false : this::haveTime);
                     this.tickFrame.end();
                     profilerFiller.popPush("nextTickWait");

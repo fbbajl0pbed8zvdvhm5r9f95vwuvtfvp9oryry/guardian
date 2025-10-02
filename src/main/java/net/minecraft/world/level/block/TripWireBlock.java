@@ -147,7 +147,9 @@ public class TripWireBlock extends Block {
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+    protected void entityInside(
+        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+    ) {
         if (!level.isClientSide()) {
             if (!blockState.getValue(POWERED)) {
                 this.checkPressed(level, blockPos, List.of(entity));

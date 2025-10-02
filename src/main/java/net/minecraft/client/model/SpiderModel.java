@@ -29,60 +29,17 @@ public class SpiderModel extends EntityModel<LivingEntityRenderState> {
     private final ModelPart rightFrontLeg;
     private final ModelPart leftFrontLeg;
 
-    public SpiderModel(ModelPart param1) {
-        // $VF: Couldn't be decompiled
-        // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-        //
-        // Bytecode:
-        // 00: aload 0
-        // 01: aload 1
-        // 02: invokespecial net/minecraft/client/model/EntityModel.<init> (Lnet/minecraft/client/model/geom/ModelPart;)V
-        // 05: aload 0
-        // 06: aload 1
-        // 07: ldc "head"
-        // 09: invokevirtual net/minecraft/client/model/geom/ModelPart.getChild (Ljava/lang/String;)Lnet/minecraft/client/model/geom/ModelPart;
-        // 0c: putfield net/minecraft/client/model/SpiderModel.head Lnet/minecraft/client/model/geom/ModelPart;
-        // 0f: aload 0
-        // 10: aload 1
-        // 11: ldc "right_hind_leg"
-        // 13: invokevirtual net/minecraft/client/model/geom/ModelPart.getChild (Ljava/lang/String;)Lnet/minecraft/client/model/geom/ModelPart;
-        // 16: putfield net/minecraft/client/model/SpiderModel.rightHindLeg Lnet/minecraft/client/model/geom/ModelPart;
-        // 19: aload 0
-        // 1a: aload 1
-        // 1b: ldc "left_hind_leg"
-        // 1d: invokevirtual net/minecraft/client/model/geom/ModelPart.getChild (Ljava/lang/String;)Lnet/minecraft/client/model/geom/ModelPart;
-        // 20: putfield net/minecraft/client/model/SpiderModel.leftHindLeg Lnet/minecraft/client/model/geom/ModelPart;
-        // 23: aload 0
-        // 24: aload 1
-        // 25: ldc "right_middle_hind_leg"
-        // 27: invokevirtual net/minecraft/client/model/geom/ModelPart.getChild (Ljava/lang/String;)Lnet/minecraft/client/model/geom/ModelPart;
-        // 2a: putfield net/minecraft/client/model/SpiderModel.rightMiddleHindLeg Lnet/minecraft/client/model/geom/ModelPart;
-        // 2d: aload 0
-        // 2e: aload 1
-        // 2f: ldc "left_middle_hind_leg"
-        // 31: invokevirtual net/minecraft/client/model/geom/ModelPart.getChild (Ljava/lang/String;)Lnet/minecraft/client/model/geom/ModelPart;
-        // 34: putfield net/minecraft/client/model/SpiderModel.leftMiddleHindLeg Lnet/minecraft/client/model/geom/ModelPart;
-        // 37: aload 0
-        // 38: aload 1
-        // 39: ldc "right_middle_front_leg"
-        // 3b: invokevirtual net/minecraft/client/model/geom/ModelPart.getChild (Ljava/lang/String;)Lnet/minecraft/client/model/geom/ModelPart;
-        // 3e: putfield net/minecraft/client/model/SpiderModel.rightMiddleFrontLeg Lnet/minecraft/client/model/geom/ModelPart;
-        // 41: aload 0
-        // 42: aload 1
-        // 43: ldc "left_middle_front_leg"
-        // 45: invokevirtual net/minecraft/client/model/geom/ModelPart.getChild (Ljava/lang/String;)Lnet/minecraft/client/model/geom/ModelPart;
-        // 48: putfield net/minecraft/client/model/SpiderModel.leftMiddleFrontLeg Lnet/minecraft/client/model/geom/ModelPart;
-        // 4b: aload 0
-        // 4c: aload 1
-        // 4d: ldc "right_front_leg"
-        // 4f: invokevirtual net/minecraft/client/model/geom/ModelPart.getChild (Ljava/lang/String;)Lnet/minecraft/client/model/geom/ModelPart;
-        // 52: putfield net/minecraft/client/model/SpiderModel.rightFrontLeg Lnet/minecraft/client/model/geom/ModelPart;
-        // 55: aload 0
-        // 56: aload 1
-        // 57: ldc "left_front_leg"
-        // 59: invokevirtual net/minecraft/client/model/geom/ModelPart.getChild (Ljava/lang/String;)Lnet/minecraft/client/model/geom/ModelPart;
-        // 5c: putfield net/minecraft/client/model/SpiderModel.leftFrontLeg Lnet/minecraft/client/model/geom/ModelPart;
-        // 5f: return
+    public SpiderModel(ModelPart modelPart) {
+        super(modelPart);
+        this.head = modelPart.getChild("head");
+        this.rightHindLeg = modelPart.getChild("right_hind_leg");
+        this.leftHindLeg = modelPart.getChild("left_hind_leg");
+        this.rightMiddleHindLeg = modelPart.getChild("right_middle_hind_leg");
+        this.leftMiddleHindLeg = modelPart.getChild("left_middle_hind_leg");
+        this.rightMiddleFrontLeg = modelPart.getChild("right_middle_front_leg");
+        this.leftMiddleFrontLeg = modelPart.getChild("left_middle_front_leg");
+        this.rightFrontLeg = modelPart.getChild("right_front_leg");
+        this.leftFrontLeg = modelPart.getChild("left_front_leg");
     }
 
     public static LayerDefinition createSpiderBodyLayer() {

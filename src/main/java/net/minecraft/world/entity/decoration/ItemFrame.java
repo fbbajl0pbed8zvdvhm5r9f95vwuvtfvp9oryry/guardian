@@ -102,9 +102,17 @@ public class ItemFrame extends HangingEntity {
 
     @Override
     protected AABB calculateBoundingBox(BlockPos blockPos, Direction direction) {
+        return this.createBoundingBox(blockPos, direction, this.hasFramedMap());
+    }
+
+    @Override
+    protected AABB getPopBox() {
+        return this.createBoundingBox(this.pos, this.getDirection(), false);
+    }
+
+    private AABB createBoundingBox(BlockPos blockPos, Direction direction, boolean bl) {
         float f = 0.46875F;
         Vec3 vec3 = Vec3.atCenterOf(blockPos).relative(direction, -0.46875);
-        boolean bl = this.hasFramedMap();
         float g = bl ? 1.0F : 0.75F;
         float h = bl ? 1.0F : 0.75F;
         Direction.Axis axis = direction.getAxis();
@@ -120,7 +128,7 @@ public class ItemFrame extends HangingEntity {
             return true;
         }
 
-        if (!this.level().noCollision(this)) {
+        if (!this.level().noCollision(this, this.getPopBox())) {
             return false;
         }
 
