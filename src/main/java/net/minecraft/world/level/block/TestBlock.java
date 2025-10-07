@@ -106,13 +106,6 @@ public class TestBlock extends BaseEntityBlock implements GameMasterBlock {
         return level instanceof ServerLevel serverLevel && serverLevel.getBlockEntity(pos) instanceof TestBlockEntity testBlockEntity ? testBlockEntity : null;
     }
 
-    /**
-     * Returns the signal this block emits in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
     @Override
     public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         if (state.getValue(MODE) != TestBlockMode.START) {

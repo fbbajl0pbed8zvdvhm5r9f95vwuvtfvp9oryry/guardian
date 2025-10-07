@@ -35,22 +35,25 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
         return this.fullBright ? 15 : super.getBlockLightLevel(entity, pos);
     }
 
-    public void submit(ThrownItemRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(
+        ThrownItemRenderState thrownItemRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.scale(this.scale, this.scale, this.scale);
         poseStack.mulPose(cameraRenderState.orientation);
-        renderState.item.submit(poseStack, nodeCollector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+        thrownItemRenderState.item
+            .submit(poseStack, submitNodeCollector, thrownItemRenderState.lightCoords, OverlayTexture.NO_OVERLAY, thrownItemRenderState.outlineColor);
         poseStack.popPose();
-        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+        super.submit(thrownItemRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public ThrownItemRenderState createRenderState() {
         return new ThrownItemRenderState();
     }
 
-    public void extractRenderState(T entity, ThrownItemRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        this.itemModelResolver.updateForNonLiving(reusedState.item, entity.getItem(), ItemDisplayContext.GROUND, entity);
+    public void extractRenderState(T entity, ThrownItemRenderState thrownItemRenderState, float f) {
+        super.extractRenderState(entity, thrownItemRenderState, f);
+        this.itemModelResolver.updateForNonLiving(thrownItemRenderState.item, entity.getItem(), ItemDisplayContext.GROUND, entity);
     }
 }
 

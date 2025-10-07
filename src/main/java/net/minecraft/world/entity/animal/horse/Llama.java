@@ -331,11 +331,11 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     @Nullable
-    public Llama getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+    public Llama getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Llama llama = this.makeNewLlama();
         if (llama != null) {
-            this.setOffspringAttributes(otherParent, llama);
-            Llama llama2 = (Llama)otherParent;
+            this.setOffspringAttributes(ageableMob, llama);
+            Llama llama2 = (Llama)ageableMob;
             int i = this.random.nextInt(Math.max(this.getStrength(), llama2.getStrength())) + 1;
             if (this.random.nextFloat() < 0.03F) {
                 i++;

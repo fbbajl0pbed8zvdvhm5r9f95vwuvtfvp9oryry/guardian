@@ -25,8 +25,8 @@ public class SkeletonClothingLayer<S extends SkeletonRenderState, M extends Enti
         this.layerModel = new SkeletonModel<>(models.bakeLayer(modelLayerLocation));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
-        coloredCutoutModelCopyLayerRender(this.layerModel, this.clothesLocation, poseStack, nodeCollector, packedLight, renderState, -1, 1);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S skeletonRenderState, float f, float g) {
+        coloredCutoutModelCopyLayerRender(this.layerModel, this.clothesLocation, poseStack, submitNodeCollector, i, skeletonRenderState, -1, 1);
     }
 }
 

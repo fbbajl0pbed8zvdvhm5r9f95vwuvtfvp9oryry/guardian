@@ -27,11 +27,11 @@ public class RopesLayer<M extends HappyGhastModel> extends RenderLayer<HappyGhas
         this.babyModel = new HappyGhastModel(entityModels.bakeLayer(ModelLayers.HAPPY_GHAST_BABY_ROPES));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, HappyGhastRenderState renderState, float yRot, float xRot) {
-        if (renderState.isLeashHolder && renderState.bodyItem.is(ItemTags.HARNESSES)) {
-            HappyGhastModel happyGhastModel = renderState.isBaby ? this.babyModel : this.adultModel;
-            nodeCollector.submitModel(
-                happyGhastModel, renderState, poseStack, this.ropes, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor, null
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, HappyGhastRenderState happyGhastRenderState, float f, float g) {
+        if (happyGhastRenderState.isLeashHolder && happyGhastRenderState.bodyItem.is(ItemTags.HARNESSES)) {
+            HappyGhastModel happyGhastModel = happyGhastRenderState.isBaby ? this.babyModel : this.adultModel;
+            submitNodeCollector.submitModel(
+                happyGhastModel, happyGhastRenderState, poseStack, this.ropes, i, OverlayTexture.NO_OVERLAY, happyGhastRenderState.outlineColor, null
             );
         }
     }

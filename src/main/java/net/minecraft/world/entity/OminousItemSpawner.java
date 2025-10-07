@@ -41,9 +41,6 @@ public class OminousItemSpawner extends Entity {
         return ominousItemSpawner;
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         super.tick();
@@ -148,9 +145,6 @@ public class OminousItemSpawner extends Entity {
         return PushReaction.IGNORE;
     }
 
-    /**
-     * Return whether this entity should NOT trigger a pressure plate or a tripwire.
-     */
     @Override
     public boolean isIgnoringBlockTriggers() {
         return true;

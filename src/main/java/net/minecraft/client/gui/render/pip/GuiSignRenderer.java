@@ -28,11 +28,11 @@ public class GuiSignRenderer extends PictureInPictureRenderer<GuiSignRenderState
         return GuiSignRenderState.class;
     }
 
-    protected void renderToTexture(GuiSignRenderState renderState, PoseStack poseStack) {
+    protected void renderToTexture(GuiSignRenderState guiSignRenderState, PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
         poseStack.translate(0.0F, -0.75F, 0.0F);
-        Material material = Sheets.getSignMaterial(renderState.woodType());
-        Model.Simple simple = renderState.signModel();
+        Material material = Sheets.getSignMaterial(guiSignRenderState.woodType());
+        Model.Simple simple = guiSignRenderState.signModel();
         VertexConsumer vertexConsumer = material.buffer(this.materials, this.bufferSource, simple::renderType);
         simple.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
     }

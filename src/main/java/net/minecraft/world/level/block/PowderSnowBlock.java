@@ -59,7 +59,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
         if (!(entity instanceof LivingEntity) || entity.getInBlockState().is(this)) {
             entity.makeStuckInBlock(state, new Vec3(0.9F, 1.5, 0.9F));
             if (level.isClientSide()) {
@@ -80,7 +80,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
         }
 
         BlockPos blockPos = pos.immutable();
-        effectApplier.runBefore(
+        applier.runBefore(
             InsideBlockEffectType.EXTINGUISH,
             entityx -> {
                 if (level instanceof ServerLevel serverLevel
@@ -91,8 +91,8 @@ public class PowderSnowBlock extends Block implements BucketPickup {
                 }
             }
         );
-        effectApplier.apply(InsideBlockEffectType.FREEZE);
-        effectApplier.apply(InsideBlockEffectType.EXTINGUISH);
+        applier.apply(InsideBlockEffectType.FREEZE);
+        applier.apply(InsideBlockEffectType.EXTINGUISH);
     }
 
     @Override

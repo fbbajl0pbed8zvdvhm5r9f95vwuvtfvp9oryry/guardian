@@ -37,9 +37,6 @@ public class WeightedPressurePlateBlock extends BasePressurePlateBlock {
         this.maxWeight = maxWeight;
     }
 
-    /**
-     * Calculates what the signal strength of a pressure plate at the given location should be.
-     */
     @Override
     protected int getSignalStrength(Level level, BlockPos pos) {
         int i = Math.min(getEntityCount(level, TOUCH_AABB.move(pos), Entity.class), this.maxWeight);
@@ -51,17 +48,11 @@ public class WeightedPressurePlateBlock extends BasePressurePlateBlock {
         }
     }
 
-    /**
-     * Returns the signal encoded in the given block state.
-     */
     @Override
     protected int getSignalForState(BlockState state) {
         return state.getValue(POWER);
     }
 
-    /**
-     * Returns the block state that encodes the given signal.
-     */
     @Override
     protected BlockState setSignalForState(BlockState state, int strength) {
         return state.setValue(POWER, strength);

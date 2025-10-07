@@ -74,9 +74,6 @@ public class PistonBaseBlock extends DirectionalBlock {
         return state.getValue(EXTENDED) ? SHAPES.get(state.getValue(FACING)) : Shapes.block();
     }
 
-    /**
-     * Called by BlockItem after this block has been placed.
-     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (!level.isClientSide()) {
@@ -154,9 +151,6 @@ public class PistonBaseBlock extends DirectionalBlock {
         return false;
     }
 
-    /**
-     * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing block entities or effects such as sounds or particles
-     */
     @Override
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
         Direction direction = state.getValue(FACING);
@@ -380,17 +374,11 @@ public class PistonBaseBlock extends DirectionalBlock {
         return true;
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
         return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));

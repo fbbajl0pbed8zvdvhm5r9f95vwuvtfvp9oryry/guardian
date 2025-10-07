@@ -44,13 +44,13 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
         return new SingleItemRecipeBuilder(category, StonecutterRecipe::new, ingredient, result, count);
     }
 
-    public SingleItemRecipeBuilder unlockedBy(String name, Criterion<?> criterion) {
-        this.criteria.put(name, criterion);
+    public SingleItemRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
+        this.criteria.put(string, criterion);
         return this;
     }
 
-    public SingleItemRecipeBuilder group(@Nullable String groupName) {
-        this.group = groupName;
+    public SingleItemRecipeBuilder group(@Nullable String string) {
+        this.group = string;
         return this;
     }
 

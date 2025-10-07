@@ -14,8 +14,8 @@ public class MultiButtonDialogScreen extends ButtonListDialogScreen<MultiActionD
         super(previousScreen, dialog, connectionAccess);
     }
 
-    protected Stream<ActionButton> createListActions(MultiActionDialog dialog, DialogConnectionAccess connectionAccess) {
-        return dialog.actions().stream();
+    protected Stream<ActionButton> createListActions(MultiActionDialog multiActionDialog, DialogConnectionAccess dialogConnectionAccess) {
+        return multiActionDialog.actions().stream();
     }
 }
 

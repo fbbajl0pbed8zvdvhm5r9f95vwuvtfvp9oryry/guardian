@@ -16,8 +16,8 @@ import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<S> {
-    public SkeletonModel(ModelPart root) {
-        super(root);
+    public SkeletonModel(ModelPart modelPart) {
+        super(modelPart);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -42,10 +42,10 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
         );
     }
 
-    public void setupAnim(S renderState) {
-        super.setupAnim(renderState);
-        if (renderState.isAggressive && !renderState.isHoldingBow) {
-            float f = renderState.attackTime;
+    public void setupAnim(S skeletonRenderState) {
+        super.setupAnim(skeletonRenderState);
+        if (skeletonRenderState.isAggressive && !skeletonRenderState.isHoldingBow) {
+            float f = skeletonRenderState.attackTime;
             float g = Mth.sin(f * (float) Math.PI);
             float h = Mth.sin((1.0F - (1.0F - f) * (1.0F - f)) * (float) Math.PI);
             this.rightArm.zRot = 0.0F;
@@ -56,14 +56,14 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
             this.leftArm.xRot = (float) (-Math.PI / 2);
             this.rightArm.xRot -= g * 1.2F - h * 0.4F;
             this.leftArm.xRot -= g * 1.2F - h * 0.4F;
-            AnimationUtils.bobArms(this.rightArm, this.leftArm, renderState.ageInTicks);
+            AnimationUtils.bobArms(this.rightArm, this.leftArm, skeletonRenderState.ageInTicks);
         }
     }
 
-    public void translateToHand(SkeletonRenderState renderState, HumanoidArm arm, PoseStack poseStack) {
+    public void translateToHand(SkeletonRenderState skeletonRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
         this.root().translateAndRotate(poseStack);
-        float f = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-        ModelPart modelPart = this.getArm(arm);
+        float f = humanoidArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+        ModelPart modelPart = this.getArm(humanoidArm);
         modelPart.x += f;
         modelPart.translateAndRotate(poseStack);
         modelPart.x -= f;

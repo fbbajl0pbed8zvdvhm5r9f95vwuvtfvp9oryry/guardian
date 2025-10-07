@@ -14,16 +14,16 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 
 @Environment(EnvType.CLIENT)
 public class CrossedArmsItemLayer<S extends HoldingEntityRenderState, M extends EntityModel<S> & VillagerLikeModel> extends RenderLayer<S, M> {
-    public CrossedArmsItemLayer(RenderLayerParent<S, M> renderer) {
-        super(renderer);
+    public CrossedArmsItemLayer(RenderLayerParent<S, M> renderLayerParent) {
+        super(renderLayerParent);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
-        ItemStackRenderState itemStackRenderState = renderState.heldItem;
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S holdingEntityRenderState, float f, float g) {
+        ItemStackRenderState itemStackRenderState = holdingEntityRenderState.heldItem;
         if (!itemStackRenderState.isEmpty()) {
             poseStack.pushPose();
-            this.applyTranslation(renderState, poseStack);
-            itemStackRenderState.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+            this.applyTranslation(holdingEntityRenderState, poseStack);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, holdingEntityRenderState.outlineColor);
             poseStack.popPose();
         }
     }

@@ -35,7 +35,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
      */
     @Deprecated
-    public static final int WORLD_VERSION = 4554;
+    public static final int WORLD_VERSION = 4556;
     @Deprecated
     public static final String SERIES = "main";
     /**
@@ -59,7 +59,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 273;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 274;
     public static final int SNBT_NAG_VERSION = 4531;
     /**
      * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.

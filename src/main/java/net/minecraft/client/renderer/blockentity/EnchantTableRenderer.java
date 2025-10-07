@@ -39,50 +39,54 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
     }
 
     public void extractRenderState(
-        EnchantingTableBlockEntity blockEntity,
-        EnchantTableRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        EnchantingTableBlockEntity enchantingTableBlockEntity,
+        EnchantTableRenderState enchantTableRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.flip = Mth.lerp(partialTick, blockEntity.oFlip, blockEntity.flip);
-        renderState.open = Mth.lerp(partialTick, blockEntity.oOpen, blockEntity.open);
-        renderState.time = blockEntity.time + partialTick;
-        float f = blockEntity.rot - blockEntity.oRot;
+        BlockEntityRenderer.super.extractRenderState(enchantingTableBlockEntity, enchantTableRenderState, f, vec3, crumblingOverlay);
+        enchantTableRenderState.flip = Mth.lerp(f, enchantingTableBlockEntity.oFlip, enchantingTableBlockEntity.flip);
+        enchantTableRenderState.open = Mth.lerp(f, enchantingTableBlockEntity.oOpen, enchantingTableBlockEntity.open);
+        enchantTableRenderState.time = enchantingTableBlockEntity.time + f;
+        float g = enchantingTableBlockEntity.rot - enchantingTableBlockEntity.oRot;
 
-        while (f >= (float) Math.PI) {
-            f -= (float) (Math.PI * 2);
+        while (g >= (float) Math.PI) {
+            g -= (float) (Math.PI * 2);
         }
 
-        while (f < (float) -Math.PI) {
-            f += (float) (Math.PI * 2);
+        while (g < (float) -Math.PI) {
+            g += (float) (Math.PI * 2);
         }
 
-        renderState.yRot = blockEntity.oRot + f * partialTick;
+        enchantTableRenderState.yRot = enchantingTableBlockEntity.oRot + g * f;
     }
 
-    public void submit(EnchantTableRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(
+        EnchantTableRenderState enchantTableRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.75F, 0.5F);
-        poseStack.translate(0.0F, 0.1F + Mth.sin(renderState.time * 0.1F) * 0.01F, 0.0F);
-        float f = renderState.yRot;
+        poseStack.translate(0.0F, 0.1F + Mth.sin(enchantTableRenderState.time * 0.1F) * 0.01F, 0.0F);
+        float f = enchantTableRenderState.yRot;
         poseStack.mulPose(Axis.YP.rotation(-f));
         poseStack.mulPose(Axis.ZP.rotationDegrees(80.0F));
-        float g = Mth.frac(renderState.flip + 0.25F) * 1.6F - 0.3F;
-        float h = Mth.frac(renderState.flip + 0.75F) * 1.6F - 0.3F;
-        BookModel.State state = new BookModel.State(renderState.time, Mth.clamp(g, 0.0F, 1.0F), Mth.clamp(h, 0.0F, 1.0F), renderState.open);
-        nodeCollector.submitModel(
+        float g = Mth.frac(enchantTableRenderState.flip + 0.25F) * 1.6F - 0.3F;
+        float h = Mth.frac(enchantTableRenderState.flip + 0.75F) * 1.6F - 0.3F;
+        BookModel.State state = new BookModel.State(
+            enchantTableRenderState.time, Mth.clamp(g, 0.0F, 1.0F), Mth.clamp(h, 0.0F, 1.0F), enchantTableRenderState.open
+        );
+        submitNodeCollector.submitModel(
             this.bookModel,
             state,
             poseStack,
             BOOK_LOCATION.renderType(RenderType::entitySolid),
-            renderState.lightCoords,
+            enchantTableRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
             -1,
             this.materials.get(BOOK_LOCATION),
             0,
-            renderState.breakProgress
+            enchantTableRenderState.breakProgress
         );
         poseStack.popPose();
     }

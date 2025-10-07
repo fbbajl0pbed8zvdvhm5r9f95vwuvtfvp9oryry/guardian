@@ -37,23 +37,23 @@ public class LivingEntityEmissiveLayer<S extends LivingEntityRenderState, M exte
         this.alwaysVisible = alwaysVisible;
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
-        if (!renderState.isInvisible || this.alwaysVisible) {
-            float f = this.alphaFunction.apply(renderState, renderState.ageInTicks);
-            if (!(f <= 1.0E-5F)) {
-                int i = ARGB.white(f);
-                RenderType renderType = this.bufferProvider.apply(this.textureProvider.apply(renderState));
-                nodeCollector.order(1)
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S livingEntityRenderState, float f, float g) {
+        if (!livingEntityRenderState.isInvisible || this.alwaysVisible) {
+            float h = this.alphaFunction.apply(livingEntityRenderState, livingEntityRenderState.ageInTicks);
+            if (!(h <= 1.0E-5F)) {
+                int j = ARGB.white(h);
+                RenderType renderType = this.bufferProvider.apply(this.textureProvider.apply(livingEntityRenderState));
+                submitNodeCollector.order(1)
                     .submitModel(
                         this.model,
-                        renderState,
+                        livingEntityRenderState,
                         poseStack,
                         renderType,
-                        packedLight,
-                        LivingEntityRenderer.getOverlayCoords(renderState, 0.0F),
                         i,
+                        LivingEntityRenderer.getOverlayCoords(livingEntityRenderState, 0.0F),
+                        j,
                         null,
-                        renderState.outlineColor,
+                        livingEntityRenderState.outlineColor,
                         null
                     );
             }

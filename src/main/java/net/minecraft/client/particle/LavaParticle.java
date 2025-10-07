@@ -10,8 +10,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class LavaParticle extends SingleQuadParticle {
-    LavaParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
-        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
+    LavaParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.gravity = 0.75F;
         this.friction = 0.999F;
         this.xd *= 0.8F;
@@ -61,9 +61,17 @@ public class LavaParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new LavaParticle(level, x, y, z, this.sprite.get(random));
+            return new LavaParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
         }
     }
 }

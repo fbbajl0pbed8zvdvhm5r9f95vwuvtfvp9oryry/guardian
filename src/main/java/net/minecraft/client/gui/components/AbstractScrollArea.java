@@ -18,8 +18,8 @@ public abstract class AbstractScrollArea extends AbstractWidget {
     private static final ResourceLocation SCROLLER_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("widget/scroller_background");
     private boolean scrolling;
 
-    public AbstractScrollArea(int x, int y, int width, int height, Component message) {
-        super(x, y, width, height, message);
+    public AbstractScrollArea(int i, int j, int k, int l, Component component) {
+        super(i, j, k, l, component);
     }
 
     @Override

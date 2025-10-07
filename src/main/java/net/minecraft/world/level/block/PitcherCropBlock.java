@@ -117,7 +117,7 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
         if (level instanceof ServerLevel serverLevel && entity instanceof Ravager && serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             serverLevel.destroyBlock(pos, true, entity);
         }
@@ -128,9 +128,6 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
         return false;
     }
 
-    /**
-     * Called by BlockItem after this block has been placed.
-     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
     }
@@ -140,9 +137,6 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
         return state.getValue(HALF) == DoubleBlockHalf.LOWER && !this.isMaxAge(state);
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         float f = CropBlock.getGrowthSpeed(this, level, pos);

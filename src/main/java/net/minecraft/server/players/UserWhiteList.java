@@ -19,10 +19,10 @@ public class UserWhiteList extends StoredUserList<NameAndId, UserWhiteListEntry>
         return this.contains(user);
     }
 
-    public boolean add(UserWhiteListEntry entry) {
-        if (super.add(entry)) {
-            if (entry.getUser() != null) {
-                this.notificationService.playerAddedToAllowlist(entry.getUser());
+    public boolean add(UserWhiteListEntry userWhiteListEntry) {
+        if (super.add(userWhiteListEntry)) {
+            if (userWhiteListEntry.getUser() != null) {
+                this.notificationService.playerAddedToAllowlist(userWhiteListEntry.getUser());
             }
 
             return true;
@@ -31,9 +31,9 @@ public class UserWhiteList extends StoredUserList<NameAndId, UserWhiteListEntry>
         }
     }
 
-    public boolean remove(NameAndId key) {
-        if (super.remove(key)) {
-            this.notificationService.playerRemovedFromAllowlist(key);
+    public boolean remove(NameAndId nameAndId) {
+        if (super.remove(nameAndId)) {
+            this.notificationService.playerRemovedFromAllowlist(nameAndId);
             return true;
         } else {
             return false;
@@ -56,11 +56,8 @@ public class UserWhiteList extends StoredUserList<NameAndId, UserWhiteListEntry>
         return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
-    /**
-     * Gets the key value for the given object
-     */
-    protected String getKeyForUser(NameAndId obj) {
-        return obj.id().toString();
+    protected String getKeyForUser(NameAndId nameAndId) {
+        return nameAndId.id().toString();
     }
 }
 

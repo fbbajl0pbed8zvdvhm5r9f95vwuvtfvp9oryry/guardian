@@ -43,9 +43,17 @@ public class SoulParticle extends RisingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            SoulParticle soulParticle = new SoulParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
+            SoulParticle soulParticle = new SoulParticle(clientLevel, d, e, f, g, h, i, this.sprite);
             soulParticle.setAlpha(1.0F);
             soulParticle.isGlowing = true;
             return soulParticle;
@@ -61,9 +69,17 @@ public class SoulParticle extends RisingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            SoulParticle soulParticle = new SoulParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
+            SoulParticle soulParticle = new SoulParticle(clientLevel, d, e, f, g, h, i, this.sprite);
             soulParticle.setAlpha(1.0F);
             return soulParticle;
         }

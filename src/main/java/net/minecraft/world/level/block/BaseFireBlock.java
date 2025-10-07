@@ -53,9 +53,6 @@ public abstract class BaseFireBlock extends Block {
         return SHAPE;
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(24) == 0) {
@@ -131,10 +128,10 @@ public abstract class BaseFireBlock extends Block {
     protected abstract boolean canBurn(BlockState state);
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
-        effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
-        effectApplier.apply(InsideBlockEffectType.FIRE_IGNITE);
-        effectApplier.runAfter(InsideBlockEffectType.FIRE_IGNITE, entityx -> entityx.hurt(entityx.level().damageSources().inFire(), this.fireDamage));
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
+        applier.apply(InsideBlockEffectType.CLEAR_FREEZE);
+        applier.apply(InsideBlockEffectType.FIRE_IGNITE);
+        applier.runAfter(InsideBlockEffectType.FIRE_IGNITE, entityx -> entityx.hurt(entityx.level().damageSources().inFire(), this.fireDamage));
     }
 
     public static void fireIgnite(Entity entity) {

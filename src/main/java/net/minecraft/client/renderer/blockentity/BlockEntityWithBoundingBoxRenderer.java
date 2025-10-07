@@ -33,13 +33,13 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
 
     public void extractRenderState(
         T blockEntity,
-        BlockEntityWithBoundingBoxRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        extract(blockEntity, renderState);
+        BlockEntityRenderer.super.extractRenderState(blockEntity, blockEntityWithBoundingBoxRenderState, f, vec3, crumblingOverlay);
+        extract(blockEntity, blockEntityWithBoundingBoxRenderState);
     }
 
     public static <T extends BlockEntity & BoundingBoxRenderable> void extract(T blockEntity, BlockEntityWithBoundingBoxRenderState renderState) {
@@ -82,12 +82,15 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
     }
 
     public void submit(
-        BlockEntityWithBoundingBoxRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState
+        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        CameraRenderState cameraRenderState
     ) {
-        if (renderState.isVisible) {
-            BoundingBoxRenderable.Mode mode = renderState.mode;
+        if (blockEntityWithBoundingBoxRenderState.isVisible) {
+            BoundingBoxRenderable.Mode mode = blockEntityWithBoundingBoxRenderState.mode;
             if (mode != BoundingBoxRenderable.Mode.NONE) {
-                BoundingBoxRenderable.RenderableBox renderableBox = renderState.box;
+                BoundingBoxRenderable.RenderableBox renderableBox = blockEntityWithBoundingBoxRenderState.box;
                 BlockPos blockPos = renderableBox.localPos();
                 Vec3i vec3i = renderableBox.size();
                 if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
@@ -95,7 +98,7 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
                     float g = 0.9F;
                     float h = 0.5F;
                     BlockPos blockPos2 = blockPos.offset(vec3i);
-                    nodeCollector.submitCustomGeometry(
+                    submitNodeCollector.submitCustomGeometry(
                         poseStack,
                         RenderType.lines(),
                         (pose, vertexConsumer) -> ShapeRenderer.renderLineBox(
@@ -116,7 +119,7 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
                             0.5F
                         )
                     );
-                    this.submitInvisibleBlocks(renderState, blockPos, vec3i, nodeCollector, poseStack);
+                    this.submitInvisibleBlocks(blockEntityWithBoundingBoxRenderState, blockPos, vec3i, submitNodeCollector, poseStack);
                 }
             }
         }

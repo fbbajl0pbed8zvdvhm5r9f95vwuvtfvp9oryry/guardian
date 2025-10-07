@@ -13,9 +13,6 @@ public interface ListBackedContainer extends Container {
         return (int)this.getItems().stream().filter(Predicate.not(ItemStack::isEmpty)).count();
     }
 
-    /**
-     * Returns the number of slots in the inventory.
-     */
     @Override
     default int getContainerSize() {
         return this.getItems().size();
@@ -31,17 +28,11 @@ public interface ListBackedContainer extends Container {
         return this.getItems().stream().allMatch(ItemStack::isEmpty);
     }
 
-    /**
-     * Returns the stack in the given slot.
-     */
     @Override
     default ItemStack getItem(int slot) {
         return this.getItems().get(slot);
     }
 
-    /**
-     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-     */
     @Override
     default ItemStack removeItem(int slot, int amount) {
         ItemStack itemStack = ContainerHelper.removeItem(this.getItems(), slot, amount);
@@ -52,17 +43,11 @@ public interface ListBackedContainer extends Container {
         return itemStack;
     }
 
-    /**
-     * Removes a stack from the given slot and returns it.
-     */
     @Override
     default ItemStack removeItemNoUpdate(int slot) {
         return ContainerHelper.removeItem(this.getItems(), slot, this.getMaxStackSize());
     }
 
-    /**
-     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
-     */
     @Override
     default boolean canPlaceItem(int slot, ItemStack stack) {
         return this.acceptsItemType(stack) && (this.getItem(slot).isEmpty() || this.getItem(slot).getCount() < this.getMaxStackSize(stack));
@@ -72,9 +57,6 @@ public interface ListBackedContainer extends Container {
         return true;
     }
 
-    /**
-     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-     */
     @Override
     default void setItem(int slot, ItemStack stack) {
         this.setItemNoUpdate(slot, stack);

@@ -558,14 +558,6 @@ public class RealmsMainScreen extends RealmsScreen {
         };
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -1136,8 +1128,8 @@ public class RealmsMainScreen extends RealmsScreen {
             super(Minecraft.getInstance(), RealmsMainScreen.this.width, RealmsMainScreen.this.height, 0, 36);
         }
 
-        public void setSelected(@Nullable RealmsMainScreen.Entry selected) {
-            super.setSelected(selected);
+        public void setSelected(@Nullable RealmsMainScreen.Entry entry) {
+            super.setSelected(entry);
             RealmsMainScreen.this.updateButtonStates();
         }
 

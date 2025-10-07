@@ -34,10 +34,10 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
     }
 
     public void extractRenderState(
-        T blockEntity, BeaconRenderState renderState, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        T blockEntity, BeaconRenderState beaconRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        extract(blockEntity, renderState, partialTick, cameraPosition);
+        BlockEntityRenderer.super.extractRenderState(blockEntity, beaconRenderState, f, vec3, crumblingOverlay);
+        extract(blockEntity, beaconRenderState, f, vec3);
     }
 
     public static <T extends BlockEntity & BeaconBeamOwner> void extract(T sign, BeaconRenderState renderState, float partialTick, Vec3 cameraPosition) {
@@ -48,18 +48,18 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         renderState.beamRadiusScale = localPlayer != null && localPlayer.isScoping() ? 1.0F : Math.max(1.0F, f / 96.0F);
     }
 
-    public void submit(BeaconRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(BeaconRenderState beaconRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         int i = 0;
 
-        for (int j = 0; j < renderState.sections.size(); j++) {
-            BeaconRenderState.Section section = renderState.sections.get(j);
+        for (int j = 0; j < beaconRenderState.sections.size(); j++) {
+            BeaconRenderState.Section section = beaconRenderState.sections.get(j);
             submitBeaconBeam(
                 poseStack,
-                nodeCollector,
-                renderState.beamRadiusScale,
-                renderState.animationTime,
+                submitNodeCollector,
+                beaconRenderState.beamRadiusScale,
+                beaconRenderState.animationTime,
                 i,
-                j == renderState.sections.size() - 1 ? 2048 : section.height(),
+                j == beaconRenderState.sections.size() - 1 ? 2048 : section.height(),
                 section.color()
             );
             i += section.height();

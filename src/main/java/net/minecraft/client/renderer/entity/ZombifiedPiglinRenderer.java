@@ -37,7 +37,7 @@ public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin
         );
     }
 
-    public ResourceLocation getTextureLocation(ZombifiedPiglinRenderState renderState) {
+    public ResourceLocation getTextureLocation(ZombifiedPiglinRenderState zombifiedPiglinRenderState) {
         return ZOMBIFIED_PIGLIN_LOCATION;
     }
 
@@ -45,9 +45,9 @@ public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin
         return new ZombifiedPiglinRenderState();
     }
 
-    public void extractRenderState(ZombifiedPiglin entity, ZombifiedPiglinRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.isAggressive = entity.isAggressive();
+    public void extractRenderState(ZombifiedPiglin zombifiedPiglin, ZombifiedPiglinRenderState zombifiedPiglinRenderState, float f) {
+        super.extractRenderState(zombifiedPiglin, zombifiedPiglinRenderState, f);
+        zombifiedPiglinRenderState.isAggressive = zombifiedPiglin.isAggressive();
     }
 }
 

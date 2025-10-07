@@ -30,13 +30,13 @@ public class LlamaDecorLayer extends RenderLayer<LlamaRenderState, LlamaModel> {
         this.babyModel = new LlamaModel(models.bakeLayer(ModelLayers.LLAMA_BABY_DECOR));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, LlamaRenderState renderState, float yRot, float xRot) {
-        ItemStack itemStack = renderState.bodyItem;
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, LlamaRenderState llamaRenderState, float f, float g) {
+        ItemStack itemStack = llamaRenderState.bodyItem;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && equippable.assetId().isPresent()) {
-            this.renderEquipment(poseStack, nodeCollector, renderState, itemStack, equippable.assetId().get(), packedLight);
-        } else if (renderState.isTraderLlama) {
-            this.renderEquipment(poseStack, nodeCollector, renderState, ItemStack.EMPTY, EquipmentAssets.TRADER_LLAMA, packedLight);
+            this.renderEquipment(poseStack, submitNodeCollector, llamaRenderState, itemStack, equippable.assetId().get(), i);
+        } else if (llamaRenderState.isTraderLlama) {
+            this.renderEquipment(poseStack, submitNodeCollector, llamaRenderState, ItemStack.EMPTY, EquipmentAssets.TRADER_LLAMA, i);
         }
     }
 

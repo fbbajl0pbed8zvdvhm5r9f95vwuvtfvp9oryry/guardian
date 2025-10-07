@@ -87,73 +87,73 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
     }
 
     public void extractRenderState(
-        ConduitBlockEntity blockEntity,
-        CondiutRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        ConduitBlockEntity conduitBlockEntity,
+        CondiutRenderState condiutRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.isActive = blockEntity.isActive();
-        renderState.activeRotation = blockEntity.getActiveRotation(blockEntity.isActive() ? partialTick : 0.0F);
-        renderState.animTime = blockEntity.tickCount + partialTick;
-        renderState.animationPhase = blockEntity.tickCount / 66 % 3;
-        renderState.isHunting = blockEntity.isHunting();
+        BlockEntityRenderer.super.extractRenderState(conduitBlockEntity, condiutRenderState, f, vec3, crumblingOverlay);
+        condiutRenderState.isActive = conduitBlockEntity.isActive();
+        condiutRenderState.activeRotation = conduitBlockEntity.getActiveRotation(conduitBlockEntity.isActive() ? f : 0.0F);
+        condiutRenderState.animTime = conduitBlockEntity.tickCount + f;
+        condiutRenderState.animationPhase = conduitBlockEntity.tickCount / 66 % 3;
+        condiutRenderState.isHunting = conduitBlockEntity.isHunting();
     }
 
-    public void submit(CondiutRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        if (!renderState.isActive) {
+    public void submit(CondiutRenderState condiutRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        if (!condiutRenderState.isActive) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            poseStack.mulPose(new Quaternionf().rotationY(renderState.activeRotation * (float) (Math.PI / 180.0)));
-            nodeCollector.submitModelPart(
+            poseStack.mulPose(new Quaternionf().rotationY(condiutRenderState.activeRotation * (float) (Math.PI / 180.0)));
+            submitNodeCollector.submitModelPart(
                 this.shell,
                 poseStack,
                 SHELL_TEXTURE.renderType(RenderType::entitySolid),
-                renderState.lightCoords,
+                condiutRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 this.materials.get(SHELL_TEXTURE),
                 -1,
-                renderState.breakProgress
+                condiutRenderState.breakProgress
             );
             poseStack.popPose();
         } else {
-            float f = renderState.activeRotation * (180.0F / (float)Math.PI);
-            float g = Mth.sin(renderState.animTime * 0.1F) / 2.0F + 0.5F;
+            float f = condiutRenderState.activeRotation * (180.0F / (float)Math.PI);
+            float g = Mth.sin(condiutRenderState.animTime * 0.1F) / 2.0F + 0.5F;
             g = g * g + g;
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.3F + g * 0.2F, 0.5F);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F).normalize();
             poseStack.mulPose(new Quaternionf().rotationAxis(f * (float) (Math.PI / 180.0), vector3f));
-            nodeCollector.submitModelPart(
+            submitNodeCollector.submitModelPart(
                 this.cage,
                 poseStack,
                 ACTIVE_SHELL_TEXTURE.renderType(RenderType::entityCutoutNoCull),
-                renderState.lightCoords,
+                condiutRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 this.materials.get(ACTIVE_SHELL_TEXTURE),
                 -1,
-                renderState.breakProgress
+                condiutRenderState.breakProgress
             );
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            if (renderState.animationPhase == 1) {
+            if (condiutRenderState.animationPhase == 1) {
                 poseStack.mulPose(new Quaternionf().rotationX((float) (Math.PI / 2)));
-            } else if (renderState.animationPhase == 2) {
+            } else if (condiutRenderState.animationPhase == 2) {
                 poseStack.mulPose(new Quaternionf().rotationZ((float) (Math.PI / 2)));
             }
 
-            Material material = renderState.animationPhase == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE;
+            Material material = condiutRenderState.animationPhase == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE;
             RenderType renderType = material.renderType(RenderType::entityCutoutNoCull);
             TextureAtlasSprite textureAtlasSprite = this.materials.get(material);
-            nodeCollector.submitModelPart(this.wind, poseStack, renderType, renderState.lightCoords, OverlayTexture.NO_OVERLAY, textureAtlasSprite);
+            submitNodeCollector.submitModelPart(this.wind, poseStack, renderType, condiutRenderState.lightCoords, OverlayTexture.NO_OVERLAY, textureAtlasSprite);
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.5F, 0.5F);
             poseStack.scale(0.875F, 0.875F, 0.875F);
             poseStack.mulPose(new Quaternionf().rotationXYZ((float) Math.PI, 0.0F, (float) Math.PI));
-            nodeCollector.submitModelPart(this.wind, poseStack, renderType, renderState.lightCoords, OverlayTexture.NO_OVERLAY, textureAtlasSprite);
+            submitNodeCollector.submitModelPart(this.wind, poseStack, renderType, condiutRenderState.lightCoords, OverlayTexture.NO_OVERLAY, textureAtlasSprite);
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.3F + g * 0.2F, 0.5F);
@@ -162,12 +162,12 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             poseStack.mulPose(new Quaternionf().rotationZ((float) Math.PI).rotateY((float) Math.PI));
             float h = 1.3333334F;
             poseStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
-            Material material2 = renderState.isHunting ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
-            nodeCollector.submitModelPart(
+            Material material2 = condiutRenderState.isHunting ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
+            submitNodeCollector.submitModelPart(
                 this.eye,
                 poseStack,
                 material2.renderType(RenderType::entityCutoutNoCull),
-                renderState.lightCoords,
+                condiutRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 this.materials.get(material2)
             );

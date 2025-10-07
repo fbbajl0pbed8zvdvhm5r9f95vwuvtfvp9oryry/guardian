@@ -119,22 +119,22 @@ public class SnifferModel extends EntityModel<SnifferRenderState> {
         return LayerDefinition.create(meshDefinition, 192, 192);
     }
 
-    public void setupAnim(SnifferRenderState renderState) {
-        super.setupAnim(renderState);
-        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
-        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
-        if (renderState.isSearching) {
-            this.sniffSearchAnimation.applyWalk(renderState.walkAnimationPos, renderState.walkAnimationSpeed, 9.0F, 100.0F);
+    public void setupAnim(SnifferRenderState snifferRenderState) {
+        super.setupAnim(snifferRenderState);
+        this.head.xRot = snifferRenderState.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = snifferRenderState.yRot * (float) (Math.PI / 180.0);
+        if (snifferRenderState.isSearching) {
+            this.sniffSearchAnimation.applyWalk(snifferRenderState.walkAnimationPos, snifferRenderState.walkAnimationSpeed, 9.0F, 100.0F);
         } else {
-            this.walkAnimation.applyWalk(renderState.walkAnimationPos, renderState.walkAnimationSpeed, 9.0F, 100.0F);
+            this.walkAnimation.applyWalk(snifferRenderState.walkAnimationPos, snifferRenderState.walkAnimationSpeed, 9.0F, 100.0F);
         }
 
-        this.digAnimation.apply(renderState.diggingAnimationState, renderState.ageInTicks);
-        this.longSniffAnimation.apply(renderState.sniffingAnimationState, renderState.ageInTicks);
-        this.standUpAnimation.apply(renderState.risingAnimationState, renderState.ageInTicks);
-        this.happyAnimation.apply(renderState.feelingHappyAnimationState, renderState.ageInTicks);
-        this.sniffSniffAnimation.apply(renderState.scentingAnimationState, renderState.ageInTicks);
-        if (renderState.isBaby) {
+        this.digAnimation.apply(snifferRenderState.diggingAnimationState, snifferRenderState.ageInTicks);
+        this.longSniffAnimation.apply(snifferRenderState.sniffingAnimationState, snifferRenderState.ageInTicks);
+        this.standUpAnimation.apply(snifferRenderState.risingAnimationState, snifferRenderState.ageInTicks);
+        this.happyAnimation.apply(snifferRenderState.feelingHappyAnimationState, snifferRenderState.ageInTicks);
+        this.sniffSniffAnimation.apply(snifferRenderState.scentingAnimationState, snifferRenderState.ageInTicks);
+        if (snifferRenderState.isBaby) {
             this.babyTransform.applyStatic();
         }
     }

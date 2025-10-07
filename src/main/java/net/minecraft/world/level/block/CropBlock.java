@@ -74,9 +74,6 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
         return !this.isMaxAge(state);
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getRawBrightness(pos, 0) >= 9) {
@@ -153,12 +150,12 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
         if (level instanceof ServerLevel serverLevel && entity instanceof Ravager && serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             serverLevel.destroyBlock(pos, true, entity);
         }
 
-        super.entityInside(state, level, pos, entity, effectApplier);
+        super.entityInside(state, level, pos, entity, applier, intersects);
     }
 
     protected ItemLike getBaseSeedId() {

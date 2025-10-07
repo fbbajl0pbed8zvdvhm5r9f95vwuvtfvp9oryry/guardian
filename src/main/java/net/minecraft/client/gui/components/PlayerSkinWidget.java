@@ -73,13 +73,6 @@ public class PlayerSkinWidget extends AbstractWidget {
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
     }
 
-    /**
-     * Retrieves the next focus path based on the given focus navigation event.
-     * <p>
-     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-     * 
-     * @param event the focus navigation event.
-     */
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {

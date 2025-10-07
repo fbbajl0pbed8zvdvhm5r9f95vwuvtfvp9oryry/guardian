@@ -214,9 +214,6 @@ public class BundleItem extends Item {
         }
     }
 
-    /**
-     * Called as the item is being used by an entity.
-     */
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
         if (livingEntity instanceof Player player) {

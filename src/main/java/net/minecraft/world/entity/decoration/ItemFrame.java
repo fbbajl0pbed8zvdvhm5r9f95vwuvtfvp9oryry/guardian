@@ -97,9 +97,6 @@ public class ItemFrame extends HangingEntity {
         this.recalculateBoundingBox();
     }
 
-    /**
-     * Updates the entity bounding box based on current facing
-     */
     @Override
     protected final void recalculateBoundingBox() {
         super.recalculateBoundingBox();
@@ -108,11 +105,19 @@ public class ItemFrame extends HangingEntity {
 
     @Override
     protected AABB calculateBoundingBox(BlockPos pos, Direction direction) {
+        return this.createBoundingBox(pos, direction, this.hasFramedMap());
+    }
+
+    @Override
+    protected AABB getPopBox() {
+        return this.createBoundingBox(this.pos, this.getDirection(), false);
+    }
+
+    private AABB createBoundingBox(BlockPos pos, Direction direction, boolean isMap) {
         float f = 0.46875F;
         Vec3 vec3 = Vec3.atCenterOf(pos).relative(direction, -0.46875);
-        boolean bl = this.hasFramedMap();
-        float g = bl ? 1.0F : 0.75F;
-        float h = bl ? 1.0F : 0.75F;
+        float g = isMap ? 1.0F : 0.75F;
+        float h = isMap ? 1.0F : 0.75F;
         Direction.Axis axis = direction.getAxis();
         double d = axis == Direction.Axis.X ? 0.0625 : g;
         double e = axis == Direction.Axis.Y ? 0.0625 : h;
@@ -129,7 +134,7 @@ public class ItemFrame extends HangingEntity {
             return true;
         }
 
-        if (!this.level().noCollision(this)) {
+        if (!this.level().noCollision(this, this.getPopBox())) {
             return false;
         }
 

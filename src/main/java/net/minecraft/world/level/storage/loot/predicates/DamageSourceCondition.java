@@ -25,9 +25,6 @@ public record DamageSourceCondition(Optional<DamageSourcePredicate> predicate) i
         return LootItemConditions.DAMAGE_SOURCE_PROPERTIES;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.ORIGIN, LootContextParams.DAMAGE_SOURCE);

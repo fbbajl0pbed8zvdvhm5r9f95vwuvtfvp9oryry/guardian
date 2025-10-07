@@ -32,7 +32,7 @@ public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, Eq
         );
     }
 
-    public ResourceLocation getTextureLocation(EquineRenderState renderState) {
+    public ResourceLocation getTextureLocation(EquineRenderState equineRenderState) {
         return this.texture;
     }
 

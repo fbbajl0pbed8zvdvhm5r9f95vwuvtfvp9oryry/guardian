@@ -32,19 +32,27 @@ public class FireworkParticles {
         }
 
         public Particle createParticle(
-            ColorParticleOption particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            ColorParticleOption colorParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            FireworkParticles.OverlayParticle overlayParticle = new FireworkParticles.OverlayParticle(level, x, y, z, this.sprite.get(random));
-            overlayParticle.setColor(particleType.getRed(), particleType.getGreen(), particleType.getBlue());
-            overlayParticle.setAlpha(particleType.getAlpha());
+            FireworkParticles.OverlayParticle overlayParticle = new FireworkParticles.OverlayParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
+            overlayParticle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
+            overlayParticle.setAlpha(colorParticleOption.getAlpha());
             return overlayParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class OverlayParticle extends SingleQuadParticle {
-        OverlayParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
-            super(level, x, y, z, sprite);
+        OverlayParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+            super(clientLevel, d, e, f, textureAtlasSprite);
             this.lifetime = 4;
         }
 
@@ -133,10 +141,18 @@ public class FireworkParticles {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             FireworkParticles.SparkParticle sparkParticle = new FireworkParticles.SparkParticle(
-                level, x, y, z, xSpeed, ySpeed, zSpeed, Minecraft.getInstance().particleEngine, this.sprites
+                clientLevel, d, e, f, g, h, i, Minecraft.getInstance().particleEngine, this.sprites
             );
             sparkParticle.setAlpha(0.99F);
             return sparkParticle;

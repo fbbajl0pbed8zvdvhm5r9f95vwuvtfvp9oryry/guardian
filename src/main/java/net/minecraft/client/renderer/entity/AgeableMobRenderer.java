@@ -22,9 +22,9 @@ public abstract class AgeableMobRenderer<T extends Mob, S extends LivingEntityRe
     }
 
     @Override
-    public void submit(S renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        this.model = renderState.isBaby ? this.babyModel : this.adultModel;
-        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+    public void submit(S livingEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        this.model = livingEntityRenderState.isBaby ? this.babyModel : this.adultModel;
+        super.submit(livingEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 }
 

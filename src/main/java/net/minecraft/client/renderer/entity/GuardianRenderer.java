@@ -62,14 +62,23 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
         return new Vec3(d, e, f);
     }
 
-    public void submit(GuardianRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
-        Vec3 vec3 = renderState.attackTargetPosition;
+    public void submit(
+        GuardianRenderState guardianRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        super.submit(guardianRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        Vec3 vec3 = guardianRenderState.attackTargetPosition;
         if (vec3 != null) {
-            float f = renderState.attackTime * 0.5F % 1.0F;
+            float f = guardianRenderState.attackTime * 0.5F % 1.0F;
             poseStack.pushPose();
-            poseStack.translate(0.0F, renderState.eyeHeight, 0.0F);
-            renderBeam(poseStack, nodeCollector, vec3.subtract(renderState.eyePosition), renderState.attackTime, renderState.attackScale, f);
+            poseStack.translate(0.0F, guardianRenderState.eyeHeight, 0.0F);
+            renderBeam(
+                poseStack,
+                submitNodeCollector,
+                vec3.subtract(guardianRenderState.eyePosition),
+                guardianRenderState.attackTime,
+                guardianRenderState.attackScale,
+                f
+            );
             poseStack.popPose();
         }
     }
@@ -135,7 +144,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    public ResourceLocation getTextureLocation(GuardianRenderState renderState) {
+    public ResourceLocation getTextureLocation(GuardianRenderState guardianRenderState) {
         return GUARDIAN_LOCATION;
     }
 
@@ -143,27 +152,27 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
         return new GuardianRenderState();
     }
 
-    public void extractRenderState(Guardian entity, GuardianRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.spikesAnimation = entity.getSpikesAnimation(partialTick);
-        reusedState.tailAnimation = entity.getTailAnimation(partialTick);
-        reusedState.eyePosition = entity.getEyePosition(partialTick);
-        Entity entity2 = getEntityToLookAt(entity);
-        if (entity2 != null) {
-            reusedState.lookDirection = entity.getViewVector(partialTick);
-            reusedState.lookAtPosition = entity2.getEyePosition(partialTick);
+    public void extractRenderState(Guardian guardian, GuardianRenderState guardianRenderState, float f) {
+        super.extractRenderState(guardian, guardianRenderState, f);
+        guardianRenderState.spikesAnimation = guardian.getSpikesAnimation(f);
+        guardianRenderState.tailAnimation = guardian.getTailAnimation(f);
+        guardianRenderState.eyePosition = guardian.getEyePosition(f);
+        Entity entity = getEntityToLookAt(guardian);
+        if (entity != null) {
+            guardianRenderState.lookDirection = guardian.getViewVector(f);
+            guardianRenderState.lookAtPosition = entity.getEyePosition(f);
         } else {
-            reusedState.lookDirection = null;
-            reusedState.lookAtPosition = null;
+            guardianRenderState.lookDirection = null;
+            guardianRenderState.lookAtPosition = null;
         }
 
-        LivingEntity livingEntity = entity.getActiveAttackTarget();
+        LivingEntity livingEntity = guardian.getActiveAttackTarget();
         if (livingEntity != null) {
-            reusedState.attackScale = entity.getAttackAnimationScale(partialTick);
-            reusedState.attackTime = entity.getClientSideAttackTime() + partialTick;
-            reusedState.attackTargetPosition = this.getPosition(livingEntity, livingEntity.getBbHeight() * 0.5, partialTick);
+            guardianRenderState.attackScale = guardian.getAttackAnimationScale(f);
+            guardianRenderState.attackTime = guardian.getClientSideAttackTime() + f;
+            guardianRenderState.attackTargetPosition = this.getPosition(livingEntity, livingEntity.getBbHeight() * 0.5, f);
         } else {
-            reusedState.attackTargetPosition = null;
+            guardianRenderState.attackTargetPosition = null;
         }
     }
 

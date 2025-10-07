@@ -50,9 +50,6 @@ public record BinomialDistributionGenerator(NumberProvider n, NumberProvider p) 
         return new BinomialDistributionGenerator(ConstantValue.exactly(n), ConstantValue.exactly(p));
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Sets.union(this.n.getReferencedContextParams(), this.p.getReferencedContextParams());

@@ -169,9 +169,6 @@ public class AtlasProvider implements DataProvider {
         return DataProvider.saveStable(output, SpriteSources.FILE_CODEC, sources, this.pathProvider.json(atlasId));
     }
 
-    /**
-     * Gets a name for this provider, to use in logging.
-     */
     @Override
     public String getName() {
         return "Atlas Definitions";

@@ -59,9 +59,6 @@ public class ModelProvider implements DataProvider {
         );
     }
 
-    /**
-     * Gets a name for this provider, to use in logging.
-     */
     @Override
     public final String getName() {
         return "Model Definitions";

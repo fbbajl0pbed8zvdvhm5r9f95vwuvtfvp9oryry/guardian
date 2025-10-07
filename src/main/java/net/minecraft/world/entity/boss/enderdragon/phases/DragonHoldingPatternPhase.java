@@ -22,8 +22,8 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
     private Vec3 targetLocation;
     private boolean clockwise;
 
-    public DragonHoldingPatternPhase(EnderDragon dragon) {
-        super(dragon);
+    public DragonHoldingPatternPhase(EnderDragon enderDragon) {
+        super(enderDragon);
     }
 
     @Override

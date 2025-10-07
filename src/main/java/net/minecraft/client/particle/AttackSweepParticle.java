@@ -53,9 +53,17 @@ public class AttackSweepParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new AttackSweepParticle(level, x, y, z, xSpeed, this.sprites);
+            return new AttackSweepParticle(clientLevel, d, e, f, g, this.sprites);
         }
     }
 }

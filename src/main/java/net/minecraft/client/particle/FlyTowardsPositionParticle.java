@@ -17,8 +17,8 @@ public class FlyTowardsPositionParticle extends SingleQuadParticle {
     private final boolean isGlowing;
     private final Particle.LifetimeAlpha lifetimeAlpha;
 
-    FlyTowardsPositionParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
-        this(level, x, y, z, xSpeed, ySpeed, zSpeed, false, Particle.LifetimeAlpha.ALWAYS_OPAQUE, sprite);
+    FlyTowardsPositionParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        this(clientLevel, d, e, f, g, h, i, false, Particle.LifetimeAlpha.ALWAYS_OPAQUE, textureAtlasSprite);
     }
 
     FlyTowardsPositionParticle(
@@ -123,9 +123,17 @@ public class FlyTowardsPositionParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new FlyTowardsPositionParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
+            return new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 
@@ -138,9 +146,17 @@ public class FlyTowardsPositionParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new FlyTowardsPositionParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
+            return new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 
@@ -153,10 +169,18 @@ public class FlyTowardsPositionParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             FlyTowardsPositionParticle flyTowardsPositionParticle = new FlyTowardsPositionParticle(
-                level, x, y, z, xSpeed, ySpeed, zSpeed, true, new Particle.LifetimeAlpha(0.0F, 0.6F, 0.25F, 1.0F), this.sprite.get(random)
+                clientLevel, d, e, f, g, h, i, true, new Particle.LifetimeAlpha(0.0F, 0.6F, 0.25F, 1.0F), this.sprite.get(randomSource)
             );
             flyTowardsPositionParticle.scale(1.5F);
             return flyTowardsPositionParticle;

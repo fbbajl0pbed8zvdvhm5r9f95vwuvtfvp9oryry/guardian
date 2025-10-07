@@ -215,9 +215,6 @@ public class EnderMan extends Monster implements NeutralMob {
         return !LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(player) ? false : this.isLookingAtMe(player, 0.025, true, false, this.getEyeY());
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.level().isClientSide()) {

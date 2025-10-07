@@ -241,9 +241,6 @@ public class LevelSummary implements Comparable<LevelSummary> {
             this.lastPlayed = lastPlayed;
         }
 
-        /**
-         * Return the display name of the save.
-         */
         @Override
         public String getLevelName() {
             return this.getLevelId();
@@ -298,9 +295,6 @@ public class LevelSummary implements Comparable<LevelSummary> {
             super(null, null, levelId, false, false, false, icon);
         }
 
-        /**
-         * Return the display name of the save.
-         */
         @Override
         public String getLevelName() {
             return this.getLevelId();

@@ -65,33 +65,33 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
     }
 
     public void extractRenderState(
-        BannerBlockEntity blockEntity,
-        BannerRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        BannerBlockEntity bannerBlockEntity,
+        BannerRenderState bannerRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.baseColor = blockEntity.getBaseColor();
-        renderState.patterns = blockEntity.getPatterns();
-        BlockState blockState = blockEntity.getBlockState();
+        BlockEntityRenderer.super.extractRenderState(bannerBlockEntity, bannerRenderState, f, vec3, crumblingOverlay);
+        bannerRenderState.baseColor = bannerBlockEntity.getBaseColor();
+        bannerRenderState.patterns = bannerBlockEntity.getPatterns();
+        BlockState blockState = bannerBlockEntity.getBlockState();
         if (blockState.getBlock() instanceof BannerBlock) {
-            renderState.angle = -RotationSegment.convertToDegrees(blockState.getValue(BannerBlock.ROTATION));
-            renderState.standing = true;
+            bannerRenderState.angle = -RotationSegment.convertToDegrees(blockState.getValue(BannerBlock.ROTATION));
+            bannerRenderState.standing = true;
         } else {
-            renderState.angle = -blockState.getValue(WallBannerBlock.FACING).toYRot();
-            renderState.standing = false;
+            bannerRenderState.angle = -blockState.getValue(WallBannerBlock.FACING).toYRot();
+            bannerRenderState.standing = false;
         }
 
-        long l = blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L;
-        BlockPos blockPos = blockEntity.getBlockPos();
-        renderState.phase = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + partialTick) / 100.0F;
+        long l = bannerBlockEntity.getLevel() != null ? bannerBlockEntity.getLevel().getGameTime() : 0L;
+        BlockPos blockPos = bannerBlockEntity.getBlockPos();
+        bannerRenderState.phase = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
     }
 
-    public void submit(BannerRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(BannerRenderState bannerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         BannerModel bannerModel;
         BannerFlagModel bannerFlagModel;
-        if (renderState.standing) {
+        if (bannerRenderState.standing) {
             bannerModel = this.standingModel;
             bannerFlagModel = this.standingFlagModel;
         } else {
@@ -102,16 +102,16 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         submitBanner(
             this.materials,
             poseStack,
-            nodeCollector,
-            renderState.lightCoords,
+            submitNodeCollector,
+            bannerRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            renderState.angle,
+            bannerRenderState.angle,
             bannerModel,
             bannerFlagModel,
-            renderState.phase,
-            renderState.baseColor,
-            renderState.patterns,
-            renderState.breakProgress,
+            bannerRenderState.phase,
+            bannerRenderState.baseColor,
+            bannerRenderState.patterns,
+            bannerRenderState.breakProgress,
             0
         );
     }

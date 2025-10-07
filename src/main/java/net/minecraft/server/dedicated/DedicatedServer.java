@@ -327,9 +327,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), usingWhitelist));
     }
 
-    /**
-     * Main function called by run() every loop.
-     */
     @Override
     public void tickServer(BooleanSupplier hasTimeLeft) {
         super.tickServer(hasTimeLeft);

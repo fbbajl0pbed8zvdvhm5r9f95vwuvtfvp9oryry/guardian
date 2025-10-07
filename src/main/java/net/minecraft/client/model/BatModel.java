@@ -71,14 +71,14 @@ public class BatModel extends EntityModel<BatRenderState> {
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
-    public void setupAnim(BatRenderState renderState) {
-        super.setupAnim(renderState);
-        if (renderState.isResting) {
-            this.applyHeadRotation(renderState.yRot);
+    public void setupAnim(BatRenderState batRenderState) {
+        super.setupAnim(batRenderState);
+        if (batRenderState.isResting) {
+            this.applyHeadRotation(batRenderState.yRot);
         }
 
-        this.flyingAnimation.apply(renderState.flyAnimationState, renderState.ageInTicks);
-        this.restingAnimation.apply(renderState.restAnimationState, renderState.ageInTicks);
+        this.flyingAnimation.apply(batRenderState.flyAnimationState, batRenderState.ageInTicks);
+        this.restingAnimation.apply(batRenderState.restAnimationState, batRenderState.ageInTicks);
     }
 
     private void applyHeadRotation(float headRotation) {

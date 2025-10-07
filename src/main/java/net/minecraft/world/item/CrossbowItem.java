@@ -269,9 +269,6 @@ public class CrossbowItem extends ProjectileWeaponItem {
         return f;
     }
 
-    /**
-     * If this stack's item is a crossbow
-     */
     @Override
     public boolean useOnRelease(ItemStack stack) {
         return stack.is(this);

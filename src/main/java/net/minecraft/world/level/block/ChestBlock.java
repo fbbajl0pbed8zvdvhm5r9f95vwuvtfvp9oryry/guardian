@@ -299,12 +299,12 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
 
     public static DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction> opennessCombiner(final LidBlockEntity lid) {
         return new DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction>() {
-            public Float2FloatFunction acceptDouble(ChestBlockEntity first, ChestBlockEntity second) {
-                return partialTicks -> Math.max(first.getOpenNess(partialTicks), second.getOpenNess(partialTicks));
+            public Float2FloatFunction acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
+                return partialTicks -> Math.max(chestBlockEntity.getOpenNess(partialTicks), chestBlockEntity2.getOpenNess(partialTicks));
             }
 
-            public Float2FloatFunction acceptSingle(ChestBlockEntity single) {
-                return single::getOpenNess;
+            public Float2FloatFunction acceptSingle(ChestBlockEntity chestBlockEntity) {
+                return chestBlockEntity::getOpenNess;
             }
 
             public Float2FloatFunction acceptNone() {
@@ -356,17 +356,11 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return AbstractContainerMenu.getRedstoneSignalFromContainer(getContainer(this, state, level, pos, false));
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));

@@ -116,9 +116,6 @@ public class Breeze extends Monster {
         this.longJump.stop();
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         Pose pose = this.getPose();
@@ -180,9 +177,6 @@ public class Breeze extends Monster {
         }
     }
 
-    /**
-     * Plays living's sound at its position
-     */
     @Override
     public void playAmbientSound() {
         if (this.getTarget() == null || !this.onGround()) {
@@ -292,9 +286,6 @@ public class Breeze extends Monster {
         return Entity.MovementEmission.EVENTS;
     }
 
-    /**
-     * Gets the active target the Goal system uses for tracking
-     */
     @Nullable
     @Override
     public LivingEntity getTarget() {

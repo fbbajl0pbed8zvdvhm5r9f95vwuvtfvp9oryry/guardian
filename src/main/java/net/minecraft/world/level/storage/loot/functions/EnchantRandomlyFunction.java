@@ -55,9 +55,6 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         return LootItemFunctions.ENCHANT_RANDOMLY;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         RandomSource randomSource = context.getRandom();

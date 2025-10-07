@@ -34,35 +34,35 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
     }
 
     public void extractRenderState(
-        LecternBlockEntity blockEntity,
-        LecternRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        LecternBlockEntity lecternBlockEntity,
+        LecternRenderState lecternRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.hasBook = blockEntity.getBlockState().getValue(LecternBlock.HAS_BOOK);
-        renderState.yRot = blockEntity.getBlockState().getValue(LecternBlock.FACING).getClockWise().toYRot();
+        BlockEntityRenderer.super.extractRenderState(lecternBlockEntity, lecternRenderState, f, vec3, crumblingOverlay);
+        lecternRenderState.hasBook = lecternBlockEntity.getBlockState().getValue(LecternBlock.HAS_BOOK);
+        lecternRenderState.yRot = lecternBlockEntity.getBlockState().getValue(LecternBlock.FACING).getClockWise().toYRot();
     }
 
-    public void submit(LecternRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        if (renderState.hasBook) {
+    public void submit(LecternRenderState lecternRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        if (lecternRenderState.hasBook) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.0625F, 0.5F);
-            poseStack.mulPose(Axis.YP.rotationDegrees(-renderState.yRot));
+            poseStack.mulPose(Axis.YP.rotationDegrees(-lecternRenderState.yRot));
             poseStack.mulPose(Axis.ZP.rotationDegrees(67.5F));
             poseStack.translate(0.0F, -0.125F, 0.0F);
-            nodeCollector.submitModel(
+            submitNodeCollector.submitModel(
                 this.bookModel,
                 this.bookState,
                 poseStack,
                 EnchantTableRenderer.BOOK_LOCATION.renderType(RenderType::entitySolid),
-                renderState.lightCoords,
+                lecternRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,
                 this.materials.get(EnchantTableRenderer.BOOK_LOCATION),
                 0,
-                renderState.breakProgress
+                lecternRenderState.breakProgress
             );
             poseStack.popPose();
         }

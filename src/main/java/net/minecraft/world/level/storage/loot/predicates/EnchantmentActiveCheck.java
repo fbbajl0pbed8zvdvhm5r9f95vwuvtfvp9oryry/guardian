@@ -22,9 +22,6 @@ public record EnchantmentActiveCheck(boolean active) implements LootItemConditio
         return LootItemConditions.ENCHANTMENT_ACTIVE_CHECK;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.ENCHANTMENT_ACTIVE);

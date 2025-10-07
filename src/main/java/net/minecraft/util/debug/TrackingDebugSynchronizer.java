@@ -139,8 +139,8 @@ public abstract class TrackingDebugSynchronizer<T> {
         private final Map<BlockPos, TrackingDebugSynchronizer.ValueSource<T>> blockEntitySources = new HashMap<>();
         private final Map<UUID, TrackingDebugSynchronizer.ValueSource<T>> entitySources = new HashMap<>();
 
-        public SourceSynchronizer(DebugSubscription<T> subscription) {
-            super(subscription);
+        public SourceSynchronizer(DebugSubscription<T> debugSubscription) {
+            super(debugSubscription);
         }
 
         @Override

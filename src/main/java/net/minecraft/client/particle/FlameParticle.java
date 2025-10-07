@@ -10,8 +10,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class FlameParticle extends RisingParticle {
-    FlameParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed, sprite);
+    FlameParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
     }
 
     @Override
@@ -55,9 +55,17 @@ public class FlameParticle extends RisingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new FlameParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
+            return new FlameParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 
@@ -70,9 +78,17 @@ public class FlameParticle extends RisingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            FlameParticle flameParticle = new FlameParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
+            FlameParticle flameParticle = new FlameParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
             flameParticle.scale(0.5F);
             return flameParticle;
         }

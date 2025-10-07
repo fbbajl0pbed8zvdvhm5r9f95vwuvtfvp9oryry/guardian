@@ -60,9 +60,6 @@ public class MinecartSpawner extends AbstractMinecart {
         this.spawner.save(output);
     }
 
-    /**
-     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
-     */
     @Override
     public void handleEntityEvent(byte id) {
         this.spawner.onEventTriggered(this.level(), id);

@@ -195,9 +195,6 @@ public class Fox extends Animal {
             );
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (!this.level().isClientSide() && this.isAlive() && this.isEffectiveAi()) {
@@ -271,9 +268,6 @@ public class Fox extends Animal {
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 45) {
@@ -310,10 +304,10 @@ public class Fox extends Animal {
     }
 
     @Nullable
-    public Fox getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Fox fox = EntityType.FOX.create(level, EntitySpawnReason.BREEDING);
+    public Fox getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        Fox fox = EntityType.FOX.create(serverLevel, EntitySpawnReason.BREEDING);
         if (fox != null) {
-            fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)otherParent).getVariant());
+            fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)ageableMob).getVariant());
         }
 
         return fox;

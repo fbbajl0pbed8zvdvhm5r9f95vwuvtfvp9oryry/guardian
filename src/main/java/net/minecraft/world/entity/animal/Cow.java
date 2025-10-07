@@ -48,9 +48,9 @@ public class Cow extends AbstractCow {
     }
 
     @Nullable
-    public Cow getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Cow cow = EntityType.COW.create(level, EntitySpawnReason.BREEDING);
-        if (cow != null && otherParent instanceof Cow cow2) {
+    public Cow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        Cow cow = EntityType.COW.create(serverLevel, EntitySpawnReason.BREEDING);
+        if (cow != null && ageableMob instanceof Cow cow2) {
             cow.setVariant(this.random.nextBoolean() ? this.getVariant() : cow2.getVariant());
         }
 

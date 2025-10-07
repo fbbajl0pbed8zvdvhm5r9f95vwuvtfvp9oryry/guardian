@@ -61,17 +61,11 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         return LootItemFunctions.APPLY_BONUS;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.TOOL);
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         ItemStack itemStack = context.getOptionalParameter(LootContextParams.TOOL);

@@ -18,12 +18,12 @@ public interface CustomCommandExecutor<T> {
     }
 
     abstract class WithErrorHandling<T extends ExecutionCommandSource<T>> implements CustomCommandExecutor<T> {
-        public final void run(T source, ContextChain<T> contextChain, ChainModifiers chainModifiers, ExecutionControl<T> executionControl) {
+        public final void run(T executionCommandSource, ContextChain<T> contextChain, ChainModifiers chainModifiers, ExecutionControl<T> executionControl) {
             try {
-                this.runGuarded(source, contextChain, chainModifiers, executionControl);
+                this.runGuarded(executionCommandSource, contextChain, chainModifiers, executionControl);
             } catch (CommandSyntaxException commandSyntaxException) {
-                this.onError(commandSyntaxException, source, chainModifiers, executionControl.tracer());
-                source.callback().onFailure();
+                this.onError(commandSyntaxException, executionCommandSource, chainModifiers, executionControl.tracer());
+                executionCommandSource.callback().onFailure();
             }
         }
 

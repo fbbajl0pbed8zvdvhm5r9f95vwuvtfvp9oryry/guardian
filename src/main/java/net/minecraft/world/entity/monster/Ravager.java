@@ -135,9 +135,6 @@ public class Ravager extends Raider {
         return 45;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -265,9 +262,6 @@ public class Ravager extends Raider {
         entity.push(d / f * 4.0, 0.2, e / f * 4.0);
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {

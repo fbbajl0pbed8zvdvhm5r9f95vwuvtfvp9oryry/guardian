@@ -38,23 +38,23 @@ public class CowRenderer extends MobRenderer<Cow, CowRenderState, CowModel> {
         );
     }
 
-    public ResourceLocation getTextureLocation(CowRenderState renderState) {
-        return renderState.variant == null ? MissingTextureAtlasSprite.getLocation() : renderState.variant.modelAndTexture().asset().texturePath();
+    public ResourceLocation getTextureLocation(CowRenderState cowRenderState) {
+        return cowRenderState.variant == null ? MissingTextureAtlasSprite.getLocation() : cowRenderState.variant.modelAndTexture().asset().texturePath();
     }
 
     public CowRenderState createRenderState() {
         return new CowRenderState();
     }
 
-    public void extractRenderState(Cow entity, CowRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.variant = entity.getVariant().value();
+    public void extractRenderState(Cow cow, CowRenderState cowRenderState, float f) {
+        super.extractRenderState(cow, cowRenderState, f);
+        cowRenderState.variant = cow.getVariant().value();
     }
 
-    public void submit(CowRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        if (renderState.variant != null) {
-            this.model = this.models.get(renderState.variant.modelAndTexture().model()).getModel(renderState.isBaby);
-            super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+    public void submit(CowRenderState cowRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        if (cowRenderState.variant != null) {
+            this.model = this.models.get(cowRenderState.variant.modelAndTexture().model()).getModel(cowRenderState.isBaby);
+            super.submit(cowRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 }

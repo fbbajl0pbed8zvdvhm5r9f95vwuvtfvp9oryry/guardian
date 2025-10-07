@@ -72,17 +72,17 @@ public class ShriekParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            ShriekParticleOption particleType,
-            ClientLevel level,
-            double x,
-            double y,
-            double z,
-            double xSpeed,
-            double ySpeed,
-            double zSpeed,
-            RandomSource random
+            ShriekParticleOption shriekParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            ShriekParticle shriekParticle = new ShriekParticle(level, x, y, z, particleType.getDelay(), this.sprite.get(random));
+            ShriekParticle shriekParticle = new ShriekParticle(clientLevel, d, e, f, shriekParticleOption.getDelay(), this.sprite.get(randomSource));
             shriekParticle.setAlpha(1.0F);
             return shriekParticle;
         }

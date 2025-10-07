@@ -26,9 +26,6 @@ public record ConditionReference(ResourceKey<LootItemCondition> name) implements
         return LootItemConditions.REFERENCE;
     }
 
-    /**
-     * Validate that this object is used correctly according to the given ValidationContext.
-     */
     @Override
     public void validate(ValidationContext context) {
         if (!context.allowsReferences()) {

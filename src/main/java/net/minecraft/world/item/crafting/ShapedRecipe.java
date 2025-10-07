@@ -72,11 +72,11 @@ public class ShapedRecipe implements CraftingRecipe {
         return this.showNotification;
     }
 
-    public boolean matches(CraftingInput input, Level level) {
-        return this.pattern.matches(input);
+    public boolean matches(CraftingInput craftingInput, Level level) {
+        return this.pattern.matches(craftingInput);
     }
 
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
         return this.result.copy();
     }
 

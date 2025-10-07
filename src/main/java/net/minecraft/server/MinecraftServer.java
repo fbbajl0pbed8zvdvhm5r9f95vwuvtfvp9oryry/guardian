@@ -775,6 +775,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                     ProfilerFiller profilerFiller = Profiler.get();
                     profilerFiller.push("tick");
                     this.tickFrame.start();
+                    profilerFiller.push("scheduledPacketProcessing");
+                    this.packetProcessor.processQueuedPackets();
+                    profilerFiller.pop();
                     this.tickServer(bl ? () -> false : this::haveTime);
                     this.tickFrame.end();
                     profilerFiller.popPush("nextTickWait");
@@ -883,9 +886,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         MinecraftServer.fatalException.compareAndSet(null, fatalException);
     }
 
-    /**
-     * Drive the executor until the given BooleanSupplier returns true
-     */
     @Override
     public void managedBlock(BooleanSupplier isDone) {
         super.managedBlock(() -> throwIfFatalException() && isDone.getAsBoolean());

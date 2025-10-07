@@ -65,9 +65,6 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         output.putInt("TransferCooldown", this.cooldownTime);
     }
 
-    /**
-     * Returns the number of slots in the inventory.
-     */
     @Override
     public int getContainerSize() {
         return this.items.size();
@@ -413,25 +410,16 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return stack1.getCount() <= stack1.getMaxStackSize() && ItemStack.isSameItemSameComponents(stack1, stack2);
     }
 
-    /**
-     * @return the x position for this hopper.
-     */
     @Override
     public double getLevelX() {
         return this.worldPosition.getX() + 0.5;
     }
 
-    /**
-     * @return the x position for this hopper.
-     */
     @Override
     public double getLevelY() {
         return this.worldPosition.getY() + 0.5;
     }
 
-    /**
-     * @return the x position for this hopper.
-     */
     @Override
     public double getLevelZ() {
         return this.worldPosition.getZ() + 0.5;

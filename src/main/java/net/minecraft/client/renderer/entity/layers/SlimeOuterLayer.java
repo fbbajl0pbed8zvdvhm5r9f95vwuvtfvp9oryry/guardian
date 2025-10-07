@@ -22,36 +22,36 @@ public class SlimeOuterLayer extends RenderLayer<SlimeRenderState, SlimeModel> {
         this.model = new SlimeModel(modelSet.bakeLayer(ModelLayers.SLIME_OUTER));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, SlimeRenderState renderState, float yRot, float xRot) {
-        boolean bl = renderState.appearsGlowing() && renderState.isInvisible;
-        if (!renderState.isInvisible || bl) {
-            int i = LivingEntityRenderer.getOverlayCoords(renderState, 0.0F);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, SlimeRenderState slimeRenderState, float f, float g) {
+        boolean bl = slimeRenderState.appearsGlowing() && slimeRenderState.isInvisible;
+        if (!slimeRenderState.isInvisible || bl) {
+            int j = LivingEntityRenderer.getOverlayCoords(slimeRenderState, 0.0F);
             if (bl) {
-                nodeCollector.order(1)
+                submitNodeCollector.order(1)
                     .submitModel(
                         this.model,
-                        renderState,
+                        slimeRenderState,
                         poseStack,
                         RenderType.outline(SlimeRenderer.SLIME_LOCATION),
-                        packedLight,
                         i,
+                        j,
                         -1,
                         null,
-                        renderState.outlineColor,
+                        slimeRenderState.outlineColor,
                         null
                     );
             } else {
-                nodeCollector.order(1)
+                submitNodeCollector.order(1)
                     .submitModel(
                         this.model,
-                        renderState,
+                        slimeRenderState,
                         poseStack,
                         RenderType.entityTranslucent(SlimeRenderer.SLIME_LOCATION),
-                        packedLight,
                         i,
+                        j,
                         -1,
                         null,
-                        renderState.outlineColor,
+                        slimeRenderState.outlineColor,
                         null
                     );
             }

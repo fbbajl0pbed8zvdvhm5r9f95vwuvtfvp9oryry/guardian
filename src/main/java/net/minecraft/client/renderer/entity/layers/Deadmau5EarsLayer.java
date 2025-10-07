@@ -23,17 +23,17 @@ public class Deadmau5EarsLayer extends RenderLayer<AvatarRenderState, PlayerMode
         this.model = new PlayerEarsModel(modelSet.bakeLayer(ModelLayers.PLAYER_EARS));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, AvatarRenderState renderState, float yRot, float xRot) {
-        if (renderState.showExtraEars && !renderState.isInvisible) {
-            int i = LivingEntityRenderer.getOverlayCoords(renderState, 0.0F);
-            nodeCollector.submitModel(
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
+        if (avatarRenderState.showExtraEars && !avatarRenderState.isInvisible) {
+            int j = LivingEntityRenderer.getOverlayCoords(avatarRenderState, 0.0F);
+            submitNodeCollector.submitModel(
                 this.model,
-                renderState,
+                avatarRenderState,
                 poseStack,
-                RenderType.entitySolid(renderState.skin.body().texturePath()),
-                packedLight,
+                RenderType.entitySolid(avatarRenderState.skin.body().texturePath()),
                 i,
-                renderState.outlineColor,
+                j,
+                avatarRenderState.outlineColor,
                 null
             );
         }

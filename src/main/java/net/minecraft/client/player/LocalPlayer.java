@@ -500,9 +500,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.experienceDisplayStartTick = this.tickCount;
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id >= 24 && id <= 28) {
@@ -752,9 +749,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.deathTime = 0;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.sprintTriggerTime > 0) {
@@ -924,9 +918,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.portalProcess == null ? Portal.Transition.NONE : this.portalProcess.getPortalLocalTransition();
     }
 
-    /**
-     * Handles entity death timer, experience orb, and particle creation.
-     */
     @Override
     protected void tickDeath() {
         this.deathTime++;

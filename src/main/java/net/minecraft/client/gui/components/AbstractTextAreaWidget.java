@@ -20,8 +20,8 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     private boolean showBackground = true;
     private boolean showDecorations = true;
 
-    public AbstractTextAreaWidget(int x, int y, int width, int height, Component message) {
-        super(x, y, width, height, message);
+    public AbstractTextAreaWidget(int i, int j, int k, int l, Component component) {
+        super(i, j, k, l, component);
     }
 
     public AbstractTextAreaWidget(int x, int y, int width, int height, Component message, boolean showBackground, boolean showDecorations) {

@@ -49,20 +49,22 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
     }
 
     public void extractRenderState(
-        ShulkerBoxBlockEntity blockEntity,
-        ShulkerBoxRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        ShulkerBoxBlockEntity shulkerBoxBlockEntity,
+        ShulkerBoxRenderState shulkerBoxRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.direction = blockEntity.getBlockState().getValueOrElse(ShulkerBoxBlock.FACING, Direction.UP);
-        renderState.color = blockEntity.getColor();
-        renderState.progress = blockEntity.getProgress(partialTick);
+        BlockEntityRenderer.super.extractRenderState(shulkerBoxBlockEntity, shulkerBoxRenderState, f, vec3, crumblingOverlay);
+        shulkerBoxRenderState.direction = shulkerBoxBlockEntity.getBlockState().getValueOrElse(ShulkerBoxBlock.FACING, Direction.UP);
+        shulkerBoxRenderState.color = shulkerBoxBlockEntity.getColor();
+        shulkerBoxRenderState.progress = shulkerBoxBlockEntity.getProgress(f);
     }
 
-    public void submit(ShulkerBoxRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        DyeColor dyeColor = renderState.color;
+    public void submit(
+        ShulkerBoxRenderState shulkerBoxRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        DyeColor dyeColor = shulkerBoxRenderState.color;
         Material material;
         if (dyeColor == null) {
             material = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION;
@@ -72,12 +74,12 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
 
         this.submit(
             poseStack,
-            nodeCollector,
-            renderState.lightCoords,
+            submitNodeCollector,
+            shulkerBoxRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            renderState.direction,
-            renderState.progress,
-            renderState.breakProgress,
+            shulkerBoxRenderState.direction,
+            shulkerBoxRenderState.progress,
+            shulkerBoxRenderState.breakProgress,
             material,
             0
         );
@@ -136,10 +138,10 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
             this.lid = root.getChild("lid");
         }
 
-        public void setupAnim(Float renderState) {
-            super.setupAnim(renderState);
-            this.lid.setPos(0.0F, 24.0F - renderState * 0.5F * 16.0F, 0.0F);
-            this.lid.yRot = 270.0F * renderState * (float) (Math.PI / 180.0);
+        public void setupAnim(Float float_) {
+            super.setupAnim(float_);
+            this.lid.setPos(0.0F, 24.0F - float_ * 0.5F * 16.0F, 0.0F);
+            this.lid.yRot = 270.0F * float_ * (float) (Math.PI / 180.0);
         }
     }
 }

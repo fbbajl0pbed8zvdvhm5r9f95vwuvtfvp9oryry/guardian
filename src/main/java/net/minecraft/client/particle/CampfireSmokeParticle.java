@@ -59,9 +59,17 @@ public class CampfireSmokeParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, false, this.sprites.get(random));
+            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientLevel, d, e, f, g, h, i, false, this.sprites.get(randomSource));
             campfireSmokeParticle.setAlpha(0.9F);
             return campfireSmokeParticle;
         }
@@ -76,9 +84,17 @@ public class CampfireSmokeParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, true, this.sprites.get(random));
+            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientLevel, d, e, f, g, h, i, true, this.sprites.get(randomSource));
             campfireSmokeParticle.setAlpha(0.95F);
             return campfireSmokeParticle;
         }

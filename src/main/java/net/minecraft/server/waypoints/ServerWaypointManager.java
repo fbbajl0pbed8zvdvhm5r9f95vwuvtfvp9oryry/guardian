@@ -20,33 +20,33 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
     private final Set<ServerPlayer> players = new HashSet<>();
     private final Table<ServerPlayer, WaypointTransmitter, WaypointTransmitter.Connection> connections = HashBasedTable.create();
 
-    public void trackWaypoint(WaypointTransmitter waypoint) {
-        this.waypoints.add(waypoint);
+    public void trackWaypoint(WaypointTransmitter waypointTransmitter) {
+        this.waypoints.add(waypointTransmitter);
 
         for (ServerPlayer serverPlayer : this.players) {
-            this.createConnection(serverPlayer, waypoint);
+            this.createConnection(serverPlayer, waypointTransmitter);
         }
     }
 
-    public void updateWaypoint(WaypointTransmitter waypoint) {
-        if (this.waypoints.contains(waypoint)) {
-            Map<ServerPlayer, WaypointTransmitter.Connection> map = Tables.transpose(this.connections).row(waypoint);
+    public void updateWaypoint(WaypointTransmitter waypointTransmitter) {
+        if (this.waypoints.contains(waypointTransmitter)) {
+            Map<ServerPlayer, WaypointTransmitter.Connection> map = Tables.transpose(this.connections).row(waypointTransmitter);
             SetView<ServerPlayer> setView = Sets.difference(this.players, map.keySet());
 
             for (Entry<ServerPlayer, WaypointTransmitter.Connection> entry : ImmutableSet.copyOf(map.entrySet())) {
-                this.updateConnection(entry.getKey(), waypoint, entry.getValue());
+                this.updateConnection(entry.getKey(), waypointTransmitter, entry.getValue());
             }
 
             for (ServerPlayer serverPlayer : setView) {
-                this.createConnection(serverPlayer, waypoint);
+                this.createConnection(serverPlayer, waypointTransmitter);
             }
         }
     }
 
-    public void untrackWaypoint(WaypointTransmitter waypoint) {
-        this.connections.column(waypoint).forEach((serverPlayer, connection) -> connection.disconnect());
-        Tables.transpose(this.connections).row(waypoint).clear();
-        this.waypoints.remove(waypoint);
+    public void untrackWaypoint(WaypointTransmitter waypointTransmitter) {
+        this.connections.column(waypointTransmitter).forEach((serverPlayer, connection) -> connection.disconnect());
+        Tables.transpose(this.connections).row(waypointTransmitter).clear();
+        this.waypoints.remove(waypointTransmitter);
     }
 
     public void addPlayer(ServerPlayer player) {

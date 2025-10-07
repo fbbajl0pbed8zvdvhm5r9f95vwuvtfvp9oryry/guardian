@@ -92,7 +92,7 @@ public abstract class HangingEntity extends BlockAttachedEntity {
      */
     @Override
     public boolean survives() {
-        if (!this.level().noCollision(this)) {
+        if (!this.level().noCollision(this, this.getPopBox())) {
             return false;
         }
 
@@ -113,7 +113,11 @@ public abstract class HangingEntity extends BlockAttachedEntity {
             boolean bl3 = hangingEntity.getDirection() == this.getDirection();
             return hangingEntity != this && (bl2 || bl3);
         };
-        return !this.level().hasEntities(EntityTypeTest.forClass(HangingEntity.class), this.getBoundingBox(), predicate);
+        return !this.level().hasEntities(EntityTypeTest.forClass(HangingEntity.class), this.getPopBox(), predicate);
+    }
+
+    protected AABB getPopBox() {
+        return this.getBoundingBox();
     }
 
     public abstract void playPlacementSound();

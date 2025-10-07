@@ -112,9 +112,6 @@ public class Mannequin extends Avatar {
         this.entityData.set(DATA_DESCRIPTION, this.hideDescription ? Optional.empty() : Optional.of(this.description));
     }
 
-    /**
-     * Dead and sleeping entities cannot move
-     */
     @Override
     protected boolean isImmobile() {
         return this.getImmovable() || super.isImmobile();

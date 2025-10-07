@@ -167,9 +167,6 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         return EntityReference.getLivingEntity(this.owner, this.level());
     }
 
-    /**
-     * Prepares this entity in new dimension by copying NBT data from entity in old dimension
-     */
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);

@@ -70,9 +70,17 @@ public class PlayerCloudParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new PlayerCloudParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
+            return new PlayerCloudParticle(clientLevel, d, e, f, g, h, i, this.sprites);
         }
     }
 
@@ -85,9 +93,17 @@ public class PlayerCloudParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            PlayerCloudParticle playerCloudParticle = new PlayerCloudParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
+            PlayerCloudParticle playerCloudParticle = new PlayerCloudParticle(clientLevel, d, e, f, g, h, i, this.sprites);
             playerCloudParticle.setColor(0.22F, 1.0F, 0.53F);
             playerCloudParticle.setAlpha(0.4F);
             return playerCloudParticle;

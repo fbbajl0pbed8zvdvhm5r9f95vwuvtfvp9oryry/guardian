@@ -687,14 +687,6 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.effects.renderEffects(guiGraphics, mouseX, mouseY);
@@ -884,8 +876,8 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
 
     @Environment(EnvType.CLIENT)
     static class CustomCreativeSlot extends Slot {
-        public CustomCreativeSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+        public CustomCreativeSlot(Container container, int i, int j, int k) {
+            super(container, i, j, k);
         }
 
         /**

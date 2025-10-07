@@ -14,8 +14,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class IglooStructure extends Structure {
     public static final MapCodec<IglooStructure> CODEC = simpleCodec(IglooStructure::new);
 
-    public IglooStructure(Structure.StructureSettings settings) {
-        super(settings);
+    public IglooStructure(Structure.StructureSettings structureSettings) {
+        super(structureSettings);
     }
 
     @Override

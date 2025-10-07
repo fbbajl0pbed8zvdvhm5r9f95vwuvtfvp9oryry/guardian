@@ -155,9 +155,6 @@ public class HappyGhast extends Animal {
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
     }
 
-    /**
-     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
-     */
     @Override
     public boolean onClimbable() {
         return false;
@@ -192,9 +189,6 @@ public class HappyGhast extends Animal {
     protected void playStepSound(BlockPos pos, BlockState state) {
     }
 
-    /**
-     * Gets the pitch of living sounds in living entities.
-     */
     @Override
     public float getVoicePitch() {
         return 1.0F;
@@ -205,9 +199,6 @@ public class HappyGhast extends Animal {
         return SoundSource.NEUTRAL;
     }
 
-    /**
-     * Get number of ticks, at least during which the living entity will be silent.
-     */
     @Override
     public int getAmbientSoundInterval() {
         int i = super.getAmbientSoundInterval();
@@ -229,17 +220,11 @@ public class HappyGhast extends Animal {
         return this.isBaby() ? SoundEvents.GHASTLING_DEATH : SoundEvents.HAPPY_GHAST_DEATH;
     }
 
-    /**
-     * Returns the volume for the sounds this mob makes.
-     */
     @Override
     protected float getSoundVolume() {
         return this.isBaby() ? 1.0F : 4.0F;
     }
 
-    /**
-     * Will return how many at most can spawn in a chunk at once.
-     */
     @Override
     public int getMaxSpawnClusterSize() {
         return 1;
@@ -261,9 +246,6 @@ public class HappyGhast extends Animal {
         return this.isBaby() ? 0.2375F : 1.0F;
     }
 
-    /**
-     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
-     */
     @Override
     public boolean isFood(ItemStack stack) {
         return IS_FOOD.test(stack);
@@ -415,9 +397,6 @@ public class HappyGhast extends Animal {
         super.customServerAiStep(level);
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         super.tick();
@@ -441,9 +420,6 @@ public class HappyGhast extends Animal {
         }
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (!this.level().isClientSide()) {
@@ -601,9 +577,6 @@ public class HappyGhast extends Animal {
             this.setRequiredPathLength(48.0F);
         }
 
-        /**
-         * Checks if the specified entity can safely walk to the specified location.
-         */
         @Override
         protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
             return isClearForMovementBetween(this.mob, posVec31, posVec32, false);
@@ -642,9 +615,6 @@ public class HappyGhast extends Animal {
             super(HappyGhast.this);
         }
 
-        /**
-         * Updates look
-         */
         @Override
         public void tick() {
             if (HappyGhast.this.isOnStillTimeout()) {

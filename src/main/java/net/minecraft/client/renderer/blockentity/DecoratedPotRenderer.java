@@ -126,45 +126,50 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     }
 
     public void extractRenderState(
-        DecoratedPotBlockEntity blockEntity,
-        DecoratedPotRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        DecoratedPotBlockEntity decoratedPotBlockEntity,
+        DecoratedPotRenderState decoratedPotRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.decorations = blockEntity.getDecorations();
-        renderState.direction = blockEntity.getDirection();
-        DecoratedPotBlockEntity.WobbleStyle wobbleStyle = blockEntity.lastWobbleStyle;
-        if (wobbleStyle != null && blockEntity.getLevel() != null) {
-            renderState.wobbleProgress = ((float)(blockEntity.getLevel().getGameTime() - blockEntity.wobbleStartedAtTick) + partialTick) / wobbleStyle.duration;
+        BlockEntityRenderer.super.extractRenderState(decoratedPotBlockEntity, decoratedPotRenderState, f, vec3, crumblingOverlay);
+        decoratedPotRenderState.decorations = decoratedPotBlockEntity.getDecorations();
+        decoratedPotRenderState.direction = decoratedPotBlockEntity.getDirection();
+        DecoratedPotBlockEntity.WobbleStyle wobbleStyle = decoratedPotBlockEntity.lastWobbleStyle;
+        if (wobbleStyle != null && decoratedPotBlockEntity.getLevel() != null) {
+            decoratedPotRenderState.wobbleProgress = (
+                    (float)(decoratedPotBlockEntity.getLevel().getGameTime() - decoratedPotBlockEntity.wobbleStartedAtTick) + f
+                )
+                / wobbleStyle.duration;
         } else {
-            renderState.wobbleProgress = 0.0F;
+            decoratedPotRenderState.wobbleProgress = 0.0F;
         }
     }
 
-    public void submit(DecoratedPotRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(
+        DecoratedPotRenderState decoratedPotRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
-        Direction direction = renderState.direction;
+        Direction direction = decoratedPotRenderState.direction;
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - direction.toYRot()));
         poseStack.translate(-0.5, 0.0, -0.5);
-        if (renderState.wobbleProgress >= 0.0F && renderState.wobbleProgress <= 1.0F) {
-            if (renderState.wobbleStyle == DecoratedPotBlockEntity.WobbleStyle.POSITIVE) {
+        if (decoratedPotRenderState.wobbleProgress >= 0.0F && decoratedPotRenderState.wobbleProgress <= 1.0F) {
+            if (decoratedPotRenderState.wobbleStyle == DecoratedPotBlockEntity.WobbleStyle.POSITIVE) {
                 float f = 0.015625F;
-                float g = renderState.wobbleProgress * (float) (Math.PI * 2);
+                float g = decoratedPotRenderState.wobbleProgress * (float) (Math.PI * 2);
                 float h = -1.5F * (Mth.cos(g) + 0.5F) * Mth.sin(g / 2.0F);
                 poseStack.rotateAround(Axis.XP.rotation(h * 0.015625F), 0.5F, 0.0F, 0.5F);
                 float i = Mth.sin(g);
                 poseStack.rotateAround(Axis.ZP.rotation(i * 0.015625F), 0.5F, 0.0F, 0.5F);
             } else {
-                float j = Mth.sin(-renderState.wobbleProgress * 3.0F * (float) Math.PI) * 0.125F;
-                float k = 1.0F - renderState.wobbleProgress;
+                float j = Mth.sin(-decoratedPotRenderState.wobbleProgress * 3.0F * (float) Math.PI) * 0.125F;
+                float k = 1.0F - decoratedPotRenderState.wobbleProgress;
                 poseStack.rotateAround(Axis.YP.rotation(j * k), 0.5F, 0.0F, 0.5F);
             }
         }
 
-        this.submit(poseStack, nodeCollector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, renderState.decorations, 0);
+        this.submit(poseStack, submitNodeCollector, decoratedPotRenderState.lightCoords, OverlayTexture.NO_OVERLAY, decoratedPotRenderState.decorations, 0);
         poseStack.popPose();
     }
 

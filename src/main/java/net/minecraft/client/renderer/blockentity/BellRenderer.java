@@ -34,32 +34,28 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity, BellRe
     }
 
     public void extractRenderState(
-        BellBlockEntity blockEntity,
-        BellRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        BellBlockEntity bellBlockEntity, BellRenderState bellRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.ticks = blockEntity.ticks + partialTick;
-        renderState.shakeDirection = blockEntity.shaking ? blockEntity.clickDirection : null;
+        BlockEntityRenderer.super.extractRenderState(bellBlockEntity, bellRenderState, f, vec3, crumblingOverlay);
+        bellRenderState.ticks = bellBlockEntity.ticks + f;
+        bellRenderState.shakeDirection = bellBlockEntity.shaking ? bellBlockEntity.clickDirection : null;
     }
 
-    public void submit(BellRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        BellModel.State state = new BellModel.State(renderState.ticks, renderState.shakeDirection);
+    public void submit(BellRenderState bellRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        BellModel.State state = new BellModel.State(bellRenderState.ticks, bellRenderState.shakeDirection);
         this.model.setupAnim(state);
         RenderType renderType = BELL_RESOURCE_LOCATION.renderType(RenderType::entitySolid);
-        nodeCollector.submitModel(
+        submitNodeCollector.submitModel(
             this.model,
             state,
             poseStack,
             renderType,
-            renderState.lightCoords,
+            bellRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
             -1,
             this.materials.get(BELL_RESOURCE_LOCATION),
             0,
-            renderState.breakProgress
+            bellRenderState.breakProgress
         );
     }
 }

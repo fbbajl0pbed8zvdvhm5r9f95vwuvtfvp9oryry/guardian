@@ -102,10 +102,10 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
                 .forEach(entry -> this.addEntry(entry));
         }
 
-        public void setSelected(@Nullable RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry selected) {
-            super.setSelected(selected);
-            if (selected != null) {
-                RealmsPreferredRegionSelectionScreen.this.selection = selected.regionSelection;
+        public void setSelected(@Nullable RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry entry) {
+            super.setSelected(entry);
+            if (entry != null) {
+                RealmsPreferredRegionSelectionScreen.this.selection = entry.regionSelection;
             }
 
             RealmsPreferredRegionSelectionScreen.this.updateButtonValidity();

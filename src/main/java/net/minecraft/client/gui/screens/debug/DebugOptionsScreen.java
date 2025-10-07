@@ -121,14 +121,6 @@ public class DebugOptionsScreen extends Screen {
         }
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -154,9 +146,6 @@ public class DebugOptionsScreen extends Screen {
             );
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of();
@@ -241,9 +230,6 @@ public class DebugOptionsScreen extends Screen {
             this.refreshEntry();
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return this.children;

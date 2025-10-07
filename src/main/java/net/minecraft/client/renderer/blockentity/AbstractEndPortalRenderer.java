@@ -23,21 +23,21 @@ public abstract class AbstractEndPortalRenderer<T extends TheEndPortalBlockEntit
     public static final ResourceLocation END_PORTAL_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/end_portal.png");
 
     public void extractRenderState(
-        T blockEntity, S renderState, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        T theEndPortalBlockEntity, S endPortalRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.facesToShow.clear();
+        BlockEntityRenderer.super.extractRenderState(theEndPortalBlockEntity, endPortalRenderState, f, vec3, crumblingOverlay);
+        endPortalRenderState.facesToShow.clear();
 
         for (Direction direction : Direction.values()) {
-            if (blockEntity.shouldRenderFace(direction)) {
-                renderState.facesToShow.add(direction);
+            if (theEndPortalBlockEntity.shouldRenderFace(direction)) {
+                endPortalRenderState.facesToShow.add(direction);
             }
         }
     }
 
-    public void submit(S renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        nodeCollector.submitCustomGeometry(
-            poseStack, this.renderType(), (pose, vertexConsumer) -> this.renderCube(renderState.facesToShow, pose.pose(), vertexConsumer)
+    public void submit(S endPortalRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        submitNodeCollector.submitCustomGeometry(
+            poseStack, this.renderType(), (pose, vertexConsumer) -> this.renderCube(endPortalRenderState.facesToShow, pose.pose(), vertexConsumer)
         );
     }
 

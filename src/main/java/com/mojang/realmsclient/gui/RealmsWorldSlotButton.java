@@ -71,9 +71,6 @@ public class RealmsWorldSlotButton extends Button {
         return activeSlot || empty && expired ? RealmsWorldSlotButton.Action.NOTHING : RealmsWorldSlotButton.Action.SWITCH_SLOT;
     }
 
-    /**
-     * {@return {@code true} if the element is active, {@code false} otherwise}
-     */
     @Override
     public boolean isActive() {
         return this.state.action != RealmsWorldSlotButton.Action.NOTHING && super.isActive();

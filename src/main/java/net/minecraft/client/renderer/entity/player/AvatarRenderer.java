@@ -68,13 +68,13 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         this.addLayer(new BeeStingerLayer<>(this, context));
     }
 
-    protected boolean shouldRenderLayers(AvatarRenderState renderState) {
-        return !renderState.isSpectator;
+    protected boolean shouldRenderLayers(AvatarRenderState avatarRenderState) {
+        return !avatarRenderState.isSpectator;
     }
 
-    public Vec3 getRenderOffset(AvatarRenderState renderState) {
-        Vec3 vec3 = super.getRenderOffset(renderState);
-        return renderState.isCrouching ? vec3.add(0.0, renderState.scale * -2.0F / 16.0, 0.0) : vec3;
+    public Vec3 getRenderOffset(AvatarRenderState avatarRenderState) {
+        Vec3 vec3 = super.getRenderOffset(avatarRenderState);
+        return avatarRenderState.isCrouching ? vec3.add(0.0, avatarRenderState.scale * -2.0F / 16.0, 0.0) : vec3;
     }
 
     private static HumanoidModel.ArmPose getArmPose(Avatar avatar, HumanoidArm arm) {
@@ -132,41 +132,43 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         return HumanoidModel.ArmPose.ITEM;
     }
 
-    public ResourceLocation getTextureLocation(AvatarRenderState renderState) {
-        return renderState.skin.body().texturePath();
+    public ResourceLocation getTextureLocation(AvatarRenderState avatarRenderState) {
+        return avatarRenderState.skin.body().texturePath();
     }
 
-    protected void scale(AvatarRenderState renderState, PoseStack poseStack) {
+    protected void scale(AvatarRenderState avatarRenderState, PoseStack poseStack) {
         float f = 0.9375F;
         poseStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 
-    protected void submitNameTag(AvatarRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    protected void submitNameTag(
+        AvatarRenderState avatarRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
-        int i = renderState.showExtraEars ? -10 : 0;
-        if (renderState.scoreText != null) {
-            nodeCollector.submitNameTag(
+        int i = avatarRenderState.showExtraEars ? -10 : 0;
+        if (avatarRenderState.scoreText != null) {
+            submitNodeCollector.submitNameTag(
                 poseStack,
-                renderState.nameTagAttachment,
+                avatarRenderState.nameTagAttachment,
                 i,
-                renderState.scoreText,
-                !renderState.isDiscrete,
-                renderState.lightCoords,
-                renderState.distanceToCameraSq,
+                avatarRenderState.scoreText,
+                !avatarRenderState.isDiscrete,
+                avatarRenderState.lightCoords,
+                avatarRenderState.distanceToCameraSq,
                 cameraRenderState
             );
             poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
         }
 
-        if (renderState.nameTag != null) {
-            nodeCollector.submitNameTag(
+        if (avatarRenderState.nameTag != null) {
+            submitNodeCollector.submitNameTag(
                 poseStack,
-                renderState.nameTagAttachment,
+                avatarRenderState.nameTagAttachment,
                 i,
-                renderState.nameTag,
-                !renderState.isDiscrete,
-                renderState.lightCoords,
-                renderState.distanceToCameraSq,
+                avatarRenderState.nameTag,
+                !avatarRenderState.isDiscrete,
+                avatarRenderState.lightCoords,
+                avatarRenderState.distanceToCameraSq,
                 cameraRenderState
             );
         }
@@ -178,46 +180,46 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         return new AvatarRenderState();
     }
 
-    public void extractRenderState(AvatarlikeEntity entity, AvatarRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        HumanoidMobRenderer.extractHumanoidRenderState(entity, reusedState, partialTick, this.itemModelResolver);
-        reusedState.leftArmPose = getArmPose(entity, HumanoidArm.LEFT);
-        reusedState.rightArmPose = getArmPose(entity, HumanoidArm.RIGHT);
-        reusedState.skin = entity.getSkin();
-        reusedState.arrowCount = entity.getArrowCount();
-        reusedState.stingerCount = entity.getStingerCount();
-        reusedState.isSpectator = entity.isSpectator();
-        reusedState.showHat = entity.isModelPartShown(PlayerModelPart.HAT);
-        reusedState.showJacket = entity.isModelPartShown(PlayerModelPart.JACKET);
-        reusedState.showLeftPants = entity.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG);
-        reusedState.showRightPants = entity.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG);
-        reusedState.showLeftSleeve = entity.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
-        reusedState.showRightSleeve = entity.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
-        reusedState.showCape = entity.isModelPartShown(PlayerModelPart.CAPE);
-        this.extractFlightData(entity, reusedState, partialTick);
-        this.extractCapeState(entity, reusedState, partialTick);
-        if (reusedState.distanceToCameraSq < 100.0) {
-            reusedState.scoreText = entity.belowNameDisplay();
+    public void extractRenderState(AvatarlikeEntity avatar, AvatarRenderState avatarRenderState, float f) {
+        super.extractRenderState(avatar, avatarRenderState, f);
+        HumanoidMobRenderer.extractHumanoidRenderState(avatar, avatarRenderState, f, this.itemModelResolver);
+        avatarRenderState.leftArmPose = getArmPose(avatar, HumanoidArm.LEFT);
+        avatarRenderState.rightArmPose = getArmPose(avatar, HumanoidArm.RIGHT);
+        avatarRenderState.skin = avatar.getSkin();
+        avatarRenderState.arrowCount = avatar.getArrowCount();
+        avatarRenderState.stingerCount = avatar.getStingerCount();
+        avatarRenderState.isSpectator = avatar.isSpectator();
+        avatarRenderState.showHat = avatar.isModelPartShown(PlayerModelPart.HAT);
+        avatarRenderState.showJacket = avatar.isModelPartShown(PlayerModelPart.JACKET);
+        avatarRenderState.showLeftPants = avatar.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG);
+        avatarRenderState.showRightPants = avatar.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG);
+        avatarRenderState.showLeftSleeve = avatar.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
+        avatarRenderState.showRightSleeve = avatar.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
+        avatarRenderState.showCape = avatar.isModelPartShown(PlayerModelPart.CAPE);
+        this.extractFlightData(avatar, avatarRenderState, f);
+        this.extractCapeState(avatar, avatarRenderState, f);
+        if (avatarRenderState.distanceToCameraSq < 100.0) {
+            avatarRenderState.scoreText = avatar.belowNameDisplay();
         } else {
-            reusedState.scoreText = null;
+            avatarRenderState.scoreText = null;
         }
 
-        reusedState.parrotOnLeftShoulder = entity.getParrotVariantOnShoulder(true);
-        reusedState.parrotOnRightShoulder = entity.getParrotVariantOnShoulder(false);
-        reusedState.id = entity.getId();
-        reusedState.showExtraEars = entity.showExtraEars();
-        reusedState.heldOnHead.clear();
-        if (reusedState.isUsingItem) {
-            ItemStack itemStack = entity.getItemInHand(reusedState.useItemHand);
+        avatarRenderState.parrotOnLeftShoulder = avatar.getParrotVariantOnShoulder(true);
+        avatarRenderState.parrotOnRightShoulder = avatar.getParrotVariantOnShoulder(false);
+        avatarRenderState.id = avatar.getId();
+        avatarRenderState.showExtraEars = avatar.showExtraEars();
+        avatarRenderState.heldOnHead.clear();
+        if (avatarRenderState.isUsingItem) {
+            ItemStack itemStack = avatar.getItemInHand(avatarRenderState.useItemHand);
             if (itemStack.is(Items.SPYGLASS)) {
-                this.itemModelResolver.updateForLiving(reusedState.heldOnHead, itemStack, ItemDisplayContext.HEAD, entity);
+                this.itemModelResolver.updateForLiving(avatarRenderState.heldOnHead, itemStack, ItemDisplayContext.HEAD, avatar);
             }
         }
     }
 
-    protected boolean shouldShowName(AvatarlikeEntity entity, double distanceToCameraSq) {
-        return super.shouldShowName(entity, distanceToCameraSq)
-            && (entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity);
+    protected boolean shouldShowName(AvatarlikeEntity avatar, double d) {
+        return super.shouldShowName(avatar, d)
+            && (avatar.shouldShowName() || avatar.hasCustomName() && avatar == this.entityRenderDispatcher.crosshairPickEntity);
     }
 
     private void extractFlightData(AvatarlikeEntity entity, AvatarRenderState reusedState, float partialTick) {
@@ -276,35 +278,35 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         nodeCollector.submitModelPart(arm, poseStack, RenderType.entityTranslucent(skinTexture), packedLight, OverlayTexture.NO_OVERLAY, null);
     }
 
-    protected void setupRotations(AvatarRenderState renderState, PoseStack poseStack, float bodyRot, float scale) {
-        float f = renderState.swimAmount;
-        float g = renderState.xRot;
-        if (renderState.isFallFlying) {
-            super.setupRotations(renderState, poseStack, bodyRot, scale);
-            float h = renderState.fallFlyingScale();
-            if (!renderState.isAutoSpinAttack) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(h * (-90.0F - g)));
+    protected void setupRotations(AvatarRenderState avatarRenderState, PoseStack poseStack, float f, float g) {
+        float h = avatarRenderState.swimAmount;
+        float i = avatarRenderState.xRot;
+        if (avatarRenderState.isFallFlying) {
+            super.setupRotations(avatarRenderState, poseStack, f, g);
+            float j = avatarRenderState.fallFlyingScale();
+            if (!avatarRenderState.isAutoSpinAttack) {
+                poseStack.mulPose(Axis.XP.rotationDegrees(j * (-90.0F - i)));
             }
 
-            if (renderState.shouldApplyFlyingYRot) {
-                poseStack.mulPose(Axis.YP.rotation(renderState.flyingYRot));
+            if (avatarRenderState.shouldApplyFlyingYRot) {
+                poseStack.mulPose(Axis.YP.rotation(avatarRenderState.flyingYRot));
             }
-        } else if (f > 0.0F) {
-            super.setupRotations(renderState, poseStack, bodyRot, scale);
-            float i = renderState.isInWater ? -90.0F - g : -90.0F;
-            float j = Mth.lerp(f, 0.0F, i);
-            poseStack.mulPose(Axis.XP.rotationDegrees(j));
-            if (renderState.isVisuallySwimming) {
+        } else if (h > 0.0F) {
+            super.setupRotations(avatarRenderState, poseStack, f, g);
+            float k = avatarRenderState.isInWater ? -90.0F - i : -90.0F;
+            float l = Mth.lerp(h, 0.0F, k);
+            poseStack.mulPose(Axis.XP.rotationDegrees(l));
+            if (avatarRenderState.isVisuallySwimming) {
                 poseStack.translate(0.0F, -1.0F, 0.3F);
             }
         } else {
-            super.setupRotations(renderState, poseStack, bodyRot, scale);
+            super.setupRotations(avatarRenderState, poseStack, f, g);
         }
     }
 
-    public boolean isEntityUpsideDown(AvatarlikeEntity entity) {
-        if (entity.isModelPartShown(PlayerModelPart.CAPE)) {
-            return entity instanceof Player player ? isPlayerUpsideDown(player) : super.isEntityUpsideDown(entity);
+    public boolean isEntityUpsideDown(AvatarlikeEntity avatar) {
+        if (avatar.isModelPartShown(PlayerModelPart.CAPE)) {
+            return avatar instanceof Player player ? isPlayerUpsideDown(player) : super.isEntityUpsideDown(avatar);
         } else {
             return false;
         }

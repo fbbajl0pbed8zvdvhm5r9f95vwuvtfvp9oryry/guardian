@@ -38,13 +38,13 @@ public final class CompoundTag implements Tag {
     private static final int SELF_SIZE_IN_BYTES = 48;
     private static final int MAP_ENTRY_SIZE_IN_BYTES = 32;
     public static final TagType<CompoundTag> TYPE = new TagType.VariableSize<CompoundTag>() {
-        public CompoundTag load(DataInput input, NbtAccounter accounter) throws IOException {
-            accounter.pushDepth();
+        public CompoundTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.pushDepth();
 
             try {
-                return loadCompound(input, accounter);
+                return loadCompound(dataInput, nbtAccounter);
             } finally {
-                accounter.popDepth();
+                nbtAccounter.popDepth();
             }
         }
 
@@ -393,9 +393,6 @@ public final class CompoundTag implements Tag {
         return new CompoundTag(new HashMap<>(this.tags));
     }
 
-    /**
-     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
-     */
     public CompoundTag copy() {
         HashMap<String, Tag> hashMap = new HashMap<>();
         this.tags.forEach((key, value) -> hashMap.put(key, value.copy()));

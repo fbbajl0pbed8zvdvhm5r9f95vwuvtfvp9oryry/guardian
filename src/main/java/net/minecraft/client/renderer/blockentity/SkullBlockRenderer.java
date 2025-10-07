@@ -75,36 +75,38 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity,
     }
 
     public void extractRenderState(
-        SkullBlockEntity blockEntity,
-        SkullBlockRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        SkullBlockEntity skullBlockEntity,
+        SkullBlockRenderState skullBlockRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.animationProgress = blockEntity.getAnimation(partialTick);
-        BlockState blockState = blockEntity.getBlockState();
+        BlockEntityRenderer.super.extractRenderState(skullBlockEntity, skullBlockRenderState, f, vec3, crumblingOverlay);
+        skullBlockRenderState.animationProgress = skullBlockEntity.getAnimation(f);
+        BlockState blockState = skullBlockEntity.getBlockState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
-        renderState.direction = bl ? blockState.getValue(WallSkullBlock.FACING) : null;
-        int i = bl ? RotationSegment.convertToSegment(renderState.direction.getOpposite()) : blockState.getValue(SkullBlock.ROTATION);
-        renderState.rotationDegrees = RotationSegment.convertToDegrees(i);
-        renderState.skullType = ((AbstractSkullBlock)blockState.getBlock()).getType();
-        renderState.renderType = this.resolveSkullRenderType(renderState.skullType, blockEntity);
+        skullBlockRenderState.direction = bl ? blockState.getValue(WallSkullBlock.FACING) : null;
+        int i = bl ? RotationSegment.convertToSegment(skullBlockRenderState.direction.getOpposite()) : blockState.getValue(SkullBlock.ROTATION);
+        skullBlockRenderState.rotationDegrees = RotationSegment.convertToDegrees(i);
+        skullBlockRenderState.skullType = ((AbstractSkullBlock)blockState.getBlock()).getType();
+        skullBlockRenderState.renderType = this.resolveSkullRenderType(skullBlockRenderState.skullType, skullBlockEntity);
     }
 
-    public void submit(SkullBlockRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        SkullModelBase skullModelBase = this.modelByType.apply(renderState.skullType);
+    public void submit(
+        SkullBlockRenderState skullBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        SkullModelBase skullModelBase = this.modelByType.apply(skullBlockRenderState.skullType);
         submitSkull(
-            renderState.direction,
-            renderState.rotationDegrees,
-            renderState.animationProgress,
+            skullBlockRenderState.direction,
+            skullBlockRenderState.rotationDegrees,
+            skullBlockRenderState.animationProgress,
             poseStack,
-            nodeCollector,
-            renderState.lightCoords,
+            submitNodeCollector,
+            skullBlockRenderState.lightCoords,
             skullModelBase,
-            renderState.renderType,
+            skullBlockRenderState.renderType,
             0,
-            renderState.breakProgress
+            skullBlockRenderState.breakProgress
         );
     }
 

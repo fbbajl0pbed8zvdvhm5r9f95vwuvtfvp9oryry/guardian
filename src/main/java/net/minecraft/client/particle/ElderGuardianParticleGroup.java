@@ -19,8 +19,8 @@ import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public class ElderGuardianParticleGroup extends ParticleGroup<ElderGuardianParticle> {
-    public ElderGuardianParticleGroup(ParticleEngine engine) {
-        super(engine);
+    public ElderGuardianParticleGroup(ParticleEngine particleEngine) {
+        super(particleEngine);
     }
 
     @Override

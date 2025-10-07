@@ -735,9 +735,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return this.getVillagerData().profession().value().name();
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 12) {
@@ -777,19 +774,19 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     @Nullable
-    public Villager getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+    public Villager getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         double d = this.random.nextDouble();
         Holder<VillagerType> holder;
         if (d < 0.5) {
-            holder = level.registryAccess().getOrThrow(VillagerType.byBiome(level.getBiome(this.blockPosition())));
+            holder = serverLevel.registryAccess().getOrThrow(VillagerType.byBiome(serverLevel.getBiome(this.blockPosition())));
         } else if (d < 0.75) {
             holder = this.getVillagerData().type();
         } else {
-            holder = ((Villager)otherParent).getVillagerData().type();
+            holder = ((Villager)ageableMob).getVillagerData().type();
         }
 
-        Villager villager = new Villager(EntityType.VILLAGER, level, holder);
-        villager.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.BREEDING, null);
+        Villager villager = new Villager(EntityType.VILLAGER, serverLevel, holder);
+        villager.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.BREEDING, null);
         return villager;
     }
 

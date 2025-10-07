@@ -19,27 +19,18 @@ public class ZeroBitStorage implements BitStorage {
         return 0;
     }
 
-    /**
-     * Sets the entry at the given location to the given value
-     */
     @Override
     public void set(int index, int value) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
         Validate.inclusiveBetween(0L, 0L, value);
     }
 
-    /**
-     * Gets the entry at the given index
-     */
     @Override
     public int get(int index) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
         return 0;
     }
 
-    /**
-     * Gets the long array that is used to store the data in this BitArray. This is useful for sending packet data.
-     */
     @Override
     public long[] getRaw() {
         return RAW;

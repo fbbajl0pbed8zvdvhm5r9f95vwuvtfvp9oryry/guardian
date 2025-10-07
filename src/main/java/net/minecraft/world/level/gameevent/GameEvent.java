@@ -14,7 +14,6 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Describes an in game event or action that can be detected by listeners such as the Sculk Sensor block.
- * @param notificationRadius The radius around an event source to broadcast this event. Any listeners within this radius will be notified when the event happens.
  */
 public record GameEvent(int notificationRadius) {
     public static final Holder.Reference<GameEvent> BLOCK_ACTIVATE = register("block_activate");

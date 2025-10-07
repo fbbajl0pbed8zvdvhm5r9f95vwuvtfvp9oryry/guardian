@@ -139,9 +139,6 @@ public class Phantom extends Mob implements Enemy {
         }
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.isAlive() && this.isSunBurnTick()) {
@@ -155,9 +152,6 @@ public class Phantom extends Mob implements Enemy {
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
     }
 
-    /**
-     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
-     */
     @Override
     public boolean onClimbable() {
         return false;

@@ -122,9 +122,6 @@ public class EvokerFangs extends Entity implements TraceableEntity {
         }
     }
 
-    /**
-     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
-     */
     @Override
     public void handleEntityEvent(byte id) {
         super.handleEntityEvent(id);

@@ -20,8 +20,8 @@ public class DialogListDialogScreen extends ButtonListDialogScreen<DialogListDia
         super(previousScreen, dialog, connectionAccess);
     }
 
-    protected Stream<ActionButton> createListActions(DialogListDialog dialog, DialogConnectionAccess connectionAccess) {
-        return dialog.dialogs().stream().map(holder -> createDialogClickAction(dialog, (Holder<Dialog>)holder));
+    protected Stream<ActionButton> createListActions(DialogListDialog dialogListDialog, DialogConnectionAccess dialogConnectionAccess) {
+        return dialogListDialog.dialogs().stream().map(holder -> createDialogClickAction(dialogListDialog, (Holder<Dialog>)holder));
     }
 
     private static ActionButton createDialogClickAction(DialogListDialog dialog, Holder<Dialog> dialogToOpen) {

@@ -161,14 +161,6 @@ public class StatsScreen extends Screen {
         return this.tabNavigationBar != null && this.tabNavigationBar.keyPressed(event) ? true : super.keyPressed(event);
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -428,9 +420,6 @@ public class StatsScreen extends Screen {
                 }
             }
 
-            /**
-             * {@return a List containing all GUI element children of this GUI element}
-             */
             @Override
             public List<? extends GuiEventListener> children() {
                 return this.children;
@@ -519,9 +508,6 @@ public class StatsScreen extends Screen {
                 return List.of(this.itemRowWidget);
             }
 
-            /**
-             * {@return a List containing all GUI element children of this GUI element}
-             */
             @Override
             public List<? extends GuiEventListener> children() {
                 return List.of(this.itemRowWidget);

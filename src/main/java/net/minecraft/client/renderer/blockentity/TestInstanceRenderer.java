@@ -38,32 +38,35 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
     }
 
     public void extractRenderState(
-        TestInstanceBlockEntity blockEntity,
-        TestInstanceRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        TestInstanceBlockEntity testInstanceBlockEntity,
+        TestInstanceRenderState testInstanceRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.beaconRenderState = new BeaconRenderState();
-        BlockEntityRenderState.extractBase(blockEntity, renderState.beaconRenderState, breakProgress);
-        BeaconRenderer.extract(blockEntity, renderState.beaconRenderState, partialTick, cameraPosition);
-        renderState.blockEntityWithBoundingBoxRenderState = new BlockEntityWithBoundingBoxRenderState();
-        BlockEntityRenderState.extractBase(blockEntity, renderState.blockEntityWithBoundingBoxRenderState, breakProgress);
-        BlockEntityWithBoundingBoxRenderer.extract(blockEntity, renderState.blockEntityWithBoundingBoxRenderState);
-        renderState.errorMarkers.clear();
+        BlockEntityRenderer.super.extractRenderState(testInstanceBlockEntity, testInstanceRenderState, f, vec3, crumblingOverlay);
+        testInstanceRenderState.beaconRenderState = new BeaconRenderState();
+        BlockEntityRenderState.extractBase(testInstanceBlockEntity, testInstanceRenderState.beaconRenderState, crumblingOverlay);
+        BeaconRenderer.extract(testInstanceBlockEntity, testInstanceRenderState.beaconRenderState, f, vec3);
+        testInstanceRenderState.blockEntityWithBoundingBoxRenderState = new BlockEntityWithBoundingBoxRenderState();
+        BlockEntityRenderState.extractBase(testInstanceBlockEntity, testInstanceRenderState.blockEntityWithBoundingBoxRenderState, crumblingOverlay);
+        BlockEntityWithBoundingBoxRenderer.extract(testInstanceBlockEntity, testInstanceRenderState.blockEntityWithBoundingBoxRenderState);
+        testInstanceRenderState.errorMarkers.clear();
 
-        for (TestInstanceBlockEntity.ErrorMarker errorMarker : blockEntity.getErrorMarkers()) {
-            renderState.errorMarkers.add(new TestInstanceBlockEntity.ErrorMarker(errorMarker.pos().subtract(blockEntity.getBlockPos()), errorMarker.text()));
+        for (TestInstanceBlockEntity.ErrorMarker errorMarker : testInstanceBlockEntity.getErrorMarkers()) {
+            testInstanceRenderState.errorMarkers
+                .add(new TestInstanceBlockEntity.ErrorMarker(errorMarker.pos().subtract(testInstanceBlockEntity.getBlockPos()), errorMarker.text()));
         }
     }
 
-    public void submit(TestInstanceRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        this.beacon.submit(renderState.beaconRenderState, poseStack, nodeCollector, cameraRenderState);
-        this.box.submit(renderState.blockEntityWithBoundingBoxRenderState, poseStack, nodeCollector, cameraRenderState);
+    public void submit(
+        TestInstanceRenderState testInstanceRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        this.beacon.submit(testInstanceRenderState.beaconRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        this.box.submit(testInstanceRenderState.blockEntityWithBoundingBoxRenderState, poseStack, submitNodeCollector, cameraRenderState);
 
-        for (TestInstanceBlockEntity.ErrorMarker errorMarker : renderState.errorMarkers) {
-            this.submitErrorMarker(poseStack, nodeCollector, errorMarker, cameraRenderState);
+        for (TestInstanceBlockEntity.ErrorMarker errorMarker : testInstanceRenderState.errorMarkers) {
+            this.submitErrorMarker(poseStack, submitNodeCollector, errorMarker, cameraRenderState);
         }
     }
 
@@ -103,8 +106,8 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         return Math.max(this.beacon.getViewDistance(), this.box.getViewDistance());
     }
 
-    public boolean shouldRender(TestInstanceBlockEntity blockEntity, Vec3 cameraPos) {
-        return this.beacon.shouldRender(blockEntity, cameraPos) || this.box.shouldRender(blockEntity, cameraPos);
+    public boolean shouldRender(TestInstanceBlockEntity testInstanceBlockEntity, Vec3 vec3) {
+        return this.beacon.shouldRender(testInstanceBlockEntity, vec3) || this.box.shouldRender(testInstanceBlockEntity, vec3);
     }
 }
 

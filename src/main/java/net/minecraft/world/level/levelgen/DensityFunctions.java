@@ -1172,8 +1172,8 @@ public final class DensityFunctions {
                 return "Coordinate[" + this.function + "]";
             }
 
-            public float apply(DensityFunctions.Spline.Point input) {
-                return (float)this.function.value().compute(input.context());
+            public float apply(DensityFunctions.Spline.Point point) {
+                return (float)this.function.value().compute(point.context());
             }
 
             @Override

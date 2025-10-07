@@ -34,28 +34,32 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
     }
 
     public void extractRenderState(
-        CampfireBlockEntity blockEntity,
-        CampfireRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        CampfireBlockEntity campfireBlockEntity,
+        CampfireRenderState campfireRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.facing = blockEntity.getBlockState().getValue(CampfireBlock.FACING);
-        int i = (int)blockEntity.getBlockPos().asLong();
-        renderState.items = new ArrayList<>();
+        BlockEntityRenderer.super.extractRenderState(campfireBlockEntity, campfireRenderState, f, vec3, crumblingOverlay);
+        campfireRenderState.facing = campfireBlockEntity.getBlockState().getValue(CampfireBlock.FACING);
+        int i = (int)campfireBlockEntity.getBlockPos().asLong();
+        campfireRenderState.items = new ArrayList<>();
 
-        for (int j = 0; j < blockEntity.getItems().size(); j++) {
+        for (int j = 0; j < campfireBlockEntity.getItems().size(); j++) {
             ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
             this.itemModelResolver
-                .updateForTopItem(itemStackRenderState, blockEntity.getItems().get(j), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, i + j);
-            renderState.items.add(itemStackRenderState);
+                .updateForTopItem(
+                    itemStackRenderState, campfireBlockEntity.getItems().get(j), ItemDisplayContext.FIXED, campfireBlockEntity.getLevel(), null, i + j
+                );
+            campfireRenderState.items.add(itemStackRenderState);
         }
     }
 
-    public void submit(CampfireRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        Direction direction = renderState.facing;
-        List<ItemStackRenderState> list = renderState.items;
+    public void submit(
+        CampfireRenderState campfireRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        Direction direction = campfireRenderState.facing;
+        List<ItemStackRenderState> list = campfireRenderState.items;
 
         for (int i = 0; i < list.size(); i++) {
             ItemStackRenderState itemStackRenderState = list.get(i);
@@ -68,7 +72,7 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(-0.3125F, -0.3125F, 0.0F);
                 poseStack.scale(0.375F, 0.375F, 0.375F);
-                itemStackRenderState.submit(poseStack, nodeCollector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+                itemStackRenderState.submit(poseStack, submitNodeCollector, campfireRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                 poseStack.popPose();
             }
         }

@@ -28,30 +28,22 @@ public class BannerSpecialRenderer implements SpecialModelRenderer<BannerPattern
     }
 
     @Nullable
-    public BannerPatternLayers extractArgument(ItemStack stack) {
-        return stack.get(DataComponents.BANNER_PATTERNS);
+    public BannerPatternLayers extractArgument(ItemStack itemStack) {
+        return itemStack.get(DataComponents.BANNER_PATTERNS);
     }
 
     public void submit(
-        @Nullable BannerPatternLayers argument,
-        ItemDisplayContext displayContext,
+        @Nullable BannerPatternLayers bannerPatternLayers,
+        ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
-        SubmitNodeCollector nodeCollector,
-        int packedLight,
-        int packedOverlay,
-        boolean hasFoil,
-        int outlineColor
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        int j,
+        boolean bl,
+        int k
     ) {
         this.bannerRenderer
-            .submitSpecial(
-                poseStack,
-                nodeCollector,
-                packedLight,
-                packedOverlay,
-                this.baseColor,
-                Objects.requireNonNullElse(argument, BannerPatternLayers.EMPTY),
-                outlineColor
-            );
+            .submitSpecial(poseStack, submitNodeCollector, i, j, this.baseColor, Objects.requireNonNullElse(bannerPatternLayers, BannerPatternLayers.EMPTY), k);
     }
 
     @Override

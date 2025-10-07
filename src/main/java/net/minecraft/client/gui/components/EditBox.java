@@ -589,11 +589,6 @@ public class EditBox extends AbstractWidget {
         this.textColorUneditable = color;
     }
 
-    /**
-     * Sets the focus state of the GUI element.
-     * 
-     * @param focused {@code true} to apply focus, {@code false} to remove focus
-     */
     @Override
     public void setFocused(boolean focused) {
         if (this.canLoseFocus || focused) {

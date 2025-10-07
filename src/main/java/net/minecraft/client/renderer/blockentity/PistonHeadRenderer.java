@@ -28,51 +28,53 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
     }
 
     public void extractRenderState(
-        PistonMovingBlockEntity blockEntity,
-        PistonHeadRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        PistonMovingBlockEntity pistonMovingBlockEntity,
+        PistonHeadRenderState pistonHeadRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.xOffset = blockEntity.getXOff(partialTick);
-        renderState.yOffset = blockEntity.getYOff(partialTick);
-        renderState.zOffset = blockEntity.getZOff(partialTick);
-        renderState.block = null;
-        renderState.base = null;
-        BlockState blockState = blockEntity.getMovedState();
-        Level level = blockEntity.getLevel();
+        BlockEntityRenderer.super.extractRenderState(pistonMovingBlockEntity, pistonHeadRenderState, f, vec3, crumblingOverlay);
+        pistonHeadRenderState.xOffset = pistonMovingBlockEntity.getXOff(f);
+        pistonHeadRenderState.yOffset = pistonMovingBlockEntity.getYOff(f);
+        pistonHeadRenderState.zOffset = pistonMovingBlockEntity.getZOff(f);
+        pistonHeadRenderState.block = null;
+        pistonHeadRenderState.base = null;
+        BlockState blockState = pistonMovingBlockEntity.getMovedState();
+        Level level = pistonMovingBlockEntity.getLevel();
         if (level != null && !blockState.isAir()) {
-            BlockPos blockPos = blockEntity.getBlockPos().relative(blockEntity.getMovementDirection().getOpposite());
+            BlockPos blockPos = pistonMovingBlockEntity.getBlockPos().relative(pistonMovingBlockEntity.getMovementDirection().getOpposite());
             Holder<Biome> holder = level.getBiome(blockPos);
-            if (blockState.is(Blocks.PISTON_HEAD) && blockEntity.getProgress(partialTick) <= 4.0F) {
-                blockState = blockState.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) <= 0.5F);
-                renderState.block = createMovingBlock(blockPos, blockState, holder, level);
-            } else if (blockEntity.isSourcePiston() && !blockEntity.isExtending()) {
+            if (blockState.is(Blocks.PISTON_HEAD) && pistonMovingBlockEntity.getProgress(f) <= 4.0F) {
+                blockState = blockState.setValue(PistonHeadBlock.SHORT, pistonMovingBlockEntity.getProgress(f) <= 0.5F);
+                pistonHeadRenderState.block = createMovingBlock(blockPos, blockState, holder, level);
+            } else if (pistonMovingBlockEntity.isSourcePiston() && !pistonMovingBlockEntity.isExtending()) {
                 PistonType pistonType = blockState.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT;
                 BlockState blockState2 = Blocks.PISTON_HEAD
                     .defaultBlockState()
                     .setValue(PistonHeadBlock.TYPE, pistonType)
                     .setValue(PistonHeadBlock.FACING, blockState.getValue(PistonBaseBlock.FACING));
-                blockState2 = blockState2.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) >= 0.5F);
-                renderState.block = createMovingBlock(blockPos, blockState2, holder, level);
-                BlockPos blockPos2 = blockPos.relative(blockEntity.getMovementDirection());
+                blockState2 = blockState2.setValue(PistonHeadBlock.SHORT, pistonMovingBlockEntity.getProgress(f) >= 0.5F);
+                pistonHeadRenderState.block = createMovingBlock(blockPos, blockState2, holder, level);
+                BlockPos blockPos2 = blockPos.relative(pistonMovingBlockEntity.getMovementDirection());
                 blockState = blockState.setValue(PistonBaseBlock.EXTENDED, true);
-                renderState.base = createMovingBlock(blockPos2, blockState, holder, level);
+                pistonHeadRenderState.base = createMovingBlock(blockPos2, blockState, holder, level);
             } else {
-                renderState.block = createMovingBlock(blockPos, blockState, holder, level);
+                pistonHeadRenderState.block = createMovingBlock(blockPos, blockState, holder, level);
             }
         }
     }
 
-    public void submit(PistonHeadRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        if (renderState.block != null) {
+    public void submit(
+        PistonHeadRenderState pistonHeadRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        if (pistonHeadRenderState.block != null) {
             poseStack.pushPose();
-            poseStack.translate(renderState.xOffset, renderState.yOffset, renderState.zOffset);
-            nodeCollector.submitMovingBlock(poseStack, renderState.block);
+            poseStack.translate(pistonHeadRenderState.xOffset, pistonHeadRenderState.yOffset, pistonHeadRenderState.zOffset);
+            submitNodeCollector.submitMovingBlock(poseStack, pistonHeadRenderState.block);
             poseStack.popPose();
-            if (renderState.base != null) {
-                nodeCollector.submitMovingBlock(poseStack, renderState.base);
+            if (pistonHeadRenderState.base != null) {
+                submitNodeCollector.submitMovingBlock(poseStack, pistonHeadRenderState.base);
             }
         }
     }

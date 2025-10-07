@@ -34,15 +34,15 @@ public class PlayerCapeModel extends PlayerModel {
     }
 
     @Override
-    public void setupAnim(AvatarRenderState renderState) {
-        super.setupAnim(renderState);
+    public void setupAnim(AvatarRenderState avatarRenderState) {
+        super.setupAnim(avatarRenderState);
         this.cape
             .rotateBy(
                 new Quaternionf()
                     .rotateY((float) -Math.PI)
-                    .rotateX((6.0F + renderState.capeLean / 2.0F + renderState.capeFlap) * (float) (Math.PI / 180.0))
-                    .rotateZ(renderState.capeLean2 / 2.0F * (float) (Math.PI / 180.0))
-                    .rotateY((180.0F - renderState.capeLean2 / 2.0F) * (float) (Math.PI / 180.0))
+                    .rotateX((6.0F + avatarRenderState.capeLean / 2.0F + avatarRenderState.capeFlap) * (float) (Math.PI / 180.0))
+                    .rotateZ(avatarRenderState.capeLean2 / 2.0F * (float) (Math.PI / 180.0))
+                    .rotateY((180.0F - avatarRenderState.capeLean2 / 2.0F) * (float) (Math.PI / 180.0))
             );
     }
 }

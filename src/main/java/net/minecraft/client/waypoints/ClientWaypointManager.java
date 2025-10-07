@@ -16,16 +16,16 @@ import net.minecraft.world.waypoints.TrackedWaypointManager;
 public class ClientWaypointManager implements TrackedWaypointManager {
     private final Map<Either<UUID, String>, TrackedWaypoint> waypoints = new ConcurrentHashMap<>();
 
-    public void trackWaypoint(TrackedWaypoint waypoint) {
-        this.waypoints.put(waypoint.id(), waypoint);
+    public void trackWaypoint(TrackedWaypoint trackedWaypoint) {
+        this.waypoints.put(trackedWaypoint.id(), trackedWaypoint);
     }
 
-    public void updateWaypoint(TrackedWaypoint waypoint) {
-        this.waypoints.get(waypoint.id()).update(waypoint);
+    public void updateWaypoint(TrackedWaypoint trackedWaypoint) {
+        this.waypoints.get(trackedWaypoint.id()).update(trackedWaypoint);
     }
 
-    public void untrackWaypoint(TrackedWaypoint waypoint) {
-        this.waypoints.remove(waypoint.id());
+    public void untrackWaypoint(TrackedWaypoint trackedWaypoint) {
+        this.waypoints.remove(trackedWaypoint.id());
     }
 
     public boolean hasWaypoints() {

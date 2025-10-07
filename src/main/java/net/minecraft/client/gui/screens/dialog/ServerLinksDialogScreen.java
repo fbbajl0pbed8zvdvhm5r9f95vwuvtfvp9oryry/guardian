@@ -19,8 +19,8 @@ public class ServerLinksDialogScreen extends ButtonListDialogScreen<ServerLinksD
         super(previousScreen, dialog, connectionAccess);
     }
 
-    protected Stream<ActionButton> createListActions(ServerLinksDialog dialog, DialogConnectionAccess connectionAccess) {
-        return connectionAccess.serverLinks().entries().stream().map(entry -> createDialogClickAction(dialog, entry));
+    protected Stream<ActionButton> createListActions(ServerLinksDialog serverLinksDialog, DialogConnectionAccess dialogConnectionAccess) {
+        return dialogConnectionAccess.serverLinks().entries().stream().map(entry -> createDialogClickAction(serverLinksDialog, entry));
     }
 
     private static ActionButton createDialogClickAction(ServerLinksDialog dialog, ServerLinks.Entry entry) {

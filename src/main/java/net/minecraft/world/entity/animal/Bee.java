@@ -628,8 +628,8 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     @Nullable
-    public Bee getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.BEE.create(level, EntitySpawnReason.BREEDING);
+    public Bee getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.BEE.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -1386,9 +1386,6 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         private final int validateFlowerCooldown = Mth.nextInt(Bee.this.random, 20, 40);
         private long lastValidateTick = -1L;
 
-        /**
-         * Called when the goal is about to start executing
-         */
         @Override
         public void start() {
             if (Bee.this.savedFlowerPos != null && Bee.this.level().isLoaded(Bee.this.savedFlowerPos) && !this.isFlower(Bee.this.savedFlowerPos)) {

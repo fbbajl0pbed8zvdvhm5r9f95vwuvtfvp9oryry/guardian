@@ -146,9 +146,6 @@ public class PoweredRailBlock extends BaseRailBlock {
         return SHAPE;
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
         RailShape railShape = state.getValue(SHAPE);
@@ -156,9 +153,6 @@ public class PoweredRailBlock extends BaseRailBlock {
         return state.setValue(SHAPE, railShape2);
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         RailShape railShape = state.getValue(SHAPE);

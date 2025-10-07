@@ -31,8 +31,8 @@ import org.apache.commons.lang3.StringUtils;
 public class ChatReport extends Report {
     final IntSet reportedMessages = new IntOpenHashSet();
 
-    ChatReport(UUID reportId, Instant createdAt, UUID reportedProfileId) {
-        super(reportId, createdAt, reportedProfileId);
+    ChatReport(UUID uUID, Instant instant, UUID uUID2) {
+        super(uUID, instant, uUID2);
     }
 
     public void toggleReported(int id, AbuseReportLimits limits) {

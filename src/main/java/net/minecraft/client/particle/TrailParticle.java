@@ -63,12 +63,20 @@ public class TrailParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            TrailParticleOption particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            TrailParticleOption trailParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             TrailParticle trailParticle = new TrailParticle(
-                level, x, y, z, xSpeed, ySpeed, zSpeed, particleType.target(), particleType.color(), this.sprite.get(random)
+                clientLevel, d, e, f, g, h, i, trailParticleOption.target(), trailParticleOption.color(), this.sprite.get(randomSource)
             );
-            trailParticle.setLifetime(particleType.duration());
+            trailParticle.setLifetime(trailParticleOption.duration());
             return trailParticle;
         }
     }

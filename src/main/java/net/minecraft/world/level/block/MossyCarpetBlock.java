@@ -181,9 +181,6 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         }
     }
 
-    /**
-     * Called by BlockItem after this block has been placed.
-     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (!level.isClientSide()) {
@@ -240,9 +237,6 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         builder.add(BASE, NORTH, EAST, SOUTH, WEST);
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return switch (rotation) {
@@ -262,9 +256,6 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         };
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return switch (mirror) {

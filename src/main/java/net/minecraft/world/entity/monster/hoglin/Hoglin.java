@@ -177,9 +177,6 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         }
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.attackAnimationRemainingTicks > 0) {
@@ -242,9 +239,6 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         return interactionResult;
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {
@@ -384,9 +378,6 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         this.playSound(SoundEvents.HOGLIN_STEP, 0.15F, 1.0F);
     }
 
-    /**
-     * Gets the active target the Goal system uses for tracking
-     */
     @Nullable
     @Override
     public LivingEntity getTarget() {

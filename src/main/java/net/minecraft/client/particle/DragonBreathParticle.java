@@ -88,10 +88,18 @@ public class DragonBreathParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            PowerParticleOption particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            PowerParticleOption powerParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            DragonBreathParticle dragonBreathParticle = new DragonBreathParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
-            dragonBreathParticle.setPower(particleType.getPower());
+            DragonBreathParticle dragonBreathParticle = new DragonBreathParticle(clientLevel, d, e, f, g, h, i, this.sprites);
+            dragonBreathParticle.setPower(powerParticleOption.getPower());
             return dragonBreathParticle;
         }
     }

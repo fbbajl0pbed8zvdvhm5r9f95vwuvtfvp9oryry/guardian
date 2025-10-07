@@ -34,71 +34,51 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
     }
 
     @Nullable
-    public DataComponentMap extractArgument(ItemStack stack) {
-        return stack.immutableComponents();
+    public DataComponentMap extractArgument(ItemStack itemStack) {
+        return itemStack.immutableComponents();
     }
 
     public void submit(
-        @Nullable DataComponentMap argument,
-        ItemDisplayContext displayContext,
+        @Nullable DataComponentMap dataComponentMap,
+        ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
-        SubmitNodeCollector nodeCollector,
-        int packedLight,
-        int packedOverlay,
-        boolean hasFoil,
-        int outlineColor
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        int j,
+        boolean bl,
+        int k
     ) {
-        BannerPatternLayers bannerPatternLayers = argument != null
-            ? argument.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
+        BannerPatternLayers bannerPatternLayers = dataComponentMap != null
+            ? dataComponentMap.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
             : BannerPatternLayers.EMPTY;
-        DyeColor dyeColor = argument != null ? argument.get(DataComponents.BASE_COLOR) : null;
-        boolean bl = !bannerPatternLayers.layers().isEmpty() || dyeColor != null;
+        DyeColor dyeColor = dataComponentMap != null ? dataComponentMap.get(DataComponents.BASE_COLOR) : null;
+        boolean bl2 = !bannerPatternLayers.layers().isEmpty() || dyeColor != null;
         poseStack.pushPose();
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        Material material = bl ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
-        nodeCollector.submitModelPart(
-            this.model.handle(),
-            poseStack,
-            this.model.renderType(material.atlasLocation()),
-            packedLight,
-            packedOverlay,
-            this.materials.get(material),
-            false,
-            false,
-            -1,
-            null,
-            outlineColor
+        Material material = bl2 ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
+        submitNodeCollector.submitModelPart(
+            this.model.handle(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material), false, false, -1, null, k
         );
-        if (bl) {
+        if (bl2) {
             BannerRenderer.submitPatterns(
                 this.materials,
                 poseStack,
-                nodeCollector,
-                packedLight,
-                packedOverlay,
+                submitNodeCollector,
+                i,
+                j,
                 this.model,
                 Unit.INSTANCE,
                 material,
                 false,
                 Objects.requireNonNullElse(dyeColor, DyeColor.WHITE),
                 bannerPatternLayers,
-                hasFoil,
+                bl,
                 null,
-                outlineColor
+                k
             );
         } else {
-            nodeCollector.submitModelPart(
-                this.model.plate(),
-                poseStack,
-                this.model.renderType(material.atlasLocation()),
-                packedLight,
-                packedOverlay,
-                this.materials.get(material),
-                false,
-                hasFoil,
-                -1,
-                null,
-                outlineColor
+            submitNodeCollector.submitModelPart(
+                this.model.plate(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material), false, bl, -1, null, k
             );
         }
 

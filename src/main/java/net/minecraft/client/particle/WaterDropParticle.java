@@ -11,8 +11,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class WaterDropParticle extends SingleQuadParticle {
-    protected WaterDropParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
-        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
+    protected WaterDropParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.xd *= 0.3F;
         this.yd = Math.random() * 0.2F + 0.1F;
         this.zd *= 0.3F;
@@ -71,9 +71,17 @@ public class WaterDropParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new WaterDropParticle(level, x, y, z, this.sprite.get(random));
+            return new WaterDropParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
         }
     }
 }

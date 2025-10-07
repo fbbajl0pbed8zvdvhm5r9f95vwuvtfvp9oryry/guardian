@@ -93,20 +93,20 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
     }
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceSelectorArgument<T>, ResourceSelectorArgument.Info<T>.Template> {
-        public void serializeToNetwork(ResourceSelectorArgument.Info<T>.Template template, FriendlyByteBuf buffer) {
-            buffer.writeResourceKey(template.registryKey);
+        public void serializeToNetwork(ResourceSelectorArgument.Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
+            friendlyByteBuf.writeResourceKey(template.registryKey);
         }
 
-        public ResourceSelectorArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
-            return new ResourceSelectorArgument.Info.Template(buffer.readRegistryKey());
+        public ResourceSelectorArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
+            return new ResourceSelectorArgument.Info.Template(friendlyByteBuf.readRegistryKey());
         }
 
-        public void serializeToJson(ResourceSelectorArgument.Info<T>.Template template, JsonObject json) {
-            json.addProperty("registry", template.registryKey.location().toString());
+        public void serializeToJson(ResourceSelectorArgument.Info<T>.Template template, JsonObject jsonObject) {
+            jsonObject.addProperty("registry", template.registryKey.location().toString());
         }
 
-        public ResourceSelectorArgument.Info<T>.Template unpack(ResourceSelectorArgument<T> argument) {
-            return new ResourceSelectorArgument.Info.Template(argument.registryKey);
+        public ResourceSelectorArgument.Info<T>.Template unpack(ResourceSelectorArgument<T> resourceSelectorArgument) {
+            return new ResourceSelectorArgument.Info.Template(resourceSelectorArgument.registryKey);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ResourceSelectorArgument<T>> {
@@ -116,8 +116,8 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
                 this.registryKey = registryKey;
             }
 
-            public ResourceSelectorArgument<T> instantiate(CommandBuildContext context) {
-                return new ResourceSelectorArgument<>(context, this.registryKey);
+            public ResourceSelectorArgument<T> instantiate(CommandBuildContext commandBuildContext) {
+                return new ResourceSelectorArgument<>(commandBuildContext, this.registryKey);
             }
 
             @Override

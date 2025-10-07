@@ -20,9 +20,9 @@ public class HappyGhastModel extends EntityModel<HappyGhastRenderState> {
     private final ModelPart[] tentacles = new ModelPart[9];
     private final ModelPart body;
 
-    public HappyGhastModel(ModelPart root) {
-        super(root);
-        this.body = root.getChild("body");
+    public HappyGhastModel(ModelPart modelPart) {
+        super(modelPart);
+        this.body = modelPart.getChild("body");
 
         for (int i = 0; i < this.tentacles.length; i++) {
             this.tentacles[i] = this.body.getChild(PartNames.tentacle(i));
@@ -93,15 +93,15 @@ public class HappyGhastModel extends EntityModel<HappyGhastRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 64).apply(MeshTransformer.scaling(4.0F));
     }
 
-    public void setupAnim(HappyGhastRenderState renderState) {
-        super.setupAnim(renderState);
-        if (!renderState.bodyItem.isEmpty()) {
+    public void setupAnim(HappyGhastRenderState happyGhastRenderState) {
+        super.setupAnim(happyGhastRenderState);
+        if (!happyGhastRenderState.bodyItem.isEmpty()) {
             this.body.xScale = 0.9375F;
             this.body.yScale = 0.9375F;
             this.body.zScale = 0.9375F;
         }
 
-        GhastModel.animateTentacles(renderState, this.tentacles);
+        GhastModel.animateTentacles(happyGhastRenderState, this.tentacles);
     }
 }
 

@@ -82,14 +82,6 @@ public class ReportReasonSelectionScreen extends Screen {
         }
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -170,9 +162,9 @@ public class ReportReasonSelectionScreen extends Screen {
             return 320;
         }
 
-        public void setSelected(@Nullable ReportReasonSelectionScreen.ReasonSelectionList.Entry selected) {
-            super.setSelected(selected);
-            ReportReasonSelectionScreen.this.currentlySelectedReason = selected != null ? selected.getReason() : null;
+        public void setSelected(@Nullable ReportReasonSelectionScreen.ReasonSelectionList.Entry entry) {
+            super.setSelected(entry);
+            ReportReasonSelectionScreen.this.currentlySelectedReason = entry != null ? entry.getReason() : null;
         }
 
         @Environment(EnvType.CLIENT)

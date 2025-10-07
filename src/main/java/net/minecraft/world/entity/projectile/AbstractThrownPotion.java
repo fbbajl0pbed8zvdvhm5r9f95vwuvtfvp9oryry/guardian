@@ -64,9 +64,6 @@ public abstract class AbstractThrownPotion extends ThrowableItemProjectile {
         }
     }
 
-    /**
-     * Called when this EntityFireball hits a block or entity.
-     */
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);

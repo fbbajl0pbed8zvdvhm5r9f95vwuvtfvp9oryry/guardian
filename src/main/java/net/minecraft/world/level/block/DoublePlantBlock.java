@@ -68,9 +68,6 @@ public class DoublePlantBlock extends VegetationBlock {
         return blockPos.getY() < level.getMaxY() && level.getBlockState(blockPos.above()).canBeReplaced(context) ? super.getStateForPlacement(context) : null;
     }
 
-    /**
-     * Called by BlockItem after this block has been placed.
-     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         BlockPos blockPos = pos.above();
@@ -110,9 +107,6 @@ public class DoublePlantBlock extends VegetationBlock {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    /**
-     * Called after a player has successfully harvested this block. This method will only be called if the player has used the correct tool and drops should be spawned.
-     */
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         super.playerDestroy(level, player, pos, Blocks.AIR.defaultBlockState(), te, stack);
@@ -136,9 +130,6 @@ public class DoublePlantBlock extends VegetationBlock {
         builder.add(HALF);
     }
 
-    /**
-     * Return a random long to be passed to {@link net.minecraft.client.resources.model.BakedModel#getQuads}, used for random model rotations
-     */
     @Override
     protected long getSeed(BlockState state, BlockPos pos) {
         return Mth.getSeed(pos.getX(), pos.below(state.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1).getY(), pos.getZ());

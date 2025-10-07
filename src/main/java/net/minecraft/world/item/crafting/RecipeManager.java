@@ -66,10 +66,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         this.registries = registries;
     }
 
-    /**
-     * Performs any reloading that can be done off-thread, such as file IO
-     */
-    protected RecipeMap prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected RecipeMap prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         SortedMap<ResourceLocation, Recipe<?>> sortedMap = new TreeMap<>();
         SimpleJsonResourceReloadListener.scanDirectory(
             resourceManager, RECIPE_LISTER, this.registries.createSerializationContext(JsonOps.INSTANCE), Recipe.CODEC, sortedMap
@@ -83,9 +80,9 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         return RecipeMap.create(list);
     }
 
-    protected void apply(RecipeMap object, ResourceManager resourceManager, ProfilerFiller profiler) {
-        this.recipes = object;
-        LOGGER.info("Loaded {} recipes", object.values().size());
+    protected void apply(RecipeMap recipeMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        this.recipes = recipeMap;
+        LOGGER.info("Loaded {} recipes", recipeMap.values().size());
     }
 
     public void finalizeRecipeLoading(FeatureFlagSet enabledFeatures) {

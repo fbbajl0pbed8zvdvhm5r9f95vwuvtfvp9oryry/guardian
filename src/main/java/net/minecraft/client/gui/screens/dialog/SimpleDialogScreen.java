@@ -15,15 +15,17 @@ public class SimpleDialogScreen<T extends SimpleDialog> extends DialogScreen<T> 
         super(previousScreen, dialog, connectionAccess);
     }
 
-    protected void updateHeaderAndFooter(HeaderAndFooterLayout layout, DialogControlSet controls, T dialog, DialogConnectionAccess connectionAccess) {
-        super.updateHeaderAndFooter(layout, controls, dialog, connectionAccess);
+    protected void updateHeaderAndFooter(
+        HeaderAndFooterLayout headerAndFooterLayout, DialogControlSet dialogControlSet, T simpleDialog, DialogConnectionAccess dialogConnectionAccess
+    ) {
+        super.updateHeaderAndFooter(headerAndFooterLayout, dialogControlSet, simpleDialog, dialogConnectionAccess);
         LinearLayout linearLayout = LinearLayout.horizontal().spacing(8);
 
-        for (ActionButton actionButton : dialog.mainActions()) {
-            linearLayout.addChild(controls.createActionButton(actionButton).build());
+        for (ActionButton actionButton : simpleDialog.mainActions()) {
+            linearLayout.addChild(dialogControlSet.createActionButton(actionButton).build());
         }
 
-        layout.addToFooter(linearLayout);
+        headerAndFooterLayout.addToFooter(linearLayout);
     }
 }
 

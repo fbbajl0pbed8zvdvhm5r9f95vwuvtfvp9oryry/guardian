@@ -1751,9 +1751,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         this.entityManager.close();
     }
 
-    /**
-     * Returns the name of the current chunk provider, by calling chunkprovider.makeString()
-     */
     @Override
     public String gatherChunkSourceStats() {
         return "Chunks[S] W: " + this.chunkSource.gatherStats() + " E: " + this.entityManager.gatherStats();
@@ -1814,9 +1811,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.serverLevelData.getGameRules();
     }
 
-    /**
-     * Adds some basic stats of the world to the given crash report.
-     */
     @Override
     public CrashReportCategory fillReportDetails(CrashReport report) {
         CrashReportCategory crashReportCategory = super.fillReportDetails(report);

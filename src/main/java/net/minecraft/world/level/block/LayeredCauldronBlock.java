@@ -79,17 +79,17 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
         if (level instanceof ServerLevel serverLevel) {
             BlockPos blockPos = pos.immutable();
-            effectApplier.runBefore(InsideBlockEffectType.EXTINGUISH, entityx -> {
+            applier.runBefore(InsideBlockEffectType.EXTINGUISH, entityx -> {
                 if (entityx.isOnFire() && entityx.mayInteract(serverLevel, blockPos)) {
                     this.handleEntityOnFireInside(state, level, blockPos);
                 }
             });
         }
 
-        effectApplier.apply(InsideBlockEffectType.EXTINGUISH);
+        applier.apply(InsideBlockEffectType.EXTINGUISH);
     }
 
     private void handleEntityOnFireInside(BlockState state, Level level, BlockPos pos) {

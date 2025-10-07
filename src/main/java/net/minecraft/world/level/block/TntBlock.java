@@ -134,9 +134,6 @@ public class TntBlock extends Block {
         }
     }
 
-    /**
-     * @return whether this block should drop its drops when destroyed by the given explosion
-     */
     @Override
     public boolean dropFromExplosion(Explosion explosion) {
         return false;

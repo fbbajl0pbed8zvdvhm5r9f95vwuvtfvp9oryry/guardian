@@ -132,9 +132,6 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         }
     }
 
-    /**
-     * Returns the number of slots in the inventory.
-     */
     @Override
     public int getContainerSize() {
         return this.itemStacks.size();
@@ -238,17 +235,11 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         return SLOTS;
     }
 
-    /**
-     * Returns {@code true} if automation can insert the given item in the given slot from the given side.
-     */
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
         return !(Block.byItem(itemStack.getItem()) instanceof ShulkerBoxBlock);
     }
 
-    /**
-     * Returns {@code true} if automation can extract the given item in the given slot from the given side.
-     */
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
         return true;

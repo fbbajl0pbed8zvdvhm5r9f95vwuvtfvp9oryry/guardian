@@ -256,10 +256,10 @@ public abstract class DistanceManager {
         private final Long2IntMap queueLevels = Long2IntMaps.synchronize(new Long2IntOpenHashMap());
         private final LongSet toUpdate = new LongOpenHashSet();
 
-        protected PlayerTicketTracker(final int maxDistance) {
-            super(maxDistance);
+        protected PlayerTicketTracker(final int i) {
+            super(i);
             this.viewDistance = 0;
-            this.queueLevels.defaultReturnValue(maxDistance + 2);
+            this.queueLevels.defaultReturnValue(i + 2);
         }
 
         /**

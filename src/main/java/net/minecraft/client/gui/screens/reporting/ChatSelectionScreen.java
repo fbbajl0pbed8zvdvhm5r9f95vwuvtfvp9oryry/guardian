@@ -97,14 +97,6 @@ public class ChatSelectionScreen extends Screen {
         this.confirmSelectedButton.active = !this.report.reportedMessages().isEmpty();
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -191,14 +183,14 @@ public class ChatSelectionScreen extends Screen {
             return Mth.positiveCeilDiv(this.height, 16);
         }
 
-        protected void renderItem(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, ChatSelectionScreen.ChatSelectionList.Entry item) {
-            if (this.shouldHighlightEntry(item)) {
-                boolean bl = this.getSelected() == item;
-                int i = this.isFocused() && bl ? -1 : -8355712;
-                this.renderSelection(guiGraphics, item, i);
+        protected void renderItem(GuiGraphics guiGraphics, int i, int j, float f, ChatSelectionScreen.ChatSelectionList.Entry entry) {
+            if (this.shouldHighlightEntry(entry)) {
+                boolean bl = this.getSelected() == entry;
+                int k = this.isFocused() && bl ? -1 : -8355712;
+                this.renderSelection(guiGraphics, entry, k);
             }
 
-            item.renderContent(guiGraphics, mouseX, mouseY, this.getHovered() == item, partialTick);
+            entry.renderContent(guiGraphics, i, j, this.getHovered() == entry, f);
         }
 
         private boolean shouldHighlightEntry(ChatSelectionScreen.ChatSelectionList.Entry entry) {
@@ -213,14 +205,14 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Nullable
-        protected ChatSelectionScreen.ChatSelectionList.Entry nextEntry(ScreenDirection direction) {
-            return this.nextEntry(direction, ChatSelectionScreen.ChatSelectionList.Entry::canSelect);
+        protected ChatSelectionScreen.ChatSelectionList.Entry nextEntry(ScreenDirection screenDirection) {
+            return this.nextEntry(screenDirection, ChatSelectionScreen.ChatSelectionList.Entry::canSelect);
         }
 
-        public void setSelected(@Nullable ChatSelectionScreen.ChatSelectionList.Entry selected) {
-            super.setSelected(selected);
-            ChatSelectionScreen.ChatSelectionList.Entry entry = this.nextEntry(ScreenDirection.UP);
-            if (entry == null) {
+        public void setSelected(@Nullable ChatSelectionScreen.ChatSelectionList.Entry entry) {
+            super.setSelected(entry);
+            ChatSelectionScreen.ChatSelectionList.Entry entry2 = this.nextEntry(ScreenDirection.UP);
+            if (entry2 == null) {
                 ChatSelectionScreen.this.onReachedScrollTop();
             }
         }

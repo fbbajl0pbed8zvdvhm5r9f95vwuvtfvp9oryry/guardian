@@ -42,11 +42,11 @@ public class HumanoidArmorLayer<S extends HumanoidRenderState, M extends Humanoi
         return equippable.assetId().isPresent() && equippable.slot() == slot;
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
-        this.renderArmorPiece(poseStack, nodeCollector, renderState.chestEquipment, EquipmentSlot.CHEST, packedLight, renderState);
-        this.renderArmorPiece(poseStack, nodeCollector, renderState.legsEquipment, EquipmentSlot.LEGS, packedLight, renderState);
-        this.renderArmorPiece(poseStack, nodeCollector, renderState.feetEquipment, EquipmentSlot.FEET, packedLight, renderState);
-        this.renderArmorPiece(poseStack, nodeCollector, renderState.headEquipment, EquipmentSlot.HEAD, packedLight, renderState);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S humanoidRenderState, float f, float g) {
+        this.renderArmorPiece(poseStack, submitNodeCollector, humanoidRenderState.chestEquipment, EquipmentSlot.CHEST, i, humanoidRenderState);
+        this.renderArmorPiece(poseStack, submitNodeCollector, humanoidRenderState.legsEquipment, EquipmentSlot.LEGS, i, humanoidRenderState);
+        this.renderArmorPiece(poseStack, submitNodeCollector, humanoidRenderState.feetEquipment, EquipmentSlot.FEET, i, humanoidRenderState);
+        this.renderArmorPiece(poseStack, submitNodeCollector, humanoidRenderState.headEquipment, EquipmentSlot.HEAD, i, humanoidRenderState);
     }
 
     private void renderArmorPiece(PoseStack poseStack, SubmitNodeCollector nodeCollector, ItemStack item, EquipmentSlot slot, int packedLight, S renderState) {

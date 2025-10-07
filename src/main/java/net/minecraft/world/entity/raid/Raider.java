@@ -83,9 +83,6 @@ public abstract class Raider extends PatrollingMonster {
         this.canJoinRaid = canJoinRaid;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.level() instanceof ServerLevel serverLevel && this.isAlive()) {
@@ -407,9 +404,6 @@ public abstract class Raider extends PatrollingMonster {
             return false;
         }
 
-        /**
-         * @return whether the goal should continue executing
-         */
         @Override
         public boolean canContinueToUse() {
             if (this.pursuedBannerItemEntity == null || this.pathToBanner == null) {
@@ -444,17 +438,11 @@ public abstract class Raider extends PatrollingMonster {
             return raider != null && raider.isAlive();
         }
 
-        /**
-         * Called when the goal is about to start executing
-         */
         @Override
         public void start() {
             this.mob.getNavigation().moveTo(this.pathToBanner, 1.15F);
         }
 
-        /**
-         * Called when the goal stops executing, usually to reset the mob's state.
-         */
         @Override
         public void stop() {
             this.pathToBanner = null;

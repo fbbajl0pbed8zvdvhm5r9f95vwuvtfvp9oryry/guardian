@@ -33,9 +33,6 @@ public class FunctionReference extends LootItemConditionalFunction {
         return LootItemFunctions.REFERENCE;
     }
 
-    /**
-     * Validate that this object is used correctly according to the given ValidationContext.
-     */
     @Override
     public void validate(ValidationContext context) {
         if (!context.allowsReferences()) {
@@ -53,9 +50,6 @@ public class FunctionReference extends LootItemConditionalFunction {
         }
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         LootItemFunction lootItemFunction = context.getResolver().get(this.name).map(Holder::value).orElse(null);

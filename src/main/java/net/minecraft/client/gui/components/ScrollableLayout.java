@@ -129,11 +129,6 @@ public class ScrollableLayout implements Layout {
             return new ScreenRectangle(this.getX(), this.getY(), this.width, this.contentHeight());
         }
 
-        /**
-         * Sets the focus state of the GUI element.
-         * 
-         * @param focused the focused GUI element.
-         */
         @Override
         public void setFocused(@Nullable GuiEventListener focused) {
             super.setFocused(focused);
@@ -168,9 +163,6 @@ public class ScrollableLayout implements Layout {
             ScrollableLayout.this.content.setY(this.getRectangle().top() - (int)this.scrollAmount());
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return this.children;

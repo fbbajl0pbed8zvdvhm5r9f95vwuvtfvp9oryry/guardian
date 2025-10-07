@@ -21,18 +21,18 @@ public class CarriedBlockLayer extends RenderLayer<EndermanRenderState, Enderman
         this.blockRenderer = blockRenderer;
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, EndermanRenderState renderState, float yRot, float xRot) {
-        BlockState blockState = renderState.carriedBlock;
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, EndermanRenderState endermanRenderState, float f, float g) {
+        BlockState blockState = endermanRenderState.carriedBlock;
         if (blockState != null) {
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.6875F, -0.75F);
             poseStack.mulPose(Axis.XP.rotationDegrees(20.0F));
             poseStack.mulPose(Axis.YP.rotationDegrees(45.0F));
             poseStack.translate(0.25F, 0.1875F, 0.25F);
-            float f = 0.5F;
+            float h = 0.5F;
             poseStack.scale(-0.5F, -0.5F, 0.5F);
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            nodeCollector.submitBlock(poseStack, blockState, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+            submitNodeCollector.submitBlock(poseStack, blockState, i, OverlayTexture.NO_OVERLAY, endermanRenderState.outlineColor);
             poseStack.popPose();
         }
     }

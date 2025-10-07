@@ -25,7 +25,7 @@ public class GiantMobRenderer extends MobRenderer<Giant, ZombieRenderState, Huma
         );
     }
 
-    public ResourceLocation getTextureLocation(ZombieRenderState renderState) {
+    public ResourceLocation getTextureLocation(ZombieRenderState zombieRenderState) {
         return ZOMBIE_LOCATION;
     }
 
@@ -33,9 +33,9 @@ public class GiantMobRenderer extends MobRenderer<Giant, ZombieRenderState, Huma
         return new ZombieRenderState();
     }
 
-    public void extractRenderState(Giant entity, ZombieRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        HumanoidMobRenderer.extractHumanoidRenderState(entity, reusedState, partialTick, this.itemModelResolver);
+    public void extractRenderState(Giant giant, ZombieRenderState zombieRenderState, float f) {
+        super.extractRenderState(giant, zombieRenderState, f);
+        HumanoidMobRenderer.extractHumanoidRenderState(giant, zombieRenderState, f, this.itemModelResolver);
     }
 }
 

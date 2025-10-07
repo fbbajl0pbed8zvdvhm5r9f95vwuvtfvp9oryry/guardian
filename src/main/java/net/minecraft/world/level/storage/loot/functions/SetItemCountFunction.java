@@ -40,17 +40,11 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_COUNT;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.value.getReferencedContextParams();
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         int i = this.add ? stack.getCount() : 0;

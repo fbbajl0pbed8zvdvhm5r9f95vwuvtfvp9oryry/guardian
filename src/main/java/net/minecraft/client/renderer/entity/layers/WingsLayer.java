@@ -32,12 +32,12 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
         this.equipmentRenderer = equipmentRenderer;
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
-        ItemStack itemStack = renderState.chestEquipment;
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S humanoidRenderState, float f, float g) {
+        ItemStack itemStack = humanoidRenderState.chestEquipment;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
-            ResourceLocation resourceLocation = getPlayerElytraTexture(renderState);
-            ElytraModel elytraModel = renderState.isBaby ? this.elytraBabyModel : this.elytraModel;
+            ResourceLocation resourceLocation = getPlayerElytraTexture(humanoidRenderState);
+            ElytraModel elytraModel = humanoidRenderState.isBaby ? this.elytraBabyModel : this.elytraModel;
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.0F, 0.125F);
             this.equipmentRenderer
@@ -45,13 +45,13 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
                     EquipmentClientInfo.LayerType.WINGS,
                     equippable.assetId().get(),
                     elytraModel,
-                    renderState,
+                    humanoidRenderState,
                     itemStack,
                     poseStack,
-                    nodeCollector,
-                    packedLight,
+                    submitNodeCollector,
+                    i,
                     resourceLocation,
-                    renderState.outlineColor,
+                    humanoidRenderState.outlineColor,
                     0
                 );
             poseStack.popPose();

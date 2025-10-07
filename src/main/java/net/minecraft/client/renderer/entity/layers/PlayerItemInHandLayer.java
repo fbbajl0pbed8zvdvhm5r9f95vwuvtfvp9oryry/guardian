@@ -21,19 +21,27 @@ public class PlayerItemInHandLayer<S extends AvatarRenderState, M extends Entity
     private static final float X_ROT_MIN = (float) (-Math.PI / 6);
     private static final float X_ROT_MAX = (float) (Math.PI / 2);
 
-    public PlayerItemInHandLayer(RenderLayerParent<S, M> renderer) {
-        super(renderer);
+    public PlayerItemInHandLayer(RenderLayerParent<S, M> renderLayerParent) {
+        super(renderLayerParent);
     }
 
     protected void submitArmWithItem(
-        S renderState, ItemStackRenderState stackRenderState, HumanoidArm arm, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight
+        S avatarRenderState,
+        ItemStackRenderState itemStackRenderState,
+        HumanoidArm humanoidArm,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        int i
     ) {
-        if (!stackRenderState.isEmpty()) {
-            InteractionHand interactionHand = arm == renderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-            if (renderState.isUsingItem && renderState.useItemHand == interactionHand && renderState.attackTime < 1.0E-5F && !renderState.heldOnHead.isEmpty()) {
-                this.renderItemHeldToEye(renderState, arm, poseStack, nodeCollector, packedLight);
+        if (!itemStackRenderState.isEmpty()) {
+            InteractionHand interactionHand = humanoidArm == avatarRenderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+            if (avatarRenderState.isUsingItem
+                && avatarRenderState.useItemHand == interactionHand
+                && avatarRenderState.attackTime < 1.0E-5F
+                && !avatarRenderState.heldOnHead.isEmpty()) {
+                this.renderItemHeldToEye(avatarRenderState, humanoidArm, poseStack, submitNodeCollector, i);
             } else {
-                super.submitArmWithItem(renderState, stackRenderState, arm, poseStack, nodeCollector, packedLight);
+                super.submitArmWithItem(avatarRenderState, itemStackRenderState, humanoidArm, poseStack, submitNodeCollector, i);
             }
         }
     }

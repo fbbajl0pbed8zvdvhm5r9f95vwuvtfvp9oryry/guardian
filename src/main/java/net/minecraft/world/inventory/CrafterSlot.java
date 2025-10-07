@@ -11,17 +11,11 @@ public class CrafterSlot extends Slot {
         this.menu = menu;
     }
 
-    /**
-     * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-     */
     @Override
     public boolean mayPlace(ItemStack stack) {
         return !this.menu.isSlotDisabled(this.index) && super.mayPlace(stack);
     }
 
-    /**
-     * Called when the stack in a Slot changes
-     */
     @Override
     public void setChanged() {
         super.setChanged();

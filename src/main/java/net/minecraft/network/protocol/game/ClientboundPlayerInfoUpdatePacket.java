@@ -83,11 +83,8 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         return GamePacketTypes.CLIENTBOUND_PLAYER_INFO_UPDATE;
     }
 
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ClientGamePacketListener handler) {
-        handler.handlePlayerInfoUpdate(this);
+    public void handle(ClientGamePacketListener clientGamePacketListener) {
+        clientGamePacketListener.handlePlayerInfoUpdate(this);
     }
 
     public EnumSet<ClientboundPlayerInfoUpdatePacket.Action> actions() {

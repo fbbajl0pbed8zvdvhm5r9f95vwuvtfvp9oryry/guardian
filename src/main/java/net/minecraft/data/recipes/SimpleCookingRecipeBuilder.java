@@ -89,13 +89,13 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
         return new SimpleCookingRecipeBuilder(category, CookingBookCategory.FOOD, result, ingredient, experience, cookingTime, SmokingRecipe::new);
     }
 
-    public SimpleCookingRecipeBuilder unlockedBy(String name, Criterion<?> criterion) {
-        this.criteria.put(name, criterion);
+    public SimpleCookingRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
+        this.criteria.put(string, criterion);
         return this;
     }
 
-    public SimpleCookingRecipeBuilder group(@Nullable String groupName) {
-        this.group = groupName;
+    public SimpleCookingRecipeBuilder group(@Nullable String string) {
+        this.group = string;
         return this;
     }
 

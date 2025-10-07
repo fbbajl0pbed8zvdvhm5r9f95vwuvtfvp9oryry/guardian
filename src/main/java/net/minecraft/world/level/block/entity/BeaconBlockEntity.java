@@ -244,9 +244,6 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         return i;
     }
 
-    /**
-     * Marks this {@code BlockEntity} as no longer valid (removed from the level).
-     */
     @Override
     public void setRemoved() {
         playSound(this.level, this.worldPosition, SoundEvents.BEACON_DEACTIVATE);

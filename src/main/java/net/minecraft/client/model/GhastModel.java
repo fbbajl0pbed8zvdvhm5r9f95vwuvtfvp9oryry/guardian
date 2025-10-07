@@ -47,9 +47,9 @@ public class GhastModel extends EntityModel<GhastRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 32).apply(MeshTransformer.scaling(4.5F));
     }
 
-    public void setupAnim(GhastRenderState renderState) {
-        super.setupAnim(renderState);
-        animateTentacles(renderState, this.tentacles);
+    public void setupAnim(GhastRenderState ghastRenderState) {
+        super.setupAnim(ghastRenderState);
+        animateTentacles(ghastRenderState, this.tentacles);
     }
 
     public static void animateTentacles(EntityRenderState renderState, ModelPart[] tentacles) {

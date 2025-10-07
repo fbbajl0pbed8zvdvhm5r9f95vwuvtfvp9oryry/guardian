@@ -11,13 +11,13 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class BubbleParticle extends SingleQuadParticle {
-    BubbleParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
-        super(level, x, y, z, sprite);
+    BubbleParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, textureAtlasSprite);
         this.setSize(0.02F, 0.02F);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.2F);
-        this.xd = xSpeed * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
-        this.yd = ySpeed * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
-        this.zd = zSpeed * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
+        this.xd = g * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
+        this.yd = h * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
+        this.zd = i * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
     }
 
@@ -54,9 +54,17 @@ public class BubbleParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new BubbleParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
+            return new BubbleParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 }

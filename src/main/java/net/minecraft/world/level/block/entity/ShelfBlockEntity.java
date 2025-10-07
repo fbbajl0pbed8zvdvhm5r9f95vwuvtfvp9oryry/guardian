@@ -72,9 +72,6 @@ public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBack
         return this.items;
     }
 
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
     @Override
     public boolean stillValid(Player player) {
         return Container.stillValidBlockEntity(this, player);

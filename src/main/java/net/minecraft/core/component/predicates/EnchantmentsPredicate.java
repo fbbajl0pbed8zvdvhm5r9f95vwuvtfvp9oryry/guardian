@@ -24,9 +24,9 @@ public abstract class EnchantmentsPredicate implements SingleComponentItemPredic
         return this.enchantments;
     }
 
-    public boolean matches(ItemEnchantments value) {
+    public boolean matches(ItemEnchantments itemEnchantments) {
         for (EnchantmentPredicate enchantmentPredicate : this.enchantments) {
-            if (!enchantmentPredicate.containedIn(value)) {
+            if (!enchantmentPredicate.containedIn(itemEnchantments)) {
                 return false;
             }
         }

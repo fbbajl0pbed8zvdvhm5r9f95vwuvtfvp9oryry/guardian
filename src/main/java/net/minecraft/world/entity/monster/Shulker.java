@@ -282,9 +282,6 @@ public class Shulker extends AbstractGolem implements Enemy {
         return super.startRiding(vehicle, force, sendGameEvent);
     }
 
-    /**
-     * Dismounts this entity from the entity it is riding.
-     */
     @Override
     public void stopRiding() {
         super.stopRiding();

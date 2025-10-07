@@ -21,12 +21,6 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
         super(codec);
     }
 
-    /**
-     * Places the given feature at the given location.
-     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
-     * 
-     * @param context A context object with a reference to the level and the position the feature is being placed at
-     */
     @Override
     public boolean place(FeaturePlaceContext<UnderwaterMagmaConfiguration> context) {
         WorldGenLevel worldGenLevel = context.level();

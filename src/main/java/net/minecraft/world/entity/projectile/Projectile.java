@@ -89,9 +89,6 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         this.hasBeenShot = input.getBooleanOr("HasBeenShot", false);
     }
 
-    /**
-     * Prepares this entity in new dimension by copying NBT data from entity in old dimension
-     */
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);
@@ -365,9 +362,6 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         return this.getType().is(EntityTypeTags.IMPACT_PROJECTILES) && level.getGameRules().getBoolean(GameRules.RULE_PROJECTILESCANBREAKBLOCKS);
     }
 
-    /**
-     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
-     */
     @Override
     public boolean isPickable() {
         return this.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE);
@@ -384,9 +378,6 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         return DoubleDoubleImmutablePair.of(d, e);
     }
 
-    /**
-     * Return the amount of cooldown before this entity can use a portal again.
-     */
     @Override
     public int getDimensionChangingDelay() {
         return 2;

@@ -31,50 +31,52 @@ public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBullet, Shulker
         return 15;
     }
 
-    public void submit(ShulkerBulletRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(
+        ShulkerBulletRenderState shulkerBulletRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
-        float f = renderState.ageInTicks;
+        float f = shulkerBulletRenderState.ageInTicks;
         poseStack.translate(0.0F, 0.15F, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(Mth.sin(f * 0.1F) * 180.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(Mth.cos(f * 0.1F) * 180.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(f * 0.15F) * 360.0F));
         poseStack.scale(-0.5F, -0.5F, 0.5F);
-        nodeCollector.submitModel(
+        submitNodeCollector.submitModel(
             this.model,
-            renderState,
+            shulkerBulletRenderState,
             poseStack,
             this.model.renderType(TEXTURE_LOCATION),
-            renderState.lightCoords,
+            shulkerBulletRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            renderState.outlineColor,
+            shulkerBulletRenderState.outlineColor,
             null
         );
         poseStack.scale(1.5F, 1.5F, 1.5F);
-        nodeCollector.order(1)
+        submitNodeCollector.order(1)
             .submitModel(
                 this.model,
-                renderState,
+                shulkerBulletRenderState,
                 poseStack,
                 RENDER_TYPE,
-                renderState.lightCoords,
+                shulkerBulletRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 654311423,
                 null,
-                renderState.outlineColor,
+                shulkerBulletRenderState.outlineColor,
                 null
             );
         poseStack.popPose();
-        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+        super.submit(shulkerBulletRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public ShulkerBulletRenderState createRenderState() {
         return new ShulkerBulletRenderState();
     }
 
-    public void extractRenderState(ShulkerBullet entity, ShulkerBulletRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.yRot = entity.getYRot(partialTick);
-        reusedState.xRot = entity.getXRot(partialTick);
+    public void extractRenderState(ShulkerBullet shulkerBullet, ShulkerBulletRenderState shulkerBulletRenderState, float f) {
+        super.extractRenderState(shulkerBullet, shulkerBulletRenderState, f);
+        shulkerBulletRenderState.yRot = shulkerBullet.getYRot(f);
+        shulkerBulletRenderState.xRot = shulkerBullet.getXRot(f);
     }
 }
 

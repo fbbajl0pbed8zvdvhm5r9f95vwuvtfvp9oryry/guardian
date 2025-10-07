@@ -83,9 +83,6 @@ public class Interaction extends Entity implements Attackable, Targeting {
         return false;
     }
 
-    /**
-     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
-     */
     @Override
     public boolean isPickable() {
         return true;
@@ -96,17 +93,11 @@ public class Interaction extends Entity implements Attackable, Targeting {
         return PushReaction.IGNORE;
     }
 
-    /**
-     * Return whether this entity should NOT trigger a pressure plate or a tripwire.
-     */
     @Override
     public boolean isIgnoringBlockTriggers() {
         return true;
     }
 
-    /**
-     * Called when a player attacks an entity. If this returns true the attack will not happen.
-     */
     @Override
     public boolean skipAttackInteraction(Entity entity) {
         if (entity instanceof Player player) {
@@ -136,9 +127,6 @@ public class Interaction extends Entity implements Attackable, Targeting {
         return InteractionResult.CONSUME;
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
     }

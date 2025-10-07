@@ -10,8 +10,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class HeartParticle extends SingleQuadParticle {
-    HeartParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
-        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
+    HeartParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.speedUpWhenYMotionIsBlocked = true;
         this.friction = 0.86F;
         this.xd *= 0.01F;
@@ -42,9 +42,17 @@ public class HeartParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            HeartParticle heartParticle = new HeartParticle(level, x, y + 0.5, z, this.sprite.get(random));
+            HeartParticle heartParticle = new HeartParticle(clientLevel, d, e + 0.5, f, this.sprite.get(randomSource));
             heartParticle.setColor(1.0F, 1.0F, 1.0F);
             return heartParticle;
         }
@@ -59,9 +67,17 @@ public class HeartParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new HeartParticle(level, x, y, z, this.sprite.get(random));
+            return new HeartParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
         }
     }
 }

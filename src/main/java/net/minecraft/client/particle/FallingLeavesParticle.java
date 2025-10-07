@@ -109,9 +109,17 @@ public class FallingLeavesParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new FallingLeavesParticle(level, x, y, z, this.sprites.get(random), 0.25F, 2.0F, false, true, 1.0F, 0.0F);
+            return new FallingLeavesParticle(clientLevel, d, e, f, this.sprites.get(randomSource), 0.25F, 2.0F, false, true, 1.0F, 0.0F);
         }
     }
 
@@ -124,9 +132,17 @@ public class FallingLeavesParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new FallingLeavesParticle(level, x, y, z, this.sprites.get(random), 0.07F, 10.0F, true, false, 2.0F, 0.021F);
+            return new FallingLeavesParticle(clientLevel, d, e, f, this.sprites.get(randomSource), 0.07F, 10.0F, true, false, 2.0F, 0.021F);
         }
     }
 
@@ -139,12 +155,20 @@ public class FallingLeavesParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            ColorParticleOption particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            ColorParticleOption colorParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             FallingLeavesParticle fallingLeavesParticle = new FallingLeavesParticle(
-                level, x, y, z, this.sprites.get(random), 0.07F, 10.0F, true, false, 2.0F, 0.021F
+                clientLevel, d, e, f, this.sprites.get(randomSource), 0.07F, 10.0F, true, false, 2.0F, 0.021F
             );
-            fallingLeavesParticle.setColor(particleType.getRed(), particleType.getGreen(), particleType.getBlue());
+            fallingLeavesParticle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
             return fallingLeavesParticle;
         }
     }

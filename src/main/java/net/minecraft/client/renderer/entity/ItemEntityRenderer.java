@@ -35,24 +35,26 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         return new ItemEntityRenderState();
     }
 
-    public void extractRenderState(ItemEntity entity, ItemEntityRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.bobOffset = entity.bobOffs;
-        reusedState.extractItemGroupRenderState(entity, entity.getItem(), this.itemModelResolver);
+    public void extractRenderState(ItemEntity itemEntity, ItemEntityRenderState itemEntityRenderState, float f) {
+        super.extractRenderState(itemEntity, itemEntityRenderState, f);
+        itemEntityRenderState.bobOffset = itemEntity.bobOffs;
+        itemEntityRenderState.extractItemGroupRenderState(itemEntity, itemEntity.getItem(), this.itemModelResolver);
     }
 
-    public void submit(ItemEntityRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        if (!renderState.item.isEmpty()) {
+    public void submit(
+        ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        if (!itemEntityRenderState.item.isEmpty()) {
             poseStack.pushPose();
-            AABB aABB = renderState.item.getModelBoundingBox();
+            AABB aABB = itemEntityRenderState.item.getModelBoundingBox();
             float f = -((float)aABB.minY) + 0.0625F;
-            float g = Mth.sin(renderState.ageInTicks / 10.0F + renderState.bobOffset) * 0.1F + 0.1F;
+            float g = Mth.sin(itemEntityRenderState.ageInTicks / 10.0F + itemEntityRenderState.bobOffset) * 0.1F + 0.1F;
             poseStack.translate(0.0F, g + f, 0.0F);
-            float h = ItemEntity.getSpin(renderState.ageInTicks, renderState.bobOffset);
+            float h = ItemEntity.getSpin(itemEntityRenderState.ageInTicks, itemEntityRenderState.bobOffset);
             poseStack.mulPose(Axis.YP.rotation(h));
-            submitMultipleFromCount(poseStack, nodeCollector, renderState.lightCoords, renderState, this.random, aABB);
+            submitMultipleFromCount(poseStack, submitNodeCollector, itemEntityRenderState.lightCoords, itemEntityRenderState, this.random, aABB);
             poseStack.popPose();
-            super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+            super.submit(itemEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 

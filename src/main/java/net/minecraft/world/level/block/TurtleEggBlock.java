@@ -90,9 +90,6 @@ public class TurtleEggBlock extends Block {
         }
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (this.shouldUpdateHatchLevel(level) && onSand(level, pos)) {
@@ -140,9 +137,6 @@ public class TurtleEggBlock extends Block {
         return f < 0.69 && f > 0.65 ? true : level.random.nextInt(500) == 0;
     }
 
-    /**
-     * Called after a player has successfully harvested this block. This method will only be called if the player has used the correct tool and drops should be spawned.
-     */
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         super.playerDestroy(level, player, pos, state, te, stack);

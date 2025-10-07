@@ -59,10 +59,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         this.recoveryHandler = recoveryHandler;
     }
 
-    /**
-     * Performs any reloading that can be done off-thread, such as file IO
-     */
-    protected ShaderManager.Configs prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected ShaderManager.Configs prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         Builder<ShaderManager.ShaderSourceKey, String> builder = ImmutableMap.builder();
         Map<ResourceLocation, Resource> map = resourceManager.listResources("shaders", ShaderManager::isShader);
 
@@ -149,8 +146,8 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         return ShaderType.byLocation(location) != null || location.getPath().endsWith(".glsl");
     }
 
-    protected void apply(ShaderManager.Configs object, ResourceManager resourceManager, ProfilerFiller profiler) {
-        ShaderManager.CompilationCache compilationCache = new ShaderManager.CompilationCache(object);
+    protected void apply(ShaderManager.Configs configs, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        ShaderManager.CompilationCache compilationCache = new ShaderManager.CompilationCache(configs);
         Set<RenderPipeline> set = new HashSet<>(RenderPipelines.getStaticPipelines());
         List<ResourceLocation> list = new ArrayList<>();
         GpuDevice gpuDevice = RenderSystem.getDevice();

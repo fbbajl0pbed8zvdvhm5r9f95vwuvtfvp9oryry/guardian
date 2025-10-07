@@ -10,10 +10,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 @Environment(EnvType.CLIENT)
 public class BrightnessCombiner<S extends BlockEntity> implements DoubleBlockCombiner.Combiner<S, Int2IntFunction> {
-    public Int2IntFunction acceptDouble(S first, S second) {
+    public Int2IntFunction acceptDouble(S blockEntity, S blockEntity2) {
         return packedLight -> {
-            int i = LevelRenderer.getLightColor(first.getLevel(), first.getBlockPos());
-            int j = LevelRenderer.getLightColor(second.getLevel(), second.getBlockPos());
+            int i = LevelRenderer.getLightColor(blockEntity.getLevel(), blockEntity.getBlockPos());
+            int j = LevelRenderer.getLightColor(blockEntity2.getLevel(), blockEntity2.getBlockPos());
             int k = LightTexture.block(i);
             int l = LightTexture.block(j);
             int m = LightTexture.sky(i);
@@ -22,7 +22,7 @@ public class BrightnessCombiner<S extends BlockEntity> implements DoubleBlockCom
         };
     }
 
-    public Int2IntFunction acceptSingle(S single) {
+    public Int2IntFunction acceptSingle(S blockEntity) {
         return packedLight -> packedLight;
     }
 

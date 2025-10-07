@@ -15,13 +15,13 @@ import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
 public class ItemInHandLayer<S extends ArmedEntityRenderState, M extends EntityModel<S> & ArmedModel> extends RenderLayer<S, M> {
-    public ItemInHandLayer(RenderLayerParent<S, M> renderer) {
-        super(renderer);
+    public ItemInHandLayer(RenderLayerParent<S, M> renderLayerParent) {
+        super(renderLayerParent);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
-        this.submitArmWithItem(renderState, renderState.rightHandItem, HumanoidArm.RIGHT, poseStack, nodeCollector, packedLight);
-        this.submitArmWithItem(renderState, renderState.leftHandItem, HumanoidArm.LEFT, poseStack, nodeCollector, packedLight);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S armedEntityRenderState, float f, float g) {
+        this.submitArmWithItem(armedEntityRenderState, armedEntityRenderState.rightHandItem, HumanoidArm.RIGHT, poseStack, submitNodeCollector, i);
+        this.submitArmWithItem(armedEntityRenderState, armedEntityRenderState.leftHandItem, HumanoidArm.LEFT, poseStack, submitNodeCollector, i);
     }
 
     protected void submitArmWithItem(

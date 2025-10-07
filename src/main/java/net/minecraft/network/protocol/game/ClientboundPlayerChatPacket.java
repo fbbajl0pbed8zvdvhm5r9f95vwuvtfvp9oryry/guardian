@@ -57,16 +57,10 @@ public record ClientboundPlayerChatPacket(
         return GamePacketTypes.CLIENTBOUND_PLAYER_CHAT;
     }
 
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ClientGamePacketListener handler) {
-        handler.handlePlayerChat(this);
+    public void handle(ClientGamePacketListener clientGamePacketListener) {
+        clientGamePacketListener.handlePlayerChat(this);
     }
 
-    /**
-     * Whether decoding errors will be ignored for this packet.
-     */
     @Override
     public boolean isSkippable() {
         return true;

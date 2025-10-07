@@ -12,9 +12,9 @@ public class CopperGolemStatueModel extends Model<Direction> {
         super(root, RenderType::entityCutoutNoCull);
     }
 
-    public void setupAnim(Direction renderState) {
+    public void setupAnim(Direction direction) {
         this.root.y = 0.0F;
-        this.root.yRot = renderState.getOpposite().toYRot() * (float) (Math.PI / 180.0);
+        this.root.yRot = direction.getOpposite().toYRot() * (float) (Math.PI / 180.0);
         this.root.zRot = (float) Math.PI;
     }
 }

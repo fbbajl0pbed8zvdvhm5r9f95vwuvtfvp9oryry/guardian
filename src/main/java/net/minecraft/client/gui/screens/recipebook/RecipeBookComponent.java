@@ -299,14 +299,6 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         return this.book.isFiltering(this.menu.getRecipeBookType());
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible()) {
@@ -481,31 +473,15 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         }
     }
 
-    /**
-     * Checks if the given mouse coordinates are over the GUI element.
-     * <p>
-     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return false;
     }
 
-    /**
-     * Sets the focus state of the GUI element.
-     * 
-     * @param focused {@code true} to apply focus, {@code false} to remove focus
-     */
     @Override
     public void setFocused(boolean focused) {
     }
 
-    /**
-     * {@return {@code true} if the GUI element is focused, {@code false} otherwise}
-     */
     @Override
     public boolean isFocused() {
         return false;
@@ -572,19 +548,11 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         }
     }
 
-    /**
-     * {@return the narration priority}
-     */
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         return this.visible ? NarratableEntry.NarrationPriority.HOVERED : NarratableEntry.NarrationPriority.NONE;
     }
 
-    /**
-     * Updates the narration output with the current narration information.
-     * 
-     * @param narrationElementOutput the output to update with narration information.
-     */
     @Override
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
         List<NarratableEntry> list = Lists.newArrayList();

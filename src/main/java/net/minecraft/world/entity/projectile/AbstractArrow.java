@@ -389,9 +389,6 @@ public abstract class AbstractArrow extends Projectile {
         }
     }
 
-    /**
-     * Adds to the current velocity of the entity, and sets {@link #isAirBorne} to true.
-     */
     @Override
     public void push(double x, double y, double z) {
         if (!this.isInGround()) {
@@ -739,9 +736,6 @@ public abstract class AbstractArrow extends Projectile {
         return !this.level().isClientSide() ? this.noPhysics : (this.entityData.get(ID_FLAGS) & 2) != 0;
     }
 
-    /**
-     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
-     */
     @Override
     public boolean isPickable() {
         return super.isPickable() && !this.isInGround();

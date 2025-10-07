@@ -42,8 +42,8 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
         this.accelerationPower = 0.0;
     }
 
-    AbstractWindCharge(EntityType<? extends AbstractWindCharge> entityType, double x, double y, double z, Vec3 movement, Level level) {
-        super(entityType, x, y, z, movement, level);
+    AbstractWindCharge(EntityType<? extends AbstractWindCharge> entityType, double d, double e, double f, Vec3 vec3, Level level) {
+        super(entityType, d, e, f, vec3, level);
         this.accelerationPower = 0.0;
     }
 
@@ -69,9 +69,6 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
         }
     }
 
-    /**
-     * Called when the arrow hits an entity
-     */
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
@@ -91,9 +88,6 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
         }
     }
 
-    /**
-     * Adds to the current velocity of the entity, and sets {@link #isAirBorne} to true.
-     */
     @Override
     public void push(double x, double y, double z) {
     }
@@ -112,9 +106,6 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
         }
     }
 
-    /**
-     * Called when this EntityFireball hits a block or entity.
-     */
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
@@ -133,9 +124,6 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
         return ItemStack.EMPTY;
     }
 
-    /**
-     * Return the motion factor for this projectile. The factor is multiplied by the original motion.
-     */
     @Override
     protected float getInertia() {
         return 1.0F;
@@ -152,9 +140,6 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
         return null;
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         if (!this.level().isClientSide() && this.getBlockY() > this.level().getMaxY() + 30) {

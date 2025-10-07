@@ -605,9 +605,6 @@ public class ServerChunkCache extends ChunkSource {
             super("Chunk source main thread executor for " + level.dimension().location());
         }
 
-        /**
-         * Drive the executor until the given BooleanSupplier returns true
-         */
         @Override
         public void managedBlock(BooleanSupplier isDone) {
             super.managedBlock(() -> MinecraftServer.throwIfFatalException() && isDone.getAsBoolean());

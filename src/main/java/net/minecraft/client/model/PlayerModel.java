@@ -122,20 +122,20 @@ public class PlayerModel extends HumanoidModel<AvatarRenderState> {
         });
     }
 
-    public void setupAnim(AvatarRenderState renderState) {
-        boolean bl = !renderState.isSpectator;
+    public void setupAnim(AvatarRenderState avatarRenderState) {
+        boolean bl = !avatarRenderState.isSpectator;
         this.body.visible = bl;
         this.rightArm.visible = bl;
         this.leftArm.visible = bl;
         this.rightLeg.visible = bl;
         this.leftLeg.visible = bl;
-        this.hat.visible = renderState.showHat;
-        this.jacket.visible = renderState.showJacket;
-        this.leftPants.visible = renderState.showLeftPants;
-        this.rightPants.visible = renderState.showRightPants;
-        this.leftSleeve.visible = renderState.showLeftSleeve;
-        this.rightSleeve.visible = renderState.showRightSleeve;
-        super.setupAnim(renderState);
+        this.hat.visible = avatarRenderState.showHat;
+        this.jacket.visible = avatarRenderState.showJacket;
+        this.leftPants.visible = avatarRenderState.showLeftPants;
+        this.rightPants.visible = avatarRenderState.showRightPants;
+        this.leftSleeve.visible = avatarRenderState.showLeftSleeve;
+        this.rightSleeve.visible = avatarRenderState.showRightSleeve;
+        super.setupAnim(avatarRenderState);
     }
 
     @Override
@@ -148,11 +148,11 @@ public class PlayerModel extends HumanoidModel<AvatarRenderState> {
         this.jacket.visible = visible;
     }
 
-    public void translateToHand(AvatarRenderState renderState, HumanoidArm arm, PoseStack poseStack) {
+    public void translateToHand(AvatarRenderState avatarRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
         this.root().translateAndRotate(poseStack);
-        ModelPart modelPart = this.getArm(arm);
+        ModelPart modelPart = this.getArm(humanoidArm);
         if (this.slim) {
-            float f = 0.5F * (arm == HumanoidArm.RIGHT ? 1 : -1);
+            float f = 0.5F * (humanoidArm == HumanoidArm.RIGHT ? 1 : -1);
             modelPart.x += f;
             modelPart.translateAndRotate(poseStack);
             modelPart.x -= f;

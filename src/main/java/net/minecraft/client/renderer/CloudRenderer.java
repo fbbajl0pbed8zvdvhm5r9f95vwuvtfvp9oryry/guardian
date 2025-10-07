@@ -66,10 +66,7 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     @Nullable
     private MappableRingBuffer utb;
 
-    /**
-     * Performs any reloading that can be done off-thread, such as file IO
-     */
-    protected Optional<CloudRenderer.TextureData> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected Optional<CloudRenderer.TextureData> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         try (
             InputStream inputStream = resourceManager.open(TEXTURE_LOCATION);
             NativeImage nativeImage = NativeImage.read(inputStream);
@@ -107,8 +104,8 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
         return k * 3;
     }
 
-    protected void apply(Optional<CloudRenderer.TextureData> object, ResourceManager resourceManager, ProfilerFiller profiler) {
-        this.texture = object.orElse(null);
+    protected void apply(Optional<CloudRenderer.TextureData> optional, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        this.texture = optional.orElse(null);
         this.needsRebuild = true;
     }
 

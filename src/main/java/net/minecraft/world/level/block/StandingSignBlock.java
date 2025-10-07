@@ -29,8 +29,8 @@ public class StandingSignBlock extends SignBlock {
         return CODEC;
     }
 
-    public StandingSignBlock(WoodType type, BlockBehaviour.Properties properties) {
-        super(type, properties.sound(type.soundType()));
+    public StandingSignBlock(WoodType woodType, BlockBehaviour.Properties properties) {
+        super(woodType, properties.sound(woodType.soundType()));
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0).setValue(WATERLOGGED, false));
     }
 
@@ -68,17 +68,11 @@ public class StandingSignBlock extends SignBlock {
         return RotationSegment.convertToDegrees(state.getValue(ROTATION));
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
         return state.setValue(ROTATION, rot.rotate(state.getValue(ROTATION), 16));
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(ROTATION, mirror.mirror(state.getValue(ROTATION), 16));

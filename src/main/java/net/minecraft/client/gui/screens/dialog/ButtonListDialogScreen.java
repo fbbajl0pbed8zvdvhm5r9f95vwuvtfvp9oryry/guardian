@@ -20,18 +20,27 @@ public abstract class ButtonListDialogScreen<T extends ButtonListDialog> extends
         super(previousScreen, dialog, connectionAccess);
     }
 
-    protected void populateBodyElements(LinearLayout layout, DialogControlSet controls, T dialog, DialogConnectionAccess connectionAccess) {
-        super.populateBodyElements(layout, controls, dialog, connectionAccess);
-        List<Button> list = this.createListActions(dialog, connectionAccess).map(actionButton -> controls.createActionButton(actionButton).build()).toList();
-        layout.addChild(packControlsIntoColumns(list, dialog.columns()));
+    protected void populateBodyElements(
+        LinearLayout linearLayout, DialogControlSet dialogControlSet, T buttonListDialog, DialogConnectionAccess dialogConnectionAccess
+    ) {
+        super.populateBodyElements(linearLayout, dialogControlSet, buttonListDialog, dialogConnectionAccess);
+        List<Button> list = this.createListActions(buttonListDialog, dialogConnectionAccess)
+            .map(actionButton -> dialogControlSet.createActionButton(actionButton).build())
+            .toList();
+        linearLayout.addChild(packControlsIntoColumns(list, buttonListDialog.columns()));
     }
 
     protected abstract Stream<ActionButton> createListActions(T dialog, DialogConnectionAccess connectionAccess);
 
-    protected void updateHeaderAndFooter(HeaderAndFooterLayout layout, DialogControlSet controls, T dialog, DialogConnectionAccess connectionAccess) {
-        super.updateHeaderAndFooter(layout, controls, dialog, connectionAccess);
-        dialog.exitAction()
-            .ifPresentOrElse(actionButton -> layout.addToFooter(controls.createActionButton(actionButton).build()), () -> layout.setFooterHeight(5));
+    protected void updateHeaderAndFooter(
+        HeaderAndFooterLayout headerAndFooterLayout, DialogControlSet dialogControlSet, T buttonListDialog, DialogConnectionAccess dialogConnectionAccess
+    ) {
+        super.updateHeaderAndFooter(headerAndFooterLayout, dialogControlSet, buttonListDialog, dialogConnectionAccess);
+        buttonListDialog.exitAction()
+            .ifPresentOrElse(
+                actionButton -> headerAndFooterLayout.addToFooter(dialogControlSet.createActionButton(actionButton).build()),
+                () -> headerAndFooterLayout.setFooterHeight(5)
+            );
     }
 }
 

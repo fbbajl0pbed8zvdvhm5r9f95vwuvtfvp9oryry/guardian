@@ -48,9 +48,17 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new SquidInkParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, ARGB.colorFromFloat(1.0F, 0.2F, 0.8F, 0.6F), this.sprites);
+            return new SquidInkParticle(clientLevel, d, e, f, g, h, i, ARGB.colorFromFloat(1.0F, 0.2F, 0.8F, 0.6F), this.sprites);
         }
     }
 
@@ -63,9 +71,17 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new SquidInkParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, -16777216, this.sprites);
+            return new SquidInkParticle(clientLevel, d, e, f, g, h, i, -16777216, this.sprites);
         }
     }
 }

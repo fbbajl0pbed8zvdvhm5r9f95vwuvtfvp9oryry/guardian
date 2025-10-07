@@ -78,11 +78,19 @@ public class SpellParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SpellParticleOption particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SpellParticleOption spellParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            SpellParticle spellParticle = new SpellParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
-            spellParticle.setColor(particleType.getRed(), particleType.getGreen(), particleType.getBlue());
-            spellParticle.setPower(particleType.getPower());
+            SpellParticle spellParticle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
+            spellParticle.setColor(spellParticleOption.getRed(), spellParticleOption.getGreen(), spellParticleOption.getBlue());
+            spellParticle.setPower(spellParticleOption.getPower());
             return spellParticle;
         }
     }
@@ -96,11 +104,19 @@ public class SpellParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            ColorParticleOption particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            ColorParticleOption colorParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            SpellParticle spellParticle = new SpellParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
-            spellParticle.setColor(particleType.getRed(), particleType.getGreen(), particleType.getBlue());
-            spellParticle.setAlpha(particleType.getAlpha());
+            SpellParticle spellParticle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
+            spellParticle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
+            spellParticle.setAlpha(colorParticleOption.getAlpha());
             return spellParticle;
         }
     }
@@ -114,9 +130,17 @@ public class SpellParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new SpellParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
+            return new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
         }
     }
 
@@ -129,11 +153,19 @@ public class SpellParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            SpellParticle spellParticle = new SpellParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
-            float f = random.nextFloat() * 0.5F + 0.35F;
-            spellParticle.setColor(1.0F * f, 0.0F * f, 1.0F * f);
+            SpellParticle spellParticle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
+            float j = randomSource.nextFloat() * 0.5F + 0.35F;
+            spellParticle.setColor(1.0F * j, 0.0F * j, 1.0F * j);
             return spellParticle;
         }
     }

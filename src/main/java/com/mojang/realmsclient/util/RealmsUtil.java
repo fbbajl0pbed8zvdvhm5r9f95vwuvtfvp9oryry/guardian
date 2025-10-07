@@ -98,8 +98,8 @@ public class RealmsUtil {
     public interface RealmsIoConsumer extends RealmsUtil.RealmsIoFunction<Void> {
         void accept(RealmsClient client) throws RealmsServiceException;
 
-        default Void apply(RealmsClient client) throws RealmsServiceException {
-            this.accept(client);
+        default Void apply(RealmsClient realmsClient) throws RealmsServiceException {
+            this.accept(realmsClient);
             return null;
         }
     }

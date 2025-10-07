@@ -61,9 +61,6 @@ public class SetNameFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_NAME;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.resolutionContext.<Set<ContextKey<?>>>map(entityTarget -> Set.of(entityTarget.getParam())).orElse(Set.of());
@@ -92,9 +89,6 @@ public class SetNameFunction extends LootItemConditionalFunction {
         return component -> component;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         this.name.ifPresent(component -> stack.set(this.target.component(), createResolver(context, this.resolutionContext.orElse(null)).apply(component)));

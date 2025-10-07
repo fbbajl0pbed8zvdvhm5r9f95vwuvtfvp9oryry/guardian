@@ -56,15 +56,15 @@ public class BookModel extends Model<BookModel.State> {
         return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
-    public void setupAnim(BookModel.State renderState) {
-        super.setupAnim(renderState);
-        float f = (Mth.sin(renderState.animationPos * 0.02F) * 0.1F + 1.25F) * renderState.open;
+    public void setupAnim(BookModel.State state) {
+        super.setupAnim(state);
+        float f = (Mth.sin(state.animationPos * 0.02F) * 0.1F + 1.25F) * state.open;
         this.leftLid.yRot = (float) Math.PI + f;
         this.rightLid.yRot = -f;
         this.leftPages.yRot = f;
         this.rightPages.yRot = -f;
-        this.flipPage1.yRot = f - f * 2.0F * renderState.pageFlip1;
-        this.flipPage2.yRot = f - f * 2.0F * renderState.pageFlip2;
+        this.flipPage1.yRot = f - f * 2.0F * state.pageFlip1;
+        this.flipPage2.yRot = f - f * 2.0F * state.pageFlip2;
         this.leftPages.x = Mth.sin(f);
         this.rightPages.x = Mth.sin(f);
         this.flipPage1.x = Mth.sin(f);

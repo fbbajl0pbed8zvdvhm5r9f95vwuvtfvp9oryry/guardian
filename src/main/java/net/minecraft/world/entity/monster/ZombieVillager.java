@@ -185,9 +185,6 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         this.level().broadcastEntityEvent(this, (byte)16);
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 16) {

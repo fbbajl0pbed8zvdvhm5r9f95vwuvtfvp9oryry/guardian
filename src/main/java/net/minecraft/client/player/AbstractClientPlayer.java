@@ -53,9 +53,6 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
         return this.playerInfo;
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         this.clientAvatarState.tick(this.position(), this.getDeltaMovement());
@@ -97,18 +94,12 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
         return (left ? this.getShoulderParrotLeft() : this.getShoulderParrotRight()).orElse(null);
     }
 
-    /**
-     * Handles updating while riding another entity
-     */
     @Override
     public void rideTick() {
         super.rideTick();
         this.avatarState().resetBob();
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         this.updateBob();

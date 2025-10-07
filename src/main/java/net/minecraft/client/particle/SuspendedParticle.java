@@ -12,8 +12,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class SuspendedParticle extends SingleQuadParticle {
-    SuspendedParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
-        super(level, x, y - 0.125, z, sprite);
+    SuspendedParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e - 0.125, f, textureAtlasSprite);
         this.setSize(0.01F, 0.01F);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.2F);
         this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
@@ -22,8 +22,8 @@ public class SuspendedParticle extends SingleQuadParticle {
         this.gravity = 0.0F;
     }
 
-    SuspendedParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
-        super(level, x, y - 0.125, z, xSpeed, ySpeed, zSpeed, sprite);
+    SuspendedParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e - 0.125, f, g, h, i, textureAtlasSprite);
         this.setSize(0.01F, 0.01F);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.6F);
         this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
@@ -46,12 +46,20 @@ public class SuspendedParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            double d = random.nextGaussian() * 1.0E-6F;
-            double e = random.nextGaussian() * 1.0E-4F;
-            double f = random.nextGaussian() * 1.0E-6F;
-            SuspendedParticle suspendedParticle = new SuspendedParticle(level, x, y, z, d, e, f, this.sprite.get(random));
+            double j = randomSource.nextGaussian() * 1.0E-6F;
+            double k = randomSource.nextGaussian() * 1.0E-4F;
+            double l = randomSource.nextGaussian() * 1.0E-6F;
+            SuspendedParticle suspendedParticle = new SuspendedParticle(clientLevel, d, e, f, j, k, l, this.sprite.get(randomSource));
             suspendedParticle.setColor(0.9F, 0.4F, 0.5F);
             return suspendedParticle;
         }
@@ -66,15 +74,23 @@ public class SuspendedParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            SuspendedParticle suspendedParticle = new SuspendedParticle(level, x, y, z, 0.0, -0.8F, 0.0, this.sprite.get(random)) {
+            SuspendedParticle suspendedParticle = new SuspendedParticle(clientLevel, d, e, f, 0.0, -0.8F, 0.0, this.sprite.get(randomSource)) {
                 @Override
                 public Optional<ParticleLimit> getParticleLimit() {
                     return Optional.of(ParticleLimit.SPORE_BLOSSOM);
                 }
             };
-            suspendedParticle.lifetime = Mth.randomBetweenInclusive(random, 500, 1000);
+            suspendedParticle.lifetime = Mth.randomBetweenInclusive(randomSource, 500, 1000);
             suspendedParticle.gravity = 0.01F;
             suspendedParticle.setColor(0.32F, 0.5F, 0.22F);
             return suspendedParticle;
@@ -90,9 +106,17 @@ public class SuspendedParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            SuspendedParticle suspendedParticle = new SuspendedParticle(level, x, y, z, this.sprite.get(random));
+            SuspendedParticle suspendedParticle = new SuspendedParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
             suspendedParticle.setColor(0.4F, 0.4F, 0.7F);
             return suspendedParticle;
         }
@@ -107,10 +131,18 @@ public class SuspendedParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            double d = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;
-            SuspendedParticle suspendedParticle = new SuspendedParticle(level, x, y, z, 0.0, d, 0.0, this.sprite.get(random));
+            double j = randomSource.nextFloat() * -1.9 * randomSource.nextFloat() * 0.1;
+            SuspendedParticle suspendedParticle = new SuspendedParticle(clientLevel, d, e, f, 0.0, j, 0.0, this.sprite.get(randomSource));
             suspendedParticle.setColor(0.1F, 0.1F, 0.3F);
             suspendedParticle.setSize(0.001F, 0.001F);
             return suspendedParticle;

@@ -56,14 +56,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return this.height;
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public final void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
@@ -173,13 +165,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    /**
-     * Retrieves the next focus path based on the given focus navigation event.
-     * <p>
-     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-     * 
-     * @param event the focus navigation event.
-     */
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
@@ -190,14 +175,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    /**
-     * Checks if the given mouse coordinates are over the GUI element.
-     * <p>
-     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return this.isActive() && this.areCoordinatesInRectangle(mouseX, mouseY);
@@ -236,9 +213,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return this.message;
     }
 
-    /**
-     * {@return {@code true} if the GUI element is focused, {@code false} otherwise}
-     */
     @Override
     public boolean isFocused() {
         return this.focused;
@@ -252,27 +226,16 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return this.isHovered() || this.isFocused();
     }
 
-    /**
-     * {@return {@code true} if the element is active, {@code false} otherwise}
-     */
     @Override
     public boolean isActive() {
         return this.visible && this.active;
     }
 
-    /**
-     * Sets the focus state of the GUI element.
-     * 
-     * @param focused {@code true} to apply focus, {@code false} to remove focus
-     */
     @Override
     public void setFocused(boolean focused) {
         this.focused = focused;
     }
 
-    /**
-     * {@return the narration priority}
-     */
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         if (this.isFocused()) {
@@ -282,11 +245,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    /**
-     * Updates the narration output with the current narration information.
-     * 
-     * @param narrationElementOutput the output to update with narration information.
-     */
     @Override
     public final void updateNarration(NarrationElementOutput narrationElementOutput) {
         this.updateWidgetNarration(narrationElementOutput);
@@ -344,9 +302,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         this.height = height;
     }
 
-    /**
-     * {@return the {@link ScreenRectangle} occupied by the GUI element}
-     */
     @Override
     public ScreenRectangle getRectangle() {
         return LayoutElement.super.getRectangle();
@@ -361,12 +316,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         this.setPosition(x, y);
     }
 
-    /**
-     * Returns the tab order group of the GUI component.
-     * Tab order group determines the order in which the components are traversed when using keyboard navigation.
-     * <p>
-     * @return The tab order group of the GUI component.
-     */
     @Override
     public int getTabOrderGroup() {
         return this.tabOrderGroup;

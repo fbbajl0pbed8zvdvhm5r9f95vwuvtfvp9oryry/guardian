@@ -23,9 +23,6 @@ public class BuddingAmethystBlock extends AmethystBlock {
         super(properties);
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(5) == 0) {

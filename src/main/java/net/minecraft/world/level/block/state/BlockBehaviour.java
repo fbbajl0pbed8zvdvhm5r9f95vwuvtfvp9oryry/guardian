@@ -411,7 +411,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         return 0;
     }
 
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
     }
 
     /**
@@ -818,8 +818,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.getBlock().randomTick(this.asState(), level, pos, random);
         }
 
-        public void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
-            this.getBlock().entityInside(this.asState(), level, pos, entity, effectApplier);
+        public void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
+            this.getBlock().entityInside(this.asState(), level, pos, entity, applier, intersects);
         }
 
         public void spawnAfterBreak(ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {

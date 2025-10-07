@@ -58,10 +58,6 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
         return colorResolver.getColor(this.getBiome(blockPos).value(), blockPos.getX(), blockPos.getZ());
     }
 
-    /**
-     * Gets the biome at the given quart positions.
-     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates.
-     */
     @Override
     default Holder<Biome> getNoiseBiome(int x, int y, int z) {
         ChunkAccess chunkAccess = this.getChunk(QuartPos.toSection(x), QuartPos.toSection(z), ChunkStatus.BIOMES, false);

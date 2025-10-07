@@ -1423,9 +1423,6 @@ public class ServerPlayer extends Player {
         this.containerMenu = this.inventoryMenu;
     }
 
-    /**
-     * Handles updating while riding another entity
-     */
     @Override
     public void rideTick() {
         double d = this.getX();
@@ -1547,9 +1544,6 @@ public class ServerPlayer extends Player {
         return this.recipeBook.removeRecipes(recipes, this);
     }
 
-    /**
-     * Causes this entity to do an upwards motion (jumping).
-     */
     @Override
     public void jumpFromGround() {
         super.jumpFromGround();

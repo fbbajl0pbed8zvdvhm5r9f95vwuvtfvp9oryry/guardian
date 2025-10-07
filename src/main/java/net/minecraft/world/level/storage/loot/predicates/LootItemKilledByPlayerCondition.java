@@ -23,9 +23,6 @@ public class LootItemKilledByPlayerCondition implements LootItemCondition {
         return LootItemConditions.KILLED_BY_PLAYER;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.LAST_DAMAGE_PLAYER);

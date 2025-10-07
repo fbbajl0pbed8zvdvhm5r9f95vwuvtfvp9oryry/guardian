@@ -53,14 +53,6 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     protected void onRecipeBookButtonClick() {
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
@@ -124,9 +116,6 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
         return this.recipeBookComponent.hasClickedOutside(x, y, this.leftPos, this.topPos, this.imageWidth, this.imageHeight) && bl;
     }
 
-    /**
-     * Called when the mouse is clicked over a slot or outside the gui.
-     */
     @Override
     protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickType type) {
         super.slotClicked(slot, slotId, mouseButton, type);

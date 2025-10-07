@@ -93,9 +93,6 @@ public class SmithingMenu extends ItemCombinerMenu {
         }
     }
 
-    /**
-     * Callback for when the crafting matrix is changed.
-     */
     @Override
     public void slotsChanged(Container inventory) {
         super.slotsChanged(inventory);

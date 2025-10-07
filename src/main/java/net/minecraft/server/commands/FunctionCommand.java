@@ -260,12 +260,12 @@ public class FunctionCommand {
         protected abstract CompoundTag arguments(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
 
         public void runGuarded(
-            CommandSourceStack source,
+            CommandSourceStack commandSourceStack,
             ContextChain<CommandSourceStack> contextChain,
             ChainModifiers chainModifiers,
             ExecutionControl<CommandSourceStack> executionControl
         ) throws CommandSyntaxException {
-            CommandContext<CommandSourceStack> commandContext = contextChain.getTopContext().copyFor(source);
+            CommandContext<CommandSourceStack> commandContext = contextChain.getTopContext().copyFor(commandSourceStack);
             Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> pair = FunctionArgument.getFunctionCollection(commandContext, "name");
             Collection<CommandFunction<CommandSourceStack>> collection = pair.getSecond();
             if (collection.isEmpty()) {
@@ -273,13 +273,13 @@ public class FunctionCommand {
             }
 
             CompoundTag compoundTag = this.arguments(commandContext);
-            CommandSourceStack commandSourceStack = FunctionCommand.modifySenderForExecution(source);
+            CommandSourceStack commandSourceStack2 = FunctionCommand.modifySenderForExecution(commandSourceStack);
             if (collection.size() == 1) {
-                source.sendSuccess(
+                commandSourceStack.sendSuccess(
                     () -> Component.translatable("commands.function.scheduled.single", Component.translationArg(collection.iterator().next().id())), true
                 );
             } else {
-                source.sendSuccess(
+                commandSourceStack.sendSuccess(
                     () -> Component.translatable(
                         "commands.function.scheduled.multiple",
                         ComponentUtils.formatList(collection.stream().map(CommandFunction::id).toList(), Component::translationArg)
@@ -289,7 +289,7 @@ public class FunctionCommand {
             }
 
             FunctionCommand.queueFunctions(
-                collection, compoundTag, source, commandSourceStack, executionControl, FunctionCommand.FULL_CONTEXT_CALLBACKS, chainModifiers
+                collection, compoundTag, commandSourceStack, commandSourceStack2, executionControl, FunctionCommand.FULL_CONTEXT_CALLBACKS, chainModifiers
             );
         }
     }

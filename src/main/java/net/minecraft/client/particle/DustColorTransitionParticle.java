@@ -52,17 +52,17 @@ public class DustColorTransitionParticle extends DustParticleBase<DustColorTrans
         }
 
         public Particle createParticle(
-            DustColorTransitionOptions particleType,
-            ClientLevel level,
-            double x,
-            double y,
-            double z,
-            double xSpeed,
-            double ySpeed,
-            double zSpeed,
-            RandomSource random
+            DustColorTransitionOptions dustColorTransitionOptions,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new DustColorTransitionParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, particleType, this.sprites);
+            return new DustColorTransitionParticle(clientLevel, d, e, f, g, h, i, dustColorTransitionOptions, this.sprites);
         }
     }
 }

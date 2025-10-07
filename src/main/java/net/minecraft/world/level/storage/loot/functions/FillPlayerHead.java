@@ -35,17 +35,11 @@ public class FillPlayerHead extends LootItemConditionalFunction {
         return LootItemFunctions.FILL_PLAYER_HEAD;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(this.entityTarget.getParam());
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.is(Items.PLAYER_HEAD) && context.getOptionalParameter(this.entityTarget.getParam()) instanceof Player player) {

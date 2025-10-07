@@ -29,33 +29,21 @@ class ArmorSlot extends Slot {
         super.setByPlayer(newStack, oldStack);
     }
 
-    /**
-     * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
-     */
     @Override
     public int getMaxStackSize() {
         return 1;
     }
 
-    /**
-     * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-     */
     @Override
     public boolean mayPlace(ItemStack stack) {
         return this.owner.isEquippableInSlot(stack, this.slot);
     }
 
-    /**
-     * Actually only call when we want to render the white square effect over the slots. Return always True, except for the armor slot of the Donkey/Mule (we can't interact with the Undead and Skeleton horses)
-     */
     @Override
     public boolean isActive() {
         return this.owner.canUseSlot(this.slot);
     }
 
-    /**
-     * Return whether this slot's stack can be taken from this slot.
-     */
     @Override
     public boolean mayPickup(Player player) {
         ItemStack itemStack = this.getItem();

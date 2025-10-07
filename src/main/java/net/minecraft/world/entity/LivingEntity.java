@@ -1779,9 +1779,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return false;
     }
 
-    /**
-     * The maximum height from where the entity is allowed to jump (used in pathfinder)
-     */
     @Override
     public int getMaxFallDistance() {
         return this.getComfortableFallDistance(0.0F);

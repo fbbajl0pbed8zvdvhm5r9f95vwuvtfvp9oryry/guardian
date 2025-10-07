@@ -65,9 +65,6 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
         output.putInt("last_interacted_slot", this.lastInteractedSlot);
     }
 
-    /**
-     * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
-     */
     @Override
     public int getMaxStackSize() {
         return 1;
@@ -78,9 +75,6 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
         return stack.is(ItemTags.BOOKSHELF_BOOKS);
     }
 
-    /**
-     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-     */
     @Override
     public ItemStack removeItem(int slot, int amount) {
         ItemStack itemStack = Objects.requireNonNullElse(this.getItems().get(slot), ItemStack.EMPTY);
@@ -92,9 +86,6 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
         return itemStack;
     }
 
-    /**
-     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-     */
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (this.acceptsItemType(stack)) {
@@ -105,13 +96,6 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
         }
     }
 
-    /**
-     * {@return {@code true} if the given stack can be extracted into the target inventory}
-     * 
-     * @param target the container into which the item should be extracted
-     * @param slot the slot from which to extract the item
-     * @param stack the item to extract
-     */
     @Override
     public boolean canTakeItem(Container target, int slot, ItemStack stack) {
         return target.hasAnyMatching(
@@ -126,9 +110,6 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
         return this.items;
     }
 
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
     @Override
     public boolean stillValid(Player player) {
         return Container.stillValidBlockEntity(this, player);

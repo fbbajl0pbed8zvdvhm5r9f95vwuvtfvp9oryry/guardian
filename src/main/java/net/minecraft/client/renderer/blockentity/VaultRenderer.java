@@ -34,30 +34,33 @@ public class VaultRenderer implements BlockEntityRenderer<VaultBlockEntity, Vaul
     }
 
     public void extractRenderState(
-        VaultBlockEntity blockEntity,
-        VaultRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        VaultBlockEntity vaultBlockEntity,
+        VaultRenderState vaultRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        ItemStack itemStack = blockEntity.getSharedData().getDisplayItem();
-        if (VaultBlockEntity.Client.shouldDisplayActiveEffects(blockEntity.getSharedData()) && !itemStack.isEmpty() && blockEntity.getLevel() != null) {
-            renderState.displayItem = new ItemClusterRenderState();
-            this.itemModelResolver.updateForTopItem(renderState.displayItem.item, itemStack, ItemDisplayContext.GROUND, blockEntity.getLevel(), null, 0);
-            renderState.displayItem.count = ItemClusterRenderState.getRenderedAmount(itemStack.getCount());
-            renderState.displayItem.seed = ItemClusterRenderState.getSeedForItemStack(itemStack);
-            VaultClientData vaultClientData = blockEntity.getClientData();
-            renderState.spin = Mth.rotLerp(partialTick, vaultClientData.previousSpin(), vaultClientData.currentSpin());
+        BlockEntityRenderer.super.extractRenderState(vaultBlockEntity, vaultRenderState, f, vec3, crumblingOverlay);
+        ItemStack itemStack = vaultBlockEntity.getSharedData().getDisplayItem();
+        if (VaultBlockEntity.Client.shouldDisplayActiveEffects(vaultBlockEntity.getSharedData()) && !itemStack.isEmpty() && vaultBlockEntity.getLevel() != null
+            )
+         {
+            vaultRenderState.displayItem = new ItemClusterRenderState();
+            this.itemModelResolver
+                .updateForTopItem(vaultRenderState.displayItem.item, itemStack, ItemDisplayContext.GROUND, vaultBlockEntity.getLevel(), null, 0);
+            vaultRenderState.displayItem.count = ItemClusterRenderState.getRenderedAmount(itemStack.getCount());
+            vaultRenderState.displayItem.seed = ItemClusterRenderState.getSeedForItemStack(itemStack);
+            VaultClientData vaultClientData = vaultBlockEntity.getClientData();
+            vaultRenderState.spin = Mth.rotLerp(f, vaultClientData.previousSpin(), vaultClientData.currentSpin());
         }
     }
 
-    public void submit(VaultRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        if (renderState.displayItem != null) {
+    public void submit(VaultRenderState vaultRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        if (vaultRenderState.displayItem != null) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.4F, 0.5F);
-            poseStack.mulPose(Axis.YP.rotationDegrees(renderState.spin));
-            ItemEntityRenderer.renderMultipleFromCount(poseStack, nodeCollector, renderState.lightCoords, renderState.displayItem, this.random);
+            poseStack.mulPose(Axis.YP.rotationDegrees(vaultRenderState.spin));
+            ItemEntityRenderer.renderMultipleFromCount(poseStack, submitNodeCollector, vaultRenderState.lightCoords, vaultRenderState.displayItem, this.random);
             poseStack.popPose();
         }
     }

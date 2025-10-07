@@ -125,9 +125,6 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
-    /**
-     * Perform side-effects from block dropping, such as creating silverfish
-     */
     @Override
     protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
         super.spawnAfterBreak(state, level, pos, stack, dropExperience);

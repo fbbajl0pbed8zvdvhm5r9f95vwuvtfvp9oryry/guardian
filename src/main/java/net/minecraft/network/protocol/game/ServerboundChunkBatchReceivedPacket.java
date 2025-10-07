@@ -23,11 +23,8 @@ public record ServerboundChunkBatchReceivedPacket(float desiredChunksPerTick) im
         return GamePacketTypes.SERVERBOUND_CHUNK_BATCH_RECEIVED;
     }
 
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ServerGamePacketListener handler) {
-        handler.handleChunkBatchReceived(this);
+    public void handle(ServerGamePacketListener serverGamePacketListener) {
+        serverGamePacketListener.handleChunkBatchReceived(this);
     }
 }
 

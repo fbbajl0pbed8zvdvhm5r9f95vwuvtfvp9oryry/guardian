@@ -180,9 +180,6 @@ public class Ocelot extends Animal {
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 41) {
@@ -220,8 +217,8 @@ public class Ocelot extends Animal {
     }
 
     @Nullable
-    public Ocelot getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.OCELOT.create(level, EntitySpawnReason.BREEDING);
+    public Ocelot getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.OCELOT.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     /**

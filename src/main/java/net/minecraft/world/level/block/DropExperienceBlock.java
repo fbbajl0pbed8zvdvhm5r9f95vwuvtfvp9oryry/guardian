@@ -28,9 +28,6 @@ public class DropExperienceBlock extends Block {
         this.xpRange = xpRange;
     }
 
-    /**
-     * Perform side-effects from block dropping, such as creating silverfish
-     */
     @Override
     protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
         super.spawnAfterBreak(state, level, pos, stack, dropExperience);

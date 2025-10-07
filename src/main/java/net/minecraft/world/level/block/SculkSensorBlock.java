@@ -173,33 +173,16 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         return SHAPE;
     }
 
-    /**
-     * Returns whether this block is capable of emitting redstone signals.
-     */
     @Override
     protected boolean isSignalSource(BlockState state) {
         return true;
     }
 
-    /**
-     * Returns the signal this block emits in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return state.getValue(POWER);
     }
 
-    /**
-     * Returns the direct signal this block emits in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
     @Override
     public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return direction == Direction.UP ? state.getSignal(level, pos, direction) : 0;
@@ -256,9 +239,6 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         }
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (getPhase(state) == SculkSensorPhase.ACTIVE) {
@@ -302,9 +282,6 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         return true;
     }
 
-    /**
-     * Perform side-effects from block dropping, such as creating silverfish
-     */
     @Override
     protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
         super.spawnAfterBreak(state, level, pos, stack, dropExperience);

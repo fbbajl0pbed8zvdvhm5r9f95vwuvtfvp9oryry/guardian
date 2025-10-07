@@ -190,17 +190,11 @@ public interface VibrationSystem {
             this.system = system;
         }
 
-        /**
-         * Gets the position of the listener itself.
-         */
         @Override
         public PositionSource getListenerSource() {
             return this.system.getVibrationUser().getPositionSource();
         }
 
-        /**
-         * Gets the listening radius of the listener. Events within this radius will notify the listener when broadcasted.
-         */
         @Override
         public int getListenerRadius() {
             return this.system.getVibrationUser().getListenerRadius();

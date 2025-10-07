@@ -48,13 +48,15 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
-        BlockState blockState = level.getBlockState(pos.above());
-        boolean bl = blockState.getCollisionShape(level, pos).isEmpty() && blockState.getFluidState().isEmpty();
-        if (bl) {
-            entity.onAboveBubbleColumn(state.getValue(DRAG_DOWN), pos);
-        } else {
-            entity.onInsideBubbleColumn(state.getValue(DRAG_DOWN));
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
+        if (intersects) {
+            BlockState blockState = level.getBlockState(pos.above());
+            boolean bl = blockState.getCollisionShape(level, pos).isEmpty() && blockState.getFluidState().isEmpty();
+            if (bl) {
+                entity.onAboveBubbleColumn(state.getValue(DRAG_DOWN), pos);
+            } else {
+                entity.onInsideBubbleColumn(state.getValue(DRAG_DOWN));
+            }
         }
     }
 
@@ -103,9 +105,6 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
         }
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         double d = pos.getX();
@@ -177,9 +176,6 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
         return Shapes.empty();
     }
 
-    /**
-     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;

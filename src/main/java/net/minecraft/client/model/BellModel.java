@@ -35,13 +35,13 @@ public class BellModel extends Model<BellModel.State> {
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
-    public void setupAnim(BellModel.State renderState) {
-        super.setupAnim(renderState);
+    public void setupAnim(BellModel.State state) {
+        super.setupAnim(state);
         float f = 0.0F;
         float g = 0.0F;
-        if (renderState.shakeDirection != null) {
-            float h = Mth.sin(renderState.ticks / (float) Math.PI) / (4.0F + renderState.ticks / 3.0F);
-            switch (renderState.shakeDirection) {
+        if (state.shakeDirection != null) {
+            float h = Mth.sin(state.ticks / (float) Math.PI) / (4.0F + state.ticks / 3.0F);
+            switch (state.shakeDirection) {
                 case NORTH:
                     f = -h;
                     break;

@@ -35,17 +35,11 @@ public class FilteredFunction extends LootItemConditionalFunction {
         return LootItemFunctions.FILTERED;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         return this.filter.test(stack) ? this.modifier.apply(stack, context) : stack;
     }
 
-    /**
-     * Validate that this object is used correctly according to the given ValidationContext.
-     */
     @Override
     public void validate(ValidationContext context) {
         super.validate(context);

@@ -29,12 +29,20 @@ public class WhiteAshParticle extends BaseAshSmokeParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            double d = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;
-            double e = random.nextFloat() * -0.5 * random.nextFloat() * 0.1 * 5.0;
-            double f = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;
-            return new WhiteAshParticle(level, x, y, z, d, e, f, 1.0F, this.sprites);
+            double j = randomSource.nextFloat() * -1.9 * randomSource.nextFloat() * 0.1;
+            double k = randomSource.nextFloat() * -0.5 * randomSource.nextFloat() * 0.1 * 5.0;
+            double l = randomSource.nextFloat() * -1.9 * randomSource.nextFloat() * 0.1;
+            return new WhiteAshParticle(clientLevel, d, e, f, j, k, l, 1.0F, this.sprites);
         }
     }
 }

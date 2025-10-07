@@ -27,27 +27,27 @@ public class SheepWoolLayer extends RenderLayer<SheepRenderState, SheepModel> {
         this.babyModel = new SheepFurModel(modelSet.bakeLayer(ModelLayers.SHEEP_BABY_WOOL));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, SheepRenderState renderState, float yRot, float xRot) {
-        if (!renderState.isSheared) {
-            EntityModel<SheepRenderState> entityModel = renderState.isBaby ? this.babyModel : this.adultModel;
-            if (renderState.isInvisible) {
-                if (renderState.appearsGlowing()) {
-                    nodeCollector.submitModel(
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, SheepRenderState sheepRenderState, float f, float g) {
+        if (!sheepRenderState.isSheared) {
+            EntityModel<SheepRenderState> entityModel = sheepRenderState.isBaby ? this.babyModel : this.adultModel;
+            if (sheepRenderState.isInvisible) {
+                if (sheepRenderState.appearsGlowing()) {
+                    submitNodeCollector.submitModel(
                         entityModel,
-                        renderState,
+                        sheepRenderState,
                         poseStack,
                         RenderType.outline(SHEEP_WOOL_LOCATION),
-                        packedLight,
-                        LivingEntityRenderer.getOverlayCoords(renderState, 0.0F),
+                        i,
+                        LivingEntityRenderer.getOverlayCoords(sheepRenderState, 0.0F),
                         -16777216,
                         null,
-                        renderState.outlineColor,
+                        sheepRenderState.outlineColor,
                         null
                     );
                 }
             } else {
                 coloredCutoutModelCopyLayerRender(
-                    entityModel, SHEEP_WOOL_LOCATION, poseStack, nodeCollector, packedLight, renderState, renderState.getWoolColor(), 0
+                    entityModel, SHEEP_WOOL_LOCATION, poseStack, submitNodeCollector, i, sheepRenderState, sheepRenderState.getWoolColor(), 0
                 );
             }
         }

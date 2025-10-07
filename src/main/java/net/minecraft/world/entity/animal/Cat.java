@@ -333,9 +333,9 @@ public class Cat extends TamableAnimal {
     }
 
     @Nullable
-    public Cat getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Cat cat = EntityType.CAT.create(level, EntitySpawnReason.BREEDING);
-        if (cat != null && otherParent instanceof Cat cat2) {
+    public Cat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        Cat cat = EntityType.CAT.create(serverLevel, EntitySpawnReason.BREEDING);
+        if (cat != null && ageableMob instanceof Cat cat2) {
             if (this.random.nextBoolean()) {
                 cat.setVariant(this.getVariant());
             } else {
@@ -347,7 +347,7 @@ public class Cat extends TamableAnimal {
                 cat.setTame(true, true);
                 DyeColor dyeColor = this.getCollarColor();
                 DyeColor dyeColor2 = cat2.getCollarColor();
-                cat.setCollarColor(DyeColor.getMixedColor(level, dyeColor, dyeColor2));
+                cat.setCollarColor(DyeColor.getMixedColor(serverLevel, dyeColor, dyeColor2));
             }
         }
 

@@ -98,18 +98,18 @@ public class VibrationSignalParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            VibrationParticleOption particleType,
-            ClientLevel level,
-            double x,
-            double y,
-            double z,
-            double xSpeed,
-            double ySpeed,
-            double zSpeed,
-            RandomSource random
+            VibrationParticleOption vibrationParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             VibrationSignalParticle vibrationSignalParticle = new VibrationSignalParticle(
-                level, x, y, z, particleType.getDestination(), particleType.getArrivalInTicks(), this.sprite.get(random)
+                clientLevel, d, e, f, vibrationParticleOption.getDestination(), vibrationParticleOption.getArrivalInTicks(), this.sprite.get(randomSource)
             );
             vibrationSignalParticle.setAlpha(1.0F);
             return vibrationSignalParticle;

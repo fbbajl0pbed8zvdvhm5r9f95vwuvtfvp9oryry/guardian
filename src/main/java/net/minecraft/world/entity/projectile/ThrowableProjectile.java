@@ -94,7 +94,7 @@ public abstract class ThrowableProjectile extends Projectile {
             for (BlockPos blockPos : BlockPos.betweenClosed(this.getBoundingBox())) {
                 BlockState blockState = this.level().getBlockState(blockPos);
                 if (blockState.is(Blocks.BUBBLE_COLUMN)) {
-                    blockState.entityInside(this.level(), blockPos, this, InsideBlockEffectApplier.NOOP);
+                    blockState.entityInside(this.level(), blockPos, this, InsideBlockEffectApplier.NOOP, true);
                 }
             }
         }

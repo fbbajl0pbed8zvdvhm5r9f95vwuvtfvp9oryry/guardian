@@ -29,9 +29,17 @@ public class DustParticle extends DustParticleBase<DustParticleOptions> {
         }
 
         public Particle createParticle(
-            DustParticleOptions particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            DustParticleOptions dustParticleOptions,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new DustParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, particleType, this.sprites);
+            return new DustParticle(clientLevel, d, e, f, g, h, i, dustParticleOptions, this.sprites);
         }
     }
 }

@@ -60,11 +60,8 @@ public record ClientboundTrackedWaypointPacket(ClientboundTrackedWaypointPacket.
         return GamePacketTypes.CLIENTBOUND_WAYPOINT;
     }
 
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ClientGamePacketListener handler) {
-        handler.handleWaypoint(this);
+    public void handle(ClientGamePacketListener clientGamePacketListener) {
+        clientGamePacketListener.handleWaypoint(this);
     }
 
     public void apply(TrackedWaypointManager waypointManager) {

@@ -430,9 +430,6 @@ public abstract class Player extends Avatar implements ContainerUser {
         return 20;
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 9) {
@@ -469,9 +466,6 @@ public abstract class Player extends Avatar implements ContainerUser {
         }
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.jumpTriggerTime > 0) {
@@ -2064,9 +2058,6 @@ public abstract class Player extends Avatar implements ContainerUser {
         return false;
     }
 
-    /**
-     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
-     */
     @Override
     public boolean onClimbable() {
         return this.abilities.flying ? false : super.onClimbable();

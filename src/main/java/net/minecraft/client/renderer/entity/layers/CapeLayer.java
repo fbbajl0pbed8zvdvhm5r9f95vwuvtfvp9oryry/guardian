@@ -41,24 +41,24 @@ public class CapeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         }
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, AvatarRenderState renderState, float yRot, float xRot) {
-        if (!renderState.isInvisible && renderState.showCape) {
-            PlayerSkin playerSkin = renderState.skin;
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
+        if (!avatarRenderState.isInvisible && avatarRenderState.showCape) {
+            PlayerSkin playerSkin = avatarRenderState.skin;
             if (playerSkin.cape() != null) {
-                if (!this.hasLayer(renderState.chestEquipment, EquipmentClientInfo.LayerType.WINGS)) {
+                if (!this.hasLayer(avatarRenderState.chestEquipment, EquipmentClientInfo.LayerType.WINGS)) {
                     poseStack.pushPose();
-                    if (this.hasLayer(renderState.chestEquipment, EquipmentClientInfo.LayerType.HUMANOID)) {
+                    if (this.hasLayer(avatarRenderState.chestEquipment, EquipmentClientInfo.LayerType.HUMANOID)) {
                         poseStack.translate(0.0F, -0.053125F, 0.06875F);
                     }
 
-                    nodeCollector.submitModel(
+                    submitNodeCollector.submitModel(
                         this.model,
-                        renderState,
+                        avatarRenderState,
                         poseStack,
                         RenderType.entitySolid(playerSkin.cape().texturePath()),
-                        packedLight,
+                        i,
                         OverlayTexture.NO_OVERLAY,
-                        renderState.outlineColor,
+                        avatarRenderState.outlineColor,
                         null
                     );
                     poseStack.popPose();

@@ -41,10 +41,10 @@ public class SkullModel extends SkullModelBase {
         return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
-    public void setupAnim(SkullModelBase.State renderState) {
-        super.setupAnim(renderState);
-        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
+    public void setupAnim(SkullModelBase.State state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
     }
 }
 

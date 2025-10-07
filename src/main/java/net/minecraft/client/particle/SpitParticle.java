@@ -8,8 +8,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class SpitParticle extends ExplodeParticle {
-    SpitParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed, sprites);
+    SpitParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
+        super(clientLevel, d, e, f, g, h, i, spriteSet);
         this.gravity = 0.5F;
     }
 
@@ -22,9 +22,17 @@ public class SpitParticle extends ExplodeParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new SpitParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
+            return new SpitParticle(clientLevel, d, e, f, g, h, i, this.sprites);
         }
     }
 }

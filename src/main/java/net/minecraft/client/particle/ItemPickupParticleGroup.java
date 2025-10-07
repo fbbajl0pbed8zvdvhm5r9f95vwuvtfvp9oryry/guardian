@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ItemPickupParticleGroup extends ParticleGroup<ItemPickupParticle> {
-    public ItemPickupParticleGroup(ParticleEngine engine) {
-        super(engine);
+    public ItemPickupParticleGroup(ParticleEngine particleEngine) {
+        super(particleEngine);
     }
 
     @Override

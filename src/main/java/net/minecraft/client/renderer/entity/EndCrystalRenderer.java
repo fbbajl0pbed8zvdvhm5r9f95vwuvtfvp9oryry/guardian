@@ -29,25 +29,36 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal, EndCrystalRen
         this.model = new EndCrystalModel(context.bakeLayer(ModelLayers.END_CRYSTAL));
     }
 
-    public void submit(EndCrystalRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(
+        EndCrystalRenderState endCrystalRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
         poseStack.translate(0.0F, -0.5F, 0.0F);
-        nodeCollector.submitModel(
-            this.model, renderState, poseStack, RENDER_TYPE, renderState.lightCoords, OverlayTexture.NO_OVERLAY, renderState.outlineColor, null
+        submitNodeCollector.submitModel(
+            this.model,
+            endCrystalRenderState,
+            poseStack,
+            RENDER_TYPE,
+            endCrystalRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            endCrystalRenderState.outlineColor,
+            null
         );
         poseStack.popPose();
-        Vec3 vec3 = renderState.beamOffset;
+        Vec3 vec3 = endCrystalRenderState.beamOffset;
         if (vec3 != null) {
-            float f = getY(renderState.ageInTicks);
+            float f = getY(endCrystalRenderState.ageInTicks);
             float g = (float)vec3.x;
             float h = (float)vec3.y;
             float i = (float)vec3.z;
             poseStack.translate(vec3);
-            EnderDragonRenderer.submitCrystalBeams(-g, -h + f, -i, renderState.ageInTicks, poseStack, nodeCollector, renderState.lightCoords);
+            EnderDragonRenderer.submitCrystalBeams(
+                -g, -h + f, -i, endCrystalRenderState.ageInTicks, poseStack, submitNodeCollector, endCrystalRenderState.lightCoords
+            );
         }
 
-        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+        super.submit(endCrystalRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public static float getY(float ageInTicks) {
@@ -60,15 +71,15 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal, EndCrystalRen
         return new EndCrystalRenderState();
     }
 
-    public void extractRenderState(EndCrystal entity, EndCrystalRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.ageInTicks = entity.time + partialTick;
-        reusedState.showsBottom = entity.showsBottom();
-        BlockPos blockPos = entity.getBeamTarget();
+    public void extractRenderState(EndCrystal endCrystal, EndCrystalRenderState endCrystalRenderState, float f) {
+        super.extractRenderState(endCrystal, endCrystalRenderState, f);
+        endCrystalRenderState.ageInTicks = endCrystal.time + f;
+        endCrystalRenderState.showsBottom = endCrystal.showsBottom();
+        BlockPos blockPos = endCrystal.getBeamTarget();
         if (blockPos != null) {
-            reusedState.beamOffset = Vec3.atCenterOf(blockPos).subtract(entity.getPosition(partialTick));
+            endCrystalRenderState.beamOffset = Vec3.atCenterOf(blockPos).subtract(endCrystal.getPosition(f));
         } else {
-            reusedState.beamOffset = null;
+            endCrystalRenderState.beamOffset = null;
         }
     }
 

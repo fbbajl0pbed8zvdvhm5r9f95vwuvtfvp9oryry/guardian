@@ -12,8 +12,8 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 
 public class RepairItemRecipe extends CustomRecipe {
-    public RepairItemRecipe(CraftingBookCategory category) {
-        super(category);
+    public RepairItemRecipe(CraftingBookCategory craftingBookCategory) {
+        super(craftingBookCategory);
     }
 
     @Nullable
@@ -48,12 +48,12 @@ public class RepairItemRecipe extends CustomRecipe {
             && stack2.has(DataComponents.DAMAGE);
     }
 
-    public boolean matches(CraftingInput input, Level level) {
-        return getItemsToCombine(input) != null;
+    public boolean matches(CraftingInput craftingInput, Level level) {
+        return getItemsToCombine(craftingInput) != null;
     }
 
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        Pair<ItemStack, ItemStack> pair = getItemsToCombine(input);
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
+        Pair<ItemStack, ItemStack> pair = getItemsToCombine(craftingInput);
         if (pair == null) {
             return ItemStack.EMPTY;
         }
@@ -71,7 +71,7 @@ public class RepairItemRecipe extends CustomRecipe {
         ItemEnchantments itemEnchantments2 = EnchantmentHelper.getEnchantmentsForCrafting(itemStack2);
         EnchantmentHelper.updateEnchantments(
             itemStack3,
-            enchantments -> registries.lookupOrThrow(Registries.ENCHANTMENT)
+            enchantments -> provider.lookupOrThrow(Registries.ENCHANTMENT)
                 .listElements()
                 .filter(enchantment -> enchantment.is(EnchantmentTags.CURSE))
                 .forEach(enchantment -> {

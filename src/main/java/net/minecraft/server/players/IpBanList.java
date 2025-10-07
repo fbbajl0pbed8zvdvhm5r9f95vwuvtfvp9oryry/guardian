@@ -44,10 +44,10 @@ public class IpBanList extends StoredUserList<String, IpBanListEntry> {
         return string;
     }
 
-    public boolean add(IpBanListEntry entry) {
-        if (super.add(entry)) {
-            if (entry.getUser() != null) {
-                this.notificationService.ipBanned(entry);
+    public boolean add(IpBanListEntry ipBanListEntry) {
+        if (super.add(ipBanListEntry)) {
+            if (ipBanListEntry.getUser() != null) {
+                this.notificationService.ipBanned(ipBanListEntry);
             }
 
             return true;
@@ -56,9 +56,9 @@ public class IpBanList extends StoredUserList<String, IpBanListEntry> {
         }
     }
 
-    public boolean remove(String key) {
-        if (super.remove(key)) {
-            this.notificationService.ipUnbanned(key);
+    public boolean remove(String string) {
+        if (super.remove(string)) {
+            this.notificationService.ipUnbanned(string);
             return true;
         } else {
             return false;

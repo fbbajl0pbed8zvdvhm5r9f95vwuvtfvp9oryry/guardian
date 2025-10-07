@@ -35,19 +35,19 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
     private final KeyframeAnimation interactionDropItem;
     private final KeyframeAnimation interactionDropNoItem;
 
-    public CopperGolemModel(ModelPart root) {
-        super(root);
-        this.body = root.getChild("body");
+    public CopperGolemModel(ModelPart modelPart) {
+        super(modelPart);
+        this.body = modelPart.getChild("body");
         this.head = this.body.getChild("head");
         this.rightArm = this.body.getChild("right_arm");
         this.leftArm = this.body.getChild("left_arm");
-        this.walkAnimation = CopperGolemAnimation.COPPER_GOLEM_WALK.bake(root);
-        this.walkWithItemAnimation = CopperGolemAnimation.COPPER_GOLEM_WALK_ITEM.bake(root);
-        this.idleAnimation = CopperGolemAnimation.COPPER_GOLEM_IDLE.bake(root);
-        this.interactionGetItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_NOITEM_GET.bake(root);
-        this.interactionGetNoItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_NOITEM_NOGET.bake(root);
-        this.interactionDropItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_ITEM_DROP.bake(root);
-        this.interactionDropNoItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_ITEM_NODROP.bake(root);
+        this.walkAnimation = CopperGolemAnimation.COPPER_GOLEM_WALK.bake(modelPart);
+        this.walkWithItemAnimation = CopperGolemAnimation.COPPER_GOLEM_WALK_ITEM.bake(modelPart);
+        this.idleAnimation = CopperGolemAnimation.COPPER_GOLEM_IDLE.bake(modelPart);
+        this.interactionGetItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_NOITEM_GET.bake(modelPart);
+        this.interactionGetNoItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_NOITEM_NOGET.bake(modelPart);
+        this.interactionDropItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_ITEM_DROP.bake(modelPart);
+        this.interactionDropNoItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_ITEM_NODROP.bake(modelPart);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -260,31 +260,31 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
         });
     }
 
-    public void setupAnim(CopperGolemRenderState renderState) {
-        super.setupAnim(renderState);
-        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
-        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
-        if (renderState.rightHandItem.isEmpty() && renderState.leftHandItem.isEmpty()) {
-            this.walkAnimation.applyWalk(renderState.walkAnimationPos, renderState.walkAnimationSpeed, 2.0F, 2.5F);
+    public void setupAnim(CopperGolemRenderState copperGolemRenderState) {
+        super.setupAnim(copperGolemRenderState);
+        this.head.xRot = copperGolemRenderState.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = copperGolemRenderState.yRot * (float) (Math.PI / 180.0);
+        if (copperGolemRenderState.rightHandItem.isEmpty() && copperGolemRenderState.leftHandItem.isEmpty()) {
+            this.walkAnimation.applyWalk(copperGolemRenderState.walkAnimationPos, copperGolemRenderState.walkAnimationSpeed, 2.0F, 2.5F);
         } else {
-            this.walkWithItemAnimation.applyWalk(renderState.walkAnimationPos, renderState.walkAnimationSpeed, 2.0F, 2.5F);
+            this.walkWithItemAnimation.applyWalk(copperGolemRenderState.walkAnimationPos, copperGolemRenderState.walkAnimationSpeed, 2.0F, 2.5F);
             this.poseHeldItemArmsIfStill();
         }
 
-        this.idleAnimation.apply(renderState.idleAnimationState, renderState.ageInTicks);
-        this.interactionGetItem.apply(renderState.interactionGetItem, renderState.ageInTicks);
-        this.interactionGetNoItem.apply(renderState.interactionGetNoItem, renderState.ageInTicks);
-        this.interactionDropItem.apply(renderState.interactionDropItem, renderState.ageInTicks);
-        this.interactionDropNoItem.apply(renderState.interactionDropNoItem, renderState.ageInTicks);
+        this.idleAnimation.apply(copperGolemRenderState.idleAnimationState, copperGolemRenderState.ageInTicks);
+        this.interactionGetItem.apply(copperGolemRenderState.interactionGetItem, copperGolemRenderState.ageInTicks);
+        this.interactionGetNoItem.apply(copperGolemRenderState.interactionGetNoItem, copperGolemRenderState.ageInTicks);
+        this.interactionDropItem.apply(copperGolemRenderState.interactionDropItem, copperGolemRenderState.ageInTicks);
+        this.interactionDropNoItem.apply(copperGolemRenderState.interactionDropNoItem, copperGolemRenderState.ageInTicks);
     }
 
-    public void translateToHand(CopperGolemRenderState renderState, HumanoidArm arm, PoseStack poseStack) {
+    public void translateToHand(CopperGolemRenderState copperGolemRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
         this.root.translateAndRotate(poseStack);
         this.body.translateAndRotate(poseStack);
-        ModelPart modelPart = arm == HumanoidArm.RIGHT ? this.rightArm : this.leftArm;
+        ModelPart modelPart = humanoidArm == HumanoidArm.RIGHT ? this.rightArm : this.leftArm;
         modelPart.translateAndRotate(poseStack);
-        if (renderState.copperGolemState.equals(CopperGolemState.IDLE)) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(arm == HumanoidArm.RIGHT ? -90.0F : 90.0F));
+        if (copperGolemRenderState.copperGolemState.equals(CopperGolemState.IDLE)) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(humanoidArm == HumanoidArm.RIGHT ? -90.0F : 90.0F));
             poseStack.translate(0.0F, 0.0F, 0.125F);
         } else {
             poseStack.scale(0.55F, 0.55F, 0.55F);

@@ -131,9 +131,6 @@ public class FlowerPotBlock extends Block {
         return state.is(Blocks.POTTED_OPEN_EYEBLOSSOM) || state.is(Blocks.POTTED_CLOSED_EYEBLOSSOM);
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (this.isRandomlyTicking(state) && level.dimensionType().natural()) {

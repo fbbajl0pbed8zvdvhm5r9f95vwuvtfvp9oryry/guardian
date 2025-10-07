@@ -379,8 +379,8 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     @Nullable
-    public Strider getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.STRIDER.create(level, EntitySpawnReason.BREEDING);
+    public Strider getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.STRIDER.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     /**

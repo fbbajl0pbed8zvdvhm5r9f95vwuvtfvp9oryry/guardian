@@ -33,9 +33,6 @@ public record ScoreboardValue(ScoreboardNameProvider target, String score, float
         return NumberProviders.SCORE;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.target.getReferencedContextParams();

@@ -59,7 +59,7 @@ public abstract class Model<S> {
             super(root, renderType);
         }
 
-        public void setupAnim(Unit renderState) {
+        public void setupAnim(Unit unit) {
         }
     }
 }

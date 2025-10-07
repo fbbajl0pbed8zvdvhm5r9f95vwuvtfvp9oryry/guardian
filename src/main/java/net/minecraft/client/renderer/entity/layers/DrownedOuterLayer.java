@@ -23,9 +23,9 @@ public class DrownedOuterLayer extends RenderLayer<ZombieRenderState, DrownedMod
         this.babyModel = new DrownedModel(modelSet.bakeLayer(ModelLayers.DROWNED_BABY_OUTER_LAYER));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, ZombieRenderState renderState, float yRot, float xRot) {
-        DrownedModel drownedModel = renderState.isBaby ? this.babyModel : this.model;
-        coloredCutoutModelCopyLayerRender(drownedModel, DROWNED_OUTER_LAYER_LOCATION, poseStack, nodeCollector, packedLight, renderState, -1, 1);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ZombieRenderState zombieRenderState, float f, float g) {
+        DrownedModel drownedModel = zombieRenderState.isBaby ? this.babyModel : this.model;
+        coloredCutoutModelCopyLayerRender(drownedModel, DROWNED_OUTER_LAYER_LOCATION, poseStack, submitNodeCollector, i, zombieRenderState, -1, 1);
     }
 }
 

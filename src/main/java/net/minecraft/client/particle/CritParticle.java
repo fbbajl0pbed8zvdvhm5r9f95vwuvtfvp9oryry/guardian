@@ -10,20 +10,20 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class CritParticle extends SingleQuadParticle {
-    CritParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
-        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
+    CritParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.friction = 0.7F;
         this.gravity = 0.5F;
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        this.xd += xSpeed * 0.4;
-        this.yd += ySpeed * 0.4;
-        this.zd += zSpeed * 0.4;
-        float f = (float)(Math.random() * 0.3F + 0.6F);
-        this.rCol = f;
-        this.gCol = f;
-        this.bCol = f;
+        this.xd += g * 0.4;
+        this.yd += h * 0.4;
+        this.zd += i * 0.4;
+        float j = (float)(Math.random() * 0.3F + 0.6F);
+        this.rCol = j;
+        this.gCol = j;
+        this.bCol = j;
         this.quadSize *= 0.75F;
         this.lifetime = Math.max((int)(6.0 / (Math.random() * 0.8 + 0.6)), 1);
         this.hasPhysics = false;
@@ -56,9 +56,17 @@ public class CritParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            CritParticle critParticle = new CritParticle(level, x, y, z, xSpeed, ySpeed + 1.0, zSpeed, this.sprite.get(random));
+            CritParticle critParticle = new CritParticle(clientLevel, d, e, f, g, h + 1.0, i, this.sprite.get(randomSource));
             critParticle.setLifetime(20);
             return critParticle;
         }
@@ -73,9 +81,17 @@ public class CritParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            CritParticle critParticle = new CritParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
+            CritParticle critParticle = new CritParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
             critParticle.rCol *= 0.3F;
             critParticle.gCol *= 0.8F;
             return critParticle;
@@ -91,9 +107,17 @@ public class CritParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new CritParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
+            return new CritParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 }

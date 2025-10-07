@@ -568,14 +568,14 @@ public interface ByteBufCodecs {
                 return idGetter.apply(buffer.registryAccess().lookupOrThrow(registryKey));
             }
 
-            public R decode(RegistryFriendlyByteBuf buffer) {
-                int i = VarInt.read(buffer);
-                return (R)this.getRegistryOrThrow(buffer).byIdOrThrow(i);
+            public R decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+                int i = VarInt.read(registryFriendlyByteBuf);
+                return (R)this.getRegistryOrThrow(registryFriendlyByteBuf).byIdOrThrow(i);
             }
 
-            public void encode(RegistryFriendlyByteBuf buffer, R value) {
-                int i = this.getRegistryOrThrow(buffer).getIdOrThrow(value);
-                VarInt.write(buffer, i);
+            public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, R object) {
+                int i = this.getRegistryOrThrow(registryFriendlyByteBuf).getIdOrThrow(object);
+                VarInt.write(registryFriendlyByteBuf, i);
             }
         };
     }
@@ -598,20 +598,22 @@ public interface ByteBufCodecs {
                 return buffer.registryAccess().lookupOrThrow(registryKey).asHolderIdMap();
             }
 
-            public Holder<T> decode(RegistryFriendlyByteBuf buffer) {
-                int i = VarInt.read(buffer);
-                return i == 0 ? Holder.direct(codec.decode(buffer)) : (Holder)this.getRegistryOrThrow(buffer).byIdOrThrow(i - 1);
+            public Holder<T> decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+                int i = VarInt.read(registryFriendlyByteBuf);
+                return i == 0
+                    ? Holder.direct(codec.decode(registryFriendlyByteBuf))
+                    : (Holder)this.getRegistryOrThrow(registryFriendlyByteBuf).byIdOrThrow(i - 1);
             }
 
-            public void encode(RegistryFriendlyByteBuf buffer, Holder<T> value) {
-                switch (value.kind()) {
+            public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, Holder<T> holder) {
+                switch (holder.kind()) {
                     case REFERENCE:
-                        int i = this.getRegistryOrThrow(buffer).getIdOrThrow(value);
-                        VarInt.write(buffer, i + 1);
+                        int i = this.getRegistryOrThrow(registryFriendlyByteBuf).getIdOrThrow(holder);
+                        VarInt.write(registryFriendlyByteBuf, i + 1);
                         break;
                     case DIRECT:
-                        VarInt.write(buffer, 0);
-                        codec.encode(buffer, value.value());
+                        VarInt.write(registryFriendlyByteBuf, 0);
+                        codec.encode(registryFriendlyByteBuf, holder.value());
                 }
             }
         };

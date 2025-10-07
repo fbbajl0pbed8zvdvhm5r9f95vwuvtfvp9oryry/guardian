@@ -31,9 +31,9 @@ public class BannerFlagModel extends Model<Float> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(Float renderState) {
-        super.setupAnim(renderState);
-        this.flag.xRot = (-0.0125F + 0.01F * Mth.cos((float) (Math.PI * 2) * renderState)) * (float) Math.PI;
+    public void setupAnim(Float float_) {
+        super.setupAnim(float_);
+        this.flag.xRot = (-0.0125F + 0.01F * Mth.cos((float) (Math.PI * 2) * float_)) * (float) Math.PI;
     }
 }
 

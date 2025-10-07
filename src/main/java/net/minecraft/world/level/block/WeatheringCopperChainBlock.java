@@ -27,9 +27,6 @@ public class WeatheringCopperChainBlock extends ChainBlock implements Weathering
         this.weatherState = weatherState;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         this.changeOverTime(state, level, pos, random);

@@ -87,15 +87,15 @@ public class CamelModel extends EntityModel<CamelRenderState> {
         return meshDefinition;
     }
 
-    public void setupAnim(CamelRenderState renderState) {
-        super.setupAnim(renderState);
-        this.applyHeadRotation(renderState, renderState.yRot, renderState.xRot);
-        this.walkAnimation.applyWalk(renderState.walkAnimationPos, renderState.walkAnimationSpeed, 2.0F, 2.5F);
-        this.sitAnimation.apply(renderState.sitAnimationState, renderState.ageInTicks);
-        this.sitPoseAnimation.apply(renderState.sitPoseAnimationState, renderState.ageInTicks);
-        this.standupAnimation.apply(renderState.sitUpAnimationState, renderState.ageInTicks);
-        this.idleAnimation.apply(renderState.idleAnimationState, renderState.ageInTicks);
-        this.dashAnimation.apply(renderState.dashAnimationState, renderState.ageInTicks);
+    public void setupAnim(CamelRenderState camelRenderState) {
+        super.setupAnim(camelRenderState);
+        this.applyHeadRotation(camelRenderState, camelRenderState.yRot, camelRenderState.xRot);
+        this.walkAnimation.applyWalk(camelRenderState.walkAnimationPos, camelRenderState.walkAnimationSpeed, 2.0F, 2.5F);
+        this.sitAnimation.apply(camelRenderState.sitAnimationState, camelRenderState.ageInTicks);
+        this.sitPoseAnimation.apply(camelRenderState.sitPoseAnimationState, camelRenderState.ageInTicks);
+        this.standupAnimation.apply(camelRenderState.sitUpAnimationState, camelRenderState.ageInTicks);
+        this.idleAnimation.apply(camelRenderState.idleAnimationState, camelRenderState.ageInTicks);
+        this.dashAnimation.apply(camelRenderState.dashAnimationState, camelRenderState.ageInTicks);
     }
 
     private void applyHeadRotation(CamelRenderState renderState, float yRot, float xRot) {

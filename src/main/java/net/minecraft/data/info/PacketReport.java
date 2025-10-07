@@ -60,9 +60,6 @@ public class PacketReport implements DataProvider {
         return jsonObject;
     }
 
-    /**
-     * Gets a name for this provider, to use in logging.
-     */
     @Override
     public String getName() {
         return "Packet Report";

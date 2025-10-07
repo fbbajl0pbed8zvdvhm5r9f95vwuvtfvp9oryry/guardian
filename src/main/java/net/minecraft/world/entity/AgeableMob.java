@@ -127,9 +127,6 @@ public abstract class AgeableMob extends PathfinderMob {
         super.onSyncedDataUpdated(key);
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -157,17 +154,11 @@ public abstract class AgeableMob extends PathfinderMob {
         }
     }
 
-    /**
-     * If Animal, checks if the age timer is negative
-     */
     @Override
     public boolean isBaby() {
         return this.getAge() < 0;
     }
 
-    /**
-     * Set whether this mob is a child.
-     */
     @Override
     public void setBaby(boolean baby) {
         this.setAge(baby ? -24000 : 0);

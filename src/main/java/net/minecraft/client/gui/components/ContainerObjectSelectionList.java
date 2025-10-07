@@ -21,17 +21,10 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public abstract class ContainerObjectSelectionList<E extends ContainerObjectSelectionList.Entry<E>> extends AbstractSelectionList<E> {
-    public ContainerObjectSelectionList(Minecraft minecraft, int width, int height, int y, int itemHeight) {
-        super(minecraft, width, height, y, itemHeight);
+    public ContainerObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l) {
+        super(minecraft, i, j, k, l);
     }
 
-    /**
-     * Retrieves the next focus path based on the given focus navigation event.
-     * <p>
-     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-     * 
-     * @param event the focus navigation event.
-     */
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
@@ -82,11 +75,6 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         }
     }
 
-    /**
-     * Sets the focus state of the GUI element.
-     * 
-     * @param focused the focused GUI element.
-     */
     @Override
     public void setFocused(@Nullable GuiEventListener focused) {
         if (this.getFocused() != focused) {
@@ -97,9 +85,6 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         }
     }
 
-    /**
-     * {@return the narration priority}
-     */
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         return this.isFocused() ? NarratableEntry.NarrationPriority.FOCUSED : super.narrationPriority();
@@ -129,19 +114,11 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         private NarratableEntry lastNarratable;
         private boolean dragging;
 
-        /**
-         * {@return {@code true} if the GUI element is dragging, {@code false} otherwise}
-         */
         @Override
         public boolean isDragging() {
             return this.dragging;
         }
 
-        /**
-         * Sets if the GUI element is dragging or not.
-         * 
-         * @param dragging the dragging state of the GUI element.
-         */
         @Override
         public void setDragging(boolean dragging) {
             this.dragging = dragging;
@@ -152,11 +129,6 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
             return ContainerEventHandler.super.mouseClicked(event, isDoubleClick);
         }
 
-        /**
-         * Sets the focus state of the GUI element.
-         * 
-         * @param listener the focused GUI element.
-         */
         @Override
         public void setFocused(@Nullable GuiEventListener listener) {
             if (this.focused != null) {
@@ -170,9 +142,6 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
             this.focused = listener;
         }
 
-        /**
-         * Gets the focused GUI element.
-         */
         @Nullable
         @Override
         public GuiEventListener getFocused() {
@@ -189,13 +158,6 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
             return ComponentPath.path(this, componentPath);
         }
 
-        /**
-         * Retrieves the next focus path based on the given focus navigation event.
-         * <p>
-         * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-         * 
-         * @param event the focus navigation event.
-         */
         @Nullable
         @Override
         public ComponentPath nextFocusPath(FocusNavigationEvent event) {

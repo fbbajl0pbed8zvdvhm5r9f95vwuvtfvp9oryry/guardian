@@ -8,8 +8,8 @@ import java.util.Optional;
 public record StringTag(String value) implements PrimitiveTag {
     private static final int SELF_SIZE_IN_BYTES = 36;
     public static final TagType<StringTag> TYPE = new TagType.VariableSize<StringTag>() {
-        public StringTag load(DataInput input, NbtAccounter accounter) throws IOException {
-            return StringTag.valueOf(readAccounted(input, accounter));
+        public StringTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            return StringTag.valueOf(readAccounted(dataInput, nbtAccounter));
         }
 
         @Override
@@ -84,9 +84,6 @@ public record StringTag(String value) implements PrimitiveTag {
         return stringTagVisitor.build();
     }
 
-    /**
-     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
-     */
     public StringTag copy() {
         return this;
     }

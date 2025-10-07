@@ -251,10 +251,10 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         return 270;
     }
 
-    public void setSelected(@Nullable WorldSelectionList.Entry selected) {
-        super.setSelected(selected);
+    public void setSelected(@Nullable WorldSelectionList.Entry entry) {
+        super.setSelected(entry);
         if (this.onEntrySelect != null) {
-            this.onEntrySelect.accept(selected instanceof WorldSelectionList.WorldListEntry worldListEntry ? worldListEntry.summary : null);
+            this.onEntrySelect.accept(entry instanceof WorldSelectionList.WorldListEntry worldListEntry ? worldListEntry.summary : null);
         }
     }
 

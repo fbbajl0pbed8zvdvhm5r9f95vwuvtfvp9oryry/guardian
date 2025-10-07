@@ -27,9 +27,6 @@ public class SetItemFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_ITEM;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         return stack.transmuteCopy(this.item.value());

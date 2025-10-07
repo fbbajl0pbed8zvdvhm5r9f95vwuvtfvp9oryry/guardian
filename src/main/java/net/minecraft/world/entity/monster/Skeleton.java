@@ -44,9 +44,6 @@ public class Skeleton extends AbstractSkeleton {
         return this.isFreezeConverting();
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         if (!this.level().isClientSide() && this.isAlive() && !this.isNoAi()) {

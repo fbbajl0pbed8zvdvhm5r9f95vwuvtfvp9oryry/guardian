@@ -71,7 +71,7 @@ public class LocalTime implements SelectItemModelProperty<String> {
     }
 
     @Nullable
-    public String get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed, ItemDisplayContext displayContext) {
+    public String get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext) {
         long l = Util.getMillis();
         if (l > this.nextUpdateTimeMs) {
             this.lastResult = this.update();

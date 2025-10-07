@@ -29,17 +29,17 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSki
     }
 
     public void submit(
-        @Nullable PlayerSkinRenderCache.RenderInfo argument,
-        ItemDisplayContext displayContext,
+        @Nullable PlayerSkinRenderCache.RenderInfo renderInfo,
+        ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
-        SubmitNodeCollector nodeCollector,
-        int packedLight,
-        int packedOverlay,
-        boolean hasFoil,
-        int outlineColor
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        int j,
+        boolean bl,
+        int k
     ) {
-        RenderType renderType = argument != null ? argument.renderType() : PlayerSkinRenderCache.DEFAULT_PLAYER_SKIN_RENDER_TYPE;
-        SkullBlockRenderer.submitSkull(null, 180.0F, 0.0F, poseStack, nodeCollector, packedLight, this.modelBase, renderType, outlineColor, null);
+        RenderType renderType = renderInfo != null ? renderInfo.renderType() : PlayerSkinRenderCache.DEFAULT_PLAYER_SKIN_RENDER_TYPE;
+        SkullBlockRenderer.submitSkull(null, 180.0F, 0.0F, poseStack, submitNodeCollector, i, this.modelBase, renderType, k, null);
     }
 
     @Override
@@ -51,8 +51,8 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSki
     }
 
     @Nullable
-    public PlayerSkinRenderCache.RenderInfo extractArgument(ItemStack stack) {
-        ResolvableProfile resolvableProfile = stack.get(DataComponents.PROFILE);
+    public PlayerSkinRenderCache.RenderInfo extractArgument(ItemStack itemStack) {
+        ResolvableProfile resolvableProfile = itemStack.get(DataComponents.PROFILE);
         return resolvableProfile == null ? null : this.playerSkinRenderCache.getOrDefault(resolvableProfile);
     }
 

@@ -79,9 +79,6 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             this.categoryName.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return List.of(this.categoryName);
@@ -150,9 +147,6 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             }
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.changeButton, this.resetButton);

@@ -246,9 +246,9 @@ public class Pig extends Animal implements ItemSteerable {
     }
 
     @Nullable
-    public Pig getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Pig pig = EntityType.PIG.create(level, EntitySpawnReason.BREEDING);
-        if (pig != null && otherParent instanceof Pig pig2) {
+    public Pig getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        Pig pig = EntityType.PIG.create(serverLevel, EntitySpawnReason.BREEDING);
+        if (pig != null && ageableMob instanceof Pig pig2) {
             pig.setVariant(this.random.nextBoolean() ? this.getVariant() : pig2.getVariant());
         }
 

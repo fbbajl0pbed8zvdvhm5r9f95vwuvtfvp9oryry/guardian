@@ -24,15 +24,15 @@ public class ParrotOnShoulderLayer extends RenderLayer<AvatarRenderState, Player
         this.model = new ParrotModel(modelSet.bakeLayer(ModelLayers.PARROT));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, AvatarRenderState renderState, float yRot, float xRot) {
-        Parrot.Variant variant = renderState.parrotOnLeftShoulder;
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
+        Parrot.Variant variant = avatarRenderState.parrotOnLeftShoulder;
         if (variant != null) {
-            this.submitOnShoulder(poseStack, nodeCollector, packedLight, renderState, variant, yRot, xRot, true);
+            this.submitOnShoulder(poseStack, submitNodeCollector, i, avatarRenderState, variant, f, g, true);
         }
 
-        Parrot.Variant variant2 = renderState.parrotOnRightShoulder;
+        Parrot.Variant variant2 = avatarRenderState.parrotOnRightShoulder;
         if (variant2 != null) {
-            this.submitOnShoulder(poseStack, nodeCollector, packedLight, renderState, variant2, yRot, xRot, false);
+            this.submitOnShoulder(poseStack, submitNodeCollector, i, avatarRenderState, variant2, f, g, false);
         }
     }
 

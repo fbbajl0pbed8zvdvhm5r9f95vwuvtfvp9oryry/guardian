@@ -13,22 +13,22 @@ public class PortalParticle extends SingleQuadParticle {
     private final double yStart;
     private final double zStart;
 
-    protected PortalParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
-        super(level, x, y, z, sprite);
-        this.xd = xSpeed;
-        this.yd = ySpeed;
-        this.zd = zSpeed;
-        this.x = x;
-        this.y = y;
-        this.z = z;
+    protected PortalParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, textureAtlasSprite);
+        this.xd = g;
+        this.yd = h;
+        this.zd = i;
+        this.x = d;
+        this.y = e;
+        this.z = f;
         this.xStart = this.x;
         this.yStart = this.y;
         this.zStart = this.z;
         this.quadSize = 0.1F * (this.random.nextFloat() * 0.2F + 0.5F);
-        float f = this.random.nextFloat() * 0.6F + 0.4F;
-        this.rCol = f * 0.9F;
-        this.gCol = f * 0.3F;
-        this.bCol = f;
+        float j = this.random.nextFloat() * 0.6F + 0.4F;
+        this.rCol = j * 0.9F;
+        this.gCol = j * 0.3F;
+        this.bCol = j;
         this.lifetime = (int)(Math.random() * 10.0) + 40;
     }
 
@@ -95,9 +95,17 @@ public class PortalParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new PortalParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite.get(random));
+            return new PortalParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 }

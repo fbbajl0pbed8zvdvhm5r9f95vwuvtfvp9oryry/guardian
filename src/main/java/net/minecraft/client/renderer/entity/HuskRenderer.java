@@ -15,7 +15,7 @@ public class HuskRenderer extends ZombieRenderer {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(ZombieRenderState renderState) {
+    public ResourceLocation getTextureLocation(ZombieRenderState zombieRenderState) {
         return HUSK_LOCATION;
     }
 }

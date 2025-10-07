@@ -328,12 +328,12 @@ public class Rabbit extends Animal {
     }
 
     @Nullable
-    public Rabbit getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Rabbit rabbit = EntityType.RABBIT.create(level, EntitySpawnReason.BREEDING);
+    public Rabbit getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        Rabbit rabbit = EntityType.RABBIT.create(serverLevel, EntitySpawnReason.BREEDING);
         if (rabbit != null) {
-            Rabbit.Variant variant = getRandomRabbitVariant(level, this.blockPosition());
+            Rabbit.Variant variant = getRandomRabbitVariant(serverLevel, this.blockPosition());
             if (this.random.nextInt(20) != 0) {
-                if (otherParent instanceof Rabbit rabbit2 && this.random.nextBoolean()) {
+                if (ageableMob instanceof Rabbit rabbit2 && this.random.nextBoolean()) {
                     variant = rabbit2.getVariant();
                 } else {
                     variant = this.getVariant();
@@ -440,9 +440,6 @@ public class Rabbit extends Animal {
         return this.moreCarrotTicks <= 0;
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 1) {

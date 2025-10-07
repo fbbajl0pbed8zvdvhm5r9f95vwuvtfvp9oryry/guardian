@@ -11,8 +11,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class BuriedTreasureStructure extends Structure {
     public static final MapCodec<BuriedTreasureStructure> CODEC = simpleCodec(BuriedTreasureStructure::new);
 
-    public BuriedTreasureStructure(Structure.StructureSettings settings) {
-        super(settings);
+    public BuriedTreasureStructure(Structure.StructureSettings structureSettings) {
+        super(structureSettings);
     }
 
     @Override

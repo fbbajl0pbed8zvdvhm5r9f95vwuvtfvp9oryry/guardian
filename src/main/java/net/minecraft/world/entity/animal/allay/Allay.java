@@ -211,9 +211,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return SoundEvents.ALLAY_DEATH;
     }
 
-    /**
-     * Returns the volume for the sounds this mob makes.
-     */
     @Override
     protected float getSoundVolume() {
         return 0.4F;
@@ -231,9 +228,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         super.customServerAiStep(level);
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -249,9 +243,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         this.updateDuplicationCooldown();
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         super.tick();
@@ -511,9 +502,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return new Vec3(0.0, this.getEyeHeight() * 0.6, this.getBbWidth() * 0.1);
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 18) {
@@ -551,17 +539,11 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
             this.listenerRadius = listenerRadius;
         }
 
-        /**
-         * Gets the position of the listener itself.
-         */
         @Override
         public PositionSource getListenerSource() {
             return this.listenerSource;
         }
 
-        /**
-         * Gets the listening radius of the listener. Events within this radius will notify the listener when broadcasted.
-         */
         @Override
         public int getListenerRadius() {
             return this.listenerRadius;

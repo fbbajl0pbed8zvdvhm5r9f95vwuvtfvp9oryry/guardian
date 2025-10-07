@@ -65,9 +65,6 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
 
     Optional<ResourceKey<T>> getResourceKey(T value);
 
-    /**
-     * @return the integer ID used to identify the given object
-     */
     @Override
     int getId(@Nullable T value);
 
@@ -156,16 +153,13 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
 
     default IdMap<Holder<T>> asHolderIdMap() {
         return new IdMap<Holder<T>>() {
-            /**
-             * @return the integer ID used to identify the given object
-             */
-            public int getId(Holder<T> value) {
-                return Registry.this.getId(value.value());
+            public int getId(Holder<T> holder) {
+                return Registry.this.getId(holder.value());
             }
 
             @Nullable
-            public Holder<T> byId(int id) {
-                return (Holder<T>)Registry.this.get(id).orElse(null);
+            public Holder<T> byId(int i) {
+                return (Holder<T>)Registry.this.get(i).orElse(null);
             }
 
             @Override

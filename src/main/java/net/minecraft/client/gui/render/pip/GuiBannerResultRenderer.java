@@ -28,7 +28,7 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
         return GuiBannerResultRenderState.class;
     }
 
-    protected void renderToTexture(GuiBannerResultRenderState renderState, PoseStack poseStack) {
+    protected void renderToTexture(GuiBannerResultRenderState guiBannerResultRenderState, PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
         poseStack.translate(0.0F, 0.25F, 0.0F);
         FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
@@ -39,12 +39,12 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
             submitNodeStorage,
             15728880,
             OverlayTexture.NO_OVERLAY,
-            renderState.flag(),
+            guiBannerResultRenderState.flag(),
             0.0F,
             ModelBakery.BANNER_BASE,
             true,
-            renderState.baseColor(),
-            renderState.resultBannerPatterns(),
+            guiBannerResultRenderState.baseColor(),
+            guiBannerResultRenderState.resultBannerPatterns(),
             false,
             null,
             0

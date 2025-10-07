@@ -18,8 +18,8 @@ public class FireflyParticle extends SingleQuadParticle {
     private static final int PARTICLE_MIN_LIFETIME = 200;
     private static final int PARTICLE_MAX_LIFETIME = 300;
 
-    FireflyParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed, sprite);
+    FireflyParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
         this.speedUpWhenYMotionIsBlocked = true;
         this.friction = 0.96F;
         this.quadSize *= 0.75F;
@@ -72,12 +72,27 @@ public class FireflyParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             FireflyParticle fireflyParticle = new FireflyParticle(
-                level, x, y, z, 0.5 - random.nextDouble(), random.nextBoolean() ? ySpeed : -ySpeed, 0.5 - random.nextDouble(), this.sprite.get(random)
+                clientLevel,
+                d,
+                e,
+                f,
+                0.5 - randomSource.nextDouble(),
+                randomSource.nextBoolean() ? h : -h,
+                0.5 - randomSource.nextDouble(),
+                this.sprite.get(randomSource)
             );
-            fireflyParticle.setLifetime(random.nextIntBetweenInclusive(200, 300));
+            fireflyParticle.setLifetime(randomSource.nextIntBetweenInclusive(200, 300));
             fireflyParticle.scale(1.5F);
             fireflyParticle.setAlpha(0.0F);
             return fireflyParticle;

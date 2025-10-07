@@ -23,9 +23,9 @@ public class BreezeEyesLayer extends RenderLayer<BreezeRenderState, BreezeModel>
         this.model = new BreezeModel(modelSet.bakeLayer(ModelLayers.BREEZE_EYES));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, BreezeRenderState renderState, float yRot, float xRot) {
-        nodeCollector.order(1)
-            .submitModel(this.model, renderState, poseStack, BREEZE_EYES, packedLight, OverlayTexture.NO_OVERLAY, -1, null, renderState.outlineColor, null);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, BreezeRenderState breezeRenderState, float f, float g) {
+        submitNodeCollector.order(1)
+            .submitModel(this.model, breezeRenderState, poseStack, BREEZE_EYES, i, OverlayTexture.NO_OVERLAY, -1, null, breezeRenderState.outlineColor, null);
     }
 }
 

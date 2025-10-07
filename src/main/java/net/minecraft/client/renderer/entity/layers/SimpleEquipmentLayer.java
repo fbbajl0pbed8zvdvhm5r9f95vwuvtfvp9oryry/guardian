@@ -52,23 +52,23 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
         this(renderer, equipmentRenderer, layer, itemGetter, adultModel, babyModel, 0);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
-        ItemStack itemStack = this.itemGetter.apply(renderState);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S livingEntityRenderState, float f, float g) {
+        ItemStack itemStack = this.itemGetter.apply(livingEntityRenderState);
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
-            EM entityModel = renderState.isBaby ? this.babyModel : this.adultModel;
+            EM entityModel = livingEntityRenderState.isBaby ? this.babyModel : this.adultModel;
             this.equipmentRenderer
                 .renderLayers(
                     this.layer,
                     equippable.assetId().get(),
                     entityModel,
-                    renderState,
+                    livingEntityRenderState,
                     itemStack,
                     poseStack,
-                    nodeCollector,
-                    packedLight,
+                    submitNodeCollector,
+                    i,
                     null,
-                    renderState.outlineColor,
+                    livingEntityRenderState.outlineColor,
                     this.order
                 );
         }

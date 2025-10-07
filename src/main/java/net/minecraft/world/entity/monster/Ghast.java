@@ -92,9 +92,6 @@ public class Ghast extends Mob implements Enemy {
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
     }
 
-    /**
-     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
-     */
     @Override
     public boolean onClimbable() {
         return false;

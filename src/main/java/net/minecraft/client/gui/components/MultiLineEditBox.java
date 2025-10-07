@@ -239,11 +239,6 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
         this.textField.seekCursorToPoint(d, e);
     }
 
-    /**
-     * Sets the focus state of the GUI element.
-     * 
-     * @param focused {@code true} to apply focus, {@code false} to remove focus
-     */
     @Override
     public void setFocused(boolean focused) {
         super.setFocused(focused);

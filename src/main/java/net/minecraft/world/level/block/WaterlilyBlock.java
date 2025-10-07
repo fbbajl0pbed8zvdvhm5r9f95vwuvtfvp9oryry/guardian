@@ -29,8 +29,8 @@ public class WaterlilyBlock extends VegetationBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
-        super.entityInside(state, level, pos, entity, effectApplier);
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
+        super.entityInside(state, level, pos, entity, applier, intersects);
         if (level instanceof ServerLevel && entity instanceof AbstractBoat) {
             level.destroyBlock(new BlockPos(pos), true, entity);
         }

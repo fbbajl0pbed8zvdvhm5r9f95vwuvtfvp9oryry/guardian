@@ -74,23 +74,31 @@ public class FallingDustParticle extends SingleQuadParticle {
 
         @Nullable
         public Particle createParticle(
-            BlockParticleOption particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            BlockParticleOption blockParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            BlockState blockState = particleType.getState();
+            BlockState blockState = blockParticleOption.getState();
             if (!blockState.isAir() && blockState.getRenderShape() == RenderShape.INVISIBLE) {
                 return null;
             }
 
-            BlockPos blockPos = BlockPos.containing(x, y, z);
-            int i = Minecraft.getInstance().getBlockColors().getColor(blockState, level, blockPos);
+            BlockPos blockPos = BlockPos.containing(d, e, f);
+            int j = Minecraft.getInstance().getBlockColors().getColor(blockState, clientLevel, blockPos);
             if (blockState.getBlock() instanceof FallingBlock) {
-                i = ((FallingBlock)blockState.getBlock()).getDustColor(blockState, level, blockPos);
+                j = ((FallingBlock)blockState.getBlock()).getDustColor(blockState, clientLevel, blockPos);
             }
 
-            float f = (i >> 16 & 0xFF) / 255.0F;
-            float g = (i >> 8 & 0xFF) / 255.0F;
-            float h = (i & 0xFF) / 255.0F;
-            return new FallingDustParticle(level, x, y, z, f, g, h, this.sprite);
+            float k = (j >> 16 & 0xFF) / 255.0F;
+            float l = (j >> 8 & 0xFF) / 255.0F;
+            float m = (j & 0xFF) / 255.0F;
+            return new FallingDustParticle(clientLevel, d, e, f, k, l, m, this.sprite);
         }
     }
 }

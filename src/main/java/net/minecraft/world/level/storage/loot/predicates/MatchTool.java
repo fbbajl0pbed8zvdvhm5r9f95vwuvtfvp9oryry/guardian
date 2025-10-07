@@ -23,9 +23,6 @@ public record MatchTool(Optional<ItemPredicate> predicate) implements LootItemCo
         return LootItemConditions.MATCH_TOOL;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.TOOL);

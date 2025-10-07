@@ -20,10 +20,10 @@ public class ServerOpList extends StoredUserList<NameAndId, ServerOpListEntry> {
         return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
-    public boolean add(ServerOpListEntry entry) {
-        if (super.add(entry)) {
-            if (entry.getUser() != null) {
-                this.notificationService.playerOped(entry);
+    public boolean add(ServerOpListEntry serverOpListEntry) {
+        if (super.add(serverOpListEntry)) {
+            if (serverOpListEntry.getUser() != null) {
+                this.notificationService.playerOped(serverOpListEntry);
             }
 
             return true;
@@ -32,9 +32,9 @@ public class ServerOpList extends StoredUserList<NameAndId, ServerOpListEntry> {
         }
     }
 
-    public boolean remove(NameAndId key) {
-        ServerOpListEntry serverOpListEntry = this.get(key);
-        if (super.remove(key)) {
+    public boolean remove(NameAndId nameAndId) {
+        ServerOpListEntry serverOpListEntry = this.get(nameAndId);
+        if (super.remove(nameAndId)) {
             if (serverOpListEntry != null) {
                 this.notificationService.playerDeoped(serverOpListEntry);
             }
@@ -61,11 +61,8 @@ public class ServerOpList extends StoredUserList<NameAndId, ServerOpListEntry> {
         return serverOpListEntry != null ? serverOpListEntry.getBypassesPlayerLimit() : false;
     }
 
-    /**
-     * Gets the key value for the given object
-     */
-    protected String getKeyForUser(NameAndId obj) {
-        return obj.id().toString();
+    protected String getKeyForUser(NameAndId nameAndId) {
+        return nameAndId.id().toString();
     }
 }
 

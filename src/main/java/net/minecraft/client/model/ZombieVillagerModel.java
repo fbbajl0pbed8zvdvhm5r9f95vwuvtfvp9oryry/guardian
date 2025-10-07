@@ -16,8 +16,8 @@ import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
 public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends HumanoidModel<S> implements VillagerLikeModel<S> {
-    public ZombieVillagerModel(ModelPart root) {
-        super(root);
+    public ZombieVillagerModel(ModelPart modelPart) {
+        super(modelPart);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -95,14 +95,14 @@ public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends Hu
         return meshDefinition;
     }
 
-    public void setupAnim(S renderState) {
-        super.setupAnim(renderState);
-        float f = renderState.attackTime;
-        AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, renderState.isAggressive, f, renderState.ageInTicks);
+    public void setupAnim(S zombieVillagerRenderState) {
+        super.setupAnim(zombieVillagerRenderState);
+        float f = zombieVillagerRenderState.attackTime;
+        AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, zombieVillagerRenderState.isAggressive, f, zombieVillagerRenderState.ageInTicks);
     }
 
-    public void translateToArms(ZombieVillagerRenderState renderState, PoseStack poseStack) {
-        this.translateToHand(renderState, HumanoidArm.RIGHT, poseStack);
+    public void translateToArms(ZombieVillagerRenderState zombieVillagerRenderState, PoseStack poseStack) {
+        this.translateToHand(zombieVillagerRenderState, HumanoidArm.RIGHT, poseStack);
     }
 }
 

@@ -39,9 +39,6 @@ public abstract class SpreadingSnowyDirtBlock extends SnowyDirtBlock {
         return canBeGrass(state, level, pos) && !level.getFluidState(blockPos).is(FluidTags.WATER);
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!canBeGrass(state, level, pos)) {

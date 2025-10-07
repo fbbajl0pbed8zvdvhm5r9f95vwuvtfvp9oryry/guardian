@@ -100,9 +100,6 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 7) {
@@ -305,9 +302,6 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             super(TamableAnimal.this, speedModifier);
         }
 
-        /**
-         * Called every tick to update a goal that is in progress.
-         */
         @Override
         public void tick() {
             if (!TamableAnimal.this.unableToMoveToOwner() && TamableAnimal.this.shouldTryTeleportToOwner()) {

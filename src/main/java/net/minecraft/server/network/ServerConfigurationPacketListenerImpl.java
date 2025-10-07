@@ -56,10 +56,10 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
     @Nullable
     private PrepareSpawnTask prepareSpawnTask;
 
-    public ServerConfigurationPacketListenerImpl(MinecraftServer server, Connection connection, CommonListenerCookie cookie) {
-        super(server, connection, cookie);
-        this.gameProfile = cookie.gameProfile();
-        this.clientInformation = cookie.clientInformation();
+    public ServerConfigurationPacketListenerImpl(MinecraftServer minecraftServer, Connection connection, CommonListenerCookie commonListenerCookie) {
+        super(minecraftServer, connection, commonListenerCookie);
+        this.gameProfile = commonListenerCookie.gameProfile();
+        this.clientInformation = commonListenerCookie.clientInformation();
     }
 
     @Override

@@ -94,12 +94,6 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         return new PalettedContainer.Data<>(configuration, bitStorage, palette);
     }
 
-    /**
-     * Called when the underlying palette needs to resize itself to support additional objects.
-     * @return The new integer mapping for the object added.
-     * 
-     * @param bits The new palette size, in bits.
-     */
     @Override
     public int onResize(int bits, T objectAdded) {
         PalettedContainer.Data<T> data = this.data;

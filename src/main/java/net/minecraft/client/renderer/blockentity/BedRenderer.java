@@ -94,43 +94,39 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
     }
 
     public void extractRenderState(
-        BedBlockEntity blockEntity,
-        BedRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        BedBlockEntity bedBlockEntity, BedRenderState bedRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.color = blockEntity.getColor();
-        renderState.facing = blockEntity.getBlockState().getValue(BedBlock.FACING);
-        renderState.isHead = blockEntity.getBlockState().getValue(BedBlock.PART) == BedPart.HEAD;
-        if (blockEntity.getLevel() != null) {
+        BlockEntityRenderer.super.extractRenderState(bedBlockEntity, bedRenderState, f, vec3, crumblingOverlay);
+        bedRenderState.color = bedBlockEntity.getColor();
+        bedRenderState.facing = bedBlockEntity.getBlockState().getValue(BedBlock.FACING);
+        bedRenderState.isHead = bedBlockEntity.getBlockState().getValue(BedBlock.PART) == BedPart.HEAD;
+        if (bedBlockEntity.getLevel() != null) {
             DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborCombineResult = DoubleBlockCombiner.combineWithNeigbour(
                 BlockEntityType.BED,
                 BedBlock::getBlockType,
                 BedBlock::getConnectedDirection,
                 ChestBlock.FACING,
-                blockEntity.getBlockState(),
-                blockEntity.getLevel(),
-                blockEntity.getBlockPos(),
+                bedBlockEntity.getBlockState(),
+                bedBlockEntity.getLevel(),
+                bedBlockEntity.getBlockPos(),
                 (levelAccessor, blockPos) -> false
             );
-            renderState.lightCoords = neighborCombineResult.apply(new BrightnessCombiner<>()).get(renderState.lightCoords);
+            bedRenderState.lightCoords = neighborCombineResult.apply(new BrightnessCombiner<>()).get(bedRenderState.lightCoords);
         }
     }
 
-    public void submit(BedRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        Material material = Sheets.getBedMaterial(renderState.color);
+    public void submit(BedRenderState bedRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        Material material = Sheets.getBedMaterial(bedRenderState.color);
         this.submitPiece(
             poseStack,
-            nodeCollector,
-            renderState.isHead ? this.headModel : this.footModel,
-            renderState.facing,
+            submitNodeCollector,
+            bedRenderState.isHead ? this.headModel : this.footModel,
+            bedRenderState.facing,
             material,
-            renderState.lightCoords,
+            bedRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
             false,
-            renderState.breakProgress,
+            bedRenderState.breakProgress,
             0
         );
     }

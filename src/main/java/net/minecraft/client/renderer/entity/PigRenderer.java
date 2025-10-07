@@ -52,25 +52,25 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
         );
     }
 
-    public void submit(PigRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        if (renderState.variant != null) {
-            this.model = this.models.get(renderState.variant.modelAndTexture().model()).getModel(renderState.isBaby);
-            super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+    public void submit(PigRenderState pigRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        if (pigRenderState.variant != null) {
+            this.model = this.models.get(pigRenderState.variant.modelAndTexture().model()).getModel(pigRenderState.isBaby);
+            super.submit(pigRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 
-    public ResourceLocation getTextureLocation(PigRenderState renderState) {
-        return renderState.variant == null ? MissingTextureAtlasSprite.getLocation() : renderState.variant.modelAndTexture().asset().texturePath();
+    public ResourceLocation getTextureLocation(PigRenderState pigRenderState) {
+        return pigRenderState.variant == null ? MissingTextureAtlasSprite.getLocation() : pigRenderState.variant.modelAndTexture().asset().texturePath();
     }
 
     public PigRenderState createRenderState() {
         return new PigRenderState();
     }
 
-    public void extractRenderState(Pig entity, PigRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.saddle = entity.getItemBySlot(EquipmentSlot.SADDLE).copy();
-        reusedState.variant = entity.getVariant().value();
+    public void extractRenderState(Pig pig, PigRenderState pigRenderState, float f) {
+        super.extractRenderState(pig, pigRenderState, f);
+        pigRenderState.saddle = pig.getItemBySlot(EquipmentSlot.SADDLE).copy();
+        pigRenderState.variant = pig.getVariant().value();
     }
 }
 

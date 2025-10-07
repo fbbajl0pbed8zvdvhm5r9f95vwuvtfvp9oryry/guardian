@@ -55,17 +55,17 @@ public class ShapelessRecipe implements CraftingRecipe {
         return this.placementInfo;
     }
 
-    public boolean matches(CraftingInput input, Level level) {
-        if (input.ingredientCount() != this.ingredients.size()) {
+    public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() != this.ingredients.size()) {
             return false;
         } else {
-            return input.size() == 1 && this.ingredients.size() == 1
-                ? this.ingredients.getFirst().test(input.getItem(0))
-                : input.stackedContents().canCraft(this, null);
+            return craftingInput.size() == 1 && this.ingredients.size() == 1
+                ? this.ingredients.getFirst().test(craftingInput.getItem(0))
+                : craftingInput.stackedContents().canCraft(this, null);
         }
     }
 
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
         return this.result.copy();
     }
 

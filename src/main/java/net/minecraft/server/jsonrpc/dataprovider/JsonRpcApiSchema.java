@@ -24,9 +24,6 @@ public class JsonRpcApiSchema implements DataProvider {
         );
     }
 
-    /**
-     * Gets a name for this provider, to use in logging.
-     */
     @Override
     public String getName() {
         return "Json RPC API schema";

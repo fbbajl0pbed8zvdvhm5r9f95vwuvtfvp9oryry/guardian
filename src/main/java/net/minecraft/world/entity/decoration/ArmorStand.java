@@ -351,9 +351,6 @@ public class ArmorStand extends LivingEntity {
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 32) {
@@ -501,9 +498,6 @@ public class ArmorStand extends LivingEntity {
         return this.isMarker() ? PushReaction.IGNORE : super.getPistonPushReaction();
     }
 
-    /**
-     * Return whether this entity should NOT trigger a pressure plate or a tripwire.
-     */
     @Override
     public boolean isIgnoringBlockTriggers() {
         return this.isMarker();

@@ -156,9 +156,6 @@ public class GameTestServer extends MinecraftServer {
         this.verify = verify;
     }
 
-    /**
-     * Initialises the server and starts it.
-     */
     @Override
     public boolean initServer() {
         this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, new EmptyNotificationService()) {});
@@ -206,9 +203,6 @@ public class GameTestServer extends MinecraftServer {
         return ResourceSelectorArgument.parse(new StringReader(selection), registries.lookupOrThrow(Registries.TEST_INSTANCE)).stream();
     }
 
-    /**
-     * Main function called by run() every loop.
-     */
     @Override
     public void tickServer(BooleanSupplier hasTimeLeft) {
         super.tickServer(hasTimeLeft);
@@ -260,9 +254,6 @@ public class GameTestServer extends MinecraftServer {
         return false;
     }
 
-    /**
-     * Runs all pending tasks and waits for more tasks until serverTime is reached.
-     */
     @Override
     public void waitUntilNextTick() {
         this.runAllTasks();
@@ -274,9 +265,6 @@ public class GameTestServer extends MinecraftServer {
         return report;
     }
 
-    /**
-     * Directly calls System.exit(0), instantly killing the program.
-     */
     @Override
     public void onServerExit() {
         super.onServerExit();
@@ -284,9 +272,6 @@ public class GameTestServer extends MinecraftServer {
         System.exit(this.testTracker != null ? this.testTracker.getFailedRequiredCount() : -1);
     }
 
-    /**
-     * Called on exit from the main run() loop.
-     */
     @Override
     public void onServerCrash(CrashReport report) {
         super.onServerCrash(report);
@@ -314,9 +299,6 @@ public class GameTestServer extends MinecraftServer {
         return this.testTracker != null;
     }
 
-    /**
-     * Defaults to false.
-     */
     @Override
     public boolean isHardcore() {
         return false;
@@ -347,17 +329,11 @@ public class GameTestServer extends MinecraftServer {
         return 0;
     }
 
-    /**
-     * Get if native transport should be used. Native transport means linux server performance improvements and optimized packet sending/receiving on linux
-     */
     @Override
     public boolean isEpollEnabled() {
         return false;
     }
 
-    /**
-     * Return whether command blocks are enabled.
-     */
     @Override
     public boolean isCommandBlockEnabled() {
         return true;
@@ -368,9 +344,6 @@ public class GameTestServer extends MinecraftServer {
         return true;
     }
 
-    /**
-     * Returns {@code true} if this integrated server is open to LAN
-     */
     @Override
     public boolean isPublished() {
         return false;

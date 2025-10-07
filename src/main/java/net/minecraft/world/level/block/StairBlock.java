@@ -92,9 +92,6 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         });
     }
 
-    /**
-     * @return how much this block resists an explosion
-     */
     @Override
     public float getExplosionResistance() {
         return this.base.getExplosionResistance();
@@ -176,17 +173,11 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         return state.getBlock() instanceof StairBlock;
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
         return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         Direction direction = state.getValue(FACING);

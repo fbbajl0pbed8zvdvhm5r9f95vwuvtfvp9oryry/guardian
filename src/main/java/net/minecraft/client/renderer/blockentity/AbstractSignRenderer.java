@@ -56,11 +56,11 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
 
     protected abstract void translateSign(PoseStack poseStack, float yRot, BlockState state);
 
-    public void submit(SignRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        BlockState blockState = renderState.blockState;
+    public void submit(SignRenderState signRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        BlockState blockState = signRenderState.blockState;
         SignBlock signBlock = (SignBlock)blockState.getBlock();
         Model.Simple simple = this.getSignModel(blockState, signBlock.type());
-        this.submitSignWithText(renderState, poseStack, blockState, signBlock, signBlock.type(), simple, renderState.breakProgress, nodeCollector);
+        this.submitSignWithText(signRenderState, poseStack, blockState, signBlock, signBlock.type(), simple, signRenderState.breakProgress, submitNodeCollector);
     }
 
     private void submitSignWithText(
@@ -167,19 +167,15 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
     }
 
     public void extractRenderState(
-        SignBlockEntity blockEntity,
-        SignRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        SignBlockEntity signBlockEntity, SignRenderState signRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.maxTextLineWidth = blockEntity.getMaxTextLineWidth();
-        renderState.textLineHeight = blockEntity.getTextLineHeight();
-        renderState.frontText = blockEntity.getFrontText();
-        renderState.backText = blockEntity.getBackText();
-        renderState.isTextFilteringEnabled = Minecraft.getInstance().isTextFilteringEnabled();
-        renderState.drawOutline = isOutlineVisible(blockEntity.getBlockPos());
+        BlockEntityRenderer.super.extractRenderState(signBlockEntity, signRenderState, f, vec3, crumblingOverlay);
+        signRenderState.maxTextLineWidth = signBlockEntity.getMaxTextLineWidth();
+        signRenderState.textLineHeight = signBlockEntity.getTextLineHeight();
+        signRenderState.frontText = signBlockEntity.getFrontText();
+        signRenderState.backText = signBlockEntity.getBackText();
+        signRenderState.isTextFilteringEnabled = Minecraft.getInstance().isTextFilteringEnabled();
+        signRenderState.drawOutline = isOutlineVisible(signBlockEntity.getBlockPos());
     }
 }
 

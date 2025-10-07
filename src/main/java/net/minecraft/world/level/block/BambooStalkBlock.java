@@ -117,9 +117,6 @@ public class BambooStalkBlock extends Block implements BonemealableBlock {
         return state.getValue(STAGE) == 0;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(STAGE) == 0) {

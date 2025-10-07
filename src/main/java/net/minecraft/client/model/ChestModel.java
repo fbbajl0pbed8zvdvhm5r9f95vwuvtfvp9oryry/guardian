@@ -63,9 +63,9 @@ public class ChestModel extends Model<Float> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(Float renderState) {
-        super.setupAnim(renderState);
-        this.lid.xRot = -(renderState * (float) (Math.PI / 2));
+    public void setupAnim(Float float_) {
+        super.setupAnim(float_);
+        this.lid.xRot = -(float_ * (float) (Math.PI / 2));
         this.lock.xRot = this.lid.xRot;
     }
 }

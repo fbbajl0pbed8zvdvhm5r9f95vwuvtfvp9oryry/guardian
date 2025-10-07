@@ -44,10 +44,10 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
-        effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
-        effectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
-        effectApplier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier applier, boolean intersects) {
+        applier.apply(InsideBlockEffectType.CLEAR_FREEZE);
+        applier.apply(InsideBlockEffectType.LAVA_IGNITE);
+        applier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
     }
 
     @Override

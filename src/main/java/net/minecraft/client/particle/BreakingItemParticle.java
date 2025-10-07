@@ -20,14 +20,14 @@ public class BreakingItemParticle extends SingleQuadParticle {
     private final float uo;
     private final float vo;
 
-    BreakingItemParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
-        this(level, x, y, z, sprite);
+    BreakingItemParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        this(clientLevel, d, e, f, textureAtlasSprite);
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        this.xd += xSpeed;
-        this.yd += ySpeed;
-        this.zd += zSpeed;
+        this.xd += g;
+        this.yd += h;
+        this.zd += i;
     }
 
     @Override
@@ -35,8 +35,8 @@ public class BreakingItemParticle extends SingleQuadParticle {
         return SingleQuadParticle.Layer.TERRAIN;
     }
 
-    protected BreakingItemParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
-        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
+    protected BreakingItemParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.gravity = 1.0F;
         this.quadSize /= 2.0F;
         this.uo = this.random.nextFloat() * 3.0F;

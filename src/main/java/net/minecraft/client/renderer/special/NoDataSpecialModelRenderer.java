@@ -11,21 +11,21 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public interface NoDataSpecialModelRenderer extends SpecialModelRenderer<Void> {
     @Nullable
-    default Void extractArgument(ItemStack stack) {
+    default Void extractArgument(ItemStack itemStack) {
         return null;
     }
 
     default void submit(
-        @Nullable Void argument,
-        ItemDisplayContext displayContext,
+        @Nullable Void void_,
+        ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
-        SubmitNodeCollector nodeCollector,
-        int packedLight,
-        int packedOverlay,
-        boolean hasFoil,
-        int outlineColor
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        int j,
+        boolean bl,
+        int k
     ) {
-        this.submit(displayContext, poseStack, nodeCollector, packedLight, packedOverlay, hasFoil, outlineColor);
+        this.submit(itemDisplayContext, poseStack, submitNodeCollector, i, j, bl, k);
     }
 
     void submit(

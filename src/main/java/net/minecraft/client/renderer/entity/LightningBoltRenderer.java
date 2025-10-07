@@ -18,12 +18,14 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt, Lightni
         super(context);
     }
 
-    public void submit(LightningBoltRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(
+        LightningBoltRenderState lightningBoltRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         float[] fs = new float[8];
         float[] gs = new float[8];
         float f = 0.0F;
         float g = 0.0F;
-        RandomSource randomSource = RandomSource.create(renderState.seed);
+        RandomSource randomSource = RandomSource.create(lightningBoltRenderState.seed);
 
         for (int i = 7; i >= 0; i--) {
             fs[i] = f;
@@ -34,11 +36,11 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt, Lightni
 
         float h = f;
         float j = g;
-        nodeCollector.submitCustomGeometry(poseStack, RenderType.lightning(), (pose, vertexConsumer) -> {
+        submitNodeCollector.submitCustomGeometry(poseStack, RenderType.lightning(), (pose, vertexConsumer) -> {
             Matrix4f matrix4f = pose.pose();
 
             for (int i = 0; i < 4; i++) {
-                RandomSource randomSourcex = RandomSource.create(renderState.seed);
+                RandomSource randomSourcex = RandomSource.create(lightningBoltRenderState.seed);
 
                 for (int jx = 0; jx < 3; jx++) {
                     int k = 7;
@@ -141,12 +143,12 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt, Lightni
         return new LightningBoltRenderState();
     }
 
-    public void extractRenderState(LightningBolt entity, LightningBoltRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.seed = entity.seed;
+    public void extractRenderState(LightningBolt lightningBolt, LightningBoltRenderState lightningBoltRenderState, float f) {
+        super.extractRenderState(lightningBolt, lightningBoltRenderState, f);
+        lightningBoltRenderState.seed = lightningBolt.seed;
     }
 
-    protected boolean affectedByCulling(LightningBolt display) {
+    protected boolean affectedByCulling(LightningBolt lightningBolt) {
         return false;
     }
 }

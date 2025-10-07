@@ -241,10 +241,10 @@ public class MushroomCow extends AbstractCow implements Shearable {
     }
 
     @Nullable
-    public MushroomCow getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        MushroomCow mushroomCow = EntityType.MOOSHROOM.create(level, EntitySpawnReason.BREEDING);
+    public MushroomCow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        MushroomCow mushroomCow = EntityType.MOOSHROOM.create(serverLevel, EntitySpawnReason.BREEDING);
         if (mushroomCow != null) {
-            mushroomCow.setVariant(this.getOffspringVariant((MushroomCow)otherParent));
+            mushroomCow.setVariant(this.getOffspringVariant((MushroomCow)ageableMob));
         }
 
         return mushroomCow;

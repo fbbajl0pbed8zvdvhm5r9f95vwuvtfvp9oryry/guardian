@@ -17,9 +17,9 @@ public class HappyGhastHarnessModel extends EntityModel<HappyGhastRenderState> {
     private static final float GOGGLES_Y_OFFSET = 14.0F;
     private final ModelPart goggles;
 
-    public HappyGhastHarnessModel(ModelPart root) {
-        super(root);
-        this.goggles = root.getChild("goggles");
+    public HappyGhastHarnessModel(ModelPart modelPart) {
+        super(modelPart);
+        this.goggles = modelPart.getChild("goggles");
     }
 
     public static LayerDefinition createHarnessLayer(boolean baby) {
@@ -38,9 +38,9 @@ public class HappyGhastHarnessModel extends EntityModel<HappyGhastRenderState> {
             .apply(baby ? HappyGhastModel.BABY_TRANSFORMER : MeshTransformer.IDENTITY);
     }
 
-    public void setupAnim(HappyGhastRenderState renderState) {
-        super.setupAnim(renderState);
-        if (renderState.isRidden) {
+    public void setupAnim(HappyGhastRenderState happyGhastRenderState) {
+        super.setupAnim(happyGhastRenderState);
+        if (happyGhastRenderState.isRidden) {
             this.goggles.xRot = 0.0F;
             this.goggles.y = 14.0F;
         } else {

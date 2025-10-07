@@ -98,18 +98,20 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         this.state = TransportItemsBetweenContainers.TransportItemState.TRAVELLING;
     }
 
-    protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
-        if (entity.getNavigation() instanceof GroundPathNavigation groundPathNavigation) {
+    protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
+        if (pathfinderMob.getNavigation() instanceof GroundPathNavigation groundPathNavigation) {
             groundPathNavigation.setCanPathToTargetsBelowSurface(true);
         }
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {
-        return !owner.isLeashed();
+    protected boolean checkExtraStartConditions(ServerLevel serverLevel, PathfinderMob pathfinderMob) {
+        return !pathfinderMob.isLeashed();
     }
 
-    protected boolean canStillUse(ServerLevel level, PathfinderMob entity, long gameTime) {
-        return entity.getBrain().getMemory(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS).isEmpty() && !entity.isPanicking() && !entity.isLeashed();
+    protected boolean canStillUse(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
+        return pathfinderMob.getBrain().getMemory(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS).isEmpty()
+            && !pathfinderMob.isPanicking()
+            && !pathfinderMob.isLeashed();
     }
 
     @Override
@@ -117,21 +119,21 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         return false;
     }
 
-    protected void tick(ServerLevel level, PathfinderMob owner, long gameTime) {
-        boolean bl = this.updateInvalidTarget(level, owner);
+    protected void tick(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
+        boolean bl = this.updateInvalidTarget(serverLevel, pathfinderMob);
         if (this.target == null) {
-            this.stop(level, owner, gameTime);
+            this.stop(serverLevel, pathfinderMob, l);
         } else if (!bl) {
             if (this.state.equals(TransportItemsBetweenContainers.TransportItemState.QUEUING)) {
-                this.onQueuingForTarget(this.target, level, owner);
+                this.onQueuingForTarget(this.target, serverLevel, pathfinderMob);
             }
 
             if (this.state.equals(TransportItemsBetweenContainers.TransportItemState.TRAVELLING)) {
-                this.onTravelToTarget(this.target, level, owner);
+                this.onTravelToTarget(this.target, serverLevel, pathfinderMob);
             }
 
             if (this.state.equals(TransportItemsBetweenContainers.TransportItemState.INTERACTING)) {
-                this.onReachedTarget(this.target, level, owner);
+                this.onReachedTarget(this.target, serverLevel, pathfinderMob);
             }
         }
     }
@@ -579,9 +581,9 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         mob.getBrain().eraseMemory(MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS);
     }
 
-    protected void stop(ServerLevel level, PathfinderMob entity, long gameTime) {
-        this.onStartTravelling(entity);
-        if (entity.getNavigation() instanceof GroundPathNavigation groundPathNavigation) {
+    protected void stop(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
+        this.onStartTravelling(pathfinderMob);
+        if (pathfinderMob.getNavigation() instanceof GroundPathNavigation groundPathNavigation) {
             groundPathNavigation.setCanPathToTargetsBelowSurface(false);
         }
     }

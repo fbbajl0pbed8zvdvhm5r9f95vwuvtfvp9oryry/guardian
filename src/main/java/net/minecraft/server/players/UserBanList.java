@@ -24,17 +24,14 @@ public class UserBanList extends StoredUserList<NameAndId, UserBanListEntry> {
         return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
-    /**
-     * Gets the key value for the given object
-     */
-    protected String getKeyForUser(NameAndId obj) {
-        return obj.id().toString();
+    protected String getKeyForUser(NameAndId nameAndId) {
+        return nameAndId.id().toString();
     }
 
-    public boolean add(UserBanListEntry entry) {
-        if (super.add(entry)) {
-            if (entry.getUser() != null) {
-                this.notificationService.playerBanned(entry);
+    public boolean add(UserBanListEntry userBanListEntry) {
+        if (super.add(userBanListEntry)) {
+            if (userBanListEntry.getUser() != null) {
+                this.notificationService.playerBanned(userBanListEntry);
             }
 
             return true;
@@ -43,9 +40,9 @@ public class UserBanList extends StoredUserList<NameAndId, UserBanListEntry> {
         }
     }
 
-    public boolean remove(NameAndId key) {
-        if (super.remove(key)) {
-            this.notificationService.playerUnbanned(key);
+    public boolean remove(NameAndId nameAndId) {
+        if (super.remove(nameAndId)) {
+            this.notificationService.playerUnbanned(nameAndId);
             return true;
         } else {
             return false;

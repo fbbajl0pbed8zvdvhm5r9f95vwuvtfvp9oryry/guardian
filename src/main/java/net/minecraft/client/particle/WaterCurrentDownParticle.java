@@ -14,8 +14,8 @@ import net.minecraft.util.RandomSource;
 public class WaterCurrentDownParticle extends SingleQuadParticle {
     private float angle;
 
-    WaterCurrentDownParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
-        super(level, x, y, z, sprite);
+    WaterCurrentDownParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, textureAtlasSprite);
         this.lifetime = (int)(Math.random() * 60.0) + 30;
         this.hasPhysics = false;
         this.xd = 0.0;
@@ -62,9 +62,17 @@ public class WaterCurrentDownParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new WaterCurrentDownParticle(level, x, y, z, this.sprite.get(random));
+            return new WaterCurrentDownParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
         }
     }
 }

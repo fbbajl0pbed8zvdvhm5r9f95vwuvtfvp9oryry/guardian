@@ -19,9 +19,6 @@ public class ClimbOnTopOfPowderSnowGoal extends Goal {
         this.setFlags(EnumSet.of(Goal.Flag.JUMP));
     }
 
-    /**
-     * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
-     */
     @Override
     public boolean canUse() {
         boolean bl = this.mob.wasInPowderSnow || this.mob.isInPowderSnow;
@@ -39,9 +36,6 @@ public class ClimbOnTopOfPowderSnowGoal extends Goal {
         return true;
     }
 
-    /**
-     * Called every tick to update a goal that is in progress.
-     */
     @Override
     public void tick() {
         this.mob.getJumpControl().jump();

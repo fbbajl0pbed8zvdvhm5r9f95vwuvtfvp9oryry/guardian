@@ -93,9 +93,6 @@ public class Chicken extends Animal {
         return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 4.0).add(Attributes.MOVEMENT_SPEED, 0.25);
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -155,9 +152,9 @@ public class Chicken extends Animal {
     }
 
     @Nullable
-    public Chicken getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Chicken chicken = EntityType.CHICKEN.create(level, EntitySpawnReason.BREEDING);
-        if (chicken != null && otherParent instanceof Chicken chicken2) {
+    public Chicken getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        Chicken chicken = EntityType.CHICKEN.create(serverLevel, EntitySpawnReason.BREEDING);
+        if (chicken != null && ageableMob instanceof Chicken chicken2) {
             chicken.setVariant(this.random.nextBoolean() ? this.getVariant() : chicken2.getVariant());
         }
 

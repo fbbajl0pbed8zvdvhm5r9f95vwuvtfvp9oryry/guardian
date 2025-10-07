@@ -34,9 +34,6 @@ public class BrushItem extends Item {
         super(properties);
     }
 
-    /**
-     * Called when this item is used when targeting a Block
-     */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
@@ -57,9 +54,6 @@ public class BrushItem extends Item {
         return 200;
     }
 
-    /**
-     * Called as the item is being used by an entity.
-     */
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
         if (remainingUseDuration >= 0 && livingEntity instanceof Player player) {

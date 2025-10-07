@@ -37,35 +37,36 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, Shel
     }
 
     public void extractRenderState(
-        ShelfBlockEntity blockEntity,
-        ShelfRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        ShelfBlockEntity shelfBlockEntity,
+        ShelfRenderState shelfRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.alignToBottom = blockEntity.getAlignItemsToBottom();
-        NonNullList<ItemStack> nonNullList = blockEntity.getItems();
-        int i = HashCommon.long2int(blockEntity.getBlockPos().asLong());
+        BlockEntityRenderer.super.extractRenderState(shelfBlockEntity, shelfRenderState, f, vec3, crumblingOverlay);
+        shelfRenderState.alignToBottom = shelfBlockEntity.getAlignItemsToBottom();
+        NonNullList<ItemStack> nonNullList = shelfBlockEntity.getItems();
+        int i = HashCommon.long2int(shelfBlockEntity.getBlockPos().asLong());
 
         for (int j = 0; j < nonNullList.size(); j++) {
             ItemStack itemStack = nonNullList.get(j);
             if (!itemStack.isEmpty()) {
                 ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
-                this.itemModelResolver.updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.ON_SHELF, blockEntity.level(), blockEntity, i + j);
-                renderState.items[j] = itemStackRenderState;
+                this.itemModelResolver
+                    .updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.ON_SHELF, shelfBlockEntity.level(), shelfBlockEntity, i + j);
+                shelfRenderState.items[j] = itemStackRenderState;
             }
         }
     }
 
-    public void submit(ShelfRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        Direction direction = renderState.blockState.getValue(ShelfBlock.FACING);
+    public void submit(ShelfRenderState shelfRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        Direction direction = shelfRenderState.blockState.getValue(ShelfBlock.FACING);
         float f = direction.getAxis().isHorizontal() ? -direction.toYRot() : 180.0F;
 
-        for (int i = 0; i < renderState.items.length; i++) {
-            ItemStackRenderState itemStackRenderState = renderState.items[i];
+        for (int i = 0; i < shelfRenderState.items.length; i++) {
+            ItemStackRenderState itemStackRenderState = shelfRenderState.items[i];
             if (itemStackRenderState != null) {
-                this.submitItem(renderState, itemStackRenderState, poseStack, nodeCollector, i, f);
+                this.submitItem(shelfRenderState, itemStackRenderState, poseStack, submitNodeCollector, i, f);
             }
         }
     }

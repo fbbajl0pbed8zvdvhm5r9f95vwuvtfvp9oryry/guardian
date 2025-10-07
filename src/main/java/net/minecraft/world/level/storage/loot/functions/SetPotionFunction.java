@@ -29,9 +29,6 @@ public class SetPotionFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_POTION;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         stack.update(DataComponents.POTION_CONTENTS, PotionContents.EMPTY, this.potion, PotionContents::withPotion);

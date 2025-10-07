@@ -31,38 +31,43 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
     }
 
     public void extractRenderState(
-        BrushableBlockEntity blockEntity,
-        BrushableBlockRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        BrushableBlockEntity brushableBlockEntity,
+        BrushableBlockRenderState brushableBlockRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.hitDirection = blockEntity.getHitDirection();
-        renderState.dustProgress = blockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
-        if (blockEntity.getLevel() != null && blockEntity.getHitDirection() != null) {
-            renderState.lightCoords = LevelRenderer.getLightColor(
+        BlockEntityRenderer.super.extractRenderState(brushableBlockEntity, brushableBlockRenderState, f, vec3, crumblingOverlay);
+        brushableBlockRenderState.hitDirection = brushableBlockEntity.getHitDirection();
+        brushableBlockRenderState.dustProgress = brushableBlockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
+        if (brushableBlockEntity.getLevel() != null && brushableBlockEntity.getHitDirection() != null) {
+            brushableBlockRenderState.lightCoords = LevelRenderer.getLightColor(
                 LevelRenderer.BrightnessGetter.DEFAULT,
-                blockEntity.getLevel(),
-                blockEntity.getBlockState(),
-                blockEntity.getBlockPos().relative(blockEntity.getHitDirection())
+                brushableBlockEntity.getLevel(),
+                brushableBlockEntity.getBlockState(),
+                brushableBlockEntity.getBlockPos().relative(brushableBlockEntity.getHitDirection())
             );
         }
 
-        this.itemModelResolver.updateForTopItem(renderState.itemState, blockEntity.getItem(), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, 0);
+        this.itemModelResolver
+            .updateForTopItem(
+                brushableBlockRenderState.itemState, brushableBlockEntity.getItem(), ItemDisplayContext.FIXED, brushableBlockEntity.getLevel(), null, 0
+            );
     }
 
-    public void submit(BrushableBlockRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        if (renderState.dustProgress > 0 && renderState.hitDirection != null && !renderState.itemState.isEmpty()) {
+    public void submit(
+        BrushableBlockRenderState brushableBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        if (brushableBlockRenderState.dustProgress > 0 && brushableBlockRenderState.hitDirection != null && !brushableBlockRenderState.itemState.isEmpty()) {
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.5F, 0.0F);
-            float[] fs = this.translations(renderState.hitDirection, renderState.dustProgress);
+            float[] fs = this.translations(brushableBlockRenderState.hitDirection, brushableBlockRenderState.dustProgress);
             poseStack.translate(fs[0], fs[1], fs[2]);
             poseStack.mulPose(Axis.YP.rotationDegrees(75.0F));
-            boolean bl = renderState.hitDirection == Direction.EAST || renderState.hitDirection == Direction.WEST;
+            boolean bl = brushableBlockRenderState.hitDirection == Direction.EAST || brushableBlockRenderState.hitDirection == Direction.WEST;
             poseStack.mulPose(Axis.YP.rotationDegrees((bl ? 90 : 0) + 11));
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            renderState.itemState.submit(poseStack, nodeCollector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            brushableBlockRenderState.itemState.submit(poseStack, submitNodeCollector, brushableBlockRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
         }
     }

@@ -39,28 +39,40 @@ public class CopperGolemStatueBlockRenderer implements BlockEntityRenderer<Coppe
     }
 
     public void extractRenderState(
-        CopperGolemStatueBlockEntity blockEntity,
-        CopperGolemStatueRenderState renderState,
-        float partialTick,
-        Vec3 cameraPosition,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+        CopperGolemStatueBlockEntity copperGolemStatueBlockEntity,
+        CopperGolemStatueRenderState copperGolemStatueRenderState,
+        float f,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
-        renderState.direction = blockEntity.getBlockState().getValue(CopperGolemStatueBlock.FACING);
-        renderState.pose = blockEntity.getBlockState().getValue(BlockStateProperties.COPPER_GOLEM_POSE);
+        BlockEntityRenderer.super.extractRenderState(copperGolemStatueBlockEntity, copperGolemStatueRenderState, f, vec3, crumblingOverlay);
+        copperGolemStatueRenderState.direction = copperGolemStatueBlockEntity.getBlockState().getValue(CopperGolemStatueBlock.FACING);
+        copperGolemStatueRenderState.pose = copperGolemStatueBlockEntity.getBlockState().getValue(BlockStateProperties.COPPER_GOLEM_POSE);
     }
 
-    public void submit(CopperGolemStatueRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        if (renderState.blockState.getBlock() instanceof CopperGolemStatueBlock copperGolemStatueBlock) {
+    public void submit(
+        CopperGolemStatueRenderState copperGolemStatueRenderState,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        CameraRenderState cameraRenderState
+    ) {
+        if (copperGolemStatueRenderState.blockState.getBlock() instanceof CopperGolemStatueBlock copperGolemStatueBlock) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.0F, 0.5F);
-            CopperGolemStatueModel copperGolemStatueModel = this.models.get(renderState.pose);
-            Direction direction = renderState.direction;
+            CopperGolemStatueModel copperGolemStatueModel = this.models.get(copperGolemStatueRenderState.pose);
+            Direction direction = copperGolemStatueRenderState.direction;
             RenderType renderType = RenderType.entityCutoutNoCull(
                 CopperGolemOxidationLevels.getOxidationLevel(copperGolemStatueBlock.getWeatheringState()).texture()
             );
-            nodeCollector.submitModel(
-                copperGolemStatueModel, direction, poseStack, renderType, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0, renderState.breakProgress
+            submitNodeCollector.submitModel(
+                copperGolemStatueModel,
+                direction,
+                poseStack,
+                renderType,
+                copperGolemStatueRenderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                0,
+                copperGolemStatueRenderState.breakProgress
             );
             poseStack.popPose();
         }

@@ -65,9 +65,6 @@ public class WaypointStyleProvider implements DataProvider {
         return DataProvider.saveAll(output, WaypointStyle.CODEC, this.pathProvider::json, map);
     }
 
-    /**
-     * Gets a name for this provider, to use in logging.
-     */
     @Override
     public String getName() {
         return "Waypoint Style Definitions";

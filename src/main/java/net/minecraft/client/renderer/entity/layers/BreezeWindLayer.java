@@ -23,10 +23,10 @@ public class BreezeWindLayer extends RenderLayer<BreezeRenderState, BreezeModel>
         this.model = new BreezeModel(modelSet.bakeLayer(ModelLayers.BREEZE_WIND));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, BreezeRenderState renderState, float yRot, float xRot) {
-        RenderType renderType = RenderType.breezeWind(TEXTURE_LOCATION, this.xOffset(renderState.ageInTicks) % 1.0F, 0.0F);
-        nodeCollector.order(1)
-            .submitModel(this.model, renderState, poseStack, renderType, packedLight, OverlayTexture.NO_OVERLAY, -1, null, renderState.outlineColor, null);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, BreezeRenderState breezeRenderState, float f, float g) {
+        RenderType renderType = RenderType.breezeWind(TEXTURE_LOCATION, this.xOffset(breezeRenderState.ageInTicks) % 1.0F, 0.0F);
+        submitNodeCollector.order(1)
+            .submitModel(this.model, breezeRenderState, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, -1, null, breezeRenderState.outlineColor, null);
     }
 
     private float xOffset(float tickCount) {

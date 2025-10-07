@@ -24,22 +24,21 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
     }
 
     @Nullable
-    public PotDecorations extractArgument(ItemStack stack) {
-        return stack.get(DataComponents.POT_DECORATIONS);
+    public PotDecorations extractArgument(ItemStack itemStack) {
+        return itemStack.get(DataComponents.POT_DECORATIONS);
     }
 
     public void submit(
-        @Nullable PotDecorations argument,
-        ItemDisplayContext displayContext,
+        @Nullable PotDecorations potDecorations,
+        ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
-        SubmitNodeCollector nodeCollector,
-        int packedLight,
-        int packedOverlay,
-        boolean hasFoil,
-        int outlineColor
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        int j,
+        boolean bl,
+        int k
     ) {
-        this.decoratedPotRenderer
-            .submit(poseStack, nodeCollector, packedLight, packedOverlay, Objects.requireNonNullElse(argument, PotDecorations.EMPTY), outlineColor);
+        this.decoratedPotRenderer.submit(poseStack, submitNodeCollector, i, j, Objects.requireNonNullElse(potDecorations, PotDecorations.EMPTY), k);
     }
 
     @Override

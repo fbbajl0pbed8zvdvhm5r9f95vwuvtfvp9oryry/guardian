@@ -109,14 +109,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         guiGraphics.renderDeferredElements();
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         for (Renderable renderable : this.renderables) {
@@ -382,9 +374,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    /**
-     * {@return a List containing all GUI element children of this GUI element}
-     */
     @Override
     public List<? extends GuiEventListener> children() {
         return this.children;
@@ -490,14 +479,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    /**
-     * Checks if the given mouse coordinates are over the GUI element.
-     * <p>
-     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return true;
@@ -650,9 +631,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return this.shouldCloseOnEsc();
     }
 
-    /**
-     * {@return the {@link ScreenRectangle} occupied by the GUI element}
-     */
     @Override
     public ScreenRectangle getRectangle() {
         return new ScreenRectangle(0, 0, this.width, this.height);

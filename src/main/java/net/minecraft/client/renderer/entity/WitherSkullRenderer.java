@@ -40,21 +40,23 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
         return 15;
     }
 
-    public void submit(WitherSkullRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(
+        WitherSkullRenderState witherSkullRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        nodeCollector.submitModel(
+        submitNodeCollector.submitModel(
             this.model,
-            renderState.modelState,
+            witherSkullRenderState.modelState,
             poseStack,
-            this.model.renderType(this.getTextureLocation(renderState)),
-            renderState.lightCoords,
+            this.model.renderType(this.getTextureLocation(witherSkullRenderState)),
+            witherSkullRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            renderState.outlineColor,
+            witherSkullRenderState.outlineColor,
             null
         );
         poseStack.popPose();
-        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+        super.submit(witherSkullRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     private ResourceLocation getTextureLocation(WitherSkullRenderState renderState) {
@@ -65,12 +67,12 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
         return new WitherSkullRenderState();
     }
 
-    public void extractRenderState(WitherSkull entity, WitherSkullRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.isDangerous = entity.isDangerous();
-        reusedState.modelState.animationPos = 0.0F;
-        reusedState.modelState.yRot = entity.getYRot(partialTick);
-        reusedState.modelState.xRot = entity.getXRot(partialTick);
+    public void extractRenderState(WitherSkull witherSkull, WitherSkullRenderState witherSkullRenderState, float f) {
+        super.extractRenderState(witherSkull, witherSkullRenderState, f);
+        witherSkullRenderState.isDangerous = witherSkull.isDangerous();
+        witherSkullRenderState.modelState.animationPos = 0.0F;
+        witherSkullRenderState.modelState.yRot = witherSkull.getYRot(f);
+        witherSkullRenderState.modelState.xRot = witherSkull.getXRot(f);
     }
 }
 

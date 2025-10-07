@@ -49,61 +49,95 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         this.model = new EnderDragonModel(context.bakeLayer(ModelLayers.ENDER_DRAGON));
     }
 
-    public void submit(EnderDragonRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(
+        EnderDragonRenderState enderDragonRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
-        float f = renderState.getHistoricalPos(7).yRot();
-        float g = (float)(renderState.getHistoricalPos(5).y() - renderState.getHistoricalPos(10).y());
+        float f = enderDragonRenderState.getHistoricalPos(7).yRot();
+        float g = (float)(enderDragonRenderState.getHistoricalPos(5).y() - enderDragonRenderState.getHistoricalPos(10).y());
         poseStack.mulPose(Axis.YP.rotationDegrees(-f));
         poseStack.mulPose(Axis.XP.rotationDegrees(g * 10.0F));
         poseStack.translate(0.0F, 0.0F, 1.0F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
-        int i = OverlayTexture.pack(0.0F, renderState.hasRedOverlay);
-        if (renderState.deathTime > 0.0F) {
-            int j = ARGB.white(renderState.deathTime / 200.0F);
-            nodeCollector.order(0)
+        int i = OverlayTexture.pack(0.0F, enderDragonRenderState.hasRedOverlay);
+        if (enderDragonRenderState.deathTime > 0.0F) {
+            int j = ARGB.white(enderDragonRenderState.deathTime / 200.0F);
+            submitNodeCollector.order(0)
                 .submitModel(
                     this.model,
-                    renderState,
+                    enderDragonRenderState,
                     poseStack,
                     RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION),
-                    renderState.lightCoords,
+                    enderDragonRenderState.lightCoords,
                     OverlayTexture.NO_OVERLAY,
                     j,
                     null,
-                    renderState.outlineColor,
+                    enderDragonRenderState.outlineColor,
                     null
                 );
-            nodeCollector.order(1).submitModel(this.model, renderState, poseStack, DECAL, renderState.lightCoords, i, -1, null, renderState.outlineColor, null);
+            submitNodeCollector.order(1)
+                .submitModel(
+                    this.model,
+                    enderDragonRenderState,
+                    poseStack,
+                    DECAL,
+                    enderDragonRenderState.lightCoords,
+                    i,
+                    -1,
+                    null,
+                    enderDragonRenderState.outlineColor,
+                    null
+                );
         } else {
-            nodeCollector.order(0)
-                .submitModel(this.model, renderState, poseStack, RENDER_TYPE, renderState.lightCoords, i, -1, null, renderState.outlineColor, null);
+            submitNodeCollector.order(0)
+                .submitModel(
+                    this.model,
+                    enderDragonRenderState,
+                    poseStack,
+                    RENDER_TYPE,
+                    enderDragonRenderState.lightCoords,
+                    i,
+                    -1,
+                    null,
+                    enderDragonRenderState.outlineColor,
+                    null
+                );
         }
 
-        nodeCollector.submitModel(this.model, renderState, poseStack, EYES, renderState.lightCoords, OverlayTexture.NO_OVERLAY, renderState.outlineColor, null);
-        if (renderState.deathTime > 0.0F) {
-            float h = renderState.deathTime / 200.0F;
+        submitNodeCollector.submitModel(
+            this.model,
+            enderDragonRenderState,
+            poseStack,
+            EYES,
+            enderDragonRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            enderDragonRenderState.outlineColor,
+            null
+        );
+        if (enderDragonRenderState.deathTime > 0.0F) {
+            float h = enderDragonRenderState.deathTime / 200.0F;
             poseStack.pushPose();
             poseStack.translate(0.0F, -1.0F, -2.0F);
-            submitRays(poseStack, h, nodeCollector, RenderType.dragonRays());
-            submitRays(poseStack, h, nodeCollector, RenderType.dragonRaysDepth());
+            submitRays(poseStack, h, submitNodeCollector, RenderType.dragonRays());
+            submitRays(poseStack, h, submitNodeCollector, RenderType.dragonRaysDepth());
             poseStack.popPose();
         }
 
         poseStack.popPose();
-        if (renderState.beamOffset != null) {
+        if (enderDragonRenderState.beamOffset != null) {
             submitCrystalBeams(
-                (float)renderState.beamOffset.x,
-                (float)renderState.beamOffset.y,
-                (float)renderState.beamOffset.z,
-                renderState.ageInTicks,
+                (float)enderDragonRenderState.beamOffset.x,
+                (float)enderDragonRenderState.beamOffset.y,
+                (float)enderDragonRenderState.beamOffset.z,
+                enderDragonRenderState.ageInTicks,
                 poseStack,
-                nodeCollector,
-                renderState.lightCoords
+                submitNodeCollector,
+                enderDragonRenderState.lightCoords
             );
         }
 
-        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+        super.submit(enderDragonRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     private static void submitRays(PoseStack poseStack, float deathProgress, SubmitNodeCollector nodeCollector, RenderType renderType) {
@@ -214,35 +248,36 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         return new EnderDragonRenderState();
     }
 
-    public void extractRenderState(EnderDragon entity, EnderDragonRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.flapTime = Mth.lerp(partialTick, entity.oFlapTime, entity.flapTime);
-        reusedState.deathTime = entity.dragonDeathTime > 0 ? entity.dragonDeathTime + partialTick : 0.0F;
-        reusedState.hasRedOverlay = entity.hurtTime > 0;
-        EndCrystal endCrystal = entity.nearestCrystal;
+    public void extractRenderState(EnderDragon enderDragon, EnderDragonRenderState enderDragonRenderState, float f) {
+        super.extractRenderState(enderDragon, enderDragonRenderState, f);
+        enderDragonRenderState.flapTime = Mth.lerp(f, enderDragon.oFlapTime, enderDragon.flapTime);
+        enderDragonRenderState.deathTime = enderDragon.dragonDeathTime > 0 ? enderDragon.dragonDeathTime + f : 0.0F;
+        enderDragonRenderState.hasRedOverlay = enderDragon.hurtTime > 0;
+        EndCrystal endCrystal = enderDragon.nearestCrystal;
         if (endCrystal != null) {
-            Vec3 vec3 = endCrystal.getPosition(partialTick).add(0.0, EndCrystalRenderer.getY(endCrystal.time + partialTick), 0.0);
-            reusedState.beamOffset = vec3.subtract(entity.getPosition(partialTick));
+            Vec3 vec3 = endCrystal.getPosition(f).add(0.0, EndCrystalRenderer.getY(endCrystal.time + f), 0.0);
+            enderDragonRenderState.beamOffset = vec3.subtract(enderDragon.getPosition(f));
         } else {
-            reusedState.beamOffset = null;
+            enderDragonRenderState.beamOffset = null;
         }
 
-        DragonPhaseInstance dragonPhaseInstance = entity.getPhaseManager().getCurrentPhase();
-        reusedState.isLandingOrTakingOff = dragonPhaseInstance == EnderDragonPhase.LANDING || dragonPhaseInstance == EnderDragonPhase.TAKEOFF;
-        reusedState.isSitting = dragonPhaseInstance.isSitting();
-        BlockPos blockPos = entity.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(entity.getFightOrigin()));
-        reusedState.distanceToEgg = blockPos.distToCenterSqr(entity.position());
-        reusedState.partialTicks = entity.isDeadOrDying() ? 0.0F : partialTick;
-        reusedState.flightHistory.copyFrom(entity.flightHistory);
+        DragonPhaseInstance dragonPhaseInstance = enderDragon.getPhaseManager().getCurrentPhase();
+        enderDragonRenderState.isLandingOrTakingOff = dragonPhaseInstance == EnderDragonPhase.LANDING || dragonPhaseInstance == EnderDragonPhase.TAKEOFF;
+        enderDragonRenderState.isSitting = dragonPhaseInstance.isSitting();
+        BlockPos blockPos = enderDragon.level()
+            .getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(enderDragon.getFightOrigin()));
+        enderDragonRenderState.distanceToEgg = blockPos.distToCenterSqr(enderDragon.position());
+        enderDragonRenderState.partialTicks = enderDragon.isDeadOrDying() ? 0.0F : f;
+        enderDragonRenderState.flightHistory.copyFrom(enderDragon.flightHistory);
     }
 
-    protected void extractAdditionalHitboxes(EnderDragon entity, Builder<HitboxRenderState> hitboxes, float partialTick) {
-        super.extractAdditionalHitboxes(entity, hitboxes, partialTick);
-        double d = -Mth.lerp(partialTick, entity.xOld, entity.getX());
-        double e = -Mth.lerp(partialTick, entity.yOld, entity.getY());
-        double f = -Mth.lerp(partialTick, entity.zOld, entity.getZ());
+    protected void extractAdditionalHitboxes(EnderDragon enderDragon, Builder<HitboxRenderState> builder, float f) {
+        super.extractAdditionalHitboxes(enderDragon, builder, f);
+        double d = -Mth.lerp(f, enderDragon.xOld, enderDragon.getX());
+        double e = -Mth.lerp(f, enderDragon.yOld, enderDragon.getY());
+        double g = -Mth.lerp(f, enderDragon.zOld, enderDragon.getZ());
 
-        for (EnderDragonPart enderDragonPart : entity.getSubEntities()) {
+        for (EnderDragonPart enderDragonPart : enderDragon.getSubEntities()) {
             AABB aABB = enderDragonPart.getBoundingBox();
             HitboxRenderState hitboxRenderState = new HitboxRenderState(
                 aABB.minX - enderDragonPart.getX(),
@@ -251,18 +286,18 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
                 aABB.maxX - enderDragonPart.getX(),
                 aABB.maxY - enderDragonPart.getY(),
                 aABB.maxZ - enderDragonPart.getZ(),
-                (float)(d + Mth.lerp(partialTick, enderDragonPart.xOld, enderDragonPart.getX())),
-                (float)(e + Mth.lerp(partialTick, enderDragonPart.yOld, enderDragonPart.getY())),
-                (float)(f + Mth.lerp(partialTick, enderDragonPart.zOld, enderDragonPart.getZ())),
+                (float)(d + Mth.lerp(f, enderDragonPart.xOld, enderDragonPart.getX())),
+                (float)(e + Mth.lerp(f, enderDragonPart.yOld, enderDragonPart.getY())),
+                (float)(g + Mth.lerp(f, enderDragonPart.zOld, enderDragonPart.getZ())),
                 0.25F,
                 1.0F,
                 0.0F
             );
-            hitboxes.add(hitboxRenderState);
+            builder.add(hitboxRenderState);
         }
     }
 
-    protected boolean affectedByCulling(EnderDragon display) {
+    protected boolean affectedByCulling(EnderDragon enderDragon) {
         return false;
     }
 }

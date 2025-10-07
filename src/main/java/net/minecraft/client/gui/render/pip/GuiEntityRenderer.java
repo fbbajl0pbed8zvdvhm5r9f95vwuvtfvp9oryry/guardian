@@ -27,12 +27,12 @@ public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderS
         return GuiEntityRenderState.class;
     }
 
-    protected void renderToTexture(GuiEntityRenderState renderState, PoseStack poseStack) {
+    protected void renderToTexture(GuiEntityRenderState guiEntityRenderState, PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
-        Vector3f vector3f = renderState.translation();
+        Vector3f vector3f = guiEntityRenderState.translation();
         poseStack.translate(vector3f.x, vector3f.y, vector3f.z);
-        poseStack.mulPose(renderState.rotation());
-        Quaternionf quaternionf = renderState.overrideCameraAngle();
+        poseStack.mulPose(guiEntityRenderState.rotation());
+        Quaternionf quaternionf = guiEntityRenderState.overrideCameraAngle();
         FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
         CameraRenderState cameraRenderState = new CameraRenderState();
         if (quaternionf != null) {
@@ -40,7 +40,7 @@ public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderS
         }
 
         this.entityRenderDispatcher
-            .submit(renderState.renderState(), cameraRenderState, 0.0, 0.0, 0.0, poseStack, featureRenderDispatcher.getSubmitNodeStorage());
+            .submit(guiEntityRenderState.renderState(), cameraRenderState, 0.0, 0.0, 0.0, poseStack, featureRenderDispatcher.getSubmitNodeStorage());
         featureRenderDispatcher.renderAllFeatures();
     }
 

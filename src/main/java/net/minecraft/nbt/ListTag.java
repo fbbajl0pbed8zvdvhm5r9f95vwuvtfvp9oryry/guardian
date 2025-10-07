@@ -17,13 +17,13 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
     private static final String WRAPPER_MARKER = "";
     private static final int SELF_SIZE_IN_BYTES = 36;
     public static final TagType<ListTag> TYPE = new TagType.VariableSize<ListTag>() {
-        public ListTag load(DataInput input, NbtAccounter accounter) throws IOException {
-            accounter.pushDepth();
+        public ListTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.pushDepth();
 
             try {
-                return loadList(input, accounter);
+                return loadList(dataInput, nbtAccounter);
             } finally {
-                accounter.popDepth();
+                nbtAccounter.popDepth();
             }
         }
 
@@ -354,9 +354,6 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
         return true;
     }
 
-    /**
-     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
-     */
     public ListTag copy() {
         List<Tag> list = new ArrayList<>(this.list.size());
 

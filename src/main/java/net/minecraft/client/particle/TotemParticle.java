@@ -33,9 +33,17 @@ public class TotemParticle extends SimpleAnimatedParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new TotemParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
+            return new TotemParticle(clientLevel, d, e, f, g, h, i, this.sprites);
         }
     }
 }

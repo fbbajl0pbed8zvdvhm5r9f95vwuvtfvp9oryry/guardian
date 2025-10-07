@@ -165,9 +165,6 @@ public class VineBlock extends Block {
         return !this.hasFaces(blockState) ? Blocks.AIR.defaultBlockState() : blockState;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getGameRules().getBoolean(GameRules.RULE_DO_VINES_SPREAD)) {
@@ -309,9 +306,6 @@ public class VineBlock extends Block {
         builder.add(UP, NORTH, EAST, SOUTH, WEST);
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotate) {
         switch (rotate) {
@@ -335,9 +329,6 @@ public class VineBlock extends Block {
         }
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         switch (mirror) {

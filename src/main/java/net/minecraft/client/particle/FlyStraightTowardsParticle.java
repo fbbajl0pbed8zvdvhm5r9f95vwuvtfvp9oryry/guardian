@@ -82,12 +82,20 @@ public class FlyStraightTowardsParticle extends SingleQuadParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             FlyStraightTowardsParticle flyStraightTowardsParticle = new FlyStraightTowardsParticle(
-                level, x, y, z, xSpeed, ySpeed, zSpeed, -12210434, -1, this.sprite.get(random)
+                clientLevel, d, e, f, g, h, i, -12210434, -1, this.sprite.get(randomSource)
             );
-            flyStraightTowardsParticle.scale(Mth.randomBetween(level.getRandom(), 3.0F, 5.0F));
+            flyStraightTowardsParticle.scale(Mth.randomBetween(clientLevel.getRandom(), 3.0F, 5.0F));
             return flyStraightTowardsParticle;
         }
     }

@@ -26,8 +26,8 @@ public class WaypointStyleManager extends SimpleJsonResourceReloadListener<Waypo
         super(WaypointStyle.CODEC, ASSET_LISTER);
     }
 
-    protected void apply(Map<ResourceLocation, WaypointStyle> object, ResourceManager resourceManager, ProfilerFiller profiler) {
-        this.waypointStyles = object.entrySet()
+    protected void apply(Map<ResourceLocation, WaypointStyle> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        this.waypointStyles = map.entrySet()
             .stream()
             .collect(Collectors.toUnmodifiableMap(entry -> ResourceKey.create(WaypointStyleAssets.ROOT_ID, entry.getKey()), Entry::getValue));
     }

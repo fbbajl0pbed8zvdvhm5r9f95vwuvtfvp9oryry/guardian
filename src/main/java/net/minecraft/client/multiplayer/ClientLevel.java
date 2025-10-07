@@ -974,9 +974,6 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.entityStorage.getEntityGetter();
     }
 
-    /**
-     * Returns the name of the current chunk provider, by calling chunkprovider.makeString()
-     */
     @Override
     public String gatherChunkSourceStats() {
         return "Chunks[C] W: " + this.chunkSource.gatherStats() + " E: " + this.entityStorage.gatherStats();

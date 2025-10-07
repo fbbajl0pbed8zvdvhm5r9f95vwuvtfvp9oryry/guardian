@@ -146,9 +146,6 @@ public abstract class Display extends Entity {
         return new Transformation(vector3f, quaternionf, vector3f2, quaternionf2);
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         Entity entity = this.getVehicle();
@@ -262,9 +259,6 @@ public abstract class Display extends Entity {
         return PushReaction.IGNORE;
     }
 
-    /**
-     * Return whether this entity should NOT trigger a pressure plate or a tripwire.
-     */
     @Override
     public boolean isIgnoringBlockTriggers() {
         return true;
@@ -382,9 +376,6 @@ public abstract class Display extends Entity {
         return this.entityData.get(DATA_HEIGHT_ID);
     }
 
-    /**
-     * Sets the x,y,z of the entity from the given parameters. Also seems to set up a bounding box.
-     */
     @Override
     public void setPos(double x, double y, double z) {
         super.setPos(x, y, z);
@@ -402,9 +393,6 @@ public abstract class Display extends Entity {
         this.cullingBoundingBox = new AABB(d - h, e, i - h, d + h, e + g, i + h);
     }
 
-    /**
-     * Checks if the entity is in range to render.
-     */
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         return distance < Mth.square(this.getViewRange() * 64.0 * getViewScale());

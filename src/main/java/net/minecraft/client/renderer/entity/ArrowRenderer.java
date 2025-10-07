@@ -23,31 +23,31 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
         this.model = new ArrowModel(context.bakeLayer(ModelLayers.ARROW));
     }
 
-    public void submit(S renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(S arrowRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(renderState.yRot - 90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(renderState.xRot));
-        nodeCollector.submitModel(
+        poseStack.mulPose(Axis.YP.rotationDegrees(arrowRenderState.yRot - 90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(arrowRenderState.xRot));
+        submitNodeCollector.submitModel(
             this.model,
-            renderState,
+            arrowRenderState,
             poseStack,
-            RenderType.entityCutout(this.getTextureLocation(renderState)),
-            renderState.lightCoords,
+            RenderType.entityCutout(this.getTextureLocation(arrowRenderState)),
+            arrowRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            renderState.outlineColor,
+            arrowRenderState.outlineColor,
             null
         );
         poseStack.popPose();
-        super.submit(renderState, poseStack, nodeCollector, cameraRenderState);
+        super.submit(arrowRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     protected abstract ResourceLocation getTextureLocation(S renderState);
 
-    public void extractRenderState(T entity, S reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.xRot = entity.getXRot(partialTick);
-        reusedState.yRot = entity.getYRot(partialTick);
-        reusedState.shake = entity.shakeTime - partialTick;
+    public void extractRenderState(T abstractArrow, S arrowRenderState, float f) {
+        super.extractRenderState(abstractArrow, arrowRenderState, f);
+        arrowRenderState.xRot = abstractArrow.getXRot(f);
+        arrowRenderState.yRot = abstractArrow.getYRot(f);
+        arrowRenderState.shake = abstractArrow.shakeTime - f;
     }
 }
 

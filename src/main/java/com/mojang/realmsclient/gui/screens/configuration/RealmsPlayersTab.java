@@ -124,9 +124,6 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
             return List.of(this.invitedWidget);
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return List.of(this.invitedWidget);
@@ -286,9 +283,6 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
             return this.makeOpButton.visible ? this.makeOpButton : this.removeOpButton;
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.activeOpButton(), this.removeButton);

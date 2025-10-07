@@ -37,8 +37,8 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFishRenderStat
         this.modelB = new TropicalFishModelB(modelSet.bakeLayer(ModelLayers.TROPICAL_FISH_LARGE_PATTERN));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, TropicalFishRenderState renderState, float yRot, float xRot) {
-        TropicalFish.Pattern pattern = renderState.pattern;
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, TropicalFishRenderState tropicalFishRenderState, float f, float g) {
+        TropicalFish.Pattern pattern = tropicalFishRenderState.pattern;
 
         EntityModel<TropicalFishRenderState> entityModel = switch (pattern.base()) {
             case SMALL -> this.modelA;
@@ -59,7 +59,9 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFishRenderStat
             case BETTY -> BETTY_TEXTURE;
             case CLAYFISH -> CLAYFISH_TEXTURE;
         };
-        coloredCutoutModelCopyLayerRender(entityModel, resourceLocation, poseStack, nodeCollector, packedLight, renderState, renderState.patternColor, 1);
+        coloredCutoutModelCopyLayerRender(
+            entityModel, resourceLocation, poseStack, submitNodeCollector, i, tropicalFishRenderState, tropicalFishRenderState.patternColor, 1
+        );
     }
 }
 

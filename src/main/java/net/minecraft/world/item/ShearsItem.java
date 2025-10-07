@@ -61,9 +61,6 @@ public class ShearsItem extends Item {
         return true;
     }
 
-    /**
-     * Called when this item is used when targeting a Block
-     */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();

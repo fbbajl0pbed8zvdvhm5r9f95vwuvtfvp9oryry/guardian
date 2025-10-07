@@ -23,10 +23,10 @@ public class SpinAttackEffectLayer extends RenderLayer<AvatarRenderState, Player
         this.model = new SpinAttackEffectModel(modelSet.bakeLayer(ModelLayers.PLAYER_SPIN_ATTACK));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, AvatarRenderState renderState, float yRot, float xRot) {
-        if (renderState.isAutoSpinAttack) {
-            nodeCollector.submitModel(
-                this.model, renderState, poseStack, this.model.renderType(TEXTURE), packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor, null
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
+        if (avatarRenderState.isAutoSpinAttack) {
+            submitNodeCollector.submitModel(
+                this.model, avatarRenderState, poseStack, this.model.renderType(TEXTURE), i, OverlayTexture.NO_OVERLAY, avatarRenderState.outlineColor, null
             );
         }
     }
