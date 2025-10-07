@@ -195,7 +195,7 @@ public class EntityModelLayers {
     public static final EntityModelLayer PLAYER_HEAD = registerMain("player_head");
     public static final EquipmentModelData<EntityModelLayer> PLAYER_EQUIPMENT = registerEquipment("player");
     public static final EntityModelLayer PLAYER_SLIM = registerMain("player_slim");
-    public static final EquipmentModelData<EntityModelLayer> PLAYER_SLIM = registerEquipment("player_slim");
+    public static final EquipmentModelData<EntityModelLayer> PLAYER_EQUIPMENT_SLIM = registerEquipment("player_slim");
     public static final EntityModelLayer SPIN_ATTACK = registerMain("spin_attack");
     public static final EntityModelLayer POLAR_BEAR = registerMain("polar_bear");
     public static final EntityModelLayer POLAR_BEAR_BABY = registerMain("polar_bear_baby");

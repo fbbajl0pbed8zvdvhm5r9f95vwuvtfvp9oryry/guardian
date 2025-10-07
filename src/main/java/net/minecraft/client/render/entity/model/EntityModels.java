@@ -276,7 +276,7 @@ public class EntityModels {
         builder.put(EntityModelLayers.PLAYER_HEAD, texturedModelData21);
         EntityModelLayers.PLAYER_EQUIPMENT.addTo(equipmentModelData3, builder);
         builder.put(EntityModelLayers.PLAYER_SLIM, TexturedModelData.of(PlayerEntityModel.getTexturedModelData(Dilation.NONE, true), 64, 64));
-        EntityModelLayers.PLAYER_SLIM.addTo(equipmentModelData3, builder);
+        EntityModelLayers.PLAYER_EQUIPMENT_SLIM.addTo(equipmentModelData3, builder);
         builder.put(EntityModelLayers.SPIN_ATTACK, TridentRiptideEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.POLAR_BEAR, PolarBearEntityModel.getTexturedModelData(false));
         builder.put(EntityModelLayers.POLAR_BEAR_BABY, PolarBearEntityModel.getTexturedModelData(true));

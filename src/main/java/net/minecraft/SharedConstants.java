@@ -12,9 +12,9 @@ import net.minecraft.util.math.ChunkPos;
 @UsesSystemOut(a = "System.out needed before bootstrap")
 public class SharedConstants {
     @Deprecated
-    public static final boolean IS_DEVELOPMENT_VERSION = true;
+    public static final boolean IS_DEVELOPMENT_VERSION = false;
     @Deprecated
-    public static final int WORLD_VERSION = 4555;
+    public static final int WORLD_VERSION = 4556;
     @Deprecated
     public static final String CURRENT_SERIES = "main";
     @Deprecated
@@ -212,7 +212,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742098;
+        return 773;
     }
 
     public static boolean isOutsideGenerationArea(ChunkPos pos) {
