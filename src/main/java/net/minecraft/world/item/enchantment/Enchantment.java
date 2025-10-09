@@ -297,6 +297,14 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         }
     }
 
+    public void doLunge(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity) {
+        applyEffects(
+            this.getEffects(EnchantmentEffectComponents.POST_PIERCING_ATTACK),
+            entityContext(serverLevel, i, entity, entity.position()),
+            enchantmentEntityEffect -> enchantmentEntityEffect.apply(serverLevel, i, enchantedItemInUse, entity, entity.position())
+        );
+    }
+
     public void modifyProjectileCount(ServerLevel serverLevel, int i, ItemStack itemStack, Entity entity, MutableFloat mutableFloat) {
         this.modifyEntityFilteredValue(EnchantmentEffectComponents.PROJECTILE_COUNT, serverLevel, i, itemStack, entity, mutableFloat);
     }

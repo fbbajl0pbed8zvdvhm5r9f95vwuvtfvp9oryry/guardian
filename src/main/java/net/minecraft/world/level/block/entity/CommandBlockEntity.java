@@ -8,6 +8,7 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -33,33 +34,23 @@ public class CommandBlockEntity extends BlockEntity {
         }
 
         @Override
-        public ServerLevel getLevel() {
-            return (ServerLevel)CommandBlockEntity.this.level;
+        public void onUpdated(ServerLevel serverLevel) {
+            BlockState blockState = serverLevel.getBlockState(CommandBlockEntity.this.worldPosition);
+            serverLevel.sendBlockUpdated(CommandBlockEntity.this.worldPosition, blockState, blockState, 3);
         }
 
         @Override
-        public void onUpdated() {
-            BlockState blockState = CommandBlockEntity.this.level.getBlockState(CommandBlockEntity.this.worldPosition);
-            this.getLevel().sendBlockUpdated(CommandBlockEntity.this.worldPosition, blockState, blockState, 3);
-        }
-
-        @Override
-        public Vec3 getPosition() {
-            return Vec3.atCenterOf(CommandBlockEntity.this.worldPosition);
-        }
-
-        @Override
-        public CommandSourceStack createCommandSourceStack(CommandSource commandSource) {
+        public CommandSourceStack createCommandSourceStack(ServerLevel serverLevel, CommandSource commandSource) {
             Direction direction = CommandBlockEntity.this.getBlockState().getValue(CommandBlock.FACING);
             return new CommandSourceStack(
                 commandSource,
                 Vec3.atCenterOf(CommandBlockEntity.this.worldPosition),
                 new Vec2(0.0F, direction.toYRot()),
-                this.getLevel(),
-                2,
+                serverLevel,
+                LevelBasedPermissionSet.GAMEMASTER,
                 this.getName().getString(),
                 this.getName(),
-                this.getLevel().getServer(),
+                serverLevel.getServer(),
                 null
             );
         }

@@ -267,7 +267,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, int i) {
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
         int j = blockPos.getY();
         LevelChunkSection levelChunkSection = this.getSection(this.getSectionIndex(j));
         boolean bl = levelChunkSection.hasOnlyAir();

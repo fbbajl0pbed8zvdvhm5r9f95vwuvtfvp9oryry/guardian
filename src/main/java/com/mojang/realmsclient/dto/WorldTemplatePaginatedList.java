@@ -1,11 +1,10 @@
 package com.mojang.realmsclient.dto;
 
-import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,21 +12,11 @@ import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class WorldTemplatePaginatedList extends ValueObject {
+public record WorldTemplatePaginatedList(List<WorldTemplate> templates, int page, int size, int total) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public List<WorldTemplate> templates;
-    public int page;
-    public int size;
-    public int total;
-
-    public WorldTemplatePaginatedList() {
-    }
 
     public WorldTemplatePaginatedList(int i) {
-        this.templates = Collections.emptyList();
-        this.page = 0;
-        this.size = i;
-        this.total = -1;
+        this(List.of(), 0, i, -1);
     }
 
     public boolean isLastPage() {
@@ -35,25 +24,30 @@ public class WorldTemplatePaginatedList extends ValueObject {
     }
 
     public static WorldTemplatePaginatedList parse(String string) {
-        WorldTemplatePaginatedList worldTemplatePaginatedList = new WorldTemplatePaginatedList();
-        worldTemplatePaginatedList.templates = Lists.newArrayList();
+        List<WorldTemplate> list = new ArrayList<>();
+        int i = 0;
+        int j = 0;
+        int k = 0;
 
         try {
             JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
             if (jsonObject.get("templates").isJsonArray()) {
                 for (JsonElement jsonElement : jsonObject.get("templates").getAsJsonArray()) {
-                    worldTemplatePaginatedList.templates.add(WorldTemplate.parse(jsonElement.getAsJsonObject()));
+                    WorldTemplate worldTemplate = WorldTemplate.parse(jsonElement.getAsJsonObject());
+                    if (worldTemplate != null) {
+                        list.add(worldTemplate);
+                    }
                 }
             }
 
-            worldTemplatePaginatedList.page = JsonUtils.getIntOr("page", jsonObject, 0);
-            worldTemplatePaginatedList.size = JsonUtils.getIntOr("size", jsonObject, 0);
-            worldTemplatePaginatedList.total = JsonUtils.getIntOr("total", jsonObject, 0);
+            i = JsonUtils.getIntOr("page", jsonObject, 0);
+            j = JsonUtils.getIntOr("size", jsonObject, 0);
+            k = JsonUtils.getIntOr("total", jsonObject, 0);
         } catch (Exception exception) {
-            LOGGER.error("Could not parse WorldTemplatePaginatedList: {}", exception.getMessage());
+            LOGGER.error("Could not parse WorldTemplatePaginatedList", exception);
         }
 
-        return worldTemplatePaginatedList;
+        return new WorldTemplatePaginatedList(list, i, j, k);
     }
 }
 

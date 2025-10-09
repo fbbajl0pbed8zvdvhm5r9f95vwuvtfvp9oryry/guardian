@@ -41,7 +41,9 @@ public final class MobEffectUtil {
     }
 
     public static boolean hasWaterBreathing(LivingEntity livingEntity) {
-        return livingEntity.hasEffect(MobEffects.WATER_BREATHING) || livingEntity.hasEffect(MobEffects.CONDUIT_POWER);
+        return livingEntity.hasEffect(MobEffects.WATER_BREATHING)
+            || livingEntity.hasEffect(MobEffects.CONDUIT_POWER)
+            || livingEntity.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS);
     }
 
     public static List<ServerPlayer> addEffectToPlayersAround(

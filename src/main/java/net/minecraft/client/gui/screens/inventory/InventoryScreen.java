@@ -76,9 +76,8 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.effects.renderEffects(guiGraphics, i, j);
+        this.effects.render(guiGraphics, i, j);
         super.render(guiGraphics, i, j, f);
-        this.effects.renderTooltip(guiGraphics, i, j);
         this.xMouse = i;
         this.yMouse = j;
     }
@@ -150,7 +149,6 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
         EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderDispatcher.getRenderer(livingEntity);
         EntityRenderState entityRenderState = entityRenderer.createRenderState(livingEntity, 1.0F);
         entityRenderState.lightCoords = 15728880;
-        entityRenderState.hitboxesRenderState = null;
         entityRenderState.shadowPieces.clear();
         entityRenderState.outlineColor = 0;
         guiGraphics.submitEntityRenderState(entityRenderState, f, vector3f, quaternionf, quaternionf2, i, j, k, l);

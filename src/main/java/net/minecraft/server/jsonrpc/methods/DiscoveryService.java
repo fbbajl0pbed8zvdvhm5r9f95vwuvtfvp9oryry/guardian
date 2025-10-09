@@ -31,7 +31,7 @@ public class DiscoveryService {
             map.put(schemaComponent.name(), schemaComponent.schema());
         }
 
-        DiscoveryService.DiscoverInfo discoverInfo = new DiscoveryService.DiscoverInfo("Minecraft Server JSON-RPC", "1.0.0");
+        DiscoveryService.DiscoverInfo discoverInfo = new DiscoveryService.DiscoverInfo("Minecraft Server JSON-RPC", "1.1.0");
         return new DiscoveryService.DiscoverResponse("1.3.2", discoverInfo, list2, new DiscoveryService.DiscoverComponents(map));
     }
 

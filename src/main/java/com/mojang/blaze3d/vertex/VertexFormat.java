@@ -107,7 +107,7 @@ public class VertexFormat {
         return this.elementsMask * 31 + Arrays.hashCode(this.offsetsByElement);
     }
 
-    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer gpuBuffer, ByteBuffer byteBuffer, int i, Supplier<String> supplier) {
+    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer gpuBuffer, ByteBuffer byteBuffer, @GpuBuffer.Usage int i, Supplier<String> supplier) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (GraphicsWorkarounds.get(gpuDevice).alwaysCreateFreshImmediateBuffer()) {
             if (gpuBuffer != null) {
@@ -191,9 +191,9 @@ public class VertexFormat {
     @Environment(EnvType.CLIENT)
     public enum Mode {
         LINES(2, 2, false),
-        LINE_STRIP(2, 1, true),
         DEBUG_LINES(2, 2, false),
         DEBUG_LINE_STRIP(2, 1, true),
+        POINTS(1, 1, false),
         TRIANGLES(3, 3, false),
         TRIANGLE_STRIP(3, 1, true),
         TRIANGLE_FAN(3, 1, true),
@@ -212,7 +212,7 @@ public class VertexFormat {
         public int indexCount(int i) {
             return switch (this) {
                 case LINES, QUADS -> i / 4 * 6;
-                case LINE_STRIP, DEBUG_LINES, DEBUG_LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN -> i;
+                case DEBUG_LINES, DEBUG_LINE_STRIP, POINTS, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN -> i;
                 default -> 0;
             };
         }

@@ -13,9 +13,7 @@ public class ZombifiedPiglinModel extends AbstractPiglinModel<ZombifiedPiglinRen
 
     public void setupAnim(ZombifiedPiglinRenderState zombifiedPiglinRenderState) {
         super.setupAnim(zombifiedPiglinRenderState);
-        AnimationUtils.animateZombieArms(
-            this.leftArm, this.rightArm, zombifiedPiglinRenderState.isAggressive, zombifiedPiglinRenderState.attackTime, zombifiedPiglinRenderState.ageInTicks
-        );
+        AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, zombifiedPiglinRenderState.isAggressive, zombifiedPiglinRenderState);
     }
 
     @Override

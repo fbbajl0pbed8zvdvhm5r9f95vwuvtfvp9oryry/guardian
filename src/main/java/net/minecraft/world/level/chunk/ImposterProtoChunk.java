@@ -68,7 +68,7 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, int i) {
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
         return this.allowWrites ? this.wrapped.setBlockState(blockPos, blockState, i) : null;
     }
 

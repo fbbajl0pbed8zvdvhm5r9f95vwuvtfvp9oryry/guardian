@@ -395,7 +395,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
             g *= Mth.lerp(f, this.oldFovModifier, this.fovModifier);
         }
 
-        if (camera.getEntity() instanceof LivingEntity livingEntity && livingEntity.isDeadOrDying()) {
+        if (camera.entity() instanceof LivingEntity livingEntity && livingEntity.isDeadOrDying()) {
             float h = Math.min(livingEntity.deathTime + f, 20.0F);
             g /= (1.0F - 500.0F / (h + 500.0F)) * 2.0F + 1.0F;
         }
@@ -728,7 +728,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         Quaternionf quaternionf = this.mainCamera.rotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         profilerFiller.popPush("fog");
-        boolean bl2 = this.minecraft.level.effects().isFoggyAt(this.mainCamera.getBlockPosition().getX(), this.mainCamera.getBlockPosition().getZ())
+        boolean bl2 = this.minecraft.level.effects().isFoggyAt(this.mainCamera.blockPosition().getX(), this.mainCamera.blockPosition().getZ())
             || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
         Vector4f vector4f = this.fogRenderer
             .setupFog(
@@ -776,9 +776,9 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     private void extractCamera(float f) {
         CameraRenderState cameraRenderState = this.levelRenderState.cameraRenderState;
         cameraRenderState.initialized = this.mainCamera.isInitialized();
-        cameraRenderState.pos = this.mainCamera.getPosition();
-        cameraRenderState.blockPos = this.mainCamera.getBlockPosition();
-        cameraRenderState.entityPos = this.mainCamera.getEntity().getPosition(f);
+        cameraRenderState.pos = this.mainCamera.position();
+        cameraRenderState.blockPos = this.mainCamera.blockPosition();
+        cameraRenderState.entityPos = this.mainCamera.entity().getPosition(f);
         cameraRenderState.orientation = new Quaternionf(this.mainCamera.rotation());
     }
 
@@ -828,7 +828,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         Quaternionf quaternionf = this.mainCamera.rotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         Matrix4f matrix4f3 = matrix4f.mul(matrix4f2);
-        Vec3 vec32 = this.mainCamera.getPosition();
+        Vec3 vec32 = this.mainCamera.position();
         Vec3 vec33 = vec3.subtract(vec32);
         Vector3f vector3f = matrix4f3.transformProject(vec33.toVector3f());
         return new Vec3(vector3f);
@@ -836,7 +836,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
     @Override
     public double projectHorizonToScreen() {
-        float f = this.mainCamera.getXRot();
+        float f = this.mainCamera.xRot();
         if (f <= -90.0F) {
             return Double.NEGATIVE_INFINITY;
         }

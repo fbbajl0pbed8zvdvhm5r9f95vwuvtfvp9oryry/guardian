@@ -1686,6 +1686,7 @@ public class Items {
     );
     public static final Item MOOSHROOM_SPAWN_EGG = registerItem("mooshroom_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(EntityType.MOOSHROOM));
     public static final Item MULE_SPAWN_EGG = registerItem("mule_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(EntityType.MULE));
+    public static final Item NAUTILUS_SPAWN_EGG = registerItem("nautilus_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(EntityType.NAUTILUS));
     public static final Item OCELOT_SPAWN_EGG = registerItem("ocelot_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(EntityType.OCELOT));
     public static final Item PANDA_SPAWN_EGG = registerItem("panda_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(EntityType.PANDA));
     public static final Item PARROT_SPAWN_EGG = registerItem("parrot_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(EntityType.PARROT));
@@ -1757,6 +1758,9 @@ public class Items {
     );
     public static final Item ZOMBIFIED_PIGLIN_SPAWN_EGG = registerItem(
         "zombified_piglin_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(EntityType.ZOMBIFIED_PIGLIN)
+    );
+    public static final Item ZOMBIE_NAUTILUS_SPAWN_EGG = registerItem(
+        "zombie_nautilus_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(EntityType.ZOMBIE_NAUTILUS)
     );
     public static final Item EXPERIENCE_BOTTLE = registerItem(
         "experience_bottle",
@@ -2006,6 +2010,27 @@ public class Items {
             )
             .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK)
     );
+    public static final Item WOODEN_SPEAR = registerItem(
+        "wooden_spear", new Item.Properties().spear(ToolMaterial.WOOD, 0.65F, 0.7F, 0.75F, 5.0F, 14.0F, 6.0F, 5.1F, 15.0F, 4.6F)
+    );
+    public static final Item STONE_SPEAR = registerItem(
+        "stone_spear", new Item.Properties().spear(ToolMaterial.STONE, 0.75F, 0.82F, 0.7F, 4.5F, 10.0F, 5.5F, 5.1F, 13.75F, 4.6F)
+    );
+    public static final Item COPPER_SPEAR = registerItem(
+        "copper_spear", new Item.Properties().spear(ToolMaterial.COPPER, 0.85F, 0.82F, 0.65F, 4.0F, 9.0F, 5.0F, 5.1F, 12.5F, 4.6F)
+    );
+    public static final Item IRON_SPEAR = registerItem(
+        "iron_spear", new Item.Properties().spear(ToolMaterial.IRON, 0.95F, 0.95F, 0.6F, 2.5F, 8.0F, 4.5F, 5.1F, 11.25F, 4.6F)
+    );
+    public static final Item GOLDEN_SPEAR = registerItem(
+        "golden_spear", new Item.Properties().spear(ToolMaterial.GOLD, 0.95F, 0.7F, 0.7F, 3.5F, 10.0F, 5.5F, 5.1F, 13.75F, 4.6F)
+    );
+    public static final Item DIAMOND_SPEAR = registerItem(
+        "diamond_spear", new Item.Properties().spear(ToolMaterial.DIAMOND, 1.05F, 1.075F, 0.5F, 3.0F, 7.5F, 4.0F, 5.1F, 10.0F, 4.6F)
+    );
+    public static final Item NETHERITE_SPEAR = registerItem(
+        "netherite_spear", new Item.Properties().spear(ToolMaterial.NETHERITE, 1.15F, 1.2F, 0.4F, 2.5F, 7.0F, 3.5F, 5.1F, 8.75F, 4.6F).fireResistant()
+    );
     public static final Item TOTEM_OF_UNDYING = registerItem(
         "totem_of_undying",
         new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.DEATH_PROTECTION, DeathProtection.TOTEM_OF_UNDYING)
@@ -2101,6 +2126,13 @@ public class Items {
             .component(DataComponents.WEAPON, new Weapon(1))
     );
     public static final Item NAUTILUS_SHELL = registerItem("nautilus_shell", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item IRON_NAUTILUS_ARMOR = registerItem("iron_nautilus_armor", new Item.Properties().nautilusArmor(ArmorMaterials.IRON));
+    public static final Item GOLDEN_NAUTILUS_ARMOR = registerItem("golden_nautilus_armor", new Item.Properties().nautilusArmor(ArmorMaterials.GOLD));
+    public static final Item DIAMOND_NAUTILUS_ARMOR = registerItem("diamond_nautilus_armor", new Item.Properties().nautilusArmor(ArmorMaterials.DIAMOND));
+    public static final Item NETHERITE_NAUTILUS_ARMOR = registerItem(
+        "netherite_nautilus_armor", new Item.Properties().nautilusArmor(ArmorMaterials.NETHERITE).fireResistant()
+    );
+    public static final Item COPPER_NAUTILUS_ARMOR = registerItem("copper_nautilus_armor", new Item.Properties().nautilusArmor(ArmorMaterials.COPPER));
     public static final Item HEART_OF_THE_SEA = registerItem("heart_of_the_sea", new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final Item CROSSBOW = registerItem(
         "crossbow",

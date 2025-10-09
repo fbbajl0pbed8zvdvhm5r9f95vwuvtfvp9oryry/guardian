@@ -156,7 +156,7 @@ public class ModelBakery {
             boolean bl = resolvedModel.getTopAmbientOcclusion();
             boolean bl2 = resolvedModel.getTopGuiLight().lightLikeBlock();
             ItemTransforms itemTransforms = resolvedModel.getTopTransforms();
-            QuadCollection quadCollection = resolvedModel.bakeTopGeometry(textureSlots, modelBaker, BlockModelRotation.X0_Y0);
+            QuadCollection quadCollection = resolvedModel.bakeTopGeometry(textureSlots, modelBaker, BlockModelRotation.IDENTITY);
             TextureAtlasSprite textureAtlasSprite = resolvedModel.resolveParticleSprite(textureSlots, modelBaker);
             BlockStateModel blockStateModel = new SingleVariant(new SimpleModelWrapper(quadCollection, bl, textureAtlasSprite));
             ItemModel itemModel = new MissingItemModel(quadCollection.getAll(), new ModelRenderProperties(bl2, textureAtlasSprite, itemTransforms));

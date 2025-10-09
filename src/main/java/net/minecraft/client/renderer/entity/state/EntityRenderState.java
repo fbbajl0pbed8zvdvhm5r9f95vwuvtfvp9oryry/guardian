@@ -37,10 +37,6 @@ public class EntityRenderState {
     public Vec3 nameTagAttachment;
     @Nullable
     public List<EntityRenderState.LeashState> leashStates;
-    @Nullable
-    public HitboxesRenderState hitboxesRenderState;
-    @Nullable
-    public ServerHitboxesRenderState serverHitboxesRenderState;
     public float shadowRadius;
     public final List<EntityRenderState.ShadowPiece> shadowPieces = new ArrayList<>();
 

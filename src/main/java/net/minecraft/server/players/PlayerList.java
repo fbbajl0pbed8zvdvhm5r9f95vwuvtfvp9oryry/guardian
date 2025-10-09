@@ -70,6 +70,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.notifications.NotificationService;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerStatsCounter;
@@ -164,6 +165,7 @@ public abstract class PlayerList {
             GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), serverGamePacketListenerImpl),
             serverGamePacketListenerImpl
         );
+        serverGamePacketListenerImpl.suspendFlushing();
         GameRules gameRules = serverLevel.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
         boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
@@ -219,6 +221,7 @@ public abstract class PlayerList {
         this.sendActivePlayerEffects(serverPlayer);
         serverPlayer.initInventoryMenu();
         this.server.notificationManager().playerJoined(serverPlayer);
+        serverGamePacketListenerImpl.resumeFlushing();
     }
 
     protected void updateEntireScoreboard(ServerScoreboard serverScoreboard, ServerPlayer serverPlayer) {
@@ -471,8 +474,8 @@ public abstract class PlayerList {
     }
 
     public void sendPlayerPermissionLevel(ServerPlayer serverPlayer) {
-        int i = this.server.getProfilePermissions(serverPlayer.nameAndId());
-        this.sendPlayerPermissionLevel(serverPlayer, i);
+        LevelBasedPermissionSet levelBasedPermissionSet = this.server.getProfilePermissions(serverPlayer.nameAndId());
+        this.sendPlayerPermissionLevel(serverPlayer, levelBasedPermissionSet);
     }
 
     public void tick() {
@@ -544,11 +547,11 @@ public abstract class PlayerList {
         this.op(nameAndId, Optional.empty(), Optional.empty());
     }
 
-    public void op(NameAndId nameAndId, Optional<Integer> optional, Optional<Boolean> optional2) {
+    public void op(NameAndId nameAndId, Optional<LevelBasedPermissionSet> optional, Optional<Boolean> optional2) {
         this.ops
             .add(
                 new ServerOpListEntry(
-                    nameAndId, optional.orElse(this.server.operatorUserPermissionLevel()), optional2.orElse(this.ops.canBypassPlayerLimit(nameAndId))
+                    nameAndId, optional.orElse(this.server.operatorUserPermissions()), optional2.orElse(this.ops.canBypassPlayerLimit(nameAndId))
                 )
             );
         ServerPlayer serverPlayer = this.getPlayer(nameAndId.id());
@@ -566,17 +569,15 @@ public abstract class PlayerList {
         }
     }
 
-    private void sendPlayerPermissionLevel(ServerPlayer serverPlayer, int i) {
+    private void sendPlayerPermissionLevel(ServerPlayer serverPlayer, LevelBasedPermissionSet levelBasedPermissionSet) {
         if (serverPlayer.connection != null) {
-            byte b;
-            if (i <= 0) {
-                b = 24;
-            } else if (i >= 4) {
-                b = 28;
-            } else {
-                b = (byte)(24 + i);
-            }
-
+            byte b = switch (levelBasedPermissionSet.level()) {
+                case ALL -> 24;
+                case MODERATORS -> 25;
+                case GAMEMASTERS -> 26;
+                case ADMINS -> 24;
+                case OWNERS -> 28;
+            };
             serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, b));
         }
 

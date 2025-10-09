@@ -5,34 +5,30 @@ import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
 import java.util.Date;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class PendingInvite extends ValueObject {
+public record PendingInvite(String invitationId, String realmName, String realmOwnerName, UUID realmOwnerUuid, Date date) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public String invitationId;
-    public String realmName;
-    public String realmOwnerName;
-    public UUID realmOwnerUuid;
-    public Date date;
 
+    @Nullable
     public static PendingInvite parse(JsonObject jsonObject) {
-        PendingInvite pendingInvite = new PendingInvite();
-
         try {
-            pendingInvite.invitationId = JsonUtils.getStringOr("invitationId", jsonObject, "");
-            pendingInvite.realmName = JsonUtils.getStringOr("worldName", jsonObject, "");
-            pendingInvite.realmOwnerName = JsonUtils.getStringOr("worldOwnerName", jsonObject, "");
-            pendingInvite.realmOwnerUuid = JsonUtils.getUuidOr("worldOwnerUuid", jsonObject, Util.NIL_UUID);
-            pendingInvite.date = JsonUtils.getDateOr("date", jsonObject);
+            return new PendingInvite(
+                JsonUtils.getStringOr("invitationId", jsonObject, ""),
+                JsonUtils.getStringOr("worldName", jsonObject, ""),
+                JsonUtils.getStringOr("worldOwnerName", jsonObject, ""),
+                JsonUtils.getUuidOr("worldOwnerUuid", jsonObject, Util.NIL_UUID),
+                JsonUtils.getDateOr("date", jsonObject)
+            );
         } catch (Exception exception) {
-            LOGGER.error("Could not parse PendingInvite: {}", exception.getMessage());
+            LOGGER.error("Could not parse PendingInvite", exception);
+            return null;
         }
-
-        return pendingInvite;
     }
 }
 

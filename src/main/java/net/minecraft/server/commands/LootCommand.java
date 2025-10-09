@@ -55,7 +55,7 @@ public class LootCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register(
             addTargets(
-                Commands.literal("loot").requires(Commands.hasPermission(2)),
+                Commands.literal("loot").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)),
                 (argumentBuilder, dropConsumer) -> argumentBuilder.then(
                         Commands.literal("fish")
                             .then(

@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
@@ -33,11 +32,6 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     public SubmitNodeCollection order(int i) {
         return this.submitsPerOrder.computeIfAbsent(i, ix -> new SubmitNodeCollection(this));
-    }
-
-    @Override
-    public void submitHitbox(PoseStack poseStack, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState) {
-        this.order(0).submitHitbox(poseStack, entityRenderState, hitboxesRenderState);
     }
 
     @Override
@@ -180,10 +174,6 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     @Environment(EnvType.CLIENT)
     public record FlameSubmit(PoseStack.Pose pose, EntityRenderState entityRenderState, Quaternionf rotation) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record HitboxSubmit(Matrix4f pose, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState) {
     }
 
     @Environment(EnvType.CLIENT)

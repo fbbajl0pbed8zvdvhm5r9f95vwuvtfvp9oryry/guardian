@@ -82,6 +82,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.RandomSequences;
 import net.minecraft.world.TickRateManager;
@@ -133,6 +134,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.storage.EntityStorage;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
@@ -450,7 +452,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             Profiler.get().push("scheduledFunctions");
             this.serverLevelData.getScheduledEvents().tick(this.server, l);
             Profiler.get().pop();
-            if (this.serverLevelData.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
+            if (this.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
                 this.setDayTime(this.levelData.getDayTime() + 1L);
             }
         }
@@ -458,6 +460,10 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     public void setDayTime(long l) {
         this.serverLevelData.setDayTime(l);
+    }
+
+    public long getDayCount() {
+        return this.getDayTime() / 24000L;
     }
 
     public void tickCustomSpawners(boolean bl) {
@@ -657,6 +663,21 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     public ServerWaypointManager getWaypointManager() {
         return this.waypointManager;
+    }
+
+    @Override
+    public DifficultyInstance getCurrentDifficultyAt(BlockPos blockPos) {
+        long l = 0L;
+        float f = 0.0F;
+        ChunkAccess chunkAccess = this.getChunk(
+            SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()), ChunkStatus.FULL, false
+        );
+        if (chunkAccess != null) {
+            l = chunkAccess.getInhabitedTime();
+            f = this.getMoonBrightness();
+        }
+
+        return new DifficultyInstance(this.getDifficulty(), this.getDayTime(), l, f);
     }
 
     private void advanceWeatherCycle() {
@@ -1652,7 +1673,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     public void startTickingChunk(LevelChunk levelChunk) {
-        levelChunk.unpackTicks(this.getLevelData().getGameTime());
+        levelChunk.unpackTicks(this.getGameTime());
     }
 
     public void onStructureStartsAvailable(ChunkAccess chunkAccess) {
@@ -1679,7 +1700,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     public boolean isSpawningMonsters() {
-        return this.server.isSpawningMonsters();
+        return this.getLevelData().getDifficulty() != Difficulty.PEACEFUL
+            && this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+            && this.getGameRules().getBoolean(GameRules.RULE_SPAWN_MONSTERS);
     }
 
     @Override
@@ -1737,7 +1760,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     public RandomSource getRandomSequence(ResourceLocation resourceLocation) {
-        return this.randomSequences.get(resourceLocation);
+        return this.randomSequences.get(resourceLocation, this.getSeed());
     }
 
     public RandomSequences getRandomSequences() {
@@ -1768,6 +1791,22 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     public LevelDebugSynchronizers debugSynchronizers() {
         return this.debugSynchronizers;
+    }
+
+    public boolean isAllowedToEnterPortal(Level level) {
+        return level.dimension() == Level.NETHER ? this.getGameRules().getBoolean(GameRules.RULE_ALLOW_NETHER) : true;
+    }
+
+    public boolean isPvpAllowed() {
+        return this.getGameRules().getBoolean(GameRules.RULE_PVP);
+    }
+
+    public boolean isCommandBlockEnabled() {
+        return this.getGameRules().getBoolean(GameRules.RULE_COMMAND_BLOCKS_ENABLED);
+    }
+
+    public boolean isSpawnerBlockEnabled() {
+        return this.getGameRules().getBoolean(GameRules.RULE_SPAWNER_BLOCKS_ENABLED);
     }
 
     final class EntityCallbacks implements LevelCallback<Entity> {

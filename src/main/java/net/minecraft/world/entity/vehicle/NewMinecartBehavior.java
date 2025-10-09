@@ -239,7 +239,8 @@ public class NewMinecartBehavior extends MinecartBehavior {
                 this.minecart.resetFallDistance();
                 this.minecart.setOldPosAndRot();
                 if (blockState.is(Blocks.ACTIVATOR_RAIL)) {
-                    this.minecart.activateMinecart(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockState.getValue(PoweredRailBlock.POWERED));
+                    this.minecart
+                        .activateMinecart(serverLevel, blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockState.getValue(PoweredRailBlock.POWERED));
                 }
 
                 RailShape railShape = blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty());

@@ -4,9 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,8 +23,7 @@ public abstract class RenderStateShard {
     protected final String name;
     private final Runnable setupState;
     private final Runnable clearState;
-    protected static final RenderStateShard.TextureStateShard BLOCK_SHEET_MIPPED = new RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_BLOCKS, true);
-    protected static final RenderStateShard.TextureStateShard BLOCK_SHEET = new RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false);
+    protected static final RenderStateShard.TextureStateShard BLOCK_SHEET = new RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_BLOCKS);
     protected static final RenderStateShard.EmptyTextureStateShard NO_TEXTURE = new RenderStateShard.EmptyTextureStateShard();
     protected static final RenderStateShard.TexturingStateShard DEFAULT_TEXTURING = new RenderStateShard.TexturingStateShard(
         "default_texturing", () -> {}, () -> {}
@@ -80,7 +77,6 @@ public abstract class RenderStateShard {
         RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getItemEntityTarget();
         return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
     });
-    protected static final RenderStateShard.LineStateShard DEFAULT_LINE = new RenderStateShard.LineStateShard(OptionalDouble.of(1.0));
 
     public RenderStateShard(String string, Runnable runnable, Runnable runnable2) {
         this.name = string;
@@ -167,47 +163,19 @@ public abstract class RenderStateShard {
     }
 
     @Environment(EnvType.CLIENT)
-    protected static class LineStateShard extends RenderStateShard {
-        private final OptionalDouble width;
-
-        public LineStateShard(OptionalDouble optionalDouble) {
-            super("line_width", () -> {
-                if (!Objects.equals(optionalDouble, OptionalDouble.of(1.0))) {
-                    if (optionalDouble.isPresent()) {
-                        RenderSystem.lineWidth((float)optionalDouble.getAsDouble());
-                    } else {
-                        RenderSystem.lineWidth(Math.max(2.5F, Minecraft.getInstance().getWindow().getWidth() / 1920.0F * 2.5F));
-                    }
-                }
-            }, () -> {
-                if (!Objects.equals(optionalDouble, OptionalDouble.of(1.0))) {
-                    RenderSystem.lineWidth(1.0F);
-                }
-            });
-            this.width = optionalDouble;
-        }
-
-        @Override
-        public String toString() {
-            return this.name + "[" + (this.width.isPresent() ? this.width.getAsDouble() : "window_scale") + "]";
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     protected static class MultiTextureStateShard extends RenderStateShard.EmptyTextureStateShard {
         private final Optional<ResourceLocation> cutoutTexture;
 
-        MultiTextureStateShard(List<RenderStateShard.MultiTextureStateShard.Entry> list) {
+        MultiTextureStateShard(List<ResourceLocation> list) {
             super(() -> {
                 for (int i = 0; i < list.size(); i++) {
-                    RenderStateShard.MultiTextureStateShard.Entry entry = list.get(i);
+                    ResourceLocation resourceLocation = list.get(i);
                     TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-                    AbstractTexture abstractTexture = textureManager.getTexture(entry.id);
-                    abstractTexture.setUseMipmaps(entry.mipmap);
-                    RenderSystem.setShaderTexture(i, abstractTexture.getTextureView());
+                    AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
+                    RenderSystem.setShaderTexture(i, abstractTexture.getTextureView(), abstractTexture.getSampler());
                 }
             }, () -> {});
-            this.cutoutTexture = list.isEmpty() ? Optional.empty() : Optional.of(list.getFirst().id);
+            this.cutoutTexture = list.isEmpty() ? Optional.empty() : Optional.of(list.getFirst());
         }
 
         @Override
@@ -221,20 +189,16 @@ public abstract class RenderStateShard {
 
         @Environment(EnvType.CLIENT)
         public static final class Builder {
-            private final ImmutableList.Builder<RenderStateShard.MultiTextureStateShard.Entry> builder = new ImmutableList.Builder<>();
+            private final ImmutableList.Builder<ResourceLocation> builder = new ImmutableList.Builder<>();
 
-            public RenderStateShard.MultiTextureStateShard.Builder add(ResourceLocation resourceLocation, boolean bl) {
-                this.builder.add(new RenderStateShard.MultiTextureStateShard.Entry(resourceLocation, bl));
+            public RenderStateShard.MultiTextureStateShard.Builder add(ResourceLocation resourceLocation) {
+                this.builder.add(resourceLocation);
                 return this;
             }
 
             public RenderStateShard.MultiTextureStateShard build() {
                 return new RenderStateShard.MultiTextureStateShard(this.builder.build());
             }
-        }
-
-        @Environment(EnvType.CLIENT)
-        record Entry(ResourceLocation id, boolean mipmap) {
         }
     }
 
@@ -277,22 +241,19 @@ public abstract class RenderStateShard {
     @Environment(EnvType.CLIENT)
     protected static class TextureStateShard extends RenderStateShard.EmptyTextureStateShard {
         private final Optional<ResourceLocation> texture;
-        private final boolean mipmap;
 
-        public TextureStateShard(ResourceLocation resourceLocation, boolean bl) {
+        public TextureStateShard(ResourceLocation resourceLocation) {
             super(() -> {
                 TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                 AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
-                abstractTexture.setUseMipmaps(bl);
-                RenderSystem.setShaderTexture(0, abstractTexture.getTextureView());
+                RenderSystem.setShaderTexture(0, abstractTexture.getTextureView(), abstractTexture.getSampler());
             }, () -> {});
             this.texture = Optional.of(resourceLocation);
-            this.mipmap = bl;
         }
 
         @Override
         public String toString() {
-            return this.name + "[" + this.texture + "(mipmap=" + this.mipmap + ")]";
+            return this.name + "[" + this.texture + "]";
         }
 
         @Override

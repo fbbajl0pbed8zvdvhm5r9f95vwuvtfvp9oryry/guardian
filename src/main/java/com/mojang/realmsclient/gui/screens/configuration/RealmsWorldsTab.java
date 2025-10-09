@@ -52,10 +52,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
                     Component.translatable("mco.configure.world.buttons.options"),
                     button -> minecraft.setScreen(
                         new RealmsSlotOptionsScreen(
-                            realmsConfigureWorldScreen,
-                            realmsServer.slots.get(realmsServer.activeSlot).clone(),
-                            realmsServer.worldType,
-                            realmsServer.activeSlot
+                            realmsConfigureWorldScreen, realmsServer.slots.get(realmsServer.activeSlot).copy(), realmsServer.worldType, realmsServer.activeSlot
                         )
                     )
                 )
@@ -65,7 +62,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
         this.backupButton = rowHelper3.addChild(
             Button.builder(
                     Component.translatable("mco.configure.world.backup"),
-                    button -> minecraft.setScreen(new RealmsBackupScreen(realmsConfigureWorldScreen, realmsServer.clone(), realmsServer.activeSlot))
+                    button -> minecraft.setScreen(new RealmsBackupScreen(realmsConfigureWorldScreen, realmsServer.copy(), realmsServer.activeSlot))
                 )
                 .bounds(0, 0, 150, 20)
                 .build()
@@ -89,7 +86,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
                 .setScreen(
                     RealmsResetWorldScreen.forResetSlot(
                         this.configurationScreen,
-                        this.serverData.clone(),
+                        this.serverData.copy(),
                         () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.configurationScreen.getNewScreen()))
                     )
                 );
@@ -97,7 +94,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
     }
 
     private void templateSelectionCallback(@Nullable WorldTemplate worldTemplate) {
-        if (worldTemplate != null && WorldTemplate.WorldTemplateType.MINIGAME == worldTemplate.type) {
+        if (worldTemplate != null && WorldTemplate.WorldTemplateType.MINIGAME == worldTemplate.type()) {
             this.configurationScreen.stateChanged();
             RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.configurationScreen.getNewScreen();
             this.minecraft

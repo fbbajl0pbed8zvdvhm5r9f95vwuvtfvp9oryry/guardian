@@ -51,7 +51,6 @@ import net.minecraft.world.item.enchantment.providers.TradeRebalanceEnchantmentP
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -1327,7 +1326,7 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             ItemCost itemCost = new ItemCost(Items.EMERALD, this.value);
             ItemStack itemStack = new ItemStack(this.item);
             if (itemStack.is(ItemTags.DYEABLE)) {
@@ -1376,7 +1375,7 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             return new MerchantOffer(this.itemStack, new ItemStack(Items.EMERALD, this.emeraldAmount), this.maxUses, this.villagerXp, this.priceMultiplier);
         }
     }
@@ -1399,7 +1398,7 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             if (entity instanceof VillagerDataHolder villagerDataHolder) {
                 ResourceKey<VillagerType> resourceKey = villagerDataHolder.getVillagerData().type().unwrapKey().orElse(null);
                 if (resourceKey == null) {
@@ -1432,9 +1431,8 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
-            Optional<Holder<Enchantment>> optional = entity.level()
-                .registryAccess()
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
+            Optional<Holder<Enchantment>> optional = serverLevel.registryAccess()
                 .lookupOrThrow(Registries.ENCHANTMENT)
                 .getRandomElementOf(this.tradeableEnchantments, randomSource);
             int l;
@@ -1483,9 +1481,9 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             int i = 5 + randomSource.nextInt(15);
-            RegistryAccess registryAccess = entity.level().registryAccess();
+            RegistryAccess registryAccess = serverLevel.registryAccess();
             Optional<HolderSet.Named<Enchantment>> optional = registryAccess.lookupOrThrow(Registries.ENCHANTMENT).get(EnchantmentTags.ON_TRADED_EQUIPMENT);
             ItemStack itemStack = EnchantmentHelper.enchantItem(randomSource, new ItemStack(this.itemStack.getItem()), i, registryAccess, optional);
             int j = Math.min(this.baseEmeraldCost + i, 64);
@@ -1499,14 +1497,14 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             return null;
         }
     }
 
     public interface ItemListing {
         @Nullable
-        MerchantOffer getOffer(Entity entity, RandomSource randomSource);
+        MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource);
     }
 
     static class ItemsAndEmeraldsToItems implements VillagerTrades.ItemListing {
@@ -1544,16 +1542,15 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             ItemStack itemStack = this.toItem.copy();
-            Level level = entity.level();
             this.enchantmentProvider
                 .ifPresent(
                     resourceKey -> EnchantmentHelper.enchantItemFromProvider(
                         itemStack,
-                        level.registryAccess(),
+                        serverLevel.registryAccess(),
                         (ResourceKey<EnchantmentProvider>)resourceKey,
-                        level.getCurrentDifficultyAt(entity.blockPosition()),
+                        serverLevel.getCurrentDifficultyAt(entity.blockPosition()),
                         randomSource
                     )
                 );
@@ -1610,16 +1607,15 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             ItemStack itemStack = this.itemStack.copy();
-            Level level = entity.level();
             this.enchantmentProvider
                 .ifPresent(
                     resourceKey -> EnchantmentHelper.enchantItemFromProvider(
                         itemStack,
-                        level.registryAccess(),
+                        serverLevel.registryAccess(),
                         (ResourceKey<EnchantmentProvider>)resourceKey,
-                        level.getCurrentDifficultyAt(entity.blockPosition()),
+                        serverLevel.getCurrentDifficultyAt(entity.blockPosition()),
                         randomSource
                     )
                 );
@@ -1644,7 +1640,7 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
             itemStack.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, this.effects);
             return new MerchantOffer(new ItemCost(Items.EMERALD), itemStack, 12, this.xp, this.priceMultiplier);
@@ -1673,11 +1669,11 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             ItemCost itemCost = new ItemCost(Items.EMERALD, this.emeraldCost);
             List<Holder<Potion>> list = BuiltInRegistries.POTION
                 .listElements()
-                .filter(reference -> !reference.value().getEffects().isEmpty() && entity.level().potionBrewing().isBrewablePotion(reference))
+                .filter(reference -> !reference.value().getEffects().isEmpty() && serverLevel.potionBrewing().isBrewablePotion(reference))
                 .collect(Collectors.toList());
             Holder<Potion> holder = Util.getRandom(list, randomSource);
             ItemStack itemStack = new ItemStack(this.toItem.getItem(), this.toCount);
@@ -1707,20 +1703,16 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
-            if (entity.level() instanceof ServerLevel serverLevel) {
-                BlockPos blockPos = serverLevel.findNearestMapStructure(this.destination, entity.blockPosition(), 100, true);
-                if (blockPos != null) {
-                    ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
-                    MapItem.renderBiomePreviewMap(serverLevel, itemStack);
-                    MapItemSavedData.addTargetDecoration(itemStack, blockPos, "+", this.destinationType);
-                    itemStack.set(DataComponents.ITEM_NAME, Component.translatable(this.displayName));
-                    return new MerchantOffer(
-                        new ItemCost(Items.EMERALD, this.emeraldCost), Optional.of(new ItemCost(Items.COMPASS)), itemStack, this.maxUses, this.villagerXp, 0.2F
-                    );
-                } else {
-                    return null;
-                }
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
+            BlockPos blockPos = serverLevel.findNearestMapStructure(this.destination, entity.blockPosition(), 100, true);
+            if (blockPos != null) {
+                ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
+                MapItem.renderBiomePreviewMap(serverLevel, itemStack);
+                MapItemSavedData.addTargetDecoration(itemStack, blockPos, "+", this.destinationType);
+                itemStack.set(DataComponents.ITEM_NAME, Component.translatable(this.displayName));
+                return new MerchantOffer(
+                    new ItemCost(Items.EMERALD, this.emeraldCost), Optional.of(new ItemCost(Items.COMPASS)), itemStack, this.maxUses, this.villagerXp, 0.2F
+                );
             } else {
                 return null;
             }
@@ -1737,7 +1729,7 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource randomSource) {
+        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             if (entity instanceof VillagerDataHolder villagerDataHolder) {
                 ResourceKey<VillagerType> resourceKey = villagerDataHolder.getVillagerData().type().unwrapKey().orElse(null);
                 if (resourceKey == null) {
@@ -1745,7 +1737,7 @@ public class VillagerTrades {
                 }
 
                 VillagerTrades.ItemListing itemListing = this.trades.get(resourceKey);
-                return itemListing == null ? null : itemListing.getOffer(entity, randomSource);
+                return itemListing == null ? null : itemListing.getOffer(serverLevel, entity, randomSource);
             } else {
                 return null;
             }

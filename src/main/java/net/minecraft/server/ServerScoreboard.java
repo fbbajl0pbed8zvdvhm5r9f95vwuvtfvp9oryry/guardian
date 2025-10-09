@@ -15,8 +15,6 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
@@ -27,18 +25,26 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.ScoreboardSaveData;
 
 public class ServerScoreboard extends Scoreboard {
-    public static final SavedDataType<ScoreboardSaveData> TYPE = new SavedDataType<>(
-        "scoreboard", context -> context.levelOrThrow().getScoreboard().createData(), context -> {
-            ServerScoreboard serverScoreboard = context.levelOrThrow().getScoreboard();
-            return ScoreboardSaveData.Packed.CODEC.xmap(serverScoreboard::createData, ScoreboardSaveData::pack);
-        }, DataFixTypes.SAVED_DATA_SCOREBOARD
-    );
     private final MinecraftServer server;
     private final Set<Objective> trackedObjectives = Sets.newHashSet();
-    private final List<Runnable> dirtyListeners = Lists.newArrayList();
+    private boolean dirty;
 
     public ServerScoreboard(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
+    }
+
+    public void load(ScoreboardSaveData.Packed packed) {
+        packed.objectives().forEach(packedx -> this.loadObjective(packedx));
+        packed.scores().forEach(packedScore -> this.loadPlayerScore(packedScore));
+        packed.displaySlots().forEach((displaySlot, string) -> {
+            Objective objective = this.getObjective(string);
+            this.setDisplayObjective(displaySlot, objective);
+        });
+        packed.teams().forEach(packedx -> this.loadPlayerTeam(packedx));
+    }
+
+    private ScoreboardSaveData.Packed store() {
+        return new ScoreboardSaveData.Packed(this.packObjectives(), this.packPlayerScores(), this.packDisplaySlots(), this.packPlayerTeams());
     }
 
     @Override
@@ -180,13 +186,14 @@ public class ServerScoreboard extends Scoreboard {
         this.setDirty();
     }
 
-    public void addDirtyListener(Runnable runnable) {
-        this.dirtyListeners.add(runnable);
+    protected void setDirty() {
+        this.dirty = true;
     }
 
-    protected void setDirty() {
-        for (Runnable runnable : this.dirtyListeners) {
-            runnable.run();
+    public void storeToSaveDataIfDirty(ScoreboardSaveData scoreboardSaveData) {
+        if (this.dirty) {
+            this.dirty = false;
+            scoreboardSaveData.setData(this.store());
         }
     }
 
@@ -264,22 +271,10 @@ public class ServerScoreboard extends Scoreboard {
         return i;
     }
 
-    private ScoreboardSaveData createData() {
-        ScoreboardSaveData scoreboardSaveData = new ScoreboardSaveData(this);
-        this.addDirtyListener(scoreboardSaveData::setDirty);
-        return scoreboardSaveData;
-    }
-
-    private ScoreboardSaveData createData(ScoreboardSaveData.Packed packed) {
-        ScoreboardSaveData scoreboardSaveData = this.createData();
-        scoreboardSaveData.loadFrom(packed);
-        return scoreboardSaveData;
-    }
-
     private void updatePlayerWaypoint(String string) {
         ServerPlayer serverPlayer = this.server.getPlayerList().getPlayerByName(string);
-        if (serverPlayer != null && serverPlayer.level() instanceof ServerLevel serverLevel) {
-            serverLevel.getWaypointManager().remakeConnections(serverPlayer);
+        if (serverPlayer != null) {
+            serverPlayer.level().getWaypointManager().remakeConnections(serverPlayer);
         }
     }
 

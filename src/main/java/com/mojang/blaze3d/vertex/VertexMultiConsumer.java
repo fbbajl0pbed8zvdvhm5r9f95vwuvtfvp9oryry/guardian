@@ -51,6 +51,13 @@ public class VertexMultiConsumer {
         }
 
         @Override
+        public VertexConsumer setColor(int i) {
+            this.first.setColor(i);
+            this.second.setColor(i);
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv(float f, float g) {
             this.first.setUv(f, g);
             this.second.setUv(f, g);
@@ -75,6 +82,13 @@ public class VertexMultiConsumer {
         public VertexConsumer setNormal(float f, float g, float h) {
             this.first.setNormal(f, g, h);
             this.second.setNormal(f, g, h);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float f) {
+            this.first.setLineWidth(f);
+            this.second.setLineWidth(f);
             return this;
         }
 
@@ -118,6 +132,12 @@ public class VertexMultiConsumer {
         }
 
         @Override
+        public VertexConsumer setColor(int i) {
+            this.forEach(vertexConsumer -> vertexConsumer.setColor(i));
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv(float f, float g) {
             this.forEach(vertexConsumer -> vertexConsumer.setUv(f, g));
             return this;
@@ -138,6 +158,12 @@ public class VertexMultiConsumer {
         @Override
         public VertexConsumer setNormal(float f, float g, float h) {
             this.forEach(vertexConsumer -> vertexConsumer.setNormal(f, g, h));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float f) {
+            this.forEach(vertexConsumer -> vertexConsumer.setLineWidth(f));
             return this;
         }
 

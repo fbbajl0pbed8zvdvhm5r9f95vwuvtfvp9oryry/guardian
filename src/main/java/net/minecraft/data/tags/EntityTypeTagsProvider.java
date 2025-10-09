@@ -23,11 +23,16 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
                 EntityType.ZOMBIFIED_PIGLIN,
                 EntityType.ZOGLIN,
                 EntityType.DROWNED,
-                EntityType.HUSK
+                EntityType.HUSK,
+                EntityType.ZOMBIE_NAUTILUS
             );
         this.tag(EntityTypeTags.RAIDERS)
             .add(EntityType.EVOKER, EntityType.PILLAGER, EntityType.RAVAGER, EntityType.VINDICATOR, EntityType.ILLUSIONER, EntityType.WITCH);
         this.tag(EntityTypeTags.UNDEAD).addTag(EntityTypeTags.SKELETONS).addTag(EntityTypeTags.ZOMBIES).add(EntityType.WITHER).add(EntityType.PHANTOM);
+        this.tag(EntityTypeTags.BURN_IN_DAYLIGHT)
+            .addTag(EntityTypeTags.SKELETONS)
+            .add(EntityType.ZOMBIE, EntityType.ZOMBIE_HORSE, EntityType.ZOMBIE_VILLAGER, EntityType.DROWNED, EntityType.ZOMBIE_NAUTILUS)
+            .add(EntityType.PHANTOM);
         this.tag(EntityTypeTags.BEEHIVE_INHABITORS).add(EntityType.BEE);
         this.tag(EntityTypeTags.ARROWS).add(EntityType.ARROW, EntityType.SPECTRAL_ARROW);
         this.tag(EntityTypeTags.IMPACT_PROJECTILES)
@@ -68,7 +73,8 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
                 EntityType.TROPICAL_FISH,
                 EntityType.TADPOLE,
                 EntityType.ARMOR_STAND,
-                EntityType.COPPER_GOLEM
+                EntityType.COPPER_GOLEM,
+                EntityType.NAUTILUS
             );
         this.tag(EntityTypeTags.FROG_FOOD).add(EntityType.SLIME, EntityType.MAGMA_CUBE);
         this.tag(EntityTypeTags.FALL_DAMAGE_IMMUNE)
@@ -122,7 +128,9 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
             .add(EntityType.DOLPHIN)
             .add(EntityType.SQUID)
             .add(EntityType.GLOW_SQUID)
-            .add(EntityType.TADPOLE);
+            .add(EntityType.TADPOLE)
+            .add(EntityType.NAUTILUS)
+            .add(EntityType.ZOMBIE_NAUTILUS);
         this.tag(EntityTypeTags.ARTHROPOD)
             .add(EntityType.BEE)
             .add(EntityType.ENDERMITE)
@@ -144,7 +152,9 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
             .add(EntityType.DOLPHIN)
             .add(EntityType.SQUID)
             .add(EntityType.GLOW_SQUID)
-            .add(EntityType.TADPOLE);
+            .add(EntityType.TADPOLE)
+            .add(EntityType.NAUTILUS)
+            .add(EntityType.ZOMBIE_NAUTILUS);
         this.tag(EntityTypeTags.SENSITIVE_TO_IMPALING).addTag(EntityTypeTags.AQUATIC);
         this.tag(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS).addTag(EntityTypeTags.ARTHROPOD);
         this.tag(EntityTypeTags.SENSITIVE_TO_SMITE).addTag(EntityTypeTags.UNDEAD);
@@ -187,10 +197,13 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
                 EntityType.MULE,
                 EntityType.PIG,
                 EntityType.STRIDER,
-                EntityType.CAMEL
+                EntityType.CAMEL,
+                EntityType.NAUTILUS,
+                EntityType.ZOMBIE_NAUTILUS
             );
         this.tag(EntityTypeTags.CAN_EQUIP_HARNESS).add(EntityType.HAPPY_GHAST);
-        this.tag(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE);
+        this.tag(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE).add(EntityType.ZOMBIE_HORSE);
+        this.tag(EntityTypeTags.CAN_WEAR_NAUTILUS_ARMOR).add(EntityType.NAUTILUS, EntityType.ZOMBIE_NAUTILUS);
         this.tag(EntityTypeTags.FOLLOWABLE_FRIENDLY_MOBS)
             .add(
                 EntityType.ARMADILLO,
@@ -233,6 +246,7 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
             .add(EntityType.CREAKING);
         this.tag(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT).add(EntityType.COPPER_GOLEM);
         this.tag(EntityTypeTags.CANDIDATE_FOR_IRON_GOLEM_GIFT).add(EntityType.VILLAGER).addTag(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT);
+        this.tag(EntityTypeTags.NAUTILUS_HOSTILES).add(EntityType.PUFFERFISH);
     }
 }
 

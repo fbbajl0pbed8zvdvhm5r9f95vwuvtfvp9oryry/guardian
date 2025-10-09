@@ -5,6 +5,7 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.ScissorState;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
@@ -32,7 +33,7 @@ public class GlRenderPass implements RenderPass {
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
     private final ScissorState scissorState = new ScissorState();
     protected final HashMap<String, GpuBufferSlice> uniforms = new HashMap<>();
-    protected final HashMap<String, GpuTextureView> samplers = new HashMap<>();
+    protected final HashMap<String, GlRenderPass.TextureViewAndSampler> samplers = new HashMap<>();
     protected final Set<String> dirtyUniforms = new HashSet<>();
     protected int pushedDebugGroups;
 
@@ -80,11 +81,11 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void bindSampler(String string, @Nullable GpuTextureView gpuTextureView) {
-        if (gpuTextureView == null) {
+    public void bindTexture(String string, @Nullable GpuTextureView gpuTextureView, GpuSampler gpuSampler) {
+        if (gpuSampler == null) {
             this.samplers.remove(string);
         } else {
-            this.samplers.put(string, gpuTextureView);
+            this.samplers.put(string, new GlRenderPass.TextureViewAndSampler((GlTextureView)gpuTextureView, (GlSampler)gpuSampler));
         }
 
         this.dirtyUniforms.add(string);
@@ -195,6 +196,10 @@ public class GlRenderPass implements RenderPass {
             this.closed = true;
             this.encoder.finishRenderPass();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected record TextureViewAndSampler(GlTextureView view, GlSampler sampler) {
     }
 }
 

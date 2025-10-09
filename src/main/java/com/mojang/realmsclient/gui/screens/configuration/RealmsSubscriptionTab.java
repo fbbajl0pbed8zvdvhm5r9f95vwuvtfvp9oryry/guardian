@@ -97,8 +97,9 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
                 .build()
         );
         rowHelper.addChild(SpacerElement.height(2));
-        this.subscriptionInfo = rowHelper.addChild(new FocusableTextWidget(200, Component.empty(), font), LayoutSettings.defaults().alignHorizontallyCenter());
-        this.subscriptionInfo.setMaxWidth(200);
+        this.subscriptionInfo = rowHelper.addChild(
+            FocusableTextWidget.builder(Component.empty(), font).maxWidth(200).build(), LayoutSettings.defaults().alignHorizontallyCenter()
+        );
         this.subscriptionInfo.setCentered(false);
         this.updateData(realmsServer);
     }
@@ -117,9 +118,9 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
 
         try {
             Subscription subscription = realmsClient.subscriptionFor(l);
-            this.daysLeft = this.daysLeftPresentation(subscription.daysLeft);
-            this.startDate = localPresentation(subscription.startDate);
-            this.type = subscription.type;
+            this.daysLeft = this.daysLeftPresentation(subscription.daysLeft());
+            this.startDate = localPresentation(subscription.startDate());
+            this.type = subscription.type();
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't get subscription", realmsServiceException);
             this.minecraft.setScreen(this.configurationScreen.createErrorScreen(realmsServiceException));

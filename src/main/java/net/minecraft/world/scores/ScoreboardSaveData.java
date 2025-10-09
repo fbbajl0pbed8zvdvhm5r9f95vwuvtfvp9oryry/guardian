@@ -2,50 +2,44 @@ package net.minecraft.world.scores;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 public class ScoreboardSaveData extends SavedData {
-    public static final String FILE_ID = "scoreboard";
-    private final Scoreboard scoreboard;
+    public static final SavedDataType<ScoreboardSaveData> TYPE = new SavedDataType<>(
+        "scoreboard",
+        ScoreboardSaveData::new,
+        ScoreboardSaveData.Packed.CODEC.xmap(ScoreboardSaveData::new, ScoreboardSaveData::getData),
+        DataFixTypes.SAVED_DATA_SCOREBOARD
+    );
+    private ScoreboardSaveData.Packed data;
 
-    public ScoreboardSaveData(Scoreboard scoreboard) {
-        this.scoreboard = scoreboard;
+    private ScoreboardSaveData() {
+        this(ScoreboardSaveData.Packed.EMPTY);
     }
 
-    public void loadFrom(ScoreboardSaveData.Packed packed) {
-        packed.objectives().forEach(this.scoreboard::loadObjective);
-        packed.scores().forEach(this.scoreboard::loadPlayerScore);
-        packed.displaySlots().forEach((displaySlot, string) -> {
-            Objective objective = this.scoreboard.getObjective(string);
-            this.scoreboard.setDisplayObjective(displaySlot, objective);
-        });
-        packed.teams().forEach(this.scoreboard::loadPlayerTeam);
+    public ScoreboardSaveData(ScoreboardSaveData.Packed packed) {
+        this.data = packed;
     }
 
-    public ScoreboardSaveData.Packed pack() {
-        Map<DisplaySlot, String> map = new EnumMap<>(DisplaySlot.class);
+    public ScoreboardSaveData.Packed getData() {
+        return this.data;
+    }
 
-        for (DisplaySlot displaySlot : DisplaySlot.values()) {
-            Objective objective = this.scoreboard.getDisplayObjective(displaySlot);
-            if (objective != null) {
-                map.put(displaySlot, objective.getName());
-            }
+    public void setData(ScoreboardSaveData.Packed packed) {
+        if (!packed.equals(this.data)) {
+            this.data = packed;
+            this.setDirty();
         }
-
-        return new ScoreboardSaveData.Packed(
-            this.scoreboard.getObjectives().stream().map(Objective::pack).toList(),
-            this.scoreboard.packPlayerScores(),
-            map,
-            this.scoreboard.getPlayerTeams().stream().map(PlayerTeam::pack).toList()
-        );
     }
 
     public record Packed(
         List<Objective.Packed> objectives, List<Scoreboard.PackedScore> scores, Map<DisplaySlot, String> displaySlots, List<PlayerTeam.Packed> teams
     ) {
+        public static final ScoreboardSaveData.Packed EMPTY = new ScoreboardSaveData.Packed(List.of(), List.of(), Map.of(), List.of());
         public static final Codec<ScoreboardSaveData.Packed> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Objective.Packed.CODEC.listOf().optionalFieldOf("Objectives", List.of()).forGetter(ScoreboardSaveData.Packed::objectives),

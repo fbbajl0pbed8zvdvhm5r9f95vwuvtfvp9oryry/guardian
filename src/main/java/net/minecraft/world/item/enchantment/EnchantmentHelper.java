@@ -208,6 +208,17 @@ public class EnchantmentHelper {
         }
     }
 
+    public static void doLungeEffects(ServerLevel serverLevel, Entity entity) {
+        if (entity instanceof LivingEntity livingEntity) {
+            runIterationOnItem(
+                entity.getWeaponItem(),
+                EquipmentSlot.MAINHAND,
+                livingEntity,
+                (holder, i, enchantedItemInUse) -> holder.value().doLunge(serverLevel, i, enchantedItemInUse, entity)
+            );
+        }
+    }
+
     public static void doPostAttackEffectsWithItemSource(ServerLevel serverLevel, Entity entity, DamageSource damageSource, @Nullable ItemStack itemStack) {
         doPostAttackEffectsWithItemSourceOnBreak(serverLevel, entity, damageSource, itemStack, null);
     }

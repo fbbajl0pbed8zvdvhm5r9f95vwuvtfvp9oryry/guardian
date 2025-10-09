@@ -50,6 +50,10 @@ import net.minecraft.server.jsonrpc.IncomingRpcMethods;
 import net.minecraft.server.jsonrpc.OutgoingRpcMethod;
 import net.minecraft.server.jsonrpc.OutgoingRpcMethods;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionCheckTypes;
+import net.minecraft.server.permissions.PermissionTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.StatType;
@@ -334,6 +338,10 @@ public class BuiltInRegistries {
         Registries.INPUT_CONTROL_TYPE, InputControlTypes::bootstrap
     );
     public static final Registry<MapCodec<? extends DialogBody>> DIALOG_BODY_TYPE = registerSimple(Registries.DIALOG_BODY_TYPE, DialogBodyTypes::bootstrap);
+    public static final Registry<MapCodec<? extends Permission>> PERMISSION_TYPE = registerSimple(Registries.PERMISSION_TYPE, PermissionTypes::bootstrap);
+    public static final Registry<MapCodec<? extends PermissionCheck>> PERMISSION_CHECK_TYPE = registerSimple(
+        Registries.PERMISSION_CHECK_TYPE, PermissionCheckTypes::bootstrap
+    );
     public static final Registry<Consumer<GameTestHelper>> TEST_FUNCTION = registerSimple(Registries.TEST_FUNCTION, BuiltinTestFunctions::bootstrap);
     public static final Registry<? extends Registry<?>> REGISTRY = WRITABLE_REGISTRY;
 

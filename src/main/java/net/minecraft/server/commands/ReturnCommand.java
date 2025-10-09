@@ -20,7 +20,7 @@ public class ReturnCommand {
     public static <T extends ExecutionCommandSource<T>> void register(CommandDispatcher<T> commandDispatcher) {
         commandDispatcher.register(
             LiteralArgumentBuilder.<T>literal("return")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     RequiredArgumentBuilder.<T, Integer>argument("value", IntegerArgumentType.integer())
                         .executes(new ReturnCommand.ReturnValueCustomExecutor<>())

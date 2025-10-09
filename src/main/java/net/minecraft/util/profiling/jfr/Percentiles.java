@@ -19,6 +19,10 @@ public class Percentiles {
         return ls.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(ls));
     }
 
+    public static Map<Integer, Double> evaluate(int[] is) {
+        return is.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(is));
+    }
+
     public static Map<Integer, Double> evaluate(double[] ds) {
         return ds.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(ds));
     }

@@ -1,6 +1,10 @@
 package com.mojang.blaze3d.buffers;
 
 import com.mojang.blaze3d.DontObfuscate;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,10 +21,11 @@ public abstract class GpuBuffer implements AutoCloseable {
     public static final int USAGE_INDEX = 64;
     public static final int USAGE_UNIFORM = 128;
     public static final int USAGE_UNIFORM_TEXEL_BUFFER = 256;
+    @GpuBuffer.Usage
     private final int usage;
     private final int size;
 
-    public GpuBuffer(int i, int j) {
+    public GpuBuffer(@GpuBuffer.Usage int i, int j) {
         this.size = j;
         this.usage = i;
     }
@@ -29,6 +34,7 @@ public abstract class GpuBuffer implements AutoCloseable {
         return this.size;
     }
 
+    @GpuBuffer.Usage
     public int usage() {
         return this.usage;
     }
@@ -57,6 +63,12 @@ public abstract class GpuBuffer implements AutoCloseable {
 
         @Override
         void close();
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Environment(EnvType.CLIENT)
+    public @interface Usage {
     }
 }
 

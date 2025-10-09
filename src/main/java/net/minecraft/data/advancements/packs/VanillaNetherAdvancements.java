@@ -328,6 +328,7 @@ public class VanillaNetherAdvancements implements AdvancementSubProvider {
                         .and(MobEffects.WEAVING)
                         .and(MobEffects.TRIAL_OMEN)
                         .and(MobEffects.RAID_OMEN)
+                        .and(MobEffects.BREATH_OF_THE_NAUTILUS)
                 )
             )
             .save(consumer, "nether/all_effects");

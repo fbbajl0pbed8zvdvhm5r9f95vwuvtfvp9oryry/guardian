@@ -71,6 +71,8 @@ import net.minecraft.world.entity.animal.horse.Mule;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.animal.horse.ZombieHorse;
+import net.minecraft.world.entity.animal.nautilus.Nautilus;
+import net.minecraft.world.entity.animal.nautilus.ZombieNautilus;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -725,6 +727,14 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "mule",
         EntityType.Builder.of(Mule::new, MobCategory.CREATURE).sized(1.3964844F, 1.6F).eyeHeight(1.52F).passengerAttachments(1.2125F).clientTrackingRange(8)
     );
+    public static final EntityType<Nautilus> NAUTILUS = register(
+        "nautilus",
+        EntityType.Builder.of(Nautilus::new, MobCategory.WATER_CREATURE)
+            .sized(0.875F, 0.95F)
+            .passengerAttachments(1.1375F)
+            .eyeHeight(0.2751F)
+            .clientTrackingRange(10)
+    );
     public static final EntityType<Boat> OAK_BOAT = register(
         "oak_boat",
         EntityType.Builder.of(boatFactory(() -> Items.OAK_BOAT), MobCategory.MISC)
@@ -1134,11 +1144,21 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<ZombieHorse> ZOMBIE_HORSE = register(
         "zombie_horse",
-        EntityType.Builder.of(ZombieHorse::new, MobCategory.CREATURE)
+        EntityType.Builder.of(ZombieHorse::new, MobCategory.MONSTER)
             .sized(1.3964844F, 1.6F)
             .eyeHeight(1.52F)
             .passengerAttachments(1.31875F)
             .clientTrackingRange(10)
+            .notInPeaceful()
+    );
+    public static final EntityType<ZombieNautilus> ZOMBIE_NAUTILUS = register(
+        "zombie_nautilus",
+        EntityType.Builder.of(ZombieNautilus::new, MobCategory.MONSTER)
+            .sized(0.875F, 0.95F)
+            .passengerAttachments(1.1375F)
+            .eyeHeight(0.2751F)
+            .clientTrackingRange(10)
+            .notInPeaceful()
     );
     public static final EntityType<ZombieVillager> ZOMBIE_VILLAGER = register(
         "zombie_villager",

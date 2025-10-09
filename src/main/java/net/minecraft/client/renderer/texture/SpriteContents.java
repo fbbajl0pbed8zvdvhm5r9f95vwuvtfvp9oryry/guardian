@@ -34,6 +34,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int MAX_ANIMATED_MIP_LEVELS = 2;
     final ResourceLocation name;
     final int width;
     final int height;
@@ -42,9 +43,10 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     @Nullable
     private final SpriteContents.AnimatedTexture animatedTexture;
     private final List<MetadataSectionType.WithValue<?>> additionalMetadata;
+    private final boolean darkenedCutoutMipmap;
 
     public SpriteContents(ResourceLocation resourceLocation, FrameSize frameSize, NativeImage nativeImage) {
-        this(resourceLocation, frameSize, nativeImage, Optional.empty(), List.of());
+        this(resourceLocation, frameSize, nativeImage, Optional.empty(), List.of(), false);
     }
 
     public SpriteContents(
@@ -52,7 +54,8 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         FrameSize frameSize,
         NativeImage nativeImage,
         Optional<AnimationMetadataSection> optional,
-        List<MetadataSectionType.WithValue<?>> list
+        List<MetadataSectionType.WithValue<?>> list,
+        boolean bl
     ) {
         this.name = resourceLocation;
         this.width = frameSize.width();
@@ -64,11 +67,12 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
             .orElse(null);
         this.originalImage = nativeImage;
         this.byMipLevel = new NativeImage[]{this.originalImage};
+        this.darkenedCutoutMipmap = bl;
     }
 
     public void increaseMipLevel(int i) {
         try {
-            this.byMipLevel = MipmapGenerator.generateMipLevels(this.byMipLevel, i);
+            this.byMipLevel = MipmapGenerator.generateMipLevels(this.byMipLevel, i, this.darkenedCutoutMipmap);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Generating mipmaps for frame");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Frame being iterated");
@@ -142,11 +146,11 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         return list.size() <= 1 ? null : new SpriteContents.AnimatedTexture(List.copyOf(list), k, animationMetadataSection.interpolatedFrames());
     }
 
-    void upload(int i, int j, int k, int l, NativeImage[] nativeImages, GpuTexture gpuTexture) {
-        for (int m = 0; m < this.byMipLevel.length; m++) {
+    void upload(int i, int j, int k, int l, NativeImage[] nativeImages, GpuTexture gpuTexture, int m) {
+        for (int n = 0; n < Math.min(this.byMipLevel.length, m); n++) {
             RenderSystem.getDevice()
                 .createCommandEncoder()
-                .writeToTexture(gpuTexture, nativeImages[m], m, 0, i >> m, j >> m, this.width >> m, this.height >> m, k >> m, l >> m);
+                .writeToTexture(gpuTexture, nativeImages[n], n, 0, i >> n, j >> n, this.width >> n, this.height >> n, k >> n, l >> n);
         }
     }
 
@@ -212,7 +216,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         if (this.animatedTexture != null) {
             this.animatedTexture.uploadFirstFrame(i, j, gpuTexture);
         } else {
-            this.upload(i, j, 0, 0, this.byMipLevel, gpuTexture);
+            this.upload(i, j, 0, 0, this.byMipLevel, gpuTexture, this.byMipLevel.length);
         }
     }
 
@@ -236,10 +240,10 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
             return i / this.frameRowSize;
         }
 
-        void uploadFrame(int i, int j, int k, GpuTexture gpuTexture) {
-            int l = this.getFrameX(k) * SpriteContents.this.width;
-            int m = this.getFrameY(k) * SpriteContents.this.height;
-            SpriteContents.this.upload(i, j, l, m, SpriteContents.this.byMipLevel, gpuTexture);
+        void uploadFrame(int i, int j, int k, GpuTexture gpuTexture, int l) {
+            int m = this.getFrameX(k) * SpriteContents.this.width;
+            int n = this.getFrameY(k) * SpriteContents.this.height;
+            SpriteContents.this.upload(i, j, m, n, SpriteContents.this.byMipLevel, gpuTexture, l);
         }
 
         public SpriteTicker createTicker() {
@@ -247,7 +251,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         }
 
         public void uploadFirstFrame(int i, int j, GpuTexture gpuTexture) {
-            this.uploadFrame(i, j, this.frames.get(0).index, gpuTexture);
+            this.uploadFrame(i, j, this.frames.get(0).index, gpuTexture, gpuTexture.getMipLevels());
         }
 
         public IntStream getUniqueFrames() {
@@ -292,7 +296,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
                     }
                 }
 
-                SpriteContents.this.upload(i, j, 0, 0, this.activeFrame, gpuTexture);
+                SpriteContents.this.upload(i, j, 0, 0, this.activeFrame, gpuTexture, 2);
                 if (SharedConstants.DEBUG_DUMP_INTERPOLATED_TEXTURE_FRAMES) {
                     try {
                         Path path = TextureUtil.getDebugTexturePath();
@@ -346,7 +350,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
                 this.subFrame = 0;
                 int l = this.animationInfo.frames.get(this.frame).index;
                 if (k != l) {
-                    this.animationInfo.uploadFrame(i, j, l, gpuTexture);
+                    this.animationInfo.uploadFrame(i, j, l, gpuTexture, 2);
                 }
             } else if (this.interpolationData != null) {
                 this.interpolationData.uploadInterpolatedFrame(i, j, this, gpuTexture);

@@ -20,6 +20,7 @@ import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 
 public class GameProfileArgument implements ArgumentType<GameProfileArgument.Result> {
@@ -71,7 +72,9 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
         if (commandContext.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider) {
             StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
             stringReader.setCursor(suggestionsBuilder.getStart());
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, EntitySelectorParser.allowSelectors(sharedSuggestionProvider));
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(
+                stringReader, sharedSuggestionProvider.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS)
+            );
 
             try {
                 entitySelectorParser.parse();

@@ -36,6 +36,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 
 public class FunctionCommand {
     private static final DynamicCommandExceptionType ERROR_ARGUMENT_NOT_COMPOUND = new DynamicCommandExceptionType(
@@ -78,7 +79,7 @@ public class FunctionCommand {
 
         commandDispatcher.register(
             Commands.literal("function")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("name", FunctionArgument.functions()).suggests(SUGGEST_FUNCTION).executes(new FunctionCommand.FunctionCustomExecutor() {
                         @Nullable
@@ -106,7 +107,7 @@ public class FunctionCommand {
     }
 
     public static CommandSourceStack modifySenderForExecution(CommandSourceStack commandSourceStack) {
-        return commandSourceStack.withSuppressedOutput().withMaximumPermission(2);
+        return commandSourceStack.withSuppressedOutput().withMaximumPermission(LevelBasedPermissionSet.GAMEMASTER);
     }
 
     public static <T extends ExecutionCommandSource<T>> void queueFunctions(

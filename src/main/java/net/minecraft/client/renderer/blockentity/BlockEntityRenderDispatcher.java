@@ -73,7 +73,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     }
 
     public void prepare(Camera camera) {
-        this.cameraPos = camera.getPosition();
+        this.cameraPos = camera.position();
     }
 
     @Nullable

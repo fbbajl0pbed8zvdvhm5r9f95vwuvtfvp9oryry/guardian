@@ -321,38 +321,39 @@ public final class Shapes {
             return new CubeVoxelShape(discreteVoxelShape);
         }
 
-        Direction.Axis axis = octahedralGroup.permute(Direction.Axis.X);
-        Direction.Axis axis2 = octahedralGroup.permute(Direction.Axis.Y);
-        Direction.Axis axis3 = octahedralGroup.permute(Direction.Axis.Z);
+        Direction.Axis axis = octahedralGroup.permutation().permuteAxis(Direction.Axis.X);
+        Direction.Axis axis2 = octahedralGroup.permutation().permuteAxis(Direction.Axis.Y);
+        Direction.Axis axis3 = octahedralGroup.permutation().permuteAxis(Direction.Axis.Z);
         DoubleList doubleList = voxelShape.getCoords(axis);
         DoubleList doubleList2 = voxelShape.getCoords(axis2);
         DoubleList doubleList3 = voxelShape.getCoords(axis3);
-        boolean bl = octahedralGroup.inverts(axis);
-        boolean bl2 = octahedralGroup.inverts(axis2);
-        boolean bl3 = octahedralGroup.inverts(axis3);
-        boolean bl4 = axis.choose(bl, bl2, bl3);
-        boolean bl5 = axis2.choose(bl, bl2, bl3);
-        boolean bl6 = axis3.choose(bl, bl2, bl3);
+        boolean bl = octahedralGroup.inverts(Direction.Axis.X);
+        boolean bl2 = octahedralGroup.inverts(Direction.Axis.Y);
+        boolean bl3 = octahedralGroup.inverts(Direction.Axis.Z);
         return new ArrayVoxelShape(
             discreteVoxelShape,
-            makeAxis(doubleList, bl4, vec3.get(axis), vec3.x),
-            makeAxis(doubleList2, bl5, vec3.get(axis2), vec3.y),
-            makeAxis(doubleList3, bl6, vec3.get(axis3), vec3.z)
+            flipAxisIfNeeded(doubleList, bl, vec3.get(axis), vec3.x),
+            flipAxisIfNeeded(doubleList2, bl2, vec3.get(axis2), vec3.y),
+            flipAxisIfNeeded(doubleList3, bl3, vec3.get(axis3), vec3.z)
         );
     }
 
     @VisibleForTesting
-    static DoubleList makeAxis(DoubleList doubleList, boolean bl, double d, double e) {
+    static DoubleList flipAxisIfNeeded(DoubleList doubleList, boolean bl, double d, double e) {
         if (!bl && d == e) {
             return doubleList;
         }
 
         int i = doubleList.size();
         DoubleList doubleList2 = new DoubleArrayList(i);
-        int j = bl ? -1 : 1;
-
-        for (int k = bl ? i - 1 : 0; k >= 0 && k < i; k += j) {
-            doubleList2.add(e + j * (doubleList.getDouble(k) - d));
+        if (bl) {
+            for (int j = i - 1; j >= 0; j--) {
+                doubleList2.add(-(doubleList.getDouble(j) - d) + e);
+            }
+        } else {
+            for (int k = 0; k >= 0 && k < i; k++) {
+                doubleList2.add(doubleList.getDouble(k) - d + e);
+            }
         }
 
         return doubleList2;

@@ -15,6 +15,7 @@ import net.minecraft.server.jsonrpc.methods.OperatorService;
 import net.minecraft.server.jsonrpc.methods.PlayerService;
 import net.minecraft.server.jsonrpc.methods.ServerSettingsService;
 import net.minecraft.server.jsonrpc.methods.ServerStateService;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 
@@ -321,11 +322,11 @@ public class IncomingRpcMethods {
             .param(new ParamInfo("seconds", Schema.INT_SCHEMA))
             .response(new ResultInfo("seconds", Schema.INT_SCHEMA))
             .register(registry, "serversettings/status_heartbeat_interval/set");
-        IncomingRpcMethod.method(ServerSettingsService::operatorUserPermissionLevel, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::operatorUserPermissionLevel, PermissionLevel.INT_CODEC)
             .description("Get default operator permission level")
             .response(new ResultInfo("level", Schema.INT_SCHEMA))
             .register(registry, "serversettings/operator_user_permission_level");
-        IncomingRpcMethod.method(ServerSettingsService::setOperatorUserPermissionLevel, Codec.INT, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::setOperatorUserPermissionLevel, PermissionLevel.INT_CODEC, PermissionLevel.INT_CODEC)
             .description("Set default operator permission level")
             .param(new ParamInfo("level", Schema.INT_SCHEMA))
             .response(new ResultInfo("level", Schema.INT_SCHEMA))

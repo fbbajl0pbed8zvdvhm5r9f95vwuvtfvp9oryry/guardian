@@ -190,13 +190,13 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
             if (this.quadCount != 0) {
                 try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.ubo.currentBuffer(), false, true)) {
                     Std140Builder.intoBuffer(mappedView2.data())
-                        .putVec4(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), 1.0F)
+                        .putVec4(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), ARGB.alphaFloat(i))
                         .putVec3(-r, h, -s)
                         .putVec3(12.0F, 4.0F, 12.0F);
                 }
 
                 GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                    .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
+                    .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
                 RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
                 RenderTarget renderTarget2 = Minecraft.getInstance().levelRenderer.getCloudsTarget();
                 RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);

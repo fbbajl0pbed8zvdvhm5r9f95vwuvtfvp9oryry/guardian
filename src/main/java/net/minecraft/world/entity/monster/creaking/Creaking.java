@@ -340,23 +340,6 @@ public class Creaking extends Monster {
     }
 
     @Override
-    protected boolean canAddPassenger(Entity entity) {
-        return !this.isHeartBound() && super.canAddPassenger(entity);
-    }
-
-    @Override
-    protected boolean couldAcceptPassenger() {
-        return !this.isHeartBound() && super.couldAcceptPassenger();
-    }
-
-    @Override
-    protected void addPassenger(Entity entity) {
-        if (this.isHeartBound()) {
-            throw new IllegalStateException("Should never addPassenger without checking couldAcceptPassenger()");
-        }
-    }
-
-    @Override
     public boolean canUsePortal(boolean bl) {
         return !this.isHeartBound() && super.canUsePortal(bl);
     }

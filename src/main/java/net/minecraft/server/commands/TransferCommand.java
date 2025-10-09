@@ -22,7 +22,7 @@ public class TransferCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("transfer")
-                .requires(Commands.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("hostname", StringArgumentType.string())
                         .executes(

@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.MoonPhase;
 
 @Environment(EnvType.CLIENT)
 public class Time extends NeedleDirectionHelper implements RangeSelectItemModelProperty {
@@ -64,7 +65,7 @@ public class Time extends NeedleDirectionHelper implements RangeSelectItemModelP
         MOON_PHASE("moon_phase") {
             @Override
             public float get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner, RandomSource randomSource) {
-                return clientLevel.getMoonPhase() / 8.0F;
+                return (float)clientLevel.getMoonPhase().index() / MoonPhase.COUNT;
             }
         };
 

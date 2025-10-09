@@ -40,6 +40,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.nautilus.ZombieNautilus;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -56,9 +57,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Drowned extends Zombie implements RangedAttackMob {
     public static final float NAUTILUS_SHELL_CHANCE = 0.03F;
+    private static final float ZOMBIE_NAUTILUS_JOCKEY_CHANCE = 0.5F;
+    private static final Logger log = LoggerFactory.getLogger(Drowned.class);
     boolean searchingForLand;
 
     public Drowned(EntityType<? extends Drowned> entityType, Level level) {
@@ -104,6 +109,20 @@ public class Drowned extends Zombie implements RangedAttackMob {
         if (this.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty() && serverLevelAccessor.getRandom().nextFloat() < 0.03F) {
             this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.NAUTILUS_SHELL));
             this.setGuaranteedDrop(EquipmentSlot.OFFHAND);
+        }
+
+        if ((entitySpawnReason == EntitySpawnReason.NATURAL || entitySpawnReason == EntitySpawnReason.STRUCTURE)
+            && this.getMainHandItem().is(Items.TRIDENT)
+            && serverLevelAccessor.getRandom().nextFloat() < 0.5F
+            && !this.isBaby()
+            && !serverLevelAccessor.getBiome(this.blockPosition()).is(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)) {
+            ZombieNautilus zombieNautilus = EntityType.ZOMBIE_NAUTILUS.create(this.level(), EntitySpawnReason.JOCKEY);
+            if (zombieNautilus != null) {
+                zombieNautilus.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                zombieNautilus.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, null);
+                this.startRiding(zombieNautilus, false, false);
+                serverLevelAccessor.addFreshEntity(zombieNautilus);
+            }
         }
 
         return spawnGroupData;
@@ -232,7 +251,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     @Override
     public boolean isVisuallySwimming() {
-        return this.isSwimming();
+        return this.isSwimming() && !this.isPassenger();
     }
 
     protected boolean closeToNextPos() {
@@ -275,6 +294,14 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     public void setSearchingForLand(boolean bl) {
         this.searchingForLand = bl;
+    }
+
+    @Override
+    public void rideTick() {
+        super.rideTick();
+        if (this.getControlledVehicle() instanceof PathfinderMob pathfinderMob) {
+            this.yBodyRot = pathfinderMob.yBodyRot;
+        }
     }
 
     static class DrownedAttackGoal extends ZombieAttackGoal {

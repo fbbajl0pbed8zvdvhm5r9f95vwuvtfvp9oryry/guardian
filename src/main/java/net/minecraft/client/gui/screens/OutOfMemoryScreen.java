@@ -23,7 +23,7 @@ public class OutOfMemoryScreen extends Screen {
     @Override
     protected void init() {
         this.layout.addTitleHeader(TITLE, this.font);
-        this.layout.addToContents(new FocusableTextWidget(300, MESSAGE, this.font));
+        this.layout.addToContents(FocusableTextWidget.builder(MESSAGE, this.font).maxWidth(300).build());
         LinearLayout linearLayout = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         linearLayout.addChild(Button.builder(CommonComponents.GUI_TO_TITLE, button -> this.minecraft.setScreen(new TitleScreen())).build());
         linearLayout.addChild(Button.builder(Component.translatable("menu.quit"), button -> this.minecraft.stop()).build());

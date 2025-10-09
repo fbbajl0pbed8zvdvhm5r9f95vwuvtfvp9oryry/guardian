@@ -52,6 +52,8 @@ import net.minecraft.server.level.progress.LoggingLevelLoadListener;
 import net.minecraft.server.network.ServerTextFilter;
 import net.minecraft.server.network.TextFilter;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.server.rcon.RconConsoleSource;
@@ -274,7 +276,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         String string3 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", string3);
         if (dedicatedServerProperties.announcePlayerAchievements != null) {
-            this.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(dedicatedServerProperties.announcePlayerAchievements, this);
+            this.worldData.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(dedicatedServerProperties.announcePlayerAchievements, this);
         }
 
         if (dedicatedServerProperties.enableQuery) {
@@ -572,17 +574,17 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public int operatorUserPermissionLevel() {
-        return this.getProperties().opPermissionLevel.get();
+    public LevelBasedPermissionSet operatorUserPermissions() {
+        return this.getProperties().opPermissions.get();
     }
 
-    public void setOperatorUserPermissionLevel(int i) {
-        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.opPermissionLevel.update(this.registryAccess(), i));
+    public void setOperatorUserPermissions(LevelBasedPermissionSet levelBasedPermissionSet) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.opPermissions.update(this.registryAccess(), levelBasedPermissionSet));
     }
 
     @Override
-    public int getFunctionCompilationLevel() {
-        return this.getProperties().functionPermissionLevel;
+    public PermissionSet getFunctionCompilationPermissions() {
+        return this.getProperties().functionPermissions;
     }
 
     @Override

@@ -1,107 +1,91 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.core.SectionPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ChunkPos;
-import org.joml.Matrix4f;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
+    private static final float THICK_WIDTH = 4.0F;
+    private static final float THIN_WIDTH = 1.0F;
     private final Minecraft minecraft;
     private static final int CELL_BORDER = ARGB.color(255, 0, 155, 155);
     private static final int YELLOW = ARGB.color(255, 255, 255, 0);
+    private static final int MAJOR_LINES = ARGB.colorFromFloat(1.0F, 0.25F, 0.25F, 1.0F);
 
     public ChunkBorderRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
-        Entity entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
-        float g = (float)(this.minecraft.level.getMinY() - e);
-        float h = (float)(this.minecraft.level.getMaxY() + 1 - e);
-        ChunkPos chunkPos = entity.chunkPosition();
-        float i = (float)(chunkPos.getMinBlockX() - d);
-        float j = (float)(chunkPos.getMinBlockZ() - f);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugLineStrip(1.0));
-        Matrix4f matrix4f = poseStack.last().pose();
+    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
+        Entity entity = this.minecraft.gameRenderer.getMainCamera().entity();
+        float h = this.minecraft.level.getMinY();
+        float i = this.minecraft.level.getMaxY() + 1;
+        SectionPos sectionPos = SectionPos.of(entity.blockPosition());
+        double j = sectionPos.minBlockX();
+        double k = sectionPos.minBlockZ();
 
-        for (int k = -16; k <= 32; k += 16) {
-            for (int l = -16; l <= 32; l += 16) {
-                vertexConsumer.addVertex(matrix4f, i + k, g, j + l).setColor(1.0F, 0.0F, 0.0F, 0.0F);
-                vertexConsumer.addVertex(matrix4f, i + k, g, j + l).setColor(1.0F, 0.0F, 0.0F, 0.5F);
-                vertexConsumer.addVertex(matrix4f, i + k, h, j + l).setColor(1.0F, 0.0F, 0.0F, 0.5F);
-                vertexConsumer.addVertex(matrix4f, i + k, h, j + l).setColor(1.0F, 0.0F, 0.0F, 0.0F);
+        for (int l = -16; l <= 32; l += 16) {
+            for (int m = -16; m <= 32; m += 16) {
+                Gizmos.line(new Vec3(j + l, h, k + m), new Vec3(j + l, i, k + m), ARGB.colorFromFloat(0.5F, 1.0F, 0.0F, 0.0F), 4.0F);
             }
         }
 
-        for (int m = 2; m < 16; m += 2) {
-            int n = m % 4 == 0 ? CELL_BORDER : YELLOW;
-            vertexConsumer.addVertex(matrix4f, i + m, g, j).setColor(1.0F, 1.0F, 0.0F, 0.0F);
-            vertexConsumer.addVertex(matrix4f, i + m, g, j).setColor(n);
-            vertexConsumer.addVertex(matrix4f, i + m, h, j).setColor(n);
-            vertexConsumer.addVertex(matrix4f, i + m, h, j).setColor(1.0F, 1.0F, 0.0F, 0.0F);
-            vertexConsumer.addVertex(matrix4f, i + m, g, j + 16.0F).setColor(1.0F, 1.0F, 0.0F, 0.0F);
-            vertexConsumer.addVertex(matrix4f, i + m, g, j + 16.0F).setColor(n);
-            vertexConsumer.addVertex(matrix4f, i + m, h, j + 16.0F).setColor(n);
-            vertexConsumer.addVertex(matrix4f, i + m, h, j + 16.0F).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+        for (int n = 2; n < 16; n += 2) {
+            int o = n % 4 == 0 ? CELL_BORDER : YELLOW;
+            Gizmos.line(new Vec3(j + n, h, k), new Vec3(j + n, i, k), o, 1.0F);
+            Gizmos.line(new Vec3(j + n, h, k + 16.0), new Vec3(j + n, i, k + 16.0), o, 1.0F);
         }
 
-        for (int o = 2; o < 16; o += 2) {
-            int p = o % 4 == 0 ? CELL_BORDER : YELLOW;
-            vertexConsumer.addVertex(matrix4f, i, g, j + o).setColor(1.0F, 1.0F, 0.0F, 0.0F);
-            vertexConsumer.addVertex(matrix4f, i, g, j + o).setColor(p);
-            vertexConsumer.addVertex(matrix4f, i, h, j + o).setColor(p);
-            vertexConsumer.addVertex(matrix4f, i, h, j + o).setColor(1.0F, 1.0F, 0.0F, 0.0F);
-            vertexConsumer.addVertex(matrix4f, i + 16.0F, g, j + o).setColor(1.0F, 1.0F, 0.0F, 0.0F);
-            vertexConsumer.addVertex(matrix4f, i + 16.0F, g, j + o).setColor(p);
-            vertexConsumer.addVertex(matrix4f, i + 16.0F, h, j + o).setColor(p);
-            vertexConsumer.addVertex(matrix4f, i + 16.0F, h, j + o).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+        for (int p = 2; p < 16; p += 2) {
+            int q = p % 4 == 0 ? CELL_BORDER : YELLOW;
+            Gizmos.line(new Vec3(j, h, k + p), new Vec3(j, i, k + p), q, 1.0F);
+            Gizmos.line(new Vec3(j + 16.0, h, k + p), new Vec3(j + 16.0, i, k + p), q, 1.0F);
         }
 
-        for (int q = this.minecraft.level.getMinY(); q <= this.minecraft.level.getMaxY() + 1; q += 2) {
-            float r = (float)(q - e);
-            int s = q % 8 == 0 ? CELL_BORDER : YELLOW;
-            vertexConsumer.addVertex(matrix4f, i, r, j).setColor(1.0F, 1.0F, 0.0F, 0.0F);
-            vertexConsumer.addVertex(matrix4f, i, r, j).setColor(s);
-            vertexConsumer.addVertex(matrix4f, i, r, j + 16.0F).setColor(s);
-            vertexConsumer.addVertex(matrix4f, i + 16.0F, r, j + 16.0F).setColor(s);
-            vertexConsumer.addVertex(matrix4f, i + 16.0F, r, j).setColor(s);
-            vertexConsumer.addVertex(matrix4f, i, r, j).setColor(s);
-            vertexConsumer.addVertex(matrix4f, i, r, j).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+        for (int r = this.minecraft.level.getMinY(); r <= this.minecraft.level.getMaxY() + 1; r += 2) {
+            float s = r;
+            int t = r % 8 == 0 ? CELL_BORDER : YELLOW;
+            Gizmos.line(new Vec3(j, s, k), new Vec3(j, s, k + 16.0), t, 1.0F);
+            Gizmos.line(new Vec3(j, s, k + 16.0), new Vec3(j + 16.0, s, k + 16.0), t, 1.0F);
+            Gizmos.line(new Vec3(j + 16.0, s, k + 16.0), new Vec3(j + 16.0, s, k), t, 1.0F);
+            Gizmos.line(new Vec3(j + 16.0, s, k), new Vec3(j, s, k), t, 1.0F);
         }
 
-        vertexConsumer = multiBufferSource.getBuffer(RenderType.debugLineStrip(2.0));
-
-        for (int t = 0; t <= 16; t += 16) {
-            for (int u = 0; u <= 16; u += 16) {
-                vertexConsumer.addVertex(matrix4f, i + t, g, j + u).setColor(0.25F, 0.25F, 1.0F, 0.0F);
-                vertexConsumer.addVertex(matrix4f, i + t, g, j + u).setColor(0.25F, 0.25F, 1.0F, 1.0F);
-                vertexConsumer.addVertex(matrix4f, i + t, h, j + u).setColor(0.25F, 0.25F, 1.0F, 1.0F);
-                vertexConsumer.addVertex(matrix4f, i + t, h, j + u).setColor(0.25F, 0.25F, 1.0F, 0.0F);
+        for (int u = 0; u <= 16; u += 16) {
+            for (int v = 0; v <= 16; v += 16) {
+                Gizmos.line(new Vec3(j + u, h, k + v), new Vec3(j + u, i, k + v), MAJOR_LINES, 4.0F);
             }
         }
 
-        for (int v = this.minecraft.level.getMinY(); v <= this.minecraft.level.getMaxY() + 1; v += 16) {
-            float w = (float)(v - e);
-            vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 0.0F);
-            vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 1.0F);
-            vertexConsumer.addVertex(matrix4f, i, w, j + 16.0F).setColor(0.25F, 0.25F, 1.0F, 1.0F);
-            vertexConsumer.addVertex(matrix4f, i + 16.0F, w, j + 16.0F).setColor(0.25F, 0.25F, 1.0F, 1.0F);
-            vertexConsumer.addVertex(matrix4f, i + 16.0F, w, j).setColor(0.25F, 0.25F, 1.0F, 1.0F);
-            vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 1.0F);
-            vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 0.0F);
+        Gizmos.cuboid(
+                new AABB(
+                    sectionPos.minBlockX(),
+                    sectionPos.minBlockY(),
+                    sectionPos.minBlockZ(),
+                    sectionPos.maxBlockX() + 1,
+                    sectionPos.maxBlockY() + 1,
+                    sectionPos.maxBlockZ() + 1
+                ),
+                GizmoStyle.stroke(MAJOR_LINES, 1.0F)
+            )
+            .setAlwaysOnTop();
+
+        for (int w = this.minecraft.level.getMinY(); w <= this.minecraft.level.getMaxY() + 1; w += 16) {
+            Gizmos.line(new Vec3(j, w, k), new Vec3(j, w, k + 16.0), MAJOR_LINES, 4.0F);
+            Gizmos.line(new Vec3(j, w, k + 16.0), new Vec3(j + 16.0, w, k + 16.0), MAJOR_LINES, 4.0F);
+            Gizmos.line(new Vec3(j + 16.0, w, k + 16.0), new Vec3(j + 16.0, w, k), MAJOR_LINES, 4.0F);
+            Gizmos.line(new Vec3(j + 16.0, w, k), new Vec3(j, w, k), MAJOR_LINES, 4.0F);
         }
     }
 }

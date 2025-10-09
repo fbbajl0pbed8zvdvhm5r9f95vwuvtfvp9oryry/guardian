@@ -46,7 +46,7 @@ public class CloneCommands {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register(
             Commands.literal("clone")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(beginEndDestinationAndModeSuffix(commandBuildContext, commandContext -> commandContext.getSource().getLevel()))
                 .then(
                     Commands.literal("from")

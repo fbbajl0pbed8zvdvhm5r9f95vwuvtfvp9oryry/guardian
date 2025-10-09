@@ -92,7 +92,7 @@ public class FileUpload {
         }
 
         this.uploadStatus.setTotalBytes(this.file.length());
-        HttpPost httpPost = new HttpPost(this.uploadInfo.getUploadEndpoint().resolve("/upload/" + this.realmId + "/" + this.slotId));
+        HttpPost httpPost = new HttpPost(this.uploadInfo.uploadEndpoint().resolve("/upload/" + this.realmId + "/" + this.slotId));
         CloseableHttpClient closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
 
         try {
@@ -134,7 +134,7 @@ public class FileUpload {
             "sid="
                 + this.sessionId
                 + ";token="
-                + this.uploadInfo.getToken()
+                + this.uploadInfo.token()
                 + ";user="
                 + this.username
                 + ";version="

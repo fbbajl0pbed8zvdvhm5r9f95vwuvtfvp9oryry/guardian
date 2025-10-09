@@ -52,6 +52,8 @@ import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.dialog.Dialog;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -72,11 +74,12 @@ import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.vehicle.AbstractBoat;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
-import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
@@ -109,7 +112,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private final ClientRecipeBook recipeBook;
     private final TickThrottler dropSpamThrottler = new TickThrottler(20, 1280);
     private final List<AmbientSoundHandler> ambientSoundHandlers = Lists.newArrayList();
-    private int permissionLevel = 0;
+    private PermissionSet permissions = PermissionSet.NO_PERMISSIONS;
     private double xLast;
     private double yLast;
     private double zLast;
@@ -125,7 +128,9 @@ public class LocalPlayer extends AbstractClientPlayer {
     private Input lastSentInput;
     protected final Minecraft minecraft;
     protected int sprintTriggerTime;
-    public int experienceDisplayStartTick;
+    private static final int EXPERIENCE_DISPLAY_UNREADY_TO_SET = Integer.MIN_VALUE;
+    private static final int EXPERIENCE_DISPLAY_READY_TO_SET = -2147483647;
+    public int experienceDisplayStartTick = Integer.MIN_VALUE;
     public float yBob;
     public float xBob;
     public float yBobO;
@@ -395,12 +400,12 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public int getPermissionLevel() {
-        return this.permissionLevel;
+    public PermissionSet permissions() {
+        return this.permissions;
     }
 
-    public void setPermissionLevel(int i) {
-        this.permissionLevel = i;
+    public void setPermissions(PermissionSet permissionSet) {
+        this.permissions = permissionSet;
     }
 
     @Override
@@ -444,18 +449,43 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public void setExperienceValues(float f, int i, int j) {
+        if (f != this.experienceProgress) {
+            this.setExperienceDisplayStartTickToTickCount(f);
+        }
+
         this.experienceProgress = f;
         this.totalExperience = i;
         this.experienceLevel = j;
-        this.experienceDisplayStartTick = this.tickCount;
+    }
+
+    private void setExperienceDisplayStartTickToTickCount(float f) {
+        if (this.experienceDisplayStartTick == Integer.MIN_VALUE) {
+            this.experienceDisplayStartTick = -2147483647;
+        } else {
+            this.experienceDisplayStartTick = this.tickCount;
+        }
     }
 
     @Override
     public void handleEntityEvent(byte b) {
-        if (b >= 24 && b <= 28) {
-            this.setPermissionLevel(b - 24);
-        } else {
-            super.handleEntityEvent(b);
+        switch (b) {
+            case 24:
+                this.setPermissions(PermissionSet.NO_PERMISSIONS);
+                break;
+            case 25:
+                this.setPermissions(LevelBasedPermissionSet.MODERATOR);
+                break;
+            case 26:
+                this.setPermissions(LevelBasedPermissionSet.GAMEMASTER);
+                break;
+            case 27:
+                this.setPermissions(LevelBasedPermissionSet.ADMIN);
+                break;
+            case 28:
+                this.setPermissions(LevelBasedPermissionSet.OWNER);
+                break;
+            default:
+                super.handleEntityEvent(b);
         }
     }
 
@@ -498,6 +528,14 @@ public class LocalPlayer extends AbstractClientPlayer {
     @Override
     public boolean isUsingItem() {
         return this.startedUsingItem;
+    }
+
+    private boolean isSlowDueToUsingItem() {
+        return this.isUsingItem() && !this.useItem.getOrDefault(DataComponents.USE_EFFECTS, UseEffects.DEFAULT).canSprint();
+    }
+
+    private float itemUseSpeedMultiplier() {
+        return this.useItem.getOrDefault(DataComponents.USE_EFFECTS, UseEffects.DEFAULT).speedMultiplier();
     }
 
     @Override
@@ -555,8 +593,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void openMinecartCommandBlock(BaseCommandBlock baseCommandBlock) {
-        this.minecraft.setScreen(new MinecartCommandBlockEditScreen(baseCommandBlock));
+    public void openMinecartCommandBlock(MinecartCommandBlock minecartCommandBlock) {
+        this.minecraft.setScreen(new MinecartCommandBlockEditScreen(minecartCommandBlock));
     }
 
     @Override
@@ -644,7 +682,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
         Vec2 vec22 = vec2.scale(0.98F);
         if (this.isUsingItem() && !this.isPassenger()) {
-            vec22 = vec22.scale(0.2F);
+            vec22 = vec22.scale(this.itemUseSpeedMultiplier());
         }
 
         if (this.isMovingSlowly()) {
@@ -732,7 +770,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.moveTowardsClosestSpace(this.getX() + this.getBbWidth() * 0.35, this.getZ() + this.getBbWidth() * 0.35);
         }
 
-        if (bl2 || this.isUsingItem() && !this.isPassenger() || this.input.keyPresses.backward()) {
+        if (bl2 || this.isSlowDueToUsingItem() && !this.isPassenger() || this.input.keyPresses.backward()) {
             this.sprintTriggerTime = 0;
         }
 
@@ -1080,7 +1118,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         return !this.isSprinting()
             && this.input.hasForwardImpulse()
             && this.isSprintingPossible(this.getAbilities().flying)
-            && !this.isUsingItem()
+            && !this.isSlowDueToUsingItem()
             && (!this.isFallFlying() || this.isUnderWater())
             && (!this.isMovingSlowly() || this.isUnderWater());
     }

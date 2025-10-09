@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -56,6 +57,12 @@ public record DataComponentMatchers(DataComponentExactPredicate exact, Map<DataC
 
         public static DataComponentMatchers.Builder components() {
             return new DataComponentMatchers.Builder();
+        }
+
+        public <T extends DataComponentType<?>> DataComponentMatchers.Builder any(DataComponentType<?> dataComponentType) {
+            DataComponentPredicate.AnyValueType anyValueType = DataComponentPredicate.AnyValueType.create(dataComponentType);
+            this.partial.put(anyValueType, anyValueType.predicate());
+            return this;
         }
 
         public <T extends DataComponentPredicate> DataComponentMatchers.Builder partial(DataComponentPredicate.Type<T> type, T dataComponentPredicate) {

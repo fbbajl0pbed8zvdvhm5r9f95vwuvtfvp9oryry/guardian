@@ -331,7 +331,7 @@ public class TestCommand {
             commandContext -> TestFinder.builder().failedTests(commandContext, BoolArgumentType.getBool(commandContext, "onlyRequiredTests"))
         );
         LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("test")
-            .requires(Commands.hasPermission(2))
+            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(
                 Commands.literal("run")
                     .then(

@@ -20,7 +20,7 @@ public class DebugEntrySimplePerformanceImpactors implements DebugScreenEntry {
             String.format(
                 Locale.ROOT,
                 "%s%s B: %d",
-                options.graphicsMode().get(),
+                options.improvedTransparency().get() ? "improved-transparency" : "",
                 options.cloudStatus().get() == CloudStatus.OFF ? "" : (options.cloudStatus().get() == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"),
                 options.biomeBlendRadius().get()
             )

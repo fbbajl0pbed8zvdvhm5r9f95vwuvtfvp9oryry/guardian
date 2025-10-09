@@ -24,7 +24,7 @@ public class SetBlockCommand {
         Predicate<BlockInWorld> predicate = blockInWorld -> blockInWorld.getLevel().isEmptyBlock(blockInWorld.getPos());
         commandDispatcher.register(
             Commands.literal("setblock")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(

@@ -27,9 +27,10 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
@@ -42,7 +43,6 @@ import net.minecraft.client.gui.components.debugchart.PingDebugChart;
 import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.components.debugchart.TpsDebugChart;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
-import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -68,7 +68,7 @@ import org.joml.Vector4f;
 @Environment(EnvType.CLIENT)
 public class DebugScreenOverlay {
     private static final float CROSSHAIR_SCALE = 0.01F;
-    private static final int CROSHAIR_INDEX_COUNT = 18;
+    private static final int CROSSHAIR_INDEX_COUNT = 36;
     private static final int COLOR_GREY = -2039584;
     private static final int MARGIN_RIGHT = 2;
     private static final int MARGIN_LEFT = 2;
@@ -108,14 +108,20 @@ public class DebugScreenOverlay {
         this.bandwidthChart = new BandwidthDebugChart(this.font, this.bandwidthLogger);
         this.profilerPieChart = new ProfilerPieChart(this.font);
 
-        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION_COLOR_NORMAL.getVertexSize() * 12)) {
-            BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-65536).setNormal(1.0F, 0.0F, 0.0F);
-            bufferBuilder.addVertex(1.0F, 0.0F, 0.0F).setColor(-65536).setNormal(1.0F, 0.0F, 0.0F);
-            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16711936).setNormal(0.0F, 1.0F, 0.0F);
-            bufferBuilder.addVertex(0.0F, 1.0F, 0.0F).setColor(-16711936).setNormal(0.0F, 1.0F, 0.0F);
-            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F);
-            bufferBuilder.addVertex(0.0F, 0.0F, 1.0F).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F);
+        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH.getVertexSize() * 12 * 2)) {
+            BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
+            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16777216).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(4.0F);
+            bufferBuilder.addVertex(1.0F, 0.0F, 0.0F).setColor(-16777216).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(4.0F);
+            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16777216).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(4.0F);
+            bufferBuilder.addVertex(0.0F, 1.0F, 0.0F).setColor(-16777216).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(4.0F);
+            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16777216).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(4.0F);
+            bufferBuilder.addVertex(0.0F, 0.0F, 1.0F).setColor(-16777216).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(4.0F);
+            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-65536).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(2.0F);
+            bufferBuilder.addVertex(1.0F, 0.0F, 0.0F).setColor(-65536).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(2.0F);
+            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16711936).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(2.0F);
+            bufferBuilder.addVertex(0.0F, 1.0F, 0.0F).setColor(-16711936).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(2.0F);
+            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(2.0F);
+            bufferBuilder.addVertex(0.0F, 0.0F, 1.0F).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(2.0F);
 
             try (MeshData meshData = bufferBuilder.buildOrThrow()) {
                 this.crosshairBuffer = RenderSystem.getDevice().createBuffer(() -> "Crosshair vertex buffer", 32, meshData.vertexBuffer());
@@ -129,7 +135,8 @@ public class DebugScreenOverlay {
     }
 
     public void render(GuiGraphics guiGraphics) {
-        if (this.minecraft.isGameLoadFinished() && (!this.minecraft.options.hideGui || this.minecraft.screen != null)) {
+        Options options = this.minecraft.options;
+        if (this.minecraft.isGameLoadFinished() && (!options.hideGui || this.minecraft.screen != null)) {
             Collection<ResourceLocation> collection = this.minecraft.debugEntries.getCurrentlyEnabled();
             if (!collection.isEmpty()) {
                 guiGraphics.nextStratum();
@@ -222,25 +229,33 @@ public class DebugScreenOverlay {
                     }
                 }
 
-                if (this.minecraft.debugEntries.isF3Visible()) {
+                if (this.minecraft.debugEntries.isOverlayVisible()) {
                     list.add("");
                     boolean bl = this.minecraft.getSingleplayerServer() != null;
+                    KeyMapping keyMapping = options.keyDebugModifier;
+                    String string = keyMapping.getTranslatedKeyMessage().getString();
+                    String string2 = "[" + (keyMapping.isUnbound() ? "" : string + "+");
+                    String string3 = string2 + options.keyDebugPofilingChart.getTranslatedKeyMessage().getString() + "]";
+                    String string4 = string2 + options.keyDebugFpsCharts.getTranslatedKeyMessage().getString() + "]";
+                    String string5 = string2 + options.keyDebugNetworkCharts.getTranslatedKeyMessage().getString() + "]";
                     list.add(
-                        "Debug charts: [F3+1] Profiler "
+                        "Debug charts: "
+                            + string3
+                            + " Profiler "
                             + (this.renderProfilerChart ? "visible" : "hidden")
-                            + "; [F3+2] "
+                            + "; "
+                            + string4
+                            + " "
                             + (bl ? "FPS + TPS " : "FPS ")
                             + (this.renderFpsCharts ? "visible" : "hidden")
-                            + "; [F3+3] "
+                            + "; "
+                            + string5
+                            + " "
                             + (!this.minecraft.isLocalServer() ? "Bandwidth + Ping" : "Ping")
                             + (this.renderNetworkCharts ? " visible" : " hidden")
                     );
-                    boolean bl2 = this.minecraft.screen == null || this.minecraft.gui.getChat().isChatFocused();
-                    if (this.minecraft.level != null && bl2 && this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
-                        list.add("To edit: press F3 + F6. For help: press F3 + Q");
-                    } else {
-                        list.add("To edit: press F3 + F6");
-                    }
+                    String string6 = string2 + options.keyDebugDebugOptions.getTranslatedKeyMessage().getString() + "]";
+                    list.add("To edit: press " + string6);
                 }
 
                 this.renderLines(guiGraphics, list, true);
@@ -271,9 +286,9 @@ public class DebugScreenOverlay {
                     this.profilerPieChart.setBottomOffset(this.pingChart.getFullHeight());
                 }
 
-                if (SharedConstants.DEBUG_CHUNKS) {
+                if (this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_CHUNKS_ON_SERVER)) {
                     IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-                    if (integratedServer != null) {
+                    if (integratedServer != null && this.minecraft.player != null) {
                         ChunkLoadStatusView chunkLoadStatusView = integratedServer.createChunkLoadStatusView(16 + ChunkLevel.RADIUS_AROUND_FULL_CHUNK);
                         chunkLoadStatusView.moveTo(this.minecraft.player.level().dimension(), this.minecraft.player.chunkPosition());
                         LevelLoadingScreen.renderChunks(guiGraphics, guiGraphics.guiWidth() / 2, guiGraphics.guiHeight() / 2, 4, 1, chunkLoadStatusView);
@@ -369,42 +384,42 @@ public class DebugScreenOverlay {
 
     public boolean showDebugScreen() {
         DebugScreenEntryList debugScreenEntryList = this.minecraft.debugEntries;
-        return (debugScreenEntryList.isF3Visible() || !debugScreenEntryList.getCurrentlyEnabled().isEmpty())
+        return (debugScreenEntryList.isOverlayVisible() || !debugScreenEntryList.getCurrentlyEnabled().isEmpty())
             && (!this.minecraft.options.hideGui || this.minecraft.screen != null);
     }
 
     public boolean showProfilerChart() {
-        return this.minecraft.debugEntries.isF3Visible() && this.renderProfilerChart;
+        return this.minecraft.debugEntries.isOverlayVisible() && this.renderProfilerChart;
     }
 
     public boolean showNetworkCharts() {
-        return this.minecraft.debugEntries.isF3Visible() && this.renderNetworkCharts;
+        return this.minecraft.debugEntries.isOverlayVisible() && this.renderNetworkCharts;
     }
 
     public boolean showFpsCharts() {
-        return this.minecraft.debugEntries.isF3Visible() && this.renderFpsCharts;
+        return this.minecraft.debugEntries.isOverlayVisible() && this.renderFpsCharts;
     }
 
     public void toggleNetworkCharts() {
-        this.renderNetworkCharts = !this.minecraft.debugEntries.isF3Visible() || !this.renderNetworkCharts;
+        this.renderNetworkCharts = !this.minecraft.debugEntries.isOverlayVisible() || !this.renderNetworkCharts;
         if (this.renderNetworkCharts) {
-            this.minecraft.debugEntries.setF3Visible(true);
+            this.minecraft.debugEntries.setOverlayVisible(true);
             this.renderFpsCharts = false;
         }
     }
 
     public void toggleFpsCharts() {
-        this.renderFpsCharts = !this.minecraft.debugEntries.isF3Visible() || !this.renderFpsCharts;
+        this.renderFpsCharts = !this.minecraft.debugEntries.isOverlayVisible() || !this.renderFpsCharts;
         if (this.renderFpsCharts) {
-            this.minecraft.debugEntries.setF3Visible(true);
+            this.minecraft.debugEntries.setOverlayVisible(true);
             this.renderNetworkCharts = false;
         }
     }
 
     public void toggleProfilerChart() {
-        this.renderProfilerChart = !this.minecraft.debugEntries.isF3Visible() || !this.renderProfilerChart;
+        this.renderProfilerChart = !this.minecraft.debugEntries.isOverlayVisible() || !this.renderProfilerChart;
         if (this.renderProfilerChart) {
-            this.minecraft.debugEntries.setF3Visible(true);
+            this.minecraft.debugEntries.setOverlayVisible(true);
         }
     }
 
@@ -445,20 +460,17 @@ public class DebugScreenOverlay {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
         matrix4fStack.translate(0.0F, 0.0F, -1.0F);
-        matrix4fStack.rotateX(camera.getXRot() * (float) (Math.PI / 180.0));
-        matrix4fStack.rotateY(camera.getYRot() * (float) (Math.PI / 180.0));
+        matrix4fStack.rotateX(camera.xRot() * (float) (Math.PI / 180.0));
+        matrix4fStack.rotateY(camera.yRot() * (float) (Math.PI / 180.0));
         float f = 0.01F * this.minecraft.getWindow().getGuiScale();
         matrix4fStack.scale(-f, f, -f);
         RenderPipeline renderPipeline = RenderPipelines.LINES;
         RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
         GpuTextureView gpuTextureView = renderTarget.getColorTextureView();
         GpuTextureView gpuTextureView2 = renderTarget.getDepthTextureView();
-        GpuBuffer gpuBuffer = this.crosshairIndicies.getBuffer(18);
-        GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms()
-            .writeTransforms(
-                new DynamicUniforms.Transform(new Matrix4f(matrix4fStack), new Vector4f(0.0F, 0.0F, 0.0F, 1.0F), new Vector3f(), new Matrix4f(), 4.0F),
-                new DynamicUniforms.Transform(new Matrix4f(matrix4fStack), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 2.0F)
-            );
+        GpuBuffer gpuBuffer = this.crosshairIndicies.getBuffer(36);
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+            .writeTransform(matrix4fStack, new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -467,10 +479,8 @@ public class DebugScreenOverlay {
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.crosshairBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.crosshairIndicies.type());
-            renderPass.setUniform("DynamicTransforms", gpuBufferSlices[0]);
-            renderPass.drawIndexed(0, 0, 18, 1);
-            renderPass.setUniform("DynamicTransforms", gpuBufferSlices[1]);
-            renderPass.drawIndexed(0, 0, 18, 1);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.drawIndexed(0, 0, 36, 1);
         }
 
         matrix4fStack.popMatrix();

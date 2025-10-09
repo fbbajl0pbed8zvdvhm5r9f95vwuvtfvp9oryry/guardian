@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.chunk;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,23 +12,20 @@ import net.minecraft.client.renderer.texture.TextureManager;
 
 @Environment(EnvType.CLIENT)
 public enum ChunkSectionLayer {
-    SOLID(RenderPipelines.SOLID, 4194304, true, false),
-    CUTOUT_MIPPED(RenderPipelines.CUTOUT_MIPPED, 4194304, true, false),
-    CUTOUT(RenderPipelines.CUTOUT, 786432, false, false),
-    TRANSLUCENT(RenderPipelines.TRANSLUCENT, 786432, true, true),
-    TRIPWIRE(RenderPipelines.TRIPWIRE, 1536, true, true);
+    SOLID(RenderPipelines.SOLID, 4194304, false),
+    CUTOUT(RenderPipelines.CUTOUT, 4194304, false),
+    TRANSLUCENT(RenderPipelines.TRANSLUCENT, 786432, true),
+    TRIPWIRE(RenderPipelines.TRIPWIRE, 1536, true);
 
     private final RenderPipeline pipeline;
     private final int bufferSize;
-    private final boolean useMipmaps;
     private final boolean sortOnUpload;
     private final String label;
 
-    ChunkSectionLayer(final RenderPipeline renderPipeline, final int i, final boolean bl, final boolean bl2) {
+    ChunkSectionLayer(final RenderPipeline renderPipeline, final int i, final boolean bl) {
         this.pipeline = renderPipeline;
         this.bufferSize = i;
-        this.useMipmaps = bl;
-        this.sortOnUpload = bl2;
+        this.sortOnUpload = bl;
         this.label = this.toString().toLowerCase(Locale.ROOT);
     }
 
@@ -49,11 +45,9 @@ public enum ChunkSectionLayer {
         return this.sortOnUpload;
     }
 
-    public GpuTextureView textureView() {
+    public AbstractTexture texture() {
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-        AbstractTexture abstractTexture = textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS);
-        abstractTexture.setUseMipmaps(this.useMipmaps);
-        return abstractTexture.getTextureView();
+        return textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS);
     }
 }
 

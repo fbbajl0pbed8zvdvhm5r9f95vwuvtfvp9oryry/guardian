@@ -16,6 +16,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
@@ -66,7 +67,8 @@ public class SetNameFunction extends LootItemConditionalFunction {
         if (entityTarget != null) {
             Entity entity = lootContext.getOptionalParameter(entityTarget.getParam());
             if (entity != null) {
-                CommandSourceStack commandSourceStack = entity.createCommandSourceStackForNameResolution(lootContext.getLevel()).withPermission(2);
+                CommandSourceStack commandSourceStack = entity.createCommandSourceStackForNameResolution(lootContext.getLevel())
+                    .withPermission(LevelBasedPermissionSet.GAMEMASTER);
                 return component -> {
                     try {
                         return ComponentUtils.updateForEntity(commandSourceStack, component, entity, 0);

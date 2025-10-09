@@ -50,6 +50,7 @@ public class EditBox extends AbstractWidget {
     private boolean isEditable = true;
     private boolean centered = false;
     private boolean textShadow = true;
+    private boolean invertHighlightedTextColor = true;
     private int displayPos;
     private int cursorPos;
     private int highlightPos;
@@ -287,7 +288,7 @@ public class EditBox extends AbstractWidget {
             switch (keyEvent.key()) {
                 case 259:
                     if (this.isEditable) {
-                        this.deleteText(-1, keyEvent.hasControlDown());
+                        this.deleteText(-1, keyEvent.hasControlDownWithQuirk());
                     }
 
                     return true;
@@ -324,12 +325,12 @@ public class EditBox extends AbstractWidget {
                     }
                 case 261:
                     if (this.isEditable) {
-                        this.deleteText(1, keyEvent.hasControlDown());
+                        this.deleteText(1, keyEvent.hasControlDownWithQuirk());
                     }
 
                     return true;
                 case 262:
-                    if (keyEvent.hasControlDown()) {
+                    if (keyEvent.hasControlDownWithQuirk()) {
                         this.moveCursorTo(this.getWordPosition(1), keyEvent.hasShiftDown());
                     } else {
                         this.moveCursor(1, keyEvent.hasShiftDown());
@@ -337,7 +338,7 @@ public class EditBox extends AbstractWidget {
 
                     return true;
                 case 263:
-                    if (keyEvent.hasControlDown()) {
+                    if (keyEvent.hasControlDownWithQuirk()) {
                         this.moveCursorTo(this.getWordPosition(-1), keyEvent.hasShiftDown());
                     } else {
                         this.moveCursor(-1, keyEvent.hasShiftDown());
@@ -454,7 +455,13 @@ public class EditBox extends AbstractWidget {
 
             if (n != l) {
                 int p = this.textX + this.font.width(string.substring(0, n));
-                guiGraphics.textHighlight(Math.min(o, this.getX() + this.width), this.textY - 1, Math.min(p - 1, this.getX() + this.width), this.textY + 1 + 9);
+                guiGraphics.textHighlight(
+                    Math.min(o, this.getX() + this.width),
+                    this.textY - 1,
+                    Math.min(p - 1, this.getX() + this.width),
+                    this.textY + 1 + 9,
+                    this.invertHighlightedTextColor
+                );
             }
 
             if (bl2) {
@@ -552,6 +559,10 @@ public class EditBox extends AbstractWidget {
 
     public void setTextShadow(boolean bl) {
         this.textShadow = bl;
+    }
+
+    public void setInvertHighlightedTextColor(boolean bl) {
+        this.invertHighlightedTextColor = bl;
     }
 
     public int getInnerWidth() {

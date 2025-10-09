@@ -304,7 +304,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
         return this.behavior.getMaxSpeed(serverLevel);
     }
 
-    public void activateMinecart(int i, int j, int k, boolean bl) {
+    public void activateMinecart(ServerLevel serverLevel, int i, int j, int k, boolean bl) {
     }
 
     @Override

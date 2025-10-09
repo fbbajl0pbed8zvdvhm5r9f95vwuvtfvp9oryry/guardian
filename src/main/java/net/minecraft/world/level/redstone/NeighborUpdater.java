@@ -31,7 +31,9 @@ public interface NeighborUpdater {
         }
     }
 
-    static void executeShapeUpdate(LevelAccessor levelAccessor, Direction direction, BlockPos blockPos, BlockPos blockPos2, BlockState blockState, int i, int j) {
+    static void executeShapeUpdate(
+        LevelAccessor levelAccessor, Direction direction, BlockPos blockPos, BlockPos blockPos2, BlockState blockState, @Block.UpdateFlags int i, int j
+    ) {
         BlockState blockState2 = levelAccessor.getBlockState(blockPos);
         if ((i & 128) == 0 || !blockState2.is(Blocks.REDSTONE_WIRE)) {
             BlockState blockState3 = blockState2.updateShape(

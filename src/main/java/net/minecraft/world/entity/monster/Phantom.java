@@ -137,15 +137,6 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    public void aiStep() {
-        if (this.isAlive() && this.isSunBurnTick()) {
-            this.igniteForSeconds(8.0F);
-        }
-
-        super.aiStep();
-    }
-
-    @Override
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
     }
 

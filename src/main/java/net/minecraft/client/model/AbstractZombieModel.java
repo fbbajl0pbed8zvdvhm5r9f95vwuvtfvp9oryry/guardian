@@ -13,8 +13,7 @@ public abstract class AbstractZombieModel<S extends ZombieRenderState> extends H
 
     public void setupAnim(S zombieRenderState) {
         super.setupAnim(zombieRenderState);
-        float f = zombieRenderState.attackTime;
-        AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, zombieRenderState.isAggressive, f, zombieRenderState.ageInTicks);
+        AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, zombieRenderState.isAggressive, zombieRenderState);
     }
 }
 

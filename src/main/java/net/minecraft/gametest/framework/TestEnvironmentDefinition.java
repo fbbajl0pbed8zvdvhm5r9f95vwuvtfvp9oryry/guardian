@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.GameRules;
@@ -96,7 +97,7 @@ public interface TestEnvironmentDefinition {
             Optional<CommandFunction<CommandSourceStack>> optional = serverFunctionManager.get(resourceLocation);
             if (optional.isPresent()) {
                 CommandSourceStack commandSourceStack = minecraftServer.createCommandSourceStack()
-                    .withPermission(2)
+                    .withPermission(LevelBasedPermissionSet.GAMEMASTER)
                     .withSuppressedOutput()
                     .withLevel(serverLevel);
                 serverFunctionManager.execute(optional.get(), commandSourceStack);

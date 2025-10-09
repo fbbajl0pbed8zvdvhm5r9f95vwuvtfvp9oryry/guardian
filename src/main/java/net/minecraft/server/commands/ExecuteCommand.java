@@ -81,6 +81,7 @@ import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
@@ -89,6 +90,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
+import net.minecraft.world.Stopwatch;
+import net.minecraft.world.Stopwatches;
 import net.minecraft.world.entity.Attackable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -138,10 +141,12 @@ public class ExecuteCommand {
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(Commands.literal("execute").requires(Commands.hasPermission(2)));
+        LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(
+            Commands.literal("execute").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        );
         commandDispatcher.register(
             Commands.literal("execute")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("run").redirect(commandDispatcher.getRoot()))
                 .then(addConditionals(literalCommandNode, Commands.literal("if"), true, commandBuildContext))
                 .then(addConditionals(literalCommandNode, Commands.literal("unless"), false, commandBuildContext))
@@ -783,6 +788,21 @@ public class ExecuteCommand {
                                     )
                             )
                     )
+            )
+            .then(
+                Commands.literal("stopwatch")
+                    .then(
+                        Commands.argument("id", ResourceLocationArgument.id())
+                            .suggests(StopwatchCommand.SUGGEST_STOPWATCHES)
+                            .then(
+                                addConditional(
+                                    commandNode,
+                                    Commands.argument("range", RangeArgument.floatRange()),
+                                    bl,
+                                    commandContext -> checkStopwatch(commandContext, RangeArgument.Floats.getRange(commandContext, "range"))
+                                )
+                            )
+                    )
             );
 
         for (DataCommands.DataProvider dataProvider : DataCommands.SOURCE_PROVIDERS) {
@@ -892,6 +912,19 @@ public class ExecuteCommand {
         Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
         ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
         return readOnlyScoreInfo == null ? false : ints.matches(readOnlyScoreInfo.value());
+    }
+
+    private static boolean checkStopwatch(CommandContext<CommandSourceStack> commandContext, MinMaxBounds.Doubles doubles) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = ResourceLocationArgument.getId(commandContext, "id");
+        Stopwatches stopwatches = commandContext.getSource().getServer().getStopwatches();
+        Stopwatch stopwatch = stopwatches.get(resourceLocation);
+        if (stopwatch == null) {
+            throw StopwatchCommand.ERROR_DOES_NOT_EXIST.create(resourceLocation);
+        }
+
+        long l = Stopwatches.currentTime();
+        double d = stopwatch.elapsedSeconds(l);
+        return doubles.matches(d);
     }
 
     private static boolean checkCustomPredicate(CommandSourceStack commandSourceStack, Holder<LootItemCondition> holder) {

@@ -25,7 +25,6 @@ import jdk.jfr.Event;
 import jdk.jfr.FlightRecorder;
 import jdk.jfr.FlightRecorderListener;
 import jdk.jfr.Recording;
-import jdk.jfr.RecordingState;
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -37,6 +36,7 @@ import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.util.profiling.jfr.event.ChunkGenerationEvent;
 import net.minecraft.util.profiling.jfr.event.ChunkRegionReadEvent;
 import net.minecraft.util.profiling.jfr.event.ChunkRegionWriteEvent;
+import net.minecraft.util.profiling.jfr.event.ClientFpsEvent;
 import net.minecraft.util.profiling.jfr.event.NetworkSummaryEvent;
 import net.minecraft.util.profiling.jfr.event.PacketReceivedEvent;
 import net.minecraft.util.profiling.jfr.event.PacketSentEvent;
@@ -65,6 +65,7 @@ public class JfrProfiler implements JvmProfiler {
         PacketSentEvent.class,
         NetworkSummaryEvent.class,
         ServerTickTimeEvent.class,
+        ClientFpsEvent.class,
         StructureGenerationEvent.class,
         WorldLoadFinishedEvent.class
     );
@@ -76,20 +77,47 @@ public class JfrProfiler implements JvmProfiler {
     private static final JfrProfiler INSTANCE = new JfrProfiler();
     @Nullable
     Recording recording;
-    private float currentAverageTickTime;
+    private int currentFPS;
+    private float currentAverageTickTimeServer;
     private final Map<String, NetworkSummaryEvent.SumAggregation> networkTrafficByAddress = new ConcurrentHashMap<>();
+    private final Runnable periodicClientFps = () -> new ClientFpsEvent(this.currentFPS).commit();
+    private final Runnable periodicServerTickTime = () -> new ServerTickTimeEvent(this.currentAverageTickTimeServer).commit();
+    private final Runnable periodicNetworkSummary = () -> {
+        Iterator<NetworkSummaryEvent.SumAggregation> iterator = this.networkTrafficByAddress.values().iterator();
+
+        while (iterator.hasNext()) {
+            iterator.next().commitEvent();
+            iterator.remove();
+        }
+    };
 
     private JfrProfiler() {
         CUSTOM_EVENTS.forEach(FlightRecorder::register);
-        FlightRecorder.addPeriodicEvent(ServerTickTimeEvent.class, () -> new ServerTickTimeEvent(this.currentAverageTickTime).commit());
-        FlightRecorder.addPeriodicEvent(NetworkSummaryEvent.class, () -> {
-            Iterator<NetworkSummaryEvent.SumAggregation> iterator = this.networkTrafficByAddress.values().iterator();
-
-            while (iterator.hasNext()) {
-                iterator.next().commitEvent();
-                iterator.remove();
+        this.registerPeriodicEvents();
+        FlightRecorder.addListener(new FlightRecorderListener() {
+            @Override
+            public void recordingStateChanged(Recording recording) {
+                switch (recording.getState()) {
+                    case STOPPED:
+                        JfrProfiler.this.registerPeriodicEvents();
+                    case NEW:
+                    case DELAYED:
+                    case RUNNING:
+                    case CLOSED:
+                }
             }
         });
+    }
+
+    void registerPeriodicEvents() {
+        addPeriodicEvent(ClientFpsEvent.class, this.periodicClientFps);
+        addPeriodicEvent(ServerTickTimeEvent.class, this.periodicServerTickTime);
+        addPeriodicEvent(NetworkSummaryEvent.class, this.periodicNetworkSummary);
+    }
+
+    private static void addPeriodicEvent(Class<? extends Event> class_, Runnable runnable) {
+        FlightRecorder.removePeriodicEvent(runnable);
+        FlightRecorder.addPeriodicEvent(class_, runnable);
     }
 
     public static JfrProfiler getInstance() {
@@ -174,18 +202,32 @@ public class JfrProfiler implements JvmProfiler {
 
             @Override
             public void recordingStateChanged(Recording recording) {
-                if (recording == JfrProfiler.this.recording && recording.getState() == RecordingState.STOPPED) {
-                    this.summaryReporter.recordingStopped(recording.getDestination());
-                    FlightRecorder.removeListener(this);
+                if (recording == JfrProfiler.this.recording) {
+                    switch (recording.getState()) {
+                        case STOPPED:
+                            this.summaryReporter.recordingStopped(recording.getDestination());
+                            FlightRecorder.removeListener(this);
+                        case NEW:
+                        case DELAYED:
+                        case RUNNING:
+                        case CLOSED:
+                    }
                 }
             }
         });
     }
 
     @Override
+    public void onClientTick(int i) {
+        if (ClientFpsEvent.TYPE.isEnabled()) {
+            this.currentFPS = i;
+        }
+    }
+
+    @Override
     public void onServerTick(float f) {
         if (ServerTickTimeEvent.TYPE.isEnabled()) {
-            this.currentAverageTickTime = f;
+            this.currentAverageTickTimeServer = f;
         }
     }
 

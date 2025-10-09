@@ -22,7 +22,7 @@ public class RunAroundLikeCrazyGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!this.horse.isTamed() && this.horse.isVehicle()) {
+        if (!this.horse.isMobControlled() && !this.horse.isTamed() && this.horse.isVehicle()) {
             Vec3 vec3 = DefaultRandomPos.getPos(this.horse, 5, 4);
             if (vec3 == null) {
                 return false;

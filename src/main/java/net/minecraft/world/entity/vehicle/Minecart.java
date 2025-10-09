@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.vehicle;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -45,7 +46,7 @@ public class Minecart extends AbstractMinecart {
     }
 
     @Override
-    public void activateMinecart(int i, int j, int k, boolean bl) {
+    public void activateMinecart(ServerLevel serverLevel, int i, int j, int k, boolean bl) {
         if (bl) {
             if (this.isVehicle()) {
                 this.ejectPassengers();

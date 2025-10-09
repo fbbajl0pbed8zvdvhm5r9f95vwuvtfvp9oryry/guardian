@@ -56,6 +56,11 @@ public class JsonRpcNotificationService implements NotificationService {
     }
 
     @Override
+    public void serverActivityOccured() {
+        this.broadcastNotification(OutgoingRpcMethods.SERVER_ACTIVITY_OCCURRED);
+    }
+
+    @Override
     public void playerOped(ServerOpListEntry serverOpListEntry) {
         this.broadcastNotification(OutgoingRpcMethods.PLAYER_OPED, OperatorService.OperatorDto.from(serverOpListEntry));
     }

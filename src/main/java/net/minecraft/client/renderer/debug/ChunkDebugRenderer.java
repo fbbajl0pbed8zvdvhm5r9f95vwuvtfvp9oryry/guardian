@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
@@ -13,10 +12,11 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.SectionPos;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +24,7 @@ import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -38,12 +39,10 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
-        double g = Util.getNanos();
-        if (g - this.lastUpdateTime > 3.0E9) {
-            this.lastUpdateTime = g;
+    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
+        double h = Util.getNanos();
+        if (h - this.lastUpdateTime > 3.0E9) {
+            this.lastUpdateTime = h;
             IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
             if (integratedServer != null) {
                 this.data = new ChunkDebugRenderer.ChunkData(integratedServer, d, f);
@@ -54,7 +53,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         if (this.data != null) {
             Map<ChunkPos, String> map = this.data.serverData.getNow(null);
-            double h = this.minecraft.gameRenderer.getMainCamera().getPosition().y * 0.85;
+            double i = this.minecraft.gameRenderer.getMainCamera().position().y * 0.85;
 
             for (Entry<ChunkPos, String> entry : this.data.clientData.entrySet()) {
                 ChunkPos chunkPos = entry.getKey();
@@ -64,23 +63,16 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
                 }
 
                 String[] strings = string.split("\n");
-                int i = 0;
+                int j = 0;
 
                 for (String string2 : strings) {
-                    DebugRenderer.renderFloatingText(
-                        poseStack,
-                        multiBufferSource,
-                        string2,
-                        SectionPos.sectionToBlockCoord(chunkPos.x, 8),
-                        h + i,
-                        SectionPos.sectionToBlockCoord(chunkPos.z, 8),
-                        -1,
-                        0.15F,
-                        true,
-                        0.0F,
-                        true
-                    );
-                    i -= 2;
+                    Gizmos.billboardText(
+                            string2,
+                            new Vec3(SectionPos.sectionToBlockCoord(chunkPos.x, 8), i + j, SectionPos.sectionToBlockCoord(chunkPos.z, 8)),
+                            TextGizmo.Style.whiteAndCentered().withScale(2.4F)
+                        )
+                        .setAlwaysOnTop();
+                    j -= 2;
                 }
             }
         }

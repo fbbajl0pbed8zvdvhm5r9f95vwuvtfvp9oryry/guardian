@@ -14,7 +14,9 @@ public record EntityFlagsPredicate(
     Optional<Boolean> isSprinting,
     Optional<Boolean> isSwimming,
     Optional<Boolean> isFlying,
-    Optional<Boolean> isBaby
+    Optional<Boolean> isBaby,
+    Optional<Boolean> isInWater,
+    Optional<Boolean> isFallFlying
 ) {
     public static final Codec<EntityFlagsPredicate> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -24,7 +26,9 @@ public record EntityFlagsPredicate(
                 Codec.BOOL.optionalFieldOf("is_sprinting").forGetter(EntityFlagsPredicate::isSprinting),
                 Codec.BOOL.optionalFieldOf("is_swimming").forGetter(EntityFlagsPredicate::isSwimming),
                 Codec.BOOL.optionalFieldOf("is_flying").forGetter(EntityFlagsPredicate::isFlying),
-                Codec.BOOL.optionalFieldOf("is_baby").forGetter(EntityFlagsPredicate::isBaby)
+                Codec.BOOL.optionalFieldOf("is_baby").forGetter(EntityFlagsPredicate::isBaby),
+                Codec.BOOL.optionalFieldOf("is_in_water").forGetter(EntityFlagsPredicate::isInWater),
+                Codec.BOOL.optionalFieldOf("is_fall_flying").forGetter(EntityFlagsPredicate::isFallFlying)
             )
             .apply(instance, EntityFlagsPredicate::new)
     );
@@ -58,7 +62,13 @@ public record EntityFlagsPredicate(
             }
         }
 
-        return !(this.isBaby.isPresent() && entity instanceof LivingEntity livingEntity2) || livingEntity2.isBaby() == this.isBaby.get();
+        if (this.isInWater.isPresent() && entity.isInWater() != this.isInWater.get()) {
+            return false;
+        } else {
+            return this.isFallFlying.isPresent() && entity instanceof LivingEntity livingEntity2 && livingEntity2.isFallFlying() != this.isFallFlying.get()
+                ? false
+                : !(this.isBaby.isPresent() && entity instanceof LivingEntity livingEntity3) || livingEntity3.isBaby() == this.isBaby.get();
+        }
     }
 
     public static class Builder {
@@ -69,6 +79,8 @@ public record EntityFlagsPredicate(
         private Optional<Boolean> isSwimming = Optional.empty();
         private Optional<Boolean> isFlying = Optional.empty();
         private Optional<Boolean> isBaby = Optional.empty();
+        private Optional<Boolean> isInWater = Optional.empty();
+        private Optional<Boolean> isFallFlying = Optional.empty();
 
         public static EntityFlagsPredicate.Builder flags() {
             return new EntityFlagsPredicate.Builder();
@@ -109,8 +121,28 @@ public record EntityFlagsPredicate(
             return this;
         }
 
+        public EntityFlagsPredicate.Builder setIsInWater(Boolean boolean_) {
+            this.isInWater = Optional.of(boolean_);
+            return this;
+        }
+
+        public EntityFlagsPredicate.Builder setIsFallFlying(Boolean boolean_) {
+            this.isFallFlying = Optional.of(boolean_);
+            return this;
+        }
+
         public EntityFlagsPredicate build() {
-            return new EntityFlagsPredicate(this.isOnGround, this.isOnFire, this.isCrouching, this.isSprinting, this.isSwimming, this.isFlying, this.isBaby);
+            return new EntityFlagsPredicate(
+                this.isOnGround,
+                this.isOnFire,
+                this.isCrouching,
+                this.isSprinting,
+                this.isSwimming,
+                this.isFlying,
+                this.isBaby,
+                this.isInWater,
+                this.isFallFlying
+            );
         }
     }
 }

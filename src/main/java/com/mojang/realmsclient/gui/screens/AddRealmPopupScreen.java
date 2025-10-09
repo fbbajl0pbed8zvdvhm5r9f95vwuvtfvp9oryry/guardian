@@ -63,7 +63,7 @@ public class AddRealmPopupScreen extends RealmsScreen {
 
     @Override
     protected void init() {
-        this.backgroundScreen.resize(this.minecraft, this.width, this.height);
+        this.backgroundScreen.resize(this.width, this.height);
         if (this.trialAvailable) {
             this.createTrialButton = this.addRenderableWidget(
                 Button.builder(Component.translatable("mco.selectServer.trial"), ConfirmLinkScreen.confirmLink(this, CommonLinks.START_REALMS_TRIAL))

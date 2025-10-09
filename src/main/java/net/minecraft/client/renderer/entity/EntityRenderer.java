@@ -1,22 +1,16 @@
 package net.minecraft.client.renderer.entity;
 
-import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.HitboxRenderState;
-import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
-import net.minecraft.client.renderer.entity.state.ServerHitboxesRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -252,15 +246,6 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         Minecraft minecraft = Minecraft.getInstance();
         boolean bl3 = minecraft.shouldEntityAppearGlowing(entity);
         entityRenderState.outlineColor = bl3 ? ARGB.opaque(entity.getTeamColor()) : 0;
-        if (minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES) && !entityRenderState.isInvisible && !minecraft.showOnlyReducedInfo()
-            )
-         {
-            this.extractHitboxes(entity, entityRenderState, f);
-        } else {
-            entityRenderState.hitboxesRenderState = null;
-            entityRenderState.serverHitboxesRenderState = null;
-        }
-
         entityRenderState.lightCoords = this.getPackedLightCoords(entity, f);
     }
 
@@ -325,81 +310,6 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
                 }
             }
         }
-    }
-
-    private void extractHitboxes(T entity, S entityRenderState, float f) {
-        entityRenderState.hitboxesRenderState = this.extractHitboxes(entity, f, false);
-        if (SharedConstants.DEBUG_SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES) {
-            Entity entity2 = getServerSideEntity(entity);
-            if (entity2 != null) {
-                Vec3 vec3 = entity2.getDeltaMovement();
-                entityRenderState.serverHitboxesRenderState = new ServerHitboxesRenderState(
-                    false,
-                    entity2.getX(),
-                    entity2.getY(),
-                    entity2.getZ(),
-                    vec3.x,
-                    vec3.y,
-                    vec3.z,
-                    entity2.getEyeHeight(),
-                    this.extractHitboxes((T)entity2, 1.0F, true)
-                );
-            } else {
-                entityRenderState.serverHitboxesRenderState = new ServerHitboxesRenderState(true);
-            }
-        } else {
-            entityRenderState.serverHitboxesRenderState = null;
-        }
-    }
-
-    private HitboxesRenderState extractHitboxes(T entity, float f, boolean bl) {
-        Builder<HitboxRenderState> builder = new Builder<>();
-        AABB aABB = entity.getBoundingBox();
-        HitboxRenderState hitboxRenderState;
-        if (bl) {
-            hitboxRenderState = new HitboxRenderState(
-                aABB.minX - entity.getX(),
-                aABB.minY - entity.getY(),
-                aABB.minZ - entity.getZ(),
-                aABB.maxX - entity.getX(),
-                aABB.maxY - entity.getY(),
-                aABB.maxZ - entity.getZ(),
-                0.0F,
-                1.0F,
-                0.0F
-            );
-        } else {
-            hitboxRenderState = new HitboxRenderState(
-                aABB.minX - entity.getX(),
-                aABB.minY - entity.getY(),
-                aABB.minZ - entity.getZ(),
-                aABB.maxX - entity.getX(),
-                aABB.maxY - entity.getY(),
-                aABB.maxZ - entity.getZ(),
-                1.0F,
-                1.0F,
-                1.0F
-            );
-        }
-
-        builder.add(hitboxRenderState);
-        Entity entity2 = entity.getVehicle();
-        if (entity2 != null) {
-            float g = Math.min(entity2.getBbWidth(), entity.getBbWidth()) / 2.0F;
-            float h = 0.0625F;
-            Vec3 vec3 = entity2.getPassengerRidingPosition(entity).subtract(entity.position());
-            HitboxRenderState hitboxRenderState3 = new HitboxRenderState(
-                vec3.x - g, vec3.y, vec3.z - g, vec3.x + g, vec3.y + 0.0625, vec3.z + g, 1.0F, 1.0F, 0.0F
-            );
-            builder.add(hitboxRenderState3);
-        }
-
-        this.extractAdditionalHitboxes(entity, builder, f);
-        Vec3 vec32 = entity.getViewVector(f);
-        return new HitboxesRenderState(vec32.x, vec32.y, vec32.z, builder.build());
-    }
-
-    protected void extractAdditionalHitboxes(T entity, Builder<HitboxRenderState> builder, float f) {
     }
 
     @Nullable

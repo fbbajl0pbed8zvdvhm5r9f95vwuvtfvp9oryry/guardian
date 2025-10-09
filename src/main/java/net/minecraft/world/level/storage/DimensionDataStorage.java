@@ -38,15 +38,13 @@ import org.slf4j.Logger;
 
 public class DimensionDataStorage implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final SavedData.Context context;
     private final Map<SavedDataType<?>, Optional<SavedData>> cache = new HashMap<>();
     private final DataFixer fixerUpper;
     private final HolderLookup.Provider registries;
     private final Path dataFolder;
     private CompletableFuture<?> pendingWriteFuture = CompletableFuture.completedFuture(null);
 
-    public DimensionDataStorage(SavedData.Context context, Path path, DataFixer dataFixer, HolderLookup.Provider provider) {
-        this.context = context;
+    public DimensionDataStorage(Path path, DataFixer dataFixer, HolderLookup.Provider provider) {
         this.fixerUpper = dataFixer;
         this.dataFolder = path;
         this.registries = provider;
@@ -62,7 +60,7 @@ public class DimensionDataStorage implements AutoCloseable {
             return savedData;
         }
 
-        T savedData2 = (T)savedDataType.constructor().apply(this.context);
+        T savedData2 = (T)savedDataType.constructor().get();
         this.set(savedDataType, savedData2);
         return savedData2;
     }
@@ -88,7 +86,6 @@ public class DimensionDataStorage implements AutoCloseable {
                 );
                 RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
                 return savedDataType.codec()
-                    .apply(this.context)
                     .parse(registryOps, compoundTag.get("data"))
                     .resultOrPartial(string -> LOGGER.error("Failed to parse saved data for '{}': {}", savedDataType, string))
                     .orElse(null);
@@ -191,7 +188,7 @@ public class DimensionDataStorage implements AutoCloseable {
     }
 
     private <T extends SavedData> CompoundTag encodeUnchecked(SavedDataType<T> savedDataType, SavedData savedData, RegistryOps<Tag> registryOps) {
-        Codec<T> codec = savedDataType.codec().apply(this.context);
+        Codec<T> codec = savedDataType.codec();
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.put("data", codec.encodeStart(registryOps, (T)savedData).getOrThrow());
         NbtUtils.addCurrentDataVersion(compoundTag);

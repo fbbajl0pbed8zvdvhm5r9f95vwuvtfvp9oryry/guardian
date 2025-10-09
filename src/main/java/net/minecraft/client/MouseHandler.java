@@ -62,7 +62,7 @@ public class MouseHandler {
         this.scrollWheelHandler = new ScrollWheelHandler();
     }
 
-    private void onButton(long l, MouseButtonInfo mouseButtonInfo, int i) {
+    private void onButton(long l, MouseButtonInfo mouseButtonInfo, @MouseButtonInfo.Action int i) {
         Window window = this.minecraft.getWindow();
         if (l == window.handle()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();

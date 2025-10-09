@@ -232,9 +232,7 @@ public class GuiRenderer implements AutoCloseable {
             GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(i);
             VertexFormat.IndexType indexType = autoStorageIndexBuffer.type();
             GpuBufferSlice gpuBufferSlice2 = RenderSystem.getDynamicUniforms()
-                .writeTransform(
-                    new Matrix4f().setTranslation(0.0F, 0.0F, -11000.0F), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F
-                );
+                .writeTransform(new Matrix4f().setTranslation(0.0F, 0.0F, -11000.0F), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
             if (this.firstDrawIndexAfterBlur > 0) {
                 this.executeDrawRange(
                     () -> "GUI before blur",
@@ -464,7 +462,7 @@ public class GuiRenderer implements AutoCloseable {
             .submitBlitToCurrentLayer(
                 new BlitRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                    TextureSetup.singleTexture(this.itemsAtlasView),
+                    TextureSetup.singleTexture(this.itemsAtlasView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
                     guiItemRenderState.pose(),
                     guiItemRenderState.x(),
                     guiItemRenderState.y(),
@@ -484,7 +482,6 @@ public class GuiRenderer implements AutoCloseable {
     private void createAtlasTextures(int i) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.itemsAtlas = gpuDevice.createTexture("UI items atlas", 12, TextureFormat.RGBA8, i, i, 1, 1);
-        this.itemsAtlas.setTextureFilter(FilterMode.NEAREST, false);
         this.itemsAtlasView = gpuDevice.createTextureView(this.itemsAtlas);
         this.itemsAtlasDepth = gpuDevice.createTexture("UI items atlas depth", 8, TextureFormat.DEPTH32, i, i, 1, 1);
         this.itemsAtlasDepthView = gpuDevice.createTextureView(this.itemsAtlasDepth);
@@ -652,15 +649,15 @@ public class GuiRenderer implements AutoCloseable {
         }
 
         if (draw.textureSetup.texure0() != null) {
-            renderPass.bindSampler("Sampler0", draw.textureSetup.texure0());
+            renderPass.bindTexture("Sampler0", draw.textureSetup.texure0(), draw.textureSetup.sampler0());
         }
 
         if (draw.textureSetup.texure1() != null) {
-            renderPass.bindSampler("Sampler1", draw.textureSetup.texure1());
+            renderPass.bindTexture("Sampler1", draw.textureSetup.texure1(), draw.textureSetup.sampler1());
         }
 
         if (draw.textureSetup.texure2() != null) {
-            renderPass.bindSampler("Sampler2", draw.textureSetup.texure2());
+            renderPass.bindTexture("Sampler2", draw.textureSetup.texure2(), draw.textureSetup.sampler2());
         }
 
         renderPass.setIndexBuffer(gpuBuffer, indexType);

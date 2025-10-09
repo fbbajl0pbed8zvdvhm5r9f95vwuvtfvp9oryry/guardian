@@ -64,7 +64,7 @@ public class BlockInput implements Predicate<BlockInWorld> {
         return this.test(new BlockInWorld(serverLevel, blockPos, false));
     }
 
-    public boolean place(ServerLevel serverLevel, BlockPos blockPos, int i) {
+    public boolean place(ServerLevel serverLevel, BlockPos blockPos, @Block.UpdateFlags int i) {
         BlockState blockState = (i & 16) != 0 ? this.state : Block.updateFromNeighbourShapes(this.state, serverLevel, blockPos);
         if (blockState.isAir()) {
             blockState = this.state;

@@ -138,7 +138,7 @@ public class LoadingOverlay extends Overlay {
             this.fadeOutStart = Util.getMillis();
             if (this.minecraft.screen != null) {
                 Window window = this.minecraft.getWindow();
-                this.minecraft.screen.init(this.minecraft, window.getGuiScaledWidth(), window.getGuiScaledHeight());
+                this.minecraft.screen.init(window.getGuiScaledWidth(), window.getGuiScaledHeight());
             }
         }
     }
@@ -174,7 +174,7 @@ public class LoadingOverlay extends Overlay {
             ResourceProvider resourceProvider = Minecraft.getInstance().getVanillaPackResources().asProvider();
 
             try (InputStream inputStream = resourceProvider.open(LoadingOverlay.MOJANG_STUDIOS_LOGO_LOCATION)) {
-                return new TextureContents(NativeImage.read(inputStream), new TextureMetadataSection(true, true));
+                return new TextureContents(NativeImage.read(inputStream), new TextureMetadataSection(true, true, false));
             }
         }
     }

@@ -12,5 +12,9 @@ public interface PlayerRideableJumping extends PlayerRideable {
     default int getJumpCooldown() {
         return 0;
     }
+
+    default float getPlayerJumpPendingScale(int i) {
+        return i >= 90 ? 1.0F : 0.4F + 0.4F * i / 90.0F;
+    }
 }
 

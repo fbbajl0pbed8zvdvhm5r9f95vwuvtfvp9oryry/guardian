@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -19,9 +19,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class CycleButton<T> extends AbstractButton {
+public class CycleButton<T> extends AbstractButton implements ResettableOptionWidget {
     public static final BooleanSupplier DEFAULT_ALT_LIST_SELECTOR = () -> Minecraft.getInstance().hasAltDown();
     private static final List<Boolean> BOOLEAN_OPTIONS = ImmutableList.of(Boolean.TRUE, Boolean.FALSE);
+    private final Supplier<T> defaultValueSupplier;
     private final Component name;
     private int index;
     private T value;
@@ -41,6 +42,7 @@ public class CycleButton<T> extends AbstractButton {
         Component component2,
         int m,
         T object,
+        Supplier<T> supplier,
         CycleButton.ValueListSupplier<T> valueListSupplier,
         Function<T, Component> function,
         Function<CycleButton<T>, MutableComponent> function2,
@@ -51,6 +53,7 @@ public class CycleButton<T> extends AbstractButton {
         super(i, j, k, l, component);
         this.name = component2;
         this.index = m;
+        this.defaultValueSupplier = supplier;
         this.value = object;
         this.values = valueListSupplier;
         this.valueStringifier = function;
@@ -108,6 +111,11 @@ public class CycleButton<T> extends AbstractButton {
         this.updateValue(object);
     }
 
+    @Override
+    public void resetValue() {
+        this.setValue(this.defaultValueSupplier.get());
+    }
+
     private void updateValue(T object) {
         Component component = this.createLabelForValue(object);
         this.setMessage(component);
@@ -150,35 +158,37 @@ public class CycleButton<T> extends AbstractButton {
         return wrapDefaultNarrationMessage(this.displayOnlyValue ? this.createFullName(this.value) : this.getMessage());
     }
 
-    public static <T> CycleButton.Builder<T> builder(Function<T, Component> function) {
-        return new CycleButton.Builder<>(function);
+    public static <T> CycleButton.Builder<T> builder(Function<T, Component> function, Supplier<T> supplier) {
+        return new CycleButton.Builder<>(function, supplier);
     }
 
-    public static CycleButton.Builder<Boolean> booleanBuilder(Component component, Component component2) {
-        return new CycleButton.Builder<Boolean>(boolean_ -> boolean_ ? component : component2).withValues(BOOLEAN_OPTIONS);
+    public static <T> CycleButton.Builder<T> builder(Function<T, Component> function, T object) {
+        return new CycleButton.Builder<>(function, () -> object);
     }
 
-    public static CycleButton.Builder<Boolean> onOffBuilder() {
-        return new CycleButton.Builder<Boolean>(boolean_ -> boolean_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF).withValues(BOOLEAN_OPTIONS);
+    public static CycleButton.Builder<Boolean> booleanBuilder(Component component, Component component2, boolean bl) {
+        return new CycleButton.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? component : component2, () -> bl).withValues(BOOLEAN_OPTIONS);
     }
 
     public static CycleButton.Builder<Boolean> onOffBuilder(boolean bl) {
-        return onOffBuilder().withInitialValue(bl);
+        return new CycleButton.Builder<>(
+                boolean_ -> boolean_ == Boolean.TRUE ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF, () -> bl::getAsBoolean
+            )
+            .withValues(BOOLEAN_OPTIONS);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Builder<T> {
-        private int initialIndex;
-        @Nullable
-        private T initialValue;
+        private final Supplier<T> defaultValueSupplier;
         private final Function<T, Component> valueStringifier;
         private OptionInstance.TooltipSupplier<T> tooltipSupplier = object -> null;
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
         private CycleButton.ValueListSupplier<T> values = CycleButton.ValueListSupplier.create(ImmutableList.of());
         private boolean displayOnlyValue;
 
-        public Builder(Function<T, Component> function) {
+        public Builder(Function<T, Component> function, Supplier<T> supplier) {
             this.valueStringifier = function;
+            this.defaultValueSupplier = supplier;
         }
 
         public CycleButton.Builder<T> withValues(Collection<T> collection) {
@@ -205,16 +215,6 @@ public class CycleButton<T> extends AbstractButton {
 
         public CycleButton.Builder<T> withTooltip(OptionInstance.TooltipSupplier<T> tooltipSupplier) {
             this.tooltipSupplier = tooltipSupplier;
-            return this;
-        }
-
-        public CycleButton.Builder<T> withInitialValue(T object) {
-            this.initialValue = object;
-            int i = this.values.getDefaultList().indexOf(object);
-            if (i != -1) {
-                this.initialIndex = i;
-            }
-
             return this;
         }
 
@@ -246,7 +246,8 @@ public class CycleButton<T> extends AbstractButton {
                 throw new IllegalStateException("No values for cycle button");
             }
 
-            T object = this.initialValue != null ? this.initialValue : list.get(this.initialIndex);
+            T object = this.defaultValueSupplier.get();
+            int m = list.indexOf(object);
             Component component2 = this.valueStringifier.apply(object);
             Component component3 = this.displayOnlyValue ? component2 : CommonComponents.optionNameValue(component, component2);
             return new CycleButton<>(
@@ -256,8 +257,9 @@ public class CycleButton<T> extends AbstractButton {
                 l,
                 component3,
                 component,
-                this.initialIndex,
+                m,
                 object,
+                this.defaultValueSupplier,
                 this.values,
                 this.valueStringifier,
                 this.narrationProvider,

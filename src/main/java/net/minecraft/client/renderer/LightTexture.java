@@ -55,7 +55,6 @@ public class LightTexture implements AutoCloseable {
         this.minecraft = minecraft;
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.texture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1, 1);
-        this.texture.setTextureFilter(FilterMode.LINEAR, false);
         this.textureView = gpuDevice.createTextureView(this.texture);
         gpuDevice.createCommandEncoder().clearColorTexture(this.texture, -1);
         this.ubo = new MappableRingBuffer(() -> "Lightmap UBO", 130, LIGHTMAP_UBO_SIZE);
@@ -79,11 +78,11 @@ public class LightTexture implements AutoCloseable {
     }
 
     public void turnOffLightLayer() {
-        RenderSystem.setShaderTexture(2, null);
+        RenderSystem.setShaderTexture(2, null, null);
     }
 
     public void turnOnLightLayer() {
-        RenderSystem.setShaderTexture(2, this.textureView);
+        RenderSystem.setShaderTexture(2, this.textureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
     }
 
     private float calculateDarknessScale(LivingEntity livingEntity, float f, float g) {

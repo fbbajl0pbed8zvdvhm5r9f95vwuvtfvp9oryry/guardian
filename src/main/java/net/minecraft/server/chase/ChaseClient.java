@@ -21,6 +21,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.ChaseCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -157,7 +158,7 @@ public class ChaseClient {
                             Vec3.atLowerCornerOf(serverLevel.getRespawnData().pos()),
                             Vec2.ZERO,
                             serverLevel,
-                            4,
+                            LevelBasedPermissionSet.OWNER,
                             "",
                             CommonComponents.EMPTY,
                             this.server,

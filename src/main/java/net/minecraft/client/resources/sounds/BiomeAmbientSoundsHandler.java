@@ -66,25 +66,25 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
         }
 
         this.additionsSettings.ifPresent(ambientAdditionsSettings -> {
-            if (this.random.nextDouble() < ambientAdditionsSettings.getTickChance()) {
-                this.soundManager.play(SimpleSoundInstance.forAmbientAddition(ambientAdditionsSettings.getSoundEvent().value()));
+            if (this.random.nextDouble() < ambientAdditionsSettings.tickChance()) {
+                this.soundManager.play(SimpleSoundInstance.forAmbientAddition(ambientAdditionsSettings.soundEvent().value()));
             }
         });
         this.moodSettings
             .ifPresent(
                 ambientMoodSettings -> {
                     Level level = this.player.level();
-                    int i = ambientMoodSettings.getBlockSearchExtent() * 2 + 1;
+                    int i = ambientMoodSettings.blockSearchExtent() * 2 + 1;
                     BlockPos blockPos = BlockPos.containing(
-                        this.player.getX() + this.random.nextInt(i) - ambientMoodSettings.getBlockSearchExtent(),
-                        this.player.getEyeY() + this.random.nextInt(i) - ambientMoodSettings.getBlockSearchExtent(),
-                        this.player.getZ() + this.random.nextInt(i) - ambientMoodSettings.getBlockSearchExtent()
+                        this.player.getX() + this.random.nextInt(i) - ambientMoodSettings.blockSearchExtent(),
+                        this.player.getEyeY() + this.random.nextInt(i) - ambientMoodSettings.blockSearchExtent(),
+                        this.player.getZ() + this.random.nextInt(i) - ambientMoodSettings.blockSearchExtent()
                     );
                     int j = level.getBrightness(LightLayer.SKY, blockPos);
                     if (j > 0) {
                         this.moodiness -= j / 15.0F * 0.001F;
                     } else {
-                        this.moodiness = this.moodiness - (float)(level.getBrightness(LightLayer.BLOCK, blockPos) - 1) / ambientMoodSettings.getTickDelay();
+                        this.moodiness = this.moodiness - (float)(level.getBrightness(LightLayer.BLOCK, blockPos) - 1) / ambientMoodSettings.tickDelay();
                     }
 
                     if (this.moodiness >= 1.0F) {
@@ -95,9 +95,9 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
                         double h = e - this.player.getEyeY();
                         double k = f - this.player.getZ();
                         double l = Math.sqrt(g * g + h * h + k * k);
-                        double m = l + ambientMoodSettings.getSoundPositionOffset();
+                        double m = l + ambientMoodSettings.soundPositionOffset();
                         SimpleSoundInstance simpleSoundInstance = SimpleSoundInstance.forAmbientMood(
-                            ambientMoodSettings.getSoundEvent().value(),
+                            ambientMoodSettings.soundEvent().value(),
                             this.random,
                             this.player.getX() + g / l * m,
                             this.player.getEyeY() + h / l * m,

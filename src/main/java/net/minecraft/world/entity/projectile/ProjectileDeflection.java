@@ -17,7 +17,7 @@ public interface ProjectileDeflection {
     };
     ProjectileDeflection AIM_DEFLECT = (projectile, entity, randomSource) -> {
         if (entity != null) {
-            Vec3 vec3 = entity.getLookAngle().normalize();
+            Vec3 vec3 = entity.getLookAngle();
             projectile.setDeltaMovement(vec3);
             projectile.hasImpulse = true;
         }

@@ -1,5 +1,9 @@
 package net.minecraft.world.entity.projectile;
 
+import com.mojang.datafixers.util.Either;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -14,6 +18,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -26,6 +31,15 @@ public final class ProjectileUtil {
         Level level = entity.level();
         Vec3 vec32 = entity.position();
         return getHitResult(vec32, entity, predicate, vec3, level, computeMargin(entity), ClipContext.Block.COLLIDER);
+    }
+
+    public static Collection<EntityHitResult> getHitEntitiesAlong(LivingEntity livingEntity, float f, float g, float h, Predicate<Entity> predicate) {
+        Vec3 vec3 = livingEntity.getHeadLookAngle();
+        Vec3 vec32 = livingEntity.getEyePosition();
+        Vec3 vec33 = vec32.add(vec3.scale(f));
+        Vec3 vec34 = vec32.add(vec3.scale(g));
+        return getHitEntitiesAlong(vec33, livingEntity, predicate, vec34, h, ClipContext.Block.COLLIDER)
+            .map(blockHitResult -> List.of(), collection -> collection);
     }
 
     public static HitResult getHitResultOnMoveVector(Entity entity, Predicate<Entity> predicate, ClipContext.Block block) {
@@ -55,6 +69,20 @@ public final class ProjectileUtil {
         }
 
         return hitResult;
+    }
+
+    private static Either<BlockHitResult, Collection<EntityHitResult>> getHitEntitiesAlong(
+        Vec3 vec3, Entity entity, Predicate<Entity> predicate, Vec3 vec32, float f, ClipContext.Block block
+    ) {
+        Level level = entity.level();
+        BlockHitResult blockHitResult = level.clipIncludingBorder(new ClipContext(vec3, vec32, block, ClipContext.Fluid.NONE, entity));
+        if (blockHitResult.getType() != HitResult.Type.MISS) {
+            vec32 = blockHitResult.getLocation();
+        }
+
+        AABB aABB = AABB.ofSize(vec3, f, f, f).expandTowards(vec32.subtract(vec3)).inflate(1.0);
+        Collection<EntityHitResult> collection = getManyEntityHitResult(level, entity, vec3, vec32, aABB, predicate, f);
+        return !collection.isEmpty() ? Either.right(collection) : Either.left(blockHitResult);
     }
 
     @Nullable
@@ -123,6 +151,28 @@ public final class ProjectileUtil {
         }
 
         return entity2 == null ? null : new EntityHitResult(entity2, optional.get());
+    }
+
+    public static Collection<EntityHitResult> getManyEntityHitResult(Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate) {
+        return getManyEntityHitResult(level, entity, vec3, vec32, aABB, predicate, computeMargin(entity));
+    }
+
+    public static Collection<EntityHitResult> getManyEntityHitResult(
+        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f
+    ) {
+        List<EntityHitResult> list = new ArrayList<>();
+
+        for (Entity entity2 : level.getEntities(entity, aABB, predicate)) {
+            AABB aABB2 = entity2.getBoundingBox().inflate(f);
+            if (aABB2.contains(vec3)) {
+                list.add(new EntityHitResult(entity2, vec3));
+            } else {
+                Optional<Vec3> optional = aABB2.clip(vec3, vec32);
+                optional.ifPresent(vec3x -> list.add(new EntityHitResult(entity2, vec3x)));
+            }
+        }
+
+        return list;
     }
 
     public static void rotateTowardsMovement(Entity entity, float f) {

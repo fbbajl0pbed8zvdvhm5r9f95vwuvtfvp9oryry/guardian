@@ -86,7 +86,7 @@ public class DoublePlantBlock extends VegetationBlock {
         return blockState2.is(this) && blockState2.getValue(HALF) == DoubleBlockHalf.LOWER;
     }
 
-    public static void placeAt(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, int i) {
+    public static void placeAt(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, @Block.UpdateFlags int i) {
         BlockPos blockPos2 = blockPos.above();
         levelAccessor.setBlock(blockPos, copyWaterloggedFrom(levelAccessor, blockPos, blockState.setValue(HALF, DoubleBlockHalf.LOWER)), i);
         levelAccessor.setBlock(blockPos2, copyWaterloggedFrom(levelAccessor, blockPos2, blockState.setValue(HALF, DoubleBlockHalf.UPPER)), i);

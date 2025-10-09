@@ -5,9 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -16,19 +14,15 @@ public abstract class AirBasedFogEnvironment extends FogEnvironment {
     @Override
     public int getBaseColor(ClientLevel clientLevel, Camera camera, int i, float f) {
         float g = Mth.clamp(Mth.cos(clientLevel.getTimeOfDay(f) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
-        BiomeManager biomeManager = clientLevel.getBiomeManager();
-        Vec3 vec3 = camera.getPosition().subtract(2.0, 2.0, 2.0).scale(0.25);
-        Vec3 vec32 = clientLevel.effects()
-            .getBrightnessDependentFogColor(
-                CubicSampler.gaussianSampleVec3(vec3, (ix, jx, kx) -> Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, jx, kx).value().getFogColor())), g
-            );
-        float h = (float)vec32.x();
-        float j = (float)vec32.y();
-        float k = (float)vec32.z();
+        Vec3 vec3 = clientLevel.effects()
+            .getBrightnessDependentFogColor(camera.cubicBiomeSampler().sampleVec3(holder -> Vec3.fromRGB24(holder.value().getFogColor())), g);
+        float h = (float)vec3.x();
+        float j = (float)vec3.y();
+        float k = (float)vec3.z();
         if (i >= 4) {
             float l = Mth.sin(clientLevel.getSunAngle(f)) > 0.0F ? -1.0F : 1.0F;
             Vector3f vector3f = new Vector3f(l, 0.0F, 0.0F);
-            float m = camera.getLookVector().dot(vector3f);
+            float m = camera.forwardVector().dot(vector3f);
             if (m > 0.0F && clientLevel.effects().isSunriseOrSunset(clientLevel.getTimeOfDay(f))) {
                 int n = clientLevel.effects().getSunriseOrSunsetColor(clientLevel.getTimeOfDay(f));
                 m *= ARGB.alphaFloat(n);
@@ -38,7 +32,7 @@ public abstract class AirBasedFogEnvironment extends FogEnvironment {
             }
         }
 
-        int o = clientLevel.getSkyColor(camera.getPosition(), f);
+        int o = clientLevel.getSkyColor(camera, f);
         float p = ARGB.redFloat(o);
         float q = ARGB.greenFloat(o);
         float r = ARGB.blueFloat(o);

@@ -24,9 +24,9 @@ public class DirectionalSoundInstance extends AbstractTickableSoundInstance {
 
     private void setPosition() {
         Vec3 vec3 = Vec3.directionFromRotation(this.xAngle, this.yAngle).scale(10.0);
-        this.x = this.camera.getPosition().x + vec3.x;
-        this.y = this.camera.getPosition().y + vec3.y;
-        this.z = this.camera.getPosition().z + vec3.z;
+        this.x = this.camera.position().x + vec3.x;
+        this.y = this.camera.position().y + vec3.y;
+        this.z = this.camera.position().z + vec3.z;
         this.attenuation = SoundInstance.Attenuation.NONE;
     }
 

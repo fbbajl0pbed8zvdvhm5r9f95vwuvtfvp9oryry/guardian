@@ -23,15 +23,15 @@ public class RandomPos {
     }
 
     @Nullable
-    public static BlockPos generateRandomDirectionWithinRadians(RandomSource randomSource, int i, int j, int k, double d, double e, double f) {
-        double g = Mth.atan2(e, d) - (float) (Math.PI / 2);
-        double h = g + (2.0F * randomSource.nextFloat() - 1.0F) * f;
-        double l = Math.sqrt(randomSource.nextDouble()) * Mth.SQRT_OF_TWO * i;
-        double m = -l * Math.sin(h);
-        double n = l * Math.cos(h);
-        if (!(Math.abs(m) > i) && !(Math.abs(n) > i)) {
-            int o = randomSource.nextInt(2 * j + 1) - j + k;
-            return BlockPos.containing(m, o, n);
+    public static BlockPos generateRandomDirectionWithinRadians(RandomSource randomSource, double d, double e, int i, int j, double f, double g, double h) {
+        double k = Mth.atan2(g, f) - (float) (Math.PI / 2);
+        double l = k + (2.0F * randomSource.nextFloat() - 1.0F) * h;
+        double m = Mth.lerp(Math.sqrt(randomSource.nextDouble()), d, e) * Mth.SQRT_OF_TWO;
+        double n = -m * Math.sin(l);
+        double o = m * Math.cos(l);
+        if (!(Math.abs(n) > e) && !(Math.abs(o) > e)) {
+            int p = randomSource.nextInt(2 * i + 1) - i + j;
+            return BlockPos.containing(n, p, o);
         } else {
             return null;
         }
@@ -105,25 +105,25 @@ public class RandomPos {
         return blockPos != null ? Vec3.atBottomCenterOf(blockPos) : null;
     }
 
-    public static BlockPos generateRandomPosTowardDirection(PathfinderMob pathfinderMob, int i, RandomSource randomSource, BlockPos blockPos) {
-        int j = blockPos.getX();
-        int k = blockPos.getZ();
-        if (pathfinderMob.hasHome() && i > 1) {
+    public static BlockPos generateRandomPosTowardDirection(PathfinderMob pathfinderMob, double d, RandomSource randomSource, BlockPos blockPos) {
+        double e = blockPos.getX();
+        double f = blockPos.getZ();
+        if (pathfinderMob.hasHome() && d > 1.0) {
             BlockPos blockPos2 = pathfinderMob.getHomePosition();
             if (pathfinderMob.getX() > blockPos2.getX()) {
-                j -= randomSource.nextInt(i / 2);
+                e -= randomSource.nextDouble() * d / 2.0;
             } else {
-                j += randomSource.nextInt(i / 2);
+                e += randomSource.nextDouble() * d / 2.0;
             }
 
             if (pathfinderMob.getZ() > blockPos2.getZ()) {
-                k -= randomSource.nextInt(i / 2);
+                f -= randomSource.nextDouble() * d / 2.0;
             } else {
-                k += randomSource.nextInt(i / 2);
+                f += randomSource.nextDouble() * d / 2.0;
             }
         }
 
-        return BlockPos.containing(j + pathfinderMob.getX(), blockPos.getY() + pathfinderMob.getY(), k + pathfinderMob.getZ());
+        return BlockPos.containing(e + pathfinderMob.getX(), blockPos.getY() + pathfinderMob.getY(), f + pathfinderMob.getZ());
     }
 }
 

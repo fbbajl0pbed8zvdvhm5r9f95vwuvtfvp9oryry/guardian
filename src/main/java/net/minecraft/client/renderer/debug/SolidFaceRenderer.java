@@ -1,22 +1,20 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -27,10 +25,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
-        Matrix4f matrix4f = poseStack.last().pose();
+    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
         BlockGetter blockGetter = this.minecraft.player.level();
         BlockPos blockPos = BlockPos.containing(d, e, f);
 
@@ -41,62 +36,23 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
 
                 for (AABB aABB : voxelShape.toAabbs()) {
                     AABB aABB2 = aABB.move(blockPos2).inflate(0.002);
-                    float g = (float)(aABB2.minX - d);
-                    float h = (float)(aABB2.minY - e);
-                    float i = (float)(aABB2.minZ - f);
-                    float j = (float)(aABB2.maxX - d);
-                    float k = (float)(aABB2.maxY - e);
-                    float l = (float)(aABB2.maxZ - f);
-                    int m = -2130771968;
-                    if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.WEST)) {
-                        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer.addVertex(matrix4f, g, h, i).setColor(-2130771968);
-                        vertexConsumer.addVertex(matrix4f, g, h, l).setColor(-2130771968);
-                        vertexConsumer.addVertex(matrix4f, g, k, i).setColor(-2130771968);
-                        vertexConsumer.addVertex(matrix4f, g, k, l).setColor(-2130771968);
-                    }
-
-                    if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.SOUTH)) {
-                        VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer2.addVertex(matrix4f, g, k, l).setColor(-2130771968);
-                        vertexConsumer2.addVertex(matrix4f, g, h, l).setColor(-2130771968);
-                        vertexConsumer2.addVertex(matrix4f, j, k, l).setColor(-2130771968);
-                        vertexConsumer2.addVertex(matrix4f, j, h, l).setColor(-2130771968);
-                    }
-
-                    if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.EAST)) {
-                        VertexConsumer vertexConsumer3 = multiBufferSource.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer3.addVertex(matrix4f, j, h, l).setColor(-2130771968);
-                        vertexConsumer3.addVertex(matrix4f, j, h, i).setColor(-2130771968);
-                        vertexConsumer3.addVertex(matrix4f, j, k, l).setColor(-2130771968);
-                        vertexConsumer3.addVertex(matrix4f, j, k, i).setColor(-2130771968);
-                    }
-
-                    if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.NORTH)) {
-                        VertexConsumer vertexConsumer4 = multiBufferSource.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer4.addVertex(matrix4f, j, k, i).setColor(-2130771968);
-                        vertexConsumer4.addVertex(matrix4f, j, h, i).setColor(-2130771968);
-                        vertexConsumer4.addVertex(matrix4f, g, k, i).setColor(-2130771968);
-                        vertexConsumer4.addVertex(matrix4f, g, h, i).setColor(-2130771968);
-                    }
-
-                    if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.DOWN)) {
-                        VertexConsumer vertexConsumer5 = multiBufferSource.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer5.addVertex(matrix4f, g, h, i).setColor(-2130771968);
-                        vertexConsumer5.addVertex(matrix4f, j, h, i).setColor(-2130771968);
-                        vertexConsumer5.addVertex(matrix4f, g, h, l).setColor(-2130771968);
-                        vertexConsumer5.addVertex(matrix4f, j, h, l).setColor(-2130771968);
-                    }
-
-                    if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.UP)) {
-                        VertexConsumer vertexConsumer6 = multiBufferSource.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer6.addVertex(matrix4f, g, k, i).setColor(-2130771968);
-                        vertexConsumer6.addVertex(matrix4f, g, k, l).setColor(-2130771968);
-                        vertexConsumer6.addVertex(matrix4f, j, k, i).setColor(-2130771968);
-                        vertexConsumer6.addVertex(matrix4f, j, k, l).setColor(-2130771968);
-                    }
+                    int i = -2130771968;
+                    Vec3 vec3 = aABB2.getMinPosition();
+                    Vec3 vec32 = aABB2.getMaxPosition();
+                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.WEST, vec3, vec32, -2130771968);
+                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.SOUTH, vec3, vec32, -2130771968);
+                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.EAST, vec3, vec32, -2130771968);
+                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.NORTH, vec3, vec32, -2130771968);
+                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.DOWN, vec3, vec32, -2130771968);
+                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.UP, vec3, vec32, -2130771968);
                 }
             }
+        }
+    }
+
+    private static void addFaceIfSturdy(BlockPos blockPos, BlockState blockState, BlockGetter blockGetter, Direction direction, Vec3 vec3, Vec3 vec32, int i) {
+        if (blockState.isFaceSturdy(blockGetter, blockPos, direction)) {
+            Gizmos.rect(vec3, vec32, direction, GizmoStyle.fill(i));
         }
     }
 }

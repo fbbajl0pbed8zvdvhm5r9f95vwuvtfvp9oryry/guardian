@@ -20,7 +20,7 @@ public class TickCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("tick")
-                .requires(Commands.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(Commands.literal("query").executes(commandContext -> tickQuery(commandContext.getSource())))
                 .then(
                     Commands.literal("rate")

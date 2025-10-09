@@ -123,7 +123,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
                 return realmsServer;
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse McoServer: {}", exception.getMessage());
+            LOGGER.error("Could not parse McoServer", exception);
             return new RealmsServer();
         }
     }
@@ -165,8 +165,8 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         realmsServer.players
             .sort(
                 (playerInfo, playerInfo2) -> ComparisonChain.start()
-                    .compareFalseFirst(playerInfo2.getAccepted(), playerInfo.getAccepted())
-                    .compare(playerInfo.getName().toLowerCase(Locale.ROOT), playerInfo2.getName().toLowerCase(Locale.ROOT))
+                    .compareFalseFirst(playerInfo2.accepted, playerInfo.accepted)
+                    .compare(playerInfo.name.toLowerCase(Locale.ROOT), playerInfo2.name.toLowerCase(Locale.ROOT))
                     .result()
             );
     }
@@ -241,7 +241,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
             .isEquals();
     }
 
-    public RealmsServer clone() {
+    public RealmsServer copy() {
         RealmsServer realmsServer = new RealmsServer();
         realmsServer.id = this.id;
         realmsServer.remoteSubscriptionId = this.remoteSubscriptionId;
@@ -250,7 +250,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         realmsServer.state = this.state;
         realmsServer.owner = this.owner;
         realmsServer.players = this.players;
-        realmsServer.slotList = this.slotList.stream().map(RealmsSlot::clone).toList();
+        realmsServer.slotList = this.slotList.stream().map(RealmsSlot::copy).toList();
         realmsServer.slots = this.cloneSlots(this.slots);
         realmsServer.expired = this.expired;
         realmsServer.expiredTrial = this.expiredTrial;
@@ -267,7 +267,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         realmsServer.parentRealmId = this.parentRealmId;
         realmsServer.activeVersion = this.activeVersion;
         realmsServer.compatibility = this.compatibility;
-        realmsServer.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.clone() : null;
+        realmsServer.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.copy() : null;
         return realmsServer;
     }
 
@@ -275,7 +275,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         Map<Integer, RealmsSlot> map2 = Maps.newHashMap();
 
         for (Entry<Integer, RealmsSlot> entry : map.entrySet()) {
-            map2.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.clone(), entry.getValue().settings));
+            map2.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.copy(), entry.getValue().settings));
         }
 
         return map2;

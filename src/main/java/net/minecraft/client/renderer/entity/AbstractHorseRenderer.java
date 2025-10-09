@@ -17,6 +17,7 @@ public abstract class AbstractHorseRenderer<T extends AbstractHorse, S extends E
     public void extractRenderState(T abstractHorse, S equineRenderState, float f) {
         super.extractRenderState(abstractHorse, equineRenderState, f);
         equineRenderState.saddle = abstractHorse.getItemBySlot(EquipmentSlot.SADDLE).copy();
+        equineRenderState.bodyArmorItem = abstractHorse.getBodyArmorItem().copy();
         equineRenderState.isRidden = abstractHorse.isVehicle();
         equineRenderState.eatAnimation = abstractHorse.getEatAnim(f);
         equineRenderState.standAnimation = abstractHorse.getStandAnim(f);

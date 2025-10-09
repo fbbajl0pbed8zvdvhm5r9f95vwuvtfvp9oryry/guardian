@@ -32,7 +32,7 @@ public class WaypointCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register(
             Commands.literal("waypoint")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("list").executes(commandContext -> listWaypoints(commandContext.getSource())))
                 .then(
                     Commands.literal("modify")

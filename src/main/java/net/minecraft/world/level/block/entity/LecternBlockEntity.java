@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
@@ -192,7 +193,9 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         }
 
         Vec3 vec3 = Vec3.atCenterOf(this.worldPosition);
-        return new CommandSourceStack(CommandSource.NULL, vec3, Vec2.ZERO, serverLevel, 2, string, component, serverLevel.getServer(), player);
+        return new CommandSourceStack(
+            CommandSource.NULL, vec3, Vec2.ZERO, serverLevel, LevelBasedPermissionSet.GAMEMASTER, string, component, serverLevel.getServer(), player
+        );
     }
 
     @Override

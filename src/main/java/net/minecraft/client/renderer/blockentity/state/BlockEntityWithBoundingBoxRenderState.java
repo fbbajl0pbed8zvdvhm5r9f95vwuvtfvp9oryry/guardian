@@ -20,7 +20,7 @@ public class BlockEntityWithBoundingBoxRenderState extends BlockEntityRenderStat
         AIR,
         BARRIER,
         LIGHT,
-        STRUCUTRE_VOID;
+        STRUCTURE_VOID;
     }
 }
 

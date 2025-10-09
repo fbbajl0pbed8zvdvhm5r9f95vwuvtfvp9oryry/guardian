@@ -133,8 +133,8 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         displayEntityRenderState.entityYRot = entityYRot(display, f);
         displayEntityRenderState.entityXRot = entityXRot(display, f);
         Camera camera = this.entityRenderDispatcher.camera;
-        displayEntityRenderState.cameraXRot = camera.getXRot();
-        displayEntityRenderState.cameraYRot = camera.getYRot();
+        displayEntityRenderState.cameraXRot = camera.xRot();
+        displayEntityRenderState.cameraYRot = camera.yRot();
     }
 
     @Environment(EnvType.CLIENT)

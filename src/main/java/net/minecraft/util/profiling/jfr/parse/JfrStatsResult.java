@@ -13,6 +13,7 @@ import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
 import net.minecraft.util.profiling.jfr.stats.ChunkIdentification;
 import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
 import net.minecraft.util.profiling.jfr.stats.FileIOStat;
+import net.minecraft.util.profiling.jfr.stats.FpsStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
 import net.minecraft.util.profiling.jfr.stats.IoSummary;
 import net.minecraft.util.profiling.jfr.stats.PacketIdentification;
@@ -27,7 +28,8 @@ public record JfrStatsResult(
     Instant recordingEnded,
     Duration recordingDuration,
     @Nullable Duration worldCreationDuration,
-    List<TickTimeStat> tickTimes,
+    List<FpsStat> fps,
+    List<TickTimeStat> serverTickTimes,
     List<CpuLoadStat> cpuLoadStats,
     GcHeapStat.Summary heapSummary,
     ThreadAllocationStat.Summary threadAllocationSummary,
@@ -45,6 +47,8 @@ public record JfrStatsResult(
         return map.entrySet()
             .stream()
             .map(entry -> Pair.of(entry.getKey(), TimedStatSummary.summary(entry.getValue())))
+            .filter(pair -> pair.getSecond().isPresent())
+            .map(pair -> Pair.of(pair.getFirst(), pair.getSecond().get()))
             .sorted(Comparator.<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>, Duration>comparing(pair -> pair.getSecond().totalDuration()).reversed())
             .toList();
     }

@@ -12,7 +12,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,17 +33,19 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, Sch
 
     @Override
     default <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i, TickPriority tickPriority) {
-        return new ScheduledTick<>(object, blockPos, this.getLevelData().getGameTime() + i, tickPriority, this.nextSubTickCount());
+        return new ScheduledTick<>(object, blockPos, this.getGameTime() + i, tickPriority, this.nextSubTickCount());
     }
 
     @Override
     default <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i) {
-        return new ScheduledTick<>(object, blockPos, this.getLevelData().getGameTime() + i, this.nextSubTickCount());
+        return new ScheduledTick<>(object, blockPos, this.getGameTime() + i, this.nextSubTickCount());
     }
 
     LevelData getLevelData();
 
-    DifficultyInstance getCurrentDifficultyAt(BlockPos blockPos);
+    default long getGameTime() {
+        return this.getLevelData().getGameTime();
+    }
 
     @Nullable
     MinecraftServer getServer();
@@ -65,7 +66,7 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, Sch
     default void updateNeighborsAt(BlockPos blockPos, Block block) {
     }
 
-    default void neighborShapeChanged(Direction direction, BlockPos blockPos, BlockPos blockPos2, BlockState blockState, int i, int j) {
+    default void neighborShapeChanged(Direction direction, BlockPos blockPos, BlockPos blockPos2, BlockState blockState, @Block.UpdateFlags int i, int j) {
         NeighborUpdater.executeShapeUpdate(this, direction, blockPos, blockPos2, blockState, i, j - 1);
     }
 

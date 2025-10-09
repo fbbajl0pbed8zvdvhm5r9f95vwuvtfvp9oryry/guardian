@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -144,7 +145,7 @@ public class RealmsMainScreen extends RealmsScreen {
     RealmsMainScreen.RealmSelectionList realmSelectionList;
     RealmsServerList serverList;
     List<RealmsServer> availableSnapshotServers = List.of();
-    RealmsServerPlayerLists onlinePlayersPerRealm = new RealmsServerPlayerLists();
+    RealmsServerPlayerLists onlinePlayersPerRealm = new RealmsServerPlayerLists(Map.of());
     private volatile boolean trialsAvailable;
     @Nullable
     private volatile String newsLink;
@@ -193,7 +194,7 @@ public class RealmsMainScreen extends RealmsScreen {
         this.backButton = Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).width(100).build();
         if (RealmsClient.ENVIRONMENT == RealmsClient.Environment.STAGE) {
             this.addRenderableWidget(
-                CycleButton.booleanBuilder(Component.literal("Snapshot"), Component.literal("Release"))
+                CycleButton.booleanBuilder(Component.literal("Snapshot"), Component.literal("Release"), snapshotToggle)
                     .create(5, 5, 100, 20, Component.literal("Realm"), (cycleButton, boolean_) -> {
                         snapshotToggle = boolean_;
                         this.availableSnapshotServers = List.of();
@@ -309,8 +310,13 @@ public class RealmsMainScreen extends RealmsScreen {
         LinearLayout linearLayout = LinearLayout.vertical().spacing(8);
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
         linearLayout.addChild(ImageWidget.texture(130, 64, NO_REALMS_LOCATION, 130, 64));
-        FocusableTextWidget focusableTextWidget = new FocusableTextWidget(308, NO_REALMS_TEXT, this.font, false, FocusableTextWidget.BackgroundFill.NEVER, 4);
-        linearLayout.addChild(focusableTextWidget);
+        linearLayout.addChild(
+            FocusableTextWidget.builder(NO_REALMS_TEXT, this.font)
+                .maxWidth(308)
+                .alwaysShowBorder(false)
+                .backgroundFill(FocusableTextWidget.BackgroundFill.ON_FOCUS)
+                .build()
+        );
         return linearLayout;
     }
 
@@ -458,9 +464,7 @@ public class RealmsMainScreen extends RealmsScreen {
         new Thread(() -> {
             List<RegionPingResult> list = Ping.pingAllRegions();
             RealmsClient realmsClient = RealmsClient.getOrCreate();
-            PingResult pingResult = new PingResult();
-            pingResult.pingResults = list;
-            pingResult.realmIds = this.getOwnedNonExpiredRealmIds();
+            PingResult pingResult = new PingResult(list, this.getOwnedNonExpiredRealmIds());
 
             try {
                 realmsClient.sendPingResults(pingResult);

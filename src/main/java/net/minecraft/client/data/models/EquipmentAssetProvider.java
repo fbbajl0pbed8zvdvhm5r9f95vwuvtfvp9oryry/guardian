@@ -38,15 +38,21 @@ public class EquipmentAssetProvider implements DataProvider {
                 .build()
         );
         biConsumer.accept(EquipmentAssets.CHAINMAIL, onlyHumanoid("chainmail"));
-        biConsumer.accept(EquipmentAssets.COPPER, humanoidAndHorse("copper"));
-        biConsumer.accept(EquipmentAssets.IRON, humanoidAndHorse("iron"));
-        biConsumer.accept(EquipmentAssets.GOLD, humanoidAndHorse("gold"));
-        biConsumer.accept(EquipmentAssets.DIAMOND, humanoidAndHorse("diamond"));
+        biConsumer.accept(EquipmentAssets.COPPER, humanoidAndMountArmor("copper"));
+        biConsumer.accept(EquipmentAssets.IRON, humanoidAndMountArmor("iron"));
+        biConsumer.accept(EquipmentAssets.GOLD, humanoidAndMountArmor("gold"));
+        biConsumer.accept(EquipmentAssets.DIAMOND, humanoidAndMountArmor("diamond"));
         biConsumer.accept(
             EquipmentAssets.TURTLE_SCUTE,
             EquipmentClientInfo.builder().addMainHumanoidLayer(ResourceLocation.withDefaultNamespace("turtle_scute"), false).build()
         );
-        biConsumer.accept(EquipmentAssets.NETHERITE, onlyHumanoid("netherite"));
+        biConsumer.accept(
+            EquipmentAssets.NETHERITE,
+            EquipmentClientInfo.builder()
+                .addHumanoidLayers(ResourceLocation.withDefaultNamespace("netherite"))
+                .addLayers(EquipmentClientInfo.LayerType.NAUTILUS_BODY, new EquipmentClientInfo.Layer(ResourceLocation.withDefaultNamespace("netherite")))
+                .build()
+        );
         biConsumer.accept(
             EquipmentAssets.ARMADILLO_SCUTE,
             EquipmentClientInfo.builder()
@@ -80,6 +86,7 @@ public class EquipmentAssetProvider implements DataProvider {
                 .addLayers(EquipmentClientInfo.LayerType.MULE_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.SKELETON_HORSE_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.ZOMBIE_HORSE_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.NAUTILUS_SADDLE, layer)
                 .build()
         );
 
@@ -123,10 +130,13 @@ public class EquipmentAssetProvider implements DataProvider {
         return EquipmentClientInfo.builder().addHumanoidLayers(ResourceLocation.withDefaultNamespace(string)).build();
     }
 
-    private static EquipmentClientInfo humanoidAndHorse(String string) {
+    private static EquipmentClientInfo humanoidAndMountArmor(String string) {
         return EquipmentClientInfo.builder()
             .addHumanoidLayers(ResourceLocation.withDefaultNamespace(string))
             .addLayers(EquipmentClientInfo.LayerType.HORSE_BODY, EquipmentClientInfo.Layer.leatherDyeable(ResourceLocation.withDefaultNamespace(string), false))
+            .addLayers(
+                EquipmentClientInfo.LayerType.NAUTILUS_BODY, EquipmentClientInfo.Layer.leatherDyeable(ResourceLocation.withDefaultNamespace(string), false)
+            )
             .build();
     }
 

@@ -53,8 +53,8 @@ public class DrownedRenderer extends AbstractZombieRenderer<Drowned, ZombieRende
     protected HumanoidModel.ArmPose getArmPose(Drowned drowned, HumanoidArm humanoidArm) {
         ItemStack itemStack = drowned.getItemHeldByArm(humanoidArm);
         return drowned.getMainArm() == humanoidArm && drowned.isAggressive() && itemStack.is(Items.TRIDENT)
-            ? HumanoidModel.ArmPose.THROW_SPEAR
-            : HumanoidModel.ArmPose.EMPTY;
+            ? HumanoidModel.ArmPose.THROW_TRIDENT
+            : super.getArmPose(drowned, humanoidArm);
     }
 }
 

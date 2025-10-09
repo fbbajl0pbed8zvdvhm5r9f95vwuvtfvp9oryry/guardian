@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelPartFeatureRenderer;
@@ -36,7 +35,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     private final List<SubmitNodeStorage.FlameSubmit> flameSubmits = new ArrayList<>();
     private final NameTagFeatureRenderer.Storage nameTagSubmits = new NameTagFeatureRenderer.Storage();
     private final List<SubmitNodeStorage.TextSubmit> textSubmits = new ArrayList<>();
-    private final List<SubmitNodeStorage.HitboxSubmit> hitboxSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.LeashSubmit> leashSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.BlockSubmit> blockSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.MovingBlockSubmit> movingBlockSubmits = new ArrayList<>();
@@ -51,12 +49,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
 
     public SubmitNodeCollection(SubmitNodeStorage submitNodeStorage) {
         this.submitNodeStorage = submitNodeStorage;
-    }
-
-    @Override
-    public void submitHitbox(PoseStack poseStack, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState) {
-        this.wasUsed = true;
-        this.hitboxSubmits.add(new SubmitNodeStorage.HitboxSubmit(new Matrix4f(poseStack.last().pose()), entityRenderState, hitboxesRenderState));
     }
 
     @Override
@@ -212,10 +204,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         return this.textSubmits;
     }
 
-    public List<SubmitNodeStorage.HitboxSubmit> getHitboxSubmits() {
-        return this.hitboxSubmits;
-    }
-
     public List<SubmitNodeStorage.LeashSubmit> getLeashSubmits() {
         return this.leashSubmits;
     }
@@ -261,7 +249,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         this.flameSubmits.clear();
         this.nameTagSubmits.clear();
         this.textSubmits.clear();
-        this.hitboxSubmits.clear();
         this.leashSubmits.clear();
         this.blockSubmits.clear();
         this.movingBlockSubmits.clear();

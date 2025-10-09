@@ -28,6 +28,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
     protected InputConstants.Key key;
     private boolean isDown;
     private int clickCount;
+    private final int order;
 
     public static void click(InputConstants.Key key) {
         forAllKeyMappings(key, keyMapping -> keyMapping.clickCount++);
@@ -91,10 +92,15 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     public KeyMapping(String string, InputConstants.Type type, int i, KeyMapping.Category category) {
+        this(string, type, i, category, 0);
+    }
+
+    public KeyMapping(String string, InputConstants.Type type, int i, KeyMapping.Category category, int j) {
         this.name = string;
         this.key = type.getOrCreate(i);
         this.defaultKey = this.key;
         this.category = category;
+        this.order = j;
         ALL.put(string, this);
         this.registerMapping(this.key);
     }
@@ -138,9 +144,11 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     public int compareTo(KeyMapping keyMapping) {
-        return this.category == keyMapping.category
-            ? I18n.get(this.name).compareTo(I18n.get(keyMapping.name))
-            : Integer.compare(KeyMapping.Category.SORT_ORDER.indexOf(this.category), KeyMapping.Category.SORT_ORDER.indexOf(keyMapping.category));
+        if (this.category == keyMapping.category) {
+            return this.order == keyMapping.order ? I18n.get(this.name).compareTo(I18n.get(keyMapping.name)) : Integer.compare(this.order, keyMapping.order);
+        } else {
+            return Integer.compare(KeyMapping.Category.SORT_ORDER.indexOf(this.category), KeyMapping.Category.SORT_ORDER.indexOf(keyMapping.category));
+        }
     }
 
     public static Supplier<Component> createNameSupplier(String string) {
@@ -201,6 +209,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
         public static final KeyMapping.Category INVENTORY = register("inventory");
         public static final KeyMapping.Category CREATIVE = register("creative");
         public static final KeyMapping.Category SPECTATOR = register("spectator");
+        public static final KeyMapping.Category DEBUG = register("debug");
 
         private static KeyMapping.Category register(String string) {
             return register(ResourceLocation.withDefaultNamespace(string));

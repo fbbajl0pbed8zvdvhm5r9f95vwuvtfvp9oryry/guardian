@@ -40,7 +40,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     private final Screen lastScreen;
     private final CompletableFuture<List<PendingInvite>> pendingInvites = CompletableFuture.supplyAsync(() -> {
         try {
-            return RealmsClient.getOrCreate().pendingInvites().pendingInvites;
+            return RealmsClient.getOrCreate().pendingInvites().pendingInvites();
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't list invites", realmsServiceException);
             return List.of();
@@ -119,11 +119,11 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         Entry(final PendingInvite pendingInvite) {
             this.pendingInvite = pendingInvite;
             int i = RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.getRowWidth() - 32 - 32 - 42;
-            this.realmName = new StringWidget(Component.literal(pendingInvite.realmName), RealmsPendingInvitesScreen.this.font).setMaxWidth(i).setColor(-1);
-            this.realmOwnerName = new StringWidget(Component.literal(pendingInvite.realmOwnerName), RealmsPendingInvitesScreen.this.font)
+            this.realmName = new StringWidget(Component.literal(pendingInvite.realmName()), RealmsPendingInvitesScreen.this.font).setMaxWidth(i).setColor(-1);
+            this.realmOwnerName = new StringWidget(Component.literal(pendingInvite.realmOwnerName()), RealmsPendingInvitesScreen.this.font)
                 .setMaxWidth(i)
                 .setColor(-6250336);
-            this.inviteDate = new StringWidget(RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), RealmsPendingInvitesScreen.this.font)
+            this.inviteDate = new StringWidget(RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date()), RealmsPendingInvitesScreen.this.font)
                 .setMaxWidth(i)
                 .setColor(-6250336);
             Button.CreateNarration createNarration = this.getCreateNarration(pendingInvite);
@@ -146,9 +146,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             return supplier -> {
                 MutableComponent mutableComponent = CommonComponents.joinForNarration(
                     supplier.get(),
-                    Component.literal(pendingInvite.realmName),
-                    Component.literal(pendingInvite.realmOwnerName),
-                    RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date)
+                    Component.literal(pendingInvite.realmName()),
+                    Component.literal(pendingInvite.realmOwnerName()),
+                    RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date())
                 );
                 return Component.translatable("narrator.select", mutableComponent);
             };
@@ -169,7 +169,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             int k = this.getContentX();
             int l = this.getContentY();
             int m = k + 38;
-            RealmsUtil.renderPlayerFace(guiGraphics, k, l, 32, this.pendingInvite.realmOwnerUuid);
+            RealmsUtil.renderPlayerFace(guiGraphics, k, l, 32, this.pendingInvite.realmOwnerUuid());
             this.realmName.setPosition(m, l + 1);
             this.realmName.renderWidget(guiGraphics, i, j, k);
             this.realmOwnerName.setPosition(m, l + 12);
@@ -184,7 +184,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         private void handleInvitation(boolean bl) {
-            String string = this.pendingInvite.invitationId;
+            String string = this.pendingInvite.invitationId();
             CompletableFuture.<Boolean>supplyAsync(() -> {
                 try {
                     RealmsClient realmsClient = RealmsClient.getOrCreate();

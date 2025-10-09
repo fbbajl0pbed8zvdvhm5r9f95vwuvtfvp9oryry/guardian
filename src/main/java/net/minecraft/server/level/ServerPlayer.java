@@ -96,6 +96,7 @@ import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.network.TextFilter;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.waypoints.ServerWaypointManager;
 import net.minecraft.sounds.SoundEvent;
@@ -521,19 +522,26 @@ public class ServerPlayer extends Player {
     public void setExperiencePoints(int i) {
         float f = this.getXpNeededForNextLevel();
         float g = (f - 1.0F) / f;
-        this.experienceProgress = Mth.clamp(i / f, 0.0F, g);
-        this.lastSentExp = -1;
+        float h = Mth.clamp(i / f, 0.0F, g);
+        if (h != this.experienceProgress) {
+            this.experienceProgress = h;
+            this.lastSentExp = -1;
+        }
     }
 
     public void setExperienceLevels(int i) {
-        this.experienceLevel = i;
-        this.lastSentExp = -1;
+        if (i != this.experienceLevel) {
+            this.experienceLevel = i;
+            this.lastSentExp = -1;
+        }
     }
 
     @Override
     public void giveExperienceLevels(int i) {
-        super.giveExperienceLevels(i);
-        this.lastSentExp = -1;
+        if (i != 0) {
+            super.giveExperienceLevels(i);
+            this.lastSentExp = -1;
+        }
     }
 
     @Override
@@ -996,7 +1004,7 @@ public class ServerPlayer extends Player {
     }
 
     private boolean isPvpAllowed() {
-        return this.server.isPvpAllowed();
+        return this.level().isPvpAllowed();
     }
 
     public TeleportTransition findRespawnPositionAndUseSpawnBlock(boolean bl, TeleportTransition.PostTeleportTransition postTeleportTransition) {
@@ -1520,8 +1528,10 @@ public class ServerPlayer extends Player {
 
     @Override
     public void giveExperiencePoints(int i) {
-        super.giveExperiencePoints(i);
-        this.lastSentExp = -1;
+        if (i != 0) {
+            super.giveExperiencePoints(i);
+            this.lastSentExp = -1;
+        }
     }
 
     public void disconnect() {
@@ -1670,6 +1680,7 @@ public class ServerPlayer extends Player {
         boolean bl2 = super.teleportTo(serverLevel, d, e, f, set, g, h, bl);
         if (bl2) {
             this.setYHeadRot(set.contains(Relative.Y_ROT) ? this.getYHeadRot() + g : g);
+            this.connection.resetFlyingTicks();
         }
 
         return bl2;
@@ -1742,7 +1753,7 @@ public class ServerPlayer extends Player {
             this.position(),
             this.getRotationVector(),
             this.level(),
-            this.getPermissionLevel(),
+            this.permissions(),
             this.getPlainTextName(),
             this.getDisplayName(),
             this.server,
@@ -1842,7 +1853,7 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public int getPermissionLevel() {
+    public PermissionSet permissions() {
         return this.server.getProfilePermissions(this.nameAndId());
     }
 

@@ -21,12 +21,10 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class RealmsServerPlayerLists extends ValueObject {
+public record RealmsServerPlayerLists(Map<Long, List<ResolvableProfile>> servers) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public Map<Long, List<ResolvableProfile>> servers = Map.of();
 
     public static RealmsServerPlayerLists parse(String string) {
-        RealmsServerPlayerLists realmsServerPlayerLists = new RealmsServerPlayerLists();
         Builder<Long, List<ResolvableProfile>> builder = ImmutableMap.builder();
 
         try {
@@ -51,11 +49,10 @@ public class RealmsServerPlayerLists extends ValueObject {
                 }
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsServerPlayerLists: {}", exception.getMessage());
+            LOGGER.error("Could not parse RealmsServerPlayerLists", exception);
         }
 
-        realmsServerPlayerLists.servers = builder.build();
-        return realmsServerPlayerLists;
+        return new RealmsServerPlayerLists(builder.build());
     }
 
     private static List<ResolvableProfile> parsePlayers(JsonArray jsonArray) {

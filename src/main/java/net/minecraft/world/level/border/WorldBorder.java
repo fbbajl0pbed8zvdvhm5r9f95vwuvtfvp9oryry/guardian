@@ -23,7 +23,7 @@ public class WorldBorder extends SavedData {
     public static final double MAX_CENTER_COORDINATE = 2.9999984E7;
     public static final Codec<WorldBorder> CODEC = WorldBorder.Settings.CODEC.xmap(WorldBorder.Settings::toWorldBorder, WorldBorder.Settings::new);
     public static final SavedDataType<WorldBorder> TYPE = new SavedDataType<>(
-        "world_border", context -> WorldBorder.Settings.DEFAULT.toWorldBorder(), context -> CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER
+        "world_border", WorldBorder.Settings.DEFAULT::toWorldBorder, CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER
     );
     private final List<BorderChangeListener> listeners = Lists.newArrayList();
     double damagePerBlock = 0.2;

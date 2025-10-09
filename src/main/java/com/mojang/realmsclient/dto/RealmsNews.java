@@ -10,22 +10,20 @@ import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class RealmsNews extends ValueObject {
+public record RealmsNews(@Nullable String newsLink) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    public String newsLink;
 
     public static RealmsNews parse(String string) {
-        RealmsNews realmsNews = new RealmsNews();
+        String string2 = null;
 
         try {
             JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
-            realmsNews.newsLink = JsonUtils.getStringOr("newsLink", jsonObject, null);
+            string2 = JsonUtils.getStringOr("newsLink", jsonObject, null);
         } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsNews: {}", exception.getMessage());
+            LOGGER.error("Could not parse RealmsNews", exception);
         }
 
-        return realmsNews;
+        return new RealmsNews(string2);
     }
 }
 

@@ -97,8 +97,7 @@ public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends Hu
 
     public void setupAnim(S zombieVillagerRenderState) {
         super.setupAnim(zombieVillagerRenderState);
-        float f = zombieVillagerRenderState.attackTime;
-        AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, zombieVillagerRenderState.isAggressive, f, zombieVillagerRenderState.ageInTicks);
+        AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, zombieVillagerRenderState.isAggressive, zombieVillagerRenderState);
     }
 
     public void translateToArms(ZombieVillagerRenderState zombieVillagerRenderState, PoseStack poseStack) {

@@ -53,7 +53,7 @@ public abstract class SingleQuadParticle extends Particle {
     }
 
     protected void extractRotatedQuad(QuadParticleRenderState quadParticleRenderState, Camera camera, Quaternionf quaternionf, float f) {
-        Vec3 vec3 = camera.getPosition();
+        Vec3 vec3 = camera.position();
         float g = (float)(Mth.lerp(f, this.xo, this.x) - vec3.x());
         float h = (float)(Mth.lerp(f, this.yo, this.y) - vec3.y());
         float i = (float)(Mth.lerp(f, this.zo, this.z) - vec3.z());

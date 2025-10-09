@@ -4,6 +4,7 @@ import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
@@ -22,7 +23,7 @@ public interface RenderPass extends AutoCloseable {
 
     void setPipeline(RenderPipeline renderPipeline);
 
-    void bindSampler(String string, @Nullable GpuTextureView gpuTextureView);
+    void bindTexture(String string, @Nullable GpuTextureView gpuTextureView, GpuSampler gpuSampler);
 
     void setUniform(String string, GpuBuffer gpuBuffer);
 

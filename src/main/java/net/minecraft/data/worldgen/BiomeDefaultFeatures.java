@@ -441,7 +441,12 @@ public class BiomeDefaultFeatures {
 
     public static void commonSpawns(MobSpawnSettings.Builder builder, int i) {
         caveSpawns(builder);
-        monsters(builder, 95, 5, i, false);
+        monsters(builder, 95, 5, 0, i, false);
+    }
+
+    public static void commonSpawnWithZombieHorse(MobSpawnSettings.Builder builder) {
+        caveSpawns(builder);
+        monsters(builder, 90, 5, 5, 100, false);
     }
 
     public static void oceanSpawns(MobSpawnSettings.Builder builder, int i, int j, int k) {
@@ -463,14 +468,14 @@ public class BiomeDefaultFeatures {
         farmAnimals(builder);
         builder.addSpawn(MobCategory.CREATURE, 5, new MobSpawnSettings.SpawnerData(EntityType.HORSE, 2, 6));
         builder.addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 3));
-        commonSpawns(builder);
+        commonSpawnWithZombieHorse(builder);
     }
 
-    public static void snowySpawns(MobSpawnSettings.Builder builder) {
+    public static void snowySpawns(MobSpawnSettings.Builder builder, boolean bl) {
         builder.addSpawn(MobCategory.CREATURE, 10, new MobSpawnSettings.SpawnerData(EntityType.RABBIT, 2, 3));
         builder.addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.POLAR_BEAR, 1, 2));
         caveSpawns(builder);
-        monsters(builder, 95, 5, 20, false);
+        monsters(builder, bl ? 90 : 95, 5, bl ? 5 : 0, 20, false);
         builder.addSpawn(MobCategory.MONSTER, 80, new MobSpawnSettings.SpawnerData(EntityType.STRAY, 4, 4));
     }
 
@@ -478,22 +483,26 @@ public class BiomeDefaultFeatures {
         builder.addSpawn(MobCategory.CREATURE, 12, new MobSpawnSettings.SpawnerData(EntityType.RABBIT, 2, 3));
         builder.addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.CAMEL, 1, 1));
         caveSpawns(builder);
-        monsters(builder, 19, 1, 100, false);
+        monsters(builder, 19, 1, 0, 100, false);
         builder.addSpawn(MobCategory.MONSTER, 80, new MobSpawnSettings.SpawnerData(EntityType.HUSK, 4, 4));
     }
 
     public static void dripstoneCavesSpawns(MobSpawnSettings.Builder builder) {
         caveSpawns(builder);
         int i = 95;
-        monsters(builder, 95, 5, 100, false);
+        monsters(builder, 95, 5, 0, 100, false);
         builder.addSpawn(MobCategory.MONSTER, 95, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 4, 4));
     }
 
-    public static void monsters(MobSpawnSettings.Builder builder, int i, int j, int k, boolean bl) {
+    public static void monsters(MobSpawnSettings.Builder builder, int i, int j, int k, int l, boolean bl) {
         builder.addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityType.SPIDER, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, i, new MobSpawnSettings.SpawnerData(bl ? EntityType.DROWNED : EntityType.ZOMBIE, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, j, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE_VILLAGER, 1, 1));
-        builder.addSpawn(MobCategory.MONSTER, k, new MobSpawnSettings.SpawnerData(EntityType.SKELETON, 4, 4));
+        if (k > 0) {
+            builder.addSpawn(MobCategory.MONSTER, k, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE_HORSE, 1, 1));
+        }
+
+        builder.addSpawn(MobCategory.MONSTER, l, new MobSpawnSettings.SpawnerData(EntityType.SKELETON, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityType.CREEPER, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, 10, new MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 1, 4));

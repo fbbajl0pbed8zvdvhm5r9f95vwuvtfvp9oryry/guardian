@@ -109,7 +109,7 @@ public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSe
         return I18n.get("mco.configure.world.slot", i);
     }
 
-    public RealmsWorldOptions clone() {
+    public RealmsWorldOptions copy() {
         return new RealmsWorldOptions(this.spawnProtection, this.difficulty, this.gameMode, this.forceGameMode, this.slotName, this.version, this.compatibility);
     }
 }

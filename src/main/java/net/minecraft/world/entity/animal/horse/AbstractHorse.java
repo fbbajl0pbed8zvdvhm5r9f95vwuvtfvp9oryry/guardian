@@ -447,6 +447,10 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             f = 3.0F;
             i = 60;
             j = 3;
+        } else if (itemStack.is(Items.RED_MUSHROOM)) {
+            f = 3.0F;
+            i = 0;
+            j = 3;
         } else if (itemStack.is(Items.CARROT)) {
             f = 3.0F;
             i = 60;
@@ -818,6 +822,10 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         return !this.isVehicle() && !this.isPassenger() && this.isTamed() && !this.isBaby() && this.getHealth() >= this.getMaxHealth() && this.isInLove();
     }
 
+    public boolean isMobControlled() {
+        return false;
+    }
+
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
@@ -880,11 +888,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
                 this.standIfPossible();
             }
 
-            if (i >= 90) {
-                this.playerJumpPendingScale = 1.0F;
-            } else {
-                this.playerJumpPendingScale = 0.4F + 0.4F * i / 90.0F;
-            }
+            this.playerJumpPendingScale = this.getPlayerJumpPendingScale(i);
         }
     }
 

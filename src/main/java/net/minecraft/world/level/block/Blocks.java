@@ -1195,62 +1195,122 @@ public class Blocks {
     public static final Block ACACIA_SHELF = register(
         "acacia_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(ACACIA_PLANKS.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block BAMBOO_SHELF = register(
         "bamboo_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(BAMBOO_PLANKS.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block BIRCH_SHELF = register(
         "birch_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(BIRCH_PLANKS.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block CHERRY_SHELF = register(
         "cherry_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(CHERRY_PLANKS.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block CRIMSON_SHELF = register(
         "crimson_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.CRIMSON_STEM)
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block DARK_OAK_SHELF = register(
         "dark_oak_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(DARK_OAK_LOG.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block JUNGLE_SHELF = register(
         "jungle_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(JUNGLE_LOG.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block MANGROVE_SHELF = register(
         "mangrove_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(MANGROVE_LOG.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block OAK_SHELF = register(
         "oak_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(OAK_PLANKS.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block PALE_OAK_SHELF = register(
         "pale_oak_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(PALE_OAK_PLANKS.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block SPRUCE_SHELF = register(
         "spruce_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(SPRUCE_LOG.defaultMapColor())
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block WARPED_SHELF = register(
         "warped_shelf",
         ShelfBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WARPED_STEM)
+            .instrument(NoteBlockInstrument.BASS)
+            .sound(SoundType.SHELF)
+            .ignitedByLava()
+            .strength(2.0F, 3.0F)
     );
     public static final Block MOSSY_COBBLESTONE = register(
         "mossy_cobblestone",
@@ -2826,7 +2886,7 @@ public class Blocks {
     public static final Block SKELETON_SKULL = register(
         "skeleton_skull",
         properties -> new SkullBlock(SkullBlock.Types.SKELETON, properties),
-        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pushReaction(PushReaction.DESTROY).noOcclusion()
     );
     public static final Block SKELETON_WALL_SKULL = register(
         "skeleton_wall_skull",
@@ -2836,7 +2896,7 @@ public class Blocks {
     public static final Block WITHER_SKELETON_SKULL = register(
         "wither_skeleton_skull",
         WitherSkullBlock::new,
-        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.WITHER_SKELETON).strength(1.0F).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.WITHER_SKELETON).strength(1.0F).pushReaction(PushReaction.DESTROY).noOcclusion()
     );
     public static final Block WITHER_SKELETON_WALL_SKULL = register(
         "wither_skeleton_wall_skull", WitherWallSkullBlock::new, wallVariant(WITHER_SKELETON_SKULL, true).strength(1.0F).pushReaction(PushReaction.DESTROY)
@@ -2844,7 +2904,7 @@ public class Blocks {
     public static final Block ZOMBIE_HEAD = register(
         "zombie_head",
         properties -> new SkullBlock(SkullBlock.Types.ZOMBIE, properties),
-        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.ZOMBIE).strength(1.0F).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.ZOMBIE).strength(1.0F).pushReaction(PushReaction.DESTROY).noOcclusion()
     );
     public static final Block ZOMBIE_WALL_HEAD = register(
         "zombie_wall_head",
@@ -2854,7 +2914,7 @@ public class Blocks {
     public static final Block PLAYER_HEAD = register(
         "player_head",
         PlayerHeadBlock::new,
-        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.CUSTOM_HEAD).strength(1.0F).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.CUSTOM_HEAD).strength(1.0F).pushReaction(PushReaction.DESTROY).noOcclusion()
     );
     public static final Block PLAYER_WALL_HEAD = register(
         "player_wall_head", PlayerWallHeadBlock::new, wallVariant(PLAYER_HEAD, true).strength(1.0F).pushReaction(PushReaction.DESTROY)
@@ -2862,7 +2922,7 @@ public class Blocks {
     public static final Block CREEPER_HEAD = register(
         "creeper_head",
         properties -> new SkullBlock(SkullBlock.Types.CREEPER, properties),
-        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.CREEPER).strength(1.0F).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.CREEPER).strength(1.0F).pushReaction(PushReaction.DESTROY).noOcclusion()
     );
     public static final Block CREEPER_WALL_HEAD = register(
         "creeper_wall_head",
@@ -2872,7 +2932,7 @@ public class Blocks {
     public static final Block DRAGON_HEAD = register(
         "dragon_head",
         properties -> new SkullBlock(SkullBlock.Types.DRAGON, properties),
-        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.DRAGON).strength(1.0F).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.DRAGON).strength(1.0F).pushReaction(PushReaction.DESTROY).noOcclusion()
     );
     public static final Block DRAGON_WALL_HEAD = register(
         "dragon_wall_head",
@@ -2882,7 +2942,7 @@ public class Blocks {
     public static final Block PIGLIN_HEAD = register(
         "piglin_head",
         properties -> new SkullBlock(SkullBlock.Types.PIGLIN, properties),
-        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.PIGLIN).strength(1.0F).pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.PIGLIN).strength(1.0F).pushReaction(PushReaction.DESTROY).noOcclusion()
     );
     public static final Block PIGLIN_WALL_HEAD = register(
         "piglin_wall_head", PiglinWallSkullBlock::new, wallVariant(PIGLIN_HEAD, true).strength(1.0F).pushReaction(PushReaction.DESTROY)
@@ -6614,6 +6674,7 @@ public class Blocks {
             .strength(3.0F, 6.0F)
             .sound(SoundType.COPPER_GOLEM_STATUE)
             .pushReaction(PushReaction.DESTROY)
+            .noOcclusion()
     );
     public static final Block EXPOSED_COPPER_GOLEM_STATUE = register(
         "exposed_copper_golem_statue",
@@ -6701,6 +6762,7 @@ public class Blocks {
             .offsetType(BlockBehaviour.OffsetType.XZ)
             .pushReaction(PushReaction.DESTROY)
             .isRedstoneConductor(Blocks::never)
+            .noOcclusion()
     );
     public static final Block DRIPSTONE_BLOCK = register(
         "dripstone_block",
@@ -7008,6 +7070,7 @@ public class Blocks {
             .strength(0.1F)
             .sound(SoundType.MOSS_CARPET)
             .pushReaction(PushReaction.DESTROY)
+            .noOcclusion()
     );
     public static final Block PALE_HANGING_MOSS = register(
         "pale_hanging_moss",
@@ -7199,13 +7262,12 @@ public class Blocks {
     }
 
     private static BlockBehaviour.Properties wallVariant(Block block, boolean bl) {
-        BlockBehaviour.Properties properties = block.properties();
-        BlockBehaviour.Properties properties2 = BlockBehaviour.Properties.of().overrideLootTable(block.getLootTable());
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().overrideLootTable(block.getLootTable());
         if (bl) {
-            properties2 = properties2.overrideDescription(block.getDescriptionId());
+            properties = properties.overrideDescription(block.getDescriptionId());
         }
 
-        return properties2;
+        return properties;
     }
 
     private static Block register(ResourceKey<Block> resourceKey, Function<BlockBehaviour.Properties, Block> function, BlockBehaviour.Properties properties) {

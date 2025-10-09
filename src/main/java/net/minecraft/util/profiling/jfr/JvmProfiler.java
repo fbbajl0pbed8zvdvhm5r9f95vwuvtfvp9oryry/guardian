@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
+import jdk.jfr.FlightRecorder;
 import net.minecraft.core.Holder;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.PacketType;
@@ -17,7 +18,9 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import org.slf4j.Logger;
 
 public interface JvmProfiler {
-    JvmProfiler INSTANCE = Runtime.class.getModule().getLayer().findModule("jdk.jfr").isPresent() ? JfrProfiler.getInstance() : new JvmProfiler.NoOpProfiler();
+    JvmProfiler INSTANCE = Runtime.class.getModule().getLayer().findModule("jdk.jfr").isPresent() && FlightRecorder.isAvailable()
+        ? JfrProfiler.getInstance()
+        : new JvmProfiler.NoOpProfiler();
 
     boolean start(Environment environment);
 
@@ -28,6 +31,8 @@ public interface JvmProfiler {
     boolean isAvailable();
 
     void onServerTick(float f);
+
+    void onClientTick(int i);
 
     void onPacketReceived(ConnectionProtocol connectionProtocol, PacketType<?> packetType, SocketAddress socketAddress, int i);
 
@@ -89,6 +94,10 @@ public interface JvmProfiler {
 
         @Override
         public void onServerTick(float f) {
+        }
+
+        @Override
+        public void onClientTick(int i) {
         }
 
         @Override

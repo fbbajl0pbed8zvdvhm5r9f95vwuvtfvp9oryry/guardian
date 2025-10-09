@@ -33,6 +33,7 @@ import net.minecraft.commands.functions.InstantiatedFunction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.profiling.ProfileResults;
 import org.apache.commons.io.IOUtils;
@@ -50,12 +51,12 @@ public class DebugCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("debug")
-                .requires(Commands.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(Commands.literal("start").executes(commandContext -> start(commandContext.getSource())))
                 .then(Commands.literal("stop").executes(commandContext -> stop(commandContext.getSource())))
                 .then(
                     Commands.literal("function")
-                        .requires(Commands.hasPermission(3))
+                        .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                         .then(
                             Commands.argument("name", FunctionArgument.functions())
                                 .suggests(FunctionCommand.SUGGEST_FUNCTION)
@@ -127,7 +128,8 @@ public class DebugCommand {
 
                 for (final CommandFunction<CommandSourceStack> commandFunction : collection) {
                     try {
-                        CommandSourceStack commandSourceStack2 = commandSourceStack.withSource(tracer).withMaximumPermission(2);
+                        CommandSourceStack commandSourceStack2 = commandSourceStack.withSource(tracer)
+                            .withMaximumPermission(LevelBasedPermissionSet.GAMEMASTER);
                         InstantiatedFunction<CommandSourceStack> instantiatedFunction = commandFunction.instantiate(null, commandDispatcher);
                         executionControl.queueNext((new CallFunction<CommandSourceStack>(instantiatedFunction, CommandResultCallback.EMPTY, false) {
                             public void execute(CommandSourceStack commandSourceStack, ExecutionContext<CommandSourceStack> executionContext, Frame frame) {

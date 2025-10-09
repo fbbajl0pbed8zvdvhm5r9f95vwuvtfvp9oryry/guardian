@@ -68,14 +68,16 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         private final FocusableTextWidget categoryName;
 
         public CategoryEntry(final KeyMapping.Category category) {
-            this.categoryName = new FocusableTextWidget(
-                KeyBindsList.this.getRowWidth(), category.label(), KeyBindsList.this.minecraft.font, false, FocusableTextWidget.BackgroundFill.ON_FOCUS, 4
-            );
+            this.categoryName = FocusableTextWidget.builder(category.label(), KeyBindsList.this.minecraft.font)
+                .alwaysShowBorder(false)
+                .backgroundFill(FocusableTextWidget.BackgroundFill.ON_FOCUS)
+                .build();
         }
 
         @Override
         public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-            this.categoryName.setPosition(KeyBindsList.this.width / 2 - this.categoryName.getWidth() / 2, this.getContentBottom() - 9 - 1);
+            this.categoryName
+                .setPosition(KeyBindsList.this.width / 2 - this.categoryName.getWidth() / 2, this.getContentBottom() - this.categoryName.getHeight());
             this.categoryName.render(guiGraphics, i, j, f);
         }
 

@@ -124,8 +124,8 @@ public class PlayerSpawnFinder {
                         } else {
                             this.scheduleNext();
                         }
-                    } catch (Exception exception) {
-                        throwable = exception;
+                    } catch (Throwable throwable2) {
+                        throwable = throwable2;
                     }
                 }
 

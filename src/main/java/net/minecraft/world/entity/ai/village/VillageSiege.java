@@ -29,8 +29,8 @@ public class VillageSiege implements CustomSpawner {
     @Override
     public void tick(ServerLevel serverLevel, boolean bl) {
         if (!serverLevel.isBrightOutside() && bl) {
-            float f = serverLevel.getTimeOfDay(0.0F);
-            if (f == 0.5) {
+            long l = serverLevel.getDayTime() % 24000L;
+            if (l == 18000L) {
                 this.siegeState = serverLevel.random.nextInt(10) == 0 ? VillageSiege.State.SIEGE_TONIGHT : VillageSiege.State.SIEGE_DONE;
             }
 

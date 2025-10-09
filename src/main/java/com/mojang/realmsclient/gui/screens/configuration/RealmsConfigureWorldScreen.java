@@ -101,6 +101,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 new LoadingTab(this.getFont(), RealmsSettingsTab.TITLE, component)
             )
             .build();
+        this.tabNavigationBar.setTabActiveState(3, false);
         this.addRenderableWidget(this.tabNavigationBar);
         LinearLayout linearLayout = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         this.playButton = linearLayout.addChild(Button.builder(PLAY_TEXT, button -> {

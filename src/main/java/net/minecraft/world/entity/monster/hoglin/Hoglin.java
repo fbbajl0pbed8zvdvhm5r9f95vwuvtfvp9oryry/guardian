@@ -220,7 +220,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
 
     @Override
     public boolean removeWhenFarAway(double d) {
-        return !this.isPersistenceRequired();
+        return true;
     }
 
     @Override

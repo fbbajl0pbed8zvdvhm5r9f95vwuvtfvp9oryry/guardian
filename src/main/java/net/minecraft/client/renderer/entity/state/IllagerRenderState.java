@@ -6,13 +6,13 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.AbstractIllager;
 
 @Environment(EnvType.CLIENT)
-public class IllagerRenderState extends ArmedEntityRenderState {
+public class IllagerRenderState extends UndeadRenderState {
     public boolean isRiding;
     public boolean isAggressive;
     public HumanoidArm mainArm = HumanoidArm.RIGHT;
     public AbstractIllager.IllagerArmPose armPose = AbstractIllager.IllagerArmPose.NEUTRAL;
     public int maxCrossbowChargeDuration;
-    public int ticksUsingItem;
+    public float ticksUsingItem;
     public float attackAnim;
 }
 

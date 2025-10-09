@@ -41,6 +41,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.LoggingLevelLoadListener;
 import net.minecraft.server.notifications.EmptyNotificationService;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.players.ProfileResolver;
@@ -97,7 +99,7 @@ public class GameTestServer extends MinecraftServer {
             "Test Level", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(ENABLED_FEATURES), worldDataConfiguration
         );
         WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, worldDataConfiguration, false, true);
-        WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, 4);
+        WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, LevelBasedPermissionSet.OWNER);
 
         try {
             LOGGER.debug("Starting resource loading");
@@ -312,13 +314,13 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public int operatorUserPermissionLevel() {
-        return 0;
+    public LevelBasedPermissionSet operatorUserPermissions() {
+        return LevelBasedPermissionSet.ALL;
     }
 
     @Override
-    public int getFunctionCompilationLevel() {
-        return 4;
+    public PermissionSet getFunctionCompilationPermissions() {
+        return LevelBasedPermissionSet.OWNER;
     }
 
     @Override
@@ -339,16 +341,6 @@ public class GameTestServer extends MinecraftServer {
     @Override
     public boolean isEpollEnabled() {
         return false;
-    }
-
-    @Override
-    public boolean isCommandBlockEnabled() {
-        return true;
-    }
-
-    @Override
-    public boolean isSpawnerBlockEnabled() {
-        return true;
     }
 
     @Override

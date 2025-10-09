@@ -73,5 +73,10 @@ public class ItemModelResolver {
         ResourceLocation resourceLocation = itemStack.get(DataComponents.ITEM_MODEL);
         return resourceLocation == null ? true : this.clientProperties.apply(resourceLocation).handAnimationOnSwap();
     }
+
+    public float swapAnimationScale(ItemStack itemStack) {
+        ResourceLocation resourceLocation = itemStack.get(DataComponents.ITEM_MODEL);
+        return resourceLocation == null ? 1.0F : this.clientProperties.apply(resourceLocation).swapAnimationScale();
+    }
 }
 

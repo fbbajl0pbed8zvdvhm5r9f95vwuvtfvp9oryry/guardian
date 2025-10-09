@@ -264,7 +264,7 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
         super.setupAnim(copperGolemRenderState);
         this.head.xRot = copperGolemRenderState.xRot * (float) (Math.PI / 180.0);
         this.head.yRot = copperGolemRenderState.yRot * (float) (Math.PI / 180.0);
-        if (copperGolemRenderState.rightHandItem.isEmpty() && copperGolemRenderState.leftHandItem.isEmpty()) {
+        if (copperGolemRenderState.rightHandItemState.isEmpty() && copperGolemRenderState.leftHandItemState.isEmpty()) {
             this.walkAnimation.applyWalk(copperGolemRenderState.walkAnimationPos, copperGolemRenderState.walkAnimationSpeed, 2.0F, 2.5F);
         } else {
             this.walkWithItemAnimation.applyWalk(copperGolemRenderState.walkAnimationPos, copperGolemRenderState.walkAnimationSpeed, 2.0F, 2.5F);

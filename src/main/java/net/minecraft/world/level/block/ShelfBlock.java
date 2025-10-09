@@ -166,11 +166,11 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
                 return InteractionResult.PASS;
             }
 
+            Inventory inventory = player.getInventory();
             if (level.isClientSide()) {
-                return InteractionResult.SUCCESS;
+                return inventory.getSelectedItem().isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
             }
 
-            Inventory inventory = player.getInventory();
             if (!blockState.getValue(POWERED)) {
                 boolean bl = swapSingleItem(itemStack, player, shelfBlockEntity, optionalInt.getAsInt(), inventory);
                 if (bl) {

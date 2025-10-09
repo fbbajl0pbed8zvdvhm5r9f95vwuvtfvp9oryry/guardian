@@ -14,6 +14,7 @@ public record MouseButtonEvent(double x, double y, MouseButtonInfo buttonInfo) i
         return this.buttonInfo().button();
     }
 
+    @InputWithModifiers.Modifiers
     @Override
     public int modifiers() {
         return this.buttonInfo().modifiers();

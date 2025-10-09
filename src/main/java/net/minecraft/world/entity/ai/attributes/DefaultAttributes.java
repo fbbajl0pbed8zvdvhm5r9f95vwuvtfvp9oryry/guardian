@@ -42,6 +42,8 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.entity.animal.horse.ZombieHorse;
+import net.minecraft.world.entity.animal.nautilus.Nautilus;
+import net.minecraft.world.entity.animal.nautilus.ZombieNautilus;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -133,6 +135,7 @@ public class DefaultAttributes {
         .put(EntityType.MANNEQUIN, LivingEntity.createLivingAttributes().build())
         .put(EntityType.MOOSHROOM, Cow.createAttributes().build())
         .put(EntityType.MULE, AbstractChestedHorse.createBaseChestedHorseAttributes().build())
+        .put(EntityType.NAUTILUS, Nautilus.createAttributes().build())
         .put(EntityType.OCELOT, Ocelot.createAttributes().build())
         .put(EntityType.PANDA, Panda.createAttributes().build())
         .put(EntityType.PARROT, Parrot.createAttributes().build())
@@ -175,6 +178,7 @@ public class DefaultAttributes {
         .put(EntityType.ZOGLIN, Zoglin.createAttributes().build())
         .put(EntityType.ZOMBIE, Zombie.createAttributes().build())
         .put(EntityType.ZOMBIE_HORSE, ZombieHorse.createAttributes().build())
+        .put(EntityType.ZOMBIE_NAUTILUS, ZombieNautilus.createAttributes().build())
         .put(EntityType.ZOMBIE_VILLAGER, Zombie.createAttributes().build())
         .put(EntityType.ZOMBIFIED_PIGLIN, ZombifiedPiglin.createAttributes().build())
         .build();

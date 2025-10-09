@@ -210,7 +210,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
             } else {
                 return Illusioner.this.getTarget().getId() == this.lastTargetId
                     ? false
-                    : Illusioner.this.level().getCurrentDifficultyAt(Illusioner.this.blockPosition()).isHarderThan(Difficulty.NORMAL.ordinal());
+                    : getServerLevel(Illusioner.this).getCurrentDifficultyAt(Illusioner.this.blockPosition()).isHarderThan(Difficulty.NORMAL.ordinal());
             }
         }
 

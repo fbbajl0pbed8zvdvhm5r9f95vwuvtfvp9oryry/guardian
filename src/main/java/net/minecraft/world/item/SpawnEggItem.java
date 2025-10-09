@@ -12,6 +12,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -62,7 +63,7 @@ public class SpawnEggItem extends Item {
                     return InteractionResult.FAIL;
                 }
 
-                if (!serverLevel.getServer().isSpawnerBlockEnabled()) {
+                if (!serverLevel.isSpawnerBlockEnabled()) {
                     if (useOnContext.getPlayer() instanceof ServerPlayer serverPlayer) {
                         serverPlayer.sendSystemMessage(Component.translatable("advMode.notEnabled.spawner"));
                     }
@@ -196,7 +197,7 @@ public class SpawnEggItem extends Item {
 
     @Override
     public boolean shouldPrintOpWarning(ItemStack itemStack, @Nullable Player player) {
-        if (player != null && player.getPermissionLevel() >= 2) {
+        if (player != null && player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             TypedEntityData<EntityType<?>> typedEntityData = itemStack.get(DataComponents.ENTITY_DATA);
             if (typedEntityData != null) {
                 return typedEntityData.type().onlyOpCanSetNbt();

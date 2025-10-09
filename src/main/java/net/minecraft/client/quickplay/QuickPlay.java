@@ -127,7 +127,7 @@ public class QuickPlay {
             return;
         }
 
-        RealmsServer realmsServer = realmsServerList.servers.stream().filter(realmsServerx -> realmsServerx.id == l).findFirst().orElse(null);
+        RealmsServer realmsServer = realmsServerList.servers().stream().filter(realmsServerx -> realmsServerx.id == l).findFirst().orElse(null);
         if (realmsServer == null) {
             Screen screen3 = new RealmsMainScreen(new TitleScreen());
             minecraft.setScreen(new DisconnectedScreen(screen3, ERROR_TITLE, REALM_PERMISSION, TO_REALMS_LIST));

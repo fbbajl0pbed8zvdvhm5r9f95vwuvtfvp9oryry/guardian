@@ -259,11 +259,6 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState blockState) {
-        return Shapes.empty();
-    }
-
-    @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         VoxelShape voxelShape = switch ((DripstoneThickness)blockState.getValue(THICKNESS)) {
             case TIP_MERGE -> SHAPE_TIP_MERGE;

@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.state;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.world.level.MoonPhase;
 
 @Environment(EnvType.CLIENT)
 public class SkyRenderState {
@@ -14,7 +15,7 @@ public class SkyRenderState {
     public float rainBrightness;
     public float starBrightness;
     public int sunriseAndSunsetColor;
-    public int moonPhase;
+    public MoonPhase moonPhase = MoonPhase.FULL_MOON;
     public int skyColor;
     public float endFlashIntensity;
     public float endFlashXAngle;

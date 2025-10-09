@@ -11,6 +11,7 @@ import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -71,7 +72,7 @@ public class RenderSystem {
     private static final Matrix4fStack modelViewStack = new Matrix4fStack(16);
     private static Matrix4f textureMatrix = new Matrix4f();
     public static final int TEXTURE_COUNT = 12;
-    private static final GpuTextureView[] shaderTextures = new GpuTextureView[12];
+    private static final RenderSystem.TextureAndSampler[] shaderTextures = new RenderSystem.TextureAndSampler[12];
     @Nullable
     private static GpuBufferSlice shaderFog = null;
     @Nullable
@@ -80,7 +81,6 @@ public class RenderSystem {
     private static GpuBufferSlice projectionMatrixBuffer;
     @Nullable
     private static GpuBufferSlice savedProjectionMatrixBuffer;
-    private static float shaderLineWidth = 1.0F;
     private static String apiDescription = "Unknown";
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
@@ -93,7 +93,12 @@ public class RenderSystem {
     private static GpuBuffer globalSettingsUniform;
     @Nullable
     private static DynamicUniforms dynamicUniforms;
-    private static ScissorState scissorStateForRenderTypeDraws = new ScissorState();
+    private static final ScissorState scissorStateForRenderTypeDraws = new ScissorState();
+    private static SamplerCache samplerCache = new SamplerCache();
+
+    public static SamplerCache getSamplerCache() {
+        return samplerCache;
+    }
 
     public static void initRenderThread() {
         if (renderThread != null) {
@@ -170,16 +175,6 @@ public class RenderSystem {
         return shaderLightDirections;
     }
 
-    public static void lineWidth(float f) {
-        assertOnRenderThread();
-        shaderLineWidth = f;
-    }
-
-    public static float getShaderLineWidth() {
-        assertOnRenderThread();
-        return shaderLineWidth;
-    }
-
     public static void enableScissorForRenderTypeDraws(int i, int j, int k, int l) {
         scissorStateForRenderTypeDraws.enable(i, j, k, l);
     }
@@ -208,6 +203,7 @@ public class RenderSystem {
         DEVICE = new GlDevice(l, i, bl, biFunction, bl2);
         apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
+        samplerCache.initialize();
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI gLFWErrorCallbackI) {
@@ -219,25 +215,25 @@ public class RenderSystem {
         textureMatrix.identity();
     }
 
-    public static void setupOverlayColor(@Nullable GpuTextureView gpuTextureView) {
+    public static void setupOverlayColor(@Nullable GpuTextureView gpuTextureView, @Nullable GpuSampler gpuSampler) {
         assertOnRenderThread();
-        setShaderTexture(1, gpuTextureView);
+        setShaderTexture(1, gpuTextureView, gpuSampler);
     }
 
     public static void teardownOverlayColor() {
         assertOnRenderThread();
-        setShaderTexture(1, null);
+        setShaderTexture(1, null, null);
     }
 
-    public static void setShaderTexture(int i, @Nullable GpuTextureView gpuTextureView) {
+    public static void setShaderTexture(int i, @Nullable GpuTextureView gpuTextureView, @Nullable GpuSampler gpuSampler) {
         assertOnRenderThread();
         if (i >= 0 && i < shaderTextures.length) {
-            shaderTextures[i] = gpuTextureView;
+            shaderTextures[i] = gpuTextureView != null && gpuSampler != null ? new RenderSystem.TextureAndSampler(gpuTextureView, gpuSampler) : null;
         }
     }
 
     @Nullable
-    public static GpuTextureView getShaderTexture(int i) {
+    public static RenderSystem.TextureAndSampler getShaderTexture(int i) {
         assertOnRenderThread();
         return i >= 0 && i < shaderTextures.length ? shaderTextures[i] : null;
     }
@@ -457,6 +453,10 @@ public class RenderSystem {
 
     @Environment(EnvType.CLIENT)
     record GpuAsyncTask(Runnable callback, GpuFence fence) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record TextureAndSampler(GpuTextureView view, GpuSampler sampler) {
     }
 }
 

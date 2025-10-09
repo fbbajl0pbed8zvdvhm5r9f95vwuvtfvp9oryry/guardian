@@ -66,7 +66,7 @@ public interface MultiLineLabel {
 
                     for (MultiLineLabel.TextAndWidth textAndWidth : this.getSplitMessage()) {
                         int n = align.calculateLeft(i, textAndWidth.width);
-                        guiGraphics.drawString(font, textAndWidth.text, n, m, l);
+                        guiGraphics.drawString(font, textAndWidth.text, n, m, l, bl);
                         m += k;
                     }
 

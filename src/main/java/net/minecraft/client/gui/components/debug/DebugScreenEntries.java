@@ -39,6 +39,15 @@ public class DebugScreenEntries {
     public static final ResourceLocation GPU_UTILIZATION = register("gpu_utilization", new DebugEntryGpuUtilization());
     public static final ResourceLocation SIMPLE_PERFORMANCE_IMPACTORS = register("simple_performance_impactors", new DebugEntrySimplePerformanceImpactors());
     public static final ResourceLocation CHUNK_SECTION_OCTREE = register("chunk_section_octree", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_WATER_LEVELS = register("visualize_water_levels", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_HEIGHTMAP = register("visualize_heightmap", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_COLLISION_BOXES = register("visualize_collision_boxes", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_ENTITY_SUPPORTING_BLOCKS = register("visualize_entity_supporting_blocks", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_BLOCK_LIGHT_LEVELS = register("visualize_block_light_levels", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_SKY_LIGHT_LEVELS = register("visualize_sky_light_levels", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_SOLID_FACES = register("visualize_solid_faces", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_CHUNKS_ON_SERVER = register("visualize_chunks_on_server", new DebugEntryNoop());
+    public static final ResourceLocation VISUALIZE_SKY_LIGHT_SECTIONS = register("visualize_sky_light_sections", new DebugEntryNoop());
     public static final ResourceLocation CHUNK_SECTION_VISIBILITY = register("chunk_section_visibility", new DebugEntryNoop());
     public static final Map<DebugScreenProfile, Map<ResourceLocation, DebugScreenEntryStatus>> PROFILES;
 
@@ -63,35 +72,35 @@ public class DebugScreenEntries {
     static {
         Map<ResourceLocation, DebugScreenEntryStatus> map = Map.of(
             THREE_DIMENSIONAL_CROSSHAIR,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             GAME_VERSION,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             TPS,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             FPS,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             MEMORY,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             SYSTEM_SPECS,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             PLAYER_POSITION,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             PLAYER_SECTION_POSITION,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             SIMPLE_PERFORMANCE_IMPACTORS,
-            DebugScreenEntryStatus.IN_F3
+            DebugScreenEntryStatus.IN_OVERLAY
         );
         Map<ResourceLocation, DebugScreenEntryStatus> map2 = Map.of(
             TPS,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             FPS,
             DebugScreenEntryStatus.ALWAYS_ON,
             GPU_UTILIZATION,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             MEMORY,
-            DebugScreenEntryStatus.IN_F3,
+            DebugScreenEntryStatus.IN_OVERLAY,
             SIMPLE_PERFORMANCE_IMPACTORS,
-            DebugScreenEntryStatus.IN_F3
+            DebugScreenEntryStatus.IN_OVERLAY
         );
         PROFILES = Map.of(DebugScreenProfile.DEFAULT, map, DebugScreenProfile.PERFORMANCE, map2);
     }

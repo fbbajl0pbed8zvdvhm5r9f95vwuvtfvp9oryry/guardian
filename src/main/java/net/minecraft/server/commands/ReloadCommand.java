@@ -38,7 +38,7 @@ public class ReloadCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(Commands.literal("reload").requires(Commands.hasPermission(2)).executes(commandContext -> {
+        commandDispatcher.register(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(commandContext -> {
             CommandSourceStack commandSourceStack = commandContext.getSource();
             MinecraftServer minecraftServer = commandSourceStack.getServer();
             PackRepository packRepository = minecraftServer.getPackRepository();

@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.opengl;
 
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import java.nio.ByteBuffer;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -20,16 +21,18 @@ public abstract class BufferStorage {
         }
     }
 
-    public abstract GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, int i, int j);
+    public abstract GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, int j);
 
-    public abstract GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, int i, ByteBuffer byteBuffer);
+    public abstract GlBuffer createBuffer(
+        DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, ByteBuffer byteBuffer
+    );
 
     public abstract GlBuffer.GlMappedView mapBuffer(DirectStateAccess directStateAccess, GlBuffer glBuffer, int i, int j, int k);
 
     @Environment(EnvType.CLIENT)
     static class Immutable extends BufferStorage {
         @Override
-        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, int i, int j) {
+        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, int j) {
             int k = directStateAccess.createBuffer();
             directStateAccess.bufferStorage(k, j, i);
             ByteBuffer byteBuffer = this.tryMapBufferPersistent(directStateAccess, i, k, j);
@@ -37,7 +40,7 @@ public abstract class BufferStorage {
         }
 
         @Override
-        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, int i, ByteBuffer byteBuffer) {
+        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, ByteBuffer byteBuffer) {
             int j = directStateAccess.createBuffer();
             int k = byteBuffer.remaining();
             directStateAccess.bufferStorage(j, byteBuffer, i);
@@ -46,7 +49,7 @@ public abstract class BufferStorage {
         }
 
         @Nullable
-        private ByteBuffer tryMapBufferPersistent(DirectStateAccess directStateAccess, int i, int j, int k) {
+        private ByteBuffer tryMapBufferPersistent(DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, int j, int k) {
             int l = 0;
             if ((i & 1) != 0) {
                 l |= 1;
@@ -87,14 +90,14 @@ public abstract class BufferStorage {
     @Environment(EnvType.CLIENT)
     static class Mutable extends BufferStorage {
         @Override
-        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, int i, int j) {
+        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, int j) {
             int k = directStateAccess.createBuffer();
             directStateAccess.bufferData(k, j, i);
             return new GlBuffer(supplier, directStateAccess, i, j, k, null);
         }
 
         @Override
-        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, int i, ByteBuffer byteBuffer) {
+        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, ByteBuffer byteBuffer) {
             int j = directStateAccess.createBuffer();
             int k = byteBuffer.remaining();
             directStateAccess.bufferData(j, byteBuffer, i);

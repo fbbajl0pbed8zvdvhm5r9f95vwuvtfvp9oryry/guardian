@@ -1,0 +1,90 @@
+package net.minecraft.world.entity.animal.nautilus;
+
+import com.mojang.serialization.Dynamic;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.level.Level;
+
+public class Nautilus extends AbstractNautilus {
+    public Nautilus(EntityType<? extends Nautilus> entityType, Level level) {
+        super(entityType, level);
+    }
+
+    @Override
+    protected Brain.Provider<Nautilus> brainProvider() {
+        return NautilusAi.brainProvider();
+    }
+
+    @Override
+    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
+        return NautilusAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    }
+
+    @Override
+    public Brain<Nautilus> getBrain() {
+        return (Brain<Nautilus>)super.getBrain();
+    }
+
+    @Nullable
+    public Nautilus getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.NAUTILUS.create(serverLevel, EntitySpawnReason.BREEDING);
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel serverLevel) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("nautilusBrain");
+        this.getBrain().tick(serverLevel, this);
+        profilerFiller.pop();
+        profilerFiller.push("nautilusActivityUpdate");
+        NautilusAi.updateActivity(this);
+        profilerFiller.pop();
+        super.customServerAiStep(serverLevel);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return this.isBaby() ? SoundEvents.BABY_NAUTILUS_AMBIENT : SoundEvents.NAUTILUS_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return this.isBaby() ? SoundEvents.BABY_NAUTILUS_HURT : SoundEvents.NAUTILUS_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return this.isBaby() ? SoundEvents.BABY_NAUTILUS_DEATH : SoundEvents.NAUTILUS_DEATH;
+    }
+
+    @Override
+    protected SoundEvent getDashSound() {
+        return SoundEvents.NAUTILUS_DASH;
+    }
+
+    @Override
+    protected SoundEvent getDashReadySound() {
+        return SoundEvents.NAUTILUS_DASH_READY;
+    }
+
+    @Override
+    protected void playEatingSound() {
+        SoundEvent soundEvent = this.isBaby() ? SoundEvents.BABY_NAUTILUS_EAT : SoundEvents.NAUTILUS_EAT;
+        this.makeSound(soundEvent);
+    }
+
+    @Override
+    protected SoundEvent getSwimSound() {
+        return this.isBaby() ? SoundEvents.BABY_NAUTILUS_SWIM : SoundEvents.NAUTILUS_SWIM;
+    }
+}
+

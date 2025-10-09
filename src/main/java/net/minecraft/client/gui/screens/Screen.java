@@ -64,13 +64,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     protected final Component title;
     private final List<GuiEventListener> children = Lists.newArrayList();
     private final List<NarratableEntry> narratables = Lists.newArrayList();
-    @Nullable
-    protected Minecraft minecraft;
+    protected final Minecraft minecraft;
     private boolean initialized;
     public int width;
     public int height;
     private final List<Renderable> renderables = Lists.newArrayList();
-    protected Font font;
+    protected final Font font;
     private static final long NARRATE_SUPPRESS_AFTER_INIT_TIME = TimeUnit.SECONDS.toMillis(2L);
     private static final long NARRATE_DELAY_NARRATOR_ENABLED = NARRATE_SUPPRESS_AFTER_INIT_TIME;
     private static final long NARRATE_DELAY_MOUSE_MOVE = 750L;
@@ -83,14 +82,21 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     protected CycleButton<NarratorStatus> narratorButton;
     @Nullable
     private NarratableEntry lastNarratable;
-    protected final Executor screenExecutor = runnable -> this.minecraft.execute(() -> {
-        if (this.minecraft.screen == this) {
-            runnable.run();
-        }
-    });
+    protected final Executor screenExecutor;
 
     protected Screen(Component component) {
+        this(Minecraft.getInstance(), Minecraft.getInstance().font, component);
+    }
+
+    protected Screen(Minecraft minecraft, Font font, Component component) {
+        this.minecraft = minecraft;
+        this.font = font;
         this.title = component;
+        this.screenExecutor = runnable -> minecraft.execute(() -> {
+            if (minecraft.screen == this) {
+                runnable.run();
+            }
+        });
     }
 
     public Component getTitle() {
@@ -338,9 +344,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         localPlayer.connection.sendUnattendedCommand(Commands.trimOptionalPrefix(string), screen);
     }
 
-    public final void init(Minecraft minecraft, int i, int j) {
-        this.minecraft = minecraft;
-        this.font = minecraft.font;
+    public final void init(int i, int j) {
         this.width = i;
         this.height = j;
         if (!this.initialized) {
@@ -352,7 +356,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
         this.initialized = true;
         this.triggerImmediateNarration(false);
-        if (minecraft.getLastInputType().isKeyboard()) {
+        if (this.minecraft.getLastInputType().isKeyboard()) {
             this.setNarrationSuppressTime(Long.MAX_VALUE);
         } else {
             this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
@@ -454,7 +458,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.rebuildWidgets();
     }
 
-    public void resize(Minecraft minecraft, int i, int j) {
+    public void resize(int i, int j) {
         this.width = i;
         this.height = j;
         this.repositionElements();

@@ -169,7 +169,7 @@ public class OldUsersConverter {
                     public void onProfileLookupSucceeded(String string, UUID uUID) {
                         NameAndId nameAndId = new NameAndId(uUID, string);
                         minecraftServer.services().nameToIdCache().add(nameAndId);
-                        serverOpList.add(new ServerOpListEntry(nameAndId, minecraftServer.operatorUserPermissionLevel(), false));
+                        serverOpList.add(new ServerOpListEntry(nameAndId, minecraftServer.operatorUserPermissions(), false));
                     }
 
                     @Override

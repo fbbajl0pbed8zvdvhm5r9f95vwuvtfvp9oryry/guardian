@@ -12,7 +12,7 @@ public class HoverRandomPos {
         return RandomPos.generateRandomPos(
             pathfinderMob,
             () -> {
-                BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), i, j, 0, d, e, f);
+                BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), 0.0, i, j, 0, d, e, f);
                 if (blockPos == null) {
                     return null;
                 }

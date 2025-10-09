@@ -65,7 +65,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 public class FriendlyByteBuf extends ByteBuf {
     public static final int DEFAULT_NBT_QUOTA = 2097152;
@@ -439,10 +441,10 @@ public class FriendlyByteBuf extends ByteBuf {
         writeVector3f(this, vector3f);
     }
 
-    public static void writeVector3f(ByteBuf byteBuf, Vector3f vector3f) {
-        byteBuf.writeFloat(vector3f.x());
-        byteBuf.writeFloat(vector3f.y());
-        byteBuf.writeFloat(vector3f.z());
+    public static void writeVector3f(ByteBuf byteBuf, Vector3fc vector3fc) {
+        byteBuf.writeFloat(vector3fc.x());
+        byteBuf.writeFloat(vector3fc.y());
+        byteBuf.writeFloat(vector3fc.z());
     }
 
     public Quaternionf readQuaternion() {
@@ -457,11 +459,11 @@ public class FriendlyByteBuf extends ByteBuf {
         writeQuaternion(this, quaternionf);
     }
 
-    public static void writeQuaternion(ByteBuf byteBuf, Quaternionf quaternionf) {
-        byteBuf.writeFloat(quaternionf.x);
-        byteBuf.writeFloat(quaternionf.y);
-        byteBuf.writeFloat(quaternionf.z);
-        byteBuf.writeFloat(quaternionf.w);
+    public static void writeQuaternion(ByteBuf byteBuf, Quaternionfc quaternionfc) {
+        byteBuf.writeFloat(quaternionfc.x());
+        byteBuf.writeFloat(quaternionfc.y());
+        byteBuf.writeFloat(quaternionfc.z());
+        byteBuf.writeFloat(quaternionfc.w());
     }
 
     public static Vec3 readVec3(ByteBuf byteBuf) {

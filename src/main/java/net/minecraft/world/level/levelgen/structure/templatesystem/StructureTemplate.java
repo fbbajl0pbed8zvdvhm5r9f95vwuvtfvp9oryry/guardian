@@ -261,7 +261,7 @@ public class StructureTemplate {
         BlockPos blockPos2,
         StructurePlaceSettings structurePlaceSettings,
         RandomSource randomSource,
-        int i
+        @Block.UpdateFlags int i
     ) {
         if (this.palettes.isEmpty()) {
             return false;
@@ -420,11 +420,11 @@ public class StructureTemplate {
         }
     }
 
-    public static void updateShapeAtEdge(LevelAccessor levelAccessor, int i, DiscreteVoxelShape discreteVoxelShape, BlockPos blockPos) {
+    public static void updateShapeAtEdge(LevelAccessor levelAccessor, @Block.UpdateFlags int i, DiscreteVoxelShape discreteVoxelShape, BlockPos blockPos) {
         updateShapeAtEdge(levelAccessor, i, discreteVoxelShape, blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
-    public static void updateShapeAtEdge(LevelAccessor levelAccessor, int i, DiscreteVoxelShape discreteVoxelShape, int j, int k, int l) {
+    public static void updateShapeAtEdge(LevelAccessor levelAccessor, @Block.UpdateFlags int i, DiscreteVoxelShape discreteVoxelShape, int j, int k, int l) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
         discreteVoxelShape.forAllFaces(

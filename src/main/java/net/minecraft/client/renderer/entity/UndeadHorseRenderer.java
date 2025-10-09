@@ -24,6 +24,16 @@ public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, Eq
             new SimpleEquipmentLayer<>(
                 this,
                 context.getEquipmentRenderer(),
+                EquipmentClientInfo.LayerType.HORSE_BODY,
+                equineRenderState -> equineRenderState.bodyArmorItem,
+                new HorseModel(context.bakeLayer(ModelLayers.UNDEAD_HORSE_ARMOR)),
+                new HorseModel(context.bakeLayer(ModelLayers.UNDEAD_HORSE_BABY_ARMOR))
+            )
+        );
+        this.addLayer(
+            new SimpleEquipmentLayer<>(
+                this,
+                context.getEquipmentRenderer(),
                 type.saddleLayer,
                 equineRenderState -> equineRenderState.saddle,
                 new EquineSaddleModel(context.bakeLayer(type.saddleModel)),

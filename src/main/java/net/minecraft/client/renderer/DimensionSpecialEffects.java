@@ -25,12 +25,10 @@ public abstract class DimensionSpecialEffects {
     );
     private final DimensionSpecialEffects.SkyType skyType;
     private final boolean constantAmbientLight;
-    private final boolean hasEndFlashes;
 
-    public DimensionSpecialEffects(DimensionSpecialEffects.SkyType skyType, boolean bl, boolean bl2) {
+    public DimensionSpecialEffects(DimensionSpecialEffects.SkyType skyType, boolean bl) {
         this.skyType = skyType;
         this.constantAmbientLight = bl;
-        this.hasEndFlashes = bl2;
     }
 
     public static DimensionSpecialEffects forType(DimensionType dimensionType) {
@@ -58,13 +56,13 @@ public abstract class DimensionSpecialEffects {
     }
 
     public boolean hasEndFlashes() {
-        return this.hasEndFlashes;
+        return this.skyType == DimensionSpecialEffects.SkyType.END;
     }
 
     @Environment(EnvType.CLIENT)
     public static class EndEffects extends DimensionSpecialEffects {
         public EndEffects() {
-            super(DimensionSpecialEffects.SkyType.END, false, true);
+            super(DimensionSpecialEffects.SkyType.END, false);
         }
 
         @Override
@@ -81,7 +79,7 @@ public abstract class DimensionSpecialEffects {
     @Environment(EnvType.CLIENT)
     public static class NetherEffects extends DimensionSpecialEffects {
         public NetherEffects() {
-            super(DimensionSpecialEffects.SkyType.NONE, true, false);
+            super(DimensionSpecialEffects.SkyType.NONE, true);
         }
 
         @Override
@@ -100,7 +98,7 @@ public abstract class DimensionSpecialEffects {
         private static final float SUNRISE_AND_SUNSET_TIMESPAN = 0.4F;
 
         public OverworldEffects() {
-            super(DimensionSpecialEffects.SkyType.OVERWORLD, false, false);
+            super(DimensionSpecialEffects.SkyType.OVERWORLD, false);
         }
 
         @Override

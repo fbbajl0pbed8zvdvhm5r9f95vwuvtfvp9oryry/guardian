@@ -380,6 +380,10 @@ public class Scoreboard {
         }
     }
 
+    protected List<PlayerTeam.Packed> packPlayerTeams() {
+        return this.getPlayerTeams().stream().map(PlayerTeam::pack).toList();
+    }
+
     protected void loadPlayerTeam(PlayerTeam.Packed packed) {
         PlayerTeam playerTeam = this.addPlayerTeam(packed.name());
         packed.displayName().ifPresent(playerTeam::setDisplayName);
@@ -397,10 +401,27 @@ public class Scoreboard {
         }
     }
 
+    protected List<Objective.Packed> packObjectives() {
+        return this.getObjectives().stream().map(Objective::pack).toList();
+    }
+
     protected void loadObjective(Objective.Packed packed) {
         this.addObjective(
             packed.name(), packed.criteria(), packed.displayName(), packed.renderType(), packed.displayAutoUpdate(), packed.numberFormat().orElse(null)
         );
+    }
+
+    protected Map<DisplaySlot, String> packDisplaySlots() {
+        Map<DisplaySlot, String> map = new EnumMap<>(DisplaySlot.class);
+
+        for (DisplaySlot displaySlot : DisplaySlot.values()) {
+            Objective objective = this.getDisplayObjective(displaySlot);
+            if (objective != null) {
+                map.put(displaySlot, objective.getName());
+            }
+        }
+
+        return map;
     }
 
     public record PackedScore(String owner, String objective, Score score) {

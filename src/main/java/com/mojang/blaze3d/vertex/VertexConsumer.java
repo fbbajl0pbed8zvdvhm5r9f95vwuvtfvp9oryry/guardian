@@ -20,6 +20,8 @@ public interface VertexConsumer {
 
     VertexConsumer setColor(int i, int j, int k, int l);
 
+    VertexConsumer setColor(int i);
+
     VertexConsumer setUv(float f, float g);
 
     VertexConsumer setUv1(int i, int j);
@@ -27,6 +29,8 @@ public interface VertexConsumer {
     VertexConsumer setUv2(int i, int j);
 
     VertexConsumer setNormal(float f, float g, float h);
+
+    VertexConsumer setLineWidth(float f);
 
     default void addVertex(float f, float g, float h, int i, float j, float k, int l, int m, float n, float o, float p) {
         this.addVertex(f, g, h);
@@ -39,10 +43,6 @@ public interface VertexConsumer {
 
     default VertexConsumer setColor(float f, float g, float h, float i) {
         return this.setColor((int)(f * 255.0F), (int)(g * 255.0F), (int)(h * 255.0F), (int)(i * 255.0F));
-    }
-
-    default VertexConsumer setColor(int i) {
-        return this.setColor(ARGB.red(i), ARGB.green(i), ARGB.blue(i), ARGB.alpha(i));
     }
 
     default VertexConsumer setLight(int i) {

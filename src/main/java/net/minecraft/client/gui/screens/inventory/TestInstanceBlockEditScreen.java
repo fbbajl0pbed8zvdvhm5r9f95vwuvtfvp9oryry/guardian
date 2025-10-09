@@ -88,9 +88,8 @@ public class TestInstanceBlockEditScreen extends Screen {
         this.addRenderableWidget(this.sizeZEdit);
         this.setSize(vec3i);
         this.rotationButton = this.addRenderableWidget(
-            CycleButton.builder(TestInstanceBlockEditScreen::rotationDisplay)
+            CycleButton.builder(TestInstanceBlockEditScreen::rotationDisplay, this.blockEntity.getRotation())
                 .withValues(Rotation.values())
-                .withInitialValue(this.blockEntity.getRotation())
                 .displayOnlyValue()
                 .create(this.widgetX(l++, 5), 160, widgetSize(5), 20, ROTATION_LABEL, (cycleButton, rotation) -> this.updateSaveState())
         );

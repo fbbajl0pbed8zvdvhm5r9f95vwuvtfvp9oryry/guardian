@@ -2,9 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCommandBlockPacket;
 import net.minecraft.world.level.BaseCommandBlock;
@@ -49,22 +47,23 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
                         case AUTO -> Component.translatable("advMode.mode.auto");
                         case REDSTONE -> Component.translatable("advMode.mode.redstone");
                     };
-                })
+                }, this.mode)
                 .withValues(CommandBlockEntity.Mode.values())
                 .displayOnlyValue()
-                .withInitialValue(this.mode)
                 .create(this.width / 2 - 50 - 100 - 4, 165, 100, 20, Component.translatable("advMode.mode"), (cycleButton, mode) -> this.mode = mode)
         );
         this.conditionalButton = this.addRenderableWidget(
-            CycleButton.booleanBuilder(Component.translatable("advMode.mode.conditional"), Component.translatable("advMode.mode.unconditional"))
+            CycleButton.booleanBuilder(
+                    Component.translatable("advMode.mode.conditional"), Component.translatable("advMode.mode.unconditional"), this.conditional
+                )
                 .displayOnlyValue()
-                .withInitialValue(this.conditional)
                 .create(this.width / 2 - 50, 165, 100, 20, Component.translatable("advMode.type"), (cycleButton, boolean_) -> this.conditional = boolean_)
         );
         this.autoexecButton = this.addRenderableWidget(
-            CycleButton.booleanBuilder(Component.translatable("advMode.mode.autoexec.bat"), Component.translatable("advMode.mode.redstoneTriggered"))
+            CycleButton.booleanBuilder(
+                    Component.translatable("advMode.mode.autoexec.bat"), Component.translatable("advMode.mode.redstoneTriggered"), this.autoexec
+                )
                 .displayOnlyValue()
-                .withInitialValue(this.autoexec)
                 .create(
                     this.width / 2 + 50 + 4, 165, 100, 20, Component.translatable("advMode.triggering"), (cycleButton, boolean_) -> this.autoexec = boolean_
                 )
@@ -95,21 +94,21 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int i, int j) {
-        super.resize(minecraft, i, j);
+    public void resize(int i, int j) {
+        super.resize(i, j);
         this.enableControls(true);
     }
 
     @Override
-    protected void populateAndSendPacket(BaseCommandBlock baseCommandBlock) {
+    protected void populateAndSendPacket() {
         this.minecraft
             .getConnection()
             .send(
                 new ServerboundSetCommandBlockPacket(
-                    BlockPos.containing(baseCommandBlock.getPosition()),
+                    this.autoCommandBlock.getBlockPos(),
                     this.commandEdit.getValue(),
                     this.mode,
-                    baseCommandBlock.isTrackOutput(),
+                    this.autoCommandBlock.getCommandBlock().isTrackOutput(),
                     this.conditional,
                     this.autoexec
                 )

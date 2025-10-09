@@ -71,6 +71,7 @@ import net.minecraft.client.resources.sounds.MinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SnifferSoundInstance;
 import net.minecraft.client.waypoints.ClientWaypointManager;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ArgumentSignatures;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
@@ -247,6 +248,9 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stat;
@@ -339,6 +343,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private static final Component BUTTON_SUGGEST_COMMAND = Component.translatable("multiplayer.confirm_command.suggest_command");
     private static final int PENDING_OFFSET_THRESHOLD = 64;
     public static final int TELEPORT_INTERPOLATION_THRESHOLD = 64;
+    private static final Permission RESTRICTED_COMMAND = Permission.Atom.create("client/commands/restricted");
+    static final PermissionCheck RESTRICTED_COMMAND_CHECK = new PermissionCheck.Require(RESTRICTED_COMMAND);
+    private static final PermissionSet ALLOW_RESTRICTED_COMMANDS = permission -> permission.equals(RESTRICTED_COMMAND);
     private static final ClientboundCommandsPacket.NodeBuilder<ClientSuggestionProvider> COMMAND_NODE_BUILDER = new ClientboundCommandsPacket.NodeBuilder<ClientSuggestionProvider>() {
         @Override
         public ArgumentBuilder<ClientSuggestionProvider, ?> createLiteral(String string) {
@@ -364,7 +371,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             }
 
             if (bl2) {
-                argumentBuilder.requires(ClientSuggestionProvider::allowsRestrictedCommands);
+                argumentBuilder.requires(Commands.hasPermission(ClientPacketListener.RESTRICTED_COMMAND_CHECK));
             }
 
             return argumentBuilder;
@@ -424,8 +431,12 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             .asInt();
         this.enabledFeatures = commonListenerCookie.enabledFeatures();
         this.advancements = new ClientAdvancements(minecraft, this.telemetryManager);
-        this.suggestionsProvider = new ClientSuggestionProvider(this, minecraft, true);
-        this.restrictedSuggestionsProvider = new ClientSuggestionProvider(this, minecraft, false);
+        PermissionSet permissionSet = permission -> {
+            LocalPlayer localPlayer = minecraft.player;
+            return localPlayer != null && localPlayer.permissions().hasPermission(permission);
+        };
+        this.suggestionsProvider = new ClientSuggestionProvider(this, minecraft, permissionSet.union(ALLOW_RESTRICTED_COMMANDS));
+        this.restrictedSuggestionsProvider = new ClientSuggestionProvider(this, minecraft, PermissionSet.NO_PERMISSIONS);
         this.pingDebugMonitor = new PingDebugMonitor(this, minecraft.getDebugOverlay().getPingLogger());
         this.debugSubscriber = new ClientDebugSubscriber(this, minecraft.getDebugOverlay());
         if (commonListenerCookie.chatState() != null) {

@@ -3,6 +3,9 @@ package net.minecraft.world.entity.projectile;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -262,7 +265,9 @@ public abstract class AbstractArrow extends Projectile {
     private void stepMoveAndHit(BlockHitResult blockHitResult) {
         while (this.isAlive()) {
             Vec3 vec3 = this.position();
-            EntityHitResult entityHitResult = this.findHitEntity(vec3, blockHitResult.getLocation());
+            ArrayList<EntityHitResult> arrayList = new ArrayList<>(this.findHitEntities(vec3, blockHitResult.getLocation()));
+            arrayList.sort(Comparator.comparingDouble(entityHitResultx -> vec3.distanceToSqr(entityHitResultx.getEntity().position())));
+            EntityHitResult entityHitResult = arrayList.isEmpty() ? null : arrayList.getFirst();
             Vec3 vec32 = Objects.requireNonNullElse(entityHitResult, blockHitResult).getLocation();
             this.setPos(vec32);
             this.applyEffectsFromBlocks(vec3, vec32);
@@ -270,14 +275,14 @@ public abstract class AbstractArrow extends Projectile {
                 this.handlePortal();
             }
 
-            if (entityHitResult == null) {
+            if (arrayList.isEmpty()) {
                 if (this.isAlive() && blockHitResult.getType() != HitResult.Type.MISS) {
                     this.hitTargetOrDeflectSelf(blockHitResult);
                     this.hasImpulse = true;
                 }
                 break;
             } else if (this.isAlive() && !this.noPhysics) {
-                ProjectileDeflection projectileDeflection = this.hitTargetOrDeflectSelf(entityHitResult);
+                ProjectileDeflection projectileDeflection = this.hitTargetsOrDeflectSelf(arrayList);
                 this.hasImpulse = true;
                 if (this.getPierceLevel() > 0 && projectileDeflection == ProjectileDeflection.NONE) {
                     continue;
@@ -285,6 +290,17 @@ public abstract class AbstractArrow extends Projectile {
                 break;
             }
         }
+    }
+
+    private ProjectileDeflection hitTargetsOrDeflectSelf(Collection<EntityHitResult> collection) {
+        for (EntityHitResult entityHitResult : collection) {
+            ProjectileDeflection projectileDeflection = this.hitTargetOrDeflectSelf(entityHitResult);
+            if (!this.isAlive() || projectileDeflection != ProjectileDeflection.NONE) {
+                return projectileDeflection;
+            }
+        }
+
+        return ProjectileDeflection.NONE;
     }
 
     private void applyInertia(float f) {
@@ -548,6 +564,12 @@ public abstract class AbstractArrow extends Projectile {
     @Nullable
     protected EntityHitResult findHitEntity(Vec3 vec3, Vec3 vec32) {
         return ProjectileUtil.getEntityHitResult(
+            this.level(), this, vec3, vec32, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), this::canHitEntity
+        );
+    }
+
+    protected Collection<EntityHitResult> findHitEntities(Vec3 vec3, Vec3 vec32) {
+        return ProjectileUtil.getManyEntityHitResult(
             this.level(), this, vec3, vec32, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), this::canHitEntity
         );
     }

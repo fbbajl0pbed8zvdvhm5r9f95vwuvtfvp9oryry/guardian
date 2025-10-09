@@ -13,15 +13,11 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.Vec3;
 
 public abstract class BaseCommandBlock {
     private static final Component DEFAULT_NAME = Component.literal("@");
@@ -91,8 +87,8 @@ public abstract class BaseCommandBlock {
         return this.command;
     }
 
-    public boolean performCommand(Level level) {
-        if (level.isClientSide() || level.getGameTime() == this.lastExecution) {
+    public boolean performCommand(ServerLevel serverLevel) {
+        if (serverLevel.getGameTime() == this.lastExecution) {
             return false;
         }
 
@@ -103,19 +99,18 @@ public abstract class BaseCommandBlock {
         }
 
         this.successCount = 0;
-        MinecraftServer minecraftServer = this.getLevel().getServer();
-        if (minecraftServer.isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
+        if (serverLevel.isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
             try {
                 this.lastOutput = null;
 
-                try (BaseCommandBlock.CloseableCommandBlockSource closeableCommandBlockSource = this.createSource()) {
+                try (BaseCommandBlock.CloseableCommandBlockSource closeableCommandBlockSource = this.createSource(serverLevel)) {
                     CommandSource commandSource = Objects.requireNonNullElse(closeableCommandBlockSource, CommandSource.NULL);
-                    CommandSourceStack commandSourceStack = this.createCommandSourceStack(commandSource).withCallback((bl, i) -> {
+                    CommandSourceStack commandSourceStack = this.createCommandSourceStack(serverLevel, commandSource).withCallback((bl, i) -> {
                         if (bl) {
                             this.successCount++;
                         }
                     });
-                    minecraftServer.getCommands().performPrefixedCommand(commandSourceStack, this.command);
+                    serverLevel.getServer().getCommands().performPrefixedCommand(commandSourceStack, this.command);
                 }
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Executing command block");
@@ -127,7 +122,7 @@ public abstract class BaseCommandBlock {
         }
 
         if (this.updateLastExecution) {
-            this.lastExecution = level.getGameTime();
+            this.lastExecution = serverLevel.getGameTime();
         } else {
             this.lastExecution = -1L;
         }
@@ -136,8 +131,8 @@ public abstract class BaseCommandBlock {
     }
 
     @Nullable
-    private BaseCommandBlock.CloseableCommandBlockSource createSource() {
-        return this.trackOutput ? new BaseCommandBlock.CloseableCommandBlockSource() : null;
+    private BaseCommandBlock.CloseableCommandBlockSource createSource(ServerLevel serverLevel) {
+        return this.trackOutput ? new BaseCommandBlock.CloseableCommandBlockSource(serverLevel) : null;
     }
 
     public Component getName() {
@@ -153,9 +148,7 @@ public abstract class BaseCommandBlock {
         this.customName = component;
     }
 
-    public abstract ServerLevel getLevel();
-
-    public abstract void onUpdated();
+    public abstract void onUpdated(ServerLevel serverLevel);
 
     public void setLastOutput(@Nullable Component component) {
         this.lastOutput = component;
@@ -169,31 +162,22 @@ public abstract class BaseCommandBlock {
         return this.trackOutput;
     }
 
-    public InteractionResult usedBy(Player player) {
-        if (!player.canUseGameMasterBlocks()) {
-            return InteractionResult.PASS;
-        }
-
-        if (player.level().isClientSide()) {
-            player.openMinecartCommandBlock(this);
-        }
-
-        return InteractionResult.SUCCESS;
-    }
-
-    public abstract Vec3 getPosition();
-
-    public abstract CommandSourceStack createCommandSourceStack(CommandSource commandSource);
+    public abstract CommandSourceStack createCommandSourceStack(ServerLevel serverLevel, CommandSource commandSource);
 
     public abstract boolean isValid();
 
     protected class CloseableCommandBlockSource implements CommandSource, AutoCloseable {
+        private final ServerLevel level;
         private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
         private boolean closed;
 
+        protected CloseableCommandBlockSource(final ServerLevel serverLevel) {
+            this.level = serverLevel;
+        }
+
         @Override
         public boolean acceptsSuccess() {
-            return !this.closed && BaseCommandBlock.this.getLevel().getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK);
+            return !this.closed && this.level.getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK);
         }
 
         @Override
@@ -203,14 +187,14 @@ public abstract class BaseCommandBlock {
 
         @Override
         public boolean shouldInformAdmins() {
-            return !this.closed && BaseCommandBlock.this.getLevel().getGameRules().getBoolean(GameRules.RULE_COMMANDBLOCKOUTPUT);
+            return !this.closed && this.level.getGameRules().getBoolean(GameRules.RULE_COMMANDBLOCKOUTPUT);
         }
 
         @Override
         public void sendSystemMessage(Component component) {
             if (!this.closed) {
                 BaseCommandBlock.this.lastOutput = Component.literal("[" + TIME_FORMAT.format(ZonedDateTime.now()) + "] ").append(component);
-                BaseCommandBlock.this.onUpdated();
+                BaseCommandBlock.this.onUpdated(this.level);
             }
         }
 

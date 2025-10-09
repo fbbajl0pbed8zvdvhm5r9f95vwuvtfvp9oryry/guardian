@@ -68,6 +68,7 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -2444,6 +2445,10 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return this.calculateViewVector(this.getXRot(), this.getYRot());
     }
 
+    public Vec3 getHeadLookAngle() {
+        return this.calculateViewVector(this.getXRot(), this.getYHeadRot());
+    }
+
     public Vec3 getHandHoldingItemAngle(Item item) {
         if (!(this instanceof Player player)) {
             return Vec3.ZERO;
@@ -2486,7 +2491,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
                     TeleportTransition teleportTransition = this.portalProcess.getPortalDestination(serverLevel, this);
                     if (teleportTransition != null) {
                         ServerLevel serverLevel3 = teleportTransition.newLevel();
-                        if (serverLevel.getServer().isAllowedToEnterPortal(serverLevel3)
+                        if (serverLevel.isAllowedToEnterPortal(serverLevel3)
                             && (serverLevel3.dimension() == serverLevel.dimension() || this.canTeleport(serverLevel, serverLevel3))) {
                             this.teleport(teleportTransition);
                         }
@@ -3509,7 +3514,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
             this.position(),
             this.getRotationVector(),
             serverLevel,
-            0,
+            PermissionSet.NO_PERMISSIONS,
             this.getPlainTextName(),
             this.getDisplayName(),
             serverLevel.getServer(),

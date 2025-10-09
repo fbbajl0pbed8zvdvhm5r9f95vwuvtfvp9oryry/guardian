@@ -63,7 +63,8 @@ public class DataCommands {
         .collect(ImmutableList.toImmutableList());
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("data").requires(Commands.hasPermission(2));
+        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("data")
+            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
         for (DataCommands.DataProvider dataProvider : TARGET_PROVIDERS) {
             literalArgumentBuilder.then(

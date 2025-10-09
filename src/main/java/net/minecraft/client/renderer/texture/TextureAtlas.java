@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.texture;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -62,7 +63,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
     public void upload(SpriteLoader.Preparations preparations) {
         this.createTexture(preparations.width(), preparations.height(), preparations.mipLevel());
         this.clearTextureData();
-        this.setFilter(false, this.mipLevel > 1);
+        this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         this.texturesByName = Map.copyOf(preparations.regions());
         this.missingSprite = this.texturesByName.get(MissingTextureAtlasSprite.getLocation());
         if (this.missingSprite == null) {

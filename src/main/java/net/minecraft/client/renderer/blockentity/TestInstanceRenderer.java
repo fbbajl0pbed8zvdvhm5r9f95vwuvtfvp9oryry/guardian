@@ -4,20 +4,20 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BeaconRenderState;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityWithBoundingBoxRenderState;
 import net.minecraft.client.renderer.blockentity.state.TestInstanceRenderState;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
@@ -25,13 +25,6 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
     private static final float ERROR_PADDING = 0.02F;
     private final BeaconRenderer<TestInstanceBlockEntity> beacon = new BeaconRenderer<>();
     private final BlockEntityWithBoundingBoxRenderer<TestInstanceBlockEntity> box = new BlockEntityWithBoundingBoxRenderer<>();
-    private final Font font;
-    private final EntityRenderDispatcher entityRenderer;
-
-    public TestInstanceRenderer(BlockEntityRendererProvider.Context context) {
-        this.font = context.font();
-        this.entityRenderer = context.entityRenderer();
-    }
 
     public TestInstanceRenderState createRenderState() {
         return new TestInstanceRenderState();
@@ -54,8 +47,7 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         testInstanceRenderState.errorMarkers.clear();
 
         for (TestInstanceBlockEntity.ErrorMarker errorMarker : testInstanceBlockEntity.getErrorMarkers()) {
-            testInstanceRenderState.errorMarkers
-                .add(new TestInstanceBlockEntity.ErrorMarker(errorMarker.pos().subtract(testInstanceBlockEntity.getBlockPos()), errorMarker.text()));
+            testInstanceRenderState.errorMarkers.add(new TestInstanceBlockEntity.ErrorMarker(errorMarker.pos(), errorMarker.text()));
         }
     }
 
@@ -66,34 +58,17 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         this.box.submit(testInstanceRenderState.blockEntityWithBoundingBoxRenderState, poseStack, submitNodeCollector, cameraRenderState);
 
         for (TestInstanceBlockEntity.ErrorMarker errorMarker : testInstanceRenderState.errorMarkers) {
-            this.submitErrorMarker(poseStack, submitNodeCollector, errorMarker, cameraRenderState);
+            this.submitErrorMarker(errorMarker);
         }
     }
 
-    private void submitErrorMarker(
-        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TestInstanceBlockEntity.ErrorMarker errorMarker, CameraRenderState cameraRenderState
-    ) {
+    private void submitErrorMarker(TestInstanceBlockEntity.ErrorMarker errorMarker) {
         BlockPos blockPos = errorMarker.pos();
-        submitNodeCollector.order(1).submitCustomGeometry(poseStack, RenderType.debugFilledBox(), (pose, vertexConsumer) -> {
-            float fx = blockPos.getX() - 0.02F;
-            float g = blockPos.getY() - 0.02F;
-            float h = blockPos.getZ() - 0.02F;
-            float ix = blockPos.getX() + 1.0F + 0.02F;
-            float j = blockPos.getY() + 1.0F + 0.02F;
-            float k = blockPos.getZ() + 1.0F + 0.02F;
-            PoseStack poseStackx = new PoseStack();
-            poseStackx.last().set(pose);
-            ShapeRenderer.addChainedFilledBoxVertices(poseStackx, vertexConsumer, fx, g, h, ix, j, k, 1.0F, 0.0F, 0.0F, 0.375F);
-        });
-        FormattedCharSequence formattedCharSequence = errorMarker.text().getVisualOrderText();
-        int i = this.font.width(formattedCharSequence);
-        float f = 0.01F;
-        poseStack.pushPose();
-        poseStack.translate(blockPos.getX() + 0.5F, blockPos.getY() + 1.2F, blockPos.getZ() + 0.5F);
-        poseStack.mulPose(cameraRenderState.orientation);
-        poseStack.scale(0.01F, -0.01F, 0.01F);
-        submitNodeCollector.order(2).submitText(poseStack, -i / 2.0F, 0.0F, formattedCharSequence, false, Font.DisplayMode.SEE_THROUGH, 15728880, -1, 0, 0);
-        poseStack.popPose();
+        Gizmos.cuboid(new AABB(blockPos).inflate(0.02F), GizmoStyle.fill(ARGB.colorFromFloat(0.375F, 1.0F, 0.0F, 0.0F)));
+        String string = errorMarker.text().getString();
+        float f = 0.16F;
+        Gizmos.billboardText(string, Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.2, 0.5), TextGizmo.Style.whiteAndCentered().withScale(0.16F))
+            .setAlwaysOnTop();
     }
 
     @Override

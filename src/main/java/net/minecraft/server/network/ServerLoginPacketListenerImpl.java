@@ -36,6 +36,7 @@ import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.notifications.ServerActivityMonitor;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.Crypt;
@@ -52,6 +53,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     private final byte[] challenge;
     final MinecraftServer server;
     final Connection connection;
+    final ServerActivityMonitor serverActivityMonitor;
     private volatile ServerLoginPacketListenerImpl.State state = ServerLoginPacketListenerImpl.State.HELLO;
     private int tick;
     @Nullable
@@ -64,6 +66,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     public ServerLoginPacketListenerImpl(MinecraftServer minecraftServer, Connection connection, boolean bl) {
         this.server = minecraftServer;
         this.connection = connection;
+        this.serverActivityMonitor = this.server.getServerActivityMonitor();
         this.challenge = Ints.toByteArray(RandomSource.create().nextInt());
         this.transferred = bl;
     }
@@ -198,6 +201,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                     if (profileResult != null) {
                         GameProfile gameProfile = profileResult.profile();
                         ServerLoginPacketListenerImpl.LOGGER.info("UUID of player {} is {}", gameProfile.name(), gameProfile.id());
+                        ServerLoginPacketListenerImpl.this.serverActivityMonitor.reportLoginActivity();
                         ServerLoginPacketListenerImpl.this.startClientVerification(gameProfile);
                     } else if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Failed to verify username but will let them in anyway!");

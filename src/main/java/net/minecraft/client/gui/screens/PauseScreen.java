@@ -171,10 +171,10 @@ public class PauseScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
         if (this.rendersNowPlayingToast()) {
-            NowPlayingToast.renderToast(guiGraphics, this.font);
+            NowPlayingToast.renderToast(this.minecraft, guiGraphics, this.font);
         }
 
-        if (this.showPauseMenu && this.minecraft != null && this.minecraft.getReportingContext().hasDraftReport() && this.disconnectButton != null) {
+        if (this.showPauseMenu && this.minecraft.getReportingContext().hasDraftReport() && this.disconnectButton != null) {
             guiGraphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 DRAFT_REPORT_SPRITE,

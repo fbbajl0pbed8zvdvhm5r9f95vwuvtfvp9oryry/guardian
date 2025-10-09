@@ -121,7 +121,8 @@ public class DamageTypeTagsProvider extends KeyTagProvider<DamageType> {
                 DamageTypes.STALAGMITE,
                 DamageTypes.OUTSIDE_BORDER,
                 DamageTypes.GENERIC_KILL,
-                DamageTypes.CAMPFIRE
+                DamageTypes.CAMPFIRE,
+                DamageTypes.SPEAR
             );
         this.tag(DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS)
             .add(DamageTypes.ARROW, DamageTypes.TRIDENT, DamageTypes.FIREBALL, DamageTypes.WITHER_SKULL, DamageTypes.WIND_CHARGE);
@@ -141,7 +142,7 @@ public class DamageTypeTagsProvider extends KeyTagProvider<DamageType> {
                 DamageTypes.THORNS,
                 DamageTypes.WITHER
             );
-        this.tag(DamageTypeTags.IS_PLAYER_ATTACK).add(DamageTypes.PLAYER_ATTACK, DamageTypes.MACE_SMASH);
+        this.tag(DamageTypeTags.IS_PLAYER_ATTACK).add(DamageTypes.PLAYER_ATTACK, DamageTypes.SPEAR, DamageTypes.MACE_SMASH);
         this.tag(DamageTypeTags.BURN_FROM_STEPPING).add(DamageTypes.CAMPFIRE, DamageTypes.HOT_FLOOR);
         this.tag(DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES)
             .add(

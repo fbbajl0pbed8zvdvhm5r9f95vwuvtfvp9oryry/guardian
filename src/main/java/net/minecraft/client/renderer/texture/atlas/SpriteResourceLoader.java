@@ -13,6 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.Resource;
@@ -28,10 +29,12 @@ public interface SpriteResourceLoader {
     static SpriteResourceLoader create(Set<MetadataSectionType<?>> set) {
         return (resourceLocation, resource) -> {
             Optional<AnimationMetadataSection> optional;
+            Optional<TextureMetadataSection> optional2;
             List<MetadataSectionType.WithValue<?>> list;
             try {
                 ResourceMetadata resourceMetadata = resource.metadata();
                 optional = resourceMetadata.getSection(AnimationMetadataSection.TYPE);
+                optional2 = resourceMetadata.getSection(TextureMetadataSection.TYPE);
                 list = resourceMetadata.getTypedSections(set);
             } catch (Exception exception) {
                 LOGGER.error("Unable to parse metadata from {}", resourceLocation, exception);
@@ -65,7 +68,8 @@ public interface SpriteResourceLoader {
                 frameSize = new FrameSize(nativeImage.getWidth(), nativeImage.getHeight());
             }
 
-            return new SpriteContents(resourceLocation, frameSize, nativeImage, optional, list);
+            boolean bl = optional2.map(TextureMetadataSection::darkenedCutoutMipmap).orElse(false);
+            return new SpriteContents(resourceLocation, frameSize, nativeImage, optional, list, bl);
         };
     }
 

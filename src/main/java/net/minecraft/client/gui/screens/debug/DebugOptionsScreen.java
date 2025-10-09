@@ -44,7 +44,7 @@ public class DebugOptionsScreen extends Screen {
     private static final Component TITLE = Component.translatable("debug.options.title");
     private static final Component SUBTITLE = Component.translatable("debug.options.warning");
     static final Component ENABLED_TEXT = Component.translatable("debug.entry.always");
-    static final Component IN_F3_TEXT = Component.translatable("debug.entry.f3");
+    static final Component IN_OVERLAY_TEXT = Component.translatable("debug.entry.overlay");
     static final Component DISABLED_TEXT = CommonComponents.OPTION_OFF;
     static final Component NOT_ALLOWED_TOOLTIP = Component.translatable("debug.options.notAllowed.tooltip");
     private static final Component SEARCH = Component.translatable("debug.options.search").withStyle(EditBox.SEARCH_HINT_STYLE);
@@ -173,10 +173,11 @@ public class DebugOptionsScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     class OptionEntry extends DebugOptionsScreen.AbstractOptionEntry {
+        private static final int BUTTON_WIDTH = 60;
         private final ResourceLocation location;
         protected final List<AbstractWidget> children = Lists.newArrayList();
         private final CycleButton<Boolean> always;
-        private final CycleButton<Boolean> f3;
+        private final CycleButton<Boolean> overlay;
         private final CycleButton<Boolean> never;
         private final String name;
         private final boolean isAllowed;
@@ -193,23 +194,25 @@ public class DebugOptionsScreen extends Screen {
             }
 
             this.always = CycleButton.booleanBuilder(
-                    DebugOptionsScreen.ENABLED_TEXT.copy().withColor(-2142128), DebugOptionsScreen.ENABLED_TEXT.copy().withColor(-4539718)
+                    DebugOptionsScreen.ENABLED_TEXT.copy().withColor(-2142128), DebugOptionsScreen.ENABLED_TEXT.copy().withColor(-4539718), false
                 )
                 .displayOnlyValue()
                 .withCustomNarration(this::narrateButton)
-                .create(10, 5, 44, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(resourceLocation, DebugScreenEntryStatus.ALWAYS_ON));
-            this.f3 = CycleButton.booleanBuilder(DebugOptionsScreen.IN_F3_TEXT.copy().withColor(-171), DebugOptionsScreen.IN_F3_TEXT.copy().withColor(-4539718))
+                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(resourceLocation, DebugScreenEntryStatus.ALWAYS_ON));
+            this.overlay = CycleButton.booleanBuilder(
+                    DebugOptionsScreen.IN_OVERLAY_TEXT.copy().withColor(-171), DebugOptionsScreen.IN_OVERLAY_TEXT.copy().withColor(-4539718), false
+                )
                 .displayOnlyValue()
                 .withCustomNarration(this::narrateButton)
-                .create(10, 5, 44, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(resourceLocation, DebugScreenEntryStatus.IN_F3));
+                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(resourceLocation, DebugScreenEntryStatus.IN_OVERLAY));
             this.never = CycleButton.booleanBuilder(
-                    DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-1), DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-4539718)
+                    DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-1), DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-4539718), false
                 )
                 .displayOnlyValue()
                 .withCustomNarration(this::narrateButton)
-                .create(10, 5, 44, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(resourceLocation, DebugScreenEntryStatus.NEVER));
+                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(resourceLocation, DebugScreenEntryStatus.NEVER));
             this.children.add(this.never);
-            this.children.add(this.f3);
+            this.children.add(this.overlay);
             this.children.add(this.always);
             this.refreshEntry();
         }
@@ -245,19 +248,19 @@ public class DebugOptionsScreen extends Screen {
             int k = this.getContentX();
             int l = this.getContentY();
             guiGraphics.drawString(DebugOptionsScreen.this.minecraft.font, this.name, k, l + 5, this.isAllowed ? -1 : -8355712);
-            int m = k + this.getContentWidth() - this.never.getWidth() - this.f3.getWidth() - this.always.getWidth();
+            int m = k + this.getContentWidth() - this.never.getWidth() - this.overlay.getWidth() - this.always.getWidth();
             if (!this.isAllowed && bl && i < m) {
                 guiGraphics.setTooltipForNextFrame(DebugOptionsScreen.NOT_ALLOWED_TOOLTIP, i, j);
             }
 
             this.never.setX(m);
-            this.f3.setX(this.never.getX() + this.never.getWidth());
-            this.always.setX(this.f3.getX() + this.f3.getWidth());
+            this.overlay.setX(this.never.getX() + this.never.getWidth());
+            this.always.setX(this.overlay.getX() + this.overlay.getWidth());
             this.always.setY(l);
-            this.f3.setY(l);
+            this.overlay.setY(l);
             this.never.setY(l);
             this.always.render(guiGraphics, i, j, f);
-            this.f3.render(guiGraphics, i, j, f);
+            this.overlay.render(guiGraphics, i, j, f);
             this.never.render(guiGraphics, i, j, f);
         }
 
@@ -265,10 +268,10 @@ public class DebugOptionsScreen extends Screen {
         public void refreshEntry() {
             DebugScreenEntryStatus debugScreenEntryStatus = DebugOptionsScreen.this.minecraft.debugEntries.getStatus(this.location);
             this.always.setValue(debugScreenEntryStatus == DebugScreenEntryStatus.ALWAYS_ON);
-            this.f3.setValue(debugScreenEntryStatus == DebugScreenEntryStatus.IN_F3);
+            this.overlay.setValue(debugScreenEntryStatus == DebugScreenEntryStatus.IN_OVERLAY);
             this.never.setValue(debugScreenEntryStatus == DebugScreenEntryStatus.NEVER);
             this.always.active = !this.always.getValue();
-            this.f3.active = !this.f3.getValue();
+            this.overlay.active = !this.overlay.getValue();
             this.never.active = !this.never.getValue();
         }
     }
@@ -299,7 +302,7 @@ public class DebugOptionsScreen extends Screen {
 
         @Override
         public int getRowWidth() {
-            return 310;
+            return 350;
         }
 
         public void refreshEntries() {

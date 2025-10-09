@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.server.jsonrpc.api.PlayerDto;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.ServerOpListEntry;
 
@@ -81,7 +82,7 @@ public class OperatorService {
             .filter(serverOpListEntry -> serverOpListEntry.getUser() != null)
             .map(
                 serverOpListEntry -> new OperatorService.Op(
-                    serverOpListEntry.getUser(), Optional.of(serverOpListEntry.getLevel()), Optional.of(serverOpListEntry.getBypassesPlayerLimit())
+                    serverOpListEntry.getUser(), Optional.of(serverOpListEntry.permissions().level()), Optional.of(serverOpListEntry.getBypassesPlayerLimit())
                 )
             )
             .collect(Collectors.toSet());
@@ -92,14 +93,14 @@ public class OperatorService {
         return get(minecraftApi);
     }
 
-    record Op(NameAndId user, Optional<Integer> permissionLevel, Optional<Boolean> bypassesPlayerLimit) {
+    record Op(NameAndId user, Optional<PermissionLevel> permissionLevel, Optional<Boolean> bypassesPlayerLimit) {
     }
 
-    public record OperatorDto(PlayerDto player, Optional<Integer> permissionLevel, Optional<Boolean> bypassesPlayerLimit) {
+    public record OperatorDto(PlayerDto player, Optional<PermissionLevel> permissionLevel, Optional<Boolean> bypassesPlayerLimit) {
         public static final MapCodec<OperatorService.OperatorDto> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     PlayerDto.CODEC.codec().fieldOf("player").forGetter(OperatorService.OperatorDto::player),
-                    Codec.INT.optionalFieldOf("permissionLevel").forGetter(OperatorService.OperatorDto::permissionLevel),
+                    PermissionLevel.INT_CODEC.optionalFieldOf("permissionLevel").forGetter(OperatorService.OperatorDto::permissionLevel),
                     Codec.BOOL.optionalFieldOf("bypassesPlayerLimit").forGetter(OperatorService.OperatorDto::bypassesPlayerLimit)
                 )
                 .apply(instance, OperatorService.OperatorDto::new)
@@ -108,7 +109,7 @@ public class OperatorService {
         public static OperatorService.OperatorDto from(ServerOpListEntry serverOpListEntry) {
             return new OperatorService.OperatorDto(
                 PlayerDto.from(Objects.requireNonNull(serverOpListEntry.getUser())),
-                Optional.of(serverOpListEntry.getLevel()),
+                Optional.of(serverOpListEntry.permissions().level()),
                 Optional.of(serverOpListEntry.getBypassesPlayerLimit())
             );
         }

@@ -60,6 +60,7 @@ public class SmithingTemplateItem extends Item {
     private static final ResourceLocation EMPTY_SLOT_AXE = ResourceLocation.withDefaultNamespace("container/slot/axe");
     private static final ResourceLocation EMPTY_SLOT_SWORD = ResourceLocation.withDefaultNamespace("container/slot/sword");
     private static final ResourceLocation EMPTY_SLOT_SHOVEL = ResourceLocation.withDefaultNamespace("container/slot/shovel");
+    private static final ResourceLocation EMPTY_SLOT_SPEAR = ResourceLocation.withDefaultNamespace("container/slot/spear");
     private static final ResourceLocation EMPTY_SLOT_PICKAXE = ResourceLocation.withDefaultNamespace("container/slot/pickaxe");
     private static final ResourceLocation EMPTY_SLOT_INGOT = ResourceLocation.withDefaultNamespace("container/slot/ingot");
     private static final ResourceLocation EMPTY_SLOT_REDSTONE_DUST = ResourceLocation.withDefaultNamespace("container/slot/redstone_dust");
@@ -68,6 +69,7 @@ public class SmithingTemplateItem extends Item {
     private static final ResourceLocation EMPTY_SLOT_DIAMOND = ResourceLocation.withDefaultNamespace("container/slot/diamond");
     private static final ResourceLocation EMPTY_SLOT_LAPIS_LAZULI = ResourceLocation.withDefaultNamespace("container/slot/lapis_lazuli");
     private static final ResourceLocation EMPTY_SLOT_AMETHYST_SHARD = ResourceLocation.withDefaultNamespace("container/slot/amethyst_shard");
+    private static final ResourceLocation EMPTY_SLOT_NAUTILUS_ARMOR = ResourceLocation.withDefaultNamespace("container/slot/nautilus_armor");
     private final Component appliesTo;
     private final Component ingredients;
     private final Component baseSlotDescription;
@@ -143,7 +145,9 @@ public class SmithingTemplateItem extends Item {
             EMPTY_SLOT_AXE,
             EMPTY_SLOT_BOOTS,
             EMPTY_SLOT_HOE,
-            EMPTY_SLOT_SHOVEL
+            EMPTY_SLOT_SHOVEL,
+            EMPTY_SLOT_NAUTILUS_ARMOR,
+            EMPTY_SLOT_SPEAR
         );
     }
 

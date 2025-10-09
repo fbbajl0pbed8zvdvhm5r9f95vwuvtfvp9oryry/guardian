@@ -47,6 +47,11 @@ public class NotificationManager implements NotificationService {
     }
 
     @Override
+    public void serverActivityOccured() {
+        this.notificationServices.forEach(NotificationService::serverActivityOccured);
+    }
+
+    @Override
     public void playerOped(ServerOpListEntry serverOpListEntry) {
         this.notificationServices.forEach(notificationService -> notificationService.playerOped(serverOpListEntry));
     }

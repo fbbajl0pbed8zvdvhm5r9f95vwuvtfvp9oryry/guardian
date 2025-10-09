@@ -82,7 +82,8 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         EntityType.GOAT,
         EntityType.AXOLOTL,
         EntityType.CAMEL,
-        EntityType.ARMADILLO
+        EntityType.ARMADILLO,
+        EntityType.NAUTILUS
     );
     public static final List<EntityType<?>> INDIRECTLY_BREEDABLE_ANIMALS = List.of(EntityType.TURTLE, EntityType.FROG, EntityType.SNIFFER);
     private static final Item[] FISH = new Item[]{Items.COD, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.SALMON};

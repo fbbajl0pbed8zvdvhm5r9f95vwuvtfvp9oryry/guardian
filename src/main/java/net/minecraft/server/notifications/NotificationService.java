@@ -20,6 +20,8 @@ public interface NotificationService {
 
     void serverSaveCompleted();
 
+    void serverActivityOccured();
+
     void playerOped(ServerOpListEntry serverOpListEntry);
 
     void playerDeoped(ServerOpListEntry serverOpListEntry);

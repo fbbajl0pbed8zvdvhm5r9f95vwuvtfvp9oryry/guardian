@@ -33,6 +33,10 @@ public class EmptyNotificationService implements NotificationService {
     }
 
     @Override
+    public void serverActivityOccured() {
+    }
+
+    @Override
     public void playerOped(ServerOpListEntry serverOpListEntry) {
     }
 

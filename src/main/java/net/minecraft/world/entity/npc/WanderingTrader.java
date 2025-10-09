@@ -131,12 +131,12 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     }
 
     @Override
-    protected void updateTrades() {
+    protected void updateTrades(ServerLevel serverLevel) {
         MerchantOffers merchantOffers = this.getOffers();
 
         for (Pair<VillagerTrades.ItemListing[], Integer> pair : VillagerTrades.WANDERING_TRADER_TRADES) {
             VillagerTrades.ItemListing[] itemListings = pair.getLeft();
-            this.addOffersFromItemListings(merchantOffers, itemListings, pair.getRight());
+            this.addOffersFromItemListings(serverLevel, merchantOffers, itemListings, pair.getRight());
         }
     }
 
