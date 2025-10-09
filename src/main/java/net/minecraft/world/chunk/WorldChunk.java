@@ -265,7 +265,7 @@ public class WorldChunk extends Chunk implements DebugTrackable {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, int flags) {
+    public BlockState setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
         int i = pos.getY();
         ChunkSection chunkSection = this.getSection(this.getSectionIndex(i));
         boolean bl = chunkSection.isEmpty();

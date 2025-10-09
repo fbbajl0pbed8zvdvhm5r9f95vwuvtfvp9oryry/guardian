@@ -23,7 +23,7 @@ public class BufferBuilderStorage {
         SequencedMap<RenderLayer, BufferAllocator> sequencedMap = Util.make(new Object2ObjectLinkedOpenHashMap<>(), map -> {
             map.put(TexturedRenderLayers.getEntitySolid(), this.blockBufferBuilders.get(BlockRenderLayer.SOLID));
             map.put(TexturedRenderLayers.getEntityCutout(), this.blockBufferBuilders.get(BlockRenderLayer.CUTOUT));
-            map.put(TexturedRenderLayers.getBannerPatterns(), this.blockBufferBuilders.get(BlockRenderLayer.CUTOUT_MIPPED));
+            map.put(TexturedRenderLayers.getBannerPatterns(), this.blockBufferBuilders.get(BlockRenderLayer.CUTOUT));
             map.put(TexturedRenderLayers.getItemEntityTranslucentCull(), this.blockBufferBuilders.get(BlockRenderLayer.TRANSLUCENT));
             assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, TexturedRenderLayers.getShieldPatterns());
             assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, TexturedRenderLayers.getBeds());

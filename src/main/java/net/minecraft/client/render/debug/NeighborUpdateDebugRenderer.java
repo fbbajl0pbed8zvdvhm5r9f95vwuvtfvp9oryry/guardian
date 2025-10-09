@@ -5,51 +5,40 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexRendering;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Colors;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.debug.DebugDataStore;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.world.debug.gizmo.TextGizmo;
 
 @Environment(EnvType.CLIENT)
 public class NeighborUpdateDebugRenderer implements DebugRenderer.Renderer {
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
         int i = DebugSubscriptionTypes.NEIGHBOR_UPDATES.getExpiry();
-        double d = 1.0 / (i * 2);
+        double e = 1.0 / (i * 2);
         Map<BlockPos, NeighborUpdateDebugRenderer.Update> map = new HashMap<>();
-        store.forEachEvent(DebugSubscriptionTypes.NEIGHBOR_UPDATES, (value, remainingTime, expiry) -> {
-            long l = expiry - remainingTime;
-            NeighborUpdateDebugRenderer.Update update = map.getOrDefault(value, NeighborUpdateDebugRenderer.Update.EMPTY);
-            map.put(value, update.withAge((int)l));
+        store.forEachEvent(DebugSubscriptionTypes.NEIGHBOR_UPDATES, (blockPos, ix, j) -> {
+            long l = j - ix;
+            NeighborUpdateDebugRenderer.Update update = map.getOrDefault(blockPos, NeighborUpdateDebugRenderer.Update.EMPTY);
+            map.put(blockPos, update.withAge((int)l));
         });
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
 
         for (Entry<BlockPos, NeighborUpdateDebugRenderer.Update> entry : map.entrySet()) {
             BlockPos blockPos = entry.getKey();
             NeighborUpdateDebugRenderer.Update update = entry.getValue();
-            Box box = new Box(BlockPos.ORIGIN)
-                .expand(0.002)
-                .contract(d * update.age)
-                .offset(blockPos.getX(), blockPos.getY(), blockPos.getZ())
-                .offset(-cameraX, -cameraY, -cameraZ);
-            VertexRendering.drawBox(matrices.peek(), vertexConsumer, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, 1.0F, 1.0F, 1.0F, 1.0F);
+            Box box = new Box(blockPos).expand(0.002).contract(e * update.age);
+            GizmoDrawing.box(box, DrawStyle.stroked(-1));
         }
 
         for (Entry<BlockPos, NeighborUpdateDebugRenderer.Update> entry2 : map.entrySet()) {
             BlockPos blockPos2 = entry2.getKey();
             NeighborUpdateDebugRenderer.Update update2 = entry2.getValue();
-            DebugRenderer.drawString(
-                matrices, vertexConsumers, String.valueOf(update2.count), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), Colors.WHITE
-            );
+            GizmoDrawing.text(String.valueOf(update2.count), Vec3d.ofCenter(blockPos2), TextGizmo.Style.left());
         }
     }
 

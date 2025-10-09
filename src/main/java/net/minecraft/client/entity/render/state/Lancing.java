@@ -1,0 +1,172 @@
+package net.minecraft.client.entity.render.state;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
+import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.render.entity.state.BipedEntityRenderState;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.KineticWeaponComponent;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Arm;
+import net.minecraft.util.math.Easing;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
+
+@Environment(EnvType.CLIENT)
+public class Lancing {
+    static float method_75390(float f, float g, float h) {
+        return MathHelper.clamp(MathHelper.getLerpProgress(f, g, h), 0.0F, 1.0F);
+    }
+
+    public static <T extends BipedEntityRenderState> void positionArmForSpear(ModelPart arm, ModelPart head, boolean right, ItemStack itemStack, T state) {
+        int i = right ? 1 : -1;
+        arm.yaw = -0.1F * i + head.yaw;
+        arm.pitch = (float) (-Math.PI / 2) + head.pitch + 0.8F;
+        if (state.isGliding || state.leaningPitch > 0.0F) {
+            arm.pitch -= 0.9599311F;
+        }
+
+        if (!(state.itemUseTime <= 0.0F)) {
+            KineticWeaponComponent kineticWeaponComponent = itemStack.get(DataComponentTypes.KINETIC_WEAPON);
+            if (kineticWeaponComponent != null) {
+                Lancing.class_12153 record = Lancing.class_12153.method_75397(kineticWeaponComponent, state.itemUseTime);
+                arm.yaw = arm.yaw + -i * record.swayScaleFast() * (float) (Math.PI / 180.0) * record.swayIntensity() * 1.0F;
+                arm.roll = arm.roll + -i * record.swayScaleSlow() * (float) (Math.PI / 180.0) * record.swayIntensity() * 0.5F;
+                arm.pitch = arm.pitch
+                    + (float) (Math.PI / 180.0)
+                        * (
+                            -40.0F * record.raiseProgressStart()
+                                + 30.0F * record.raiseProgressMiddle()
+                                + -20.0F * record.raiseProgressEnd()
+                                + 20.0F * record.lowerProgress()
+                                + 10.0F * record.raiseBackProgress()
+                                + 0.6F * record.swayScaleSlow() * record.swayIntensity()
+                        );
+            }
+        }
+    }
+
+    public static void method_75392(MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
+        KineticWeaponComponent kineticWeaponComponent = itemStack.get(DataComponentTypes.KINETIC_WEAPON);
+        if (kineticWeaponComponent != null && f != 0.0F) {
+            Lancing.class_12153 record = Lancing.class_12153.method_75397(kineticWeaponComponent, f);
+            int i = arm == Arm.RIGHT ? 1 : -1;
+            float g = 1.0F - Easing.method_75044(1.0F - record.raiseProgress());
+            float h = 0.125F;
+            matrixStack.translate(0.0F, 0.0F, -kineticWeaponComponent.forwardMovement() * (g - record.raiseBackProgress()));
+            matrixStack.multiply(
+                RotationAxis.NEGATIVE_X.rotationDegrees(record.raiseProgress() * 70.0F - record.raiseBackProgress() * 70.0F), 0.0F, -0.03125F, 0.125F
+            );
+            matrixStack.multiply(
+                RotationAxis.POSITIVE_Y.rotationDegrees(record.raiseProgress() * i * 90.0F - record.swayProgress() * i * 90.0F), 0.0F, 0.0F, 0.125F
+            );
+        }
+    }
+
+    public static <T extends BipedEntityRenderState> void method_75393(BipedEntityModel<T> bipedEntityModel, T bipedEntityRenderState) {
+        float f = bipedEntityRenderState.handSwingProgress;
+        Arm arm = bipedEntityRenderState.preferredArm;
+        bipedEntityModel.rightArm.yaw = bipedEntityModel.rightArm.yaw - bipedEntityModel.body.yaw;
+        bipedEntityModel.leftArm.yaw = bipedEntityModel.leftArm.yaw - bipedEntityModel.body.yaw;
+        bipedEntityModel.leftArm.pitch = bipedEntityModel.leftArm.pitch - bipedEntityModel.body.yaw;
+        float g = Easing.inOutSine(method_75390(f, 0.0F, 0.05F));
+        float h = Easing.method_75048(method_75390(f, 0.05F, 0.2F));
+        float i = Easing.method_75047(method_75390(f, 0.4F, 1.0F));
+        bipedEntityModel.getArm(arm).pitch += (90.0F * g - 120.0F * h + 30.0F * i) * (float) (Math.PI / 180.0);
+    }
+
+    public static <S extends ArmedEntityRenderState> void method_75395(S armedEntityRenderState, MatrixStack matrixStack) {
+        if (!(armedEntityRenderState.handSwingProgress <= 0.0F)) {
+            KineticWeaponComponent kineticWeaponComponent = armedEntityRenderState.getMainHandItemStack().get(DataComponentTypes.KINETIC_WEAPON);
+            float f = kineticWeaponComponent != null ? kineticWeaponComponent.forwardMovement() : 0.0F;
+            float g = 0.125F;
+            float h = armedEntityRenderState.handSwingProgress;
+            float i = Easing.method_75048(method_75390(h, 0.05F, 0.2F));
+            float j = Easing.method_75047(method_75390(h, 0.4F, 1.0F));
+            matrixStack.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(70.0F * (i - j)), 0.0F, -0.125F, 0.125F);
+            matrixStack.translate(0.0F, f * (i - j), 0.0F);
+        }
+    }
+
+    public static void method_75396(MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
+        KineticWeaponComponent kineticWeaponComponent = itemStack.get(DataComponentTypes.KINETIC_WEAPON);
+        if (kineticWeaponComponent != null) {
+            Lancing.class_12153 record = Lancing.class_12153.method_75397(kineticWeaponComponent, f);
+            int i = arm == Arm.RIGHT ? 1 : -1;
+            matrixStack.translate(
+                i * (record.raiseProgress() * 0.05F + record.raiseProgressEnd() * -0.05F + record.swayScaleSlow() * 0.005F),
+                record.raiseProgress() * -0.075F + record.raiseProgressMiddle() * 0.075F + record.swayScaleFast() * 0.01F,
+                record.raiseProgressStart() * 0.05 + record.raiseProgressEnd() * -0.05 + record.swayScaleSlow() * 0.005F
+            );
+            matrixStack.multiply(
+                RotationAxis.POSITIVE_X
+                    .rotationDegrees(
+                        -60.0F * Easing.method_75052(record.raiseProgress())
+                            - 25.0F * record.lowerProgress()
+                            + 85.0F * record.raiseBackProgress()
+                            + -0.5F * record.swayScaleFast()
+                    ),
+                0.0F,
+                0.0F,
+                0.0F
+            );
+            matrixStack.multiply(
+                RotationAxis.NEGATIVE_Y
+                    .rotationDegrees(
+                        -90.0F * method_75390(record.raiseProgress(), 0.5F, 0.55F)
+                            + 60.0F * record.swayProgress()
+                            + 30.0F * record.raiseBackProgress()
+                            + 0.5F * record.swayScaleSlow()
+                    ),
+                0.0F,
+                0.0F,
+                0.0F
+            );
+        }
+    }
+
+    public static void method_75391(float f, MatrixStack matrixStack, int i, Arm arm) {
+        float g = Easing.inOutSine(method_75390(f, 0.0F, 0.05F));
+        float h = Easing.method_75044(method_75390(f, 0.05F, 0.2F));
+        float j = Easing.method_75047(method_75390(f, 0.4F, 1.0F));
+        matrixStack.translate(i * 0.1F * (g - h), -0.075F * (g - j), 0.65F * (g - h));
+        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-70.0F * (g - j)));
+        matrixStack.translate(0.0, 0.0, -0.25 * (j - h));
+    }
+
+    @Environment(EnvType.CLIENT)
+    record class_12153(
+        float raiseProgress,
+        float raiseProgressStart,
+        float raiseProgressMiddle,
+        float raiseProgressEnd,
+        float swayProgress,
+        float lowerProgress,
+        float raiseBackProgress,
+        float swayIntensity,
+        float swayScaleSlow,
+        float swayScaleFast
+    ) {
+        public static Lancing.class_12153 method_75397(KineticWeaponComponent kineticWeaponComponent, float f) {
+            int i = kineticWeaponComponent.delayTicks();
+            int j = kineticWeaponComponent.dismountConditions().map(KineticWeaponComponent.Condition::maxDurationTicks).orElse(0) + i;
+            int k = kineticWeaponComponent.knockbackConditions().map(KineticWeaponComponent.Condition::maxDurationTicks).orElse(0) + i;
+            int l = kineticWeaponComponent.damageConditions().map(KineticWeaponComponent.Condition::maxDurationTicks).orElse(0) + i;
+            float g = Lancing.method_75390(f, 0.0F, i);
+            float h = Lancing.method_75390(g, 0.0F, 0.5F);
+            float m = Lancing.method_75390(g, 0.5F, 0.8F);
+            float n = Lancing.method_75390(g, 0.8F, 1.0F);
+            float o = Lancing.method_75390(f, j, k);
+            float p = Easing.method_75046(Easing.method_75050(Lancing.method_75390(f, k, l - 5)));
+            float q = Lancing.method_75390(f, l - 5, l);
+            float r = 2.0F * Easing.method_75049(o) - 2.0F * Easing.method_75051(q);
+            float s = MathHelper.sin(f * 19.0F * (float) (Math.PI / 180.0)) * r;
+            float t = MathHelper.sin(f * 30.0F * (float) (Math.PI / 180.0)) * r;
+            return new Lancing.class_12153(g, h, m, n, o, p, q, r, s, t);
+        }
+    }
+}
+

@@ -106,7 +106,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
                 Vec3d vec3d = this.getLastRenderPos();
                 if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
                     if (serverPlayerEntity.networkHandler.isConnectionOpen()) {
-                        if (this.random.nextFloat() < 0.05F && serverWorld.method_74962()) {
+                        if (this.random.nextFloat() < 0.05F && serverWorld.shouldSpawnMonsters()) {
                             EndermiteEntity endermiteEntity = EntityType.ENDERMITE.create(serverWorld, SpawnReason.TRIGGERED);
                             if (endermiteEntity != null) {
                                 endermiteEntity.refreshPositionAndAngles(entity.getX(), entity.getY(), entity.getZ(), entity.getYaw(), entity.getPitch());

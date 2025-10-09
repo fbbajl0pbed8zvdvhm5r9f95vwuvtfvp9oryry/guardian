@@ -83,7 +83,7 @@ public class SelectionManager {
             return true;
         }
 
-        SelectionManager.SelectionType selectionType = input.hasCtrl() ? SelectionManager.SelectionType.WORD : SelectionManager.SelectionType.CHARACTER;
+        SelectionManager.SelectionType selectionType = input.hasCtrlOrCmd() ? SelectionManager.SelectionType.WORD : SelectionManager.SelectionType.CHARACTER;
         if (input.key() == InputUtil.GLFW_KEY_BACKSPACE) {
             this.delete(-1, selectionType);
             return true;

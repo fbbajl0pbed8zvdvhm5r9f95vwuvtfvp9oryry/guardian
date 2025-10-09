@@ -1,9 +1,13 @@
 package net.minecraft.server.world;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
-public record ChunkTicketType(long expiryTicks, int flags) {
+public record ChunkTicketType(long expiryTicks, @ChunkTicketType.Flags int flags) {
     public static final long NO_EXPIRATION = 0L;
     public static final int SERIALIZE = 1;
     public static final int FOR_LOADING = 2;
@@ -32,7 +36,7 @@ public record ChunkTicketType(long expiryTicks, int flags) {
      */
     public static final ChunkTicketType UNKNOWN = register("unknown", 1L, CAN_EXPIRE_BEFORE_LOAD | FOR_LOADING);
 
-    private static ChunkTicketType register(String id, long expiryTicks, int flags) {
+    private static ChunkTicketType register(String id, long expiryTicks, @ChunkTicketType.Flags int flags) {
         return Registry.register(Registries.TICKET_TYPE, id, new ChunkTicketType(expiryTicks, flags));
     }
 
@@ -58,6 +62,11 @@ public record ChunkTicketType(long expiryTicks, int flags) {
 
     public boolean canExpire() {
         return this.expiryTicks != 0L;
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    public @interface Flags {
     }
 }
 

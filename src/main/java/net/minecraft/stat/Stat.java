@@ -28,7 +28,7 @@ public class Stat<T> extends ScoreboardCriterion {
         return getName(Registries.STAT_TYPE.getId(type)) + ":" + getName(type.getRegistry().getId(value));
     }
 
-    private static <T> String getName(@Nullable Identifier id) {
+    private static String getName(@Nullable Identifier id) {
         return id.toString().replace(':', '.');
     }
 

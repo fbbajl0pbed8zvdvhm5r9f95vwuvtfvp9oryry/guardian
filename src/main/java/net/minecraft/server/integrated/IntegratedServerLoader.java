@@ -32,6 +32,7 @@ import net.minecraft.client.gui.screen.world.WorldCreator;
 import net.minecraft.client.resource.server.ServerResourcePackLoader;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.world.GeneratorOptionsHolder;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.nbt.NbtCrashException;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.registry.CombinedDynamicRegistries;
@@ -214,7 +215,9 @@ public class IntegratedServerLoader {
     private <D, R> R load(
         SaveLoading.DataPacks dataPacks, SaveLoading.LoadContextSupplier<D> loadContextSupplier, SaveLoading.SaveApplierFactory<D, R> saveApplierFactory
     ) throws Exception {
-        SaveLoading.ServerConfig serverConfig = new SaveLoading.ServerConfig(dataPacks, CommandManager.RegistrationEnvironment.INTEGRATED, 2);
+        SaveLoading.ServerConfig serverConfig = new SaveLoading.ServerConfig(
+            dataPacks, CommandManager.RegistrationEnvironment.INTEGRATED, LeveledPermissionPredicate.GAMEMASTERS
+        );
         CompletableFuture<R> completableFuture = SaveLoading.load(
             serverConfig, loadContextSupplier, saveApplierFactory, Util.getMainWorkerExecutor(), this.client
         );

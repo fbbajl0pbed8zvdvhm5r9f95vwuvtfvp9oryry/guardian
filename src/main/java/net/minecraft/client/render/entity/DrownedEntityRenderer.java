@@ -54,8 +54,8 @@ public class DrownedEntityRenderer extends ZombieBaseEntityRenderer<DrownedEntit
     protected BipedEntityModel.ArmPose getArmPose(DrownedEntity drownedEntity, Arm arm) {
         ItemStack itemStack = drownedEntity.getStackInArm(arm);
         return drownedEntity.getMainArm() == arm && drownedEntity.isAttacking() && itemStack.isOf(Items.TRIDENT)
-            ? BipedEntityModel.ArmPose.THROW_SPEAR
-            : BipedEntityModel.ArmPose.EMPTY;
+            ? BipedEntityModel.ArmPose.THROW_TRIDENT
+            : super.getArmPose(drownedEntity, arm);
     }
 }
 

@@ -36,7 +36,7 @@ public interface ArmorMaterials {
     );
     ArmorMaterial NETHERITE = new ArmorMaterial(
         37,
-        createDefenseMap(3, 6, 8, 3, 11),
+        createDefenseMap(3, 6, 8, 3, 19),
         15,
         SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
         3.0F,

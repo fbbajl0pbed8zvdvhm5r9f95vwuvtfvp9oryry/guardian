@@ -45,7 +45,7 @@ public class ComponentPredicateTypes {
     public static final ComponentPredicate.Type<JukeboxPlayablePredicate> JUKEBOX_PLAYABLE = register("jukebox_playable", JukeboxPlayablePredicate.CODEC);
 
     private static <T extends ComponentPredicate> ComponentPredicate.Type<T> register(String id, Codec<T> codec) {
-        return Registry.register(Registries.DATA_COMPONENT_PREDICATE_TYPE, id, new ComponentPredicate.Type<>(codec));
+        return Registry.register(Registries.DATA_COMPONENT_PREDICATE_TYPE, id, new ComponentPredicate.OfValue<>(codec));
     }
 
     public static ComponentPredicate.Type<?> getDefault(Registry<ComponentPredicate.Type<?>> registry) {

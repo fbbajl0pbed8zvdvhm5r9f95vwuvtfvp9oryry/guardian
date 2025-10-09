@@ -13,13 +13,7 @@ public class ZombifiedPiglinEntityModel extends PiglinBaseEntityModel<ZombifiedP
 
     public void setAngles(ZombifiedPiglinEntityRenderState zombifiedPiglinEntityRenderState) {
         super.setAngles(zombifiedPiglinEntityRenderState);
-        ArmPosing.zombieArms(
-            this.leftArm,
-            this.rightArm,
-            zombifiedPiglinEntityRenderState.attacking,
-            zombifiedPiglinEntityRenderState.handSwingProgress,
-            zombifiedPiglinEntityRenderState.age
-        );
+        ArmPosing.zombieArms(this.leftArm, this.rightArm, zombifiedPiglinEntityRenderState.attacking, zombifiedPiglinEntityRenderState);
     }
 
     @Override

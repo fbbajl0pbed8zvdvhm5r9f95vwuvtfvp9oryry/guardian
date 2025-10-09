@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.enchantment.EnchantmentEffectContext;
 import net.minecraft.enchantment.effect.EnchantmentEntityEffect;
 import net.minecraft.entity.Entity;
@@ -30,7 +31,7 @@ public record RunFunctionEnchantmentEffect(Identifier function) implements Encha
         Optional<CommandFunction<ServerCommandSource>> optional = commandFunctionManager.getFunction(this.function);
         if (optional.isPresent()) {
             ServerCommandSource serverCommandSource = minecraftServer.getCommandSource()
-                .withLevel(2)
+                .withPermissions(LeveledPermissionPredicate.GAMEMASTERS)
                 .withSilent()
                 .withEntity(user)
                 .withWorld(world)

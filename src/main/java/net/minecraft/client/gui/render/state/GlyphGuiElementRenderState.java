@@ -1,6 +1,8 @@
 package net.minecraft.client.gui.render.state;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,7 +27,7 @@ public record GlyphGuiElementRenderState(Matrix3x2f pose, TextDrawable renderabl
 
     @Override
     public TextureSetup textureSetup() {
-        return TextureSetup.of(this.renderable.textureView());
+        return TextureSetup.of(this.renderable.textureView(), RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
     }
 
     @Nullable

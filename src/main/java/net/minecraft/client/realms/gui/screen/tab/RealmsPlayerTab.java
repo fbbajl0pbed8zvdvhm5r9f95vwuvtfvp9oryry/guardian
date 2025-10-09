@@ -27,7 +27,6 @@ import net.minecraft.client.realms.gui.screen.RealmsConfirmScreen;
 import net.minecraft.client.realms.gui.screen.RealmsInviteScreen;
 import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
@@ -84,20 +83,15 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
 
     @Environment(EnvType.CLIENT)
     class HeaderEntry extends RealmsPlayerTab.PlayerTabEntry {
-        private final TextRenderer textRenderer;
         private String invitedPlayerCount = "";
         private final NarratedMultilineTextWidget textWidget;
 
-        public HeaderEntry(final TextRenderer textRenderer) {
-            this.textRenderer = textRenderer;
-            this.textWidget = new NarratedMultilineTextWidget(
-                RealmsPlayerTab.this.playerList.getRowWidth(),
-                Text.translatable("mco.configure.world.invited.number", "").formatted(Formatting.UNDERLINE),
-                textRenderer,
-                false,
-                NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS,
-                4
-            );
+        public HeaderEntry() {
+            Text text = Text.translatable("mco.configure.world.invited.number", "").formatted(Formatting.UNDERLINE);
+            this.textWidget = NarratedMultilineTextWidget.method_75352(text, RealmsPlayerTab.this.textRenderer)
+                .method_75362(false)
+                .method_75361(NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS)
+                .method_75359();
         }
 
         @Override
@@ -105,16 +99,20 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
             String string = RealmsPlayerTab.this.serverData.players != null ? Integer.toString(RealmsPlayerTab.this.serverData.players.size()) : "0";
             if (!string.equals(this.invitedPlayerCount)) {
                 this.invitedPlayerCount = string;
-                MutableText mutableText = Text.translatable("mco.configure.world.invited.number", string);
-                this.textWidget.setMessage(mutableText.formatted(Formatting.UNDERLINE));
+                Text text = Text.translatable("mco.configure.world.invited.number", string).formatted(Formatting.UNDERLINE);
+                this.textWidget.setMessage(text);
             }
 
             this.textWidget
                 .setPosition(
-                    this.getX() + this.getWidth() / 2 - this.textRenderer.getWidth(this.textWidget.getMessage()) / 2,
-                    this.getY() + this.getHeight() / 2 - 9 / 2
+                    RealmsPlayerTab.this.playerList.getRowLeft() + RealmsPlayerTab.this.playerList.getRowWidth() / 2 - this.textWidget.getWidth() / 2,
+                    this.getY() + this.getHeight() / 2 - this.textWidget.getHeight() / 2
                 );
             this.textWidget.render(context, mouseX, mouseY, deltaTicks);
+        }
+
+        int method_75301(int i) {
+            return i + this.textWidget.method_75356() * 2;
         }
 
         @Override
@@ -142,7 +140,8 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
         }
 
         private void addEntries(RealmsServer serverData) {
-            this.addEntry(RealmsPlayerTab.this.new HeaderEntry(RealmsPlayerTab.this.textRenderer), (int)(9.0F * 1.5F));
+            RealmsPlayerTab.HeaderEntry headerEntry = RealmsPlayerTab.this.new HeaderEntry();
+            this.addEntry(headerEntry, headerEntry.method_75301(9));
 
             for (RealmsPlayerTab.InvitedObjectSelectionListEntry invitedObjectSelectionListEntry : serverData.players
                 .stream()
@@ -190,7 +189,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
                 .width(16 + RealmsPlayerTab.this.screen.getTextRenderer().getWidth(NORMAL_TOOLTIP_TEXT))
                 .narration(
                     textSupplier -> ScreenTexts.joinSentences(
-                        Text.translatable("mco.invited.player.narration", playerInfo.getName()),
+                        Text.translatable("mco.invited.player.narration", playerInfo.name),
                         textSupplier.get(),
                         Text.translatable("narration.cycle_button.usage.focused", OPS_TOOLTIP_TEXT)
                     )
@@ -201,7 +200,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
                 .width(16 + RealmsPlayerTab.this.screen.getTextRenderer().getWidth(OPS_TOOLTIP_TEXT))
                 .narration(
                     textSupplier -> ScreenTexts.joinSentences(
-                        Text.translatable("mco.invited.player.narration", playerInfo.getName()),
+                        Text.translatable("mco.invited.player.narration", playerInfo.name),
                         textSupplier.get(),
                         Text.translatable("narration.cycle_button.usage.focused", NORMAL_TOOLTIP_TEXT)
                     )
@@ -210,15 +209,13 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
             this.uninviteButton = TextIconButtonWidget.builder(REMOVE_TOOLTIP_TEXT, button -> this.uninvite(i), false)
                 .texture(REMOVE_PLAYER_TEXTURE, 8, 7)
                 .width(16 + RealmsPlayerTab.this.screen.getTextRenderer().getWidth(REMOVE_TOOLTIP_TEXT))
-                .narration(
-                    textSupplier -> ScreenTexts.joinSentences(Text.translatable("mco.invited.player.narration", playerInfo.getName()), textSupplier.get())
-                )
+                .narration(textSupplier -> ScreenTexts.joinSentences(Text.translatable("mco.invited.player.narration", playerInfo.name), textSupplier.get()))
                 .build();
             this.refreshOpButtonsVisibility();
         }
 
         private void op(int index) {
-            UUID uUID = RealmsPlayerTab.this.serverData.players.get(index).getUuid();
+            UUID uUID = RealmsPlayerTab.this.serverData.players.get(index).uuid;
             RealmsUtil.<Ops>runAsync(
                     client -> client.op(RealmsPlayerTab.this.serverData.id, uUID), error -> RealmsPlayerTab.LOGGER.error("Couldn't op the user", error)
                 )
@@ -230,7 +227,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
         }
 
         private void deop(int index) {
-            UUID uUID = RealmsPlayerTab.this.serverData.players.get(index).getUuid();
+            UUID uUID = RealmsPlayerTab.this.serverData.players.get(index).uuid;
             RealmsUtil.<Ops>runAsync(
                     client -> client.deop(RealmsPlayerTab.this.serverData.id, uUID), error -> RealmsPlayerTab.LOGGER.error("Couldn't deop the user", error)
                 )
@@ -248,7 +245,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
                     confirmed -> {
                         if (confirmed) {
                             RealmsUtil.runAsync(
-                                client -> client.uninvite(RealmsPlayerTab.this.serverData.id, playerInfo.getUuid()),
+                                client -> client.uninvite(RealmsPlayerTab.this.serverData.id, playerInfo.uuid),
                                 error -> RealmsPlayerTab.LOGGER.error("Couldn't uninvite user", error)
                             );
                             RealmsPlayerTab.this.serverData.players.remove(index);
@@ -258,7 +255,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
                         RealmsPlayerTab.this.client.setScreen(RealmsPlayerTab.this.screen);
                     },
                     RealmsPlayerTab.QUESTION_TEXT,
-                    Text.translatable("mco.configure.world.uninvite.player", playerInfo.getName())
+                    Text.translatable("mco.configure.world.uninvite.player", playerInfo.name)
                 );
                 RealmsPlayerTab.this.client.setScreen(realmsConfirmScreen);
             }
@@ -266,12 +263,12 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
 
         private void setOps(Ops ops) {
             for (PlayerInfo playerInfo : RealmsPlayerTab.this.serverData.players) {
-                playerInfo.setOperator(ops.ops.contains(playerInfo.getName()));
+                playerInfo.operator = ops.ops().contains(playerInfo.name);
             }
         }
 
         private void refreshOpButtonsVisibility() {
-            this.opButton.visible = !this.playerInfo.isOperator();
+            this.opButton.visible = !this.playerInfo.operator;
             this.deopButton.visible = !this.opButton.visible;
         }
 
@@ -292,18 +289,18 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             int i;
-            if (!this.playerInfo.isAccepted()) {
+            if (!this.playerInfo.accepted) {
                 i = -6250336;
-            } else if (this.playerInfo.isOnline()) {
+            } else if (this.playerInfo.online) {
                 i = -16711936;
             } else {
                 i = Colors.WHITE;
             }
 
             int l = this.getContentMiddleY() - 16;
-            RealmsUtil.drawPlayerHead(context, this.getContentX(), l, 32, this.playerInfo.getUuid());
+            RealmsUtil.drawPlayerHead(context, this.getContentX(), l, 32, this.playerInfo.uuid);
             int m = this.getContentMiddleY() - 9 / 2;
-            context.drawTextWithShadow(RealmsPlayerTab.this.textRenderer, this.playerInfo.getName(), this.getContentX() + 8 + 32, m, i);
+            context.drawTextWithShadow(RealmsPlayerTab.this.textRenderer, this.playerInfo.name, this.getContentX() + 8 + 32, m, i);
             int n = this.getContentMiddleY() - 10;
             int o = this.getContentRightEnd() - this.uninviteButton.getWidth();
             this.uninviteButton.setPosition(o, n);

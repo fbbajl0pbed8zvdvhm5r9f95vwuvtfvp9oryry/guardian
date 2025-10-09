@@ -1,46 +1,60 @@
 package net.minecraft.entity.mob;
 
-import java.util.Objects;
-import java.util.UUID;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.util.Uuids;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public interface Angerable {
-    String ANGER_TIME_KEY = "AngerTime";
-    String ANGRY_AT_KEY = "AngryAt";
+    String ANGER_END_TIME_KEY = "anger_end_time";
+    String ANGRY_AT_KEY = "angry_at";
+    long NO_ANGER_END_TIME = -1L;
 
-    int getAngerTime();
+    long getAngerEndTime();
 
-    void setAngerTime(int angerTime);
+    default void setAngerDuration(long durationInTicks) {
+        this.setAngerEndTime(this.getEntityWorld().getTime() + durationInTicks);
+    }
+
+    void setAngerEndTime(long angerEndTime);
 
     @Nullable
-    UUID getAngryAt();
+    LazyEntityReference<LivingEntity> getAngryAt();
 
-    void setAngryAt(@Nullable UUID angryAt);
+    void setAngryAt(@Nullable LazyEntityReference<LivingEntity> angryAt);
 
     void chooseRandomAngerTime();
 
+    World getEntityWorld();
+
     default void writeAngerToData(WriteView view) {
-        view.putInt("AngerTime", this.getAngerTime());
-        view.putNullable("AngryAt", Uuids.INT_STREAM_CODEC, this.getAngryAt());
+        view.putLong("anger_end_time", this.getAngerEndTime());
+        view.putNullable("angry_at", LazyEntityReference.createCodec(), this.getAngryAt());
     }
 
     default void readAngerFromData(World world, ReadView view) {
-        this.setAngerTime(view.getInt("AngerTime", 0));
-        if (world instanceof ServerWorld serverWorld) {
-            UUID uUID = view.read("AngryAt", Uuids.INT_STREAM_CODEC).orElse(null);
-            this.setAngryAt(uUID);
-            if ((uUID != null ? serverWorld.getEntity(uUID) : null) instanceof LivingEntity livingEntity) {
-                this.setTarget(livingEntity);
+        Optional<Long> optional = view.getOptionalLong("anger_end_time");
+        if (optional.isPresent()) {
+            this.setAngerEndTime(optional.get());
+        } else {
+            Optional<Integer> optional2 = view.getOptionalInt("AngerTime");
+            if (optional2.isPresent()) {
+                this.setAngerDuration(optional2.get().intValue());
+            } else {
+                this.setAngerEndTime(-1L);
             }
+        }
+
+        if (world instanceof ServerWorld) {
+            this.setAngryAt(LazyEntityReference.fromData(view, "angry_at"));
+            this.setTarget(LazyEntityReference.getLivingEntity(this.getAngryAt(), world));
         }
     }
 
@@ -49,30 +63,38 @@ public interface Angerable {
      */
     default void tickAngerLogic(ServerWorld world, boolean angerPersistent) {
         LivingEntity livingEntity = this.getTarget();
-        UUID uUID = this.getAngryAt();
-        if ((livingEntity == null || livingEntity.isDead()) && uUID != null && world.getEntity(uUID) instanceof MobEntity) {
+        LazyEntityReference<LivingEntity> lazyEntityReference = this.getAngryAt();
+        if (livingEntity != null
+            && livingEntity.isDead()
+            && lazyEntityReference != null
+            && lazyEntityReference.getUuid().equals(livingEntity.getUuid())
+            && livingEntity instanceof MobEntity) {
             this.stopAnger();
         } else {
-            if (livingEntity != null && !Objects.equals(uUID, livingEntity.getUuid())) {
-                this.setAngryAt(livingEntity.getUuid());
+            if (livingEntity != null && lazyEntityReference != null && !lazyEntityReference.uuidEquals(livingEntity)) {
+                this.setAngryAt(LazyEntityReference.of(livingEntity));
                 this.chooseRandomAngerTime();
             }
 
-            if (this.getAngerTime() > 0 && (livingEntity == null || livingEntity.getType() != EntityType.PLAYER || !angerPersistent)) {
-                this.setAngerTime(this.getAngerTime() - 1);
-                if (this.getAngerTime() == 0) {
-                    this.stopAnger();
-                }
+            if (lazyEntityReference != null
+                && !this.hasAngerTime()
+                && (livingEntity == null || livingEntity.getType() != EntityType.PLAYER || !angerPersistent)) {
+                this.stopAnger();
             }
         }
     }
 
-    default boolean shouldAngerAt(LivingEntity entity, ServerWorld world) {
-        if (!this.canTarget(entity)) {
+    default boolean shouldAngerAt(LivingEntity target, ServerWorld world) {
+        if (!this.canTarget(target)) {
             return false;
-        } else {
-            return entity.getType() == EntityType.PLAYER && this.isUniversallyAngry(world) ? true : entity.getUuid().equals(this.getAngryAt());
         }
+
+        if (target.getType() == EntityType.PLAYER && this.isUniversallyAngry(world)) {
+            return true;
+        }
+
+        LazyEntityReference<LivingEntity> lazyEntityReference = this.getAngryAt();
+        return lazyEntityReference != null && lazyEntityReference.uuidEquals(target);
     }
 
     default boolean isUniversallyAngry(ServerWorld world) {
@@ -80,12 +102,19 @@ public interface Angerable {
     }
 
     default boolean hasAngerTime() {
-        return this.getAngerTime() > 0;
+        long l = this.getAngerEndTime();
+        if (l > 0L) {
+            long m = l - this.getEntityWorld().getTime();
+            return m > 0L;
+        } else {
+            return false;
+        }
     }
 
     default void forgive(ServerWorld world, PlayerEntity player) {
         if (world.getGameRules().getBoolean(GameRules.FORGIVE_DEAD_PLAYERS)) {
-            if (player.getUuid().equals(this.getAngryAt())) {
+            LazyEntityReference<LivingEntity> lazyEntityReference = this.getAngryAt();
+            if (lazyEntityReference != null && lazyEntityReference.uuidEquals(player)) {
                 this.stopAnger();
             }
         }
@@ -100,7 +129,7 @@ public interface Angerable {
         this.setAttacker(null);
         this.setAngryAt(null);
         this.setTarget(null);
-        this.setAngerTime(0);
+        this.setAngerEndTime(-1L);
     }
 
     @Nullable

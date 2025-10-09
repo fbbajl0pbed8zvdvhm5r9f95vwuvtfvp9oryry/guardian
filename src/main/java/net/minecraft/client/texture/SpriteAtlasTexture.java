@@ -3,6 +3,7 @@ package net.minecraft.client.texture;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -62,7 +63,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     public void upload(SpriteLoader.StitchResult stitchResult) {
         this.createTexture(stitchResult.width(), stitchResult.height(), stitchResult.mipLevel());
         this.clear();
-        this.setFilter(false, this.mipLevel > 1);
+        this.field_63613 = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
         this.sprites = Map.copyOf(stitchResult.sprites());
         this.missingSprite = this.sprites.get(MissingSprite.getMissingSpriteId());
         if (this.missingSprite == null) {

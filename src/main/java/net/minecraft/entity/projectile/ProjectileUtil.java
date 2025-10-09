@@ -1,5 +1,9 @@
 package net.minecraft.entity.projectile;
 
+import com.mojang.datafixers.util.Either;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -10,6 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
@@ -26,6 +31,17 @@ public final class ProjectileUtil {
         World world = entity.getEntityWorld();
         Vec3d vec3d2 = entity.getEntityPos();
         return getCollision(vec3d2, entity, predicate, vec3d, world, getToleranceMargin(entity), RaycastContext.ShapeType.COLLIDER);
+    }
+
+    public static Collection<EntityHitResult> collectPiercingCollisions(
+        LivingEntity entity, float minReach, float maxReach, float hitboxMargin, Predicate<Entity> hitPredicate
+    ) {
+        Vec3d vec3d = entity.getHeadRotationVector();
+        Vec3d vec3d2 = entity.getEyePos();
+        Vec3d vec3d3 = vec3d2.add(vec3d.multiply(minReach));
+        Vec3d vec3d4 = vec3d2.add(vec3d.multiply(maxReach));
+        return collectPiercingCollisions(vec3d3, entity, hitPredicate, vec3d4, hitboxMargin, RaycastContext.ShapeType.COLLIDER)
+            .map(hitResult -> List.of(), hitResults -> hitResults);
     }
 
     public static HitResult getCollision(Entity entity, Predicate<Entity> predicate, RaycastContext.ShapeType raycastShapeType) {
@@ -59,6 +75,22 @@ public final class ProjectileUtil {
         }
 
         return hitResult;
+    }
+
+    private static Either<BlockHitResult, Collection<EntityHitResult>> collectPiercingCollisions(
+        Vec3d from, Entity entity, Predicate<Entity> hitPredicate, Vec3d to, float hitboxMargin, RaycastContext.ShapeType shapeType
+    ) {
+        World world = entity.getEntityWorld();
+        BlockHitResult blockHitResult = world.getCollisionsIncludingWorldBorder(
+            new RaycastContext(from, to, shapeType, RaycastContext.FluidHandling.NONE, entity)
+        );
+        if (blockHitResult.getType() != HitResult.Type.MISS) {
+            to = blockHitResult.getPos();
+        }
+
+        Box box = Box.of(from, hitboxMargin, hitboxMargin, hitboxMargin).stretch(to.subtract(from)).expand(1.0);
+        Collection<EntityHitResult> collection = collectPiercingCollisions(world, entity, from, to, box, hitPredicate, hitboxMargin);
+        return !collection.isEmpty() ? Either.right(collection) : Either.left(blockHitResult);
     }
 
     @Nullable
@@ -127,6 +159,30 @@ public final class ProjectileUtil {
         }
 
         return entity2 == null ? null : new EntityHitResult(entity2, optional.get());
+    }
+
+    public static Collection<EntityHitResult> collectPiercingCollisions(
+        World world, Entity entity, Vec3d from, Vec3d to, Box box, Predicate<Entity> hitPredicate
+    ) {
+        return collectPiercingCollisions(world, entity, from, to, box, hitPredicate, getToleranceMargin(entity));
+    }
+
+    public static Collection<EntityHitResult> collectPiercingCollisions(
+        World world, Entity entity, Vec3d from, Vec3d to, Box box, Predicate<Entity> hitPredicate, float hitboxMargin
+    ) {
+        List<EntityHitResult> list = new ArrayList<>();
+
+        for (Entity entity2 : world.getOtherEntities(entity, box, hitPredicate)) {
+            Box box2 = entity2.getBoundingBox().expand(hitboxMargin);
+            if (box2.contains(from)) {
+                list.add(new EntityHitResult(entity2, from));
+            } else {
+                Optional<Vec3d> optional = box2.raycast(from, to);
+                optional.ifPresent(pos -> list.add(new EntityHitResult(entity2, pos)));
+            }
+        }
+
+        return list;
     }
 
     public static void setRotationFromVelocity(Entity entity, float tickProgress) {

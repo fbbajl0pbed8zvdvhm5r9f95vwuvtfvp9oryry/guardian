@@ -124,8 +124,8 @@ public class SpawnLocating {
                         } else {
                             this.scheduleNextSearch();
                         }
-                    } catch (Exception exception) {
-                        throwable = exception;
+                    } catch (Throwable throwable2) {
+                        throwable = throwable2;
                     }
                 }
 

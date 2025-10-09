@@ -95,8 +95,8 @@ public class ModelProvider implements DataProvider {
         private final Map<Item, Item> aliasedAssets = new HashMap<>();
 
         @Override
-        public void accept(Item item, ItemModel.Unbaked model) {
-            this.accept(item, new ItemAsset(model, ItemAsset.Properties.DEFAULT));
+        public void accept(Item item, ItemModel.Unbaked model, ItemAsset.Properties properties) {
+            this.accept(item, new ItemAsset(model, properties));
         }
 
         private void accept(Item item, ItemAsset asset) {

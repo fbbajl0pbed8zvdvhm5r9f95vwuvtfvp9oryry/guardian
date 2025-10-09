@@ -22,6 +22,7 @@ import net.minecraft.client.recipebook.ClientRecipeBook;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.component.type.PiercingWeaponComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.RideableInventory;
 import net.minecraft.entity.player.PlayerEntity;
@@ -216,7 +217,7 @@ public class ClientPlayerInteractionManager {
             this.breakingBlock = false;
             this.currentBreakingProgress = 0.0F;
             this.client.world.setBlockBreakingInfo(this.client.player.getId(), this.currentBreakingPos, -1);
-            this.client.player.resetLastAttackedTicks();
+            this.client.player.resetTicksSince();
         }
     }
 
@@ -426,7 +427,7 @@ public class ClientPlayerInteractionManager {
         this.networkHandler.sendPacket(PlayerInteractEntityC2SPacket.attack(target, player.isSneaking()));
         if (this.gameMode != GameMode.SPECTATOR) {
             player.attack(target);
-            player.resetLastAttackedTicks();
+            player.resetTicksSince();
         }
     }
 
@@ -512,6 +513,14 @@ public class ClientPlayerInteractionManager {
         this.syncSelectedSlot();
         this.networkHandler.sendPacket(new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.DOWN));
         player.stopUsingItem();
+    }
+
+    public void method_75407(PiercingWeaponComponent piercingWeaponComponent) {
+        this.syncSelectedSlot();
+        this.client.player.beforePlayerAttack();
+        this.client.player.onAttack();
+        piercingWeaponComponent.playSound(this.client.player);
+        this.networkHandler.sendPacket(new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.STAB, BlockPos.ORIGIN, Direction.DOWN));
     }
 
     public boolean hasExperienceBar() {

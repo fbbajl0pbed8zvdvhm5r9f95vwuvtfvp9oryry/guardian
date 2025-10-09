@@ -222,7 +222,7 @@ public class TadpoleEntity extends FishEntity {
     private void growUp() {
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.convertTo(EntityType.FROG, EntityConversionContext.create(this, false, false), frog -> {
-                frog.initialize(serverWorld, this.getEntityWorld().getLocalDifficulty(frog.getBlockPos()), SpawnReason.CONVERSION, null);
+                frog.initialize(serverWorld, serverWorld.getLocalDifficulty(frog.getBlockPos()), SpawnReason.CONVERSION, null);
                 frog.setPersistent();
                 frog.recalculateDimensions(this.getDimensions(this.getPose()));
                 this.playSound(SoundEvents.ENTITY_TADPOLE_GROW_UP, 0.15F, 1.0F);

@@ -44,6 +44,12 @@ public class OverlayVertexConsumer implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer color(int argb) {
+        this.delegate.color(Colors.WHITE);
+        return this;
+    }
+
+    @Override
     public VertexConsumer texture(float u, float v) {
         return this;
     }
@@ -70,6 +76,12 @@ public class OverlayVertexConsumer implements VertexConsumer {
         vector3f2.rotateX((float) (-Math.PI / 2));
         vector3f2.rotate(direction.getRotationQuaternion());
         this.delegate.texture(-vector3f2.x() * this.textureScale, -vector3f2.y() * this.textureScale);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer method_75298(float f) {
+        this.delegate.method_75298(f);
         return this;
     }
 }

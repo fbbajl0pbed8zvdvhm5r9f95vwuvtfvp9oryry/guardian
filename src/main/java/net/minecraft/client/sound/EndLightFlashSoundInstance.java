@@ -26,9 +26,9 @@ public class EndLightFlashSoundInstance extends MovingSoundInstance {
 
     private void update() {
         Vec3d vec3d = Vec3d.fromPolar(this.lightFlashPitch, this.lightFlashYaw).multiply(10.0);
-        this.x = this.camera.getPos().x + vec3d.x;
-        this.y = this.camera.getPos().y + vec3d.y;
-        this.z = this.camera.getPos().z + vec3d.z;
+        this.x = this.camera.getCameraPos().x + vec3d.x;
+        this.y = this.camera.getCameraPos().y + vec3d.y;
+        this.z = this.camera.getCameraPos().z + vec3d.z;
         this.attenuationType = SoundInstance.AttenuationType.NONE;
     }
 

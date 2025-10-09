@@ -62,7 +62,7 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         state.addSimpleElementToCurrentLayer(
             new TexturedQuadGuiElementRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                TextureSetup.withoutGlTexture(this.textureView),
+                TextureSetup.withoutGlTexture(this.textureView, RenderSystem.getSamplerCache().getRepeated(FilterMode.NEAREST)),
                 element.pose(),
                 element.x1(),
                 element.y1(),
@@ -94,7 +94,6 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (this.texture == null) {
             this.texture = gpuDevice.createTexture(() -> "UI " + this.getName() + " texture", 12, TextureFormat.RGBA8, width, height, 1, 1);
-            this.texture.setTextureFilter(FilterMode.NEAREST, false);
             this.textureView = gpuDevice.createTextureView(this.texture);
             this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getName() + " depth texture", 8, TextureFormat.DEPTH32, width, height, 1, 1);
             this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);

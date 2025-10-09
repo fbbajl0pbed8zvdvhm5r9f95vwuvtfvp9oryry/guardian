@@ -137,15 +137,6 @@ public class PhantomEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void tickMovement() {
-        if (this.isAlive() && this.isAffectedByDaylight()) {
-            this.setOnFireFor(8.0F);
-        }
-
-        super.tickMovement();
-    }
-
-    @Override
     protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
     }
 

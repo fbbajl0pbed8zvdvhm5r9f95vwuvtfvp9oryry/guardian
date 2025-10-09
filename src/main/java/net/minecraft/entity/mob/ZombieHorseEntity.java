@@ -1,30 +1,42 @@
 package net.minecraft.entity.mob;
 
+import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityAttachmentType;
 import net.minecraft.entity.EntityAttachments;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.AbstractHorseEntity;
-import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 
 public class ZombieHorseEntity extends AbstractHorseEntity {
+    private static final float field_63324 = 42.16F;
+    private static final double field_63325 = 0.5;
+    private static final double field_63326 = 0.06666666666666667;
+    private static final double field_63327 = 9.0;
+    private static final double field_63323 = 1.0;
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.ZOMBIE_HORSE
         .getDimensions()
         .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.PASSENGER, 0.0F, EntityType.ZOMBIE_HORSE.getHeight() - 0.03125F, 0.0F))
@@ -35,18 +47,39 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
     }
 
     public static DefaultAttributeContainer.Builder createZombieHorseAttributes() {
-        return createBaseHorseAttributes().add(EntityAttributes.MAX_HEALTH, 15.0).add(EntityAttributes.MOVEMENT_SPEED, 0.2F);
+        return createBaseHorseAttributes().add(EntityAttributes.MAX_HEALTH, 25.0);
     }
 
-    public static boolean canSpawn(EntityType<? extends AnimalEntity> type, WorldAccess world, SpawnReason reason, BlockPos pos, Random random) {
-        return !SpawnReason.isAnySpawner(reason)
-            ? AnimalEntity.isValidNaturalSpawn(type, world, reason, pos, random)
-            : SpawnReason.isTrialSpawner(reason) || isLightLevelValidForNaturalSpawn(world, pos);
+    @Override
+    public boolean cannotDespawn() {
+        return super.cannotDespawn() || this.isTame();
+    }
+
+    @Override
+    public boolean canImmediatelyDespawn(double distanceSquared) {
+        return true;
+    }
+
+    @Override
+    public boolean isControlledByMob() {
+        return this.getFirstPassenger() instanceof MobEntity;
     }
 
     @Override
     protected void initAttributes(Random random) {
-        this.getAttributeInstance(EntityAttributes.JUMP_STRENGTH).setBaseValue(getChildJumpStrengthBonus(random::nextDouble));
+        this.getAttributeInstance(EntityAttributes.JUMP_STRENGTH).setBaseValue(getBaseJumpStrength(random::nextDouble));
+        this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(getBaseMovementSpeed(random::nextDouble));
+    }
+
+    private static double getBaseJumpStrength(DoubleSupplier randomSupplier) {
+        return 0.5
+            + randomSupplier.getAsDouble() * 0.06666666666666667
+            + randomSupplier.getAsDouble() * 0.06666666666666667
+            + randomSupplier.getAsDouble() * 0.06666666666666667;
+    }
+
+    private static double getBaseMovementSpeed(DoubleSupplier randomSupplier) {
+        return (9.0 + randomSupplier.getAsDouble() * 1.0 + randomSupplier.getAsDouble() * 1.0 + randomSupplier.getAsDouble() * 1.0) / 42.16F;
     }
 
     @Override
@@ -64,6 +97,11 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
         return SoundEvents.ENTITY_ZOMBIE_HORSE_HURT;
     }
 
+    @Override
+    protected SoundEvent getAngrySound() {
+        return SoundEvents.ENTITY_ZOMBIE_HORSE_ANGRY;
+    }
+
     @Nullable
     @Override
     public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
@@ -71,12 +109,57 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
     }
 
     @Override
-    public ActionResult interactMob(PlayerEntity player, Hand hand) {
-        return !this.isTame() ? ActionResult.PASS : super.interactMob(player, hand);
+    protected void initCustomGoals() {
+        this.goalSelector.add(0, new SwimGoal(this));
+        this.goalSelector.add(3, new TemptGoal(this, 1.25, stack -> stack.isIn(ItemTags.ZOMBIE_HORSE_FOOD), false));
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+        if (spawnReason == SpawnReason.NATURAL) {
+            ZombieEntity zombieEntity = EntityType.ZOMBIE.create(this.getEntityWorld(), SpawnReason.JOCKEY);
+            if (zombieEntity != null) {
+                zombieEntity.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
+                zombieEntity.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
+                zombieEntity.initialize(world, difficulty, spawnReason, null);
+                zombieEntity.startRiding(this, false, false);
+            }
+        }
+
+        return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
     @Override
-    protected void initCustomGoals() {
+    public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        boolean bl = !this.isBaby() && this.isTame() && player.shouldCancelInteraction();
+        if (!this.hasPassengers() && !bl) {
+            ItemStack itemStack = player.getStackInHand(hand);
+            if (!itemStack.isEmpty()) {
+                if (this.isBreedingItem(itemStack)) {
+                    return this.interactHorse(player, itemStack);
+                }
+
+                if (!this.isTame()) {
+                    this.playAngrySound();
+                    return ActionResult.SUCCESS;
+                }
+            }
+
+            return super.interactMob(player, hand);
+        } else {
+            return super.interactMob(player, hand);
+        }
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack stack) {
+        return stack.isIn(ItemTags.ZOMBIE_HORSE_FOOD);
+    }
+
+    @Override
+    protected EquipmentSlot getDaylightProtectionSlot() {
+        return EquipmentSlot.BODY;
     }
 
     @Override

@@ -13,6 +13,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Scanner;
 import javax.annotation.Nullable;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.MinecraftServer;
@@ -157,7 +158,7 @@ public class ChaseClient {
                             Vec3d.of(serverWorld.getSpawnPoint().getPos()),
                             Vec2f.ZERO,
                             serverWorld,
-                            4,
+                            LeveledPermissionPredicate.OWNERS,
                             "",
                             ScreenTexts.EMPTY,
                             this.minecraftServer,

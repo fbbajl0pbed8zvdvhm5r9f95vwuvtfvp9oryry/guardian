@@ -3,11 +3,9 @@ package net.minecraft.client.gui.screen.ingame;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.network.packet.c2s.play.UpdateCommandBlockC2SPacket;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.CommandBlockExecutor;
 
 @Environment(EnvType.CLIENT)
@@ -49,22 +47,21 @@ public class CommandBlockScreen extends AbstractCommandBlockScreen {
                         case AUTO -> Text.translatable("advMode.mode.auto");
                         case REDSTONE -> Text.translatable("advMode.mode.redstone");
                     };
-                })
+                }, this.mode)
                 .values(CommandBlockBlockEntity.Type.values())
                 .omitKeyText()
-                .initially(this.mode)
                 .build(this.width / 2 - 50 - 100 - 4, 165, 100, 20, Text.translatable("advMode.mode"), (button, mode) -> this.mode = mode)
         );
         this.conditionalModeButton = this.addDrawableChild(
-            CyclingButtonWidget.onOffBuilder(Text.translatable("advMode.mode.conditional"), Text.translatable("advMode.mode.unconditional"))
+            CyclingButtonWidget.onOffBuilder(Text.translatable("advMode.mode.conditional"), Text.translatable("advMode.mode.unconditional"), this.conditional)
                 .omitKeyText()
-                .initially(this.conditional)
                 .build(this.width / 2 - 50, 165, 100, 20, Text.translatable("advMode.type"), (button, conditional) -> this.conditional = conditional)
         );
         this.redstoneTriggerButton = this.addDrawableChild(
-            CyclingButtonWidget.onOffBuilder(Text.translatable("advMode.mode.autoexec.bat"), Text.translatable("advMode.mode.redstoneTriggered"))
+            CyclingButtonWidget.onOffBuilder(
+                    Text.translatable("advMode.mode.autoexec.bat"), Text.translatable("advMode.mode.redstoneTriggered"), this.autoActivate
+                )
                 .omitKeyText()
-                .initially(this.autoActivate)
                 .build(
                     this.width / 2 + 50 + 4, 165, 100, 20, Text.translatable("advMode.triggering"), (button, autoActivate) -> this.autoActivate = autoActivate
                 )
@@ -95,21 +92,21 @@ public class CommandBlockScreen extends AbstractCommandBlockScreen {
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height) {
-        super.resize(client, width, height);
+    public void resize(int i, int j) {
+        super.resize(i, j);
         this.setButtonsActive(true);
     }
 
     @Override
-    protected void syncSettingsToServer(CommandBlockExecutor commandExecutor) {
+    protected void syncSettingsToServer() {
         this.client
             .getNetworkHandler()
             .sendPacket(
                 new UpdateCommandBlockC2SPacket(
-                    BlockPos.ofFloored(commandExecutor.getPos()),
+                    this.blockEntity.getPos(),
                     this.consoleCommandTextField.getText(),
                     this.mode,
-                    commandExecutor.isTrackingOutput(),
+                    this.blockEntity.getCommandExecutor().isTrackingOutput(),
                     this.conditional,
                     this.autoActivate
                 )

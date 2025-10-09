@@ -105,10 +105,10 @@ public class OverworldBiomeCreator {
         builder.spawn(SpawnGroup.CREATURE, 4, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 3));
         builder.spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.FOX, 2, 4));
         if (spruce) {
-            DefaultBiomeFeatures.addBatsAndMonsters(builder);
+            DefaultBiomeFeatures.addCaveAndMonsters(builder);
         } else {
             DefaultBiomeFeatures.addCaveMobs(builder);
-            DefaultBiomeFeatures.addMonsters(builder, 100, 25, 100, false);
+            DefaultBiomeFeatures.addMonsters(builder, 100, 25, 0, 100, false);
         }
 
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
@@ -209,7 +209,7 @@ public class OverworldBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addFarmAnimals(builder);
         builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.LLAMA, 4, 6));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
@@ -259,7 +259,7 @@ public class OverworldBiomeCreator {
         addBasicFeatures(lookupBackedBuilder);
         if (snowy) {
             builder.creatureSpawnProbability(0.07F);
-            DefaultBiomeFeatures.addSnowyMobs(builder);
+            DefaultBiomeFeatures.addSnowyMobs(builder, !iceSpikes);
             if (iceSpikes) {
                 lookupBackedBuilder.feature(GenerationStep.Feature.SURFACE_STRUCTURES, MiscPlacedFeatures.ICE_SPIKE);
                 lookupBackedBuilder.feature(GenerationStep.Feature.SURFACE_STRUCTURES, MiscPlacedFeatures.ICE_PATCH);
@@ -330,7 +330,7 @@ public class OverworldBiomeCreator {
         builder.spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.HORSE, 2, 6))
             .spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.DONKEY, 1, 1))
             .spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntityType.ARMADILLO, 2, 3));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonstersAndZombieHorse(builder);
         if (plateau) {
             builder.spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.LLAMA, 4, 4));
             builder.spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.WOLF, 4, 8));
@@ -342,7 +342,7 @@ public class OverworldBiomeCreator {
     public static Biome createBadlands(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup, boolean plateau) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addFarmAnimals(builder);
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         builder.spawn(SpawnGroup.CREATURE, 6, new SpawnSettings.SpawnEntry(EntityType.ARMADILLO, 1, 2));
         builder.creatureSpawnProbability(0.03F);
         if (plateau) {
@@ -408,6 +408,7 @@ public class OverworldBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addOceanMobs(builder, 3, 4, 15);
         builder.spawn(SpawnGroup.WATER_AMBIENT, 15, new SpawnSettings.SpawnEntry(EntityType.SALMON, 1, 5));
+        builder.spawn(SpawnGroup.WATER_CREATURE, 2, new SpawnSettings.SpawnEntry(EntityType.NAUTILUS, 1, 1));
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = createOceanGenerationSettings(featureLookup, carverLookup);
         lookupBackedBuilder.feature(
             GenerationStep.Feature.VEGETAL_DECORATION, deep ? OceanPlacedFeatures.SEAGRASS_DEEP_COLD : OceanPlacedFeatures.SEAGRASS_COLD
@@ -419,7 +420,8 @@ public class OverworldBiomeCreator {
     public static Biome createNormalOcean(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup, boolean deep) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addOceanMobs(builder, 1, 4, 10);
-        builder.spawn(SpawnGroup.WATER_CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.DOLPHIN, 1, 2));
+        builder.spawn(SpawnGroup.WATER_CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.DOLPHIN, 1, 2))
+            .spawn(SpawnGroup.WATER_CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.NAUTILUS, 1, 1));
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = createOceanGenerationSettings(featureLookup, carverLookup);
         lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, deep ? OceanPlacedFeatures.SEAGRASS_DEEP : OceanPlacedFeatures.SEAGRASS_NORMAL);
         DefaultBiomeFeatures.addKelp(lookupBackedBuilder);
@@ -438,7 +440,8 @@ public class OverworldBiomeCreator {
 
         builder.spawn(SpawnGroup.WATER_AMBIENT, 5, new SpawnSettings.SpawnEntry(EntityType.PUFFERFISH, 1, 3))
             .spawn(SpawnGroup.WATER_AMBIENT, 25, new SpawnSettings.SpawnEntry(EntityType.TROPICAL_FISH, 8, 8))
-            .spawn(SpawnGroup.WATER_CREATURE, 2, new SpawnSettings.SpawnEntry(EntityType.DOLPHIN, 1, 2));
+            .spawn(SpawnGroup.WATER_CREATURE, 2, new SpawnSettings.SpawnEntry(EntityType.DOLPHIN, 1, 2))
+            .spawn(SpawnGroup.WATER_CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.NAUTILUS, 1, 1));
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = createOceanGenerationSettings(featureLookup, carverLookup);
         lookupBackedBuilder.feature(
             GenerationStep.Feature.VEGETAL_DECORATION, deep ? OceanPlacedFeatures.SEAGRASS_DEEP_WARM : OceanPlacedFeatures.SEAGRASS_WARM
@@ -449,7 +452,8 @@ public class OverworldBiomeCreator {
 
     public static Biome createWarmOcean(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder()
-            .spawn(SpawnGroup.WATER_AMBIENT, 15, new SpawnSettings.SpawnEntry(EntityType.PUFFERFISH, 1, 3));
+            .spawn(SpawnGroup.WATER_AMBIENT, 15, new SpawnSettings.SpawnEntry(EntityType.PUFFERFISH, 1, 3))
+            .spawn(SpawnGroup.WATER_CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.NAUTILUS, 1, 1));
         DefaultBiomeFeatures.addWarmOceanMobs(builder, 10, 4);
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = createOceanGenerationSettings(featureLookup, carverLookup)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, OceanPlacedFeatures.WARM_OCEAN_VEGETATION)
@@ -462,8 +466,9 @@ public class OverworldBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder()
             .spawn(SpawnGroup.WATER_CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.SQUID, 1, 4))
             .spawn(SpawnGroup.WATER_AMBIENT, 15, new SpawnSettings.SpawnEntry(EntityType.SALMON, 1, 5))
-            .spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.POLAR_BEAR, 1, 2));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+            .spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.POLAR_BEAR, 1, 2))
+            .spawn(SpawnGroup.WATER_CREATURE, 2, new SpawnSettings.SpawnEntry(EntityType.NAUTILUS, 1, 1));
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         builder.spawn(SpawnGroup.MONSTER, 5, new SpawnSettings.SpawnEntry(EntityType.DROWNED, 1, 1));
         float f = deep ? 0.5F : 0.0F;
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
@@ -541,7 +546,7 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, true);
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addFarmAnimals(builder);
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         if (flower) {
             builder.spawn(SpawnGroup.CREATURE, 4, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 3));
         } else if (!birch) {
@@ -558,7 +563,7 @@ public class OverworldBiomeCreator {
         builder.spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.WOLF, 4, 4))
             .spawn(SpawnGroup.CREATURE, 4, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 3))
             .spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.FOX, 2, 4));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         float f = snowy ? -0.5F : 0.25F;
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         addBasicFeatures(lookupBackedBuilder);
@@ -586,7 +591,7 @@ public class OverworldBiomeCreator {
             DefaultBiomeFeatures.addFarmAnimals(builder);
         }
 
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         addBasicFeatures(lookupBackedBuilder);
         lookupBackedBuilder.feature(
@@ -651,7 +656,7 @@ public class OverworldBiomeCreator {
     public static Biome createSwamp(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addFarmAnimals(builder);
-        DefaultBiomeFeatures.addBatsAndMonsters(builder, 70);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder, 70);
         builder.spawn(SpawnGroup.MONSTER, 1, new SpawnSettings.SpawnEntry(EntityType.SLIME, 1, 1));
         builder.spawn(SpawnGroup.MONSTER, 30, new SpawnSettings.SpawnEntry(EntityType.BOGGED, 4, 4));
         builder.spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntityType.FROG, 2, 5));
@@ -689,7 +694,7 @@ public class OverworldBiomeCreator {
 
     public static Biome createMangroveSwamp(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
-        DefaultBiomeFeatures.addBatsAndMonsters(builder, 70);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder, 70);
         builder.spawn(SpawnGroup.MONSTER, 1, new SpawnSettings.SpawnEntry(EntityType.SLIME, 1, 1));
         builder.spawn(SpawnGroup.MONSTER, 30, new SpawnSettings.SpawnEntry(EntityType.BOGGED, 4, 4));
         builder.spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntityType.FROG, 2, 5));
@@ -728,7 +733,7 @@ public class OverworldBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder()
             .spawn(SpawnGroup.WATER_CREATURE, 2, new SpawnSettings.SpawnEntry(EntityType.SQUID, 1, 4))
             .spawn(SpawnGroup.WATER_AMBIENT, 5, new SpawnSettings.SpawnEntry(EntityType.SALMON, 1, 5));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         builder.spawn(SpawnGroup.MONSTER, frozen ? 1 : 100, new SpawnSettings.SpawnEntry(EntityType.DROWNED, 1, 1));
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         addBasicFeatures(lookupBackedBuilder);
@@ -757,7 +762,7 @@ public class OverworldBiomeCreator {
             builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.TURTLE, 2, 5));
         }
 
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
@@ -792,7 +797,7 @@ public class OverworldBiomeCreator {
         builder.spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(cherryGrove ? EntityType.PIG : EntityType.DONKEY, 1, 2))
             .spawn(SpawnGroup.CREATURE, 2, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 6))
             .spawn(SpawnGroup.CREATURE, 2, new SpawnSettings.SpawnEntry(EntityType.SHEEP, 2, 4));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addPlainsTallGrass(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
@@ -815,7 +820,7 @@ public class OverworldBiomeCreator {
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.GOAT, 1, 3));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addFrozenLavaSpring(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
@@ -830,7 +835,7 @@ public class OverworldBiomeCreator {
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.GOAT, 1, 3));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addFrozenLavaSpring(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
@@ -844,7 +849,7 @@ public class OverworldBiomeCreator {
     public static Biome createStonyPeaks(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
@@ -859,7 +864,7 @@ public class OverworldBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         builder.spawn(SpawnGroup.CREATURE, 4, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 3))
             .spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.GOAT, 1, 3));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addFrozenLavaSpring(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
@@ -877,7 +882,7 @@ public class OverworldBiomeCreator {
         builder.spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.WOLF, 1, 1))
             .spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 3))
             .spawn(SpawnGroup.CREATURE, 4, new SpawnSettings.SpawnEntry(EntityType.FOX, 2, 4));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addFrozenLavaSpring(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
@@ -894,7 +899,7 @@ public class OverworldBiomeCreator {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         builder.spawn(SpawnGroup.AXOLOTLS, 10, new SpawnSettings.SpawnEntry(EntityType.AXOLOTL, 4, 6));
         builder.spawn(SpawnGroup.WATER_AMBIENT, 25, new SpawnSettings.SpawnEntry(EntityType.TROPICAL_FISH, 8, 8));
-        DefaultBiomeFeatures.addBatsAndMonsters(builder);
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addPlainsTallGrass(lookupBackedBuilder);

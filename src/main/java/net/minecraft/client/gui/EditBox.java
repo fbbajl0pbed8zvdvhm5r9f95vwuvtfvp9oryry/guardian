@@ -318,7 +318,7 @@ public class EditBox {
                 this.replaceSelection("\n");
                 return true;
             case 259:
-                if (key.hasCtrl()) {
+                if (key.hasCtrlOrCmd()) {
                     EditBox.Substring substring3 = this.getPreviousWordAtCursor();
                     this.delete(substring3.beginIndex - this.cursor);
                 } else {
@@ -327,7 +327,7 @@ public class EditBox {
 
                 return true;
             case 261:
-                if (key.hasCtrl()) {
+                if (key.hasCtrlOrCmd()) {
                     EditBox.Substring substring4 = this.getNextWordAtCursor();
                     this.delete(substring4.beginIndex - this.cursor);
                 } else {
@@ -336,7 +336,7 @@ public class EditBox {
 
                 return true;
             case 262:
-                if (key.hasCtrl()) {
+                if (key.hasCtrlOrCmd()) {
                     EditBox.Substring substring2 = this.getNextWordAtCursor();
                     this.moveCursor(CursorMovement.ABSOLUTE, substring2.beginIndex);
                 } else {
@@ -345,7 +345,7 @@ public class EditBox {
 
                 return true;
             case 263:
-                if (key.hasCtrl()) {
+                if (key.hasCtrlOrCmd()) {
                     EditBox.Substring substring = this.getPreviousWordAtCursor();
                     this.moveCursor(CursorMovement.ABSOLUTE, substring.beginIndex);
                 } else {
@@ -354,13 +354,13 @@ public class EditBox {
 
                 return true;
             case 264:
-                if (!key.hasCtrl()) {
+                if (!key.hasCtrlOrCmd()) {
                     this.moveCursorLine(1);
                 }
 
                 return true;
             case 265:
-                if (!key.hasCtrl()) {
+                if (!key.hasCtrlOrCmd()) {
                     this.moveCursorLine(-1);
                 }
 
@@ -372,7 +372,7 @@ public class EditBox {
                 this.moveCursor(CursorMovement.END, 0);
                 return true;
             case 268:
-                if (key.hasCtrl()) {
+                if (key.hasCtrlOrCmd()) {
                     this.moveCursor(CursorMovement.ABSOLUTE, 0);
                 } else {
                     this.moveCursor(CursorMovement.ABSOLUTE, this.getCurrentLine().beginIndex);
@@ -380,7 +380,7 @@ public class EditBox {
 
                 return true;
             case 269:
-                if (key.hasCtrl()) {
+                if (key.hasCtrlOrCmd()) {
                     this.moveCursor(CursorMovement.END, 0);
                 } else {
                     this.moveCursor(CursorMovement.ABSOLUTE, this.getCurrentLine().endIndex);

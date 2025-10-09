@@ -24,8 +24,8 @@ import net.minecraft.client.gui.screen.option.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.option.NarratorMode;
 import net.minecraft.client.render.fog.FogRenderer;
@@ -34,6 +34,7 @@ import net.minecraft.client.util.GlfwUtil;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.client.util.Window;
+import net.minecraft.command.DefaultPermissions;
 import net.minecraft.command.argument.BlockArgumentParser;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
@@ -41,6 +42,7 @@ import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.packet.c2s.play.ChangeGameModeC2SPacket;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.command.GameModeCommand;
 import net.minecraft.server.command.VersionCommand;
 import net.minecraft.storage.NbtWriteView;
 import net.minecraft.text.ClickEvent;
@@ -162,25 +164,25 @@ public class Keyboard {
         this.sendMessage(getDebugMessage(Formatting.YELLOW, text));
     }
 
-    private void debugLog(String key) {
-        this.debugLog(Text.translatable(key));
+    private void debugLog(String key, Object... args) {
+        this.debugLog(Text.translatable(key, args));
     }
 
     private void debugFormattedLog(String pattern, Object... args) {
         this.debugLog(Text.literal(MessageFormat.format(pattern, args)));
     }
 
-    private boolean processF3(KeyInput keyInput) {
+    private boolean processF3(KeyInput key) {
         if (this.debugCrashStartTime > 0L && this.debugCrashStartTime < Util.getMeasuringTimeMs() - 100L) {
             return true;
         }
 
-        if (SharedConstants.HOTKEYS && this.processDebugKeys(keyInput)) {
+        if (SharedConstants.HOTKEYS && this.processDebugKeys(key)) {
             return true;
         }
 
         if (SharedConstants.FEATURE_COUNT) {
-            switch (keyInput.key()) {
+            switch (key.key()) {
                 case 76:
                     FeatureDebugLogger.dump();
                     return true;
@@ -190,159 +192,161 @@ public class Keyboard {
             }
         }
 
-        switch (keyInput.key()) {
-            case 49:
-                this.client.getDebugHud().toggleRenderingChart();
-                return true;
-            case 50:
-                this.client.getDebugHud().toggleRenderingAndTickCharts();
-                return true;
-            case 51:
-                this.client.getDebugHud().togglePacketSizeAndPingCharts();
-                return true;
-            case 65:
-                this.client.worldRenderer.reload();
-                this.debugLog("debug.reload_chunks.message");
-                return true;
-            case 66:
-                if (this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
-                    boolean bl = this.client.debugHudEntryList.toggleVisibility(DebugHudEntries.ENTITY_HITBOXES);
-                    this.debugLog(bl ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
-                    return true;
-                }
-
-                return false;
-            case 67:
-                if (this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
-                    ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.player.networkHandler;
-                    if (clientPlayNetworkHandler == null) {
-                        return false;
-                    }
-
-                    this.debugLog("debug.copy_location.message");
-                    this.setClipboard(
-                        String.format(
-                            Locale.ROOT,
-                            "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
-                            this.client.player.getEntityWorld().getRegistryKey().getValue(),
-                            this.client.player.getX(),
-                            this.client.player.getY(),
-                            this.client.player.getZ(),
-                            this.client.player.getYaw(),
-                            this.client.player.getPitch()
-                        )
-                    );
-                    return true;
-                }
-
-                return false;
-            case 68:
-                if (this.client.inGameHud != null) {
-                    this.client.inGameHud.getChatHud().clear(false);
-                }
-
-                return true;
-            case 71:
-                if (this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
-                    boolean bl2 = this.client.debugHudEntryList.toggleVisibility(DebugHudEntries.CHUNK_BORDERS);
-                    this.debugLog(bl2 ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
-                    return true;
-                }
-
-                return false;
-            case 72:
-                this.client.options.advancedItemTooltips = !this.client.options.advancedItemTooltips;
-                this.debugLog(this.client.options.advancedItemTooltips ? "debug.advanced_tooltips.on" : "debug.advanced_tooltips.off");
-                this.client.options.write();
-                return true;
-            case 73:
-                if (this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
-                    this.copyLookAt(this.client.player.hasPermissionLevel(2), !keyInput.hasShift());
-                }
-
-                return true;
-            case 76:
-                if (this.client.toggleDebugProfiler(this::debugLog)) {
-                    this.debugLog(Text.translatable("debug.profiling.start", 10));
-                }
-
-                return true;
-            case 78:
-                if (this.client.player == null || !this.client.player.hasPermissionLevel(2)) {
-                    this.debugLog("debug.creative_spectator.error");
-                } else if (!this.client.player.isSpectator()) {
-                    this.client.player.networkHandler.sendPacket(new ChangeGameModeC2SPacket(GameMode.SPECTATOR));
-                } else {
-                    GameMode gameMode = MoreObjects.firstNonNull(this.client.interactionManager.getPreviousGameMode(), GameMode.CREATIVE);
-                    this.client.player.networkHandler.sendPacket(new ChangeGameModeC2SPacket(gameMode));
-                }
-
-                return true;
-            case 80:
-                this.client.options.pauseOnLostFocus = !this.client.options.pauseOnLostFocus;
-                this.client.options.write();
-                this.debugLog(this.client.options.pauseOnLostFocus ? "debug.pause_focus.on" : "debug.pause_focus.off");
-                return true;
-            case 81:
-                this.debugLog("debug.help.message");
-                this.sendMessage(Text.translatable("debug.reload_chunks.help"));
-                this.sendMessage(Text.translatable("debug.show_hitboxes.help"));
-                this.sendMessage(Text.translatable("debug.copy_location.help"));
-                this.sendMessage(Text.translatable("debug.clear_chat.help"));
-                this.sendMessage(Text.translatable("debug.chunk_boundaries.help"));
-                this.sendMessage(Text.translatable("debug.advanced_tooltips.help"));
-                this.sendMessage(Text.translatable("debug.inspect.help"));
-                this.sendMessage(Text.translatable("debug.profiling.help"));
-                this.sendMessage(Text.translatable("debug.creative_spectator.help"));
-                this.sendMessage(Text.translatable("debug.pause_focus.help"));
-                this.sendMessage(Text.translatable("debug.help.help"));
-                this.sendMessage(Text.translatable("debug.dump_dynamic_textures.help"));
-                this.sendMessage(Text.translatable("debug.reload_resourcepacks.help"));
-                this.sendMessage(Text.translatable("debug.version.help"));
-                this.sendMessage(Text.translatable("debug.pause.help"));
-                this.sendMessage(Text.translatable("debug.gamemodes.help"));
-                this.sendMessage(Text.translatable("debug.options.help"));
-                return true;
-            case 83:
-                Path path = this.client.runDirectory.toPath().toAbsolutePath();
-                Path path2 = TextureUtil.getDebugTexturePath(path);
-                this.client.getTextureManager().dumpDynamicTextures(path2);
-                Text text = Text.literal(path.relativize(path2).toString())
-                    .formatted(Formatting.UNDERLINE)
-                    .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(path2)));
-                this.debugLog(Text.translatable("debug.dump_dynamic_textures", text));
-                return true;
-            case 84:
-                this.debugLog("debug.reload_resourcepacks.message");
-                this.client.reloadResources();
-                return true;
-            case 86:
-                this.debugLog("debug.version.header");
-                VersionCommand.acceptInfo(this::sendMessage);
-                return true;
-            case 293:
-                if (!this.client.canSwitchGameMode() || !this.client.player.hasPermissionLevel(2)) {
-                    this.debugLog("debug.gamemodes.error");
-                } else if (!(this.client.currentScreen instanceof CreditsScreen)) {
-                    this.client.setScreen(new GameModeSwitcherScreen());
-                }
-
-                return true;
-            case 295:
-                if (this.client.currentScreen instanceof DebugOptionsScreen) {
-                    this.client.currentScreen.close();
-                } else if (this.client.canCurrentScreenInterruptOtherScreen()) {
-                    if (this.client.currentScreen != null) {
-                        this.client.currentScreen.close();
-                    }
-
-                    this.client.setScreen(new DebugOptionsScreen());
-                }
-
-                return true;
-            default:
-                return false;
+        GameOptions gameOptions = this.client.options;
+        boolean bl = false;
+        if (gameOptions.debugReloadChunkKey.matchesKey(key)) {
+            this.client.worldRenderer.reload();
+            this.debugLog("debug.reload_chunks.message");
+            bl = true;
         }
+
+        if (gameOptions.debugShowHitboxesKey.matchesKey(key) && this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
+            boolean bl2 = this.client.debugHudEntryList.toggleVisibility(DebugHudEntries.ENTITY_HITBOXES);
+            this.debugLog(bl2 ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
+            bl = true;
+        }
+
+        if (gameOptions.debugClearChatKey.matchesKey(key)) {
+            this.client.inGameHud.getChatHud().clear(false);
+            bl = true;
+        }
+
+        if (gameOptions.debugShowChunkBordersKey.matchesKey(key) && this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
+            boolean bl3 = this.client.debugHudEntryList.toggleVisibility(DebugHudEntries.CHUNK_BORDERS);
+            this.debugLog(bl3 ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
+            bl = true;
+        }
+
+        if (gameOptions.debugShowAdvancedTooltipsKey.matchesKey(key)) {
+            gameOptions.advancedItemTooltips = !gameOptions.advancedItemTooltips;
+            this.debugLog(gameOptions.advancedItemTooltips ? "debug.advanced_tooltips.on" : "debug.advanced_tooltips.off");
+            gameOptions.write();
+            bl = true;
+        }
+
+        if (gameOptions.debugCopyRecreateCommandKey.matchesKey(key)) {
+            if (this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
+                this.copyLookAt(this.client.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS), !key.hasShift());
+            }
+
+            bl = true;
+        }
+
+        if (gameOptions.debugSpectateKey.matchesKey(key)) {
+            if (this.client.player == null || !GameModeCommand.PERMISSION_CHECK.allows(this.client.player.getPermissions())) {
+                this.debugLog("debug.creative_spectator.error");
+            } else if (!this.client.player.isSpectator()) {
+                this.client.player.networkHandler.sendPacket(new ChangeGameModeC2SPacket(GameMode.SPECTATOR));
+            } else {
+                GameMode gameMode = MoreObjects.firstNonNull(this.client.interactionManager.getPreviousGameMode(), GameMode.CREATIVE);
+                this.client.player.networkHandler.sendPacket(new ChangeGameModeC2SPacket(gameMode));
+            }
+
+            bl = true;
+        }
+
+        if (gameOptions.debugSwitchGameModeKey.matchesKey(key)) {
+            if (!this.client.canSwitchGameMode() || !GameModeCommand.PERMISSION_CHECK.allows(this.client.player.getPermissions())) {
+                this.debugLog("debug.gamemodes.error");
+            } else if (!(this.client.currentScreen instanceof CreditsScreen)) {
+                this.client.setScreen(new GameModeSwitcherScreen());
+            }
+
+            bl = true;
+        }
+
+        if (gameOptions.debugOptionsKey.matchesKey(key)) {
+            if (this.client.currentScreen instanceof DebugOptionsScreen) {
+                this.client.currentScreen.close();
+            } else if (this.client.canCurrentScreenInterruptOtherScreen()) {
+                if (this.client.currentScreen != null) {
+                    this.client.currentScreen.close();
+                }
+
+                this.client.setScreen(new DebugOptionsScreen());
+            }
+
+            bl = true;
+        }
+
+        if (gameOptions.debugFocusPauseKey.matchesKey(key)) {
+            gameOptions.pauseOnLostFocus = !gameOptions.pauseOnLostFocus;
+            gameOptions.write();
+            this.debugLog(gameOptions.pauseOnLostFocus ? "debug.pause_focus.on" : "debug.pause_focus.off");
+            bl = true;
+        }
+
+        if (gameOptions.debugDumpDynamicTexturesKey.matchesKey(key)) {
+            Path path = this.client.runDirectory.toPath().toAbsolutePath();
+            Path path2 = TextureUtil.getDebugTexturePath(path);
+            this.client.getTextureManager().dumpDynamicTextures(path2);
+            Text text = Text.literal(path.relativize(path2).toString())
+                .formatted(Formatting.UNDERLINE)
+                .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(path2)));
+            this.debugLog(Text.translatable("debug.dump_dynamic_textures", text));
+            bl = true;
+        }
+
+        if (gameOptions.debugReloadResourcePacksKey.matchesKey(key)) {
+            this.debugLog("debug.reload_resourcepacks.message");
+            this.client.reloadResources();
+            bl = true;
+        }
+
+        if (gameOptions.debugProfilingKey.matchesKey(key)) {
+            if (this.client.toggleDebugProfiler(this::debugLog)) {
+                this.debugLog(
+                    Text.translatable(
+                        "debug.profiling.start",
+                        10,
+                        gameOptions.debugModifierKey.getBoundKeyLocalizedText(),
+                        gameOptions.debugProfilingKey.getBoundKeyLocalizedText()
+                    )
+                );
+            }
+
+            bl = true;
+        }
+
+        if (gameOptions.debugCopyLocationKey.matchesKey(key) && this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
+            this.debugLog("debug.copy_location.message");
+            this.setClipboard(
+                String.format(
+                    Locale.ROOT,
+                    "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
+                    this.client.player.getEntityWorld().getRegistryKey().getValue(),
+                    this.client.player.getX(),
+                    this.client.player.getY(),
+                    this.client.player.getZ(),
+                    this.client.player.getYaw(),
+                    this.client.player.getPitch()
+                )
+            );
+            bl = true;
+        }
+
+        if (gameOptions.debugDumpVersionKey.matchesKey(key)) {
+            this.debugLog("debug.version.header");
+            VersionCommand.acceptInfo(this::sendMessage);
+            bl = true;
+        }
+
+        if (gameOptions.debugProfilingChartKey.matchesKey(key)) {
+            this.client.getDebugHud().toggleRenderingChart();
+            bl = true;
+        }
+
+        if (gameOptions.debugFpsChartsKey.matchesKey(key)) {
+            this.client.getDebugHud().toggleRenderingAndTickCharts();
+            bl = true;
+        }
+
+        if (gameOptions.debugNetworkChartsKey.matchesKey(key)) {
+            this.client.getDebugHud().togglePacketSizeAndPingCharts();
+            bl = true;
+        }
+
+        return bl;
     }
 
     private void copyLookAt(boolean hasQueryPermission, boolean queryServer) {
@@ -420,17 +424,21 @@ public class Keyboard {
         this.setClipboard(string2);
     }
 
-    private void onKey(long window, int action, KeyInput input) {
+    private void onKey(long window, @KeyInput.KeyAction int action, KeyInput input) {
         Window window2 = this.client.getWindow();
         if (window == window2.getHandle()) {
             this.client.getInactivityFpsLimiter().onInput();
-            boolean bl = InputUtil.isKeyPressed(window2, InputUtil.GLFW_KEY_F3);
+            GameOptions gameOptions = this.client.options;
+            boolean bl = gameOptions.debugModifierKey.boundKey.getCode() == gameOptions.debugOverlayKey.boundKey.getCode();
+            boolean bl2 = gameOptions.debugModifierKey.isPressed();
+            boolean bl3 = !gameOptions.debugCrashKey.isUnbound()
+                && InputUtil.isKeyPressed(this.client.getWindow(), gameOptions.debugCrashKey.boundKey.getCode());
             if (this.debugCrashStartTime > 0L) {
-                if (!InputUtil.isKeyPressed(window2, InputUtil.GLFW_KEY_C) || !bl) {
+                if (!bl3 || !bl2) {
                     this.debugCrashStartTime = -1L;
                 }
-            } else if (InputUtil.isKeyPressed(window2, InputUtil.GLFW_KEY_C) && bl) {
-                this.switchF3State = true;
+            } else if (bl3 && bl2) {
+                this.switchF3State = bl;
                 this.debugCrashStartTime = Util.getMeasuringTimeMs();
                 this.debugCrashLastLogTime = Util.getMeasuringTimeMs();
                 this.debugCrashElapsedTime = 0L;
@@ -458,20 +466,20 @@ public class Keyboard {
                 && (!(this.client.currentScreen instanceof KeybindsScreen) || ((KeybindsScreen)screen).lastKeyCodeUpdateTime <= Util.getMeasuringTimeMs() - 20L)
                 )
              {
-                if (this.client.options.fullscreenKey.matchesKey(input)) {
+                if (gameOptions.fullscreenKey.matchesKey(input)) {
                     window2.toggleFullscreen();
-                    boolean bl2 = window2.isFullscreen();
-                    this.client.options.getFullscreen().setValue(bl2);
-                    this.client.options.write();
+                    boolean bl4 = window2.isFullscreen();
+                    gameOptions.getFullscreen().setValue(bl4);
+                    gameOptions.write();
                     if (this.client.currentScreen instanceof VideoOptionsScreen videoOptionsScreen) {
-                        videoOptionsScreen.updateFullscreenButtonValue(bl2);
+                        videoOptionsScreen.updateFullscreenButtonValue(bl4);
                     }
 
                     return;
                 }
 
-                if (this.client.options.screenshotKey.matchesKey(input)) {
-                    if (input.hasCtrl() && SharedConstants.PANORAMA_SCREENSHOT) {
+                if (gameOptions.screenshotKey.matchesKey(input)) {
+                    if (input.hasCtrlOrCmd() && SharedConstants.PANORAMA_SCREENSHOT) {
                         this.sendMessage(this.client.takePanorama(this.client.runDirectory));
                     } else {
                         ScreenshotRecorder.saveScreenshot(
@@ -484,21 +492,21 @@ public class Keyboard {
             }
 
             if (action != 0) {
-                boolean bl3 = screen == null || !(screen.getFocused() instanceof TextFieldWidget) || !((TextFieldWidget)screen.getFocused()).isActive();
-                if (bl3) {
-                    if (input.hasCtrl()
+                boolean bl5 = screen == null || !(screen.getFocused() instanceof TextFieldWidget) || !((TextFieldWidget)screen.getFocused()).isActive();
+                if (bl5) {
+                    if (input.hasCtrlOrCmd()
                         && input.key() == InputUtil.GLFW_KEY_B
                         && this.client.getNarratorManager().isActive()
-                        && this.client.options.getNarratorHotkey().getValue()) {
-                        boolean bl4 = this.client.options.getNarrator().getValue() == NarratorMode.OFF;
-                        this.client.options.getNarrator().setValue(NarratorMode.byId(this.client.options.getNarrator().getValue().getId() + 1));
-                        this.client.options.write();
+                        && gameOptions.getNarratorHotkey().getValue()) {
+                        boolean bl6 = gameOptions.getNarrator().getValue() == NarratorMode.OFF;
+                        gameOptions.getNarrator().setValue(NarratorMode.byId(gameOptions.getNarrator().getValue().getId() + 1));
+                        gameOptions.write();
                         if (screen != null) {
-                            screen.refreshNarrator(bl4);
+                            screen.refreshNarrator(bl6);
                         }
                     }
 
-                    ClientPlayerEntity var17 = this.client.player;
+                    ClientPlayerEntity var20 = this.client.player;
                 }
             }
 
@@ -531,42 +539,48 @@ public class Keyboard {
             }
 
             InputUtil.Key key2 = InputUtil.fromKeyCode(input);
-            boolean bl5 = this.client.currentScreen == null;
-            boolean bl6 = bl5
+            boolean bl7 = this.client.currentScreen == null;
+            boolean bl8 = bl7
                 || this.client.currentScreen instanceof GameMenuScreen gameMenuScreen && !gameMenuScreen.shouldShowMenu()
                 || this.client.currentScreen instanceof GameModeSwitcherScreen;
+            if (bl && gameOptions.debugModifierKey.matchesKey(input) && action == 0) {
+                if (this.switchF3State) {
+                    this.switchF3State = false;
+                } else {
+                    this.client.debugHudEntryList.toggleF3Enabled();
+                }
+            } else if (!bl && gameOptions.debugOverlayKey.matchesKey(input) && action == InputUtil.GLFW_RELEASE) {
+                this.client.debugHudEntryList.toggleF3Enabled();
+            }
+
             if (action == 0) {
                 KeyBinding.setKeyPressed(key2, false);
-                if (input.key() == InputUtil.GLFW_KEY_F3) {
-                    if (this.switchF3State) {
-                        this.switchF3State = false;
-                    } else {
-                        this.client.debugHudEntryList.toggleF3Enabled();
-                    }
-                }
             } else {
-                boolean bl7 = false;
-                if (bl6 && input.isEscape()) {
-                    this.client.openGameMenu(bl);
-                    bl7 = bl;
-                } else if (bl) {
-                    bl7 = this.processF3(input);
-                } else if (bl6 && input.key() == InputUtil.GLFW_KEY_F1) {
-                    this.client.options.hudHidden = !this.client.options.hudHidden;
-                } else if (bl6 && input.key() == InputUtil.GLFW_KEY_F4) {
+                boolean bl9 = false;
+                if (bl8 && input.isEscape()) {
+                    this.client.openGameMenu(bl2);
+                    bl9 = bl2;
+                } else if (bl2) {
+                    bl9 = this.processF3(input);
+                } else if (bl8 && gameOptions.toggleGuiKey.matchesKey(input)) {
+                    gameOptions.hudHidden = !gameOptions.hudHidden;
+                } else if (bl8 && gameOptions.toggleSpectatorShaderEffectsKey.matchesKey(input)) {
                     this.client.gameRenderer.togglePostProcessorEnabled();
                 }
 
-                this.switchF3State |= bl7;
-                if (this.client.getDebugHud().shouldShowRenderingChart() && !bl) {
+                if (bl) {
+                    this.switchF3State |= bl9;
+                }
+
+                if (this.client.getDebugHud().shouldShowRenderingChart() && !bl2) {
                     int i = input.asNumber();
                     if (i != -1) {
                         this.client.getDebugHud().getPieChart().select(i);
                     }
                 }
 
-                if (bl5) {
-                    if (bl7) {
+                if (bl7 || key2 == gameOptions.debugModifierKey.boundKey) {
+                    if (bl9) {
                         KeyBinding.setKeyPressed(key2, false);
                     } else {
                         KeyBinding.setKeyPressed(key2, true);
@@ -638,7 +652,11 @@ public class Keyboard {
 
             if (n >= 1000L) {
                 if (this.debugCrashElapsedTime == 0L) {
-                    this.debugLog("debug.crash.message");
+                    this.debugLog(
+                        "debug.crash.message",
+                        this.client.options.debugModifierKey.getBoundKeyLocalizedText().getString(),
+                        this.client.options.debugCrashKey.getBoundKeyLocalizedText().getString()
+                    );
                 } else {
                     this.debugError(Text.translatable("debug.crash.warning", MathHelper.ceil((float)m / 1000.0F)));
                 }

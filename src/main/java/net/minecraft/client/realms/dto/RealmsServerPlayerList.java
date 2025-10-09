@@ -21,12 +21,10 @@ import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class RealmsServerPlayerList extends ValueObject {
+public record RealmsServerPlayerList(Map<Long, List<ProfileComponent>> serverIdToPlayers) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public Map<Long, List<ProfileComponent>> serverIdToPlayers = Map.of();
 
     public static RealmsServerPlayerList parse(String json) {
-        RealmsServerPlayerList realmsServerPlayerList = new RealmsServerPlayerList();
         Builder<Long, List<ProfileComponent>> builder = ImmutableMap.builder();
 
         try {
@@ -51,11 +49,10 @@ public class RealmsServerPlayerList extends ValueObject {
                 }
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsServerPlayerLists: {}", exception.getMessage());
+            LOGGER.error("Could not parse RealmsServerPlayerLists", exception);
         }
 
-        realmsServerPlayerList.serverIdToPlayers = builder.build();
-        return realmsServerPlayerList;
+        return new RealmsServerPlayerList(builder.build());
     }
 
     private static List<ProfileComponent> parsePlayers(JsonArray jsonArray) {

@@ -44,7 +44,7 @@ public class DebugOptionsScreen extends Screen {
     private static final Text TITLE = Text.translatable("debug.options.title");
     private static final Text WARNING_TEXT = Text.translatable("debug.options.warning");
     static final Text ALWAYS_ON_TEXT = Text.translatable("debug.entry.always");
-    static final Text IN_F3_TEXT = Text.translatable("debug.entry.f3");
+    static final Text IN_F3_TEXT = Text.translatable("debug.entry.overlay");
     static final Text NEVER_TEXT = ScreenTexts.OFF;
     static final Text NOT_ALLOWED_TEXT = Text.translatable("debug.options.notAllowed.tooltip");
     private static final Text SEARCH_TEXT = Text.translatable("debug.options.search").fillStyle(TextFieldWidget.SEARCH_STYLE);
@@ -173,6 +173,7 @@ public class DebugOptionsScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     class Entry extends DebugOptionsScreen.AbstractEntry {
+        private static final int field_63529 = 60;
         private final Identifier label;
         protected final List<ClickableWidget> widgets = Lists.newArrayList();
         private final CyclingButtonWidget<Boolean> alwaysOnButton;
@@ -194,23 +195,26 @@ public class DebugOptionsScreen extends Screen {
 
             this.alwaysOnButton = CyclingButtonWidget.onOffBuilder(
                     DebugOptionsScreen.ALWAYS_ON_TEXT.copy().withColor(Colors.LIGHT_RED),
-                    DebugOptionsScreen.ALWAYS_ON_TEXT.copy().withColor(Colors.ALTERNATE_WHITE)
+                    DebugOptionsScreen.ALWAYS_ON_TEXT.copy().withColor(Colors.ALTERNATE_WHITE),
+                    false
                 )
                 .omitKeyText()
                 .narration(this::getNarrationMessage)
-                .build(10, 5, 44, 16, Text.literal(string), (button, value) -> this.setEntryVisibility(label, DebugHudEntryVisibility.ALWAYS_ON));
+                .build(10, 5, 60, 16, Text.literal(string), (button, value) -> this.setEntryVisibility(label, DebugHudEntryVisibility.ALWAYS_ON));
             this.inF3Button = CyclingButtonWidget.onOffBuilder(
-                    DebugOptionsScreen.IN_F3_TEXT.copy().withColor(Colors.LIGHT_YELLOW), DebugOptionsScreen.IN_F3_TEXT.copy().withColor(Colors.ALTERNATE_WHITE)
+                    DebugOptionsScreen.IN_F3_TEXT.copy().withColor(Colors.LIGHT_YELLOW),
+                    DebugOptionsScreen.IN_F3_TEXT.copy().withColor(Colors.ALTERNATE_WHITE),
+                    false
                 )
                 .omitKeyText()
                 .narration(this::getNarrationMessage)
-                .build(10, 5, 44, 16, Text.literal(string), (button, value) -> this.setEntryVisibility(label, DebugHudEntryVisibility.IN_F3));
+                .build(10, 5, 60, 16, Text.literal(string), (button, value) -> this.setEntryVisibility(label, DebugHudEntryVisibility.IN_OVERLAY));
             this.neverButton = CyclingButtonWidget.onOffBuilder(
-                    DebugOptionsScreen.NEVER_TEXT.copy().withColor(Colors.WHITE), DebugOptionsScreen.NEVER_TEXT.copy().withColor(Colors.ALTERNATE_WHITE)
+                    DebugOptionsScreen.NEVER_TEXT.copy().withColor(Colors.WHITE), DebugOptionsScreen.NEVER_TEXT.copy().withColor(Colors.ALTERNATE_WHITE), false
                 )
                 .omitKeyText()
                 .narration(this::getNarrationMessage)
-                .build(10, 5, 44, 16, Text.literal(string), (button, value) -> this.setEntryVisibility(label, DebugHudEntryVisibility.NEVER));
+                .build(10, 5, 60, 16, Text.literal(string), (button, value) -> this.setEntryVisibility(label, DebugHudEntryVisibility.NEVER));
             this.widgets.add(this.neverButton);
             this.widgets.add(this.inF3Button);
             this.widgets.add(this.alwaysOnButton);
@@ -268,7 +272,7 @@ public class DebugOptionsScreen extends Screen {
         public void init() {
             DebugHudEntryVisibility debugHudEntryVisibility = DebugOptionsScreen.this.client.debugHudEntryList.getVisibility(this.label);
             this.alwaysOnButton.setValue(debugHudEntryVisibility == DebugHudEntryVisibility.ALWAYS_ON);
-            this.inF3Button.setValue(debugHudEntryVisibility == DebugHudEntryVisibility.IN_F3);
+            this.inF3Button.setValue(debugHudEntryVisibility == DebugHudEntryVisibility.IN_OVERLAY);
             this.neverButton.setValue(debugHudEntryVisibility == DebugHudEntryVisibility.NEVER);
             this.alwaysOnButton.active = !this.alwaysOnButton.getValue();
             this.inF3Button.active = !this.inF3Button.getValue();
@@ -302,7 +306,7 @@ public class DebugOptionsScreen extends Screen {
 
         @Override
         public int getRowWidth() {
-            return 310;
+            return 350;
         }
 
         public void init() {

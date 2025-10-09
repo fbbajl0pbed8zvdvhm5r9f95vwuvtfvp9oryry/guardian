@@ -61,6 +61,13 @@ public class VertexConsumers {
         }
 
         @Override
+        public VertexConsumer color(int argb) {
+            this.first.color(argb);
+            this.second.color(argb);
+            return this;
+        }
+
+        @Override
         public VertexConsumer texture(float u, float v) {
             this.first.texture(u, v);
             this.second.texture(u, v);
@@ -85,6 +92,13 @@ public class VertexConsumers {
         public VertexConsumer normal(float x, float y, float z) {
             this.first.normal(x, y, z);
             this.second.normal(x, y, z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer method_75298(float f) {
+            this.first.method_75298(f);
+            this.second.method_75298(f);
             return this;
         }
 
@@ -128,6 +142,12 @@ public class VertexConsumers {
         }
 
         @Override
+        public VertexConsumer color(int argb) {
+            this.delegate(vertexConsumer -> vertexConsumer.color(argb));
+            return this;
+        }
+
+        @Override
         public VertexConsumer texture(float u, float v) {
             this.delegate(vertexConsumer -> vertexConsumer.texture(u, v));
             return this;
@@ -148,6 +168,12 @@ public class VertexConsumers {
         @Override
         public VertexConsumer normal(float x, float y, float z) {
             this.delegate(vertexConsumer -> vertexConsumer.normal(x, y, z));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer method_75298(float f) {
+            this.delegate(vertexConsumer -> vertexConsumer.method_75298(f));
             return this;
         }
 

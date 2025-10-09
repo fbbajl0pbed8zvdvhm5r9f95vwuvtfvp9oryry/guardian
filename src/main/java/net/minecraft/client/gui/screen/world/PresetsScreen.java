@@ -13,7 +13,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -237,9 +236,9 @@ public class PresetsScreen extends Screen {
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height) {
+    public void resize(int i, int j) {
         String string = this.customPresetField.getText();
-        this.init(client, width, height);
+        this.init(i, j);
         this.customPresetField.setText(string);
     }
 

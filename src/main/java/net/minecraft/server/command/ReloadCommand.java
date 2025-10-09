@@ -36,17 +36,19 @@ public class ReloadCommand {
     }
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(CommandManager.literal("reload").requires(CommandManager.requirePermissionLevel(2)).executes(context -> {
-            ServerCommandSource serverCommandSource = context.getSource();
-            MinecraftServer minecraftServer = serverCommandSource.getServer();
-            ResourcePackManager resourcePackManager = minecraftServer.getDataPackManager();
-            SaveProperties saveProperties = minecraftServer.getSaveProperties();
-            Collection<String> collection = resourcePackManager.getEnabledIds();
-            Collection<String> collection2 = findNewDataPacks(resourcePackManager, saveProperties, collection);
-            serverCommandSource.sendFeedback(() -> Text.translatable("commands.reload.success"), true);
-            tryReloadDataPacks(collection2, serverCommandSource);
-            return 0;
-        }));
+        dispatcher.register(
+            CommandManager.literal("reload").requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)).executes(context -> {
+                ServerCommandSource serverCommandSource = context.getSource();
+                MinecraftServer minecraftServer = serverCommandSource.getServer();
+                ResourcePackManager resourcePackManager = minecraftServer.getDataPackManager();
+                SaveProperties saveProperties = minecraftServer.getSaveProperties();
+                Collection<String> collection = resourcePackManager.getEnabledIds();
+                Collection<String> collection2 = findNewDataPacks(resourcePackManager, saveProperties, collection);
+                serverCommandSource.sendFeedback(() -> Text.translatable("commands.reload.success"), true);
+                tryReloadDataPacks(collection2, serverCommandSource);
+                return 0;
+            })
+        );
     }
 }
 

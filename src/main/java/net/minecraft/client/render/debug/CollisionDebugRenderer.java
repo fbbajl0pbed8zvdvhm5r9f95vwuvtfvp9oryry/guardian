@@ -6,15 +6,14 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Util;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.debug.DebugDataStore;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
 @Environment(EnvType.CLIENT)
 public class CollisionDebugRenderer implements DebugRenderer.Renderer {
@@ -27,20 +26,20 @@ public class CollisionDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
-        double d = Util.getMeasuringTimeNano();
-        if (d - this.lastUpdateTime > 1.0E8) {
-            this.lastUpdateTime = d;
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+        double e = Util.getMeasuringTimeNano();
+        if (e - this.lastUpdateTime > 1.0E8) {
+            this.lastUpdateTime = e;
             Entity entity = this.client.gameRenderer.getCamera().getFocusedEntity();
             this.collisions = ImmutableList.copyOf(entity.getEntityWorld().getCollisions(entity, entity.getBoundingBox().expand(6.0)));
         }
 
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
-
         for (VoxelShape voxelShape : this.collisions) {
-            DebugRenderer.drawVoxelShapeOutlines(matrices, vertexConsumer, voxelShape, -cameraX, -cameraY, -cameraZ, 1.0F, 1.0F, 1.0F, 1.0F, true);
+            DrawStyle drawStyle = DrawStyle.stroked(-1);
+
+            for (Box box : voxelShape.getBoundingBoxes()) {
+                GizmoDrawing.box(box, drawStyle);
+            }
         }
     }
 }

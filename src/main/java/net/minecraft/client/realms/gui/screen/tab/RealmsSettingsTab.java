@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.tab.GridScreenTab;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.AxisGridWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EmptyWidget;
@@ -37,13 +38,14 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
     private static final Text WORLD_NAME_TEXT = Text.translatable("mco.configure.world.name");
     private static final Text DESCRIPTION_TEXT = Text.translatable("mco.configure.world.description");
     private static final Text REGION_PREFERENCE_TEXT = Text.translatable("mco.configure.world.region_preference");
+    private static final Tooltip field_63459 = Tooltip.of(Text.translatable("mco.configure.world.name.validation.whitespace"));
     private final RealmsConfigureWorldScreen screen;
     private final MinecraftClient client;
     private RealmsServer server;
     private final Map<RealmsRegion, ServiceQuality> availableRegions;
     final ButtonWidget switchStateButton;
-    private TextFieldWidget descriptionTextField;
-    private TextFieldWidget worldNameTextField;
+    private final TextFieldWidget descriptionTextField;
+    private final TextFieldWidget worldNameTextField;
     private final TextWidget regionText;
     private final IconWidget serviceQualityIcon;
     private RealmsSettingsTab.Region region;
@@ -60,6 +62,15 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
         adder.add(new TextWidget(WORLD_NAME_TEXT, screen.getTextRenderer()));
         this.worldNameTextField = new TextFieldWidget(minecraftClient.textRenderer, 0, 0, 212, 20, Text.translatable("mco.configure.world.name"));
         this.worldNameTextField.setMaxLength(32);
+        this.worldNameTextField.setChangedListener(string -> {
+            if (!this.method_75303()) {
+                this.worldNameTextField.setEditableColor(-2142128);
+                this.worldNameTextField.setTooltip(field_63459);
+            } else {
+                this.worldNameTextField.setTooltip(null);
+                this.worldNameTextField.setEditableColor(-2039584);
+            }
+        });
         adder.add(this.worldNameTextField);
         adder.add(EmptyWidget.ofHeight(2));
         adder.add(new TextWidget(DESCRIPTION_TEXT, screen.getTextRenderer()));
@@ -123,6 +134,12 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
         }
     }
 
+    private boolean method_75303() {
+        String string = this.worldNameTextField.getText();
+        String string2 = string.trim();
+        return !string2.isEmpty() && string.length() == string2.length();
+    }
+
     private void showRegionPreferenceScreen() {
         this.client.setScreen(new RealmsRegionPreferenceScreen(this.screen, this::onRegionChanged, this.availableRegions, this.region));
     }
@@ -175,7 +192,10 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
             || !Objects.equals(this.descriptionTextField.getText(), this.server.description)
             || this.region.preference() != this.server.regionSelectionPreference.selectionMethod
             || this.region.region() != this.server.regionSelectionPreference.preferredRegion) {
-            this.screen.saveSettings(this.worldNameTextField.getText(), this.descriptionTextField.getText(), this.region.preference(), this.region.region());
+            if (this.method_75303()) {
+                this.screen
+                    .saveSettings(this.worldNameTextField.getText(), this.descriptionTextField.getText(), this.region.preference(), this.region.region());
+            }
         }
     }
 

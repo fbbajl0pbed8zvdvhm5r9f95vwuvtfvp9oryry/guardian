@@ -11,7 +11,9 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * An affine transformation is a decomposition of a 4&times;4 real matrix into
@@ -38,13 +40,13 @@ public final class AffineTransformation {
     );
     private boolean initialized;
     @Nullable
-    private Vector3f translation;
+    private Vector3fc translation;
     @Nullable
-    private Quaternionf leftRotation;
+    private Quaternionfc leftRotation;
     @Nullable
-    private Vector3f scale;
+    private Vector3fc scale;
     @Nullable
-    private Quaternionf rightRotation;
+    private Quaternionfc rightRotation;
     private static final AffineTransformation IDENTITY = Util.make(() -> {
         AffineTransformation affineTransformation = new AffineTransformation(new Matrix4f());
         affineTransformation.translation = new Vector3f();
@@ -64,7 +66,7 @@ public final class AffineTransformation {
     }
 
     public AffineTransformation(
-        @Nullable Vector3f translation, @Nullable Quaternionf leftRotation, @Nullable Vector3f scale, @Nullable Quaternionf rightRotation
+        @Nullable Vector3fc translation, @Nullable Quaternionfc leftRotation, @Nullable Vector3fc scale, @Nullable Quaternionfc rightRotation
     ) {
         this.matrix = setup(translation, leftRotation, scale, rightRotation);
         this.translation = translation != null ? translation : new Vector3f();
@@ -107,7 +109,7 @@ public final class AffineTransformation {
     }
 
     private static Matrix4f setup(
-        @Nullable Vector3f translation, @Nullable Quaternionf leftRotation, @Nullable Vector3f scale, @Nullable Quaternionf rightRotation
+        @Nullable Vector3fc translation, @Nullable Quaternionfc leftRotation, @Nullable Vector3fc scale, @Nullable Quaternionfc rightRotation
     ) {
         Matrix4f matrix4f = new Matrix4f();
         if (translation != null) {
@@ -137,24 +139,24 @@ public final class AffineTransformation {
         return new Matrix4f(this.matrix);
     }
 
-    public Vector3f getTranslation() {
+    public Vector3fc getTranslation() {
         this.init();
-        return new Vector3f(this.translation);
+        return this.translation;
     }
 
-    public Quaternionf getLeftRotation() {
+    public Quaternionfc getLeftRotation() {
         this.init();
-        return new Quaternionf(this.leftRotation);
+        return this.leftRotation;
     }
 
-    public Vector3f getScale() {
+    public Vector3fc getScale() {
         this.init();
-        return new Vector3f(this.scale);
+        return this.scale;
     }
 
-    public Quaternionf getRightRotation() {
+    public Quaternionfc getRightRotation() {
         this.init();
-        return new Quaternionf(this.rightRotation);
+        return this.rightRotation;
     }
 
     @Override
@@ -175,15 +177,12 @@ public final class AffineTransformation {
     }
 
     public AffineTransformation interpolate(AffineTransformation target, float factor) {
-        Vector3f vector3f = this.getTranslation();
-        Quaternionf quaternionf = this.getLeftRotation();
-        Vector3f vector3f2 = this.getScale();
-        Quaternionf quaternionf2 = this.getRightRotation();
-        vector3f.lerp(target.getTranslation(), factor);
-        quaternionf.slerp(target.getLeftRotation(), factor);
-        vector3f2.lerp(target.getScale(), factor);
-        quaternionf2.slerp(target.getRightRotation(), factor);
-        return new AffineTransformation(vector3f, quaternionf, vector3f2, quaternionf2);
+        return new AffineTransformation(
+            this.getTranslation().lerp(target.getTranslation(), factor, new Vector3f()),
+            this.getLeftRotation().slerp(target.getLeftRotation(), factor, new Quaternionf()),
+            this.getScale().lerp(target.getScale(), factor, new Vector3f()),
+            this.getRightRotation().slerp(target.getRightRotation(), factor, new Quaternionf())
+        );
     }
 }
 

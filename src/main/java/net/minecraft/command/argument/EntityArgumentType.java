@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.DefaultPermissions;
 import net.minecraft.command.EntitySelector;
 import net.minecraft.command.EntitySelectorReader;
 import net.minecraft.command.argument.serialize.ArgumentSerializer;
@@ -131,7 +132,9 @@ public class EntityArgumentType implements ArgumentType<EntitySelector> {
         if (context.getSource() instanceof CommandSource commandSource) {
             StringReader stringReader = new StringReader(builder.getInput());
             stringReader.setCursor(builder.getStart());
-            EntitySelectorReader entitySelectorReader = new EntitySelectorReader(stringReader, EntitySelectorReader.shouldAllowAtSelectors(commandSource));
+            EntitySelectorReader entitySelectorReader = new EntitySelectorReader(
+                stringReader, commandSource.getPermissions().hasPermission(DefaultPermissions.ENTITY_SELECTORS)
+            );
 
             try {
                 entitySelectorReader.read();

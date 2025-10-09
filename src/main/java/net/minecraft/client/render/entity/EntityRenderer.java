@@ -1,22 +1,16 @@
 package net.minecraft.client.render.entity;
 
-import com.google.common.collect.ImmutableList.Builder;
 import java.util.ArrayList;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.state.EntityDebugInfo;
-import net.minecraft.client.render.entity.state.EntityHitbox;
-import net.minecraft.client.render.entity.state.EntityHitboxAndView;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -250,13 +244,6 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         boolean bl3 = minecraftClient.hasOutline(entity);
         state.outlineColor = bl3 ? ColorHelper.fullAlpha(entity.getTeamColorValue()) : 0;
-        if (minecraftClient.debugHudEntryList.isEntryVisible(DebugHudEntries.ENTITY_HITBOXES) && !state.invisible && !minecraftClient.hasReducedDebugInfo()) {
-            this.updateDebugState(entity, state, tickProgress);
-        } else {
-            state.hitbox = null;
-            state.debugInfo = null;
-        }
-
         state.light = this.getLight(entity, tickProgress);
     }
 
@@ -321,79 +308,6 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
                 }
             }
         }
-    }
-
-    private void updateDebugState(T entity, S state, float tickProgress) {
-        state.hitbox = this.createHitbox(entity, tickProgress, false);
-        if (SharedConstants.SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES) {
-            Entity entity2 = getServerEntity(entity);
-            if (entity2 != null) {
-                Vec3d vec3d = entity2.getVelocity();
-                state.debugInfo = new EntityDebugInfo(
-                    false,
-                    entity2.getX(),
-                    entity2.getY(),
-                    entity2.getZ(),
-                    vec3d.x,
-                    vec3d.y,
-                    vec3d.z,
-                    entity2.getStandingEyeHeight(),
-                    this.createHitbox((T)entity2, 1.0F, true)
-                );
-            } else {
-                state.debugInfo = new EntityDebugInfo(true);
-            }
-        } else {
-            state.debugInfo = null;
-        }
-    }
-
-    private EntityHitboxAndView createHitbox(T entity, float tickProgress, boolean green) {
-        Builder<EntityHitbox> builder = new Builder<>();
-        Box box = entity.getBoundingBox();
-        EntityHitbox entityHitbox;
-        if (green) {
-            entityHitbox = new EntityHitbox(
-                box.minX - entity.getX(),
-                box.minY - entity.getY(),
-                box.minZ - entity.getZ(),
-                box.maxX - entity.getX(),
-                box.maxY - entity.getY(),
-                box.maxZ - entity.getZ(),
-                0.0F,
-                1.0F,
-                0.0F
-            );
-        } else {
-            entityHitbox = new EntityHitbox(
-                box.minX - entity.getX(),
-                box.minY - entity.getY(),
-                box.minZ - entity.getZ(),
-                box.maxX - entity.getX(),
-                box.maxY - entity.getY(),
-                box.maxZ - entity.getZ(),
-                1.0F,
-                1.0F,
-                1.0F
-            );
-        }
-
-        builder.add(entityHitbox);
-        Entity entity2 = entity.getVehicle();
-        if (entity2 != null) {
-            float f = Math.min(entity2.getWidth(), entity.getWidth()) / 2.0F;
-            float g = 0.0625F;
-            Vec3d vec3d = entity2.getPassengerRidingPos(entity).subtract(entity.getEntityPos());
-            EntityHitbox entityHitbox3 = new EntityHitbox(vec3d.x - f, vec3d.y, vec3d.z - f, vec3d.x + f, vec3d.y + 0.0625, vec3d.z + f, 1.0F, 1.0F, 0.0F);
-            builder.add(entityHitbox3);
-        }
-
-        this.appendHitboxes(entity, builder, tickProgress);
-        Vec3d vec3d2 = entity.getRotationVec(tickProgress);
-        return new EntityHitboxAndView(vec3d2.x, vec3d2.y, vec3d2.z, builder.build());
-    }
-
-    protected void appendHitboxes(T entity, Builder<EntityHitbox> builder, float tickProgress) {
     }
 
     @Nullable

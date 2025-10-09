@@ -37,7 +37,6 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.thread.ThreadExecutor;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.LightType;
-import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.SpawnDensityCapper;
 import net.minecraft.world.SpawnHelper;
@@ -103,7 +102,7 @@ public class ServerChunkManager extends ChunkManager {
             LOGGER.error("Failed to create dimension data storage directory", iOException);
         }
 
-        this.persistentStateManager = new PersistentStateManager(new PersistentState.Context(world), path, dataFixer, world.getRegistryManager());
+        this.persistentStateManager = new PersistentStateManager(path, dataFixer, world.getRegistryManager());
         this.ticketManager = this.persistentStateManager.getOrCreate(ChunkTicketManager.STATE_TYPE);
         this.chunkLoadingManager = new ServerChunkLoadingManager(
             world,
@@ -383,7 +382,7 @@ public class ServerChunkManager extends ChunkManager {
         int j = this.world.getGameRules().getInt(GameRules.RANDOM_TICK_SPEED);
         List<SpawnGroup> list;
         if (bl) {
-            boolean bl2 = this.world.getLevelProperties().getTime() % 400L == 0L;
+            boolean bl2 = this.world.getTime() % 400L == 0L;
             list = SpawnHelper.collectSpawnableGroups(info, true, this.spawnMonsters, bl2);
         } else {
             list = List.of();

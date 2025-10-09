@@ -44,7 +44,7 @@ public class SpreadPlayersCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("spreadplayers")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.argument("center", Vec2ArgumentType.vec2())
                         .then(

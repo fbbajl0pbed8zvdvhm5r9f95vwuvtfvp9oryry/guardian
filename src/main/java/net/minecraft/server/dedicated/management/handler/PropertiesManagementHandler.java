@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated.management.handler;
 
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -69,9 +70,9 @@ public interface PropertiesManagementHandler {
 
     int setStatusHeartbeatInterval(int statusHeartbeatInterval, ManagementConnectionId remote);
 
-    int getOperatorUserPermissionLevel();
+    LeveledPermissionPredicate getOperatorUserPermissionLevel();
 
-    int setOperatorUserPermissionLevel(int operatorUserPermissionLevel, ManagementConnectionId remote);
+    LeveledPermissionPredicate setOperatorUserPermissionLevel(LeveledPermissionPredicate operatorUserPermissionLevel, ManagementConnectionId remote);
 
     boolean getHideOnlinePlayers();
 

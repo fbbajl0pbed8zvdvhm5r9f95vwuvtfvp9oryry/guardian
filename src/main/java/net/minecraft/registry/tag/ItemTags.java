@@ -93,6 +93,7 @@ public final class ItemTags {
     public static final TagKey<Item> WOLF_FOOD = of("wolf_food");
     public static final TagKey<Item> CAT_FOOD = of("cat_food");
     public static final TagKey<Item> HORSE_FOOD = of("horse_food");
+    public static final TagKey<Item> ZOMBIE_HORSE_FOOD = of("zombie_horse_food");
     public static final TagKey<Item> HORSE_TEMPT_ITEMS = of("horse_tempt_items");
     public static final TagKey<Item> HARNESSES = of("harnesses");
     public static final TagKey<Item> HAPPY_GHAST_FOOD = of("happy_ghast_food");
@@ -115,6 +116,9 @@ public final class ItemTags {
     public static final TagKey<Item> PARROT_FOOD = of("parrot_food");
     public static final TagKey<Item> PARROT_POISONOUS_FOOD = of("parrot_poisonous_food");
     public static final TagKey<Item> AXOLOTL_FOOD = of("axolotl_food");
+    public static final TagKey<Item> NAUTILUS_BUCKET_FOOD = of("nautilus_bucket_food");
+    public static final TagKey<Item> NAUTILUS_FOOD = of("nautilus_food");
+    public static final TagKey<Item> NAUTILUS_TAMING_ITEMS = of("nautilus_taming_items");
     public static final TagKey<Item> NON_FLAMMABLE_WOOD = of("non_flammable_wood");
     public static final TagKey<Item> BOATS = of("boats");
     public static final TagKey<Item> CHEST_BOATS = of("chest_boats");
@@ -161,6 +165,7 @@ public final class ItemTags {
     public static final TagKey<Item> HOES = of("hoes");
     public static final TagKey<Item> PICKAXES = of("pickaxes");
     public static final TagKey<Item> SHOVELS = of("shovels");
+    public static final TagKey<Item> SPEARS = of("spears");
     public static final TagKey<Item> BREAKS_DECORATED_POTS = of("breaks_decorated_pots");
     public static final TagKey<Item> VILLAGER_PLANTABLE_SEEDS = of("villager_plantable_seeds");
     public static final TagKey<Item> VILLAGER_PICKS_UP = of("villager_picks_up");
@@ -179,7 +184,8 @@ public final class ItemTags {
     public static final TagKey<Item> CHEST_ARMOR_ENCHANTABLE = of("enchantable/chest_armor");
     public static final TagKey<Item> HEAD_ARMOR_ENCHANTABLE = of("enchantable/head_armor");
     public static final TagKey<Item> ARMOR_ENCHANTABLE = of("enchantable/armor");
-    public static final TagKey<Item> SWORD_ENCHANTABLE = of("enchantable/sword");
+    public static final TagKey<Item> MELEE_WEAPON_ENCHANTABLE = of("enchantable/melee_weapon");
+    public static final TagKey<Item> SWEEPING_ENCHANTABLE = of("enchantable/sweeping");
     public static final TagKey<Item> FIRE_ASPECT_ENCHANTABLE = of("enchantable/fire_aspect");
     public static final TagKey<Item> SHARP_WEAPON_ENCHANTABLE = of("enchantable/sharp_weapon");
     public static final TagKey<Item> WEAPON_ENCHANTABLE = of("enchantable/weapon");
@@ -187,6 +193,7 @@ public final class ItemTags {
     public static final TagKey<Item> MINING_LOOT_ENCHANTABLE = of("enchantable/mining_loot");
     public static final TagKey<Item> FISHING_ENCHANTABLE = of("enchantable/fishing");
     public static final TagKey<Item> TRIDENT_ENCHANTABLE = of("enchantable/trident");
+    public static final TagKey<Item> LUNGE_ENCHANTABLE = of("enchantable/lunge");
     public static final TagKey<Item> DURABILITY_ENCHANTABLE = of("enchantable/durability");
     public static final TagKey<Item> BOW_ENCHANTABLE = of("enchantable/bow");
     public static final TagKey<Item> EQUIPPABLE_ENCHANTABLE = of("enchantable/equippable");

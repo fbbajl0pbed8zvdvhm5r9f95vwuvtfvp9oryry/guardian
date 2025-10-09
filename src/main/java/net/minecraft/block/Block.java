@@ -7,6 +7,10 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -153,14 +157,17 @@ public class Block extends AbstractBlock implements ItemConvertible {
      * @see #NO_REDRAW
      * @see #SKIP_BLOCK_ENTITY_REPLACED_CALLBACK
      */
+    @Block.SetBlockStateFlag
     public static final int SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK = 260;
     /**
      * The default setBlockState behavior. Same as {@code NOTIFY_NEIGHBORS | NOTIFY_LISTENERS}.
      */
+    @Block.SetBlockStateFlag
     public static final int NOTIFY_ALL = 3;
     /**
      * Notifies neighbors and listeners, and forces a redraw on clients. Same as {@code NOTIFY_ALL | REDRAW_ON_MAIN_THREAD}
      */
+    @Block.SetBlockStateFlag
     public static final int NOTIFY_ALL_AND_REDRAW = 11;
     /**
      * Used for 'strict' block placement by commands and structures.
@@ -169,6 +176,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
      * @see #SKIP_DROPS
      * @see #FORCE_STATE
      */
+    @Block.SetBlockStateFlag
     public static final int FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS = 816;
     public static final float field_31023 = -1.0F;
     public static final float field_31024 = 0.0F;
@@ -300,7 +308,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
      * @param pos the position of the replaced block state
      * @param flags the bitwise flags for {@link net.minecraft.world.ModifiableWorld#setBlockState(BlockPos, BlockState, int, int)}
      */
-    public static void replace(BlockState state, BlockState newState, WorldAccess world, BlockPos pos, int flags) {
+    public static void replace(BlockState state, BlockState newState, WorldAccess world, BlockPos pos, @Block.SetBlockStateFlag int flags) {
         replace(state, newState, world, pos, flags, 512);
     }
 
@@ -319,7 +327,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
      * @param flags the bitwise flags for {@link net.minecraft.world.ModifiableWorld#setBlockState(BlockPos, BlockState, int, int)}
      * @param maxUpdateDepth the limit for the cascading block updates
      */
-    public static void replace(BlockState state, BlockState newState, WorldAccess world, BlockPos pos, int flags, int maxUpdateDepth) {
+    public static void replace(BlockState state, BlockState newState, WorldAccess world, BlockPos pos, @Block.SetBlockStateFlag int flags, int maxUpdateDepth) {
         if (newState != state) {
             if (newState.isAir()) {
                 if (!world.isClient()) {
@@ -853,6 +861,11 @@ public class Block extends AbstractBlock implements ItemConvertible {
         if (i > 0) {
             this.dropExperience(world, pos, i);
         }
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    public @interface SetBlockStateFlag {
     }
 
     record VoxelShapePair(VoxelShape first, VoxelShape second) {

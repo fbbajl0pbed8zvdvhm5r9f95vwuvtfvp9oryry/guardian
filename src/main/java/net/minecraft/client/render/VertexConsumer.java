@@ -49,6 +49,18 @@ public interface VertexConsumer {
     VertexConsumer color(int red, int green, int blue, int alpha);
 
     /**
+     * Specifies the {@linkplain VertexFormats#COLOR_ELEMENT
+     * color element} of the current vertex.
+     * 
+     * @throws IllegalStateException if this consumer is not currently
+     * accepting a color element or if a color has been set in {@link
+     * #fixedColor}.
+     * 
+     * @return this consumer, for chaining
+     */
+    VertexConsumer color(int argb);
+
+    /**
      * Specifies the {@linkplain VertexFormats#TEXTURE_ELEMENT
      * texture element} of the current vertex.
      * 
@@ -92,6 +104,8 @@ public interface VertexConsumer {
      */
     VertexConsumer normal(float x, float y, float z);
 
+    VertexConsumer method_75298(float f);
+
     /**
      * Specifies the
      * {@linkplain VertexFormats#POSITION_ELEMENT position},
@@ -126,20 +140,6 @@ public interface VertexConsumer {
      */
     default VertexConsumer color(float red, float green, float blue, float alpha) {
         return this.color((int)(red * 255.0F), (int)(green * 255.0F), (int)(blue * 255.0F), (int)(alpha * 255.0F));
-    }
-
-    /**
-     * Specifies the {@linkplain VertexFormats#COLOR_ELEMENT
-     * color element} of the current vertex.
-     * 
-     * @throws IllegalStateException if this consumer is not currently
-     * accepting a color element or if a color has been set in {@link
-     * #fixedColor}.
-     * 
-     * @return this consumer, for chaining
-     */
-    default VertexConsumer color(int argb) {
-        return this.color(ColorHelper.getRed(argb), ColorHelper.getGreen(argb), ColorHelper.getBlue(argb), ColorHelper.getAlpha(argb));
     }
 
     /**

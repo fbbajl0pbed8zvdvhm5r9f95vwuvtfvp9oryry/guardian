@@ -44,6 +44,7 @@ import net.minecraft.entity.mob.WitchEntity;
 import net.minecraft.entity.mob.ZoglinEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.mob.ZombieHorseEntity;
+import net.minecraft.entity.mob.ZombieNautilusEntity;
 import net.minecraft.entity.mob.ZombifiedPiglinEntity;
 import net.minecraft.entity.passive.AbstractDonkeyEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
@@ -66,6 +67,7 @@ import net.minecraft.entity.passive.GoatEntity;
 import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.LlamaEntity;
+import net.minecraft.entity.passive.NautilusEntity;
 import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.passive.PandaEntity;
 import net.minecraft.entity.passive.ParrotEntity;
@@ -133,6 +135,7 @@ public class DefaultAttributeRegistry {
         .put(EntityType.MANNEQUIN, LivingEntity.createLivingAttributes().build())
         .put(EntityType.MOOSHROOM, CowEntity.createCowAttributes().build())
         .put(EntityType.MULE, AbstractDonkeyEntity.createAbstractDonkeyAttributes().build())
+        .put(EntityType.NAUTILUS, NautilusEntity.createNautilusAttributes().build())
         .put(EntityType.OCELOT, OcelotEntity.createOcelotAttributes().build())
         .put(EntityType.PANDA, PandaEntity.createPandaAttributes().build())
         .put(EntityType.PARROT, ParrotEntity.createParrotAttributes().build())
@@ -175,6 +178,7 @@ public class DefaultAttributeRegistry {
         .put(EntityType.ZOGLIN, ZoglinEntity.createZoglinAttributes().build())
         .put(EntityType.ZOMBIE, ZombieEntity.createZombieAttributes().build())
         .put(EntityType.ZOMBIE_HORSE, ZombieHorseEntity.createZombieHorseAttributes().build())
+        .put(EntityType.ZOMBIE_NAUTILUS, ZombieNautilusEntity.createZombieNautilusAttributes().build())
         .put(EntityType.ZOMBIE_VILLAGER, ZombieEntity.createZombieAttributes().build())
         .put(EntityType.ZOMBIFIED_PIGLIN, ZombifiedPiglinEntity.createZombifiedPiglinAttributes().build())
         .build();

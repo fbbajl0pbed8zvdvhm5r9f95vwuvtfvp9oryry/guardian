@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.DefaultPermissions;
 import net.minecraft.command.EntitySelector;
 import net.minecraft.command.EntitySelectorReader;
 import net.minecraft.command.argument.serialize.ArgumentSerializer;
@@ -32,7 +33,9 @@ public class ScoreHolderArgumentType implements ArgumentType<ScoreHolderArgument
     public static final SuggestionProvider<ServerCommandSource> SUGGESTION_PROVIDER = (context, builder) -> {
         StringReader stringReader = new StringReader(builder.getInput());
         stringReader.setCursor(builder.getStart());
-        EntitySelectorReader entitySelectorReader = new EntitySelectorReader(stringReader, EntitySelectorReader.shouldAllowAtSelectors(context.getSource()));
+        EntitySelectorReader entitySelectorReader = new EntitySelectorReader(
+            stringReader, context.getSource().getPermissions().hasPermission(DefaultPermissions.ENTITY_SELECTORS)
+        );
 
         try {
             entitySelectorReader.read();

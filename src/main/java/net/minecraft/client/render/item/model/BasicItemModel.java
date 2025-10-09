@@ -128,7 +128,7 @@ public class BasicItemModel implements ItemModel {
             Baker baker = context.blockModelBaker();
             BakedSimpleModel bakedSimpleModel = baker.getModel(this.model);
             ModelTextures modelTextures = bakedSimpleModel.getTextures();
-            List<BakedQuad> list = bakedSimpleModel.bakeGeometry(modelTextures, baker, ModelRotation.X0_Y0).getAllQuads();
+            List<BakedQuad> list = bakedSimpleModel.bakeGeometry(modelTextures, baker, ModelRotation.field_63619).getAllQuads();
             ModelSettings modelSettings = ModelSettings.resolveSettings(baker, bakedSimpleModel, modelTextures);
             return new BasicItemModel(this.tints, list, modelSettings);
         }

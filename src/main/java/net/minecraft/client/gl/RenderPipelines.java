@@ -85,12 +85,13 @@ public class RenderPipelines {
         .withFragmentShader("core/rendertype_lines")
         .withBlend(BlendFunction.TRANSLUCENT)
         .withCull(false)
-        .withVertexFormat(VertexFormats.POSITION_COLOR_NORMAL, VertexFormat.DrawMode.LINES)
+        .withVertexFormat(VertexFormats.POSITION_COLOR_NORMAL_LINE_WIDTH, VertexFormat.DrawMode.LINES)
         .buildSnippet();
     private static final RenderPipeline.Snippet POSITION_COLOR_SNIPPET = RenderPipeline.builder(TRANSFORMS_AND_PROJECTION_SNIPPET)
         .withVertexShader("core/position_color")
         .withFragmentShader("core/position_color")
         .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthWrite(false)
         .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet PARTICLE_SNIPPET = RenderPipeline.builder(TRANSFORMS_PROJECTION_FOG_SNIPPET)
@@ -139,14 +140,15 @@ public class RenderPipelines {
     public static final RenderPipeline WIREFRAME = register(
         RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/wireframe").withPolygonMode(PolygonMode.WIREFRAME).build()
     );
-    public static final RenderPipeline CUTOUT_MIPPED = register(
-        RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/cutout_mipped").withShaderDefine("ALPHA_CUTOUT", 0.5F).build()
-    );
     public static final RenderPipeline CUTOUT = register(
-        RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/cutout").withShaderDefine("ALPHA_CUTOUT", 0.1F).build()
+        RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/cutout").withShaderDefine("ALPHA_CUTOUT", 0.5F).build()
     );
     public static final RenderPipeline TRANSLUCENT = register(
-        RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/translucent").withBlend(BlendFunction.TRANSLUCENT).build()
+        RenderPipeline.builder(TERRAIN_SNIPPET)
+            .withLocation("pipeline/translucent")
+            .withBlend(BlendFunction.TRANSLUCENT)
+            .withShaderDefine("ALPHA_CUTOUT", 0.01F)
+            .build()
     );
     public static final RenderPipeline TRIPWIRE = register(
         RenderPipeline.builder(TERRAIN_SNIPPET)
@@ -530,26 +532,17 @@ public class RenderPipelines {
     public static final RenderPipeline SECOND_BLOCK_OUTLINE = register(
         RenderPipeline.builder(RENDERTYPE_LINES_SNIPPET).withLocation("pipeline/secondary_block_outline").withDepthWrite(false).build()
     );
-    public static final RenderPipeline LINE_STRIP = register(
-        RenderPipeline.builder(RENDERTYPE_LINES_SNIPPET)
-            .withLocation("pipeline/line_strip")
-            .withVertexFormat(VertexFormats.POSITION_COLOR_NORMAL, VertexFormat.DrawMode.LINE_STRIP)
-            .build()
-    );
-    public static final RenderPipeline DEBUG_LINE_STRIP = register(
+    public static final RenderPipeline field_63575 = register(
         RenderPipeline.builder(TRANSFORMS_AND_PROJECTION_SNIPPET)
-            .withLocation("pipeline/debug_line_strip")
-            .withVertexShader("core/position_color")
+            .withLocation("pipeline/debug_points")
+            .withVertexShader("core/debug_point")
             .withFragmentShader("core/position_color")
             .withCull(false)
-            .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.DEBUG_LINE_STRIP)
+            .withVertexFormat(VertexFormats.POSITION_COLOR_LINE_WIDTH, VertexFormat.DrawMode.POINTS)
             .build()
     );
     public static final RenderPipeline DEBUG_FILLED_BOX = register(
-        RenderPipeline.builder(POSITION_COLOR_SNIPPET)
-            .withLocation("pipeline/debug_filled_box")
-            .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.TRIANGLE_STRIP)
-            .build()
+        RenderPipeline.builder(POSITION_COLOR_SNIPPET).withLocation("pipeline/debug_filled_box").build()
     );
     public static final RenderPipeline DEBUG_QUADS = register(
         RenderPipeline.builder(POSITION_COLOR_SNIPPET).withLocation("pipeline/debug_quads").withCull(false).build()
@@ -560,12 +553,6 @@ public class RenderPipelines {
             .withCull(false)
             .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.TRIANGLE_FAN)
             .build()
-    );
-    public static final RenderPipeline DEBUG_STRUCTURE_QUADS = register(
-        RenderPipeline.builder(POSITION_COLOR_SNIPPET).withLocation("pipeline/debug_structure_quads").withCull(false).withDepthWrite(false).build()
-    );
-    public static final RenderPipeline DEBUG_SECTION_QUADS = register(
-        RenderPipeline.builder(POSITION_COLOR_SNIPPET).withLocation("pipeline/debug_section_quads").build()
     );
     public static final RenderPipeline RENDERTYPE_WORLD_BORDER = register(
         RenderPipeline.builder(TRANSFORMS_AND_PROJECTION_SNIPPET)

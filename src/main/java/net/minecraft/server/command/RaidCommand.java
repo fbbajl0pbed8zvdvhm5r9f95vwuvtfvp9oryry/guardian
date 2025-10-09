@@ -27,7 +27,7 @@ public class RaidCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
         dispatcher.register(
             CommandManager.literal("raid")
-                .requires(CommandManager.requirePermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.ADMINS_CHECK))
                 .then(
                     CommandManager.literal("start")
                         .then(

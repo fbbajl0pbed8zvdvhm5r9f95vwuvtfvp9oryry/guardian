@@ -10,21 +10,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientChunkManager;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.debug.DebugDataStore;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.world.debug.gizmo.TextGizmo;
 
 @Environment(EnvType.CLIENT)
 public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
@@ -39,15 +39,13 @@ public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
-        double d = Util.getMeasuringTimeNano();
-        if (d - this.lastUpdateTime > 3.0E9) {
-            this.lastUpdateTime = d;
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+        double e = Util.getMeasuringTimeNano();
+        if (e - this.lastUpdateTime > 3.0E9) {
+            this.lastUpdateTime = e;
             IntegratedServer integratedServer = this.client.getServer();
             if (integratedServer != null) {
-                this.loadingData = new ChunkLoadingDebugRenderer.ChunkLoadingStatus(integratedServer, cameraX, cameraZ);
+                this.loadingData = new ChunkLoadingDebugRenderer.ChunkLoadingStatus(integratedServer, d, cameraY);
             } else {
                 this.loadingData = null;
             }
@@ -55,7 +53,7 @@ public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
 
         if (this.loadingData != null) {
             Map<ChunkPos, String> map = this.loadingData.serverStates.getNow(null);
-            double e = this.client.gameRenderer.getCamera().getPos().y * 0.85;
+            double f = this.client.gameRenderer.getCamera().getCameraPos().y * 0.85;
 
             for (Entry<ChunkPos, String> entry : this.loadingData.clientStates.entrySet()) {
                 ChunkPos chunkPos = entry.getKey();
@@ -68,19 +66,12 @@ public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
                 int i = 0;
 
                 for (String string2 : strings) {
-                    DebugRenderer.drawString(
-                        matrices,
-                        vertexConsumers,
-                        string2,
-                        ChunkSectionPos.getOffsetPos(chunkPos.x, 8),
-                        e + i,
-                        ChunkSectionPos.getOffsetPos(chunkPos.z, 8),
-                        Colors.WHITE,
-                        0.15F,
-                        true,
-                        0.0F,
-                        true
-                    );
+                    GizmoDrawing.text(
+                            string2,
+                            new Vec3d(ChunkSectionPos.getOffsetPos(chunkPos.x, 8), f + i, ChunkSectionPos.getOffsetPos(chunkPos.z, 8)),
+                            TextGizmo.Style.left().scaled(2.4F)
+                        )
+                        .ignoreOcclusion();
                     i -= 2;
                 }
             }

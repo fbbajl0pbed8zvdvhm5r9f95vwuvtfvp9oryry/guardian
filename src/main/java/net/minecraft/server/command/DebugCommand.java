@@ -22,6 +22,7 @@ import net.minecraft.command.ExecutionFlags;
 import net.minecraft.command.Frame;
 import net.minecraft.command.ReturnValueConsumer;
 import net.minecraft.command.argument.CommandFunctionArgumentType;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.function.CommandFunction;
 import net.minecraft.server.function.MacroException;
@@ -46,12 +47,12 @@ public class DebugCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("debug")
-                .requires(CommandManager.requirePermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.ADMINS_CHECK))
                 .then(CommandManager.literal("start").executes(context -> executeStart(context.getSource())))
                 .then(CommandManager.literal("stop").executes(context -> executeStop(context.getSource())))
                 .then(
                     CommandManager.literal("function")
-                        .requires(CommandManager.requirePermissionLevel(3))
+                        .requires(CommandManager.requirePermissionLevel(CommandManager.ADMINS_CHECK))
                         .then(
                             CommandManager.argument("name", CommandFunctionArgumentType.commandFunction())
                                 .suggests(FunctionCommand.SUGGESTION_PROVIDER)
@@ -121,7 +122,8 @@ public class DebugCommand {
 
                 for (final CommandFunction<ServerCommandSource> commandFunction : collection) {
                     try {
-                        ServerCommandSource serverCommandSource2 = serverCommandSource.withOutput(tracer).withMaxLevel(2);
+                        ServerCommandSource serverCommandSource2 = serverCommandSource.withOutput(tracer)
+                            .withAdditionalPermissions(LeveledPermissionPredicate.GAMEMASTERS);
                         Procedure<ServerCommandSource> procedure = commandFunction.withMacroReplaced(null, commandDispatcher);
                         executionControl.enqueueAction(
                             (new CommandFunctionAction<ServerCommandSource>(procedure, ReturnValueConsumer.EMPTY, false) {

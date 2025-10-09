@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.entity.render.state.Lancing;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -13,9 +14,11 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Easing;
 import net.minecraft.util.math.MathHelper;
 
 /**
@@ -203,22 +206,24 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         if (bipedEntityRenderState.isUsingItem) {
             boolean bl3 = bipedEntityRenderState.activeHand == Hand.MAIN_HAND;
             if (bl3 == bl2) {
-                this.positionRightArm(bipedEntityRenderState, armPose2);
+                this.positionRightArm(bipedEntityRenderState);
+                this.positionLeftArm(bipedEntityRenderState);
             } else {
-                this.positionLeftArm(bipedEntityRenderState, armPose);
+                this.positionLeftArm(bipedEntityRenderState);
+                this.positionRightArm(bipedEntityRenderState);
             }
         } else {
             boolean bl4 = bl2 ? armPose.isTwoHanded() : armPose2.isTwoHanded();
             if (bl2 != bl4) {
-                this.positionLeftArm(bipedEntityRenderState, armPose);
-                this.positionRightArm(bipedEntityRenderState, armPose2);
+                this.positionLeftArm(bipedEntityRenderState);
+                this.positionRightArm(bipedEntityRenderState);
             } else {
-                this.positionRightArm(bipedEntityRenderState, armPose2);
-                this.positionLeftArm(bipedEntityRenderState, armPose);
+                this.positionRightArm(bipedEntityRenderState);
+                this.positionLeftArm(bipedEntityRenderState);
             }
         }
 
-        this.animateArms(bipedEntityRenderState, bipedEntityRenderState.age);
+        this.animateArms(bipedEntityRenderState);
         if (bipedEntityRenderState.isInSneakingPose) {
             this.body.pitch = 0.5F;
             this.rightArm.pitch += 0.4F;
@@ -242,8 +247,14 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         if (f > 0.0F) {
             float i = g % 26.0F;
             Arm arm = bipedEntityRenderState.preferredArm;
-            float j = arm == Arm.RIGHT && bipedEntityRenderState.handSwingProgress > 0.0F ? 0.0F : f;
-            float k = arm == Arm.LEFT && bipedEntityRenderState.handSwingProgress > 0.0F ? 0.0F : f;
+            float j = bipedEntityRenderState.rightArmPose != BipedEntityModel.ArmPose.SPEAR
+                    && (arm != Arm.RIGHT || !(bipedEntityRenderState.handSwingProgress > 0.0F))
+                ? f
+                : 0.0F;
+            float k = bipedEntityRenderState.leftArmPose != BipedEntityModel.ArmPose.SPEAR
+                    && (arm != Arm.LEFT || !(bipedEntityRenderState.handSwingProgress > 0.0F))
+                ? f
+                : 0.0F;
             if (!bipedEntityRenderState.isUsingItem) {
                 if (i < 14.0F) {
                     this.leftArm.pitch = MathHelper.lerpAngleRadians(k, this.leftArm.pitch, 0.0F);
@@ -280,8 +291,8 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         }
     }
 
-    private void positionRightArm(T state, BipedEntityModel.ArmPose armPose) {
-        switch (armPose) {
+    private void positionRightArm(T state) {
+        switch (state.rightArmPose) {
             case EMPTY:
                 this.rightArm.yaw = 0.0F;
                 break;
@@ -298,7 +309,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
                 this.rightArm.pitch = (float) (-Math.PI / 2) + this.head.pitch;
                 this.leftArm.pitch = (float) (-Math.PI / 2) + this.head.pitch;
                 break;
-            case THROW_SPEAR:
+            case THROW_TRIDENT:
                 this.rightArm.pitch = this.rightArm.pitch * 0.5F - (float) Math.PI;
                 this.rightArm.yaw = 0.0F;
                 break;
@@ -319,11 +330,14 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
             case BRUSH:
                 this.rightArm.pitch = this.rightArm.pitch * 0.5F - (float) (Math.PI / 5);
                 this.rightArm.yaw = 0.0F;
+                break;
+            case SPEAR:
+                Lancing.positionArmForSpear(this.rightArm, this.head, true, state.getItemStackForArm(Arm.RIGHT), state);
         }
     }
 
-    private void positionLeftArm(T state, BipedEntityModel.ArmPose armPose) {
-        switch (armPose) {
+    private void positionLeftArm(T state) {
+        switch (state.leftArmPose) {
             case EMPTY:
                 this.leftArm.yaw = 0.0F;
                 break;
@@ -340,7 +354,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
                 this.rightArm.pitch = (float) (-Math.PI / 2) + this.head.pitch;
                 this.leftArm.pitch = (float) (-Math.PI / 2) + this.head.pitch;
                 break;
-            case THROW_SPEAR:
+            case THROW_TRIDENT:
                 this.leftArm.pitch = this.leftArm.pitch * 0.5F - (float) Math.PI;
                 this.leftArm.yaw = 0.0F;
                 break;
@@ -361,6 +375,9 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
             case BRUSH:
                 this.leftArm.pitch = this.leftArm.pitch * 0.5F - (float) (Math.PI / 5);
                 this.leftArm.yaw = 0.0F;
+                break;
+            case SPEAR:
+                Lancing.positionArmForSpear(this.leftArm, this.head, false, state.getItemStackForArm(Arm.LEFT), state);
         }
     }
 
@@ -369,34 +386,37 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         arm.yaw = (rightArm ? -30.0F : 30.0F) * (float) (Math.PI / 180.0) + MathHelper.clamp(this.head.yaw, (float) (-Math.PI / 6), (float) (Math.PI / 6));
     }
 
-    protected void animateArms(T state, float animationProgress) {
-        float f = state.handSwingProgress;
+    protected void animateArms(T bipedEntityRenderState) {
+        float f = bipedEntityRenderState.handSwingProgress;
         if (!(f <= 0.0F)) {
-            Arm arm = state.preferredArm;
-            ModelPart modelPart = this.getArm(arm);
-            float g = f;
-            this.body.yaw = MathHelper.sin(MathHelper.sqrt(g) * (float) (Math.PI * 2)) * 0.2F;
-            if (arm == Arm.LEFT) {
+            this.body.yaw = MathHelper.sin(MathHelper.sqrt(f) * (float) (Math.PI * 2)) * 0.2F;
+            if (bipedEntityRenderState.preferredArm == Arm.LEFT) {
                 this.body.yaw *= -1.0F;
             }
 
-            float h = state.ageScale;
-            this.rightArm.originZ = MathHelper.sin(this.body.yaw) * 5.0F * h;
-            this.rightArm.originX = -MathHelper.cos(this.body.yaw) * 5.0F * h;
-            this.leftArm.originZ = -MathHelper.sin(this.body.yaw) * 5.0F * h;
-            this.leftArm.originX = MathHelper.cos(this.body.yaw) * 5.0F * h;
+            float g = bipedEntityRenderState.ageScale;
+            this.rightArm.originZ = MathHelper.sin(this.body.yaw) * 5.0F * g;
+            this.rightArm.originX = -MathHelper.cos(this.body.yaw) * 5.0F * g;
+            this.leftArm.originZ = -MathHelper.sin(this.body.yaw) * 5.0F * g;
+            this.leftArm.originX = MathHelper.cos(this.body.yaw) * 5.0F * g;
             this.rightArm.yaw = this.rightArm.yaw + this.body.yaw;
             this.leftArm.yaw = this.leftArm.yaw + this.body.yaw;
             this.leftArm.pitch = this.leftArm.pitch + this.body.yaw;
-            g = 1.0F - f;
-            g *= g;
-            g *= g;
-            g = 1.0F - g;
-            float i = MathHelper.sin(g * (float) Math.PI);
-            float j = MathHelper.sin(f * (float) Math.PI) * -(this.head.pitch - 0.7F) * 0.75F;
-            modelPart.pitch -= i * 1.2F + j;
-            modelPart.yaw = modelPart.yaw + this.body.yaw * 2.0F;
-            modelPart.roll = modelPart.roll + MathHelper.sin(f * (float) Math.PI) * -0.4F;
+            switch (bipedEntityRenderState.swingAnimationType) {
+                case WHACK:
+                    float h = Easing.method_75045(f);
+                    float i = MathHelper.sin(h * (float) Math.PI);
+                    float j = MathHelper.sin(f * (float) Math.PI) * -(this.head.pitch - 0.7F) * 0.75F;
+                    ModelPart modelPart = this.getArm(bipedEntityRenderState.preferredArm);
+                    modelPart.pitch -= i * 1.2F + j;
+                    modelPart.yaw = modelPart.yaw + this.body.yaw * 2.0F;
+                    modelPart.roll = modelPart.roll + MathHelper.sin(f * (float) Math.PI) * -0.4F;
+                case NONE:
+                default:
+                    break;
+                case STAB:
+                    Lancing.method_75393(this, bipedEntityRenderState);
+            }
         }
     }
 
@@ -434,12 +454,18 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         ITEM(false),
         BLOCK(false),
         BOW_AND_ARROW(true),
-        THROW_SPEAR(false),
+        THROW_TRIDENT(false),
         CROSSBOW_CHARGE(true),
         CROSSBOW_HOLD(true),
         SPYGLASS(false),
         TOOT_HORN(false),
-        BRUSH(false);
+        BRUSH(false),
+        SPEAR(false) {
+            @Override
+            public void method_75382(MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
+                Lancing.method_75392(matrixStack, f, arm, itemStack);
+            }
+        };
 
         private final boolean twoHanded;
 
@@ -449,6 +475,9 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
 
         public boolean isTwoHanded() {
             return this.twoHanded;
+        }
+
+        public void method_75382(MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
         }
     }
 }

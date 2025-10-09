@@ -32,6 +32,7 @@ public class GlConst {
     public static final int GL_TRIANGLE_STRIP = 5;
     public static final int GL_TRIANGLE_FAN = 6;
     public static final int GL_TRIANGLES = 4;
+    public static final int GL_POINTS = 0;
     public static final int GL_WRITE_ONLY = 35001;
     public static final int GL_READ_ONLY = 35000;
     public static final int GL_READ_WRITE = 35002;
@@ -205,9 +206,9 @@ public class GlConst {
     public static int toGl(VertexFormat.DrawMode drawMode) {
         return switch (drawMode) {
             case LINES -> GL_TRIANGLES;
-            case LINE_STRIP -> GL_TRIANGLE_STRIP;
             case DEBUG_LINES -> GL_LINES;
             case DEBUG_LINE_STRIP -> GL_LINE_STRIP;
+            case POINTS -> 0;
             case TRIANGLES -> GL_TRIANGLES;
             case TRIANGLE_STRIP -> GL_TRIANGLE_STRIP;
             case TRIANGLE_FAN -> GL_TRIANGLE_FAN;
@@ -284,7 +285,7 @@ public class GlConst {
         };
     }
 
-    public static int bufferUsageToGlFlag(int usage) {
+    public static int bufferUsageToGlFlag(@GpuBuffer.class_12113 int usage) {
         int i = 0;
         if ((usage & GpuBuffer.USAGE_MAP_READ) != 0) {
             i |= ARBBufferStorage.GL_MAP_PERSISTENT_BIT | GL30.GL_MAP_READ_BIT;
@@ -305,7 +306,7 @@ public class GlConst {
         return i;
     }
 
-    public static int bufferUsageToGlEnum(int usage) {
+    public static int bufferUsageToGlEnum(@GpuBuffer.class_12113 int usage) {
         boolean bl = (usage & GpuBuffer.USAGE_HINT_CLIENT_STORAGE) != 0;
         if ((usage & GpuBuffer.USAGE_MAP_WRITE) != 0) {
             return bl ? GL_STREAM_DRAW : GL_STATIC_DRAW;

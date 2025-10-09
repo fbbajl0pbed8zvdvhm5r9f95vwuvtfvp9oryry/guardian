@@ -53,11 +53,12 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
             ItemStack itemStack = this.getStack();
             if (!itemStack.isEmpty()) {
                 this.emptyStack();
-                Vec3d vec3d = Vec3d.add(blockPos, 0.5, 1.01, 0.5).addRandom(this.world.random, 0.7F);
+                Vec3d vec3d = Vec3d.add(blockPos, 0.5, 1.01, 0.5).addHorizontalRandom(this.world.random, 0.7F);
                 ItemStack itemStack2 = itemStack.copy();
                 ItemEntity itemEntity = new ItemEntity(this.world, vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack2);
                 itemEntity.setToDefaultPickupDelay();
                 this.world.spawnEntity(itemEntity);
+                this.onManagerChange();
             }
         }
     }

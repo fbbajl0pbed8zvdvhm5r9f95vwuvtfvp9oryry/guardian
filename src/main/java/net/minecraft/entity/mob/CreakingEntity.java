@@ -342,23 +342,6 @@ public class CreakingEntity extends HostileEntity {
     }
 
     @Override
-    protected boolean canAddPassenger(Entity passenger) {
-        return !this.isTransient() && super.canAddPassenger(passenger);
-    }
-
-    @Override
-    protected boolean couldAcceptPassenger() {
-        return !this.isTransient() && super.couldAcceptPassenger();
-    }
-
-    @Override
-    protected void addPassenger(Entity passenger) {
-        if (this.isTransient()) {
-            throw new IllegalStateException("Should never addPassenger without checking couldAcceptPassenger()");
-        }
-    }
-
-    @Override
     public boolean canUsePortals(boolean allowVehicles) {
         return !this.isTransient() && super.canUsePortals(allowVehicles);
     }

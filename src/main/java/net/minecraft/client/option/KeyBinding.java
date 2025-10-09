@@ -29,6 +29,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     protected InputUtil.Key boundKey;
     private boolean pressed;
     private int timesPressed;
+    private final int field_63464;
 
     public static void onKeyPressed(InputUtil.Key key) {
         forAllKeyBinds(key, keyx -> keyx.timesPressed++);
@@ -91,11 +92,16 @@ public class KeyBinding implements Comparable<KeyBinding> {
         this(id, InputUtil.Type.KEYSYM, code, category);
     }
 
-    public KeyBinding(String id, InputUtil.Type type, int code, KeyBinding.Category category) {
+    public KeyBinding(String string, InputUtil.Type type, int i, KeyBinding.Category category) {
+        this(string, type, i, category, 0);
+    }
+
+    public KeyBinding(String id, InputUtil.Type type, int code, KeyBinding.Category category, int i) {
         this.id = id;
         this.boundKey = type.createFromCode(code);
         this.defaultKey = this.boundKey;
         this.category = category;
+        this.field_63464 = i;
         KEYS_BY_ID.put(id, this);
         this.registerBinding(this.boundKey);
     }
@@ -167,9 +173,13 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     public int compareTo(KeyBinding keyBinding) {
-        return this.category == keyBinding.category
-            ? I18n.translate(this.id).compareTo(I18n.translate(keyBinding.id))
-            : Integer.compare(KeyBinding.Category.CATEGORIES.indexOf(this.category), KeyBinding.Category.CATEGORIES.indexOf(keyBinding.category));
+        if (this.category == keyBinding.category) {
+            return this.field_63464 == keyBinding.field_63464
+                ? I18n.translate(this.id).compareTo(I18n.translate(keyBinding.id))
+                : Integer.compare(this.field_63464, keyBinding.field_63464);
+        } else {
+            return Integer.compare(KeyBinding.Category.CATEGORIES.indexOf(this.category), KeyBinding.Category.CATEGORIES.indexOf(keyBinding.category));
+        }
     }
 
     public static Supplier<Text> getLocalizedName(String id) {
@@ -230,6 +240,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
         public static final KeyBinding.Category INVENTORY = create("inventory");
         public static final KeyBinding.Category CREATIVE = create("creative");
         public static final KeyBinding.Category SPECTATOR = create("spectator");
+        public static final KeyBinding.Category DEBUG = create("debug");
 
         private static KeyBinding.Category create(String name) {
             return create(Identifier.ofVanilla(name));

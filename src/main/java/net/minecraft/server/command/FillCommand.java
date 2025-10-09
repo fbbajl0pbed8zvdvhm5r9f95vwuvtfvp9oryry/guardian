@@ -37,7 +37,7 @@ public class FillCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
         dispatcher.register(
             CommandManager.literal("fill")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.argument("from", BlockPosArgumentType.blockPos())
                         .then(

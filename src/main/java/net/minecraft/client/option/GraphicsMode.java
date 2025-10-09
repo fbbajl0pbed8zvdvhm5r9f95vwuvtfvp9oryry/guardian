@@ -1,49 +1,106 @@
 package net.minecraft.client.option;
 
-import java.util.function.IntFunction;
+import com.mojang.serialization.Codec;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.TranslatableOption;
-import net.minecraft.util.function.ValueLists;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.option.GameOptionsScreen;
+import net.minecraft.client.render.ChunkBuilderMode;
+import net.minecraft.particle.ParticlesMode;
+import net.minecraft.util.StringIdentifiable;
 
 @Environment(EnvType.CLIENT)
-public enum GraphicsMode implements TranslatableOption {
-    FAST(0, "options.graphics.fast"),
-    FANCY(1, "options.graphics.fancy"),
-    FABULOUS(2, "options.graphics.fabulous");
+public enum GraphicsMode implements StringIdentifiable {
+    FAST("fast", "options.graphics.fast"),
+    FANCY("fancy", "options.graphics.fancy"),
+    FABULOUS("fabulous", "options.graphics.fabulous"),
+    CUSTOM("custom", "options.graphics.custom");
 
-    private static final IntFunction<GraphicsMode> BY_ID = ValueLists.createIndexToValueFunction(
-        GraphicsMode::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
-    );
-    private final int id;
+    private final String naem;
     private final String translationKey;
+    public static final Codec<GraphicsMode> CODEC = StringIdentifiable.createCodec(GraphicsMode::values);
 
-    GraphicsMode(final int id, final String translationKey) {
-        this.id = id;
+    GraphicsMode(final String name, final String translationKey) {
+        this.naem = name;
         this.translationKey = translationKey;
     }
 
     @Override
-    public int getId() {
-        return this.id;
+    public String asString() {
+        return this.naem;
     }
 
-    @Override
     public String getTranslationKey() {
         return this.translationKey;
     }
 
-    @Override
-    public String toString() {
-        return switch (this) {
-            case FAST -> "fast";
-            case FANCY -> "fancy";
-            case FABULOUS -> "fabulous";
-        };
+    public void apply(MinecraftClient client) {
+        GameOptionsScreen gameOptionsScreen = client.currentScreen instanceof GameOptionsScreen ? (GameOptionsScreen)client.currentScreen : null;
+        switch (this) {
+            case FAST:
+                int i = 8;
+                this.applyOption(gameOptionsScreen, client.options.getBiomeBlendRadius(), 1);
+                this.applyOption(gameOptionsScreen, client.options.getViewDistance(), 8);
+                this.applyOption(gameOptionsScreen, client.options.getChunkBuilderMode(), ChunkBuilderMode.NONE);
+                this.applyOption(gameOptionsScreen, client.options.getSimulationDistance(), 6);
+                this.applyOption(gameOptionsScreen, client.options.getAo(), false);
+                this.applyOption(gameOptionsScreen, client.options.getCloudRenderMode(), CloudRenderMode.FAST);
+                this.applyOption(gameOptionsScreen, client.options.getParticles(), ParticlesMode.DECREASED);
+                this.applyOption(gameOptionsScreen, client.options.getMipmapLevels(), 2);
+                this.applyOption(gameOptionsScreen, client.options.getEntityShadows(), false);
+                this.applyOption(gameOptionsScreen, client.options.getEntityDistanceScaling(), 0.75);
+                this.applyOption(gameOptionsScreen, client.options.getMenuBackgroundBlurriness(), 2);
+                this.applyOption(gameOptionsScreen, client.options.getCloudRenderDistance(), 32);
+                this.applyOption(gameOptionsScreen, client.options.getCutoutLeaves(), true);
+                this.applyOption(gameOptionsScreen, client.options.getImprovedTransparency(), false);
+                this.applyOption(gameOptionsScreen, client.options.getWeatherRadius(), 5);
+                break;
+            case FANCY:
+                int j = 16;
+                this.applyOption(gameOptionsScreen, client.options.getBiomeBlendRadius(), 2);
+                this.applyOption(gameOptionsScreen, client.options.getViewDistance(), 16);
+                this.applyOption(gameOptionsScreen, client.options.getChunkBuilderMode(), ChunkBuilderMode.PLAYER_AFFECTED);
+                this.applyOption(gameOptionsScreen, client.options.getSimulationDistance(), 12);
+                this.applyOption(gameOptionsScreen, client.options.getAo(), true);
+                this.applyOption(gameOptionsScreen, client.options.getCloudRenderMode(), CloudRenderMode.FANCY);
+                this.applyOption(gameOptionsScreen, client.options.getParticles(), ParticlesMode.ALL);
+                this.applyOption(gameOptionsScreen, client.options.getMipmapLevels(), 4);
+                this.applyOption(gameOptionsScreen, client.options.getEntityShadows(), true);
+                this.applyOption(gameOptionsScreen, client.options.getEntityDistanceScaling(), 1.0);
+                this.applyOption(gameOptionsScreen, client.options.getMenuBackgroundBlurriness(), 5);
+                this.applyOption(gameOptionsScreen, client.options.getCloudRenderDistance(), 64);
+                this.applyOption(gameOptionsScreen, client.options.getCutoutLeaves(), true);
+                this.applyOption(gameOptionsScreen, client.options.getImprovedTransparency(), false);
+                this.applyOption(gameOptionsScreen, client.options.getWeatherRadius(), 10);
+                break;
+            case FABULOUS:
+                int k = 32;
+                this.applyOption(gameOptionsScreen, client.options.getBiomeBlendRadius(), 2);
+                this.applyOption(gameOptionsScreen, client.options.getViewDistance(), 32);
+                this.applyOption(gameOptionsScreen, client.options.getChunkBuilderMode(), ChunkBuilderMode.PLAYER_AFFECTED);
+                this.applyOption(gameOptionsScreen, client.options.getSimulationDistance(), 12);
+                this.applyOption(gameOptionsScreen, client.options.getAo(), true);
+                this.applyOption(gameOptionsScreen, client.options.getCloudRenderMode(), CloudRenderMode.FANCY);
+                this.applyOption(gameOptionsScreen, client.options.getParticles(), ParticlesMode.ALL);
+                this.applyOption(gameOptionsScreen, client.options.getMipmapLevels(), 4);
+                this.applyOption(gameOptionsScreen, client.options.getEntityShadows(), true);
+                this.applyOption(gameOptionsScreen, client.options.getEntityDistanceScaling(), 1.25);
+                this.applyOption(gameOptionsScreen, client.options.getMenuBackgroundBlurriness(), 5);
+                this.applyOption(gameOptionsScreen, client.options.getCloudRenderDistance(), 128);
+                this.applyOption(gameOptionsScreen, client.options.getCutoutLeaves(), true);
+                this.applyOption(gameOptionsScreen, client.options.getImprovedTransparency(), true);
+                this.applyOption(gameOptionsScreen, client.options.getWeatherRadius(), 10);
+        }
     }
 
-    public static GraphicsMode byId(int id) {
-        return BY_ID.apply(id);
+    <T> void applyOption(@Nullable GameOptionsScreen screen, SimpleOption<T> option, T value) {
+        if (option.getValue() != value) {
+            option.setValue(value);
+            if (screen != null) {
+                screen.update(option);
+            }
+        }
     }
 }
 

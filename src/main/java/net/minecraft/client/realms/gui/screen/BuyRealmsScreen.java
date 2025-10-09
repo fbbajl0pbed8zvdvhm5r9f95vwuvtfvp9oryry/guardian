@@ -59,7 +59,7 @@ public class BuyRealmsScreen extends RealmsScreen {
 
     @Override
     protected void init() {
-        this.parent.resize(this.client, this.width, this.height);
+        this.parent.resize(this.width, this.height);
         if (this.trialAvailable) {
             this.trialButton = this.addDrawableChild(
                 ButtonWidget.builder(Text.translatable("mco.selectServer.trial"), ConfirmLinkScreen.opening(this, Urls.JAVA_REALMS_TRIAL))

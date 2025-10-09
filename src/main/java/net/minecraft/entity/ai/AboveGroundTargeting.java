@@ -18,7 +18,7 @@ public class AboveGroundTargeting {
         return FuzzyPositions.guessBestPathTarget(
             entity,
             () -> {
-                BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), horizontalRange, verticalRange, 0, x, z, angle);
+                BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), 0.0, horizontalRange, verticalRange, 0, x, z, angle);
                 if (blockPos == null) {
                     return null;
                 }

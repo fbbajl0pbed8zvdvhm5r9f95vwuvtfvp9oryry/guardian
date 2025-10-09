@@ -10,6 +10,7 @@ import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.SimpleOption;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 
@@ -77,6 +78,12 @@ public abstract class GameOptionsScreen extends Screen {
         }
 
         this.client.setScreen(this.parent);
+    }
+
+    public void update(SimpleOption<?> option) {
+        if (this.body != null) {
+            this.body.update(option);
+        }
     }
 }
 

@@ -58,6 +58,11 @@ public class NotificationManagementListener implements ManagementListener {
     }
 
     @Override
+    public void onServerActivity() {
+        this.notifyAll(OutgoingRpcMethods.SERVER_ACTIVITY);
+    }
+
+    @Override
     public void onOperatorAdded(OperatorEntry operator) {
         this.notifyAll(OutgoingRpcMethods.OPERATOR_ADDED, OperatorsRpcDispatcher.RpcEntry.of(operator));
     }

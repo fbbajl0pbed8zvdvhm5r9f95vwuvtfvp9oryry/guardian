@@ -54,14 +54,15 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         float f = (float)fishingBobberEntityState.pos.x;
         float g = (float)fishingBobberEntityState.pos.y;
         float h = (float)fishingBobberEntityState.pos.z;
+        float i = MinecraftClient.getInstance().getWindow().method_75291();
         orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayer.getLines(), (entry, vertexConsumer) -> {
-            int i = 16;
+            int j = 16;
 
-            for (int j = 0; j < 16; j++) {
-                float k = percentage(j, 16);
-                float l = percentage(j + 1, 16);
-                renderFishingLine(f, g, h, vertexConsumer, entry, k, l);
-                renderFishingLine(f, g, h, vertexConsumer, entry, l, k);
+            for (int k = 0; k < 16; k++) {
+                float l = percentage(k, 16);
+                float m = percentage(k + 1, 16);
+                renderFishingLine(f, g, h, vertexConsumer, entry, l, m, i);
+                renderFishingLine(f, g, h, vertexConsumer, entry, m, l, i);
             }
         });
         matrixStack.pop();
@@ -103,18 +104,20 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
             .normal(matrix, 0.0F, 1.0F, 0.0F);
     }
 
-    private static void renderFishingLine(float x, float y, float z, VertexConsumer buffer, MatrixStack.Entry matrices, float segmentStart, float segmentEnd) {
-        float f = x * segmentStart;
-        float g = y * (segmentStart * segmentStart + segmentStart) * 0.5F + 0.25F;
-        float h = z * segmentStart;
-        float i = x * segmentEnd - f;
-        float j = y * (segmentEnd * segmentEnd + segmentEnd) * 0.5F + 0.25F - g;
-        float k = z * segmentEnd - h;
-        float l = MathHelper.sqrt(i * i + j * j + k * k);
-        i /= l;
-        j /= l;
-        k /= l;
-        buffer.vertex(matrices, f, g, h).color(Colors.BLACK).normal(matrices, i, j, k);
+    private static void renderFishingLine(
+        float x, float y, float z, VertexConsumer buffer, MatrixStack.Entry matrices, float segmentStart, float segmentEnd, float f
+    ) {
+        float g = x * segmentStart;
+        float h = y * (segmentStart * segmentStart + segmentStart) * 0.5F + 0.25F;
+        float i = z * segmentStart;
+        float j = x * segmentEnd - g;
+        float k = y * (segmentEnd * segmentEnd + segmentEnd) * 0.5F + 0.25F - h;
+        float l = z * segmentEnd - i;
+        float m = MathHelper.sqrt(j * j + k * k + l * l);
+        j /= m;
+        k /= m;
+        l /= m;
+        buffer.vertex(matrices, g, h, i).color(Colors.BLACK).normal(matrices, j, k, l).method_75298(f);
     }
 
     public FishingBobberEntityState createRenderState() {

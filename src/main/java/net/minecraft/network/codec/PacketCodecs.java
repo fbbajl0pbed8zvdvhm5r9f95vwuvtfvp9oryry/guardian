@@ -48,8 +48,8 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.collection.IndexedIterable;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import org.joml.Quaternionfc;
+import org.joml.Vector3fc;
 
 /**
  * A set of pre-defined packet codecs.
@@ -305,13 +305,13 @@ public interface PacketCodecs {
      * @see net.minecraft.network.PacketByteBuf#readVector3f()
      * @see net.minecraft.network.PacketByteBuf#writeVector3f(Vector3f)
      */
-    PacketCodec<ByteBuf, Vector3f> VECTOR_3F = new PacketCodec<ByteBuf, Vector3f>() {
-        public Vector3f decode(ByteBuf byteBuf) {
+    PacketCodec<ByteBuf, Vector3fc> VECTOR_3F = new PacketCodec<ByteBuf, Vector3fc>() {
+        public Vector3fc decode(ByteBuf byteBuf) {
             return PacketByteBuf.readVector3f(byteBuf);
         }
 
-        public void encode(ByteBuf byteBuf, Vector3f vector3f) {
-            PacketByteBuf.writeVector3f(byteBuf, vector3f);
+        public void encode(ByteBuf byteBuf, Vector3fc vector3fc) {
+            PacketByteBuf.writeVector3f(byteBuf, vector3fc);
         }
     };
     /**
@@ -320,13 +320,13 @@ public interface PacketCodecs {
      * @see net.minecraft.network.PacketByteBuf#readQuaternionf()
      * @see net.minecraft.network.PacketByteBuf#writeQuaternionf(Quaternionf)
      */
-    PacketCodec<ByteBuf, Quaternionf> QUATERNION_F = new PacketCodec<ByteBuf, Quaternionf>() {
-        public Quaternionf decode(ByteBuf byteBuf) {
+    PacketCodec<ByteBuf, Quaternionfc> QUATERNION_F = new PacketCodec<ByteBuf, Quaternionfc>() {
+        public Quaternionfc decode(ByteBuf byteBuf) {
             return PacketByteBuf.readQuaternionf(byteBuf);
         }
 
-        public void encode(ByteBuf byteBuf, Quaternionf quaternionf) {
-            PacketByteBuf.writeQuaternionf(byteBuf, quaternionf);
+        public void encode(ByteBuf byteBuf, Quaternionfc quaternionfc) {
+            PacketByteBuf.writeQuaternionf(byteBuf, quaternionfc);
         }
     };
     PacketCodec<ByteBuf, Integer> SYNC_ID = new PacketCodec<ByteBuf, Integer>() {

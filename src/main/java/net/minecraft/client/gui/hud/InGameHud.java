@@ -258,7 +258,7 @@ public class InGameHud {
     }
 
     private void renderMiscOverlays(DrawContext context, RenderTickCounter tickCounter) {
-        if (MinecraftClient.isFancyGraphicsOrBetter()) {
+        if (this.client.options.getVignette().getValue()) {
             this.renderVignetteOverlay(context, this.client.getCameraEntity());
         }
 

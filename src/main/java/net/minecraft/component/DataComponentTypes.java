@@ -30,6 +30,7 @@ import net.minecraft.component.type.FoodComponent;
 import net.minecraft.component.type.InstrumentComponent;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.component.type.JukeboxPlayableComponent;
+import net.minecraft.component.type.KineticWeaponComponent;
 import net.minecraft.component.type.LodestoneTrackerComponent;
 import net.minecraft.component.type.LoreComponent;
 import net.minecraft.component.type.MapColorComponent;
@@ -38,20 +39,24 @@ import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.component.type.MapPostProcessingComponent;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.component.type.OminousBottleAmplifierComponent;
+import net.minecraft.component.type.PiercingWeaponComponent;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.component.type.ProvidesTrimMaterialComponent;
 import net.minecraft.component.type.RepairableComponent;
 import net.minecraft.component.type.SuspiciousStewEffectsComponent;
+import net.minecraft.component.type.SwingAnimationComponent;
 import net.minecraft.component.type.ToolComponent;
 import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.component.type.UseCooldownComponent;
+import net.minecraft.component.type.UseEffectsComponent;
 import net.minecraft.component.type.UseRemainderComponent;
 import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.TypedEntityData;
+import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.passive.AxolotlEntity;
 import net.minecraft.entity.passive.CatVariant;
@@ -101,10 +106,23 @@ public class DataComponentTypes {
     public static final ComponentType<Integer> MAX_DAMAGE = register(
         "max_damage", builder -> builder.codec(Codecs.POSITIVE_INT).packetCodec(PacketCodecs.VAR_INT)
     );
-    public static final ComponentType<Integer> DAMAGE = register("damage", builder -> builder.codec(Codecs.NON_NEGATIVE_INT).packetCodec(PacketCodecs.VAR_INT));
+    public static final ComponentType<Integer> DAMAGE = register(
+        "damage", builder -> builder.codec(Codecs.NON_NEGATIVE_INT).skipsHandAnimation().packetCodec(PacketCodecs.VAR_INT)
+    );
     public static final ComponentType<Unit> UNBREAKABLE = register("unbreakable", builder -> builder.codec(Unit.CODEC).packetCodec(Unit.PACKET_CODEC));
+    public static final ComponentType<UseEffectsComponent> USE_EFFECTS = register(
+        "use_effects", builder -> builder.codec(UseEffectsComponent.CODEC).packetCodec(UseEffectsComponent.PACKET_CODEC)
+    );
     public static final ComponentType<Text> CUSTOM_NAME = register(
         "custom_name", builder -> builder.codec(TextCodecs.CODEC).packetCodec(TextCodecs.REGISTRY_PACKET_CODEC).cache()
+    );
+    public static final ComponentType<Float> MINIMUM_ATTACK_CHARGE = register(
+        "minimum_attack_charge", builder -> builder.codec(Codecs.rangedInclusiveFloat(0.0F, 1.0F)).packetCodec(PacketCodecs.FLOAT)
+    );
+    public static final ComponentType<LazyRegistryEntryReference<DamageType>> DAMAGE_TYPE = register(
+        "damage_type",
+        builder -> builder.codec(LazyRegistryEntryReference.createCodec(RegistryKeys.DAMAGE_TYPE, DamageType.ENTRY_CODEC))
+            .packetCodec(LazyRegistryEntryReference.createPacketCodec(RegistryKeys.DAMAGE_TYPE, DamageType.ENTRY_PACKET_CODEC))
     );
     public static final ComponentType<Text> ITEM_NAME = register(
         "item_name", builder -> builder.codec(TextCodecs.CODEC).packetCodec(TextCodecs.REGISTRY_PACKET_CODEC).cache()
@@ -181,6 +199,15 @@ public class DataComponentTypes {
     );
     public static final ComponentType<BlocksAttacksComponent> BLOCKS_ATTACKS = register(
         "blocks_attacks", builder -> builder.codec(BlocksAttacksComponent.CODEC).packetCodec(BlocksAttacksComponent.PACKET_CODEC).cache()
+    );
+    public static final ComponentType<PiercingWeaponComponent> PIERCING_WEAPON = register(
+        "piercing_weapon", builder -> builder.codec(PiercingWeaponComponent.CODEC).packetCodec(PiercingWeaponComponent.PACKET_CODEC).cache()
+    );
+    public static final ComponentType<KineticWeaponComponent> KINETIC_WEAPON = register(
+        "kinetic_weapon", builder -> builder.codec(KineticWeaponComponent.CODEC).packetCodec(KineticWeaponComponent.PACKET_CODEC).cache()
+    );
+    public static final ComponentType<SwingAnimationComponent> SWING_ANIMATION = register(
+        "swing_animation", builder -> builder.codec(SwingAnimationComponent.CODEC).packetCodec(SwingAnimationComponent.PACKET_CODEC)
     );
     public static final ComponentType<ItemEnchantmentsComponent> STORED_ENCHANTMENTS = register(
         "stored_enchantments", builder -> builder.codec(ItemEnchantmentsComponent.CODEC).packetCodec(ItemEnchantmentsComponent.PACKET_CODEC).cache()
@@ -370,10 +397,12 @@ public class DataComponentTypes {
         .add(LORE, LoreComponent.DEFAULT)
         .add(ENCHANTMENTS, ItemEnchantmentsComponent.DEFAULT)
         .add(REPAIR_COST, 0)
+        .add(USE_EFFECTS, UseEffectsComponent.DEFAULT)
         .add(ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT)
         .add(RARITY, Rarity.COMMON)
         .add(BREAK_SOUND, SoundEvents.ENTITY_ITEM_BREAK)
         .add(TOOLTIP_DISPLAY, TooltipDisplayComponent.DEFAULT)
+        .add(SWING_ANIMATION, SwingAnimationComponent.DEFAULT)
         .build();
 
     public static ComponentType<?> getDefault(Registry<ComponentType<?>> registry) {

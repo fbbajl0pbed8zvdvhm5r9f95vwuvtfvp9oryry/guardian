@@ -215,6 +215,17 @@ public class EnchantmentHelper {
         }
     }
 
+    public static void onAttack(ServerWorld world, Entity attacker) {
+        if (attacker instanceof LivingEntity livingEntity) {
+            forEachEnchantment(
+                attacker.getWeaponStack(),
+                EquipmentSlot.MAINHAND,
+                livingEntity,
+                (enchantment, level, context) -> enchantment.value().onPiercingAttack(world, level, context, attacker)
+            );
+        }
+    }
+
     public static void onTargetDamaged(ServerWorld world, Entity target, DamageSource damageSource, @Nullable ItemStack weapon) {
         onTargetDamaged(world, target, damageSource, weapon, null);
     }

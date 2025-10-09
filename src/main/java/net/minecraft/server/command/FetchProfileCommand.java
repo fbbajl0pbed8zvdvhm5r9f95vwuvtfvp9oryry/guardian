@@ -25,7 +25,7 @@ public class FetchProfileCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("fetchprofile")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.literal("name")
                         .then(

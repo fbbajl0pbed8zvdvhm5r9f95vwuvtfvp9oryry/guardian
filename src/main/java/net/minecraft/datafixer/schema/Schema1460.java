@@ -333,12 +333,14 @@ public class Schema1460 extends IdentifierNormalizingSchema {
                 )
             )
         );
+        schema.registerType(false, TypeReferences.STOPWATCHES_SAVED_DATA, DSL::remainder);
         schema.registerType(
             false,
             TypeReferences.SAVED_DATA_STRUCTURE_FEATURE_INDICES,
             () -> DSL.optionalFields("data", DSL.optionalFields("Features", DSL.compoundList(TypeReferences.STRUCTURE_FEATURE.in(schema))))
         );
         schema.registerType(false, TypeReferences.WORLD_BORDER_SAVED_DATA, DSL::remainder);
+        schema.registerType(false, TypeReferences.DEBUG_PROFILE, DSL::remainder);
         schema.registerType(false, TypeReferences.STRUCTURE_FEATURE, DSL::remainder);
         Map<String, Supplier<TypeTemplate>> map = Schema1451v6.method_37389(schema);
         schema.registerType(

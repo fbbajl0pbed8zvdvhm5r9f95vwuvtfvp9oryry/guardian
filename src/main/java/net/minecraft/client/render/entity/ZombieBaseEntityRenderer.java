@@ -3,11 +3,16 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.model.ZombieEntityModel;
 import net.minecraft.client.render.entity.state.ZombieEntityRenderState;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.SwingAnimationComponent;
 import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.SwingAnimationType;
 
 @Environment(EnvType.CLIENT)
 public abstract class ZombieBaseEntityRenderer<T extends ZombieEntity, S extends ZombieEntityRenderState, M extends ZombieEntityModel<S>>
@@ -37,6 +42,13 @@ public abstract class ZombieBaseEntityRenderer<T extends ZombieEntity, S extends
 
     protected boolean isShaking(S zombieEntityRenderState) {
         return super.isShaking(zombieEntityRenderState) || zombieEntityRenderState.convertingInWater;
+    }
+
+    protected BipedEntityModel.ArmPose getArmPose(T zombieEntity, Arm arm) {
+        SwingAnimationComponent swingAnimationComponent = zombieEntity.getStackInArm(arm.getOpposite()).get(DataComponentTypes.SWING_ANIMATION);
+        return swingAnimationComponent != null && swingAnimationComponent.type() == SwingAnimationType.STAB
+            ? BipedEntityModel.ArmPose.SPEAR
+            : super.getArmPose(zombieEntity, arm);
     }
 }
 

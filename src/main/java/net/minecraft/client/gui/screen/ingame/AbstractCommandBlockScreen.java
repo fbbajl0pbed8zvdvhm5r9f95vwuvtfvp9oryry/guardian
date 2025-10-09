@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatInputSuggestor;
@@ -65,8 +64,7 @@ public abstract class AbstractCommandBlockScreen extends Screen {
         this.previousOutputTextField.setText("-");
         this.addSelectableChild(this.previousOutputTextField);
         this.toggleTrackingOutputButton = this.addDrawableChild(
-            CyclingButtonWidget.onOffBuilder(Text.literal("O"), Text.literal("X"))
-                .initially(bl)
+            CyclingButtonWidget.onOffBuilder(Text.literal("O"), Text.literal("X"), bl)
                 .omitKeyText()
                 .build(
                     this.width / 2 + 150 - 20, this.getTrackOutputButtonHeight(), 20, 20, Text.translatable("advMode.trackOutput"), (button, trackOutput) -> {
@@ -107,9 +105,9 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height) {
+    public void resize(int i, int j) {
         String string = this.consoleCommandTextField.getText();
-        this.init(client, width, height);
+        this.init(i, j);
         this.consoleCommandTextField.setText(string);
         this.commandSuggestor.refresh();
     }
@@ -119,8 +117,8 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     protected void commitAndClose() {
+        this.syncSettingsToServer();
         CommandBlockExecutor commandBlockExecutor = this.getCommandExecutor();
-        this.syncSettingsToServer(commandBlockExecutor);
         if (!commandBlockExecutor.isTrackingOutput()) {
             commandBlockExecutor.setLastOutput(null);
         }
@@ -128,7 +126,7 @@ public abstract class AbstractCommandBlockScreen extends Screen {
         this.client.setScreen(null);
     }
 
-    protected abstract void syncSettingsToServer(CommandBlockExecutor commandExecutor);
+    protected abstract void syncSettingsToServer();
 
     private void onCommandChanged(String text) {
         this.commandSuggestor.refresh();

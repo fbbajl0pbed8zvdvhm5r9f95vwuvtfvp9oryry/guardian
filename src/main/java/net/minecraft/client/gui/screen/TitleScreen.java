@@ -146,7 +146,7 @@ public class TitleScreen extends Screen {
         }
 
         if (this.isRealmsNotificationsGuiDisplayed()) {
-            this.realmsNotificationGui.init(this.client, this.width, this.height);
+            this.realmsNotificationGui.init(this.width, this.height);
         }
     }
 

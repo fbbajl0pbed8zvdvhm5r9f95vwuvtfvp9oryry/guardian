@@ -75,7 +75,6 @@ public class LightmapTextureManager implements AutoCloseable {
         this.client = client;
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.glTexture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1, 1);
-        this.glTexture.setTextureFilter(FilterMode.LINEAR, false);
         this.glTextureView = gpuDevice.createTextureView(this.glTexture);
         gpuDevice.createCommandEncoder().clearColorTexture(this.glTexture, -1);
         this.buffer = new MappableRingBuffer(() -> "Lightmap UBO", 130, UBO_SIZE);
@@ -99,11 +98,11 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void disable() {
-        RenderSystem.setShaderTexture(2, null);
+        RenderSystem.setShaderTexture(2, null, null);
     }
 
     public void enable() {
-        RenderSystem.setShaderTexture(2, this.glTextureView);
+        RenderSystem.setShaderTexture(2, this.glTextureView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
     }
 
     private float getDarkness(LivingEntity entity, float factor, float tickProgress) {

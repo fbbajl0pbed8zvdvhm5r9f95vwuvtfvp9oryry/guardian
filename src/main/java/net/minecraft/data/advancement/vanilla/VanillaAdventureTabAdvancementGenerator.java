@@ -151,7 +151,9 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
         EntityType.ZOGLIN,
         EntityType.ZOMBIE_VILLAGER,
         EntityType.ZOMBIE,
-        EntityType.ZOMBIFIED_PIGLIN
+        EntityType.ZOMBIE_HORSE,
+        EntityType.ZOMBIFIED_PIGLIN,
+        EntityType.ZOMBIE_NAUTILUS
     );
 
     private static AdvancementCriterion<LightningStrikeCriterion.Conditions> createLightningStrike(NumberRange.IntRange range, Optional<EntityPredicate> entity) {

@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.command.permission.PermissionSource;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -26,7 +27,7 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 
-public interface CommandSource {
+public interface CommandSource extends PermissionSource {
     CharMatcher SUGGESTION_MATCH_PREFIX = CharMatcher.anyOf("._/");
 
     Collection<String> getPlayerNames();

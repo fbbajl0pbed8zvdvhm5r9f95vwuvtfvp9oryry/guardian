@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
@@ -81,7 +82,10 @@ public record AdvancementRewards(int experience, List<RegistryKey<LootTable>> lo
             .flatMap(function -> function.get(minecraftServer.getCommandFunctionManager()))
             .ifPresent(
                 function -> minecraftServer.getCommandFunctionManager()
-                    .execute((CommandFunction<ServerCommandSource>)function, player.getCommandSource().withSilent().withLevel(2))
+                    .execute(
+                        (CommandFunction<ServerCommandSource>)function,
+                        player.getCommandSource().withSilent().withPermissions(LeveledPermissionPredicate.GAMEMASTERS)
+                    )
             );
     }
 

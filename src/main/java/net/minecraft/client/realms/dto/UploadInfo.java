@@ -15,21 +15,11 @@ import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class UploadInfo extends ValueObject {
+public record UploadInfo(boolean worldClosed, @Nullable String token, URI uploadEndpoint) {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String HTTP_PROTOCOL = "http://";
     private static final int PORT = 8080;
     private static final Pattern PROTOCOL_PATTERN = Pattern.compile("^[a-zA-Z][-a-zA-Z0-9+.]+:");
-    private final boolean worldClosed;
-    @Nullable
-    private final String token;
-    private final URI uploadEndpoint;
-
-    private UploadInfo(boolean worldClosed, @Nullable String token, URI uploadEndpoint) {
-        this.worldClosed = worldClosed;
-        this.token = token;
-        this.uploadEndpoint = uploadEndpoint;
-    }
 
     @Nullable
     public static UploadInfo parse(String json) {
@@ -46,7 +36,7 @@ public class UploadInfo extends ValueObject {
                 }
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse UploadInfo: {}", exception.getMessage());
+            LOGGER.error("Could not parse UploadInfo", exception);
         }
 
         return null;
@@ -87,19 +77,6 @@ public class UploadInfo extends ValueObject {
         }
 
         return jsonObject.toString();
-    }
-
-    @Nullable
-    public String getToken() {
-        return this.token;
-    }
-
-    public URI getUploadEndpoint() {
-        return this.uploadEndpoint;
-    }
-
-    public boolean isWorldClosed() {
-        return this.worldClosed;
     }
 }
 

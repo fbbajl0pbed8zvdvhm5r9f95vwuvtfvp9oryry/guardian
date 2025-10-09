@@ -7,7 +7,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveUpdateS2CPacket;
@@ -17,21 +16,28 @@ import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.PersistentStateType;
 
 public class ServerScoreboard extends Scoreboard {
-    public static final PersistentStateType<ScoreboardState> STATE_TYPE = new PersistentStateType<>(
-        "scoreboard", context -> context.getWorldOrThrow().getScoreboard().createState(), context -> {
-            ServerScoreboard serverScoreboard = context.getWorldOrThrow().getScoreboard();
-            return ScoreboardState.Packed.CODEC.xmap(serverScoreboard::unpackState, ScoreboardState::pack);
-        }, DataFixTypes.SAVED_DATA_SCOREBOARD
-    );
     private final MinecraftServer server;
     private final Set<ScoreboardObjective> syncableObjectives = Sets.newHashSet();
-    private final List<Runnable> updateListeners = Lists.newArrayList();
+    private boolean dirty;
 
     public ServerScoreboard(MinecraftServer server) {
         this.server = server;
+    }
+
+    public void read(ScoreboardState.Packed packed) {
+        packed.objectives().forEach(objective -> this.addObjective(objective));
+        packed.scores().forEach(score -> this.addEntry(score));
+        packed.displaySlots().forEach((slot, objective) -> {
+            ScoreboardObjective scoreboardObjective = this.getNullableObjective(objective);
+            this.setObjectiveSlot(slot, scoreboardObjective);
+        });
+        packed.teams().forEach(team -> this.addTeam(team));
+    }
+
+    private ScoreboardState.Packed toPacked() {
+        return new ScoreboardState.Packed(this.getPackedObjectives(), this.pack(), this.getObjectivesBySlots(), this.getPackedTeams());
     }
 
     @Override
@@ -51,20 +57,20 @@ public class ServerScoreboard extends Scoreboard {
                 );
         }
 
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
     protected void resetScore(ScoreHolder scoreHolder, ScoreboardObjective objective) {
         super.resetScore(scoreHolder, objective);
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
     public void onScoreHolderRemoved(ScoreHolder scoreHolder) {
         super.onScoreHolderRemoved(scoreHolder);
         this.server.getPlayerManager().sendToAll(new ScoreboardScoreResetS2CPacket(scoreHolder.getNameForScoreboard(), null));
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
@@ -74,7 +80,7 @@ public class ServerScoreboard extends Scoreboard {
             this.server.getPlayerManager().sendToAll(new ScoreboardScoreResetS2CPacket(scoreHolder.getNameForScoreboard(), objective.getName()));
         }
 
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
@@ -97,7 +103,7 @@ public class ServerScoreboard extends Scoreboard {
             }
         }
 
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
@@ -105,7 +111,7 @@ public class ServerScoreboard extends Scoreboard {
         if (super.addScoreHolderToTeam(scoreHolderName, team)) {
             this.server.getPlayerManager().sendToAll(TeamS2CPacket.changePlayerTeam(team, scoreHolderName, TeamS2CPacket.Operation.ADD));
             this.refreshWaypointTrackingFor(scoreHolderName);
-            this.runUpdateListeners();
+            this.markDirty();
             return true;
         } else {
             return false;
@@ -117,13 +123,13 @@ public class ServerScoreboard extends Scoreboard {
         super.removeScoreHolderFromTeam(scoreHolderName, team);
         this.server.getPlayerManager().sendToAll(TeamS2CPacket.changePlayerTeam(team, scoreHolderName, TeamS2CPacket.Operation.REMOVE));
         this.refreshWaypointTrackingFor(scoreHolderName);
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
     public void updateObjective(ScoreboardObjective objective) {
         super.updateObjective(objective);
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
@@ -133,7 +139,7 @@ public class ServerScoreboard extends Scoreboard {
             this.server.getPlayerManager().sendToAll(new ScoreboardObjectiveUpdateS2CPacket(objective, ScoreboardObjectiveUpdateS2CPacket.UPDATE_MODE));
         }
 
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
@@ -143,14 +149,14 @@ public class ServerScoreboard extends Scoreboard {
             this.stopSyncing(objective);
         }
 
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
     public void updateScoreboardTeamAndPlayers(Team team) {
         super.updateScoreboardTeamAndPlayers(team);
         this.server.getPlayerManager().sendToAll(TeamS2CPacket.updateTeam(team, true));
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
@@ -158,7 +164,7 @@ public class ServerScoreboard extends Scoreboard {
         super.updateScoreboardTeam(team);
         this.server.getPlayerManager().sendToAll(TeamS2CPacket.updateTeam(team, false));
         this.refreshWaypointTrackingFor(team);
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
     @Override
@@ -166,16 +172,17 @@ public class ServerScoreboard extends Scoreboard {
         super.updateRemovedTeam(team);
         this.server.getPlayerManager().sendToAll(TeamS2CPacket.updateRemovedTeam(team));
         this.refreshWaypointTrackingFor(team);
-        this.runUpdateListeners();
+        this.markDirty();
     }
 
-    public void addUpdateListener(Runnable listener) {
-        this.updateListeners.add(listener);
+    protected void markDirty() {
+        this.dirty = true;
     }
 
-    protected void runUpdateListeners() {
-        for (Runnable runnable : this.updateListeners) {
-            runnable.run();
+    public void writeTo(ScoreboardState state) {
+        if (this.dirty) {
+            this.dirty = false;
+            state.set(this.toPacked());
         }
     }
 
@@ -253,22 +260,10 @@ public class ServerScoreboard extends Scoreboard {
         return i;
     }
 
-    private ScoreboardState createState() {
-        ScoreboardState scoreboardState = new ScoreboardState(this);
-        this.addUpdateListener(scoreboardState::markDirty);
-        return scoreboardState;
-    }
-
-    private ScoreboardState unpackState(ScoreboardState.Packed packedState) {
-        ScoreboardState scoreboardState = this.createState();
-        scoreboardState.unpack(packedState);
-        return scoreboardState;
-    }
-
     private void refreshWaypointTrackingFor(String playerName) {
         ServerPlayerEntity serverPlayerEntity = this.server.getPlayerManager().getPlayer(playerName);
-        if (serverPlayerEntity != null && serverPlayerEntity.getEntityWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.getWaypointHandler().refreshTracking(serverPlayerEntity);
+        if (serverPlayerEntity != null) {
+            serverPlayerEntity.getEntityWorld().getWaypointHandler().refreshTracking(serverPlayerEntity);
         }
     }
 

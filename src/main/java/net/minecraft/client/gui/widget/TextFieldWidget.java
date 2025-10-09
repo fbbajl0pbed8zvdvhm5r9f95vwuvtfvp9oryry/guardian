@@ -52,6 +52,7 @@ public class TextFieldWidget extends ClickableWidget {
     private boolean editable = true;
     private boolean centered = false;
     private boolean textShadow = true;
+    private boolean field_63506 = true;
     /**
      * The index of the leftmost character that is rendered on a screen.
      */
@@ -292,7 +293,7 @@ public class TextFieldWidget extends ClickableWidget {
             switch (input.key()) {
                 case 259:
                     if (this.editable) {
-                        this.erase(-1, input.hasCtrl());
+                        this.erase(-1, input.hasCtrlOrCmd());
                     }
 
                     return true;
@@ -329,12 +330,12 @@ public class TextFieldWidget extends ClickableWidget {
                     }
                 case 261:
                     if (this.editable) {
-                        this.erase(1, input.hasCtrl());
+                        this.erase(1, input.hasCtrlOrCmd());
                     }
 
                     return true;
                 case 262:
-                    if (input.hasCtrl()) {
+                    if (input.hasCtrlOrCmd()) {
                         this.setCursor(this.getWordSkipPosition(1), input.hasShift());
                     } else {
                         this.moveCursor(1, input.hasShift());
@@ -342,7 +343,7 @@ public class TextFieldWidget extends ClickableWidget {
 
                     return true;
                 case 263:
-                    if (input.hasCtrl()) {
+                    if (input.hasCtrlOrCmd()) {
                         this.setCursor(this.getWordSkipPosition(-1), input.hasShift());
                     } else {
                         this.moveCursor(-1, input.hasShift());
@@ -459,7 +460,9 @@ public class TextFieldWidget extends ClickableWidget {
 
             if (l != j) {
                 int n = this.textX + this.textRenderer.getWidth(string.substring(0, l));
-                context.drawSelection(Math.min(m, this.getX() + this.width), this.textY - 1, Math.min(n - 1, this.getX() + this.width), this.textY + 1 + 9);
+                context.drawSelection(
+                    Math.min(m, this.getX() + this.width), this.textY - 1, Math.min(n - 1, this.getX() + this.width), this.textY + 1 + 9, this.field_63506
+                );
             }
 
             if (bl2) {
@@ -557,6 +560,10 @@ public class TextFieldWidget extends ClickableWidget {
 
     public void setTextShadow(boolean textShadow) {
         this.textShadow = textShadow;
+    }
+
+    public void method_75351(boolean bl) {
+        this.field_63506 = bl;
     }
 
     public int getInnerWidth() {

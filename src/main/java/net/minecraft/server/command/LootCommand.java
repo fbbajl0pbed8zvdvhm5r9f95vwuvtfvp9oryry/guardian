@@ -53,7 +53,7 @@ public class LootCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
         dispatcher.register(
             addTargetArguments(
-                CommandManager.literal("loot").requires(CommandManager.requirePermissionLevel(2)),
+                CommandManager.literal("loot").requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)),
                 (builder, constructor) -> builder.then(
                         CommandManager.literal("fish")
                             .then(

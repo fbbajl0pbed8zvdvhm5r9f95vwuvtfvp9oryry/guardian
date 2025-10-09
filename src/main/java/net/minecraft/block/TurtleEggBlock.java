@@ -131,8 +131,12 @@ public class TurtleEggBlock extends Block {
     }
 
     private boolean shouldHatchProgress(World world) {
-        float f = world.getSkyAngle(1.0F);
-        return f < 0.69 && f > 0.65 ? true : world.random.nextInt(500) == 0;
+        return shouldAlwaysHatch(world) || world.random.nextInt(500) == 0;
+    }
+
+    private static boolean shouldAlwaysHatch(World world) {
+        long l = world.getTimeOfDay() % 24000L;
+        return l > 21061L && l < 21905L;
     }
 
     @Override

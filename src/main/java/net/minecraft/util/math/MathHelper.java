@@ -814,6 +814,10 @@ public class MathHelper {
         return n * n;
     }
 
+    public static float cube(float n) {
+        return n * n * n;
+    }
+
     public static double square(double n) {
         return n * n;
     }
@@ -1006,10 +1010,6 @@ public class MathHelper {
 
     public static int multiplyFraction(Fraction fraction, int multiplier) {
         return fraction.getNumerator() * multiplier / fraction.getDenominator();
-    }
-
-    public static float easeInOutSine(float value) {
-        return -(cos((float) Math.PI * value) - 1.0F) / 2.0F;
     }
 
     static {

@@ -12,11 +12,12 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.ChangeGameModeC2SPacket;
+import net.minecraft.server.command.GameModeCommand;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
@@ -35,9 +36,6 @@ public class GameModeSwitcherScreen extends Screen {
     private static final int field_32314 = 31;
     private static final int field_32315 = 5;
     private static final int UI_WIDTH = GameModeSwitcherScreen.GameModeSelection.values().length * 31 - 5;
-    private static final Text SELECT_NEXT_TEXT = Text.translatable(
-        "debug.gamemodes.select_next", Text.translatable("debug.gamemodes.press_f4").formatted(Formatting.AQUA)
-    );
     private final GameModeSwitcherScreen.GameModeSelection currentGameMode;
     private GameModeSwitcherScreen.GameModeSelection gameMode;
     private int lastMouseX;
@@ -75,23 +73,24 @@ public class GameModeSwitcherScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        if (!this.checkForClose()) {
-            context.drawCenteredTextWithShadow(this.textRenderer, this.gameMode.text, this.width / 2, this.height / 2 - 31 - 20, Colors.WHITE);
-            context.drawCenteredTextWithShadow(this.textRenderer, SELECT_NEXT_TEXT, this.width / 2, this.height / 2 + 5, Colors.WHITE);
-            if (!this.mouseUsedForSelection) {
-                this.lastMouseX = mouseX;
-                this.lastMouseY = mouseY;
-                this.mouseUsedForSelection = true;
-            }
+        context.drawCenteredTextWithShadow(this.textRenderer, this.gameMode.text, this.width / 2, this.height / 2 - 31 - 20, Colors.WHITE);
+        MutableText mutableText = Text.translatable(
+            "debug.gamemodes.select_next", this.client.options.debugSwitchGameModeKey.getBoundKeyLocalizedText().copy().formatted(Formatting.AQUA)
+        );
+        context.drawCenteredTextWithShadow(this.textRenderer, mutableText, this.width / 2, this.height / 2 + 5, Colors.WHITE);
+        if (!this.mouseUsedForSelection) {
+            this.lastMouseX = mouseX;
+            this.lastMouseY = mouseY;
+            this.mouseUsedForSelection = true;
+        }
 
-            boolean bl = this.lastMouseX == mouseX && this.lastMouseY == mouseY;
+        boolean bl = this.lastMouseX == mouseX && this.lastMouseY == mouseY;
 
-            for (GameModeSwitcherScreen.ButtonWidget buttonWidget : this.gameModeButtons) {
-                buttonWidget.render(context, mouseX, mouseY, deltaTicks);
-                buttonWidget.setSelected(this.gameMode == buttonWidget.gameMode);
-                if (!bl && buttonWidget.isSelected()) {
-                    this.gameMode = buttonWidget.gameMode;
-                }
+        for (GameModeSwitcherScreen.ButtonWidget buttonWidget : this.gameModeButtons) {
+            buttonWidget.render(context, mouseX, mouseY, deltaTicks);
+            buttonWidget.setSelected(this.gameMode == buttonWidget.gameMode);
+            if (!bl && buttonWidget.isSelected()) {
+                this.gameMode = buttonWidget.gameMode;
             }
         }
     }
@@ -112,30 +111,31 @@ public class GameModeSwitcherScreen extends Screen {
             GameModeSwitcherScreen.GameModeSelection gameModeSelection2 = GameModeSwitcherScreen.GameModeSelection.of(
                 client.interactionManager.getCurrentGameMode()
             );
-            if (client.player.hasPermissionLevel(2) && gameModeSelection != gameModeSelection2) {
+            if (gameModeSelection != gameModeSelection2 && GameModeCommand.PERMISSION_CHECK.allows(client.player.getPermissions())) {
                 client.player.networkHandler.sendPacket(new ChangeGameModeC2SPacket(gameModeSelection.gameMode));
             }
         }
     }
 
-    private boolean checkForClose() {
-        if (!InputUtil.isKeyPressed(this.client.getWindow(), InputUtil.GLFW_KEY_F3)) {
-            this.apply();
-            this.client.setScreen(null);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     @Override
     public boolean keyPressed(KeyInput input) {
-        if (input.key() == InputUtil.GLFW_KEY_F4) {
+        if (this.client.options.debugSwitchGameModeKey.matchesKey(input)) {
             this.mouseUsedForSelection = false;
             this.gameMode = this.gameMode.next();
             return true;
         } else {
             return super.keyPressed(input);
+        }
+    }
+
+    @Override
+    public boolean keyReleased(KeyInput input) {
+        if (this.client.options.debugModifierKey.matchesKey(input)) {
+            this.apply();
+            this.client.setScreen(null);
+            return true;
+        } else {
+            return super.keyReleased(input);
         }
     }
 

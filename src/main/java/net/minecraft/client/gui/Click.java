@@ -16,6 +16,7 @@ public record Click(double x, double y, MouseInput buttonInfo) implements Abstra
         return this.buttonInfo().button();
     }
 
+    @AbstractInput.Modifier
     @Override
     public int modifiers() {
         return this.buttonInfo().modifiers();

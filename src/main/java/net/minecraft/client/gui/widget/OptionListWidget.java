@@ -11,13 +11,15 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.Selectable;
+import net.minecraft.client.gui.Updatable;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.GameOptionsScreen;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.SimpleOption;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class OptionListWidget extends ElementListWidget<OptionListWidget.WidgetEntry> {
+public class OptionListWidget extends ElementListWidget<OptionListWidget.Component> {
     private static final int field_49481 = 310;
     private static final int field_49482 = 25;
     private final GameOptionsScreen optionsScreen;
@@ -49,6 +51,12 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.WidgetE
         this.addEntry(OptionListWidget.WidgetEntry.create(firstWidget, secondWidget, this.optionsScreen));
     }
 
+    public void addHeader(Text title) {
+        int i = 9;
+        int j = this.children().isEmpty() ? 0 : i * 2;
+        this.addEntry(new OptionListWidget.Header(this.optionsScreen, title, j), j + i + 4);
+    }
+
     @Override
     public int getRowWidth() {
         return 310;
@@ -56,8 +64,8 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.WidgetE
 
     @Nullable
     public ClickableWidget getWidgetFor(SimpleOption<?> option) {
-        for (OptionListWidget.WidgetEntry widgetEntry : this.children()) {
-            if (widgetEntry instanceof OptionListWidget.OptionWidgetEntry optionWidgetEntry) {
+        for (OptionListWidget.Component component : this.children()) {
+            if (component instanceof OptionListWidget.OptionWidgetEntry optionWidgetEntry) {
                 ClickableWidget clickableWidget = optionWidgetEntry.optionWidgets.get(option);
                 if (clickableWidget != null) {
                     return clickableWidget;
@@ -69,14 +77,58 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.WidgetE
     }
 
     public void applyAllPendingValues() {
-        for (OptionListWidget.WidgetEntry widgetEntry : this.children()) {
-            if (widgetEntry instanceof OptionListWidget.OptionWidgetEntry optionWidgetEntry) {
+        for (OptionListWidget.Component component : this.children()) {
+            if (component instanceof OptionListWidget.OptionWidgetEntry optionWidgetEntry) {
                 for (ClickableWidget clickableWidget : optionWidgetEntry.optionWidgets.values()) {
                     if (clickableWidget instanceof SimpleOption.OptionSliderWidgetImpl<?> optionSliderWidgetImpl) {
                         optionSliderWidgetImpl.applyPendingValue();
                     }
                 }
             }
+        }
+    }
+
+    public void update(SimpleOption<?> option) {
+        for (OptionListWidget.Component component : this.children()) {
+            if (component instanceof OptionListWidget.OptionWidgetEntry optionWidgetEntry) {
+                ClickableWidget clickableWidget = optionWidgetEntry.optionWidgets.get(option);
+                if (clickableWidget instanceof Updatable updatable) {
+                    updatable.update();
+                }
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected abstract static class Component extends ElementListWidget.Entry<OptionListWidget.Component> {
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class Header extends OptionListWidget.Component {
+        private final Screen parent;
+        private final int yOffset;
+        private final TextWidget title;
+
+        protected Header(Screen parent, Text title, int yOffset) {
+            this.parent = parent;
+            this.yOffset = yOffset;
+            this.title = new TextWidget(title, parent.getTextRenderer());
+        }
+
+        @Override
+        public List<? extends Selectable> selectableChildren() {
+            return List.of(this.title);
+        }
+
+        @Override
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            this.title.setPosition(this.parent.width / 2 - 155, this.getContentY() + this.yOffset);
+            this.title.render(context, mouseX, mouseY, deltaTicks);
+        }
+
+        @Override
+        public List<? extends Element> children() {
+            return List.of(this.title);
         }
     }
 
@@ -106,7 +158,7 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.WidgetE
     }
 
     @Environment(EnvType.CLIENT)
-    protected static class WidgetEntry extends ElementListWidget.Entry<OptionListWidget.WidgetEntry> {
+    protected static class WidgetEntry extends OptionListWidget.Component {
         private final List<ClickableWidget> widgets;
         private final Screen screen;
         private static final int WIDGET_X_SPACING = 160;

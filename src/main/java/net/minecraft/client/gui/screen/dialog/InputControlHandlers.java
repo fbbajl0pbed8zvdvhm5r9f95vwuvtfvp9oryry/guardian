@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -151,14 +150,10 @@ public class InputControlHandlers {
     @Environment(EnvType.CLIENT)
     static class SimpleOptionInputControlHandler implements InputControlHandler<SingleOptionInputControl> {
         public void addControl(SingleOptionInputControl singleOptionInputControl, Screen screen, InputControlHandler.Output output) {
-            CyclingButtonWidget.Builder<SingleOptionInputControl.Entry> builder = CyclingButtonWidget.builder(SingleOptionInputControl.Entry::getDisplay)
+            SingleOptionInputControl.Entry entry = singleOptionInputControl.getInitialEntry().orElse(singleOptionInputControl.entries().getFirst());
+            CyclingButtonWidget.Builder<SingleOptionInputControl.Entry> builder = CyclingButtonWidget.builder(SingleOptionInputControl.Entry::getDisplay, entry)
                 .values(singleOptionInputControl.entries())
                 .optionTextOmitted(!singleOptionInputControl.labelVisible());
-            Optional<SingleOptionInputControl.Entry> optional = singleOptionInputControl.getInitialEntry();
-            if (optional.isPresent()) {
-                builder = builder.initially(optional.get());
-            }
-
             CyclingButtonWidget<SingleOptionInputControl.Entry> cyclingButtonWidget = builder.build(
                 0, 0, singleOptionInputControl.width(), 20, singleOptionInputControl.label()
             );

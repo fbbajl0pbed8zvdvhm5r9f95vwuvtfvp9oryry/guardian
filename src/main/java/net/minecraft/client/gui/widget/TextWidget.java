@@ -77,7 +77,7 @@ public class TextWidget extends AbstractTextWidget {
         if (bl) {
             switch (this.textOverflow) {
                 case CLAMPED:
-                    context.drawTextWithShadow(textRenderer, this.trim(text, i), k, l, this.getTextColor());
+                    context.drawTextWithShadow(textRenderer, trim(text, this.getTextRenderer(), i), k, l, this.getTextColor());
                     break;
                 case SCROLLING:
                     this.drawScrollableText(context, textRenderer, 2, this.getTextColor());
@@ -87,8 +87,7 @@ public class TextWidget extends AbstractTextWidget {
         }
     }
 
-    private OrderedText trim(Text text, int width) {
-        TextRenderer textRenderer = this.getTextRenderer();
+    public static OrderedText trim(Text text, TextRenderer textRenderer, int width) {
         StringVisitable stringVisitable = textRenderer.trimToWidth(text, width - textRenderer.getWidth(ScreenTexts.ELLIPSIS));
         return Language.getInstance().reorder(StringVisitable.concat(stringVisitable, ScreenTexts.ELLIPSIS));
     }

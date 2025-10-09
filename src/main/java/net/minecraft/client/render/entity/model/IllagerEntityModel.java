@@ -132,7 +132,7 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
         IllagerEntity.State state = illagerEntityRenderState.illagerState;
         if (state == IllagerEntity.State.ATTACKING) {
             if (illagerEntityRenderState.getMainHandItemState().isEmpty()) {
-                ArmPosing.zombieArms(this.leftArm, this.rightArm, true, illagerEntityRenderState.handSwingProgress, illagerEntityRenderState.age);
+                ArmPosing.zombieArms(this.leftArm, this.rightArm, true, illagerEntityRenderState);
             } else {
                 ArmPosing.meleeAttack(
                     this.rightArm,

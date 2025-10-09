@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -139,7 +140,7 @@ public class RealmsMainScreen extends RealmsScreen {
     RealmsMainScreen.RealmSelectionList realmSelectionList;
     RealmsServerFilterer serverFilterer;
     List<RealmsServer> availableSnapshotServers = List.of();
-    RealmsServerPlayerList onlinePlayers = new RealmsServerPlayerList();
+    RealmsServerPlayerList onlinePlayers = new RealmsServerPlayerList(Map.of());
     private volatile boolean trialAvailable;
     @Nullable
     private volatile String newsLink;
@@ -186,7 +187,7 @@ public class RealmsMainScreen extends RealmsScreen {
         this.backButton = ButtonWidget.builder(ScreenTexts.BACK, button -> this.close()).width(100).build();
         if (RealmsClient.ENVIRONMENT == RealmsClient.Environment.STAGE) {
             this.addDrawableChild(
-                CyclingButtonWidget.onOffBuilder(Text.literal("Snapshot"), Text.literal("Release"))
+                CyclingButtonWidget.onOffBuilder(Text.literal("Snapshot"), Text.literal("Release"), showingSnapshotRealms)
                     .build(5, 5, 100, 20, Text.literal("Realm"), (button, snapshot) -> {
                         showingSnapshotRealms = snapshot;
                         this.availableSnapshotServers = List.of();
@@ -302,10 +303,13 @@ public class RealmsMainScreen extends RealmsScreen {
         DirectionalLayoutWidget directionalLayoutWidget = DirectionalLayoutWidget.vertical().spacing(8);
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(IconWidget.create(130, 64, NO_REALMS_TEXTURE, 130, 64));
-        NarratedMultilineTextWidget narratedMultilineTextWidget = new NarratedMultilineTextWidget(
-            308, NO_REALMS_TEXT, this.textRenderer, false, NarratedMultilineTextWidget.BackgroundRendering.NEVER, 4
+        directionalLayoutWidget.add(
+            NarratedMultilineTextWidget.method_75352(NO_REALMS_TEXT, this.textRenderer)
+                .method_75360(308)
+                .method_75362(false)
+                .method_75361(NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS)
+                .method_75359()
         );
-        directionalLayoutWidget.add(narratedMultilineTextWidget);
         return directionalLayoutWidget;
     }
 
@@ -453,9 +457,7 @@ public class RealmsMainScreen extends RealmsScreen {
         new Thread(() -> {
             List<RegionPingResult> list = Ping.pingAllRegions();
             RealmsClient realmsClient = RealmsClient.create();
-            PingResult pingResult = new PingResult();
-            pingResult.pingResults = list;
-            pingResult.worldIds = this.getOwnedNonExpiredWorldIds();
+            PingResult pingResult = new PingResult(list, this.getOwnedNonExpiredWorldIds());
 
             try {
                 realmsClient.sendPingResults(pingResult);

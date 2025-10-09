@@ -111,7 +111,7 @@ public class RealmsWorldOptions extends ValueObject implements RealmsSerializabl
         return I18n.translate("mco.configure.world.slot", index);
     }
 
-    public RealmsWorldOptions clone() {
+    public RealmsWorldOptions method_25083() {
         return new RealmsWorldOptions(this.spawnProtection, this.difficulty, this.gameMode, this.forceGameMode, this.slotName, this.version, this.compatibility);
     }
 }

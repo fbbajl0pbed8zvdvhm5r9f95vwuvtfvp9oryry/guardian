@@ -147,7 +147,7 @@ public class TargetUtil {
 
     public static Optional<LivingEntity> getEntity(LivingEntity entity, MemoryModuleType<UUID> uuidMemoryModule) {
         Optional<UUID> optional = entity.getBrain().getOptionalRegisteredMemory(uuidMemoryModule);
-        return optional.<Entity>map(uuid -> ((ServerWorld)entity.getEntityWorld()).getEntity(uuid))
+        return optional.<Entity>map(uuid -> entity.getEntityWorld().getEntity(uuid))
             .map(target -> target instanceof LivingEntity livingEntity ? livingEntity : null);
     }
 

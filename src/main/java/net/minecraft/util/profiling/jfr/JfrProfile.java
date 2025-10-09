@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.util.profiling.jfr.sample.ChunkGenerationSample;
 import net.minecraft.util.profiling.jfr.sample.ChunkRegionSample;
+import net.minecraft.util.profiling.jfr.sample.ClientFpsSample;
 import net.minecraft.util.profiling.jfr.sample.CpuLoadSample;
 import net.minecraft.util.profiling.jfr.sample.FileIoSample;
 import net.minecraft.util.profiling.jfr.sample.GcHeapSummarySample;
@@ -26,6 +27,7 @@ public record JfrProfile(
     Instant endTime,
     Duration duration,
     @Nullable Duration worldGenDuration,
+    List<ClientFpsSample> fps,
     List<ServerTickTimeSample> serverTickTimeSamples,
     List<CpuLoadSample> cpuLoadSamples,
     GcHeapSummarySample.Statistics gcHeapSummaryStatistics,
@@ -46,6 +48,8 @@ public record JfrProfile(
         return map.entrySet()
             .stream()
             .map(entry -> Pair.of(entry.getKey(), LongRunningSampleStatistics.fromSamples(entry.getValue())))
+            .filter(pair -> pair.getSecond().isPresent())
+            .map(pair -> Pair.of(pair.getFirst(), pair.getSecond().get()))
             .sorted(
                 Comparator.<Pair<ChunkStatus, LongRunningSampleStatistics<ChunkGenerationSample>>, Duration>comparing(pair -> pair.getSecond().totalDuration())
                     .reversed()

@@ -1,6 +1,7 @@
 package net.minecraft.client.render.entity.feature;
 
 import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -20,6 +21,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
     private final EquipmentModel.LayerType layerType;
     private final Function<S, ItemStack> saddleStackGetter;
     private final EM adultModel;
+    @Nullable
     private final EM babyModel;
     private final int field_61938;
 
@@ -29,7 +31,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
         EquipmentModel.LayerType layerType,
         Function<S, ItemStack> saddleStackGetter,
         EM adultModel,
-        EM babyModel,
+        @Nullable EM babyModel,
         int i
     ) {
         super(context);
@@ -47,7 +49,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
         EquipmentModel.LayerType layerType,
         Function<S, ItemStack> function,
         EM entityModel,
-        EM entityModel2
+        @Nullable EM entityModel2
     ) {
         this(context, equipmentRenderer, layerType, function, entityModel, entityModel2, 0);
     }
@@ -55,7 +57,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
     public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
         ItemStack itemStack = this.saddleStackGetter.apply(livingEntityRenderState);
         EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
-        if (equippableComponent != null && !equippableComponent.assetId().isEmpty()) {
+        if (equippableComponent != null && !equippableComponent.assetId().isEmpty() && (!livingEntityRenderState.baby || this.babyModel != null)) {
             EM entityModel = livingEntityRenderState.baby ? this.babyModel : this.adultModel;
             this.equipmentRenderer
                 .render(

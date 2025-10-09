@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -12,12 +13,14 @@ import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntUnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.annotation.DeobfuscateClass;
+import net.minecraft.util.math.ColorHelper;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -27,6 +30,7 @@ public class TextureUtil {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MIN_MIPMAP_LEVEL = 0;
     private static final int DEFAULT_IMAGE_BUFFER_SIZE = 8192;
+    private static final int[][] DIRECTIONS = new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     public static ByteBuffer readResource(InputStream inputStream) throws IOException {
         ReadableByteChannel readableByteChannel = Channels.newChannel(inputStream);
@@ -110,6 +114,67 @@ public class TextureUtil {
 
     public static Path getDebugTexturePath() {
         return getDebugTexturePath(Path.of("."));
+    }
+
+    public static void solidify(NativeImage nativeImage) {
+        int i = nativeImage.getWidth();
+        int j = nativeImage.getHeight();
+        int[] is = new int[i * j];
+        int[] js = new int[i * j];
+        Arrays.fill(js, Integer.MAX_VALUE);
+        IntArrayFIFOQueue intArrayFIFOQueue = new IntArrayFIFOQueue();
+
+        for (int k = 0; k < i; k++) {
+            for (int l = 0; l < j; l++) {
+                int m = nativeImage.getColorArgb(k, l);
+                if (ColorHelper.getAlpha(m) != 0) {
+                    int n = pack(k, l, i);
+                    js[n] = 0;
+                    is[n] = m;
+                    intArrayFIFOQueue.enqueue(n);
+                }
+            }
+        }
+
+        while (!intArrayFIFOQueue.isEmpty()) {
+            int o = intArrayFIFOQueue.dequeueInt();
+            int p = x(o, i);
+            int q = y(o, i);
+
+            for (int[] ks : DIRECTIONS) {
+                int r = p + ks[0];
+                int s = q + ks[1];
+                int t = pack(r, s, i);
+                if (r >= 0 && s >= 0 && r < i && s < j && js[t] > js[o] + 1) {
+                    js[t] = js[o] + 1;
+                    is[t] = is[o];
+                    intArrayFIFOQueue.enqueue(t);
+                }
+            }
+        }
+
+        for (int u = 0; u < i; u++) {
+            for (int v = 0; v < j; v++) {
+                int w = nativeImage.getColorArgb(u, v);
+                if (ColorHelper.getAlpha(w) == 0) {
+                    nativeImage.setColorArgb(u, v, ColorHelper.withAlpha(0, is[pack(u, v, i)]));
+                } else {
+                    nativeImage.setColorArgb(u, v, w);
+                }
+            }
+        }
+    }
+
+    private static int pack(int i, int j, int k) {
+        return i + j * k;
+    }
+
+    private static int x(int i, int j) {
+        return i % j;
+    }
+
+    private static int y(int i, int j) {
+        return i / j;
     }
 }
 

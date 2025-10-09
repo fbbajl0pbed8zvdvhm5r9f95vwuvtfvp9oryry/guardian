@@ -255,11 +255,6 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
     }
 
     @Override
-    protected VoxelShape getCullingShape(BlockState state) {
-        return VoxelShapes.empty();
-    }
-
-    @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         VoxelShape voxelShape = switch ((Thickness)state.get(THICKNESS)) {
             case TIP_MERGE -> TIP_MERGE_SHAPE;

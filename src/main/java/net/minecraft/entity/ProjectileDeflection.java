@@ -17,7 +17,7 @@ public interface ProjectileDeflection {
     };
     ProjectileDeflection REDIRECTED = (projectile, hitEntity, random) -> {
         if (hitEntity != null) {
-            Vec3d vec3d = hitEntity.getRotationVector().normalize();
+            Vec3d vec3d = hitEntity.getRotationVector();
             projectile.setVelocity(vec3d);
             projectile.velocityDirty = true;
         }

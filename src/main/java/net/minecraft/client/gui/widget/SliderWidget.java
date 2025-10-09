@@ -27,10 +27,10 @@ public abstract class SliderWidget extends ClickableWidget {
     private static final Identifier HANDLE_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("widget/slider_handle_highlighted");
     protected static final int field_43054 = 2;
     public static final int field_60708 = 20;
-    private static final int field_41790 = 8;
+    protected static final int field_41790 = 8;
     private static final int field_41789 = 4;
     protected double value;
-    private boolean sliderFocused;
+    protected boolean sliderFocused;
     private boolean field_62464;
 
     public SliderWidget(int x, int y, int width, int height, Text text, double value) {
@@ -143,7 +143,7 @@ public abstract class SliderWidget extends ClickableWidget {
     /**
      * @param value the new value; will be clamped to {@code [0, 1]}
      */
-    private void setValue(double value) {
+    protected void setValue(double value) {
         double d = this.value;
         this.value = MathHelper.clamp(value, 0.0, 1.0);
         if (d != this.value) {

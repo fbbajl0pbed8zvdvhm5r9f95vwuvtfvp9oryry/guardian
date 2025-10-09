@@ -221,6 +221,14 @@ public class EntityModelPartNames {
      */
     public static final String UPPER_MOUTH = "upper_mouth";
     /**
+     * The key of an inner mouth model part, whose value is {@value}.
+     */
+    public static final String INNER_MOUTH = "inner_mouth";
+    /**
+     * The key of a lower mouth model part, whose value is {@value}.
+     */
+    public static final String LOWER_MOUTH = "lower_mouth";
+    /**
      * The key of a head model part, whose value is {@value}.
      */
     public static final String HEAD = "head";
@@ -256,6 +264,10 @@ public class EntityModelPartNames {
      * The key of a harness model part, whose value is {@value}.
      */
     public static final String HARNESS = "harness";
+    /**
+     * The key of a shell model part, whose value is {@value}.
+     */
+    public static final String SHELL = "shell";
     /**
      * The key of a top gills model part, whose value is {@value}.
      */

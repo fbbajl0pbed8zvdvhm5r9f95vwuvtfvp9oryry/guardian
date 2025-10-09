@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
+import jdk.jfr.FlightRecorder;
 import net.minecraft.network.NetworkPhase;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.registry.RegistryKey;
@@ -17,7 +18,7 @@ import net.minecraft.world.storage.StorageKey;
 import org.slf4j.Logger;
 
 public interface FlightProfiler {
-    FlightProfiler INSTANCE = Runtime.class.getModule().getLayer().findModule("jdk.jfr").isPresent()
+    FlightProfiler INSTANCE = Runtime.class.getModule().getLayer().findModule("jdk.jfr").isPresent() && FlightRecorder.isAvailable()
         ? JfrProfiler.getInstance()
         : new FlightProfiler.NoopProfiler();
 
@@ -30,6 +31,8 @@ public interface FlightProfiler {
     boolean isAvailable();
 
     void onTick(float tickTime);
+
+    void onClientFps(int fps);
 
     void onPacketReceived(NetworkPhase state, PacketType<?> type, SocketAddress remoteAddress, int bytes);
 
@@ -91,6 +94,10 @@ public interface FlightProfiler {
 
         @Override
         public void onTick(float tickTime) {
+        }
+
+        @Override
+        public void onClientFps(int fps) {
         }
 
         @Override

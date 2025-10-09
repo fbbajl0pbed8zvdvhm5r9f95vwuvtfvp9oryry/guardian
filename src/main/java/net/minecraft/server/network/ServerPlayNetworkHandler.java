@@ -43,12 +43,15 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
 import net.minecraft.block.entity.TestBlockEntity;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
+import net.minecraft.command.DefaultPermissions;
 import net.minecraft.command.argument.SignedArgumentList;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.PiercingWeaponComponent;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPosition;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.JumpingMount;
@@ -223,6 +226,7 @@ public class ServerPlayNetworkHandler
     private static final int DEFAULT_SEQUENCE = -1;
     private static final int MAX_PENDING_ACKNOWLEDGMENTS = 4096;
     private static final int field_49027 = 80;
+    private static final int field_63175 = 5;
     private static final Text CHAT_VALIDATION_FAILED_TEXT = Text.translatable("multiplayer.disconnect.chat_validation_failed");
     private static final Text INVALID_COMMAND_SIGNATURE_TEXT = Text.translatable("chat.disabled.invalid_command_signature").formatted(Formatting.RED);
     private static final int field_49778 = 1000;
@@ -356,6 +360,11 @@ public class ServerPlayNetworkHandler
 
         double e = 0.08 / d;
         return MathHelper.ceil(80.0 * Math.max(e, 1.0));
+    }
+
+    public void resetFloatingTicks() {
+        this.floatingTicks = 0;
+        this.vehicleFloatingTicks = 0;
     }
 
     public void syncWithPlayerPosition() {
@@ -605,17 +614,15 @@ public class ServerPlayNetworkHandler
     @Override
     public void onUpdateCommandBlock(UpdateCommandBlockC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (!this.server.areCommandBlocksEnabled()) {
-            this.player.sendMessage(Text.translatable("advMode.notEnabled"));
-        } else if (!this.player.isCreativeLevelTwoOp()) {
+        if (!this.player.isCreativeLevelTwoOp()) {
             this.player.sendMessage(Text.translatable("advMode.notAllowed"));
         } else {
             CommandBlockExecutor commandBlockExecutor = null;
             CommandBlockBlockEntity commandBlockBlockEntity = null;
             BlockPos blockPos = packet.getPos();
             BlockEntity blockEntity = this.player.getEntityWorld().getBlockEntity(blockPos);
-            if (blockEntity instanceof CommandBlockBlockEntity) {
-                commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
+            if (blockEntity instanceof CommandBlockBlockEntity commandBlockBlockEntity2) {
+                commandBlockBlockEntity = commandBlockBlockEntity2;
                 commandBlockExecutor = commandBlockBlockEntity.getCommandExecutor();
             }
 
@@ -649,9 +656,17 @@ public class ServerPlayNetworkHandler
                     commandBlockBlockEntity.updateCommandBlock();
                 }
 
-                commandBlockExecutor.markDirty();
+                if (this.player.getEntityWorld().areCommandBlocksEnabled()) {
+                    commandBlockExecutor.markDirty(this.player.getEntityWorld());
+                }
+
                 if (!StringHelper.isEmpty(string)) {
-                    this.player.sendMessage(Text.translatable("advMode.setCommand.success", string));
+                    this.player
+                        .sendMessage(
+                            Text.translatable(
+                                this.player.getEntityWorld().areCommandBlocksEnabled() ? "advMode.setCommand.success" : "advMode.setCommand.disabled", string
+                            )
+                        );
                 }
             }
         }
@@ -660,21 +675,26 @@ public class ServerPlayNetworkHandler
     @Override
     public void onUpdateCommandBlockMinecart(UpdateCommandBlockMinecartC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (!this.server.areCommandBlocksEnabled()) {
-            this.player.sendMessage(Text.translatable("advMode.notEnabled"));
-        } else if (!this.player.isCreativeLevelTwoOp()) {
+        if (!this.player.isCreativeLevelTwoOp()) {
             this.player.sendMessage(Text.translatable("advMode.notAllowed"));
         } else {
             CommandBlockExecutor commandBlockExecutor = packet.getMinecartCommandExecutor(this.player.getEntityWorld());
             if (commandBlockExecutor != null) {
-                commandBlockExecutor.setCommand(packet.getCommand());
+                String string = packet.getCommand();
+                commandBlockExecutor.setCommand(string);
                 commandBlockExecutor.setTrackOutput(packet.shouldTrackOutput());
                 if (!packet.shouldTrackOutput()) {
                     commandBlockExecutor.setLastOutput(null);
                 }
 
-                commandBlockExecutor.markDirty();
-                this.player.sendMessage(Text.translatable("advMode.setCommand.success", packet.getCommand()));
+                boolean bl = this.player.getEntityWorld().areCommandBlocksEnabled();
+                if (bl) {
+                    commandBlockExecutor.markDirty(this.player.getEntityWorld());
+                }
+
+                if (!StringHelper.isEmpty(string)) {
+                    this.player.sendMessage(Text.translatable(bl ? "advMode.setCommand.success" : "advMode.setCommand.disabled", string));
+                }
             }
         }
     }
@@ -973,7 +993,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onQueryEntityNbt(QueryEntityNbtC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (this.player.hasPermissionLevel(2)) {
+        if (this.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS)) {
             Entity entity = this.player.getEntityWorld().getEntityById(packet.getEntityId());
             if (entity != null) {
                 try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), LOGGER)) {
@@ -1000,7 +1020,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onQueryBlockNbt(QueryBlockNbtC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (this.player.hasPermissionLevel(2)) {
+        if (this.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS)) {
             BlockEntity blockEntity = this.player.getEntityWorld().getBlockEntity(packet.getPos());
             NbtCompound nbtCompound = blockEntity != null ? blockEntity.createNbt(this.player.getRegistryManager()) : null;
             this.sendPacket(new NbtQueryResponseS2CPacket(packet.getTransactionId(), nbtCompound));
@@ -1216,11 +1236,27 @@ public class ServerPlayNetworkHandler
             this.player.updateLastActionTime();
             PlayerActionC2SPacket.Action action = packet.getAction();
             switch (action) {
+                case STAB:
+                    if (this.player.isSpectator()) {
+                        return;
+                    } else {
+                        ItemStack itemStack = this.player.getStackInHand(Hand.MAIN_HAND);
+                        if (this.player.isBelowMinimumAttackCharge(itemStack, 5)) {
+                            return;
+                        }
+
+                        PiercingWeaponComponent piercingWeaponComponent = itemStack.get(DataComponentTypes.PIERCING_WEAPON);
+                        if (piercingWeaponComponent != null) {
+                            piercingWeaponComponent.stab(this.player, EquipmentSlot.MAINHAND);
+                        }
+
+                        return;
+                    }
                 case SWAP_ITEM_WITH_OFFHAND:
                     if (!this.player.isSpectator()) {
-                        ItemStack itemStack = this.player.getStackInHand(Hand.OFF_HAND);
+                        ItemStack itemStack2 = this.player.getStackInHand(Hand.OFF_HAND);
                         this.player.setStackInHand(Hand.OFF_HAND, this.player.getStackInHand(Hand.MAIN_HAND));
-                        this.player.setStackInHand(Hand.MAIN_HAND, itemStack);
+                        this.player.setStackInHand(Hand.MAIN_HAND, itemStack2);
                         this.player.clearActiveItem();
                     }
 
@@ -1787,7 +1823,9 @@ public class ServerPlayNetworkHandler
                                  {
                                     ItemStack itemStack = ServerPlayNetworkHandler.this.player.getStackInHand(Hand.MAIN_HAND);
                                     if (itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
-                                        ServerPlayNetworkHandler.this.player.attack(entity);
+                                        if (!ServerPlayNetworkHandler.this.player.isBelowMinimumAttackCharge(itemStack, 5)) {
+                                            ServerPlayNetworkHandler.this.player.attack(entity);
+                                        }
                                     }
                                 } else {
                                     ServerPlayNetworkHandler.this.disconnect(Text.translatable("multiplayer.disconnect.invalid_entity_attacked"));
@@ -1989,7 +2027,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onUpdateDifficulty(UpdateDifficultyC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (!this.player.hasPermissionLevel(2) && !this.isHost()) {
+        if (!this.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS) && !this.isHost()) {
             LOGGER.warn(
                 "Player {} tried to change difficulty to {} without required permissions",
                 this.player.getGameProfile().name(),
@@ -2003,7 +2041,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onChangeGameMode(ChangeGameModeC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (!this.player.hasPermissionLevel(2)) {
+        if (!GameModeCommand.PERMISSION_CHECK.allows(this.player.getPermissions())) {
             LOGGER.warn(
                 "Player {} tried to change game mode to {} without required permissions",
                 this.player.getGameProfile().name(),
@@ -2017,7 +2055,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onUpdateDifficultyLock(UpdateDifficultyLockC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (this.player.hasPermissionLevel(2) || this.isHost()) {
+        if (this.player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS) || this.isHost()) {
             this.server.setDifficultyLocked(packet.isDifficultyLocked());
         }
     }

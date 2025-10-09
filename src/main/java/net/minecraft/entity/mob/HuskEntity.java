@@ -54,7 +54,7 @@ public class HuskEntity extends ZombieEntity {
     public boolean tryAttack(ServerWorld world, Entity target) {
         boolean bl = super.tryAttack(world, target);
         if (bl && this.getMainHandStack().isEmpty() && target instanceof LivingEntity) {
-            float f = this.getEntityWorld().getLocalDifficulty(this.getBlockPos()).getLocalDifficulty();
+            float f = world.getLocalDifficulty(this.getBlockPos()).getLocalDifficulty();
             ((LivingEntity)target).addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 140 * (int)f), this);
         }
 
@@ -67,10 +67,10 @@ public class HuskEntity extends ZombieEntity {
     }
 
     @Override
-    protected void convertInWater() {
-        this.convertTo(EntityType.ZOMBIE);
+    protected void convertInWater(ServerWorld world) {
+        this.convertTo(world, EntityType.ZOMBIE);
         if (!this.isSilent()) {
-            this.getEntityWorld().syncWorldEvent(null, WorldEvents.HUSK_CONVERTS_TO_ZOMBIE, this.getBlockPos(), 0);
+            world.syncWorldEvent(null, WorldEvents.HUSK_CONVERTS_TO_ZOMBIE, this.getBlockPos(), 0);
         }
     }
 }

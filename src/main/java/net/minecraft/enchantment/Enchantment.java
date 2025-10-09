@@ -307,6 +307,14 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
         }
     }
 
+    public void onPiercingAttack(ServerWorld world, int level, EnchantmentEffectContext context, Entity attacker) {
+        applyEffects(
+            this.getEffect(EnchantmentEffectComponentTypes.POST_PIERCING_ATTACK),
+            createEnchantedEntityLootContext(world, level, attacker, attacker.getEntityPos()),
+            effect -> effect.apply(world, level, context, attacker, attacker.getEntityPos())
+        );
+    }
+
     public void modifyProjectileCount(ServerWorld world, int level, ItemStack stack, Entity user, MutableFloat projectileCount) {
         this.modifyValue(EnchantmentEffectComponentTypes.PROJECTILE_COUNT, world, level, stack, user, projectileCount);
     }

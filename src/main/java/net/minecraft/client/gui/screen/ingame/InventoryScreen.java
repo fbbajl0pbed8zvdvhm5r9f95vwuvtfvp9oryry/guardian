@@ -82,9 +82,8 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY);
+        this.statusEffectsDisplay.method_75368(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, deltaTicks);
-        this.statusEffectsDisplay.drawStatusEffectTooltip(context, mouseX, mouseY);
         this.mouseX = mouseX;
         this.mouseY = mouseY;
     }
@@ -154,7 +153,6 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
         EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderManager.getRenderer(entity);
         EntityRenderState entityRenderState = entityRenderer.getAndUpdateRenderState(entity, 1.0F);
         entityRenderState.light = 15728880;
-        entityRenderState.hitbox = null;
         entityRenderState.shadowPieces.clear();
         entityRenderState.outlineColor = 0;
         drawer.addEntity(entityRenderState, scale, translation, rotation, overrideCameraAngle, x1, y1, x2, y2);

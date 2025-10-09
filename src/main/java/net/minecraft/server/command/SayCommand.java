@@ -9,7 +9,7 @@ public class SayCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("say")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(CommandManager.argument("message", MessageArgumentType.message()).executes(context -> {
                     MessageArgumentType.getSignedMessage(context, "message", message -> {
                         ServerCommandSource serverCommandSource = context.getSource();

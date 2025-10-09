@@ -1,7 +1,6 @@
 package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.ImmutableList.Builder;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -17,7 +16,6 @@ import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.client.render.entity.state.EntityHitbox;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -338,23 +336,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.deathTime = livingEntity.deathTime > 0 ? livingEntity.deathTime + f : 0.0F;
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         livingEntityRenderState.invisibleToPlayer = livingEntityRenderState.invisible && livingEntity.isInvisibleTo(minecraftClient.player);
-    }
-
-    protected void appendHitboxes(T livingEntity, Builder<EntityHitbox> builder, float f) {
-        Box box = livingEntity.getBoundingBox();
-        float g = 0.01F;
-        EntityHitbox entityHitbox = new EntityHitbox(
-            box.minX - livingEntity.getX(),
-            livingEntity.getStandingEyeHeight() - 0.01F,
-            box.minZ - livingEntity.getZ(),
-            box.maxX - livingEntity.getX(),
-            livingEntity.getStandingEyeHeight() + 0.01F,
-            box.maxZ - livingEntity.getZ(),
-            1.0F,
-            0.0F,
-            0.0F
-        );
-        builder.add(entityHitbox);
     }
 
     private static float clampBodyYaw(LivingEntity entity, float degrees, float tickProgress) {

@@ -7,16 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsSerializable;
 
 @Environment(EnvType.CLIENT)
-public class RealmsDescriptionDto extends ValueObject implements RealmsSerializable {
-    @SerializedName("name")
-    @Nullable
-    public String name;
-    @SerializedName("description")
-    public String description;
-
-    public RealmsDescriptionDto(@Nullable String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
+public record RealmsDescriptionDto(@Nullable @SerializedName("name") String name, @SerializedName("description") String description)
+    implements RealmsSerializable {
 }
 

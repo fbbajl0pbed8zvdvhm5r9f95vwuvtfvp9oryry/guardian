@@ -12,7 +12,6 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.MovingBlockRenderState;
-import net.minecraft.client.render.entity.state.EntityHitboxAndView;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.BakedQuad;
@@ -33,7 +32,6 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
     private final List<OrderedRenderCommandQueueImpl.FireCommand> fireCommands = new ArrayList<>();
     private final LabelCommandRenderer.Commands labelCommands = new LabelCommandRenderer.Commands();
     private final List<OrderedRenderCommandQueueImpl.TextCommand> textCommands = new ArrayList<>();
-    private final List<OrderedRenderCommandQueueImpl.DebugHitboxCommand> debugHitboxCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.LeashCommand> leashCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.BlockCommand> blockCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.MovingBlockCommand> movingBlockCommands = new ArrayList<>();
@@ -48,13 +46,6 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
 
     public BatchingRenderCommandQueue(OrderedRenderCommandQueueImpl orderedQueueImpl) {
         this.orderedQueueImpl = orderedQueueImpl;
-    }
-
-    @Override
-    public void submitDebugHitbox(MatrixStack matrices, EntityRenderState renderState, EntityHitboxAndView debugHitbox) {
-        this.hasCommands = true;
-        this.debugHitboxCommands
-            .add(new OrderedRenderCommandQueueImpl.DebugHitboxCommand(new Matrix4f(matrices.peek().getPositionMatrix()), renderState, debugHitbox));
     }
 
     @Override
@@ -233,10 +224,6 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         return this.textCommands;
     }
 
-    public List<OrderedRenderCommandQueueImpl.DebugHitboxCommand> getDebugHitboxCommands() {
-        return this.debugHitboxCommands;
-    }
-
     public List<OrderedRenderCommandQueueImpl.LeashCommand> getLeashCommands() {
         return this.leashCommands;
     }
@@ -282,7 +269,6 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         this.fireCommands.clear();
         this.labelCommands.clear();
         this.textCommands.clear();
-        this.debugHitboxCommands.clear();
         this.leashCommands.clear();
         this.blockCommands.clear();
         this.movingBlockCommands.clear();

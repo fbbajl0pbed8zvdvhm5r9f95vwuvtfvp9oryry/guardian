@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
@@ -214,7 +215,9 @@ public class SignBlockEntity extends BlockEntity {
     private static ServerCommandSource createCommandSource(@Nullable PlayerEntity player, ServerWorld world, BlockPos pos) {
         String string = player == null ? "Sign" : player.getStringifiedName();
         Text text = player == null ? Text.literal("Sign") : player.getDisplayName();
-        return new ServerCommandSource(CommandOutput.DUMMY, Vec3d.ofCenter(pos), Vec2f.ZERO, world, 2, string, text, world.getServer(), player);
+        return new ServerCommandSource(
+            CommandOutput.DUMMY, Vec3d.ofCenter(pos), Vec2f.ZERO, world, LeveledPermissionPredicate.GAMEMASTERS, string, text, world.getServer(), player
+        );
     }
 
     public BlockEntityUpdateS2CPacket toUpdatePacket() {

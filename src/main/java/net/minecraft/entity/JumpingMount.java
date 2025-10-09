@@ -12,5 +12,9 @@ public interface JumpingMount extends Mount {
     default int getJumpCooldown() {
         return 0;
     }
+
+    default float clampJumpStrength(int strength) {
+        return strength >= 90 ? 1.0F : 0.4F + 0.4F * strength / 90.0F;
+    }
 }
 

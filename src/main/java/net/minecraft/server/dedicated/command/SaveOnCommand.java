@@ -10,16 +10,18 @@ public class SaveOnCommand {
     private static final SimpleCommandExceptionType ALREADY_ON_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("commands.save.alreadyOn"));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(CommandManager.literal("save-on").requires(CommandManager.requirePermissionLevel(4)).executes(context -> {
-            ServerCommandSource serverCommandSource = context.getSource();
-            boolean bl = serverCommandSource.getServer().setAutosave(true);
-            if (!bl) {
-                throw ALREADY_ON_EXCEPTION.create();
-            }
+        dispatcher.register(
+            CommandManager.literal("save-on").requires(CommandManager.requirePermissionLevel(CommandManager.OWNERS_CHECK)).executes(context -> {
+                ServerCommandSource serverCommandSource = context.getSource();
+                boolean bl = serverCommandSource.getServer().setAutosave(true);
+                if (!bl) {
+                    throw ALREADY_ON_EXCEPTION.create();
+                }
 
-            serverCommandSource.sendFeedback(() -> Text.translatable("commands.save.enabled"), true);
-            return 1;
-        }));
+                serverCommandSource.sendFeedback(() -> Text.translatable("commands.save.enabled"), true);
+                return 1;
+            })
+        );
     }
 }
 

@@ -31,6 +31,7 @@ import net.minecraft.world.gen.foliage.FoliagePlacer;
 import net.minecraft.world.gen.treedecorator.TreeDecorator;
 
 public class TreeFeature extends Feature<TreeFeatureConfig> {
+    @Block.SetBlockStateFlag
     private static final int FORCE_STATE_AND_NOTIFY_ALL = 19;
 
     public TreeFeature(Codec<TreeFeatureConfig> codec) {

@@ -119,7 +119,9 @@ public record EquipmentModel(Map<EquipmentModel.LayerType, List<EquipmentModel.L
         MULE_SADDLE("mule_saddle"),
         ZOMBIE_HORSE_SADDLE("zombie_horse_saddle"),
         SKELETON_HORSE_SADDLE("skeleton_horse_saddle"),
-        HAPPY_GHAST_BODY("happy_ghast_body");
+        HAPPY_GHAST_BODY("happy_ghast_body"),
+        NAUTILUS_SADDLE("nautilus_saddle"),
+        NAUTILUS_BODY("nautilus_body");
 
         public static final Codec<EquipmentModel.LayerType> CODEC = StringIdentifiable.createCodec(EquipmentModel.LayerType::values);
         private final String name;

@@ -1,7 +1,6 @@
 package net.minecraft.client.render;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,23 +12,20 @@ import net.minecraft.client.texture.TextureManager;
 
 @Environment(EnvType.CLIENT)
 public enum BlockRenderLayer {
-    SOLID(RenderPipelines.SOLID, 4194304, true, false),
-    CUTOUT_MIPPED(RenderPipelines.CUTOUT_MIPPED, 4194304, true, false),
-    CUTOUT(RenderPipelines.CUTOUT, 786432, false, false),
-    TRANSLUCENT(RenderPipelines.TRANSLUCENT, 786432, true, true),
-    TRIPWIRE(RenderPipelines.TRIPWIRE, 1536, true, true);
+    SOLID(RenderPipelines.SOLID, 4194304, false),
+    CUTOUT(RenderPipelines.CUTOUT, 4194304, false),
+    TRANSLUCENT(RenderPipelines.TRANSLUCENT, 786432, true),
+    TRIPWIRE(RenderPipelines.TRIPWIRE, 1536, true);
 
     private final RenderPipeline pipeline;
     private final int size;
-    private final boolean mipmap;
     private final boolean translucent;
     private final String name;
 
-    BlockRenderLayer(final RenderPipeline pipeline, final int size, final boolean mipmap, final boolean translucent) {
+    BlockRenderLayer(final RenderPipeline pipeline, final int size, final boolean mipmap) {
         this.pipeline = pipeline;
         this.size = size;
-        this.mipmap = mipmap;
-        this.translucent = translucent;
+        this.translucent = mipmap;
         this.name = this.toString().toLowerCase(Locale.ROOT);
     }
 
@@ -49,11 +45,9 @@ public enum BlockRenderLayer {
         return this.translucent;
     }
 
-    public GpuTextureView getTextureView() {
+    public AbstractTexture method_75424() {
         TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
-        AbstractTexture abstractTexture = textureManager.getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-        abstractTexture.setUseMipmaps(this.mipmap);
-        return abstractTexture.getGlTextureView();
+        return textureManager.getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
     }
 }
 

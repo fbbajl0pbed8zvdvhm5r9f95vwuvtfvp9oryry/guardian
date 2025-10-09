@@ -41,7 +41,9 @@ public final class StatusEffectUtil {
     }
 
     public static boolean hasWaterBreathing(LivingEntity entity) {
-        return entity.hasStatusEffect(StatusEffects.WATER_BREATHING) || entity.hasStatusEffect(StatusEffects.CONDUIT_POWER);
+        return entity.hasStatusEffect(StatusEffects.WATER_BREATHING)
+            || entity.hasStatusEffect(StatusEffects.CONDUIT_POWER)
+            || entity.hasStatusEffect(StatusEffects.BREATH_OF_THE_NAUTILUS);
     }
 
     public static List<ServerPlayerEntity> addEffectToPlayersWithinDistance(

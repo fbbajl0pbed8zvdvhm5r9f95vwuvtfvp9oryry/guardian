@@ -28,11 +28,13 @@ import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.command.CommandExecutionContext;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.PermissionLevelPredicate;
-import net.minecraft.command.PermissionLevelSource;
+import net.minecraft.command.DefaultPermissions;
 import net.minecraft.command.ReturnValueConsumer;
 import net.minecraft.command.argument.ArgumentHelper;
 import net.minecraft.command.argument.ArgumentTypes;
+import net.minecraft.command.permission.PermissionCheck;
+import net.minecraft.command.permission.PermissionSource;
+import net.minecraft.command.permission.PermissionSourcePredicate;
 import net.minecraft.command.suggestion.SuggestionProviders;
 import net.minecraft.network.packet.s2c.play.CommandTreeS2CPacket;
 import net.minecraft.registry.BuiltinRegistries;
@@ -44,7 +46,6 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.screen.ScreenTexts;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
 import net.minecraft.server.dedicated.command.BanListCommand;
@@ -75,14 +76,14 @@ import net.minecraft.world.GameRules;
 import org.slf4j.Logger;
 
 public class CommandManager {
-    public static final String field_60859 = "/";
+    public static final String PREFIX = "/";
     private static final ThreadLocal<CommandExecutionContext<ServerCommandSource>> CURRENT_CONTEXT = new ThreadLocal<>();
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final int field_31837 = 0;
-    public static final int field_31838 = 1;
-    public static final int field_31839 = 2;
-    public static final int field_31840 = 3;
-    public static final int field_31841 = 4;
+    public static final PermissionCheck ALWAYS_PASS_CHECK = PermissionCheck.AlwaysPass.INSTANCE;
+    public static final PermissionCheck MODERATORS_CHECK = new PermissionCheck.Require(DefaultPermissions.MODERATORS);
+    public static final PermissionCheck GAMEMASTERS_CHECK = new PermissionCheck.Require(DefaultPermissions.GAMEMASTERS);
+    public static final PermissionCheck ADMINS_CHECK = new PermissionCheck.Require(DefaultPermissions.ADMINS);
+    public static final PermissionCheck OWNERS_CHECK = new PermissionCheck.Require(DefaultPermissions.OWNERS);
     private static final CommandTreeS2CPacket.CommandNodeInspector<ServerCommandSource> INSPECTOR = new CommandTreeS2CPacket.CommandNodeInspector<ServerCommandSource>() {
         @Nullable
         @Override
@@ -98,7 +99,9 @@ public class CommandManager {
 
         @Override
         public boolean hasRequiredLevel(CommandNode<ServerCommandSource> node) {
-            return node.getRequirement() instanceof PermissionLevelPredicate<?> permissionLevelPredicate && permissionLevelPredicate.requiredLevel() > 0;
+            return node.getRequirement() instanceof PermissionSourcePredicate(PermissionCheck permissionCheck)
+                ? permissionCheck != PermissionCheck.AlwaysPass.INSTANCE
+                : true;
         }
     };
     private final CommandDispatcher<ServerCommandSource> dispatcher = new CommandDispatcher<>();
@@ -157,6 +160,7 @@ public class CommandManager {
         SpectateCommand.register(this.dispatcher);
         SpreadPlayersCommand.register(this.dispatcher);
         StopSoundCommand.register(this.dispatcher);
+        StopwatchCommand.register(this.dispatcher);
         SummonCommand.register(this.dispatcher, commandRegistryAccess);
         TagCommand.register(this.dispatcher);
         TeamCommand.register(this.dispatcher, commandRegistryAccess);
@@ -314,12 +318,12 @@ public class CommandManager {
     }
 
     public static void callWithContext(ServerCommandSource commandSource, Consumer<CommandExecutionContext<ServerCommandSource>> callback) {
-        MinecraftServer minecraftServer = commandSource.getServer();
         CommandExecutionContext<ServerCommandSource> commandExecutionContext = CURRENT_CONTEXT.get();
         boolean bl = commandExecutionContext == null;
         if (bl) {
-            int i = Math.max(1, minecraftServer.getGameRules().getInt(GameRules.MAX_COMMAND_CHAIN_LENGTH));
-            int j = minecraftServer.getGameRules().getInt(GameRules.MAX_COMMAND_FORK_COUNT);
+            GameRules gameRules = commandSource.getWorld().getGameRules();
+            int i = Math.max(1, gameRules.getInt(GameRules.MAX_COMMAND_CHAIN_LENGTH));
+            int j = gameRules.getInt(GameRules.MAX_COMMAND_FORK_COUNT);
 
             try (CommandExecutionContext<ServerCommandSource> commandExecutionContext2 = new CommandExecutionContext<>(i, j, Profilers.get())) {
                 CURRENT_CONTEXT.set(commandExecutionContext2);
@@ -459,8 +463,8 @@ public class CommandManager {
         }
     }
 
-    public static <T extends PermissionLevelSource> PermissionLevelPredicate<T> requirePermissionLevel(int requiredLevel) {
-        return new PermissionLevelSource.PermissionLevelSourcePredicate<>(requiredLevel);
+    public static <T extends PermissionSource> PermissionSourcePredicate<T> requirePermissionLevel(PermissionCheck permissionCheck) {
+        return new PermissionSourcePredicate<>(permissionCheck);
     }
 
     @FunctionalInterface

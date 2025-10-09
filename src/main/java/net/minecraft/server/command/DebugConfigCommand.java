@@ -24,7 +24,7 @@ public class DebugConfigCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
         dispatcher.register(
             CommandManager.literal("debugconfig")
-                .requires(CommandManager.requirePermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.ADMINS_CHECK))
                 .then(
                     CommandManager.literal("config")
                         .then(

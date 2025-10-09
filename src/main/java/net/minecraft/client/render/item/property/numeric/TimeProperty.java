@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.MoonPhase;
 
 @Environment(EnvType.CLIENT)
 public class TimeProperty extends NeedleAngleState implements NumericProperty {
@@ -64,7 +65,7 @@ public class TimeProperty extends NeedleAngleState implements NumericProperty {
         MOON_PHASE("moon_phase") {
             @Override
             public float getAngle(ClientWorld world, ItemStack stack, @Nullable HeldItemContext heldItemContext, Random random) {
-                return world.getMoonPhase() / 8.0F;
+                return (float)world.getMoonPhase().getIndex() / MoonPhase.COUNT;
             }
         };
 

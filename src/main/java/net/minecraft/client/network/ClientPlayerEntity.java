@@ -44,12 +44,14 @@ import net.minecraft.client.sound.MinecartInsideSoundInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.ClientPlayerTickable;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.UseEffectsComponent;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.dialog.type.Dialog;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -59,6 +61,7 @@ import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.player.PlayerAbilities;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
@@ -91,7 +94,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.CommandBlockExecutor;
 import net.minecraft.world.GameMode;
 import org.slf4j.Logger;
 
@@ -113,7 +115,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private final ClientRecipeBook recipeBook;
     private final Cooldown itemDropCooldown = new Cooldown(20, 1280);
     private final List<ClientPlayerTickable> tickables = Lists.newArrayList();
-    private int clientPermissionLevel = 0;
+    private PermissionPredicate field_63569 = PermissionPredicate.NONE;
     private double lastXClient;
     private double lastYClient;
     private double lastZClient;
@@ -129,7 +131,9 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private PlayerInput lastPlayerInput;
     protected final MinecraftClient client;
     protected int ticksLeftToDoubleTapSprint;
-    public int experienceBarDisplayStartTime;
+    private static final int field_63570 = Integer.MIN_VALUE;
+    private static final int field_63571 = -2147483647;
+    public int experienceBarDisplayStartTime = Integer.MIN_VALUE;
     public float renderYaw;
     public float renderPitch;
     public float lastRenderYaw;
@@ -401,12 +405,12 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public int getPermissionLevel() {
-        return this.clientPermissionLevel;
+    public PermissionPredicate getPermissions() {
+        return this.field_63569;
     }
 
-    public void setClientPermissionLevel(int clientPermissionLevel) {
-        this.clientPermissionLevel = clientPermissionLevel;
+    public void method_75411(PermissionPredicate permissionPredicate) {
+        this.field_63569 = permissionPredicate;
     }
 
     @Override
@@ -450,18 +454,43 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     public void setExperience(float progress, int total, int level) {
+        if (progress != this.experienceProgress) {
+            this.method_75408(progress);
+        }
+
         this.experienceProgress = progress;
         this.totalExperience = total;
         this.experienceLevel = level;
-        this.experienceBarDisplayStartTime = this.age;
+    }
+
+    private void method_75408(float f) {
+        if (this.experienceBarDisplayStartTime == Integer.MIN_VALUE) {
+            this.experienceBarDisplayStartTime = -2147483647;
+        } else {
+            this.experienceBarDisplayStartTime = this.age;
+        }
     }
 
     @Override
     public void handleStatus(byte status) {
-        if (status >= EntityStatuses.SET_OP_LEVEL_0 && status <= EntityStatuses.SET_OP_LEVEL_4) {
-            this.setClientPermissionLevel(status - EntityStatuses.SET_OP_LEVEL_0);
-        } else {
-            super.handleStatus(status);
+        switch (status) {
+            case 24:
+                this.method_75411(PermissionPredicate.NONE);
+                break;
+            case 25:
+                this.method_75411(LeveledPermissionPredicate.MODERATORS);
+                break;
+            case 26:
+                this.method_75411(LeveledPermissionPredicate.GAMEMASTERS);
+                break;
+            case 27:
+                this.method_75411(LeveledPermissionPredicate.ADMINS);
+                break;
+            case 28:
+                this.method_75411(LeveledPermissionPredicate.OWNERS);
+                break;
+            default:
+                super.handleStatus(status);
         }
     }
 
@@ -504,6 +533,14 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     @Override
     public boolean isUsingItem() {
         return this.usingItem;
+    }
+
+    private boolean method_75409() {
+        return this.isUsingItem() && !this.activeItemStack.getOrDefault(DataComponentTypes.USE_EFFECTS, UseEffectsComponent.DEFAULT).canSprint();
+    }
+
+    private float method_75410() {
+        return this.activeItemStack.getOrDefault(DataComponentTypes.USE_EFFECTS, UseEffectsComponent.DEFAULT).speedMultiplier();
     }
 
     @Override
@@ -559,8 +596,8 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void openCommandBlockMinecartScreen(CommandBlockExecutor commandBlockExecutor) {
-        this.client.setScreen(new MinecartCommandBlockScreen(commandBlockExecutor));
+    public void openCommandBlockMinecartScreen(CommandBlockMinecartEntity minecart) {
+        this.client.setScreen(new MinecartCommandBlockScreen(minecart));
     }
 
     @Override
@@ -648,7 +685,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
         Vec2f vec2f = input.multiply(0.98F);
         if (this.isUsingItem() && !this.hasVehicle()) {
-            vec2f = vec2f.multiply(0.2F);
+            vec2f = vec2f.multiply(this.method_75410());
         }
 
         if (this.shouldSlowDown()) {
@@ -736,7 +773,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             this.pushOutOfBlocks(this.getX() + this.getWidth() * 0.35, this.getZ() + this.getWidth() * 0.35);
         }
 
-        if (bl2 || this.isUsingItem() && !this.hasVehicle() || this.input.playerInput.backward()) {
+        if (bl2 || this.method_75409() && !this.hasVehicle() || this.input.playerInput.backward()) {
             this.ticksLeftToDoubleTapSprint = 0;
         }
 
@@ -1085,7 +1122,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         return !this.isSprinting()
             && this.input.hasForwardMovement()
             && this.canSprint(this.getAbilities().flying)
-            && !this.isUsingItem()
+            && !this.method_75409()
             && (!this.isGliding() || this.isSubmergedInWater())
             && (!this.shouldSlowDown() || this.isSubmergedInWater());
     }

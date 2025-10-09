@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.command.DefaultPermissions;
 import net.minecraft.command.EntitySelector;
 import net.minecraft.command.EntitySelectorReader;
 import net.minecraft.network.message.MessageDecorator;
@@ -89,7 +90,7 @@ public class MessageArgumentType implements SignedArgumentType<MessageArgumentTy
 
     public record MessageFormat(String contents, MessageArgumentType.MessageSelector[] selectors) {
         Text format(ServerCommandSource source) throws CommandSyntaxException {
-            return this.format(source, EntitySelectorReader.shouldAllowAtSelectors(source));
+            return this.format(source, source.getPermissions().hasPermission(DefaultPermissions.ENTITY_SELECTORS));
         }
 
         public Text format(ServerCommandSource source, boolean canUseSelectors) throws CommandSyntaxException {

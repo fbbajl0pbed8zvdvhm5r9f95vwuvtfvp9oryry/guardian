@@ -36,6 +36,7 @@ import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL32;
+import org.lwjgl.opengl.GL33C;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -1002,17 +1003,24 @@ public class GlCommandEncoder implements CommandEncoder {
             for (Entry<String, GlUniform> entry : pass.pipeline.program().getUniforms().entrySet()) {
                 if (entry.getValue() instanceof GlUniform.Sampler) {
                     String string = entry.getKey();
-                    GlTextureView glTextureView = (GlTextureView)pass.samplerUniforms.get(string);
-                    if (glTextureView == null) {
+                    RenderPassImpl.class_12133 record = pass.samplerUniforms.get(string);
+                    if (record == null) {
                         throw new IllegalStateException("Missing sampler " + string);
                     }
 
+                    GlTextureView glTextureView = record.view();
                     if (glTextureView.isClosed()) {
-                        throw new IllegalStateException("Sampler " + string + " (" + glTextureView.texture().getLabel() + ") has been closed!");
+                        throw new IllegalStateException("Texture view " + string + " (" + glTextureView.texture().getLabel() + ") has been closed!");
                     }
 
                     if ((glTextureView.texture().usage() & 4) == 0) {
-                        throw new IllegalStateException("Sampler " + string + " (" + glTextureView.texture().getLabel() + ") must have USAGE_TEXTURE_BINDING!");
+                        throw new IllegalStateException(
+                            "Texture view " + string + " (" + glTextureView.texture().getLabel() + ") must have USAGE_TEXTURE_BINDING!"
+                        );
+                    }
+
+                    if (record.sampler().isClosed()) {
+                        throw new IllegalStateException("Sampler for " + string + " (" + glTextureView.texture().getLabel() + ") has been closed!");
                     }
                 }
             }
@@ -1058,11 +1066,12 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
                     break;
                 case GlUniform.Sampler(int m, int n):
-                    GlTextureView glTextureView2 = (GlTextureView)pass.samplerUniforms.get(string2);
-                    if (glTextureView2 == null) {
+                    RenderPassImpl.class_12133 record2 = pass.samplerUniforms.get(string2);
+                    if (record2 == null) {
                         break;
                     }
 
+                    GlTextureView glTextureView2 = record2.view();
                     if (bl || bl2) {
                         GlStateManager._glUniform1i(m, n);
                     }
@@ -1078,9 +1087,9 @@ public class GlCommandEncoder implements CommandEncoder {
                         GlStateManager._bindTexture(glTexture.glId);
                     }
 
+                    GL33C.glBindSampler(n, record2.sampler().getSamplerId());
                     GlStateManager._texParameter(o, 33084, glTextureView2.baseMipLevel());
                     GlStateManager._texParameter(o, GL12.GL_TEXTURE_MAX_LEVEL, glTextureView2.baseMipLevel() + glTextureView2.mipLevels() - 1);
-                    glTexture.checkDirty(o);
                     break;
                 default:
                     throw new MatchException(null, null);

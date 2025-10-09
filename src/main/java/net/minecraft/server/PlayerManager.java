@@ -22,6 +22,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancementTracker;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.LivingEntity;
@@ -161,6 +162,7 @@ public abstract class PlayerManager {
         connection.transitionInbound(
             PlayStateFactories.C2S.bind(RegistryByteBuf.makeFactory(this.server.getRegistryManager()), serverPlayNetworkHandler), serverPlayNetworkHandler
         );
+        serverPlayNetworkHandler.disableFlush();
         GameRules gameRules = serverWorld.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.DO_IMMEDIATE_RESPAWN);
         boolean bl2 = gameRules.getBoolean(GameRules.REDUCED_DEBUG_INFO);
@@ -216,6 +218,7 @@ public abstract class PlayerManager {
         this.sendStatusEffects(player);
         player.onSpawn();
         this.server.getManagementListener().onPlayerJoined(player);
+        serverPlayNetworkHandler.enableFlush();
     }
 
     protected void sendScoreboard(ServerScoreboard scoreboard, ServerPlayerEntity player) {
@@ -470,8 +473,8 @@ public abstract class PlayerManager {
     }
 
     public void sendCommandTree(ServerPlayerEntity player) {
-        int i = this.server.getPermissionLevel(player.getPlayerConfigEntry());
-        this.sendCommandTree(player, i);
+        LeveledPermissionPredicate leveledPermissionPredicate = this.server.getPermissionLevel(player.getPlayerConfigEntry());
+        this.sendCommandTree(player, leveledPermissionPredicate);
     }
 
     public void updatePlayerLatency() {
@@ -543,7 +546,7 @@ public abstract class PlayerManager {
         this.addToOperators(player, Optional.empty(), Optional.empty());
     }
 
-    public void addToOperators(PlayerConfigEntry player, Optional<Integer> permissionLevel, Optional<Boolean> canBypassPlayerLimit) {
+    public void addToOperators(PlayerConfigEntry player, Optional<LeveledPermissionPredicate> permissionLevel, Optional<Boolean> canBypassPlayerLimit) {
         this.ops
             .add(
                 new OperatorEntry(
@@ -565,17 +568,15 @@ public abstract class PlayerManager {
         }
     }
 
-    private void sendCommandTree(ServerPlayerEntity player, int permissionLevel) {
+    private void sendCommandTree(ServerPlayerEntity player, LeveledPermissionPredicate permissions) {
         if (player.networkHandler != null) {
-            byte b;
-            if (permissionLevel <= 0) {
-                b = 24;
-            } else if (permissionLevel >= 4) {
-                b = 28;
-            } else {
-                b = (byte)(EntityStatuses.SET_OP_LEVEL_0 + permissionLevel);
-            }
-
+            byte b = switch (permissions.getLevel()) {
+                case ALL -> EntityStatuses.SET_OP_LEVEL_0;
+                case MODERATORS -> EntityStatuses.SET_OP_LEVEL_1;
+                case GAMEMASTERS -> EntityStatuses.SET_OP_LEVEL_2;
+                case ADMINS -> EntityStatuses.SET_OP_LEVEL_0;
+                case OWNERS -> EntityStatuses.SET_OP_LEVEL_4;
+            };
             player.networkHandler.sendPacket(new EntityStatusS2CPacket(player, b));
         }
 

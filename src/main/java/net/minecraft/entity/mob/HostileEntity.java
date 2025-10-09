@@ -96,9 +96,7 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
         return j <= dimensionType.monsterSpawnLightTest().get(random);
     }
 
-    public static boolean canSpawnInDark(
-        EntityType<? extends HostileEntity> type, ServerWorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random
-    ) {
+    public static boolean canSpawnInDark(EntityType<? extends MobEntity> type, ServerWorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
         return world.getDifficulty() != Difficulty.PEACEFUL
             && (SpawnReason.isTrialSpawner(spawnReason) || isSpawnDark(world, pos, random))
             && canMobSpawn(type, world, spawnReason, pos, random);

@@ -12,31 +12,31 @@ import net.minecraft.util.math.ChunkPos;
 @UsesSystemOut(a = "System.out needed before bootstrap")
 public class SharedConstants {
     @Deprecated
-    public static final boolean IS_DEVELOPMENT_VERSION = false;
+    public static final boolean IS_DEVELOPMENT_VERSION = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4556;
+    public static final int WORLD_VERSION = 4653;
     @Deprecated
     public static final String CURRENT_SERIES = "main";
     @Deprecated
-    public static final int RELEASE_TARGET_PROTOCOL_VERSION = 773;
+    public static final int RELEASE_TARGET_PROTOCOL_VERSION = 774;
     @Deprecated
-    public static final int field_29736 = 274;
-    public static final int SNBT_TOO_OLD_THRESHOLD = 4531;
+    public static final int field_29736 = 273;
+    public static final int SNBT_TOO_OLD_THRESHOLD = 4650;
     private static final int field_29708 = 30;
-    public static final boolean CRASH_ON_UNCAUGHT_THREAD_EXCEPTION = false;
+    public static final boolean CRASH_ON_UNCAUGHT_THREAD_EXCEPTION = true;
     @Deprecated
-    public static final int RESOURCE_PACK_VERSION = 69;
+    public static final int RESOURCE_PACK_VERSION = 70;
     @Deprecated
     public static final int field_61077 = 0;
     @Deprecated
-    public static final int DATA_PACK_VERSION = 88;
+    public static final int DATA_PACK_VERSION = 89;
     @Deprecated
     public static final int field_61078 = 0;
+    public static final String field_62277 = "1.1.0";
     @Deprecated
     public static final int field_39963 = 1;
     public static final int field_39964 = 1;
     public static final String DATA_VERSION_KEY = "DataVersion";
-    public static final String field_62277 = "1.0.0";
     public static final String DEBUG_PREFIX = "MC_DEBUG_";
     public static final boolean DEBUG_ENABLED = propertyIsSet(getDebugPropertyName("ENABLED"));
     private static final boolean DEBUG_PRINT_PROPERTIES = propertyIsSet(getDebugPropertyName("PRINT_PROPERTIES"));
@@ -50,19 +50,11 @@ public class SharedConstants {
     public static final boolean SHUFFLE_MODELS = debugProperty("SHUFFLE_MODELS");
     public static final boolean RENDER_UI_LAYERING_RECTANGLES = debugProperty("RENDER_UI_LAYERING_RECTANGLES");
     public static final boolean PATHFINDING = debugProperty("PATHFINDING");
-    public static final boolean WATER = debugProperty("WATER");
-    public static final boolean HEIGHTMAP = debugProperty("HEIGHTMAP");
-    public static final boolean COLLISION = debugProperty("COLLISION");
     public static final boolean SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES = debugProperty("SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES");
-    public static final boolean SUPPORT_BLOCKS = debugProperty("SUPPORT_BLOCKS");
     public static final boolean SHAPES = debugProperty("SHAPES");
     public static final boolean NEIGHBORSUPDATE = debugProperty("NEIGHBORSUPDATE");
     public static final boolean EXPERIMENTAL_REDSTONEWIRE_UPDATE_ORDER = debugProperty("EXPERIMENTAL_REDSTONEWIRE_UPDATE_ORDER");
     public static final boolean STRUCTURES = debugProperty("STRUCTURES");
-    public static final boolean LIGHT = debugProperty("LIGHT");
-    public static final boolean SKY_LIGHT_SECTIONS = debugProperty("SKY_LIGHT_SECTIONS");
-    public static final boolean SOLID_FACE = debugProperty("SOLID_FACE");
-    public static final boolean CHUNKS = debugProperty("CHUNKS");
     public static final boolean GAME_EVENT_LISTENERS = debugProperty("GAME_EVENT_LISTENERS");
     public static final boolean DUMP_TEXTURE_ATLAS = debugProperty("DUMP_TEXTURE_ATLAS");
     public static final boolean DUMP_INTERPOLATED_TEXTURE_FRAMES = debugProperty("DUMP_INTERPOLATED_TEXTURE_FRAMES");
@@ -212,7 +204,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 773;
+        return 1073742097;
     }
 
     public static boolean isOutsideGenerationArea(ChunkPos pos) {

@@ -20,8 +20,7 @@ public class NearestVisibleAdultSensor extends Sensor<LivingEntity> {
     }
 
     protected void find(LivingEntity entity, LivingTargetCache targetCache) {
-        Optional<LivingEntity> optional = targetCache.findFirst(target -> target.getType() == entity.getType() && !target.isBaby())
-            .map(LivingEntity.class::cast);
+        Optional<LivingEntity> optional = targetCache.findFirst(target -> target.getType() == entity.getType() && !target.isBaby());
         entity.getBrain().remember(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
     }
 }

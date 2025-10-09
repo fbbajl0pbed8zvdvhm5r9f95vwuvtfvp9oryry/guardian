@@ -190,10 +190,6 @@ public class EntityRenderManager implements SynchronousResourceReloader {
                 matrixStack.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
             }
 
-            if (renderState.hitbox != null) {
-                orderedRenderCommandQueue.submitDebugHitbox(matrixStack, renderState, renderState.hitbox);
-            }
-
             matrixStack.pop();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Rendering entity in world");
@@ -215,7 +211,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
     }
 
     public double getSquaredDistanceToCamera(Entity entity) {
-        return this.camera.getPos().squaredDistanceTo(entity.getEntityPos());
+        return this.camera.getCameraPos().squaredDistanceTo(entity.getEntityPos());
     }
 
     public HeldItemRenderer getHeldItemRenderer() {

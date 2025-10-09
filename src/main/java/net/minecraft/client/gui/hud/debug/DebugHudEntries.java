@@ -39,6 +39,15 @@ public class DebugHudEntries {
     public static final Identifier GPU_UTILIZATION = registerVanilla("gpu_utilization", new GpuUtilizationDebugHudEntry());
     public static final Identifier SIMPLE_PERFORMANCE_IMPACTORS = registerVanilla("simple_performance_impactors", new SimplePerformanceImpactorsDebugHudEntry());
     public static final Identifier CHUNK_SECTION_OCTREE = registerVanilla("chunk_section_octree", new RendererDebugHudEntry());
+    public static final Identifier VISUALIZE_WATER_LEVELS = registerVanilla("visualize_water_levels", new RendererDebugHudEntry());
+    public static final Identifier VISUALIZE_HEIGHTMAP = registerVanilla("visualize_heightmap", new RendererDebugHudEntry());
+    public static final Identifier VISUALIZE_COLLISION_BOXES = registerVanilla("visualize_collision_boxes", new RendererDebugHudEntry());
+    public static final Identifier VISUALIZE_ENTITY_SUPPORTING_BLOCKS = registerVanilla("visualize_entity_supporting_blocks", new RendererDebugHudEntry());
+    public static final Identifier VISUALIZE_BLOCK_LIGHT_LEVELS = registerVanilla("visualize_block_light_levels", new RendererDebugHudEntry());
+    public static final Identifier VISUALIZE_SKY_LIGHT_LEVELS = registerVanilla("visualize_sky_light_levels", new RendererDebugHudEntry());
+    public static final Identifier VISUALIZE_SOLID_FACES = registerVanilla("visualize_solid_faces", new RendererDebugHudEntry());
+    public static final Identifier VISUALIZE_CHUNKS_ON_SERVER = registerVanilla("visualize_chunks_on_server", new RendererDebugHudEntry());
+    public static final Identifier VISUALIZE_SKY_LIGHT_SECTIONS = registerVanilla("visualize_sky_light_sections", new RendererDebugHudEntry());
     public static final Identifier CHUNK_SECTION_VISIBILITY = registerVanilla("chunk_section_visibility", new RendererDebugHudEntry());
     public static final Map<DebugProfileType, Map<Identifier, DebugHudEntryVisibility>> PROFILES;
 
@@ -63,35 +72,35 @@ public class DebugHudEntries {
     static {
         Map<Identifier, DebugHudEntryVisibility> map = Map.of(
             THREE_DIMENSIONAL_CROSSHAIR,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             GAME_VERSION,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             TPS,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             FPS,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             MEMORY,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             SYSTEM_SPECS,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             PLAYER_POSITION,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             PLAYER_SECTION_POSITION,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             SIMPLE_PERFORMANCE_IMPACTORS,
-            DebugHudEntryVisibility.IN_F3
+            DebugHudEntryVisibility.IN_OVERLAY
         );
         Map<Identifier, DebugHudEntryVisibility> map2 = Map.of(
             TPS,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             FPS,
             DebugHudEntryVisibility.ALWAYS_ON,
             GPU_UTILIZATION,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             MEMORY,
-            DebugHudEntryVisibility.IN_F3,
+            DebugHudEntryVisibility.IN_OVERLAY,
             SIMPLE_PERFORMANCE_IMPACTORS,
-            DebugHudEntryVisibility.IN_F3
+            DebugHudEntryVisibility.IN_OVERLAY
         );
         PROFILES = Map.of(DebugProfileType.DEFAULT, map, DebugProfileType.PERFORMANCE, map2);
     }

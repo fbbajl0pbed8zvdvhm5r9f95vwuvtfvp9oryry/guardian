@@ -23,7 +23,6 @@ public class FallenTreeFeature extends Feature<FallenTreeFeatureConfig> {
     private static final int field_57812 = 5;
     private static final int field_57813 = 2;
     private static final int field_57809 = 2;
-    private static final int field_57810 = 19;
 
     public FallenTreeFeature(Codec<FallenTreeFeatureConfig> codec) {
         super(codec);

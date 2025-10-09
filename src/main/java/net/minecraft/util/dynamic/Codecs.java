@@ -72,10 +72,15 @@ import org.joml.AxisAngle4f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector2f;
+import org.joml.Vector2fc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.joml.Vector3i;
+import org.joml.Vector3ic;
 import org.joml.Vector4f;
+import org.joml.Vector4fc;
 
 /**
  * A few extensions for {@link Codec} or {@link DynamicOps}.
@@ -94,36 +99,35 @@ public class Codecs {
      */
     public static final Codec<Object> BASIC_OBJECT = fromOps(JavaOps.INSTANCE);
     public static final Codec<NbtElement> NBT_ELEMENT = fromOps(NbtOps.INSTANCE);
-    public static final Codec<Vector2f> VECTOR_2F = Codec.FLOAT
+    public static final Codec<Vector2fc> VECTOR_2F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
-            list -> Util.decodeFixedLengthList((List<Float>)list, 2).map(listx -> new Vector2f(listx.get(0), listx.get(1))),
-            vec2f -> List.of(vec2f.x(), vec2f.y())
+            list -> Util.decodeFixedLengthList((List<Float>)list, 2).map(listx -> new Vector2f(listx.get(0), listx.get(1))), vec -> List.of(vec.x(), vec.y())
         );
-    public static final Codec<Vector3f> VECTOR_3F = Codec.FLOAT
+    public static final Codec<Vector3fc> VECTOR_3F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
             list -> Util.decodeFixedLengthList((List<Float>)list, 3).map(listx -> new Vector3f(listx.get(0), listx.get(1), listx.get(2))),
-            vec3f -> List.of(vec3f.x(), vec3f.y(), vec3f.z())
+            vec -> List.of(vec.x(), vec.y(), vec.z())
         );
-    public static final Codec<Vector3i> VECTOR_3I = Codec.INT
+    public static final Codec<Vector3ic> VECTOR_3I = Codec.INT
         .listOf()
         .comapFlatMap(
             list -> Util.decodeFixedLengthList((List<Integer>)list, 3).map(listx -> new Vector3i(listx.get(0), listx.get(1), listx.get(2))),
-            vec3i -> List.of(vec3i.x(), vec3i.y(), vec3i.z())
+            vec -> List.of(vec.x(), vec.y(), vec.z())
         );
-    public static final Codec<Vector4f> VECTOR_4F = Codec.FLOAT
+    public static final Codec<Vector4fc> VECTOR_4F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
             list -> Util.decodeFixedLengthList((List<Float>)list, 4).map(listx -> new Vector4f(listx.get(0), listx.get(1), listx.get(2), listx.get(3))),
-            vec4f -> List.of(vec4f.x(), vec4f.y(), vec4f.z(), vec4f.w())
+            vec -> List.of(vec.x(), vec.y(), vec.z(), vec.w())
         );
-    public static final Codec<Quaternionf> QUATERNION_F = Codec.FLOAT
+    public static final Codec<Quaternionfc> QUATERNION_F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
             list -> Util.decodeFixedLengthList((List<Float>)list, 4)
                 .map(listx -> new Quaternionf(listx.get(0), listx.get(1), listx.get(2), listx.get(3)).normalize()),
-            quaternion -> List.of(quaternion.x, quaternion.y, quaternion.z, quaternion.w)
+            quaternion -> List.of(quaternion.x(), quaternion.y(), quaternion.z(), quaternion.w())
         );
     public static final Codec<AxisAngle4f> AXIS_ANGLE_4F = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -132,7 +136,7 @@ public class Codecs {
             )
             .apply(instance, AxisAngle4f::new)
     );
-    public static final Codec<Quaternionf> ROTATION = Codec.withAlternative(QUATERNION_F, AXIS_ANGLE_4F.xmap(Quaternionf::new, AxisAngle4f::new));
+    public static final Codec<Quaternionfc> ROTATION = Codec.withAlternative(QUATERNION_F, AXIS_ANGLE_4F.xmap(Quaternionf::new, AxisAngle4f::new));
     public static final Codec<Matrix4fc> MATRIX_4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.decodeFixedLengthList((List<Float>)list, 16).map(listx -> {
         Matrix4f matrix4f = new Matrix4f();
 
@@ -150,10 +154,8 @@ public class Codecs {
 
         return floatList;
     });
-    public static final Codec<Integer> RGB = Codec.withAlternative(Codec.INT, VECTOR_3F, vec3f -> ColorHelper.fromFloats(1.0F, vec3f.x(), vec3f.y(), vec3f.z()));
-    public static final Codec<Integer> ARGB = Codec.withAlternative(
-        Codec.INT, VECTOR_4F, vec4f -> ColorHelper.fromFloats(vec4f.w(), vec4f.x(), vec4f.y(), vec4f.z())
-    );
+    public static final Codec<Integer> RGB = Codec.withAlternative(Codec.INT, VECTOR_3F, vec -> ColorHelper.fromFloats(1.0F, vec.x(), vec.y(), vec.z()));
+    public static final Codec<Integer> ARGB = Codec.withAlternative(Codec.INT, VECTOR_4F, vec -> ColorHelper.fromFloats(vec.w(), vec.x(), vec.y(), vec.z()));
     public static final Codec<Integer> UNSIGNED_BYTE = Codec.BYTE
         .flatComapMap(
             UnsignedBytes::toInt,
@@ -161,6 +163,8 @@ public class Codecs {
         );
     public static final Codec<Integer> NON_NEGATIVE_INT = rangedInt(0, Integer.MAX_VALUE, v -> "Value must be non-negative: " + v);
     public static final Codec<Integer> POSITIVE_INT = rangedInt(1, Integer.MAX_VALUE, v -> "Value must be positive: " + v);
+    public static final Codec<Long> NON_NEGATIVE_LONG = rangedLong(0L, Long.MAX_VALUE, long_ -> "Value must be non-negative: " + long_);
+    public static final Codec<Long> POSITIVE_LONG = rangedLong(1L, Long.MAX_VALUE, long_ -> "Value must be positive: " + long_);
     public static final Codec<Float> NON_NEGATIVE_FLOAT = rangedInclusiveFloat(0.0F, Float.MAX_VALUE, v -> "Value must be non-negative: " + v);
     public static final Codec<Float> POSITIVE_FLOAT = rangedFloat(0.0F, Float.MAX_VALUE, v -> "Value must be positive: " + v);
     public static final Codec<Pattern> REGULAR_EXPRESSION = Codec.STRING.comapFlatMap(pattern -> {
@@ -425,6 +429,19 @@ public class Codecs {
 
     public static Codec<Integer> rangedInt(int min, int max) {
         return rangedInt(min, max, value -> "Value must be within range [" + min + ";" + max + "]: " + value);
+    }
+
+    private static Codec<Long> rangedLong(long min, long max, Function<Long, String> messageFactory) {
+        return Codec.LONG
+            .validate(
+                value -> value.compareTo(min) >= 0L && value.compareTo(max) <= 0L
+                    ? DataResult.success(value)
+                    : DataResult.error(() -> messageFactory.apply(value))
+            );
+    }
+
+    public static Codec<Long> rangedLong(int min, int max) {
+        return rangedLong(min, max, value -> "Value must be within range [" + min + ";" + max + "]: " + value);
     }
 
     private static Codec<Float> rangedInclusiveFloat(float minInclusive, float maxInclusive, Function<Float, String> messageFactory) {

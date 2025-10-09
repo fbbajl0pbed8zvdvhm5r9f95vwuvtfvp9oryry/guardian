@@ -4,19 +4,18 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexRendering;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.debug.DebugDataStore;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -30,12 +29,9 @@ public class HeightmapDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
         WorldAccess worldAccess = this.client.world;
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugFilledBox());
-        BlockPos blockPos = BlockPos.ofFloored(cameraX, 0.0, cameraZ);
+        BlockPos blockPos = BlockPos.ofFloored(d, 0.0, cameraY);
 
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {
@@ -50,20 +46,10 @@ public class HeightmapDebugRenderer implements DebugRenderer.Renderer {
                         for (int l = 0; l < 16; l++) {
                             int m = ChunkSectionPos.getOffsetPos(chunkPos.x, k);
                             int n = ChunkSectionPos.getOffsetPos(chunkPos.z, l);
-                            float f = (float)(worldAccess.getTopY(type, m, n) + type.ordinal() * 0.09375F - cameraY);
-                            VertexRendering.drawFilledBox(
-                                matrices,
-                                vertexConsumer,
-                                m + 0.25F - cameraX,
-                                f,
-                                n + 0.25F - cameraZ,
-                                m + 0.75F - cameraX,
-                                f + 0.09375F,
-                                n + 0.75F - cameraZ,
-                                vector3f.x(),
-                                vector3f.y(),
-                                vector3f.z(),
-                                1.0F
+                            float f = worldAccess.getTopY(type, m, n) + type.ordinal() * 0.09375F;
+                            GizmoDrawing.box(
+                                new Box(m + 0.25F, f, n + 0.25F, m + 0.75F, f + 0.09375F, n + 0.75F),
+                                DrawStyle.filled(ColorHelper.fromFloats(1.0F, vector3f.x(), vector3f.y(), vector3f.z()))
                             );
                         }
                     }

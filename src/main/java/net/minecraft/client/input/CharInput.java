@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.StringHelper;
 
 @Environment(EnvType.CLIENT)
-public record CharInput(int codepoint, int modifiers) {
+public record CharInput(int codepoint, @AbstractInput.Modifier int modifiers) {
     public String asString() {
         return Character.toString(this.codepoint);
     }

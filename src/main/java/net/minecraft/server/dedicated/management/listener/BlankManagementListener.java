@@ -33,6 +33,10 @@ public class BlankManagementListener implements ManagementListener {
     }
 
     @Override
+    public void onServerActivity() {
+    }
+
+    @Override
     public void onOperatorAdded(OperatorEntry operator) {
     }
 

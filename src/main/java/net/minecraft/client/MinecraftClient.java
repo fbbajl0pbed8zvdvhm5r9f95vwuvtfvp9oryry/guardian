@@ -28,6 +28,7 @@ import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -85,7 +86,6 @@ import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.multiplayer.SocialInteractionsScreen;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
-import net.minecraft.client.input.SystemKeycodes;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.ClientLoginNetworkHandler;
 import net.minecraft.client.network.ClientMannequinEntity;
@@ -97,7 +97,6 @@ import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.network.SocialInteractionsManager;
 import net.minecraft.client.network.message.MessageHandler;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.option.GraphicsMode;
 import net.minecraft.client.option.HotbarStorage;
 import net.minecraft.client.option.InactivityFpsLimiter;
 import net.minecraft.client.option.KeyBinding;
@@ -170,6 +169,8 @@ import net.minecraft.client.util.WindowProvider;
 import net.minecraft.client.util.tracy.TracyFrameCapturer;
 import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.PiercingWeaponComponent;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.dialog.Dialogs;
 import net.minecraft.dialog.type.Dialog;
@@ -255,6 +256,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkLoadProgress;
 import net.minecraft.world.chunk.LoggingChunkLoadProgress;
+import net.minecraft.world.debug.gizmo.GizmoCollectorImpl;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.tick.TickManager;
 import org.apache.commons.io.FileUtils;
@@ -480,6 +483,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final long startTime;
     private long uptimeInTicks;
     private final PacketApplyBatcher packetApplyBatcher;
+    private final GizmoCollectorImpl gizmoCollector = new GizmoCollectorImpl();
 
     public MinecraftClient(final RunArgs args) {
         super("Client");
@@ -534,6 +538,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.dataFixer = Schemas.getFixer();
         this.thread = Thread.currentThread();
         this.options = new GameOptions(this, this.runDirectory);
+        this.options.applyGraphicsMode(this.options.getPreset().getValue());
         this.debugHudEntryList = new DebugHudProfile(this.runDirectory);
         this.toastManager = new ToastManager(this, this.options);
         boolean bl = this.options.startedCleanly;
@@ -791,7 +796,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public boolean isCtrlPressed() {
         Window window = this.getWindow();
-        return InputUtil.isKeyPressed(window, SystemKeycodes.LEFT_CTRL) || InputUtil.isKeyPressed(window, SystemKeycodes.RIGHT_CTRL);
+        return InputUtil.isKeyPressed(window, InputUtil.GLFW_KEY_LEFT_CONTROL) || InputUtil.isKeyPressed(window, InputUtil.GLFW_KEY_RIGHT_CONTROL);
     }
 
     public boolean isAltPressed() {
@@ -1254,7 +1259,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         if (screen != null) {
             this.mouse.unlockCursor();
             KeyBinding.unpressAll();
-            screen.init(this, this.window.getScaledWidth(), this.window.getScaledHeight());
+            screen.init(this.window.getScaledWidth(), this.window.getScaledHeight());
             this.skipGameRender = false;
         } else {
             if (this.world != null) {
@@ -1327,6 +1332,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
             FreeTypeUtil.release();
             Util.shutdownExecutors();
+            RenderSystem.getSamplerCache().close();
             RenderSystem.getDevice().close();
         } catch (Throwable throwable) {
             LOGGER.error("Shutdown failure!", throwable);
@@ -1357,77 +1363,89 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             profiler.swap("scheduledExecutables");
             this.runTasks();
             profiler.swap("tick");
+            if (i > 0) {
+                this.gizmoCollector.clear();
+            }
 
             for (int j = 0; j < Math.min(10, i); j++) {
                 profiler.visit("clientTick");
-                this.tick();
+
+                try (GizmoDrawing.CollectorScope collectorScope = this.newGizmoScope()) {
+                    this.tick();
+                }
             }
 
             profiler.pop();
         }
 
         this.window.setPhase("Render");
-        profiler.push("gpuAsync");
-        RenderSystem.executePendingTasks();
-        profiler.swap("sound");
-        this.soundManager.updateListenerPosition(this.gameRenderer.getCamera());
-        profiler.swap("toasts");
-        this.toastManager.update();
-        profiler.swap("mouse");
-        this.mouse.tick();
-        profiler.swap("render");
-        long l = Util.getMeasuringTimeNano();
+
         boolean bl2;
-        if (!this.debugHudEntryList.isEntryVisible(DebugHudEntries.GPU_UTILIZATION) && !this.recorder.isActive()) {
-            bl2 = false;
-            this.gpuUtilizationPercentage = 0.0;
-        } else {
-            bl2 = (this.currentGlTimerQuery == null || this.currentGlTimerQuery.isResultAvailable()) && !GlTimer.getInstance().isRunning();
-            if (bl2) {
-                GlTimer.getInstance().beginProfile();
+        try (GizmoDrawing.CollectorScope collectorScope2 = this.worldRenderer.method_75414()) {
+            profiler.push("gpuAsync");
+            RenderSystem.executePendingTasks();
+            profiler.swap("sound");
+            this.soundManager.updateListenerPosition(this.gameRenderer.getCamera());
+            profiler.swap("toasts");
+            this.toastManager.update();
+            profiler.swap("mouse");
+            this.mouse.tick();
+            profiler.swap("render");
+            long l = Util.getMeasuringTimeNano();
+            if (!this.debugHudEntryList.isEntryVisible(DebugHudEntries.GPU_UTILIZATION) && !this.recorder.isActive()) {
+                bl2 = false;
+                this.gpuUtilizationPercentage = 0.0;
+            } else {
+                bl2 = (this.currentGlTimerQuery == null || this.currentGlTimerQuery.isResultAvailable()) && !GlTimer.getInstance().isRunning();
+                if (bl2) {
+                    GlTimer.getInstance().beginProfile();
+                }
             }
+
+            Framebuffer framebuffer = this.getFramebuffer();
+            RenderSystem.getDevice()
+                .createCommandEncoder()
+                .clearColorAndDepthTextures(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
+            profiler.push("gameRenderer");
+            if (!this.skipGameRender) {
+                this.gameRenderer.render(this.renderTickCounter, tick);
+            }
+
+            profiler.swap("blit");
+            if (!this.window.hasZeroWidthOrHeight()) {
+                framebuffer.blitToScreen();
+            }
+
+            this.renderTime = Util.getMeasuringTimeNano() - l;
+            if (bl2) {
+                this.currentGlTimerQuery = GlTimer.getInstance().endProfile();
+            }
+
+            profiler.swap("updateDisplay");
+            if (this.tracyFrameCapturer != null) {
+                this.tracyFrameCapturer.upload();
+                this.tracyFrameCapturer.capture(framebuffer);
+            }
+
+            this.window.swapBuffers(this.tracyFrameCapturer);
+            int k = this.inactivityFpsLimiter.update();
+            if (k < 260) {
+                RenderSystem.limitDisplayFPS(k);
+            }
+
+            profiler.pop();
+            profiler.swap("yield");
+            Thread.yield();
+            profiler.pop();
         }
 
-        Framebuffer framebuffer = this.getFramebuffer();
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
-        profiler.push("gameRenderer");
-        if (!this.skipGameRender) {
-            this.gameRenderer.render(this.renderTickCounter, tick);
-        }
-
-        profiler.swap("blit");
-        if (!this.window.hasZeroWidthOrHeight()) {
-            framebuffer.blitToScreen();
-        }
-
-        this.renderTime = Util.getMeasuringTimeNano() - l;
-        if (bl2) {
-            this.currentGlTimerQuery = GlTimer.getInstance().endProfile();
-        }
-
-        profiler.swap("updateDisplay");
-        if (this.tracyFrameCapturer != null) {
-            this.tracyFrameCapturer.upload();
-            this.tracyFrameCapturer.capture(framebuffer);
-        }
-
-        this.window.swapBuffers(this.tracyFrameCapturer);
-        int k = this.inactivityFpsLimiter.update();
-        if (k < 260) {
-            RenderSystem.limitDisplayFPS(k);
-        }
-
-        profiler.pop();
-        profiler.swap("yield");
-        Thread.yield();
-        profiler.pop();
         this.window.setPhase("Post render");
         this.fpsCounter++;
-        boolean bl3 = this.paused;
+        boolean bl4 = this.paused;
         this.paused = this.isIntegratedServerRunning()
             && (this.currentScreen != null && this.currentScreen.shouldPause() || this.overlay != null && this.overlay.pausesGame())
             && !this.server.isRemote();
-        if (!bl3 && this.paused) {
+        if (!bl4 && this.paused) {
             this.soundManager.pauseAllExcept(SoundCategory.MUSIC, SoundCategory.UI);
         }
 
@@ -1501,7 +1519,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         int i = this.window.calculateScaleFactor(this.options.getGuiScale().getValue(), this.forcesUnicodeFont());
         this.window.setScaleFactor(i);
         if (this.currentScreen != null) {
-            this.currentScreen.resize(this, this.window.getScaledWidth(), this.window.getScaledHeight());
+            this.currentScreen.resize(this.window.getScaledWidth(), this.window.getScaledHeight());
         }
 
         Framebuffer framebuffer = this.getFramebuffer();
@@ -1678,18 +1696,21 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         if (this.attackCooldown <= 0 && !this.player.isUsingItem()) {
-            if (breaking && this.crosshairTarget != null && this.crosshairTarget.getType() == HitResult.Type.BLOCK) {
-                BlockHitResult blockHitResult = (BlockHitResult)this.crosshairTarget;
-                BlockPos blockPos = blockHitResult.getBlockPos();
-                if (!this.world.getBlockState(blockPos).isAir()) {
-                    Direction direction = blockHitResult.getSide();
-                    if (this.interactionManager.updateBlockBreakingProgress(blockPos, direction)) {
-                        this.world.spawnBlockBreakingParticle(blockPos, direction);
-                        this.player.swingHand(Hand.MAIN_HAND);
+            ItemStack itemStack = this.player.getStackInHand(Hand.MAIN_HAND);
+            if (!itemStack.contains(DataComponentTypes.PIERCING_WEAPON)) {
+                if (breaking && this.crosshairTarget != null && this.crosshairTarget.getType() == HitResult.Type.BLOCK) {
+                    BlockHitResult blockHitResult = (BlockHitResult)this.crosshairTarget;
+                    BlockPos blockPos = blockHitResult.getBlockPos();
+                    if (!this.world.getBlockState(blockPos).isAir()) {
+                        Direction direction = blockHitResult.getSide();
+                        if (this.interactionManager.updateBlockBreakingProgress(blockPos, direction)) {
+                            this.world.spawnBlockBreakingParticle(blockPos, direction);
+                            this.player.swingHand(Hand.MAIN_HAND);
+                        }
                     }
+                } else {
+                    this.interactionManager.cancelBlockBreaking();
                 }
-            } else {
-                this.interactionManager.cancelBlockBreaking();
             }
         }
     }
@@ -1716,7 +1737,18 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 return false;
             }
 
+            if (this.player.isBelowMinimumAttackCharge(itemStack, 0)) {
+                return false;
+            }
+
             boolean bl = false;
+            PiercingWeaponComponent piercingWeaponComponent = itemStack.get(DataComponentTypes.PIERCING_WEAPON);
+            if (piercingWeaponComponent != null) {
+                this.interactionManager.method_75407(piercingWeaponComponent);
+                this.player.swingHand(Hand.MAIN_HAND);
+                return true;
+            }
+
             switch (this.crosshairTarget.getType()) {
                 case ENTITY:
                     this.interactionManager.attackEntity(this.player, ((EntityHitResult)this.crosshairTarget).getEntity());
@@ -1736,7 +1768,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                         this.attackCooldown = 10;
                     }
 
-                    this.player.resetLastAttackedTicks();
+                    this.player.resetTicksSince();
             }
 
             this.player.swingHand(Hand.MAIN_HAND);
@@ -2377,12 +2409,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return !instance.options.hudHidden;
     }
 
-    public static boolean isFancyGraphicsOrBetter() {
-        return instance.options.getGraphicsMode().getValue().getId() >= GraphicsMode.FANCY.getId();
-    }
-
-    public static boolean isFabulousGraphicsOrBetter() {
-        return !instance.gameRenderer.isRenderingPanorama() && instance.options.getGraphicsMode().getValue().getId() >= GraphicsMode.FABULOUS.getId();
+    public static boolean usesImprovedTransparency() {
+        return !instance.gameRenderer.isRenderingPanorama() && instance.options.getImprovedTransparency().getValue();
     }
 
     public static boolean isAmbientOcclusionEnabled() {
@@ -2479,7 +2507,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 }
             }
 
-            systemDetails.addSection("Graphics mode", options.getGraphicsMode().getValue().toString());
+            systemDetails.addSection("Transparency", options.getImprovedTransparency().getValue() ? "shader" : "regular");
             systemDetails.addSection("Render Distance", options.getClampedViewDistance() + "/" + options.getViewDistance().getValue() + " chunks");
         }
 
@@ -2946,6 +2974,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public PacketApplyBatcher getPacketApplyBatcher() {
         return this.packetApplyBatcher;
+    }
+
+    public GizmoDrawing.CollectorScope newGizmoScope() {
+        return GizmoDrawing.using(this.gizmoCollector);
+    }
+
+    public Collection<GizmoCollectorImpl.VisibilityConfigurableGizmo> getGizmos() {
+        return this.gizmoCollector.getGizmos();
     }
 
     /**

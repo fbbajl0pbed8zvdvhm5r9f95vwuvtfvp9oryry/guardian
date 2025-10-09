@@ -41,7 +41,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     protected int height;
     private int x;
     private int y;
-    private Text message;
+    protected Text message;
     protected boolean hovered;
     public boolean active = true;
     public boolean visible = true;

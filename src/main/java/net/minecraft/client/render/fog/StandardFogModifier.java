@@ -4,11 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.CubicSampler;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.biome.source.BiomeAccess;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -16,18 +14,11 @@ public abstract class StandardFogModifier extends FogModifier {
     @Override
     public int getFogColor(ClientWorld world, Camera camera, int viewDistance, float skyDarkness) {
         float f = MathHelper.clamp(MathHelper.cos(world.getSkyAngle(skyDarkness) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
-        BiomeAccess biomeAccess = world.getBiomeAccess();
-        Vec3d vec3d = camera.getPos().subtract(2.0, 2.0, 2.0).multiply(0.25);
-        Vec3d vec3d2 = world.getDimensionEffects()
-            .adjustFogColor(
-                CubicSampler.sampleColor(
-                    vec3d, (biomeX, biomeY, biomeZ) -> Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(biomeX, biomeY, biomeZ).value().getFogColor())
-                ),
-                f
-            );
-        float g = (float)vec3d2.getX();
-        float h = (float)vec3d2.getY();
-        float i = (float)vec3d2.getZ();
+        Vec3d vec3d = world.getDimensionEffects()
+            .adjustFogColor(camera.method_75304().method_75042(registryEntry -> Vec3d.unpackRgb(registryEntry.value().getFogColor())), f);
+        float g = (float)vec3d.getX();
+        float h = (float)vec3d.getY();
+        float i = (float)vec3d.getZ();
         if (viewDistance >= 4) {
             float j = MathHelper.sin(world.getSkyAngleRadians(skyDarkness)) > 0.0F ? -1.0F : 1.0F;
             Vector3f vector3f = new Vector3f(j, 0.0F, 0.0F);
@@ -41,7 +32,7 @@ public abstract class StandardFogModifier extends FogModifier {
             }
         }
 
-        int m = world.getSkyColor(camera.getPos(), skyDarkness);
+        int m = world.getSkyColor(camera, skyDarkness);
         float n = ColorHelper.getRedFloat(m);
         float o = ColorHelper.getGreenFloat(m);
         float p = ColorHelper.getBlueFloat(m);

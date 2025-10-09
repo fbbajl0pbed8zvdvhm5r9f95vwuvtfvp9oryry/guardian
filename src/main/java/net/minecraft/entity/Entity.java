@@ -40,6 +40,7 @@ import net.minecraft.block.Portal;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -1448,7 +1449,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
 
         Vec3d vec3d = Vec3d.ZERO;
 
-        for (Direction.Axis axis : Direction.method_73163(movement)) {
+        for (Direction.Axis axis : Direction.getCollisionOrder(movement)) {
             double d = movement.getComponentAlongAxis(axis);
             if (d != 0.0) {
                 double e = VoxelShapes.calculateMaxOffset(axis, entityBoundingBox.offset(vec3d), collisions, d);
@@ -1484,7 +1485,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
                 Vec3d vec3d2 = queuedCollisionCheck.to().subtract(queuedCollisionCheck.from());
                 int i = 16;
                 if (queuedCollisionCheck.axisDependentOriginalMovement().isPresent() && vec3d2.lengthSquared() > 0.0) {
-                    for (Direction.Axis axis : Direction.method_73163(queuedCollisionCheck.axisDependentOriginalMovement().get())) {
+                    for (Direction.Axis axis : Direction.getCollisionOrder(queuedCollisionCheck.axisDependentOriginalMovement().get())) {
                         double d = vec3d2.getComponentAlongAxis(axis);
                         if (d != 0.0) {
                             Vec3d vec3d3 = vec3d.offset(axis.getPositiveDirection(), d);
@@ -3215,6 +3216,10 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         return this.getRotationVector(this.getPitch(), this.getYaw());
     }
 
+    public Vec3d getHeadRotationVector() {
+        return this.getRotationVector(this.getPitch(), this.getHeadYaw());
+    }
+
     /**
      * {@return the offset of the hand that holds {@code item}}
      * 
@@ -3265,7 +3270,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
                     TeleportTarget teleportTarget = this.portalManager.createTeleportTarget(serverWorld, this);
                     if (teleportTarget != null) {
                         ServerWorld serverWorld3 = teleportTarget.world();
-                        if (serverWorld.getServer().isEnterableWithPortal(serverWorld3)
+                        if (serverWorld.isEnterableWithPortal(serverWorld3)
                             && (serverWorld3.getRegistryKey() == serverWorld.getRegistryKey() || this.canTeleportBetween(serverWorld, serverWorld3))) {
                             this.teleportTo(teleportTarget);
                         }
@@ -5138,7 +5143,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
             this.getEntityPos(),
             this.getRotationClient(),
             world,
-            0,
+            PermissionPredicate.NONE,
             this.getStringifiedName(),
             this.getDisplayName(),
             world.getServer(),

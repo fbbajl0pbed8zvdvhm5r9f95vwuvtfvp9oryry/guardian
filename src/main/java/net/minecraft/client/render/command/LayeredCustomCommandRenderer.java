@@ -4,6 +4,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -87,7 +88,11 @@ public class LayeredCustomCommandRenderer implements AutoCloseable {
     private void submitRenderPass(RenderPass renderPass) {
         renderPass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
         renderPass.setUniform("Fog", RenderSystem.getShaderFog());
-        renderPass.bindSampler("Sampler2", MinecraftClient.getInstance().gameRenderer.getLightmapTextureManager().getGlTextureView());
+        renderPass.bindTexture(
+            "Sampler2",
+            MinecraftClient.getInstance().gameRenderer.getLightmapTextureManager().getGlTextureView(),
+            RenderSystem.getSamplerCache().get(FilterMode.LINEAR)
+        );
     }
 
     @Override

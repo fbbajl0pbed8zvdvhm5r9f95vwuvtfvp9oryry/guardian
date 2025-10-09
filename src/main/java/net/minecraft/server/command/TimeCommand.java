@@ -10,7 +10,7 @@ public class TimeCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("time")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.literal("set")
                         .then(CommandManager.literal("day").executes(context -> executeSet(context.getSource(), 1000)))
@@ -41,9 +41,7 @@ public class TimeCommand {
                         )
                         .then(
                             CommandManager.literal("day")
-                                .executes(
-                                    context -> executeQuery(context.getSource(), (int)(context.getSource().getWorld().getTimeOfDay() / 24000L % 2147483647L))
-                                )
+                                .executes(context -> executeQuery(context.getSource(), (int)(context.getSource().getWorld().getDay() % 2147483647L)))
                         )
                 )
         );

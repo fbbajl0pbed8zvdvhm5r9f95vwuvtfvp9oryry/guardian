@@ -15,7 +15,6 @@ import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RotationPropertyHelper;
 import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 
 public class SkullBlock extends AbstractSkullBlock {
@@ -42,11 +41,6 @@ public class SkullBlock extends AbstractSkullBlock {
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return this.getSkullType() == SkullBlock.Type.PIGLIN ? PIGLIN_SHAPE : SHAPE;
-    }
-
-    @Override
-    protected VoxelShape getCullingShape(BlockState state) {
-        return VoxelShapes.empty();
     }
 
     @Override

@@ -35,8 +35,8 @@ public class RealmsPeriodicCheckers {
                 () -> {
                     RealmsServerList realmsServerList = client.listWorlds();
                     return RealmsMainScreen.isSnapshotRealmsEligible()
-                        ? new RealmsPeriodicCheckers.AvailableServers(realmsServerList.servers, client.getPrereleaseEligibleServers())
-                        : new RealmsPeriodicCheckers.AvailableServers(realmsServerList.servers, List.of());
+                        ? new RealmsPeriodicCheckers.AvailableServers(realmsServerList.servers(), client.getPrereleaseEligibleServers())
+                        : new RealmsPeriodicCheckers.AvailableServers(realmsServerList.servers(), List.of());
                 },
                 Duration.ofSeconds(60L),
                 Backoff.ONE_CYCLE

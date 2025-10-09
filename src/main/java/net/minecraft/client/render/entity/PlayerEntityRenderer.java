@@ -25,6 +25,8 @@ import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.SwingAnimationComponent;
 import net.minecraft.entity.PlayerLikeEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerModelPart;
@@ -33,9 +35,11 @@ import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.consume.UseAction;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.SwingAnimationType;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
@@ -49,7 +53,7 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
             new ArmorFeatureRenderer<>(
                 this,
                 EquipmentModelData.mapToEntityModel(
-                    slim ? EntityModelLayers.PLAYER_EQUIPMENT_SLIM : EntityModelLayers.PLAYER_EQUIPMENT,
+                    slim ? EntityModelLayers.PLAYER_SLIM : EntityModelLayers.PLAYER_EQUIPMENT,
                     ctx.getEntityModels(),
                     modelPart -> new PlayerEntityModel(modelPart, slim)
                 ),
@@ -107,8 +111,8 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
                 return BipedEntityModel.ArmPose.BOW_AND_ARROW;
             }
 
-            if (useAction == UseAction.SPEAR) {
-                return BipedEntityModel.ArmPose.THROW_SPEAR;
+            if (useAction == UseAction.TRIDENT) {
+                return BipedEntityModel.ArmPose.THROW_TRIDENT;
             }
 
             if (useAction == UseAction.CROSSBOW) {
@@ -126,9 +130,18 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
             if (useAction == UseAction.BRUSH) {
                 return BipedEntityModel.ArmPose.BRUSH;
             }
+
+            if (useAction == UseAction.SPEAR) {
+                return BipedEntityModel.ArmPose.SPEAR;
+            }
         }
 
-        return BipedEntityModel.ArmPose.ITEM;
+        SwingAnimationComponent swingAnimationComponent = stack.get(DataComponentTypes.SWING_ANIMATION);
+        if (swingAnimationComponent != null && swingAnimationComponent.type() == SwingAnimationType.STAB && player.handSwinging) {
+            return BipedEntityModel.ArmPose.SPEAR;
+        } else {
+            return stack.isIn(ItemTags.SPEARS) ? BipedEntityModel.ArmPose.SPEAR : BipedEntityModel.ArmPose.ITEM;
+        }
     }
 
     public Identifier getTexture(PlayerEntityRenderState playerEntityRenderState) {

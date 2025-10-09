@@ -19,6 +19,7 @@ import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.ProjectionMatrix3;
 import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.CubemapTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
@@ -57,7 +58,7 @@ public class CubeMapRenderer implements AutoCloseable {
         matrix4fStack.rotateX(x * (float) (Math.PI / 180.0));
         matrix4fStack.rotateY(y * (float) (Math.PI / 180.0));
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-            .write(new Matrix4f(matrix4fStack), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
+            .write(new Matrix4f(matrix4fStack), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
         matrix4fStack.popMatrix();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
@@ -68,7 +69,8 @@ public class CubeMapRenderer implements AutoCloseable {
             renderPass.setVertexBuffer(0, this.buffer);
             renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-            renderPass.bindSampler("Sampler0", client.getTextureManager().getTexture(this.id).getGlTextureView());
+            AbstractTexture abstractTexture = client.getTextureManager().getTexture(this.id);
+            renderPass.bindTexture("Sampler0", abstractTexture.getGlTextureView(), abstractTexture.method_75484());
             renderPass.drawIndexed(0, 0, 36, 1);
         }
     }

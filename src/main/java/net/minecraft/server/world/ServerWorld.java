@@ -123,6 +123,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.village.raid.Raid;
 import net.minecraft.village.raid.RaidManager;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.EntityList;
 import net.minecraft.world.EntityLookupView;
 import net.minecraft.world.GameRules;
@@ -142,6 +143,7 @@ import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.BlockEntityTickInvoker;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkSection;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.dimension.DimensionOptions;
@@ -481,7 +483,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             Profilers.get().push("scheduledFunctions");
             this.worldProperties.getScheduledEvents().processEvents(this.server, l);
             Profilers.get().pop();
-            if (this.worldProperties.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
+            if (this.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
                 this.setTimeOfDay(this.properties.getTimeOfDay() + 1L);
             }
         }
@@ -500,6 +502,10 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      */
     public void setTimeOfDay(long timeOfDay) {
         this.worldProperties.setTimeOfDay(timeOfDay);
+    }
+
+    public long getDay() {
+        return this.getTimeOfDay() / 24000L;
     }
 
     public void tickSpawners(boolean spawnMonsters) {
@@ -705,6 +711,19 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     public ServerWaypointHandler getWaypointHandler() {
         return this.waypointHandler;
+    }
+
+    @Override
+    public LocalDifficulty getLocalDifficulty(BlockPos pos) {
+        long l = 0L;
+        float f = 0.0F;
+        Chunk chunk = this.getChunk(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ()), ChunkStatus.FULL, false);
+        if (chunk != null) {
+            l = chunk.getInhabitedTime();
+            f = this.getMoonSize();
+        }
+
+        return new LocalDifficulty(this.getDifficulty(), this.getTimeOfDay(), l, f);
     }
 
     private void tickWeather() {
@@ -1850,7 +1869,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     public void disableTickSchedulers(WorldChunk chunk) {
-        chunk.disableTickSchedulers(this.getLevelProperties().getTime());
+        chunk.disableTickSchedulers(this.getTime());
     }
 
     public void cacheStructures(Chunk chunk) {
@@ -1876,8 +1895,10 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         });
     }
 
-    public boolean method_74962() {
-        return this.server.shouldSpawnMonsters();
+    public boolean shouldSpawnMonsters() {
+        return this.getLevelProperties().getDifficulty() != Difficulty.PEACEFUL
+            && this.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)
+            && this.getGameRules().getBoolean(GameRules.SPAWN_MONSTERS);
     }
 
     @Override
@@ -1941,7 +1962,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     public Random getOrCreateRandom(Identifier id) {
-        return this.randomSequences.getOrCreate(id);
+        return this.randomSequences.getOrCreate(id, this.getSeed());
     }
 
     public RandomSequencesState getRandomSequences() {
@@ -1972,6 +1993,22 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     public SubscriptionTracker getSubscriptionTracker() {
         return this.subscriptionTracker;
+    }
+
+    public boolean isEnterableWithPortal(World destination) {
+        return destination.getRegistryKey() == World.NETHER ? this.getGameRules().getBoolean(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS) : true;
+    }
+
+    public boolean isPvpEnabled() {
+        return this.getGameRules().getBoolean(GameRules.PVP);
+    }
+
+    public boolean areCommandBlocksEnabled() {
+        return this.getGameRules().getBoolean(GameRules.COMMAND_BLOCKS_ENABLED);
+    }
+
+    public boolean areSpawnerBlocksEnabled() {
+        return this.getGameRules().getBoolean(GameRules.SPAWNER_BLOCKS_ENABLED);
     }
 
     final class ServerEntityHandler implements EntityHandler<Entity> {

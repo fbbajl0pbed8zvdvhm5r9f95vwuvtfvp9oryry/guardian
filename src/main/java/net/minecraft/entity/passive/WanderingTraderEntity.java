@@ -131,12 +131,12 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
     }
 
     @Override
-    protected void fillRecipes() {
+    protected void fillRecipes(ServerWorld world) {
         TradeOfferList tradeOfferList = this.getOffers();
 
         for (Pair<TradeOffers.Factory[], Integer> pair : TradeOffers.WANDERING_TRADER_TRADES) {
             TradeOffers.Factory[] factorys = pair.getLeft();
-            this.fillRecipesFromPool(tradeOfferList, factorys, pair.getRight());
+            this.fillRecipesFromPool(world, tradeOfferList, factorys, pair.getRight());
         }
     }
 

@@ -150,7 +150,7 @@ public final class TrialSpawnerLogic {
     }
 
     public boolean canActivate(ServerWorld world) {
-        if (!world.getServer().getGameRules().getBoolean(GameRules.SPAWNER_BLOCKS_ENABLED)) {
+        if (!world.getGameRules().getBoolean(GameRules.SPAWNER_BLOCKS_ENABLED)) {
             return false;
         } else if (this.forceActivate) {
             return true;

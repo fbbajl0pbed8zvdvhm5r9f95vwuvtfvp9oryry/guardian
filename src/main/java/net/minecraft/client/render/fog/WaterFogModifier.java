@@ -10,30 +10,23 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.registry.tag.BiomeTags;
-import net.minecraft.util.Util;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class WaterFogModifier extends FogModifier {
     private static final int field_60592 = 96;
-    private static final float field_60593 = 5000.0F;
-    private static int waterFogColor = -1;
-    private static int lerpedWaterFogColor = -1;
-    private static long updateTime = -1L;
 
     @Override
-    public void applyStartEndModifier(
-        FogData data, Entity cameraEntity, BlockPos cameraPos, ClientWorld world, float viewDistance, RenderTickCounter tickCounter
-    ) {
+    public void applyStartEndModifier(FogData data, Camera camera, ClientWorld clientWorld, float f, RenderTickCounter renderTickCounter) {
         data.environmentalStart = -8.0F;
         data.environmentalEnd = 96.0F;
-        if (cameraEntity instanceof ClientPlayerEntity clientPlayerEntity) {
+        if (camera.getFocusedEntity() instanceof ClientPlayerEntity clientPlayerEntity) {
             data.environmentalEnd = data.environmentalEnd * Math.max(0.25F, clientPlayerEntity.getUnderwaterVisibility());
-            if (world.getBiome(cameraPos).isIn(BiomeTags.HAS_CLOSER_WATER_FOG)) {
-                data.environmentalEnd *= 0.85F;
-            }
+            float g = (float)camera.method_75304()
+                .method_75042(registryEntry -> registryEntry.isIn(BiomeTags.HAS_CLOSER_WATER_FOG) ? new Vec3d(0.85, 0.0, 0.0) : new Vec3d(1.0, 0.0, 0.0))
+                .x;
+            data.environmentalEnd *= g;
         }
 
         data.skyEnd = data.environmentalEnd;
@@ -47,28 +40,8 @@ public class WaterFogModifier extends FogModifier {
 
     @Override
     public int getFogColor(ClientWorld world, Camera camera, int viewDistance, float skyDarkness) {
-        long l = Util.getMeasuringTimeMs();
-        int i = world.getBiome(camera.getBlockPos()).value().getWaterFogColor();
-        if (updateTime < 0L) {
-            waterFogColor = i;
-            lerpedWaterFogColor = i;
-            updateTime = l;
-        }
-
-        float f = MathHelper.clamp((float)(l - updateTime) / 5000.0F, 0.0F, 1.0F);
-        int j = ColorHelper.lerp(f, lerpedWaterFogColor, waterFogColor);
-        if (waterFogColor != i) {
-            waterFogColor = i;
-            lerpedWaterFogColor = j;
-            updateTime = l;
-        }
-
-        return j;
-    }
-
-    @Override
-    public void onSkipped() {
-        updateTime = -1L;
+        Vec3d vec3d = camera.method_75304().method_75042(registryEntry -> Vec3d.unpackRgb(registryEntry.value().getWaterFogColor()));
+        return ColorHelper.fromFloats(1.0F, (float)vec3d.x, (float)vec3d.y, (float)vec3d.z);
     }
 }
 

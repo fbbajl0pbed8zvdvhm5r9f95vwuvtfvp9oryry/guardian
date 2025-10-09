@@ -1,0 +1,44 @@
+package net.minecraft.world.debug.gizmo;
+
+import net.minecraft.client.render.DrawStyle;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ColorHelper;
+import net.minecraft.util.math.Vec3d;
+
+public record BoxGizmo(Box aabb, DrawStyle style, boolean coloredCornerStroke) implements Gizmo {
+    @Override
+    public void draw(GizmoDrawer consumer) {
+        double d = this.aabb.minX;
+        double e = this.aabb.minY;
+        double f = this.aabb.minZ;
+        double g = this.aabb.maxX;
+        double h = this.aabb.maxY;
+        double i = this.aabb.maxZ;
+        if (this.style.hasFill()) {
+            int j = this.style.fill();
+            consumer.addQuad(new Vec3d(g, e, f), new Vec3d(g, h, f), new Vec3d(g, h, i), new Vec3d(g, e, i), j);
+            consumer.addQuad(new Vec3d(d, e, f), new Vec3d(d, e, i), new Vec3d(d, h, i), new Vec3d(d, h, f), j);
+            consumer.addQuad(new Vec3d(d, e, f), new Vec3d(d, h, f), new Vec3d(g, h, f), new Vec3d(g, e, f), j);
+            consumer.addQuad(new Vec3d(d, e, i), new Vec3d(g, e, i), new Vec3d(g, h, i), new Vec3d(d, h, i), j);
+            consumer.addQuad(new Vec3d(d, h, f), new Vec3d(d, h, i), new Vec3d(g, h, i), new Vec3d(g, h, f), j);
+            consumer.addQuad(new Vec3d(d, e, f), new Vec3d(g, e, f), new Vec3d(g, e, i), new Vec3d(d, e, i), j);
+        }
+
+        if (this.style.hasStroke()) {
+            int k = this.style.stroke();
+            consumer.addLine(new Vec3d(d, e, f), new Vec3d(g, e, f), this.coloredCornerStroke ? ColorHelper.mix(k, -34953) : k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, e, f), new Vec3d(d, h, f), this.coloredCornerStroke ? ColorHelper.mix(k, -8913033) : k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, e, f), new Vec3d(d, e, i), this.coloredCornerStroke ? ColorHelper.mix(k, -8947713) : k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, e, f), new Vec3d(g, h, f), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, h, f), new Vec3d(d, h, f), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, h, f), new Vec3d(d, h, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, h, i), new Vec3d(d, e, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, e, i), new Vec3d(g, e, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, e, i), new Vec3d(g, e, f), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, h, i), new Vec3d(g, h, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, e, i), new Vec3d(g, h, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, h, f), new Vec3d(g, h, i), k, this.style.strokeWidth());
+        }
+    }
+}
+

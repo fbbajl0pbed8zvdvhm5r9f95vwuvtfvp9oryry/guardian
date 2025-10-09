@@ -506,6 +506,10 @@ public final class Window implements AutoCloseable {
         }
     }
 
+    public float method_75291() {
+        return Math.max(2.5F, this.getFramebufferWidth() / 1920.0F * 2.5F);
+    }
+
     @Environment(EnvType.CLIENT)
     public static class GlErroredException extends GlException {
         GlErroredException(String string) {

@@ -96,9 +96,8 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
         );
         adder.add(EmptyWidget.ofHeight(2));
         this.subscriptionInfoTextWidget = adder.add(
-            new NarratedMultilineTextWidget(200, Text.empty(), textRenderer), Positioner.create().alignHorizontalCenter()
+            NarratedMultilineTextWidget.method_75352(Text.empty(), textRenderer).method_75360(200).method_75359(), Positioner.create().alignHorizontalCenter()
         );
-        this.subscriptionInfoTextWidget.setMaxWidth(200);
         this.subscriptionInfoTextWidget.setCentered(false);
         this.update(server);
     }
@@ -116,9 +115,9 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
 
         try {
             Subscription subscription = realmsClient.subscriptionFor(worldId);
-            this.daysLeft = this.daysLeftPresentation(subscription.daysLeft);
-            this.startDate = localPresentation(subscription.startDate);
-            this.type = subscription.type;
+            this.daysLeft = this.daysLeftPresentation(subscription.daysLeft());
+            this.startDate = localPresentation(subscription.startDate());
+            this.type = subscription.type();
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't get subscription", realmsServiceException);
             this.client.setScreen(this.screen.createErrorScreen(realmsServiceException));

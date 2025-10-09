@@ -69,19 +69,16 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         private final NarratedMultilineTextWidget field_62179;
 
         public CategoryEntry(final KeyBinding.Category category) {
-            this.field_62179 = new NarratedMultilineTextWidget(
-                ControlsListWidget.this.getRowWidth(),
-                category.getLabel(),
-                ControlsListWidget.this.client.textRenderer,
-                false,
-                NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS,
-                4
-            );
+            this.field_62179 = NarratedMultilineTextWidget.method_75352(category.getLabel(), ControlsListWidget.this.client.textRenderer)
+                .method_75362(false)
+                .method_75361(NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS)
+                .method_75359();
         }
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
-            this.field_62179.setPosition(ControlsListWidget.this.width / 2 - this.field_62179.getWidth() / 2, this.getContentBottomEnd() - 9 - 1);
+            this.field_62179
+                .setPosition(ControlsListWidget.this.width / 2 - this.field_62179.getWidth() / 2, this.getContentBottomEnd() - this.field_62179.getHeight());
             this.field_62179.render(context, mouseX, mouseY, deltaTicks);
         }
 

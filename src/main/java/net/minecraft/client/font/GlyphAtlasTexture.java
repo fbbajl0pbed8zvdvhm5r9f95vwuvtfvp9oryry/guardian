@@ -26,7 +26,7 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
         this.rootSlot = new GlyphAtlasTexture.Slot(0, 0, 256, 256);
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.glTexture = gpuDevice.createTexture(nameSupplier, 7, hasColor ? TextureFormat.RGBA8 : TextureFormat.RED8, 256, 256, 1, 1);
-        this.glTexture.setTextureFilter(FilterMode.NEAREST, false);
+        this.field_63613 = RenderSystem.getSamplerCache().getRepeated(FilterMode.NEAREST);
         this.glTextureView = gpuDevice.createTextureView(this.glTexture);
         this.textRenderLayers = textRenderLayers;
     }

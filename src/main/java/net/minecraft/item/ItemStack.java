@@ -16,6 +16,7 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -40,7 +41,9 @@ import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.component.type.DamageResistantComponent;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
+import net.minecraft.component.type.KineticWeaponComponent;
 import net.minecraft.component.type.RepairableComponent;
+import net.minecraft.component.type.SwingAnimationComponent;
 import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.component.type.UseCooldownComponent;
 import net.minecraft.component.type.UseRemainderComponent;
@@ -56,6 +59,7 @@ import net.minecraft.entity.TypedEntityData;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
@@ -148,6 +152,7 @@ public final class ItemStack implements ComponentHolder {
         Text.translatable("item.op_warning.line3").formatted(Formatting.RED)
     );
     private static final Text UNBREAKABLE_TEXT = Text.translatable("item.unbreakable").formatted(Formatting.BLUE);
+    private static final Text INTANGIBLE_TEXT = Text.translatable("item.intangible").formatted(Formatting.GRAY);
     public static final MapCodec<ItemStack> MAP_CODEC = MapCodec.recursive(
         "ItemStack",
         codec -> RecordCodecBuilder.mapCodec(
@@ -902,6 +907,42 @@ public final class ItemStack implements ComponentHolder {
         }
     }
 
+    public static boolean shouldSkipHandAnimationOnSwap(ItemStack from, ItemStack to, Predicate<ComponentType<?>> skippedComponent) {
+        if (from == to) {
+            return true;
+        }
+
+        if (from.getCount() != to.getCount()) {
+            return false;
+        }
+
+        if (!from.isOf(to.getItem())) {
+            return false;
+        }
+
+        if (from.isEmpty() && to.isEmpty()) {
+            return true;
+        }
+
+        if (from.components.size() != to.components.size()) {
+            return false;
+        }
+
+        for (ComponentType<?> componentType : from.components.getTypes()) {
+            Object object = from.components.get(componentType);
+            Object object2 = to.components.get(componentType);
+            if (object == null || object2 == null) {
+                return false;
+            }
+
+            if (!Objects.equals(object, object2) && !skippedComponent.test(componentType)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static MapCodec<ItemStack> createOptionalCodec(String fieldName) {
         return CODEC.lenientOptionalFieldOf(fieldName)
             .xmap(optional -> optional.orElse(EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
@@ -1157,10 +1198,8 @@ public final class ItemStack implements ComponentHolder {
         this.appendComponentTooltip(DataComponentTypes.PROFILE, context, displayComponent, textConsumer, type);
         this.appendComponentTooltip(DataComponentTypes.LORE, context, displayComponent, textConsumer, type);
         this.appendAttributeModifiersTooltip(textConsumer, displayComponent, player);
-        if (this.contains(DataComponentTypes.UNBREAKABLE) && displayComponent.shouldDisplay(DataComponentTypes.UNBREAKABLE)) {
-            textConsumer.accept(UNBREAKABLE_TEXT);
-        }
-
+        this.appendTooltipIfComponentExists(DataComponentTypes.INTANGIBLE_PROJECTILE, INTANGIBLE_TEXT, displayComponent, textConsumer);
+        this.appendTooltipIfComponentExists(DataComponentTypes.UNBREAKABLE, UNBREAKABLE_TEXT, displayComponent, textConsumer);
         this.appendComponentTooltip(DataComponentTypes.OMINOUS_BOTTLE_AMPLIFIER, context, displayComponent, textConsumer, type);
         this.appendComponentTooltip(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, context, displayComponent, textConsumer, type);
         this.appendComponentTooltip(DataComponentTypes.BLOCK_STATE, context, displayComponent, textConsumer, type);
@@ -1203,6 +1242,12 @@ public final class ItemStack implements ComponentHolder {
         boolean bl = this.getItem().shouldShowOperatorBlockWarnings(this, player);
         if (bl) {
             OPERATOR_WARNINGS.forEach(textConsumer);
+        }
+    }
+
+    private void appendTooltipIfComponentExists(ComponentType<?> type, Text tooltip, TooltipDisplayComponent displayComponent, Consumer<Text> textConsumer) {
+        if (this.contains(type) && displayComponent.shouldDisplay(type)) {
+            textConsumer.accept(tooltip);
         }
     }
 
@@ -1373,6 +1418,10 @@ public final class ItemStack implements ComponentHolder {
         return mutableText2;
     }
 
+    public SwingAnimationComponent getSwingAnimation() {
+        return this.getOrDefault(DataComponentTypes.SWING_ANIMATION, SwingAnimationComponent.DEFAULT);
+    }
+
     public boolean canPlaceOn(CachedBlockPosition pos) {
         BlockPredicatesComponent blockPredicatesComponent = this.get(DataComponentTypes.CAN_PLACE_ON);
         return blockPredicatesComponent != null && blockPredicatesComponent.check(pos);
@@ -1456,7 +1505,12 @@ public final class ItemStack implements ComponentHolder {
             consumableComponent.spawnParticlesAndPlaySound(user.getRandom(), user, this, 5);
         }
 
-        this.getItem().usageTick(world, user, this, remainingUseTicks);
+        KineticWeaponComponent kineticWeaponComponent = this.get(DataComponentTypes.KINETIC_WEAPON);
+        if (kineticWeaponComponent != null && !world.isClient()) {
+            kineticWeaponComponent.usageTick(this, remainingUseTicks, user, user.getActiveHand().getEquipmentSlot());
+        } else {
+            this.getItem().usageTick(world, user, this, remainingUseTicks);
+        }
     }
 
     public void onItemEntityDestroyed(ItemEntity entity) {
@@ -1475,6 +1529,14 @@ public final class ItemStack implements ComponentHolder {
 
     public boolean canMine(BlockState state, World world, BlockPos pos, PlayerEntity player) {
         return this.getItem().canMine(this, state, world, pos, player);
+    }
+
+    public DamageSource getDamageSource(LivingEntity attacker, Supplier<DamageSource> fallbackSupplier) {
+        return Optional.ofNullable(this.get(DataComponentTypes.DAMAGE_TYPE))
+            .flatMap(ref -> ref.resolveEntry(attacker.getRegistryManager()))
+            .map(typeEntry -> new DamageSource((RegistryEntry<DamageType>)typeEntry, attacker))
+            .or(() -> Optional.ofNullable(this.getItem().getDamageSource(attacker)))
+            .orElseGet(fallbackSupplier);
     }
 }
 

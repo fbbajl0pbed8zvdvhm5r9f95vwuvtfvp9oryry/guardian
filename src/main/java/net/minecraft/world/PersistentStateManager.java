@@ -36,15 +36,13 @@ import org.slf4j.Logger;
 
 public class PersistentStateManager implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final PersistentState.Context context;
     private final Map<PersistentStateType<?>, Optional<PersistentState>> loadedStates = new HashMap<>();
     private final DataFixer dataFixer;
     private final RegistryWrapper.WrapperLookup registries;
     private final Path directory;
     private CompletableFuture<?> savingFuture = CompletableFuture.completedFuture(null);
 
-    public PersistentStateManager(PersistentState.Context context, Path directory, DataFixer dataFixer, RegistryWrapper.WrapperLookup registries) {
-        this.context = context;
+    public PersistentStateManager(Path directory, DataFixer dataFixer, RegistryWrapper.WrapperLookup registries) {
         this.dataFixer = dataFixer;
         this.directory = directory;
         this.registries = registries;
@@ -60,7 +58,7 @@ public class PersistentStateManager implements AutoCloseable {
             return persistentState;
         }
 
-        T persistentState2 = (T)type.constructor().apply(this.context);
+        T persistentState2 = (T)type.constructor().get();
         this.set(type, persistentState2);
         return persistentState2;
     }
@@ -84,9 +82,8 @@ public class PersistentStateManager implements AutoCloseable {
                 NbtCompound nbtCompound = this.readNbt(type.id(), type.dataFixType(), SharedConstants.getGameVersion().dataVersion().id());
                 RegistryOps<NbtElement> registryOps = this.registries.getOps(NbtOps.INSTANCE);
                 return type.codec()
-                    .apply(this.context)
                     .parse(registryOps, nbtCompound.get("data"))
-                    .resultOrPartial(string -> LOGGER.error("Failed to parse saved data for '{}': {}", type, string))
+                    .resultOrPartial(error -> LOGGER.error("Failed to parse saved data for '{}': {}", type, error))
                     .orElse(null);
             }
         } catch (Exception exception) {
@@ -187,7 +184,7 @@ public class PersistentStateManager implements AutoCloseable {
     }
 
     private <T extends PersistentState> NbtCompound encode(PersistentStateType<T> type, PersistentState state, RegistryOps<NbtElement> ops) {
-        Codec<T> codec = type.codec().apply(this.context);
+        Codec<T> codec = type.codec();
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.put("data", codec.encodeStart(ops, (T)state).getOrThrow());
         NbtHelper.putDataVersion(nbtCompound);

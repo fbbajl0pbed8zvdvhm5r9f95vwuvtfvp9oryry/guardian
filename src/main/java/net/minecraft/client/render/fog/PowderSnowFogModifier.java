@@ -8,7 +8,6 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class PowderSnowFogModifier extends FogModifier {
@@ -20,12 +19,10 @@ public class PowderSnowFogModifier extends FogModifier {
     }
 
     @Override
-    public void applyStartEndModifier(
-        FogData data, Entity cameraEntity, BlockPos cameraPos, ClientWorld world, float viewDistance, RenderTickCounter tickCounter
-    ) {
-        if (cameraEntity.isSpectator()) {
+    public void applyStartEndModifier(FogData data, Camera camera, ClientWorld clientWorld, float f, RenderTickCounter renderTickCounter) {
+        if (camera.getFocusedEntity().isSpectator()) {
             data.environmentalStart = -8.0F;
-            data.environmentalEnd = viewDistance * 0.5F;
+            data.environmentalEnd = f * 0.5F;
         } else {
             data.environmentalStart = 0.0F;
             data.environmentalEnd = 2.0F;

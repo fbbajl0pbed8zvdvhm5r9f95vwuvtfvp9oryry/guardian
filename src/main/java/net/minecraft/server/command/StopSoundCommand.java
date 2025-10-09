@@ -53,7 +53,9 @@ public class StopSoundCommand {
             );
         }
 
-        dispatcher.register(CommandManager.literal("stopsound").requires(CommandManager.requirePermissionLevel(2)).then(requiredArgumentBuilder));
+        dispatcher.register(
+            CommandManager.literal("stopsound").requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)).then(requiredArgumentBuilder)
+        );
     }
 
     private static int execute(ServerCommandSource source, Collection<ServerPlayerEntity> targets, @Nullable SoundCategory category, @Nullable Identifier sound) {

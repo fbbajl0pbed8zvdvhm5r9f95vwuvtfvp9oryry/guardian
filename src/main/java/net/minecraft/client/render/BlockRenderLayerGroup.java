@@ -8,7 +8,7 @@ import net.minecraft.client.gl.Framebuffer;
 
 @Environment(EnvType.CLIENT)
 public enum BlockRenderLayerGroup {
-    OPAQUE(BlockRenderLayer.SOLID, BlockRenderLayer.CUTOUT_MIPPED, BlockRenderLayer.CUTOUT),
+    OPAQUE(BlockRenderLayer.SOLID, BlockRenderLayer.CUTOUT),
     TRANSLUCENT(BlockRenderLayer.TRANSLUCENT),
     TRIPWIRE(BlockRenderLayer.TRIPWIRE);
 

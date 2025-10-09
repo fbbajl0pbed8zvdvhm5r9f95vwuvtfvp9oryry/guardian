@@ -23,7 +23,6 @@ public class RenderDispatcher implements AutoCloseable {
     private final ModelPartCommandRenderer modelPartCommandRenderer = new ModelPartCommandRenderer();
     private final LabelCommandRenderer labelCommandRenderer = new LabelCommandRenderer();
     private final TextCommandRenderer textCommandRenderer = new TextCommandRenderer();
-    private final DebugHitboxCommandRenderer debugHitboxCommandRenderer = new DebugHitboxCommandRenderer();
     private final LeashCommandRenderer leashCommandRenderer = new LeashCommandRenderer();
     private final ItemCommandRenderer itemCommandRenderer = new ItemCommandRenderer();
     private final CustomCommandRenderer customCommandRenderer = new CustomCommandRenderer();
@@ -58,7 +57,6 @@ public class RenderDispatcher implements AutoCloseable {
             this.fireCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.atlasManager);
             this.labelCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.textRenderer);
             this.textCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
-            this.debugHitboxCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
             this.leashCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
             this.itemCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.outlineVertexConsumers);
             this.fallingBlockCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.blockRenderManager, this.outlineVertexConsumers);

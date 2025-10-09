@@ -160,7 +160,8 @@ public class AtlasDefinitionProvider implements DataProvider {
             this.runForAtlas(writer, Atlases.PARTICLES, createAtlasSources("particle")),
             this.runForAtlas(writer, Atlases.SHIELD_PATTERNS, createShieldAtlasSources()),
             this.runForAtlas(writer, Atlases.SHULKER_BOXES, createAtlasSources(TexturedRenderLayers.SHULKER_SPRITE_MAPPER)),
-            this.runForAtlas(writer, Atlases.SIGNS, createAtlasSources(TexturedRenderLayers.SIGN_SPRITE_MAPPER))
+            this.runForAtlas(writer, Atlases.SIGNS, createAtlasSources(TexturedRenderLayers.SIGN_SPRITE_MAPPER)),
+            this.runForAtlas(writer, Atlases.CELESTIALS, createAtlasSources("environment/celestial"))
         );
     }
 

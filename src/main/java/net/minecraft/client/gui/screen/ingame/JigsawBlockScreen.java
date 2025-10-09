@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.block.entity.JigsawBlockEntity;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
@@ -128,9 +127,8 @@ public class JigsawBlockScreen extends Screen {
         this.addSelectableChild(this.placementPriorityField);
         this.joint = this.jigsaw.getJoint();
         this.jointRotationButton = this.addDrawableChild(
-            CyclingButtonWidget.builder(JigsawBlockEntity.Joint::asText)
+            CyclingButtonWidget.builder(JigsawBlockEntity.Joint::asText, this.joint)
                 .values(JigsawBlockEntity.Joint.values())
-                .initially(this.joint)
                 .omitKeyText()
                 .build(this.width / 2 + 54, 160, 100, 20, JOINT_LABEL_TEXT, (button, joint) -> this.joint = joint)
         );
@@ -190,21 +188,21 @@ public class JigsawBlockScreen extends Screen {
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height) {
+    public void resize(int i, int j) {
         String string = this.nameField.getText();
         String string2 = this.targetField.getText();
         String string3 = this.poolField.getText();
         String string4 = this.finalStateField.getText();
         String string5 = this.selectionPriorityField.getText();
         String string6 = this.placementPriorityField.getText();
-        int i = this.generationDepth;
+        int k = this.generationDepth;
         JigsawBlockEntity.Joint joint = this.joint;
-        this.init(client, width, height);
+        this.init(i, j);
         this.nameField.setText(string);
         this.targetField.setText(string2);
         this.poolField.setText(string3);
         this.finalStateField.setText(string4);
-        this.generationDepth = i;
+        this.generationDepth = k;
         this.joint = joint;
         this.jointRotationButton.setValue(joint);
         this.selectionPriorityField.setText(string5);

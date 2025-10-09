@@ -25,7 +25,7 @@ public class Ping {
             list.add(new RegionPingResult(region2.name, ping(region2.endpoint)));
         }
 
-        list.sort(Comparator.comparingInt(RegionPingResult::getPing));
+        list.sort(Comparator.comparingInt(RegionPingResult::ping));
         return list;
     }
 

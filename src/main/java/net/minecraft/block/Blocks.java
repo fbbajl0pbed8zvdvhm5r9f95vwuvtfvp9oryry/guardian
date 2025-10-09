@@ -1184,7 +1184,7 @@ public class Blocks {
         "acacia_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(ACACIA_PLANKS.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1194,7 +1194,7 @@ public class Blocks {
         "bamboo_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(BAMBOO_PLANKS.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1204,7 +1204,7 @@ public class Blocks {
         "birch_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(BIRCH_PLANKS.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1214,7 +1214,7 @@ public class Blocks {
         "cherry_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(CHERRY_PLANKS.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1224,7 +1224,7 @@ public class Blocks {
         "crimson_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(MapColor.DULL_PINK)
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1234,7 +1234,7 @@ public class Blocks {
         "dark_oak_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(DARK_OAK_LOG.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1244,7 +1244,7 @@ public class Blocks {
         "jungle_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(JUNGLE_LOG.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1254,7 +1254,7 @@ public class Blocks {
         "mangrove_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(MANGROVE_LOG.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1264,7 +1264,7 @@ public class Blocks {
         "oak_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(OAK_PLANKS.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1274,7 +1274,7 @@ public class Blocks {
         "pale_oak_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(PALE_OAK_PLANKS.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1284,7 +1284,7 @@ public class Blocks {
         "spruce_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(SPRUCE_LOG.getDefaultMapColor())
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -1294,7 +1294,7 @@ public class Blocks {
         "warped_shelf",
         ShelfBlock::new,
         AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
+            .mapColor(MapColor.DARK_AQUA)
             .instrument(NoteBlockInstrument.BASS)
             .sounds(BlockSoundGroup.SHELF)
             .burnable()
@@ -2895,7 +2895,7 @@ public class Blocks {
     public static final Block SKELETON_SKULL = register(
         "skeleton_skull",
         settings -> new SkullBlock(SkullBlock.Type.SKELETON, settings),
-        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.SKELETON).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY).nonOpaque()
     );
     public static final Block SKELETON_WALL_SKULL = register(
         "skeleton_wall_skull",
@@ -2905,7 +2905,7 @@ public class Blocks {
     public static final Block WITHER_SKELETON_SKULL = register(
         "wither_skeleton_skull",
         WitherSkullBlock::new,
-        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.WITHER_SKELETON).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.WITHER_SKELETON).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY).nonOpaque()
     );
     public static final Block WITHER_SKELETON_WALL_SKULL = register(
         "wither_skeleton_wall_skull",
@@ -2915,7 +2915,7 @@ public class Blocks {
     public static final Block ZOMBIE_HEAD = register(
         "zombie_head",
         settings -> new SkullBlock(SkullBlock.Type.ZOMBIE, settings),
-        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.ZOMBIE).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.ZOMBIE).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY).nonOpaque()
     );
     public static final Block ZOMBIE_WALL_HEAD = register(
         "zombie_wall_head",
@@ -2925,7 +2925,7 @@ public class Blocks {
     public static final Block PLAYER_HEAD = register(
         "player_head",
         PlayerSkullBlock::new,
-        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.CUSTOM_HEAD).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.CUSTOM_HEAD).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY).nonOpaque()
     );
     public static final Block PLAYER_WALL_HEAD = register(
         "player_wall_head", WallPlayerSkullBlock::new, copyLootTable(PLAYER_HEAD, true).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY)
@@ -2933,7 +2933,7 @@ public class Blocks {
     public static final Block CREEPER_HEAD = register(
         "creeper_head",
         settings -> new SkullBlock(SkullBlock.Type.CREEPER, settings),
-        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.CREEPER).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.CREEPER).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY).nonOpaque()
     );
     public static final Block CREEPER_WALL_HEAD = register(
         "creeper_wall_head",
@@ -2943,7 +2943,7 @@ public class Blocks {
     public static final Block DRAGON_HEAD = register(
         "dragon_head",
         settings -> new SkullBlock(SkullBlock.Type.DRAGON, settings),
-        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.DRAGON).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.DRAGON).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY).nonOpaque()
     );
     public static final Block DRAGON_WALL_HEAD = register(
         "dragon_wall_head",
@@ -2953,7 +2953,7 @@ public class Blocks {
     public static final Block PIGLIN_HEAD = register(
         "piglin_head",
         settings -> new SkullBlock(SkullBlock.Type.PIGLIN, settings),
-        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.PIGLIN).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().instrument(NoteBlockInstrument.PIGLIN).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY).nonOpaque()
     );
     public static final Block PIGLIN_WALL_HEAD = register(
         "piglin_wall_head", WallPiglinHeadBlock::new, copyLootTable(PIGLIN_HEAD, true).strength(1.0F).pistonBehavior(PistonBehavior.DESTROY)
@@ -6512,6 +6512,7 @@ public class Blocks {
             .strength(3.0F, 6.0F)
             .sounds(BlockSoundGroup.COPPER_GOLEM_STATUE)
             .pistonBehavior(PistonBehavior.DESTROY)
+            .nonOpaque()
     );
     public static final Block EXPOSED_COPPER_GOLEM_STATUE = register(
         "exposed_copper_golem_statue",
@@ -6593,6 +6594,7 @@ public class Blocks {
             .offset(AbstractBlock.OffsetType.XZ)
             .pistonBehavior(PistonBehavior.DESTROY)
             .solidBlock(Blocks::never)
+            .nonOpaque()
     );
     public static final Block DRIPSTONE_BLOCK = register(
         "dripstone_block",
@@ -6908,6 +6910,7 @@ public class Blocks {
             .strength(0.1F)
             .sounds(BlockSoundGroup.MOSS_CARPET)
             .pistonBehavior(PistonBehavior.DESTROY)
+            .nonOpaque()
     );
     public static final Block PALE_HANGING_MOSS = register(
         "pale_hanging_moss",
@@ -7119,13 +7122,12 @@ public class Blocks {
     }
 
     private static AbstractBlock.Settings copyLootTable(Block block, boolean copyTranslationKey) {
-        AbstractBlock.Settings settings = block.getSettings();
-        AbstractBlock.Settings settings2 = AbstractBlock.Settings.create().lootTable(block.getLootTableKey());
+        AbstractBlock.Settings settings = AbstractBlock.Settings.create().lootTable(block.getLootTableKey());
         if (copyTranslationKey) {
-            settings2 = settings2.overrideTranslationKey(block.getTranslationKey());
+            settings = settings.overrideTranslationKey(block.getTranslationKey());
         }
 
-        return settings2;
+        return settings;
     }
 
     private static Block register(RegistryKey<Block> key, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {

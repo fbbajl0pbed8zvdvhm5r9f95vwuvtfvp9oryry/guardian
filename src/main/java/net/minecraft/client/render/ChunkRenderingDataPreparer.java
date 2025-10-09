@@ -121,7 +121,7 @@ public class ChunkRenderingDataPreparer {
     public void updateSectionOcclusionGraph(
         boolean cullChunks, Camera camera, Frustum frustum, List<ChunkBuilder.BuiltChunk> builtChunk, LongOpenHashSet activeSections
     ) {
-        Vec3d vec3d = camera.getPos();
+        Vec3d vec3d = camera.getCameraPos();
         if (this.terrainUpdateScheduled && (this.terrainUpdateFuture == null || this.terrainUpdateFuture.isDone())) {
             this.updateTerrain(cullChunks, camera, vec3d, activeSections);
         }

@@ -11,6 +11,7 @@ import net.minecraft.client.render.entity.model.ModelWithHead;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
@@ -28,6 +29,7 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
     protected void renderItem(
         S playerEntityRenderState,
         ItemRenderState itemRenderState,
+        ItemStack itemStack,
         Arm arm,
         MatrixStack matrixStack,
         OrderedRenderCommandQueue orderedRenderCommandQueue,
@@ -41,7 +43,7 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
                 && !playerEntityRenderState.spyglassState.isEmpty()) {
                 this.renderSpyglass(playerEntityRenderState, arm, matrixStack, orderedRenderCommandQueue, i);
             } else {
-                super.renderItem(playerEntityRenderState, itemRenderState, arm, matrixStack, orderedRenderCommandQueue, i);
+                super.renderItem(playerEntityRenderState, itemRenderState, itemStack, arm, matrixStack, orderedRenderCommandQueue, i);
             }
         }
     }

@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.util.annotation.DeobfuscateClass;
 
 @Environment(EnvType.CLIENT)
@@ -22,7 +23,7 @@ public interface RenderPass extends AutoCloseable {
 
     void setPipeline(RenderPipeline pipeline);
 
-    void bindSampler(String name, @Nullable GpuTextureView texture);
+    void bindTexture(String string, @Nullable GpuTextureView gpuTextureView, GpuSampler gpuSampler);
 
     void setUniform(String name, GpuBuffer buffer);
 

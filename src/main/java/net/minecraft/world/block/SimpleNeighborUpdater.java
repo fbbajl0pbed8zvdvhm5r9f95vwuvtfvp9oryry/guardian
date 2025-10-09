@@ -16,7 +16,7 @@ public class SimpleNeighborUpdater implements NeighborUpdater {
 
     @Override
     public void replaceWithStateForNeighborUpdate(
-        Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, int flags, int maxUpdateDepth
+        Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, @Block.SetBlockStateFlag int flags, int maxUpdateDepth
     ) {
         NeighborUpdater.replaceWithStateForNeighborUpdate(this.world, direction, pos, neighborPos, neighborState, flags, maxUpdateDepth - 1);
     }

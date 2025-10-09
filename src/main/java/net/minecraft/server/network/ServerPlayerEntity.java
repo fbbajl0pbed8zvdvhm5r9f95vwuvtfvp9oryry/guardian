@@ -36,6 +36,7 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SculkShriekerWarningManager;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.component.Component;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
@@ -523,19 +524,26 @@ public class ServerPlayerEntity extends PlayerEntity {
     public void setExperiencePoints(int points) {
         float f = this.getNextLevelExperience();
         float g = (f - 1.0F) / f;
-        this.experienceProgress = MathHelper.clamp(points / f, 0.0F, g);
-        this.syncedExperience = -1;
+        float h = MathHelper.clamp(points / f, 0.0F, g);
+        if (h != this.experienceProgress) {
+            this.experienceProgress = h;
+            this.syncedExperience = -1;
+        }
     }
 
     public void setExperienceLevel(int level) {
-        this.experienceLevel = level;
-        this.syncedExperience = -1;
+        if (level != this.experienceLevel) {
+            this.experienceLevel = level;
+            this.syncedExperience = -1;
+        }
     }
 
     @Override
     public void addExperienceLevels(int levels) {
-        super.addExperienceLevels(levels);
-        this.syncedExperience = -1;
+        if (levels != 0) {
+            super.addExperienceLevels(levels);
+            this.syncedExperience = -1;
+        }
     }
 
     @Override
@@ -997,7 +1005,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     private boolean isPvpEnabled() {
-        return this.server.isPvpEnabled();
+        return this.getEntityWorld().isPvpEnabled();
     }
 
     public TeleportTarget getRespawnTarget(boolean alive, TeleportTarget.PostDimensionTransition postDimensionTransition) {
@@ -1518,8 +1526,10 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     public void addExperience(int experience) {
-        super.addExperience(experience);
-        this.syncedExperience = -1;
+        if (experience != 0) {
+            super.addExperience(experience);
+            this.syncedExperience = -1;
+        }
     }
 
     public void onDisconnect() {
@@ -1671,6 +1681,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         boolean bl = super.teleport(world, destX, destY, destZ, flags, yaw, pitch, resetCamera);
         if (bl) {
             this.setHeadYaw(flags.contains(PositionFlag.Y_ROT) ? this.getHeadYaw() + yaw : yaw);
+            this.networkHandler.resetFloatingTicks();
         }
 
         return bl;
@@ -1743,7 +1754,7 @@ public class ServerPlayerEntity extends PlayerEntity {
             this.getEntityPos(),
             this.getRotationClient(),
             this.getEntityWorld(),
-            this.getPermissionLevel(),
+            this.getPermissions(),
             this.getStringifiedName(),
             this.getDisplayName(),
             this.server,
@@ -1847,7 +1858,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public int getPermissionLevel() {
+    public PermissionPredicate getPermissions() {
         return this.server.getPermissionLevel(this.getPlayerConfigEntry());
     }
 
@@ -1928,7 +1939,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     @Override
     public void swingHand(Hand hand) {
         super.swingHand(hand);
-        this.resetLastAttackedTicks();
+        this.resetTicksSince();
     }
 
     public boolean isInTeleportationState() {

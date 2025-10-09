@@ -167,6 +167,10 @@ public class EntityModelLayers {
     public static final EntityModelLayer MULE_BABY = registerMain("mule_baby");
     public static final EntityModelLayer MULE_SADDLE = register("mule", "saddle");
     public static final EntityModelLayer MULE_BABY_SADDLE = register("mule_baby", "saddle");
+    public static final EntityModelLayer NAUTILUS = registerMain("nautilus");
+    public static final EntityModelLayer NAUTILUS_BABY = registerMain("nautilus_baby");
+    public static final EntityModelLayer NAUTILUS_SADDLE = register("nautilus", "saddle");
+    public static final EntityModelLayer NAUTILUS_ARMOR = registerMain("nautilus_armor");
     public static final EntityModelLayer OAK_BOAT = registerMain("boat/oak");
     public static final EntityModelLayer OAK_CHEST_BOAT = registerMain("chest_boat/oak");
     public static final EntityModelLayer OCELOT = registerMain("ocelot");
@@ -195,7 +199,7 @@ public class EntityModelLayers {
     public static final EntityModelLayer PLAYER_HEAD = registerMain("player_head");
     public static final EquipmentModelData<EntityModelLayer> PLAYER_EQUIPMENT = registerEquipment("player");
     public static final EntityModelLayer PLAYER_SLIM = registerMain("player_slim");
-    public static final EquipmentModelData<EntityModelLayer> PLAYER_EQUIPMENT_SLIM = registerEquipment("player_slim");
+    public static final EquipmentModelData<EntityModelLayer> PLAYER_SLIM = registerEquipment("player_slim");
     public static final EntityModelLayer SPIN_ATTACK = registerMain("spin_attack");
     public static final EntityModelLayer POLAR_BEAR = registerMain("polar_bear");
     public static final EntityModelLayer POLAR_BEAR_BABY = registerMain("polar_bear_baby");
@@ -255,6 +259,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer TROPICAL_FISH_SMALL_PATTERN = register("tropical_fish_small", "pattern");
     public static final EntityModelLayer TURTLE = registerMain("turtle");
     public static final EntityModelLayer TURTLE_BABY = registerMain("turtle_baby");
+    public static final EntityModelLayer UNDEAD_HORSE_ARMOR = registerMain("undead_horse_armor");
+    public static final EntityModelLayer UNDEAD_HORSE_BABY_ARMOR = registerMain("undead_horse_baby_armor");
     public static final EntityModelLayer VEX = registerMain("vex");
     public static final EntityModelLayer VILLAGER = registerMain("villager");
     public static final EntityModelLayer VILLAGER_NO_HAT = registerMain("villager_no_hat");
@@ -302,6 +308,7 @@ public class EntityModelLayers {
     public static final EntityModelLayer ZOMBIFIED_PIGLIN_BABY = registerMain("zombified_piglin_baby");
     public static final EquipmentModelData<EntityModelLayer> ZOMBIFIED_PIGLIN_BABY_EQUIPMENT = registerEquipment("zombified_piglin_baby");
     public static final EquipmentModelData<EntityModelLayer> ZOMBIFIED_PIGLIN_EQUIPMENT = registerEquipment("zombified_piglin");
+    public static final EntityModelLayer ZOMBIE_NAUTILUS = registerMain("zombie_nautilus");
 
     private static EntityModelLayer registerMain(String id) {
         return register(id, "main");

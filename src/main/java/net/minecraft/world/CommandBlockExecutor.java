@@ -6,9 +6,7 @@ import java.util.Locale;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.screen.ScreenTexts;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
@@ -16,12 +14,10 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.math.Vec3d;
 
 /**
  * A common logic for command-block behaviors shared by
@@ -97,8 +93,8 @@ public abstract class CommandBlockExecutor {
         return this.command;
     }
 
-    public boolean execute(World world) {
-        if (world.isClient() || world.getTime() == this.lastExecution) {
+    public boolean execute(ServerWorld world) {
+        if (world.getTime() == this.lastExecution) {
             return false;
         }
 
@@ -109,19 +105,18 @@ public abstract class CommandBlockExecutor {
         }
 
         this.successCount = 0;
-        MinecraftServer minecraftServer = this.getWorld().getServer();
-        if (minecraftServer.areCommandBlocksEnabled() && !StringHelper.isEmpty(this.command)) {
+        if (world.areCommandBlocksEnabled() && !StringHelper.isEmpty(this.command)) {
             try {
                 this.lastOutput = null;
 
-                try (CommandBlockExecutor.CommandBlockOutput commandBlockOutput = this.createOutput()) {
+                try (CommandBlockExecutor.CommandBlockOutput commandBlockOutput = this.createOutput(world)) {
                     CommandOutput commandOutput = Objects.requireNonNullElse(commandBlockOutput, CommandOutput.DUMMY);
-                    ServerCommandSource serverCommandSource = this.getSource(commandOutput).withReturnValueConsumer((successful, returnValue) -> {
+                    ServerCommandSource serverCommandSource = this.getSource(world, commandOutput).withReturnValueConsumer((successful, returnValue) -> {
                         if (successful) {
                             this.successCount++;
                         }
                     });
-                    minecraftServer.getCommandManager().parseAndExecute(serverCommandSource, this.command);
+                    world.getServer().getCommandManager().parseAndExecute(serverCommandSource, this.command);
                 }
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Executing command block");
@@ -142,8 +137,8 @@ public abstract class CommandBlockExecutor {
     }
 
     @Nullable
-    private CommandBlockExecutor.CommandBlockOutput createOutput() {
-        return this.trackOutput ? new CommandBlockExecutor.CommandBlockOutput() : null;
+    private CommandBlockExecutor.CommandBlockOutput createOutput(ServerWorld serverWorld) {
+        return this.trackOutput ? new CommandBlockExecutor.CommandBlockOutput(serverWorld) : null;
     }
 
     public Text getName() {
@@ -159,9 +154,7 @@ public abstract class CommandBlockExecutor {
         this.customName = customName;
     }
 
-    public abstract ServerWorld getWorld();
-
-    public abstract void markDirty();
+    public abstract void markDirty(ServerWorld world);
 
     public void setLastOutput(@Nullable Text lastOutput) {
         this.lastOutput = lastOutput;
@@ -175,31 +168,22 @@ public abstract class CommandBlockExecutor {
         return this.trackOutput;
     }
 
-    public ActionResult interact(PlayerEntity player) {
-        if (!player.isCreativeLevelTwoOp()) {
-            return ActionResult.PASS;
-        }
-
-        if (player.getEntityWorld().isClient()) {
-            player.openCommandBlockMinecartScreen(this);
-        }
-
-        return ActionResult.SUCCESS;
-    }
-
-    public abstract Vec3d getPos();
-
-    public abstract ServerCommandSource getSource(CommandOutput output);
+    public abstract ServerCommandSource getSource(ServerWorld world, CommandOutput output);
 
     public abstract boolean isEditable();
 
     protected class CommandBlockOutput implements CommandOutput, AutoCloseable {
+        private final ServerWorld world;
         private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
         private boolean closed;
 
+        protected CommandBlockOutput(final ServerWorld world) {
+            this.world = world;
+        }
+
         @Override
         public boolean shouldReceiveFeedback() {
-            return !this.closed && CommandBlockExecutor.this.getWorld().getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK);
+            return !this.closed && this.world.getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK);
         }
 
         @Override
@@ -209,14 +193,14 @@ public abstract class CommandBlockExecutor {
 
         @Override
         public boolean shouldBroadcastConsoleToOps() {
-            return !this.closed && CommandBlockExecutor.this.getWorld().getGameRules().getBoolean(GameRules.COMMAND_BLOCK_OUTPUT);
+            return !this.closed && this.world.getGameRules().getBoolean(GameRules.COMMAND_BLOCK_OUTPUT);
         }
 
         @Override
         public void sendMessage(Text message) {
             if (!this.closed) {
                 CommandBlockExecutor.this.lastOutput = Text.literal("[" + TIME_FORMATTER.format(ZonedDateTime.now()) + "] ").append(message);
-                CommandBlockExecutor.this.markDirty();
+                CommandBlockExecutor.this.markDirty(this.world);
             }
         }
 

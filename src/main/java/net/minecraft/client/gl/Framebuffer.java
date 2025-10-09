@@ -3,7 +3,6 @@ package net.minecraft.client.gl;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -28,7 +27,6 @@ public abstract class Framebuffer {
     protected GpuTexture depthAttachment;
     @Nullable
     protected GpuTextureView depthAttachmentView;
-    public FilterMode filterMode;
 
     public Framebuffer(@Nullable String name, boolean useDepthAttachment) {
         this.name = name == null ? "FBO " + index++ : name;
@@ -89,31 +87,12 @@ public abstract class Framebuffer {
             if (this.useDepthAttachment) {
                 this.depthAttachment = gpuDevice.createTexture(() -> this.name + " / Depth", 15, TextureFormat.DEPTH32, width, height, 1, 1);
                 this.depthAttachmentView = gpuDevice.createTextureView(this.depthAttachment);
-                this.depthAttachment.setTextureFilter(FilterMode.NEAREST, false);
-                this.depthAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             }
 
             this.colorAttachment = gpuDevice.createTexture(() -> this.name + " / Color", 15, TextureFormat.RGBA8, width, height, 1, 1);
             this.colorAttachmentView = gpuDevice.createTextureView(this.colorAttachment);
-            this.colorAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            this.setFilter(FilterMode.NEAREST, true);
         } else {
             throw new IllegalArgumentException("Window " + width + "x" + height + " size out of bounds (max. size: " + i + ")");
-        }
-    }
-
-    public void setFilter(FilterMode filter) {
-        this.setFilter(filter, false);
-    }
-
-    private void setFilter(FilterMode filter, boolean force) {
-        if (this.colorAttachment == null) {
-            throw new IllegalStateException("Can't change filter mode, color texture doesn't exist yet");
-        }
-
-        if (force || filter != this.filterMode) {
-            this.filterMode = filter;
-            this.colorAttachment.setTextureFilter(filter, false);
         }
     }
 
@@ -131,7 +110,7 @@ public abstract class Framebuffer {
         try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", texture, OptionalInt.empty())) {
             renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
             RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.bindSampler("InSampler", this.colorAttachmentView);
+            renderPass.bindTexture("InSampler", this.colorAttachmentView, RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
             renderPass.draw(0, 3);
         }
     }

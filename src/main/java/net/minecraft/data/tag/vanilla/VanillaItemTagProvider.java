@@ -136,6 +136,7 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
                 Items.GOLDEN_BOOTS,
                 Items.GOLDEN_HORSE_ARMOR,
                 Items.GOLDEN_SWORD,
+                Items.GOLDEN_SPEAR,
                 Items.GOLDEN_PICKAXE,
                 Items.GOLDEN_SHOVEL,
                 Items.GOLDEN_AXE,
@@ -256,6 +257,8 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
             .add(Items.WOODEN_HOE)
             .add(Items.IRON_HOE)
             .add(Items.COPPER_HOE);
+        this.builder(ItemTags.SPEARS)
+            .add(Items.DIAMOND_SPEAR, Items.STONE_SPEAR, Items.GOLDEN_SPEAR, Items.NETHERITE_SPEAR, Items.WOODEN_SPEAR, Items.IRON_SPEAR, Items.COPPER_SPEAR);
         this.builder(ItemTags.BREAKS_DECORATED_POTS)
             .addTag(ItemTags.SWORDS)
             .addTag(ItemTags.AXES)
@@ -381,9 +384,10 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
             .addTag(ItemTags.LEG_ARMOR_ENCHANTABLE)
             .addTag(ItemTags.CHEST_ARMOR_ENCHANTABLE)
             .addTag(ItemTags.HEAD_ARMOR_ENCHANTABLE);
-        this.builder(ItemTags.SWORD_ENCHANTABLE).addTag(ItemTags.SWORDS);
-        this.builder(ItemTags.FIRE_ASPECT_ENCHANTABLE).addTag(ItemTags.SWORD_ENCHANTABLE).add(Items.MACE);
-        this.builder(ItemTags.SHARP_WEAPON_ENCHANTABLE).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES);
+        this.builder(ItemTags.SWEEPING_ENCHANTABLE).addTag(ItemTags.SWORDS);
+        this.builder(ItemTags.MELEE_WEAPON_ENCHANTABLE).addTag(ItemTags.SWORDS).addTag(ItemTags.SPEARS);
+        this.builder(ItemTags.FIRE_ASPECT_ENCHANTABLE).addTag(ItemTags.MELEE_WEAPON_ENCHANTABLE).add(Items.MACE);
+        this.builder(ItemTags.SHARP_WEAPON_ENCHANTABLE).addTag(ItemTags.MELEE_WEAPON_ENCHANTABLE).addTag(ItemTags.AXES);
         this.builder(ItemTags.WEAPON_ENCHANTABLE).addTag(ItemTags.SHARP_WEAPON_ENCHANTABLE).add(Items.MACE);
         this.builder(ItemTags.MACE_ENCHANTABLE).add(Items.MACE);
         this.builder(ItemTags.MINING_ENCHANTABLE)
@@ -395,6 +399,7 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
         this.builder(ItemTags.MINING_LOOT_ENCHANTABLE).addTag(ItemTags.AXES).addTag(ItemTags.PICKAXES).addTag(ItemTags.SHOVELS).addTag(ItemTags.HOES);
         this.builder(ItemTags.FISHING_ENCHANTABLE).add(Items.FISHING_ROD);
         this.builder(ItemTags.TRIDENT_ENCHANTABLE).add(Items.TRIDENT);
+        this.builder(ItemTags.LUNGE_ENCHANTABLE).addTag(ItemTags.SPEARS);
         this.builder(ItemTags.DURABILITY_ENCHANTABLE)
             .addTag(ItemTags.FOOT_ARMOR)
             .addTag(ItemTags.LEG_ARMOR)
@@ -415,7 +420,8 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
             .add(Items.BRUSH)
             .add(Items.FISHING_ROD)
             .add(Items.CARROT_ON_A_STICK, Items.WARPED_FUNGUS_ON_A_STICK)
-            .add(Items.MACE);
+            .add(Items.MACE)
+            .addTag(ItemTags.SPEARS);
         this.builder(ItemTags.BOW_ENCHANTABLE).add(Items.BOW);
         this.builder(ItemTags.EQUIPPABLE_ENCHANTABLE)
             .addTag(ItemTags.FOOT_ARMOR)
@@ -455,6 +461,7 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
         this.builder(ItemTags.CAT_FOOD).add(Items.COD, Items.SALMON);
         this.builder(ItemTags.HORSE_FOOD)
             .add(Items.WHEAT, Items.SUGAR, Items.HAY_BLOCK, Items.APPLE, Items.CARROT, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
+        this.builder(ItemTags.ZOMBIE_HORSE_FOOD).add(Items.RED_MUSHROOM);
         this.builder(ItemTags.HORSE_TEMPT_ITEMS).add(Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
         this.builder(ItemTags.HARNESSES)
             .add(
@@ -485,6 +492,9 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
         this.builder(ItemTags.HOGLIN_FOOD).add(Items.CRIMSON_FUNGUS);
         this.builder(ItemTags.LLAMA_FOOD).add(Items.WHEAT, Items.HAY_BLOCK);
         this.builder(ItemTags.LLAMA_TEMPT_ITEMS).add(Items.HAY_BLOCK);
+        this.builder(ItemTags.NAUTILUS_TAMING_ITEMS).add(Items.PUFFERFISH_BUCKET, Items.PUFFERFISH);
+        this.builder(ItemTags.NAUTILUS_BUCKET_FOOD).add(Items.PUFFERFISH_BUCKET, Items.COD_BUCKET, Items.SALMON_BUCKET, Items.TROPICAL_FISH_BUCKET);
+        this.builder(ItemTags.NAUTILUS_FOOD).addTag(ItemTags.FISHES).addTag(ItemTags.NAUTILUS_BUCKET_FOOD);
         this.builder(ItemTags.PANDA_FOOD).add(Items.BAMBOO);
         this.builder(ItemTags.PANDA_EATS_FROM_GROUND).addTag(ItemTags.PANDA_FOOD).add(Items.CAKE);
         this.builder(ItemTags.PIG_FOOD).add(Items.CARROT, Items.POTATO, Items.BEETROOT);

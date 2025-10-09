@@ -33,6 +33,7 @@ import net.minecraft.predicate.TagPredicate;
 import net.minecraft.predicate.entity.DamageSourcePredicate;
 import net.minecraft.predicate.entity.EntityFlagsPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
+import net.minecraft.predicate.entity.EntityTypePredicate;
 import net.minecraft.predicate.entity.RaiderPredicate;
 import net.minecraft.predicate.entity.SlimePredicate;
 import net.minecraft.registry.RegistryEntryLookup;
@@ -562,6 +563,18 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         )
                 )
         );
+        this.register(
+            EntityType.NAUTILUS,
+            LootTable.builder()
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.NAUTILUS_SHELL).weight(1))
+                        .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        .with(EmptyEntry.builder().weight(19))
+                        .conditionally(KilledByPlayerLootCondition.builder())
+                )
+        );
         this.register(EntityType.OCELOT, LootTable.builder());
         this.register(
             EntityType.PANDA,
@@ -1081,6 +1094,25 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                 .pool(
                     LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            ItemEntry.builder(Items.RED_MUSHROOM)
+                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 1.0F)))
+                                .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)))
+                                .conditionally(
+                                    EntityPropertiesLootCondition.builder(
+                                        LootContext.EntityReference.THIS,
+                                        EntityPredicate.Builder.create()
+                                            .vehicle(
+                                                EntityPredicate.Builder.create().type(EntityTypePredicate.create(registryEntryLookup, EntityType.ZOMBIE_HORSE))
+                                            )
+                                            .build()
+                                    )
+                                )
+                        )
+                )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(ItemEntry.builder(Items.IRON_INGOT))
                         .with(ItemEntry.builder(Items.CARROT))
                         .with(ItemEntry.builder(Items.POTATO).apply(FurnaceSmeltLootFunction.builder().conditionally(this.createSmeltLootCondition())))
@@ -1109,9 +1141,20 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         .rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(
                             ItemEntry.builder(Items.ROTTEN_FLESH)
-                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 2.0F)))
+                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 3.0F)))
                                 .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)))
                         )
+                )
+        );
+        this.register(
+            EntityType.ZOMBIE_NAUTILUS,
+            LootTable.builder()
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.ROTTEN_FLESH))
+                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 3.0F)))
+                        .conditionally(KilledByPlayerLootCondition.builder())
                 )
         );
         this.register(

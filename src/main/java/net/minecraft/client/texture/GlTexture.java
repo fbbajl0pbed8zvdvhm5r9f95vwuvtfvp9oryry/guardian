@@ -1,9 +1,6 @@
 package net.minecraft.client.texture;
 
-import com.mojang.blaze3d.opengl.GlConst;
 import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
@@ -18,10 +15,11 @@ public class GlTexture extends GpuTexture {
     protected final int glId;
     private final Int2IntMap depthTexToFramebufferIdCache = new Int2IntOpenHashMap();
     protected boolean closed;
-    protected boolean needsReinit = true;
     private int refCount;
 
-    protected GlTexture(int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels, int glId) {
+    protected GlTexture(
+        @GpuTexture.class_12115 int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels, int glId
+    ) {
         super(usage, label, format, width, height, depthOrLayers, mipLevels);
         this.glId = glId;
     }
@@ -58,50 +56,8 @@ public class GlTexture extends GpuTexture {
         });
     }
 
-    public void checkDirty(int target) {
-        if (this.needsReinit) {
-            GlStateManager._texParameter(target, GlConst.GL_TEXTURE_WRAP_S, GlConst.toGl(this.addressModeU));
-            GlStateManager._texParameter(target, GlConst.GL_TEXTURE_WRAP_T, GlConst.toGl(this.addressModeV));
-            switch (this.minFilter) {
-                case NEAREST:
-                    GlStateManager._texParameter(target, GlConst.GL_TEXTURE_MIN_FILTER, this.useMipmaps ? GlConst.GL_NEAREST_MIPMAP_LINEAR : GlConst.GL_NEAREST);
-                    break;
-                case LINEAR:
-                    GlStateManager._texParameter(target, GlConst.GL_TEXTURE_MIN_FILTER, this.useMipmaps ? GlConst.GL_LINEAR_MIPMAP_LINEAR : GlConst.GL_LINEAR);
-            }
-
-            switch (this.magFilter) {
-                case NEAREST:
-                    GlStateManager._texParameter(target, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_NEAREST);
-                    break;
-                case LINEAR:
-                    GlStateManager._texParameter(target, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_LINEAR);
-            }
-
-            this.needsReinit = false;
-        }
-    }
-
     public int getGlId() {
         return this.glId;
-    }
-
-    @Override
-    public void setAddressMode(AddressMode addressModeU, AddressMode addressModeV) {
-        super.setAddressMode(addressModeU, addressModeV);
-        this.needsReinit = true;
-    }
-
-    @Override
-    public void setTextureFilter(FilterMode minFilter, FilterMode magFilter, boolean useMipmaps) {
-        super.setTextureFilter(minFilter, magFilter, useMipmaps);
-        this.needsReinit = true;
-    }
-
-    @Override
-    public void setUseMipmaps(boolean useMipmaps) {
-        super.setUseMipmaps(useMipmaps);
-        this.needsReinit = true;
     }
 
     public void incrementRefCount() {

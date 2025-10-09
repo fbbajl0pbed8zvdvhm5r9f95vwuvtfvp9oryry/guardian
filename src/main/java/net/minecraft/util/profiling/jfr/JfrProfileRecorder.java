@@ -1,13 +1,13 @@
 package net.minecraft.util.profiling.jfr;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +20,7 @@ import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordingFile;
 import net.minecraft.util.profiling.jfr.sample.ChunkGenerationSample;
 import net.minecraft.util.profiling.jfr.sample.ChunkRegionSample;
+import net.minecraft.util.profiling.jfr.sample.ClientFpsSample;
 import net.minecraft.util.profiling.jfr.sample.CpuLoadSample;
 import net.minecraft.util.profiling.jfr.sample.FileIoSample;
 import net.minecraft.util.profiling.jfr.sample.GcHeapSummarySample;
@@ -32,20 +33,21 @@ import net.minecraft.util.profiling.jfr.sample.ThreadAllocationStatisticsSample;
 public class JfrProfileRecorder {
     private Instant startTime = Instant.EPOCH;
     private Instant endTime = Instant.EPOCH;
-    private final List<ChunkGenerationSample> chunkGenerationSamples = Lists.newArrayList();
-    private final List<StructureGenerationSample> structureGenerationSamples = Lists.newArrayList();
-    private final List<CpuLoadSample> cpuLoadSamples = Lists.newArrayList();
-    private final Map<PacketSample, JfrProfileRecorder.Counter> receivedPacketsToCounter = Maps.newHashMap();
-    private final Map<PacketSample, JfrProfileRecorder.Counter> sentPacketsToCounter = Maps.newHashMap();
-    private final Map<ChunkRegionSample, JfrProfileRecorder.Counter> chunkRegionReadCounter = Maps.newHashMap();
-    private final Map<ChunkRegionSample, JfrProfileRecorder.Counter> chunkRegionWriteCounter = Maps.newHashMap();
-    private final List<FileIoSample> fileWriteSamples = Lists.newArrayList();
-    private final List<FileIoSample> fileReadSamples = Lists.newArrayList();
+    private final List<ChunkGenerationSample> chunkGenerationSamples = new ArrayList<>();
+    private final List<StructureGenerationSample> structureGenerationSamples = new ArrayList<>();
+    private final List<CpuLoadSample> cpuLoadSamples = new ArrayList<>();
+    private final Map<PacketSample, JfrProfileRecorder.Counter> receivedPacketsToCounter = new HashMap<>();
+    private final Map<PacketSample, JfrProfileRecorder.Counter> sentPacketsToCounter = new HashMap<>();
+    private final Map<ChunkRegionSample, JfrProfileRecorder.Counter> chunkRegionReadCounter = new HashMap<>();
+    private final Map<ChunkRegionSample, JfrProfileRecorder.Counter> chunkRegionWriteCounter = new HashMap<>();
+    private final List<FileIoSample> fileWriteSamples = new ArrayList<>();
+    private final List<FileIoSample> fileReadSamples = new ArrayList<>();
     private int gcCount;
     private Duration gcDuration = Duration.ZERO;
-    private final List<GcHeapSummarySample> gcHeapSummarySamples = Lists.newArrayList();
-    private final List<ThreadAllocationStatisticsSample> threadAllocationStatisticsSamples = Lists.newArrayList();
-    private final List<ServerTickTimeSample> serverTickTimeSamples = Lists.newArrayList();
+    private final List<GcHeapSummarySample> gcHeapSummarySamples = new ArrayList<>();
+    private final List<ThreadAllocationStatisticsSample> threadAllocationStatisticsSamples = new ArrayList<>();
+    private final List<ClientFpsSample> clientFpsSamples = new ArrayList<>();
+    private final List<ServerTickTimeSample> serverTickTimeSamples = new ArrayList<>();
     @Nullable
     private Duration worldGenDuration = null;
 
@@ -87,6 +89,7 @@ public class JfrProfileRecorder {
             this.endTime,
             duration,
             this.worldGenDuration,
+            this.clientFpsSamples,
             this.serverTickTimeSamples,
             this.cpuLoadSamples,
             GcHeapSummarySample.toStatistics(duration, this.gcHeapSummarySamples, this.gcDuration, this.gcCount),
@@ -121,6 +124,9 @@ public class JfrProfileRecorder {
                     break;
                 case "minecraft.LoadWorld":
                     this.worldGenDuration = event.getDuration();
+                    break;
+                case "minecraft.ClientFps":
+                    this.clientFpsSamples.add(ClientFpsSample.fromEvent(event, "fps"));
                     break;
                 case "minecraft.ServerTickTime":
                     this.serverTickTimeSamples.add(ServerTickTimeSample.fromEvent(event));

@@ -212,7 +212,7 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
 
     @Override
     public boolean canImmediatelyDespawn(double distanceSquared) {
-        return !this.isPersistent();
+        return true;
     }
 
     @Override

@@ -19,7 +19,7 @@ public class DebugPathCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("debugpath")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.argument("to", BlockPosArgumentType.blockPos())
                         .executes(context -> execute(context.getSource(), BlockPosArgumentType.getLoadedBlockPos(context, "to")))

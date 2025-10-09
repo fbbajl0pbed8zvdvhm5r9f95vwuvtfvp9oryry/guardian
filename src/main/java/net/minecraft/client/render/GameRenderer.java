@@ -779,7 +779,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private void updateCameraState(float f) {
         CameraRenderState cameraRenderState = this.worldRenderState.cameraRenderState;
         cameraRenderState.initialized = this.camera.isReady();
-        cameraRenderState.pos = this.camera.getPos();
+        cameraRenderState.pos = this.camera.getCameraPos();
         cameraRenderState.blockPos = this.camera.getBlockPos();
         cameraRenderState.entityPos = this.camera.getFocusedEntity().getLerpedPos(f);
         cameraRenderState.orientation = new Quaternionf(this.camera.getRotation());
@@ -831,7 +831,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         Quaternionf quaternionf = this.camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         Matrix4f matrix4f3 = matrix4f.mul(matrix4f2);
-        Vec3d vec3d = this.camera.getPos();
+        Vec3d vec3d = this.camera.getCameraPos();
         Vec3d vec3d2 = sourcePos.subtract(vec3d);
         Vector3f vector3f = matrix4f3.transformProject(vec3d2.toVector3f());
         return new Vec3d(vector3f);

@@ -78,5 +78,16 @@ public class VertexFormats {
         .add("Normal", VertexFormatElement.NORMAL)
         .padding(1)
         .build();
+    public static final VertexFormat POSITION_COLOR_LINE_WIDTH = VertexFormat.builder()
+        .add("Position", VertexFormatElement.POSITION)
+        .add("Color", VertexFormatElement.COLOR)
+        .add("LineWidth", VertexFormatElement.LINE_WIDTH)
+        .build();
+    public static final VertexFormat POSITION_COLOR_NORMAL_LINE_WIDTH = VertexFormat.builder()
+        .add("Position", VertexFormatElement.POSITION)
+        .add("Color", VertexFormatElement.COLOR)
+        .add("Normal", VertexFormatElement.NORMAL)
+        .add("LineWidth", VertexFormatElement.LINE_WIDTH)
+        .build();
 }
 

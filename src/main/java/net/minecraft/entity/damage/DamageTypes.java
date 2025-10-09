@@ -36,6 +36,7 @@ public interface DamageTypes {
     RegistryKey<DamageType> MOB_ATTACK = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.ofVanilla("mob_attack"));
     RegistryKey<DamageType> MOB_ATTACK_NO_AGGRO = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.ofVanilla("mob_attack_no_aggro"));
     RegistryKey<DamageType> PLAYER_ATTACK = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.ofVanilla("player_attack"));
+    RegistryKey<DamageType> SPEAR = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.ofVanilla("spear"));
     RegistryKey<DamageType> ARROW = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.ofVanilla("arrow"));
     RegistryKey<DamageType> TRIDENT = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.ofVanilla("trident"));
     RegistryKey<DamageType> MOB_PROJECTILE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.ofVanilla("mob_projectile"));
@@ -91,6 +92,7 @@ public interface DamageTypes {
         damageTypeRegisterable.register(MOB_ATTACK, new DamageType("mob", 0.1F));
         damageTypeRegisterable.register(MOB_ATTACK_NO_AGGRO, new DamageType("mob", 0.1F));
         damageTypeRegisterable.register(PLAYER_ATTACK, new DamageType("player", 0.1F));
+        damageTypeRegisterable.register(SPEAR, new DamageType("spear", 0.1F));
         damageTypeRegisterable.register(ARROW, new DamageType("arrow", 0.1F));
         damageTypeRegisterable.register(TRIDENT, new DamageType("trident", 0.1F));
         damageTypeRegisterable.register(MOB_PROJECTILE, new DamageType("mob", 0.1F));

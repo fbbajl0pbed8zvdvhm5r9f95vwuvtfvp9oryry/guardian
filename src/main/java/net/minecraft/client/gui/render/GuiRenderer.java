@@ -229,7 +229,7 @@ public class GuiRenderer implements AutoCloseable {
             GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(i);
             VertexFormat.IndexType indexType = shapeIndexBuffer.getIndexType();
             GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                .write(new Matrix4f().setTranslation(0.0F, 0.0F, -11000.0F), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
+                .write(new Matrix4f().setTranslation(0.0F, 0.0F, -11000.0F), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
             if (this.blurLayer > 0) {
                 this.render(
                     () -> "GUI before blur", framebuffer, fogBuffer, gpuBufferSlice, gpuBuffer, indexType, 0, Math.min(this.blurLayer, this.draws.size())
@@ -437,7 +437,7 @@ public class GuiRenderer implements AutoCloseable {
             .addSimpleElementToCurrentLayer(
                 new TexturedQuadGuiElementRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                    TextureSetup.withoutGlTexture(this.itemAtlasTextureView),
+                    TextureSetup.withoutGlTexture(this.itemAtlasTextureView, RenderSystem.getSamplerCache().getRepeated(FilterMode.NEAREST)),
                     state.pose(),
                     state.x(),
                     state.y(),
@@ -457,7 +457,6 @@ public class GuiRenderer implements AutoCloseable {
     private void createItemAtlas(int sideLength) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.itemAtlasTexture = gpuDevice.createTexture("UI items atlas", 12, TextureFormat.RGBA8, sideLength, sideLength, 1, 1);
-        this.itemAtlasTexture.setTextureFilter(FilterMode.NEAREST, false);
         this.itemAtlasTextureView = gpuDevice.createTextureView(this.itemAtlasTexture);
         this.itemAtlasDepthTexture = gpuDevice.createTexture("UI items atlas depth", 8, TextureFormat.DEPTH32, sideLength, sideLength, 1, 1);
         this.itemAtlasDepthTextureView = gpuDevice.createTextureView(this.itemAtlasDepthTexture);
@@ -625,15 +624,15 @@ public class GuiRenderer implements AutoCloseable {
         }
 
         if (draw.textureSetup.texure0() != null) {
-            pass.bindSampler("Sampler0", draw.textureSetup.texure0());
+            pass.bindTexture("Sampler0", draw.textureSetup.texure0(), draw.textureSetup.sampler0());
         }
 
         if (draw.textureSetup.texure1() != null) {
-            pass.bindSampler("Sampler1", draw.textureSetup.texure1());
+            pass.bindTexture("Sampler1", draw.textureSetup.texure1(), draw.textureSetup.sampler1());
         }
 
         if (draw.textureSetup.texure2() != null) {
-            pass.bindSampler("Sampler2", draw.textureSetup.texure2());
+            pass.bindTexture("Sampler2", draw.textureSetup.texure2(), draw.textureSetup.sampler2());
         }
 
         pass.setIndexBuffer(indexBuffer, indexType);

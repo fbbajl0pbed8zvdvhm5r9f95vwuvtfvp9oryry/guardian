@@ -89,10 +89,11 @@ public abstract class ThreadExecutor<R extends Runnable> implements SampleableEx
 
     @Override
     public void execute(Runnable runnable) {
+        R runnable2 = this.createTask(runnable);
         if (this.shouldExecuteAsync()) {
-            this.send(this.createTask(runnable));
+            this.send(runnable2);
         } else {
-            runnable.run();
+            this.executeTask(runnable2);
         }
     }
 
@@ -151,9 +152,7 @@ public abstract class ThreadExecutor<R extends Runnable> implements SampleableEx
             task.run();
         } catch (Exception exception) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Error executing task on {}", this.getName(), exception);
-            if (isMemoryError(exception)) {
-                throw exception;
-            }
+            throw exception;
         }
     }
 

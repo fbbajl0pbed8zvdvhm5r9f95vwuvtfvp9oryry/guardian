@@ -34,7 +34,7 @@ public class SwitchMinigameTask extends LongRunningTask {
                     return;
                 }
 
-                if (realmsClient.putIntoMinigameMode(this.worldId, this.worldTemplate.id)) {
+                if (realmsClient.putIntoMinigameMode(this.worldId, this.worldTemplate.id())) {
                     setScreen(this.field_60863);
                     break;
                 }

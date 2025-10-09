@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.ChatHud;
@@ -79,9 +78,9 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height) {
+    public void resize(int i, int j) {
         this.originalChatText = this.chatField.getText();
-        this.init(client, width, height);
+        this.init(i, j);
     }
 
     @Override

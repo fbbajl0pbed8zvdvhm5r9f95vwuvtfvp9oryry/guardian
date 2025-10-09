@@ -210,6 +210,7 @@ public class Models {
     public static final Model TEMPLATE_BUNDLE_OPEN_BACK = openBundle("template_bundle_open_back", "_open_back", TextureKey.LAYER0);
     public static final Model BOW = item("bow", TextureKey.LAYER0);
     public static final Model CROSSBOW = item("crossbow", TextureKey.LAYER0);
+    public static final Model SPEAR_IN_HAND = openBundle("spear_in_hand", "_in_hand", TextureKey.LAYER0);
     public static final Model TEMPLATE_CANDLE = block("template_candle", TextureKey.ALL, TextureKey.PARTICLE);
     public static final Model TEMPLATE_TWO_CANDLES = block("template_two_candles", TextureKey.ALL, TextureKey.PARTICLE);
     public static final Model TEMPLATE_THREE_CANDLES = block("template_three_candles", TextureKey.ALL, TextureKey.PARTICLE);

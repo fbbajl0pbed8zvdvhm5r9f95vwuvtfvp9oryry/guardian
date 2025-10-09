@@ -34,7 +34,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.World;
@@ -91,10 +90,7 @@ public class WorldUpdater implements AutoCloseable {
         this.eraseCache = eraseCache;
         this.dataFixer = dataFixer;
         this.session = session;
-        PersistentState.Context context = new PersistentState.Context(null, saveProperties.getGeneratorOptions().getSeed());
-        this.persistentStateManager = new PersistentStateManager(
-            context, this.session.getWorldDirectory(World.OVERWORLD).resolve("data"), dataFixer, registries
-        );
+        this.persistentStateManager = new PersistentStateManager(this.session.getWorldDirectory(World.OVERWORLD).resolve("data"), dataFixer, registries);
         this.recreateRegionFiles = recreateRegionFiles;
         this.updateThread = UPDATE_THREAD_FACTORY.newThread(this::updateWorld);
         this.updateThread.setUncaughtExceptionHandler((thread, throwable) -> {

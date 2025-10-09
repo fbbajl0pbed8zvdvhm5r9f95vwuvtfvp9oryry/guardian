@@ -98,7 +98,7 @@ public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
     }
 
     private static boolean isLocatorBarEnabled(ServerPlayerEntity player) {
-        return player.getEntityWorld().getServer().getGameRules().getBoolean(GameRules.LOCATOR_BAR);
+        return player.getEntityWorld().getGameRules().getBoolean(GameRules.LOCATOR_BAR);
     }
 
     private void refreshTracking(ServerPlayerEntity player, ServerWaypoint waypoint) {

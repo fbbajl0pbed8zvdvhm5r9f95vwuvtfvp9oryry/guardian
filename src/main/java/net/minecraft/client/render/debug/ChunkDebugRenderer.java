@@ -5,19 +5,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.render.ChunkRenderingDataPreparer;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.chunk.ChunkBuilder;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Colors;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.debug.DebugDataStore;
-import org.joml.Matrix4f;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
@@ -30,9 +28,7 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
         WorldRenderer worldRenderer = this.client.worldRenderer;
         boolean bl = this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_PATHS);
         boolean bl2 = this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_VISIBILITY);
@@ -43,142 +39,90 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
                 ChunkRenderingDataPreparer.ChunkInfo chunkInfo = chunkRenderingDataPreparer.getInfo(builtChunk);
                 if (chunkInfo != null) {
                     BlockPos blockPos = builtChunk.getOrigin();
-                    matrices.push();
-                    matrices.translate(blockPos.getX() - cameraX, blockPos.getY() - cameraY, blockPos.getZ() - cameraZ);
-                    Matrix4f matrix4f = matrices.peek().getPositionMatrix();
                     if (bl) {
-                        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
                         int i = chunkInfo.propagationLevel == 0 ? 0 : MathHelper.hsvToRgb(chunkInfo.propagationLevel / 50.0F, 0.9F, 0.9F);
-                        int j = i >> 16 & 0xFF;
-                        int k = i >> 8 & 0xFF;
-                        int l = i & 0xFF;
 
-                        for (int m = 0; m < DIRECTIONS.length; m++) {
-                            if (chunkInfo.hasDirection(m)) {
-                                Direction direction = DIRECTIONS[m];
-                                vertexConsumer.vertex(matrix4f, 8.0F, 8.0F, 8.0F)
-                                    .color(j, k, l, 255)
-                                    .normal(direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ());
-                                vertexConsumer.vertex(
-                                        matrix4f, 8 - 16 * direction.getOffsetX(), 8 - 16 * direction.getOffsetY(), 8 - 16 * direction.getOffsetZ()
-                                    )
-                                    .color(j, k, l, 255)
-                                    .normal(direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ());
+                        for (int j = 0; j < DIRECTIONS.length; j++) {
+                            if (chunkInfo.hasDirection(j)) {
+                                Direction direction = DIRECTIONS[j];
+                                GizmoDrawing.line(
+                                    Vec3d.add(blockPos, 8.0, 8.0, 8.0),
+                                    Vec3d.add(blockPos, 8 - 16 * direction.getOffsetX(), 8 - 16 * direction.getOffsetY(), 8 - 16 * direction.getOffsetZ()),
+                                    ColorHelper.fullAlpha(i)
+                                );
                             }
                         }
                     }
 
                     if (bl2 && builtChunk.getCurrentRenderData().hasData()) {
-                        VertexConsumer vertexConsumer2 = vertexConsumers.getBuffer(RenderLayer.getLines());
-                        int n = 0;
+                        int k = 0;
 
                         for (Direction direction2 : DIRECTIONS) {
                             for (Direction direction3 : DIRECTIONS) {
                                 boolean bl3 = builtChunk.getCurrentRenderData().isVisibleThrough(direction2, direction3);
                                 if (!bl3) {
-                                    n++;
-                                    vertexConsumer2.vertex(
-                                            matrix4f, 8 + 8 * direction2.getOffsetX(), 8 + 8 * direction2.getOffsetY(), 8 + 8 * direction2.getOffsetZ()
-                                        )
-                                        .color(255, 0, 0, 255)
-                                        .normal(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
-                                    vertexConsumer2.vertex(
-                                            matrix4f, 8 + 8 * direction3.getOffsetX(), 8 + 8 * direction3.getOffsetY(), 8 + 8 * direction3.getOffsetZ()
-                                        )
-                                        .color(255, 0, 0, 255)
-                                        .normal(direction3.getOffsetX(), direction3.getOffsetY(), direction3.getOffsetZ());
+                                    k++;
+                                    GizmoDrawing.line(
+                                        Vec3d.add(blockPos, 8 + 8 * direction2.getOffsetX(), 8 + 8 * direction2.getOffsetY(), 8 + 8 * direction2.getOffsetZ()),
+                                        Vec3d.add(blockPos, 8 + 8 * direction3.getOffsetX(), 8 + 8 * direction3.getOffsetY(), 8 + 8 * direction3.getOffsetZ()),
+                                        ColorHelper.getArgb(255, 255, 0, 0)
+                                    );
                                 }
                             }
                         }
 
-                        if (n > 0) {
-                            VertexConsumer vertexConsumer3 = vertexConsumers.getBuffer(RenderLayer.getDebugQuads());
+                        if (k > 0) {
                             float f = 0.5F;
                             float g = 0.2F;
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
-                            vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F);
+                            GizmoDrawing.box(builtChunk.getBoundingBox().contract(0.5), DrawStyle.filled(ColorHelper.fromFloats(0.2F, 0.9F, 0.9F, 0.0F)));
                         }
                     }
-
-                    matrices.pop();
                 }
             }
         }
 
         Frustum frustum2 = worldRenderer.getCapturedFrustum();
         if (frustum2 != null) {
-            matrices.push();
-            matrices.translate((float)(frustum2.getX() - cameraX), (float)(frustum2.getY() - cameraY), (float)(frustum2.getZ() - cameraZ));
-            Matrix4f matrix4f2 = matrices.peek().getPositionMatrix();
+            Vec3d vec3d = new Vec3d(frustum2.getX(), frustum2.getY(), frustum2.getZ());
             Vector4f[] vector4fs = frustum2.getBoundaryPoints();
-            VertexConsumer vertexConsumer4 = vertexConsumers.getBuffer(RenderLayer.getDebugQuads());
-            this.addFace(vertexConsumer4, matrix4f2, vector4fs, 0, 1, 2, 3, 0, 1, 1);
-            this.addFace(vertexConsumer4, matrix4f2, vector4fs, 4, 5, 6, 7, 1, 0, 0);
-            this.addFace(vertexConsumer4, matrix4f2, vector4fs, 0, 1, 5, 4, 1, 1, 0);
-            this.addFace(vertexConsumer4, matrix4f2, vector4fs, 2, 3, 7, 6, 0, 0, 1);
-            this.addFace(vertexConsumer4, matrix4f2, vector4fs, 0, 4, 7, 3, 0, 1, 0);
-            this.addFace(vertexConsumer4, matrix4f2, vector4fs, 1, 5, 6, 2, 1, 0, 1);
-            VertexConsumer vertexConsumer5 = vertexConsumers.getBuffer(RenderLayer.getLines());
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[0]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[1]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[1]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[2]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[2]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[3]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[3]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[0]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[4]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[5]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[5]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[6]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[6]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[7]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[7]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[4]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[0]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[4]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[1]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[5]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[2]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[6]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[3]);
-            this.addEndpoint(vertexConsumer5, matrix4f2, vector4fs[7]);
-            matrices.pop();
+            this.addFace(vec3d, vector4fs, 0, 1, 2, 3, 0, 1, 1);
+            this.addFace(vec3d, vector4fs, 4, 5, 6, 7, 1, 0, 0);
+            this.addFace(vec3d, vector4fs, 0, 1, 5, 4, 1, 1, 0);
+            this.addFace(vec3d, vector4fs, 2, 3, 7, 6, 0, 0, 1);
+            this.addFace(vec3d, vector4fs, 0, 4, 7, 3, 0, 1, 0);
+            this.addFace(vec3d, vector4fs, 1, 5, 6, 2, 1, 0, 1);
+            this.method_75429(vec3d, vector4fs[0], vector4fs[1]);
+            this.method_75429(vec3d, vector4fs[1], vector4fs[2]);
+            this.method_75429(vec3d, vector4fs[2], vector4fs[3]);
+            this.method_75429(vec3d, vector4fs[3], vector4fs[0]);
+            this.method_75429(vec3d, vector4fs[4], vector4fs[5]);
+            this.method_75429(vec3d, vector4fs[5], vector4fs[6]);
+            this.method_75429(vec3d, vector4fs[6], vector4fs[7]);
+            this.method_75429(vec3d, vector4fs[7], vector4fs[4]);
+            this.method_75429(vec3d, vector4fs[0], vector4fs[4]);
+            this.method_75429(vec3d, vector4fs[1], vector4fs[5]);
+            this.method_75429(vec3d, vector4fs[2], vector4fs[6]);
+            this.method_75429(vec3d, vector4fs[3], vector4fs[7]);
         }
     }
 
-    private void addEndpoint(VertexConsumer vertexConsumer, Matrix4f positionMatrix, Vector4f vertex) {
-        vertexConsumer.vertex(positionMatrix, vertex.x(), vertex.y(), vertex.z()).color(Colors.BLACK).normal(0.0F, 0.0F, -1.0F);
+    private void method_75429(Vec3d vec3d, Vector4f vector4f, Vector4f vector4f2) {
+        GizmoDrawing.line(
+            new Vec3d(vec3d.x + vector4f.x, vec3d.y + vector4f.y, vec3d.z + vector4f.z),
+            new Vec3d(vec3d.x + vector4f2.x, vec3d.y + vector4f2.y, vec3d.z + vector4f2.z),
+            -16777216
+        );
     }
 
-    private void addFace(VertexConsumer vertexConsumer, Matrix4f positionMatrix, Vector4f[] vertices, int i1, int i2, int i3, int i4, int r, int g, int b) {
+    private void addFace(Vec3d vec3d, Vector4f[] vector4fs, int i, int j, int k, int l, int m, int n, int o) {
         float f = 0.25F;
-        vertexConsumer.vertex(positionMatrix, vertices[i1].x(), vertices[i1].y(), vertices[i1].z()).color(r, g, b, 0.25F);
-        vertexConsumer.vertex(positionMatrix, vertices[i2].x(), vertices[i2].y(), vertices[i2].z()).color(r, g, b, 0.25F);
-        vertexConsumer.vertex(positionMatrix, vertices[i3].x(), vertices[i3].y(), vertices[i3].z()).color(r, g, b, 0.25F);
-        vertexConsumer.vertex(positionMatrix, vertices[i4].x(), vertices[i4].y(), vertices[i4].z()).color(r, g, b, 0.25F);
+        GizmoDrawing.quad(
+            new Vec3d(vector4fs[i].x(), vector4fs[i].y(), vector4fs[i].z()).add(vec3d),
+            new Vec3d(vector4fs[j].x(), vector4fs[j].y(), vector4fs[j].z()).add(vec3d),
+            new Vec3d(vector4fs[k].x(), vector4fs[k].y(), vector4fs[k].z()).add(vec3d),
+            new Vec3d(vector4fs[l].x(), vector4fs[l].y(), vector4fs[l].z()).add(vec3d),
+            DrawStyle.filled(ColorHelper.fromFloats(0.25F, m, n, o))
+        );
     }
 }
 

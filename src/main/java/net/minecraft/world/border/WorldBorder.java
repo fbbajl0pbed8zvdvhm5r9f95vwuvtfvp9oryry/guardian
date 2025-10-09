@@ -23,7 +23,7 @@ public class WorldBorder extends PersistentState {
     public static final double MAX_CENTER_COORDINATES = 2.9999984E7;
     public static final Codec<WorldBorder> CODEC = WorldBorder.Properties.CODEC.xmap(WorldBorder.Properties::toWorldBorder, WorldBorder.Properties::new);
     public static final PersistentStateType<WorldBorder> TYPE = new PersistentStateType<>(
-        "world_border", context -> WorldBorder.Properties.DEFAULT.toWorldBorder(), context -> CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER
+        "world_border", WorldBorder.Properties.DEFAULT::toWorldBorder, CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER
     );
     private final List<WorldBorderListener> listeners = Lists.newArrayList();
     double damagePerBlock = 0.2;

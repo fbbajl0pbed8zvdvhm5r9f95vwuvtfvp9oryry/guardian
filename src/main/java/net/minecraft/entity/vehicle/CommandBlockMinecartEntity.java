@@ -2,6 +2,7 @@ package net.minecraft.entity.vehicle;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -19,7 +20,6 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.CommandBlockExecutor;
 import net.minecraft.world.World;
 
@@ -75,16 +75,24 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public void onActivatorRail(int x, int y, int z, boolean powered) {
-        if (powered && this.age - this.lastExecuted >= 4) {
-            this.getCommandExecutor().execute(this.getEntityWorld());
+    public void onActivatorRail(ServerWorld serverWorld, int y, int z, int i, boolean bl) {
+        if (bl && this.age - this.lastExecuted >= 4) {
+            this.getCommandExecutor().execute(serverWorld);
             this.lastExecuted = this.age;
         }
     }
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        return this.commandExecutor.interact(player);
+        if (!player.isCreativeLevelTwoOp()) {
+            return ActionResult.PASS;
+        }
+
+        if (player.getEntityWorld().isClient()) {
+            player.openCommandBlockMinecartScreen(this);
+        }
+
+        return ActionResult.SUCCESS;
     }
 
     @Override
@@ -100,38 +108,24 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
         }
     }
 
-    public class CommandExecutor extends CommandBlockExecutor {
+    class CommandExecutor extends CommandBlockExecutor {
         @Override
-        public ServerWorld getWorld() {
-            return (ServerWorld)CommandBlockMinecartEntity.this.getEntityWorld();
-        }
-
-        @Override
-        public void markDirty() {
+        public void markDirty(ServerWorld world) {
             CommandBlockMinecartEntity.this.getDataTracker().set(CommandBlockMinecartEntity.COMMAND, this.getCommand());
             CommandBlockMinecartEntity.this.getDataTracker().set(CommandBlockMinecartEntity.LAST_OUTPUT, this.getLastOutput());
         }
 
         @Override
-        public Vec3d getPos() {
-            return CommandBlockMinecartEntity.this.getEntityPos();
-        }
-
-        public CommandBlockMinecartEntity getMinecart() {
-            return CommandBlockMinecartEntity.this;
-        }
-
-        @Override
-        public ServerCommandSource getSource(CommandOutput output) {
+        public ServerCommandSource getSource(ServerWorld world, CommandOutput output) {
             return new ServerCommandSource(
                 output,
                 CommandBlockMinecartEntity.this.getEntityPos(),
                 CommandBlockMinecartEntity.this.getRotationClient(),
-                this.getWorld(),
-                2,
+                world,
+                LeveledPermissionPredicate.GAMEMASTERS,
                 this.getName().getString(),
                 CommandBlockMinecartEntity.this.getDisplayName(),
-                this.getWorld().getServer(),
+                world.getServer(),
                 CommandBlockMinecartEntity.this
             );
         }

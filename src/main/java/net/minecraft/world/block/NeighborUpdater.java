@@ -32,7 +32,13 @@ public interface NeighborUpdater {
     }
 
     static void replaceWithStateForNeighborUpdate(
-        WorldAccess world, Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, int flags, int maxUpdateDepth
+        WorldAccess world,
+        Direction direction,
+        BlockPos pos,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        @Block.SetBlockStateFlag int flags,
+        int maxUpdateDepth
     ) {
         BlockState blockState = world.getBlockState(pos);
         if ((flags & Block.SKIP_REDSTONE_WIRE_STATE_REPLACEMENT) == 0 || !blockState.isOf(Blocks.REDSTONE_WIRE)) {

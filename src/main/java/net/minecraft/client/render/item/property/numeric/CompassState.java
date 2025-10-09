@@ -41,7 +41,7 @@ public class CompassState extends NeedleAngleState {
     }
 
     @Override
-    protected float getAngle(ItemStack stack, ClientWorld world, int seed, @Nullable HeldItemContext context) {
+    protected float getAngle(ItemStack stack, ClientWorld world, int seed, HeldItemContext context) {
         GlobalPos globalPos = this.target.getPosition(world, stack, context);
         long l = world.getTime();
         return !canPointTo(context, globalPos) ? this.getAimlessAngle(seed, l) : this.getAngleTo(context, l, globalPos.pos());
@@ -75,11 +75,8 @@ public class CompassState extends NeedleAngleState {
         return MathHelper.floorMod(h, 1.0F);
     }
 
-    private static boolean canPointTo(@Nullable HeldItemContext from, @Nullable GlobalPos to) {
-        return to != null
-            && from != null
-            && to.dimension() == from.getEntityWorld().getRegistryKey()
-            && !(to.pos().getSquaredDistance(from.getEntityPos()) < 1.0E-5F);
+    private static boolean canPointTo(HeldItemContext from, @Nullable GlobalPos to) {
+        return to != null && to.dimension() == from.getEntityWorld().getRegistryKey() && !(to.pos().getSquaredDistance(from.getEntityPos()) < 1.0E-5F);
     }
 
     private static double getAngleTo(HeldItemContext from, BlockPos to) {

@@ -89,9 +89,8 @@ public class TestInstanceBlockScreen extends Screen {
         this.addDrawableChild(this.sizeZField);
         this.setSize(vec3i);
         this.rotationButton = this.addDrawableChild(
-            CyclingButtonWidget.builder(TestInstanceBlockScreen::rotationAsText)
+            CyclingButtonWidget.builder(TestInstanceBlockScreen::rotationAsText, this.testInstanceBlockEntity.getRotation())
                 .values(BlockRotation.values())
-                .initially(this.testInstanceBlockEntity.getRotation())
                 .omitKeyText()
                 .build(this.getX(l++, 5), 160, getRoundedWidth(5), 20, ROTATION_TEXT, (button, rotation) -> this.refresh())
         );

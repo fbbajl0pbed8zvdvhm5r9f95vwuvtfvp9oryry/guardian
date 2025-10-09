@@ -170,10 +170,10 @@ public class GameMenuScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         if (this.shouldShowNowPlayingToast()) {
-            NowPlayingToast.draw(context, this.textRenderer);
+            NowPlayingToast.draw(this.client, context, this.textRenderer);
         }
 
-        if (this.showMenu && this.client != null && this.client.getAbuseReportContext().hasDraft() && this.exitButton != null) {
+        if (this.showMenu && this.client.getAbuseReportContext().hasDraft() && this.exitButton != null) {
             context.drawGuiTexture(
                 RenderPipelines.GUI_TEXTURED,
                 DRAFT_REPORT_ICON_TEXTURE,

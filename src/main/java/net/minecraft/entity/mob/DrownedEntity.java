@@ -56,9 +56,13 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     public static final float field_30460 = 0.03F;
+    private static final float field_63376 = 0.5F;
+    private static final Logger LOGGER = LoggerFactory.getLogger(DrownedEntity.class);
     boolean targetingUnderwater;
 
     public DrownedEntity(EntityType<? extends DrownedEntity> entityType, World world) {
@@ -98,6 +102,20 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         if (this.getEquippedStack(EquipmentSlot.OFFHAND).isEmpty() && world.getRandom().nextFloat() < 0.03F) {
             this.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.NAUTILUS_SHELL));
             this.setDropGuaranteed(EquipmentSlot.OFFHAND);
+        }
+
+        if ((spawnReason == SpawnReason.NATURAL || spawnReason == SpawnReason.STRUCTURE)
+            && this.getMainHandStack().isOf(Items.TRIDENT)
+            && world.getRandom().nextFloat() < 0.5F
+            && !this.isBaby()
+            && !world.getBiome(this.getBlockPos()).isIn(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)) {
+            ZombieNautilusEntity zombieNautilusEntity = EntityType.ZOMBIE_NAUTILUS.create(this.getEntityWorld(), SpawnReason.JOCKEY);
+            if (zombieNautilusEntity != null) {
+                zombieNautilusEntity.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
+                zombieNautilusEntity.initialize(world, difficulty, spawnReason, null);
+                this.startRiding(zombieNautilusEntity, false, false);
+                world.spawnEntity(zombieNautilusEntity);
+            }
         }
 
         return entityData;
@@ -220,7 +238,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
     @Override
     public boolean isInSwimmingPose() {
-        return this.isSwimming();
+        return this.isSwimming() && !this.hasVehicle();
     }
 
     protected boolean hasFinishedCurrentPath() {
@@ -263,6 +281,14 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
     public void setTargetingUnderwater(boolean targetingUnderwater) {
         this.targetingUnderwater = targetingUnderwater;
+    }
+
+    @Override
+    public void tickRiding() {
+        super.tickRiding();
+        if (this.getControllingVehicle() instanceof PathAwareEntity pathAwareEntity) {
+            this.bodyYaw = pathAwareEntity.bodyYaw;
+        }
     }
 
     static class DrownedAttackGoal extends ZombieAttackGoal {

@@ -20,7 +20,7 @@ public class SimplePerformanceImpactorsDebugHudEntry implements DebugHudEntry {
             String.format(
                 Locale.ROOT,
                 "%s%s B: %d",
-                gameOptions.getGraphicsMode().getValue(),
+                gameOptions.getImprovedTransparency().getValue() ? "improved-transparency" : "",
                 gameOptions.getCloudRenderMode().getValue() == CloudRenderMode.OFF
                     ? ""
                     : (gameOptions.getCloudRenderMode().getValue() == CloudRenderMode.FAST ? " fast-clouds" : " fancy-clouds"),

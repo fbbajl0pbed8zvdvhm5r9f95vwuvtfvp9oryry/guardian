@@ -14,6 +14,7 @@ import net.minecraft.item.Items;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.screen.HopperScreenHandler;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
@@ -44,10 +45,10 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     }
 
     @Override
-    public void onActivatorRail(int x, int y, int z, boolean powered) {
-        boolean bl = !powered;
-        if (bl != this.isEnabled()) {
-            this.setEnabled(bl);
+    public void onActivatorRail(ServerWorld serverWorld, int y, int z, int i, boolean bl) {
+        boolean bl2 = !bl;
+        if (bl2 != this.isEnabled()) {
+            this.setEnabled(bl2);
         }
     }
 

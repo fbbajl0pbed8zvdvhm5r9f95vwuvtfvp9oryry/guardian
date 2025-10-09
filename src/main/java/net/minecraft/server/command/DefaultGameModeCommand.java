@@ -10,7 +10,7 @@ public class DefaultGameModeCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("defaultgamemode")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.argument("gamemode", GameModeArgumentType.gameMode())
                         .executes(commandContext -> execute(commandContext.getSource(), GameModeArgumentType.getGameMode(commandContext, "gamemode")))

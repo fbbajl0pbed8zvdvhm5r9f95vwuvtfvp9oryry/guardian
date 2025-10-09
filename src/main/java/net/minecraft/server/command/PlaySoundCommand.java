@@ -48,7 +48,9 @@ public class PlaySoundCommand {
             requiredArgumentBuilder.then(makeArgumentsForCategory(soundCategory));
         }
 
-        dispatcher.register(CommandManager.literal("playsound").requires(CommandManager.requirePermissionLevel(2)).then(requiredArgumentBuilder));
+        dispatcher.register(
+            CommandManager.literal("playsound").requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)).then(requiredArgumentBuilder)
+        );
     }
 
     private static LiteralArgumentBuilder<ServerCommandSource> makeArgumentsForCategory(SoundCategory category) {

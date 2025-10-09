@@ -12,9 +12,9 @@ public class NavigationConditions {
         return entity.getNavigation().canControlOpeningDoors();
     }
 
-    public static boolean isPositionTargetInRange(PathAwareEntity entity, int extraDistance) {
+    public static boolean isPositionTargetInRange(PathAwareEntity entity, double extraDistance) {
         return entity.hasPositionTarget()
-            && entity.getPositionTarget().isWithinDistance(entity.getEntityPos(), entity.getPositionTargetRange() + extraDistance + 1);
+            && entity.getPositionTarget().isWithinDistance(entity.getEntityPos(), entity.getPositionTargetRange() + extraDistance + 1.0);
     }
 
     public static boolean isHeightInvalid(BlockPos pos, PathAwareEntity entity) {

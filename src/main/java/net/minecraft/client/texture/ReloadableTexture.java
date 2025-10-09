@@ -2,6 +2,8 @@ package net.minecraft.client.texture;
 
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
@@ -21,22 +23,23 @@ public abstract class ReloadableTexture extends AbstractTexture {
         return this.textureId;
     }
 
-    public void reload(TextureContents contents) {
-        boolean bl = contents.clamp();
-        boolean bl2 = contents.blur();
+    public void reload(TextureContents textureContents) {
+        boolean bl = textureContents.clamp();
+        boolean bl2 = textureContents.blur();
+        AddressMode addressMode = bl ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT;
+        FilterMode filterMode = bl2 ? FilterMode.LINEAR : FilterMode.NEAREST;
+        this.field_63613 = RenderSystem.getSamplerCache().get(addressMode, addressMode, filterMode, filterMode);
 
-        try (NativeImage nativeImage = contents.image()) {
-            this.load(nativeImage, bl2, bl);
+        try (NativeImage nativeImage = textureContents.image()) {
+            this.load(nativeImage);
         }
     }
 
-    protected void load(NativeImage image, boolean blur, boolean clamp) {
+    protected void load(NativeImage image) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.close();
         this.glTexture = gpuDevice.createTexture(this.textureId::toString, 5, TextureFormat.RGBA8, image.getWidth(), image.getHeight(), 1, 1);
         this.glTextureView = gpuDevice.createTextureView(this.glTexture);
-        this.setFilter(blur, false);
-        this.setClamp(clamp);
         gpuDevice.createCommandEncoder().writeToTexture(this.glTexture, image);
     }
 

@@ -9,6 +9,7 @@ public interface EntityTypeTags {
     TagKey<EntityType<?>> ZOMBIES = of("zombies");
     TagKey<EntityType<?>> RAIDERS = of("raiders");
     TagKey<EntityType<?>> UNDEAD = of("undead");
+    TagKey<EntityType<?>> BURN_IN_DAYLIGHT = of("burn_in_daylight");
     TagKey<EntityType<?>> BEEHIVE_INHABITORS = of("beehive_inhabitors");
     TagKey<EntityType<?>> ARROWS = of("arrows");
     TagKey<EntityType<?>> IMPACT_PROJECTILES = of("impact_projectiles");
@@ -43,10 +44,12 @@ public interface EntityTypeTags {
     TagKey<EntityType<?>> CAN_EQUIP_SADDLE = of("can_equip_saddle");
     TagKey<EntityType<?>> CAN_EQUIP_HARNESS = of("can_equip_harness");
     TagKey<EntityType<?>> CAN_WEAR_HORSE_ARMOR = of("can_wear_horse_armor");
+    TagKey<EntityType<?>> CAN_WEAR_NAUTILUS_ARMOR = of("can_wear_nautilus_armor");
     TagKey<EntityType<?>> FOLLOWABLE_FRIENDLY_MOBS = of("followable_friendly_mobs");
     TagKey<EntityType<?>> CANNOT_BE_PUSHED_ONTO_BOATS = of("cannot_be_pushed_onto_boats");
     TagKey<EntityType<?>> ACCEPTS_IRON_GOLEM_GIFT = of("accepts_iron_golem_gift");
     TagKey<EntityType<?>> CANDIDATE_FOR_IRON_GOLEM_GIFT = of("candidate_for_iron_golem_gift");
+    TagKey<EntityType<?>> NAUTILUS_HOSTILES = of("nautilus_hostiles");
 
     private static TagKey<EntityType<?>> of(String id) {
         return TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.ofVanilla(id));

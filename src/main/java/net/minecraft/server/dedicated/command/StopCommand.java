@@ -7,7 +7,7 @@ import net.minecraft.text.Text;
 
 public class StopCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(CommandManager.literal("stop").requires(CommandManager.requirePermissionLevel(4)).executes(context -> {
+        dispatcher.register(CommandManager.literal("stop").requires(CommandManager.requirePermissionLevel(CommandManager.OWNERS_CHECK)).executes(context -> {
             context.getSource().sendFeedback(() -> Text.translatable("commands.stop.stopping"), true);
             context.getSource().getServer().stop(false);
             return 1;

@@ -14,16 +14,18 @@ import net.minecraft.entity.vehicle.ExperimentalMinecartController;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.util.CubicSampler;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.RaycastContext;
+import net.minecraft.world.World;
 import net.minecraft.world.waypoint.TrackedWaypoint;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class Camera implements TrackedWaypoint.YawProvider {
@@ -32,7 +34,7 @@ public class Camera implements TrackedWaypoint.YawProvider {
     private static final Vector3f VERTICAL = new Vector3f(0.0F, 1.0F, 0.0F);
     private static final Vector3f DIAGONAL = new Vector3f(-1.0F, 0.0F, 0.0F);
     private boolean ready;
-    private BlockView area;
+    private World area;
     private Entity focusedEntity;
     private Vec3d pos = Vec3d.ZERO;
     private final BlockPos.Mutable blockPos = new BlockPos.Mutable();
@@ -46,10 +48,11 @@ public class Camera implements TrackedWaypoint.YawProvider {
     private float cameraY;
     private float lastCameraY;
     private float lastTickProgress;
+    private final CubicSampler field_63460 = new CubicSampler();
 
-    public void update(BlockView area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress) {
+    public void update(World world, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress) {
         this.ready = true;
-        this.area = area;
+        this.area = world;
         this.focusedEntity = focusedEntity;
         this.thirdPerson = thirdPerson;
         this.lastTickProgress = tickProgress;
@@ -97,6 +100,8 @@ public class Camera implements TrackedWaypoint.YawProvider {
             this.setRotation(direction != null ? direction.getPositiveHorizontalDegrees() - 180.0F : 0.0F, 0.0F);
             this.moveBy(0.0F, 0.3F, 0.0F);
         }
+
+        this.field_63460.method_75041(focusedEntity.getEntityWorld().getBiomeAccess(), this.pos);
     }
 
     public void updateEyeHeight() {
@@ -104,6 +109,10 @@ public class Camera implements TrackedWaypoint.YawProvider {
             this.lastCameraY = this.cameraY;
             this.cameraY = this.cameraY + (this.focusedEntity.getStandingEyeHeight() - this.cameraY) * 0.5F;
         }
+    }
+
+    public CubicSampler method_75304() {
+        return this.field_63460;
     }
 
     private float clipToSpace(float f) {
@@ -151,7 +160,8 @@ public class Camera implements TrackedWaypoint.YawProvider {
         this.blockPos.set(pos.x, pos.y, pos.z);
     }
 
-    public Vec3d getPos() {
+    @Override
+    public Vec3d getCameraPos() {
         return this.pos;
     }
 
@@ -165,6 +175,11 @@ public class Camera implements TrackedWaypoint.YawProvider {
 
     public float getYaw() {
         return this.yaw;
+    }
+
+    @Override
+    public float getCameraYaw() {
+        return MathHelper.wrapDegrees(this.getYaw());
     }
 
     public Quaternionf getRotation() {
@@ -232,15 +247,15 @@ public class Camera implements TrackedWaypoint.YawProvider {
         return CameraSubmersionType.NONE;
     }
 
-    public final Vector3f getHorizontalPlane() {
+    public Vector3fc getHorizontalPlane() {
         return this.horizontalPlane;
     }
 
-    public final Vector3f getVerticalPlane() {
+    public Vector3fc getVerticalPlane() {
         return this.verticalPlane;
     }
 
-    public final Vector3f getDiagonalPlane() {
+    public Vector3fc getDiagonalPlane() {
         return this.diagonalPlane;
     }
 
@@ -252,16 +267,6 @@ public class Camera implements TrackedWaypoint.YawProvider {
 
     public float getLastTickProgress() {
         return this.lastTickProgress;
-    }
-
-    @Override
-    public float getCameraYaw() {
-        return MathHelper.wrapDegrees(this.getYaw());
-    }
-
-    @Override
-    public Vec3d getCameraPos() {
-        return this.getPos();
     }
 
     /**

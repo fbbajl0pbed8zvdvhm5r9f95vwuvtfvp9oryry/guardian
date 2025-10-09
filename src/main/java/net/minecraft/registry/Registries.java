@@ -19,6 +19,10 @@ import net.minecraft.block.DecoratedPotPatterns;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.command.argument.ArgumentTypes;
 import net.minecraft.command.argument.serialize.ArgumentSerializer;
+import net.minecraft.command.permission.Permission;
+import net.minecraft.command.permission.PermissionCheck;
+import net.minecraft.command.permission.PermissionChecks;
+import net.minecraft.command.permission.Permissions;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
@@ -318,6 +322,10 @@ public class Registries {
     );
     public static final Registry<MapCodec<? extends DialogBody>> DIALOG_BODY_TYPE = create(
         RegistryKeys.DIALOG_BODY_TYPE, DialogBodyTypes::registerAndGetDefault
+    );
+    public static final Registry<MapCodec<? extends Permission>> PERMISSION_TYPE = create(RegistryKeys.PERMISSION_TYPE, Permissions::registerAndGetDefault);
+    public static final Registry<MapCodec<? extends PermissionCheck>> PERMISSION_CHECK_TYPE = create(
+        RegistryKeys.PERMISSION_CHECK_TYPE, PermissionChecks::registerAndGetDefault
     );
     public static final Registry<Consumer<TestContext>> TEST_FUNCTION = create(RegistryKeys.TEST_FUNCTION, BuiltinTestFunctions::registerAndGetDefault);
     public static final Registry<? extends Registry<?>> REGISTRIES = ROOT;

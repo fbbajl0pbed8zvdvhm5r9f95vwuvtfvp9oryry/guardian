@@ -4,35 +4,27 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexRendering;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.block.entity.state.BeaconBlockEntityRenderState;
 import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
 import net.minecraft.client.render.block.entity.state.StructureBlockBlockEntityRenderState;
 import net.minecraft.client.render.block.entity.state.TestInstanceBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.OrderedText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.world.debug.gizmo.TextGizmo;
 
 @Environment(EnvType.CLIENT)
 public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<TestInstanceBlockEntity, TestInstanceBlockEntityRenderState> {
     private static final float field_62965 = 0.02F;
     private final BeaconBlockEntityRenderer<TestInstanceBlockEntity> beaconBlockEntityRenderer = new BeaconBlockEntityRenderer<>();
     private final StructureBlockBlockEntityRenderer<TestInstanceBlockEntity> structureBlockBlockEntityRenderer = new StructureBlockBlockEntityRenderer<>();
-    private final TextRenderer textRenderer;
-    private final EntityRenderManager entityRenderDispatcher;
-
-    public TestInstanceBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this.textRenderer = context.textRenderer();
-        this.entityRenderDispatcher = context.entityRenderDispatcher();
-    }
 
     public TestInstanceBlockEntityRenderState createRenderState() {
         return new TestInstanceBlockEntityRenderState();
@@ -55,8 +47,7 @@ public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<Test
         testInstanceBlockEntityRenderState.errors.clear();
 
         for (TestInstanceBlockEntity.Error error : testInstanceBlockEntity.getErrors()) {
-            testInstanceBlockEntityRenderState.errors
-                .add(new TestInstanceBlockEntity.Error(error.pos().subtract(testInstanceBlockEntity.getPos()), error.text()));
+            testInstanceBlockEntityRenderState.errors.add(new TestInstanceBlockEntity.Error(error.pos(), error.text()));
         }
     }
 
@@ -71,35 +62,16 @@ public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<Test
             .render(testInstanceBlockEntityRenderState.structureState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
 
         for (TestInstanceBlockEntity.Error error : testInstanceBlockEntityRenderState.errors) {
-            this.renderError(matrixStack, orderedRenderCommandQueue, error, cameraRenderState);
+            this.renderError(error);
         }
     }
 
-    private void renderError(MatrixStack matrices, OrderedRenderCommandQueue queue, TestInstanceBlockEntity.Error error, CameraRenderState cameraRenderState) {
+    private void renderError(TestInstanceBlockEntity.Error error) {
         BlockPos blockPos = error.pos();
-        queue.getBatchingQueue(1).submitCustom(matrices, RenderLayer.getDebugFilledBox(), (matricesEntry, vertexConsumer) -> {
-            float fx = blockPos.getX() - 0.02F;
-            float g = blockPos.getY() - 0.02F;
-            float h = blockPos.getZ() - 0.02F;
-            float ix = blockPos.getX() + 1.0F + 0.02F;
-            float j = blockPos.getY() + 1.0F + 0.02F;
-            float k = blockPos.getZ() + 1.0F + 0.02F;
-            MatrixStack matrixStack = new MatrixStack();
-            matrixStack.peek().copy(matricesEntry);
-            VertexRendering.drawFilledBox(matrixStack, vertexConsumer, fx, g, h, ix, j, k, 1.0F, 0.0F, 0.0F, 0.375F);
-        });
-        OrderedText orderedText = error.text().asOrderedText();
-        int i = this.textRenderer.getWidth(orderedText);
-        float f = 0.01F;
-        matrices.push();
-        matrices.translate(blockPos.getX() + 0.5F, blockPos.getY() + 1.2F, blockPos.getZ() + 0.5F);
-        matrices.multiply(cameraRenderState.orientation);
-        matrices.scale(0.01F, -0.01F, 0.01F);
-        queue.getBatchingQueue(2)
-            .submitText(
-                matrices, -i / 2.0F, 0.0F, orderedText, false, TextRenderer.TextLayerType.SEE_THROUGH, LightmapTextureManager.MAX_LIGHT_COORDINATE, -1, 0, 0
-            );
-        matrices.pop();
+        GizmoDrawing.box(new Box(blockPos).expand(0.02F), DrawStyle.filled(ColorHelper.fromFloats(0.375F, 1.0F, 0.0F, 0.0F)));
+        String string = error.text().getString();
+        float f = 0.16F;
+        GizmoDrawing.text(string, Vec3d.add(blockPos, 0.5, 1.2, 0.5), TextGizmo.Style.left().scaled(0.16F)).ignoreOcclusion();
     }
 
     @Override

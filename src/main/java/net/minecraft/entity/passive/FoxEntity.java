@@ -1241,8 +1241,7 @@ public class FoxEntity extends AnimalEntity {
 
         @Override
         protected void breed() {
-            ServerWorld serverWorld = this.world;
-            FoxEntity foxEntity = (FoxEntity)this.animal.createChild(serverWorld, this.mate);
+            FoxEntity foxEntity = (FoxEntity)this.animal.createChild(this.world, this.mate);
             if (foxEntity != null) {
                 ServerPlayerEntity serverPlayerEntity = this.animal.getLovingPlayer();
                 ServerPlayerEntity serverPlayerEntity2 = this.mate.getLovingPlayer();
@@ -1268,9 +1267,9 @@ public class FoxEntity extends AnimalEntity {
                 this.mate.resetLoveTicks();
                 foxEntity.setBreedingAge(-24000);
                 foxEntity.refreshPositionAndAngles(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
-                serverWorld.spawnEntityAndPassengers(foxEntity);
+                this.world.spawnEntityAndPassengers(foxEntity);
                 this.world.sendEntityStatus(this.animal, EntityStatuses.ADD_BREEDING_PARTICLES);
-                if (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
+                if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
                     this.world
                         .spawnEntity(
                             new ExperienceOrbEntity(

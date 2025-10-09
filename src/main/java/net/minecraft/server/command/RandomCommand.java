@@ -17,6 +17,7 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.command.argument.NumberRangeArgumentType;
 import net.minecraft.predicate.NumberRange;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -38,7 +39,7 @@ public class RandomCommand {
                 .then(random("roll", true))
                 .then(
                     CommandManager.literal("reset")
-                        .requires(CommandManager.requirePermissionLevel(2))
+                        .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                         .then(
                             CommandManager.literal("*")
                                 .executes(context -> executeReset(context.getSource()))
@@ -124,7 +125,7 @@ public class RandomCommand {
                     .then(
                         CommandManager.argument("sequence", IdentifierArgumentType.identifier())
                             .suggests(RandomCommand::suggestSequences)
-                            .requires(CommandManager.requirePermissionLevel(2))
+                            .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                             .executes(
                                 context -> execute(
                                     context.getSource(),
@@ -173,13 +174,15 @@ public class RandomCommand {
     }
 
     private static int executeReset(ServerCommandSource source, Identifier sequenceId) throws CommandSyntaxException {
-        source.getWorld().getRandomSequences().reset(sequenceId);
+        ServerWorld serverWorld = source.getWorld();
+        serverWorld.getRandomSequences().reset(sequenceId, serverWorld.getSeed());
         source.sendFeedback(() -> Text.translatable("commands.random.reset.success", Text.of(sequenceId)), false);
         return 1;
     }
 
     private static int executeReset(ServerCommandSource source, Identifier sequenceId, int salt, boolean includeWorldSeed, boolean includeSequenceId) throws CommandSyntaxException {
-        source.getWorld().getRandomSequences().reset(sequenceId, salt, includeWorldSeed, includeSequenceId);
+        ServerWorld serverWorld = source.getWorld();
+        serverWorld.getRandomSequences().reset(sequenceId, serverWorld.getSeed(), salt, includeWorldSeed, includeSequenceId);
         source.sendFeedback(() -> Text.translatable("commands.random.reset.success", Text.of(sequenceId)), false);
         return 1;
     }

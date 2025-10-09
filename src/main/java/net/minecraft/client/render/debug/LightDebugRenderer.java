@@ -6,29 +6,26 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexRendering;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.BitSetVoxelSet;
 import net.minecraft.util.shape.VoxelSet;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.light.LightStorage;
 import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.debug.DebugDataStore;
-import org.joml.Matrix4f;
-import org.joml.Vector4f;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
 @Environment(EnvType.CLIENT)
 public class LightDebugRenderer implements DebugRenderer.Renderer {
     private static final Duration UPDATE_INTERVAL = Duration.ofMillis(500L);
     private static final int RADIUS = 10;
-    private static final Vector4f READY_SHAPE_COLOR = new Vector4f(1.0F, 1.0F, 0.0F, 0.25F);
-    private static final Vector4f DEFAULT_SHAPE_COLOR = new Vector4f(0.25F, 0.125F, 0.0F, 0.125F);
+    private static final int READY_SHAPE_COLOR = ColorHelper.fromFloats(0.25F, 1.0F, 1.0F, 0.0F);
+    private static final int DEFAULT_SHAPE_COLOR = ColorHelper.fromFloats(0.125F, 0.25F, 0.125F, 0.0F);
     private final MinecraftClient client;
     private final LightType lightType;
     private Instant lastUpdateTime = Instant.now();
@@ -41,9 +38,7 @@ public class LightDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
         Instant instant = Instant.now();
         if (this.data == null || Duration.between(this.lastUpdateTime, instant).compareTo(UPDATE_INTERVAL) > 0) {
             this.lastUpdateTime = instant;
@@ -52,108 +47,48 @@ public class LightDebugRenderer implements DebugRenderer.Renderer {
             );
         }
 
-        drawEdges(matrices, this.data.readyShape, this.data.minSectionPos, vertexConsumers, cameraX, cameraY, cameraZ, READY_SHAPE_COLOR);
-        drawEdges(matrices, this.data.shape, this.data.minSectionPos, vertexConsumers, cameraX, cameraY, cameraZ, DEFAULT_SHAPE_COLOR);
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugSectionQuads());
-        drawFaces(matrices, this.data.readyShape, this.data.minSectionPos, vertexConsumer, cameraX, cameraY, cameraZ, READY_SHAPE_COLOR);
-        drawFaces(matrices, this.data.shape, this.data.minSectionPos, vertexConsumer, cameraX, cameraY, cameraZ, DEFAULT_SHAPE_COLOR);
+        drawEdges(this.data.readyShape, this.data.minSectionPos, READY_SHAPE_COLOR);
+        drawEdges(this.data.shape, this.data.minSectionPos, DEFAULT_SHAPE_COLOR);
+        drawFaces(this.data.readyShape, this.data.minSectionPos, READY_SHAPE_COLOR);
+        drawFaces(this.data.shape, this.data.minSectionPos, DEFAULT_SHAPE_COLOR);
     }
 
-    private static void drawFaces(
-        MatrixStack matrices,
-        VoxelSet shape,
-        ChunkSectionPos sectionPos,
-        VertexConsumer vertexConsumer,
-        double cameraX,
-        double cameraY,
-        double cameraZ,
-        Vector4f color
-    ) {
-        shape.forEachDirection((direction, offsetX, offsetY, offsetZ) -> {
-            int i = offsetX + sectionPos.getX();
-            int j = offsetY + sectionPos.getY();
-            int k = offsetZ + sectionPos.getZ();
-            drawFace(matrices, vertexConsumer, direction, cameraX, cameraY, cameraZ, i, j, k, color);
+    private static void drawFaces(VoxelSet voxelSet, ChunkSectionPos chunkSectionPos, int i) {
+        voxelSet.forEachDirection((direction, j, k, l) -> {
+            int m = j + chunkSectionPos.getX();
+            int n = k + chunkSectionPos.getY();
+            int o = l + chunkSectionPos.getZ();
+            drawFace(direction, m, n, o, i);
         });
     }
 
-    private static void drawEdges(
-        MatrixStack matrices,
-        VoxelSet shape,
-        ChunkSectionPos sectionPos,
-        VertexConsumerProvider vertexConsumers,
-        double cameraX,
-        double cameraY,
-        double cameraZ,
-        Vector4f color
-    ) {
-        shape.forEachEdge((x1, y1, z1, x2, y2, z2) -> {
-            int i = x1 + sectionPos.getX();
-            int j = y1 + sectionPos.getY();
-            int k = z1 + sectionPos.getZ();
-            int l = x2 + sectionPos.getX();
-            int m = y2 + sectionPos.getY();
-            int n = z2 + sectionPos.getZ();
-            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugLineStrip(1.0));
-            drawEdge(matrices, vertexConsumer, cameraX, cameraY, cameraZ, i, j, k, l, m, n, color);
+    private static void drawEdges(VoxelSet voxelSet, ChunkSectionPos chunkSectionPos, int i) {
+        voxelSet.forEachEdge((j, k, l, m, n, o) -> {
+            int p = j + chunkSectionPos.getX();
+            int q = k + chunkSectionPos.getY();
+            int r = l + chunkSectionPos.getZ();
+            int s = m + chunkSectionPos.getX();
+            int t = n + chunkSectionPos.getY();
+            int u = o + chunkSectionPos.getZ();
+            drawEdge(p, q, r, s, t, u, i);
         }, true);
     }
 
-    private static void drawFace(
-        MatrixStack matrices,
-        VertexConsumer vertexConsumer,
-        Direction direction,
-        double cameraX,
-        double cameraY,
-        double cameraZ,
-        int x,
-        int y,
-        int z,
-        Vector4f color
-    ) {
-        float f = (float)(ChunkSectionPos.getBlockCoord(x) - cameraX);
-        float g = (float)(ChunkSectionPos.getBlockCoord(y) - cameraY);
-        float h = (float)(ChunkSectionPos.getBlockCoord(z) - cameraZ);
-        VertexRendering.drawSide(
-            matrices.peek().getPositionMatrix(),
-            vertexConsumer,
-            direction,
-            f,
-            g,
-            h,
-            f + 16.0F,
-            g + 16.0F,
-            h + 16.0F,
-            color.x(),
-            color.y(),
-            color.z(),
-            color.w()
-        );
+    private static void drawFace(Direction direction, int i, int j, int k, int l) {
+        Vec3d vec3d = new Vec3d(ChunkSectionPos.getBlockCoord(i), ChunkSectionPos.getBlockCoord(j), ChunkSectionPos.getBlockCoord(k));
+        Vec3d vec3d2 = vec3d.add(16.0, 16.0, 16.0);
+        GizmoDrawing.face(vec3d, vec3d2, direction, DrawStyle.filled(l));
     }
 
-    private static void drawEdge(
-        MatrixStack matrices,
-        VertexConsumer vertexConsumer,
-        double cameraX,
-        double cameraY,
-        double cameraZ,
-        int x1,
-        int y1,
-        int z1,
-        int x2,
-        int y2,
-        int z,
-        Vector4f color
-    ) {
-        float f = (float)(ChunkSectionPos.getBlockCoord(x1) - cameraX);
-        float g = (float)(ChunkSectionPos.getBlockCoord(y1) - cameraY);
-        float h = (float)(ChunkSectionPos.getBlockCoord(z1) - cameraZ);
-        float i = (float)(ChunkSectionPos.getBlockCoord(x2) - cameraX);
-        float j = (float)(ChunkSectionPos.getBlockCoord(y2) - cameraY);
-        float k = (float)(ChunkSectionPos.getBlockCoord(z) - cameraZ);
-        Matrix4f matrix4f = matrices.peek().getPositionMatrix();
-        vertexConsumer.vertex(matrix4f, f, g, h).color(color.x(), color.y(), color.z(), 1.0F);
-        vertexConsumer.vertex(matrix4f, i, j, k).color(color.x(), color.y(), color.z(), 1.0F);
+    private static void drawEdge(int i, int j, int k, int l, int m, int n, int o) {
+        double d = ChunkSectionPos.getBlockCoord(i);
+        double e = ChunkSectionPos.getBlockCoord(j);
+        double f = ChunkSectionPos.getBlockCoord(k);
+        double g = ChunkSectionPos.getBlockCoord(l);
+        double h = ChunkSectionPos.getBlockCoord(m);
+        double p = ChunkSectionPos.getBlockCoord(n);
+        int q = ColorHelper.fullAlpha(o);
+        GizmoDrawing.line(new Vec3d(d, e, f), new Vec3d(g, h, p), q);
     }
 
     @Environment(EnvType.CLIENT)

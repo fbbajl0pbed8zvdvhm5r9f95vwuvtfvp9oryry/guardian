@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.function.Predicate;
+import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -54,6 +55,12 @@ public record ComponentsPredicate(ComponentMapPredicate exact, Map<ComponentPred
 
         public static ComponentsPredicate.Builder create() {
             return new ComponentsPredicate.Builder();
+        }
+
+        public <T extends ComponentType<?>> ComponentsPredicate.Builder has(ComponentType<?> type) {
+            ComponentPredicate.OfExistence ofExistence = ComponentPredicate.OfExistence.toPredicateType(type);
+            this.partial.put(ofExistence, ofExistence.getPredicate());
+            return this;
         }
 
         public <T extends ComponentPredicate> ComponentsPredicate.Builder partial(ComponentPredicate.Type<T> type, T predicate) {

@@ -3,9 +3,7 @@ package net.minecraft.client.render;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,8 +23,7 @@ public abstract class RenderPhase {
     protected final String name;
     private final Runnable beginAction;
     private final Runnable endAction;
-    protected static final RenderPhase.Texture MIPMAP_BLOCK_ATLAS_TEXTURE = new RenderPhase.Texture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, true);
-    protected static final RenderPhase.Texture BLOCK_ATLAS_TEXTURE = new RenderPhase.Texture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, false);
+    protected static final RenderPhase.Texture BLOCK_ATLAS_TEXTURE = new RenderPhase.Texture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
     protected static final RenderPhase.TextureBase NO_TEXTURE = new RenderPhase.TextureBase();
     protected static final RenderPhase.Texturing DEFAULT_TEXTURING = new RenderPhase.Texturing("default_texturing", () -> {}, () -> {});
     protected static final RenderPhase.Texturing GLINT_TEXTURING = new RenderPhase.Texturing(
@@ -72,7 +69,6 @@ public abstract class RenderPhase {
         Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getEntityFramebuffer();
         return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();
     });
-    protected static final RenderPhase.LineWidth FULL_LINE_WIDTH = new RenderPhase.LineWidth(OptionalDouble.of(1.0));
 
     public RenderPhase(String name, Runnable beginAction, Runnable endAction) {
         this.name = name;
@@ -129,33 +125,6 @@ public abstract class RenderPhase {
     }
 
     @Environment(EnvType.CLIENT)
-    protected static class LineWidth extends RenderPhase {
-        private final OptionalDouble width;
-
-        public LineWidth(OptionalDouble width) {
-            super("line_width", () -> {
-                if (!Objects.equals(width, OptionalDouble.of(1.0))) {
-                    if (width.isPresent()) {
-                        RenderSystem.lineWidth((float)width.getAsDouble());
-                    } else {
-                        RenderSystem.lineWidth(Math.max(2.5F, MinecraftClient.getInstance().getWindow().getFramebufferWidth() / 1920.0F * 2.5F));
-                    }
-                }
-            }, () -> {
-                if (!Objects.equals(width, OptionalDouble.of(1.0))) {
-                    RenderSystem.lineWidth(1.0F);
-                }
-            });
-            this.width = width;
-        }
-
-        @Override
-        public String toString() {
-            return this.name + "[" + (this.width.isPresent() ? this.width.getAsDouble() : "window_scale") + "]";
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     protected static final class OffsetTexturing extends RenderPhase.Texturing {
         public OffsetTexturing(float x, float y) {
             super("offset_texturing", () -> RenderSystem.setTextureMatrix(new Matrix4f().translation(x, y, 0.0F)), () -> RenderSystem.resetTextureMatrix());
@@ -194,22 +163,19 @@ public abstract class RenderPhase {
     @Environment(EnvType.CLIENT)
     protected static class Texture extends RenderPhase.TextureBase {
         private final Optional<Identifier> id;
-        private final boolean mipmap;
 
-        public Texture(Identifier id, boolean mipmap) {
+        public Texture(Identifier id) {
             super(() -> {
                 TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
                 AbstractTexture abstractTexture = textureManager.getTexture(id);
-                abstractTexture.setUseMipmaps(mipmap);
-                RenderSystem.setShaderTexture(0, abstractTexture.getGlTextureView());
+                RenderSystem.setShaderTexture(0, abstractTexture.getGlTextureView(), abstractTexture.method_75484());
             }, () -> {});
             this.id = Optional.of(id);
-            this.mipmap = mipmap;
         }
 
         @Override
         public String toString() {
-            return this.name + "[" + this.id + "(mipmap=" + this.mipmap + ")]";
+            return this.name + "[" + this.id + "]";
         }
 
         @Override
@@ -237,17 +203,16 @@ public abstract class RenderPhase {
     protected static class Textures extends RenderPhase.TextureBase {
         private final Optional<Identifier> id;
 
-        Textures(List<RenderPhase.Textures.TextureEntry> textures) {
+        Textures(List<Identifier> textures) {
             super(() -> {
                 for (int i = 0; i < textures.size(); i++) {
-                    RenderPhase.Textures.TextureEntry textureEntry = textures.get(i);
+                    Identifier identifier = textures.get(i);
                     TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
-                    AbstractTexture abstractTexture = textureManager.getTexture(textureEntry.id);
-                    abstractTexture.setUseMipmaps(textureEntry.mipmap);
-                    RenderSystem.setShaderTexture(i, abstractTexture.getGlTextureView());
+                    AbstractTexture abstractTexture = textureManager.getTexture(identifier);
+                    RenderSystem.setShaderTexture(i, abstractTexture.getGlTextureView(), abstractTexture.method_75484());
                 }
             }, () -> {});
-            this.id = textures.isEmpty() ? Optional.empty() : Optional.of(textures.getFirst().id);
+            this.id = textures.isEmpty() ? Optional.empty() : Optional.of(textures.getFirst());
         }
 
         @Override
@@ -261,20 +226,16 @@ public abstract class RenderPhase {
 
         @Environment(EnvType.CLIENT)
         public static final class Builder {
-            private final ImmutableList.Builder<RenderPhase.Textures.TextureEntry> textures = new ImmutableList.Builder<>();
+            private final ImmutableList.Builder<Identifier> textures = new ImmutableList.Builder<>();
 
-            public RenderPhase.Textures.Builder add(Identifier id, boolean blur) {
-                this.textures.add(new RenderPhase.Textures.TextureEntry(id, blur));
+            public RenderPhase.Textures.Builder add(Identifier id) {
+                this.textures.add(id);
                 return this;
             }
 
             public RenderPhase.Textures build() {
                 return new RenderPhase.Textures(this.textures.build());
             }
-        }
-
-        @Environment(EnvType.CLIENT)
-        record TextureEntry(Identifier id, boolean mipmap) {
         }
     }
 

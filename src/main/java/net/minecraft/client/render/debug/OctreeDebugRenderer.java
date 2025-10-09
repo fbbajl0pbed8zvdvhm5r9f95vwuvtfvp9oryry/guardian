@@ -3,17 +3,15 @@ package net.minecraft.client.render.debug;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexRendering;
 import net.minecraft.client.render.chunk.Octree;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Colors;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.debug.DebugDataStore;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.world.debug.gizmo.TextGizmo;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 @Environment(EnvType.CLIENT)
@@ -25,54 +23,26 @@ public class OctreeDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
         Octree octree = this.client.worldRenderer.getChunkRenderingDataPreparer().getOctree();
         MutableInt mutableInt = new MutableInt(0);
-        octree.visit(
-            (node, skipVisibilityCheck, depth, nearCenter) -> this.renderNode(
-                node, matrices, vertexConsumers, cameraX, cameraY, cameraZ, depth, skipVisibilityCheck, mutableInt, nearCenter
-            ),
-            frustum,
-            32
-        );
+        octree.visit((node, bl, i, bl2) -> this.renderNode(node, i, bl, mutableInt, bl2), frustum, 32);
     }
 
-    private void renderNode(
-        Octree.Node node,
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        double cameraX,
-        double cameraY,
-        double cameraZ,
-        int depth,
-        boolean skipVisibilityCheck,
-        MutableInt id,
-        boolean nearCenter
-    ) {
+    private void renderNode(Octree.Node node, int i, boolean bl, MutableInt mutableInt, boolean bl2) {
         Box box = node.getBoundingBox();
         double d = box.getLengthX();
         long l = Math.round(d / 16.0);
         if (l == 1L) {
-            id.add(1);
-            double e = box.getCenter().x;
-            double f = box.getCenter().y;
-            double g = box.getCenter().z;
-            int i = nearCenter ? Colors.GREEN : Colors.WHITE;
-            DebugRenderer.drawString(matrices, vertexConsumers, String.valueOf(id.getValue()), e, f, g, i, 0.3F);
+            mutableInt.add(1);
+            int j = bl2 ? -16711936 : -1;
+            GizmoDrawing.text(String.valueOf(mutableInt.getValue()), box.getCenter(), TextGizmo.Style.left(j).scaled(4.8F));
         }
 
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
         long m = l + 5L;
-        VertexRendering.drawBox(
-            matrices.peek(),
-            vertexConsumer,
-            box.contract(0.1 * depth).offset(-cameraX, -cameraY, -cameraZ),
-            getColorComponent(m, 0.3F),
-            getColorComponent(m, 0.8F),
-            getColorComponent(m, 0.5F),
-            skipVisibilityCheck ? 0.4F : 1.0F
+        GizmoDrawing.box(
+            box.contract(0.1 * i),
+            DrawStyle.stroked(ColorHelper.fromFloats(bl ? 0.4F : 1.0F, getColorComponent(m, 0.3F), getColorComponent(m, 0.8F), getColorComponent(m, 0.5F)))
         );
     }
 

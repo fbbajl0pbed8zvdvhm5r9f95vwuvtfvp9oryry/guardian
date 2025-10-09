@@ -11,7 +11,7 @@ public interface LunarWorldView extends WorldView {
      * @return the size of the moon on a scale of {@code 0.0F} to {@code 1.0F}
      */
     default float getMoonSize() {
-        return DimensionType.MOON_SIZES[this.getDimension().getMoonPhase(this.getLunarTime())];
+        return DimensionType.MOON_SIZES[this.getDimension().getMoonPhase(this.getLunarTime()).getIndex()];
     }
 
     default float getSkyAngle(float tickProgress) {
@@ -23,7 +23,7 @@ public interface LunarWorldView extends WorldView {
      * 
      * <p>This is typically used to determine the size of the moon that should be rendered.
      */
-    default int getMoonPhase() {
+    default MoonPhase getMoonPhase() {
         return this.getDimension().getMoonPhase(this.getLunarTime());
     }
 }

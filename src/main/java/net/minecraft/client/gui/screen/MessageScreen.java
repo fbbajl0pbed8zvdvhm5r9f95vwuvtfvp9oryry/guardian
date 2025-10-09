@@ -18,14 +18,15 @@ public class MessageScreen extends Screen {
 
     @Override
     protected void init() {
-        this.textWidget = this.addDrawableChild(new NarratedMultilineTextWidget(this.width, this.title, this.textRenderer, 12));
+        this.textWidget = this.addDrawableChild(
+            NarratedMultilineTextWidget.method_75353(this.title, this.textRenderer, 12).method_75363(this.textRenderer.getWidth(this.title)).method_75359()
+        );
         this.refreshWidgetPositions();
     }
 
     @Override
     protected void refreshWidgetPositions() {
         if (this.textWidget != null) {
-            this.textWidget.initMaxWidth(this.width);
             this.textWidget.setPosition(this.width / 2 - this.textWidget.getWidth() / 2, this.height / 2 - 9 / 2);
         }
     }

@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.texture.GlTextureView;
 
 @Environment(EnvType.CLIENT)
 public class RenderPassImpl implements RenderPass {
@@ -31,7 +32,7 @@ public class RenderPassImpl implements RenderPass {
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
     private final ScissorState scissorState = new ScissorState();
     protected final HashMap<String, GpuBufferSlice> simpleUniforms = new HashMap<>();
-    protected final HashMap<String, GpuTextureView> samplerUniforms = new HashMap<>();
+    protected final HashMap<String, RenderPassImpl.class_12133> samplerUniforms = new HashMap<>();
     protected final Set<String> setSimpleUniforms = new HashSet<>();
     protected int debugGroupPushCount;
 
@@ -79,14 +80,14 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Override
-    public void bindSampler(String name, @Nullable GpuTextureView texture) {
-        if (texture == null) {
-            this.samplerUniforms.remove(name);
+    public void bindTexture(String string, @Nullable GpuTextureView gpuTextureView, GpuSampler gpuSampler) {
+        if (gpuSampler == null) {
+            this.samplerUniforms.remove(string);
         } else {
-            this.samplerUniforms.put(name, texture);
+            this.samplerUniforms.put(string, new RenderPassImpl.class_12133((GlTextureView)gpuTextureView, (GlSampler)gpuSampler));
         }
 
-        this.setSimpleUniforms.add(name);
+        this.setSimpleUniforms.add(string);
     }
 
     @Override
@@ -194,6 +195,10 @@ public class RenderPassImpl implements RenderPass {
             this.closed = true;
             this.resourceManager.closePass();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected record class_12133(GlTextureView view, GlSampler sampler) {
     }
 }
 

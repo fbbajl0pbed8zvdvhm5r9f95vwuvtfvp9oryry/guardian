@@ -23,7 +23,7 @@ public class ExperienceCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         LiteralCommandNode<ServerCommandSource> literalCommandNode = dispatcher.register(
             CommandManager.literal("experience")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.literal("add")
                         .then(
@@ -125,7 +125,9 @@ public class ExperienceCommand {
                         )
                 )
         );
-        dispatcher.register(CommandManager.literal("xp").requires(CommandManager.requirePermissionLevel(2)).redirect(literalCommandNode));
+        dispatcher.register(
+            CommandManager.literal("xp").requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)).redirect(literalCommandNode)
+        );
     }
 
     private static int executeQuery(ServerCommandSource source, ServerPlayerEntity player, ExperienceCommand.Component component) {

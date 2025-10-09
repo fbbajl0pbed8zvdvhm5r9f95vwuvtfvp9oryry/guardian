@@ -73,9 +73,15 @@ public class CheckboxWidget extends PressableWidget {
         builder.put(NarrationPart.TITLE, this.getNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                builder.put(NarrationPart.USAGE, Text.translatable("narration.checkbox.usage.focused"));
+                builder.put(
+                    NarrationPart.USAGE,
+                    Text.translatable(this.checked ? "narration.checkbox.usage.focused.uncheck" : "narration.checkbox.usage.focused.check")
+                );
             } else {
-                builder.put(NarrationPart.USAGE, Text.translatable("narration.checkbox.usage.hovered"));
+                builder.put(
+                    NarrationPart.USAGE,
+                    Text.translatable(this.checked ? "narration.checkbox.usage.hovered.uncheck" : "narration.checkbox.usage.hovered.check")
+                );
             }
         }
     }

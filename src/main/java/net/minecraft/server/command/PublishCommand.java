@@ -23,7 +23,7 @@ public class PublishCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("publish")
-                .requires(CommandManager.requirePermissionLevel(4))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.OWNERS_CHECK))
                 .executes(context -> execute(context.getSource(), NetworkUtils.findLocalPort(), false, null))
                 .then(
                     CommandManager.argument("allowCommands", BoolArgumentType.bool())

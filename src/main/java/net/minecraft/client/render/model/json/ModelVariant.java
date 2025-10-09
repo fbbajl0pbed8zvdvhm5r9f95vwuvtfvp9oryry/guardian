@@ -12,6 +12,7 @@ import net.minecraft.client.render.model.ModelBakeSettings;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.AxisRotation;
+import net.minecraft.util.math.DirectionTransformation;
 
 @Environment(EnvType.CLIENT)
 public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelState) implements BlockModelPart.Unbaked {
@@ -74,7 +75,9 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
         public static final ModelVariant.ModelState DEFAULT = new ModelVariant.ModelState(AxisRotation.R0, AxisRotation.R0, false);
 
         public ModelBakeSettings asModelBakeSettings() {
-            net.minecraft.client.render.model.ModelRotation modelRotation = net.minecraft.client.render.model.ModelRotation.rotate(this.x, this.y);
+            net.minecraft.client.render.model.ModelRotation modelRotation = net.minecraft.client.render.model.ModelRotation.method_75489(
+                DirectionTransformation.fromRotations(this.x, this.y)
+            );
             return this.uvLock ? modelRotation.getUVModel() : modelRotation;
         }
 

@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
 import net.minecraft.block.enums.StructureBlockMode;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -121,10 +120,9 @@ public class StructureBlockScreen extends Screen {
             }
         }).dimensions(this.width / 2 + 4 + 100, 185, 50, 20).build());
         this.addDrawableChild(
-            CyclingButtonWidget.<StructureBlockMode>builder(value -> Text.translatable("structure_block.mode." + value.asString()))
+            CyclingButtonWidget.<StructureBlockMode>builder(value -> Text.translatable("structure_block.mode." + value.asString()), this.mode)
                 .values(MODES_EXCEPT_DATA, MODES)
                 .omitKeyText()
-                .initially(this.mode)
                 .build(this.width / 2 - 4 - 150, 185, 50, 20, Text.literal("MODE"), (button, mode) -> {
                     this.structureBlock.setMode(mode);
                     this.updateWidgets(mode);
@@ -154,10 +152,9 @@ public class StructureBlockScreen extends Screen {
                 .build(this.width / 2 + 4 + 100, 120, 50, 20, STRICT_TEXT, (button, strict) -> this.structureBlock.setStrict(strict))
         );
         this.mirrorButton = this.addDrawableChild(
-            CyclingButtonWidget.builder(BlockMirror::getName)
+            CyclingButtonWidget.builder(BlockMirror::getName, this.mirror)
                 .values(BlockMirror.values())
                 .omitKeyText()
-                .initially(this.mirror)
                 .build(this.width / 2 - 20, 185, 40, 20, Text.literal("MIRROR"), (button, mirror) -> this.structureBlock.setMirror(mirror))
         );
         this.showAirButton = this.addDrawableChild(
@@ -252,7 +249,7 @@ public class StructureBlockScreen extends Screen {
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height) {
+    public void resize(int i, int j) {
         String string = this.inputName.getText();
         String string2 = this.inputPosX.getText();
         String string3 = this.inputPosY.getText();
@@ -263,7 +260,7 @@ public class StructureBlockScreen extends Screen {
         String string8 = this.inputIntegrity.getText();
         String string9 = this.inputSeed.getText();
         String string10 = this.inputMetadata.getText();
-        this.init(client, width, height);
+        this.init(i, j);
         this.inputName.setText(string);
         this.inputPosX.setText(string2);
         this.inputPosY.setText(string3);

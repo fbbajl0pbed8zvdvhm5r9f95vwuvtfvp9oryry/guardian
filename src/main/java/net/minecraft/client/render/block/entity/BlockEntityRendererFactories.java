@@ -49,7 +49,7 @@ public class BlockEntityRendererFactories {
         register(BlockEntityType.SKULL, SkullBlockEntityRenderer::new);
         register(BlockEntityType.BANNER, BannerBlockEntityRenderer::new);
         register(BlockEntityType.STRUCTURE_BLOCK, context -> new StructureBlockBlockEntityRenderer());
-        register(BlockEntityType.TEST_INSTANCE_BLOCK, TestInstanceBlockEntityRenderer::new);
+        register(BlockEntityType.TEST_INSTANCE_BLOCK, context -> new TestInstanceBlockEntityRenderer());
         register(BlockEntityType.SHULKER_BOX, ShulkerBoxBlockEntityRenderer::new);
         register(BlockEntityType.BED, BedBlockEntityRenderer::new);
         register(BlockEntityType.CONDUIT, ConduitBlockEntityRenderer::new);

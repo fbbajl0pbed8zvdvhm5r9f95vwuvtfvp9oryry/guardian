@@ -184,17 +184,15 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     @Override
     public void handledScreenTick() {
         super.handledScreenTick();
-        if (this.client != null) {
-            ClientPlayerEntity clientPlayerEntity = this.client.player;
-            if (clientPlayerEntity != null) {
-                this.updateDisplayParameters(
-                    clientPlayerEntity.networkHandler.getEnabledFeatures(),
-                    this.shouldShowOperatorTab(clientPlayerEntity),
-                    clientPlayerEntity.getEntityWorld().getRegistryManager()
-                );
-                if (!clientPlayerEntity.isInCreativeMode()) {
-                    this.client.setScreen(new InventoryScreen(clientPlayerEntity));
-                }
+        ClientPlayerEntity clientPlayerEntity = this.client.player;
+        if (clientPlayerEntity != null) {
+            this.updateDisplayParameters(
+                clientPlayerEntity.networkHandler.getEnabledFeatures(),
+                this.shouldShowOperatorTab(clientPlayerEntity),
+                clientPlayerEntity.getEntityWorld().getRegistryManager()
+            );
+            if (!clientPlayerEntity.isInCreativeMode()) {
+                this.client.setScreen(new InventoryScreen(clientPlayerEntity));
             }
         }
     }
@@ -343,6 +341,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             this.searchBox.setDrawsBackground(false);
             this.searchBox.setVisible(false);
             this.searchBox.setEditableColor(-1);
+            this.searchBox.method_75351(false);
             this.addSelectableChild(this.searchBox);
             ItemGroup itemGroup = selectedTab;
             selectedTab = ItemGroups.getDefaultTab();
@@ -359,16 +358,16 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height) {
-        int i = this.handler.getRow(this.scrollPosition);
+    public void resize(int i, int j) {
+        int k = this.handler.getRow(this.scrollPosition);
         String string = this.searchBox.getText();
-        this.init(client, width, height);
+        this.init(i, j);
         this.searchBox.setText(string);
         if (!this.searchBox.getText().isEmpty()) {
             this.search();
         }
 
-        this.scrollPosition = this.handler.getScrollPosition(i);
+        this.scrollPosition = this.handler.getScrollPosition(k);
         this.handler.scrollItems(this.scrollPosition);
     }
 
@@ -678,9 +677,8 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY);
+        this.statusEffectsDisplay.method_75368(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, deltaTicks);
-        this.statusEffectsDisplay.drawStatusEffectTooltip(context, mouseX, mouseY);
 
         for (ItemGroup itemGroup : ItemGroups.getGroupsToDisplay()) {
             if (this.renderTabTooltipIfHovered(context, itemGroup, mouseX, mouseY)) {

@@ -108,8 +108,7 @@ public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> exte
 
     public void setAngles(S zombieVillagerRenderState) {
         super.setAngles(zombieVillagerRenderState);
-        float f = zombieVillagerRenderState.handSwingProgress;
-        ArmPosing.zombieArms(this.leftArm, this.rightArm, zombieVillagerRenderState.attacking, f, zombieVillagerRenderState.age);
+        ArmPosing.zombieArms(this.leftArm, this.rightArm, zombieVillagerRenderState.attacking, zombieVillagerRenderState);
     }
 
     public void rotateArms(ZombieVillagerRenderState zombieVillagerRenderState, MatrixStack matrixStack) {

@@ -8,15 +8,15 @@ import net.minecraft.world.CommandBlockExecutor;
 
 @Environment(EnvType.CLIENT)
 public class MinecartCommandBlockScreen extends AbstractCommandBlockScreen {
-    private final CommandBlockExecutor commandExecutor;
+    private final CommandBlockMinecartEntity field_63536;
 
-    public MinecartCommandBlockScreen(CommandBlockExecutor commandExecutor) {
-        this.commandExecutor = commandExecutor;
+    public MinecartCommandBlockScreen(CommandBlockMinecartEntity commandBlockMinecartEntity) {
+        this.field_63536 = commandBlockMinecartEntity;
     }
 
     @Override
     public CommandBlockExecutor getCommandExecutor() {
-        return this.commandExecutor;
+        return this.field_63536.getCommandExecutor();
     }
 
     @Override
@@ -31,16 +31,14 @@ public class MinecartCommandBlockScreen extends AbstractCommandBlockScreen {
     }
 
     @Override
-    protected void syncSettingsToServer(CommandBlockExecutor commandExecutor) {
-        if (commandExecutor instanceof CommandBlockMinecartEntity.CommandExecutor commandExecutor2) {
-            this.client
-                .getNetworkHandler()
-                .sendPacket(
-                    new UpdateCommandBlockMinecartC2SPacket(
-                        commandExecutor2.getMinecart().getId(), this.consoleCommandTextField.getText(), commandExecutor.isTrackingOutput()
-                    )
-                );
-        }
+    protected void syncSettingsToServer() {
+        this.client
+            .getNetworkHandler()
+            .sendPacket(
+                new UpdateCommandBlockMinecartC2SPacket(
+                    this.field_63536.getId(), this.consoleCommandTextField.getText(), this.field_63536.getCommandExecutor().isTrackingOutput()
+                )
+            );
     }
 }
 

@@ -32,17 +32,19 @@ public interface WorldAccess extends RegistryWorldView, LunarWorldView, Schedule
 
     @Override
     default <T> OrderedTick<T> createOrderedTick(BlockPos pos, T type, int delay, TickPriority priority) {
-        return new OrderedTick<>(type, pos, this.getLevelProperties().getTime() + delay, priority, this.getTickOrder());
+        return new OrderedTick<>(type, pos, this.getTime() + delay, priority, this.getTickOrder());
     }
 
     @Override
     default <T> OrderedTick<T> createOrderedTick(BlockPos pos, T type, int delay) {
-        return new OrderedTick<>(type, pos, this.getLevelProperties().getTime() + delay, this.getTickOrder());
+        return new OrderedTick<>(type, pos, this.getTime() + delay, this.getTickOrder());
     }
 
     WorldProperties getLevelProperties();
 
-    LocalDifficulty getLocalDifficulty(BlockPos pos);
+    default long getTime() {
+        return this.getLevelProperties().getTime();
+    }
 
     @Nullable
     MinecraftServer getServer();
@@ -64,7 +66,7 @@ public interface WorldAccess extends RegistryWorldView, LunarWorldView, Schedule
     }
 
     default void replaceWithStateForNeighborUpdate(
-        Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, int flags, int maxUpdateDepth
+        Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, @Block.SetBlockStateFlag int flags, int maxUpdateDepth
     ) {
         NeighborUpdater.replaceWithStateForNeighborUpdate(this, direction, pos, neighborPos, neighborState, flags, maxUpdateDepth - 1);
     }

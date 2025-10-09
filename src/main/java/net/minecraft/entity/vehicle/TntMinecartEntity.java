@@ -134,8 +134,8 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public void onActivatorRail(int x, int y, int z, boolean powered) {
-        if (powered && this.fuseTicks < 0) {
+    public void onActivatorRail(ServerWorld serverWorld, int y, int z, int i, boolean bl) {
+        if (bl && this.fuseTicks < 0) {
             this.prime(null);
         }
     }

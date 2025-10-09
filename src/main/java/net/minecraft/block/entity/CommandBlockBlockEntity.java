@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CommandBlock;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -33,33 +34,23 @@ public class CommandBlockBlockEntity extends BlockEntity {
         }
 
         @Override
-        public ServerWorld getWorld() {
-            return (ServerWorld)CommandBlockBlockEntity.this.world;
+        public void markDirty(ServerWorld world) {
+            BlockState blockState = world.getBlockState(CommandBlockBlockEntity.this.pos);
+            world.updateListeners(CommandBlockBlockEntity.this.pos, blockState, blockState, Block.NOTIFY_ALL);
         }
 
         @Override
-        public void markDirty() {
-            BlockState blockState = CommandBlockBlockEntity.this.world.getBlockState(CommandBlockBlockEntity.this.pos);
-            this.getWorld().updateListeners(CommandBlockBlockEntity.this.pos, blockState, blockState, Block.NOTIFY_ALL);
-        }
-
-        @Override
-        public Vec3d getPos() {
-            return Vec3d.ofCenter(CommandBlockBlockEntity.this.pos);
-        }
-
-        @Override
-        public ServerCommandSource getSource(CommandOutput output) {
+        public ServerCommandSource getSource(ServerWorld world, CommandOutput output) {
             Direction direction = CommandBlockBlockEntity.this.getCachedState().get(CommandBlock.FACING);
             return new ServerCommandSource(
                 output,
                 Vec3d.ofCenter(CommandBlockBlockEntity.this.pos),
                 new Vec2f(0.0F, direction.getPositiveHorizontalDegrees()),
-                this.getWorld(),
-                2,
+                world,
+                LeveledPermissionPredicate.GAMEMASTERS,
                 this.getName().getString(),
                 this.getName(),
-                this.getWorld().getServer(),
+                world.getServer(),
                 null
             );
         }

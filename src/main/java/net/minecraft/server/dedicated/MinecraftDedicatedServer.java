@@ -27,6 +27,8 @@ import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.encryption.BearerToken;
 import net.minecraft.resource.ResourcePackManager;
@@ -273,7 +275,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         String string3 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", string3);
         if (serverPropertiesHandler.announcePlayerAchievements != null) {
-            this.getGameRules().get(GameRules.ANNOUNCE_ADVANCEMENTS).set(serverPropertiesHandler.announcePlayerAchievements, this);
+            this.saveProperties.getGameRules().get(GameRules.ANNOUNCE_ADVANCEMENTS).set(serverPropertiesHandler.announcePlayerAchievements, this);
         }
 
         if (serverPropertiesHandler.enableQuery) {
@@ -571,16 +573,16 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public int getOpPermissionLevel() {
+    public LeveledPermissionPredicate getOpPermissionLevel() {
         return this.getProperties().opPermissionLevel.get();
     }
 
-    public void setOperatorUserPermissionLevel(int operatorUserPermissionLevel) {
+    public void setOperatorUserPermissionLevel(LeveledPermissionPredicate operatorUserPermissionLevel) {
         this.propertiesLoader.apply(handler -> handler.opPermissionLevel.set(this.getRegistryManager(), operatorUserPermissionLevel));
     }
 
     @Override
-    public int getFunctionPermissionLevel() {
+    public PermissionPredicate getFunctionPermissions() {
         return this.getProperties().functionPermissionLevel;
     }
 

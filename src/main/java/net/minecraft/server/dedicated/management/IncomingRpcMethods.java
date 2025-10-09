@@ -1,6 +1,7 @@
 package net.minecraft.server.dedicated.management;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.command.permission.PermissionLevel;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.dedicated.management.dispatch.AllowlistRpcDispatcher;
 import net.minecraft.server.dedicated.management.dispatch.GameRuleRpcDispatcher;
@@ -333,11 +334,13 @@ public class IncomingRpcMethods {
             .parameter(new RpcRequestParameter("seconds", RpcSchema.INTEGER))
             .result(new RpcResponseResult("seconds", RpcSchema.INTEGER))
             .buildAndRegisterVanilla(registry, "serversettings/status_heartbeat_interval/set");
-        IncomingRpcMethod.createParameterlessBuilder(PropertiesRpcDispatcher::getOperatorUserPermissionLevel, Codec.INT)
+        IncomingRpcMethod.createParameterlessBuilder(PropertiesRpcDispatcher::getOperatorUserPermissionLevel, PermissionLevel.NUMERIC_CODEC)
             .description("Get default operator permission level")
             .result(new RpcResponseResult("level", RpcSchema.INTEGER))
             .buildAndRegisterVanilla(registry, "serversettings/operator_user_permission_level");
-        IncomingRpcMethod.createParameterizedBuilder(PropertiesRpcDispatcher::setOperatorUserPermissionLevel, Codec.INT, Codec.INT)
+        IncomingRpcMethod.createParameterizedBuilder(
+                PropertiesRpcDispatcher::setOperatorUserPermissionLevel, PermissionLevel.NUMERIC_CODEC, PermissionLevel.NUMERIC_CODEC
+            )
             .description("Set default operator permission level")
             .parameter(new RpcRequestParameter("level", RpcSchema.INTEGER))
             .result(new RpcResponseResult("level", RpcSchema.INTEGER))

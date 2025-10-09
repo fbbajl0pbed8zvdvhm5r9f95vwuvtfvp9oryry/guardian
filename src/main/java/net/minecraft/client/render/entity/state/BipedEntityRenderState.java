@@ -9,10 +9,9 @@ import net.minecraft.util.Hand;
 @Environment(EnvType.CLIENT)
 public class BipedEntityRenderState extends ArmedEntityRenderState {
     public float leaningPitch;
-    public float handSwingProgress;
     public float limbAmplitudeInverse = 1.0F;
     public float crossbowPullTime;
-    public int itemUseTime;
+    public float itemUseTime;
     public Arm preferredArm = Arm.RIGHT;
     public Hand activeHand = Hand.MAIN_HAND;
     public boolean isInSneakingPose;
@@ -27,5 +26,10 @@ public class BipedEntityRenderState extends ArmedEntityRenderState {
     public ItemStack equippedChestStack = ItemStack.EMPTY;
     public ItemStack equippedLegsStack = ItemStack.EMPTY;
     public ItemStack equippedFeetStack = ItemStack.EMPTY;
+
+    @Override
+    public float method_75468(Arm arm) {
+        return this.isUsingItem && this.activeHand == Hand.MAIN_HAND == (arm == this.mainArm) ? this.itemUseTime : 0.0F;
+    }
 }
 

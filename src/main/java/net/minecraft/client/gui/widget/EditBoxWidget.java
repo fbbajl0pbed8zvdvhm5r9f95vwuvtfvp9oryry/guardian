@@ -216,7 +216,7 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
                                 p = this.textRenderer.getWidth(string.substring(substring3.beginIndex(), substring2.endIndex()));
                             }
 
-                            context.drawSelection(n + o, l, n + p, l + 9);
+                            context.drawSelection(n + o, l, n + p, l + 9, true);
                         }
 
                         l += 9;

@@ -21,11 +21,14 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Updatable;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.TranslatableOption;
@@ -117,7 +120,7 @@ public final class SimpleOption<T> {
     private final T defaultValue;
     private final Consumer<T> changeCallback;
     final Text text;
-    T value;
+    private T value;
 
     /**
      * Creates a boolean option.
@@ -322,6 +325,48 @@ public final class SimpleOption<T> {
     }
 
     @Environment(EnvType.CLIENT)
+    public record CategoricalSliderCallbacks<T>(List<T> values, Codec<T> codec) implements SimpleOption.SliderCallbacks<T> {
+        @Override
+        public double toSliderProgress(T value) {
+            if (value == this.values.getFirst()) {
+                return 0.0;
+            } else {
+                return value == this.values.getLast() ? 1.0 : MathHelper.map(this.values.indexOf(value), 0.0, this.values.size() - 1, 0.0, 1.0);
+            }
+        }
+
+        @Override
+        public Optional<T> getNext(T value) {
+            int i = this.values.indexOf(value);
+            int j = MathHelper.clamp(i + 1, 0, this.values.size() - 1);
+            return Optional.of(this.values.get(j));
+        }
+
+        @Override
+        public Optional<T> getPrevious(T value) {
+            int i = this.values.indexOf(value);
+            int j = MathHelper.clamp(i - 1, 0, this.values.size() - 1);
+            return Optional.of(this.values.get(j));
+        }
+
+        @Override
+        public T toValue(double sliderProgress) {
+            if (sliderProgress >= 1.0) {
+                sliderProgress = 0.99999F;
+            }
+
+            int i = MathHelper.floor(MathHelper.map(sliderProgress, 0.0, 1.0, 0.0, this.values.size()));
+            return this.values.get(MathHelper.clamp(i, 0, this.values.size() - 1));
+        }
+
+        @Override
+        public Optional<T> validate(T value) {
+            int i = this.values.indexOf(value);
+            return i > -1 ? Optional.of(value) : Optional.empty();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     interface CyclingCallbacks<T> extends SimpleOption.Callbacks<T> {
         CyclingButtonWidget.Values<T> getValues();
 
@@ -333,10 +378,9 @@ public final class SimpleOption<T> {
         default Function<SimpleOption<T>, ClickableWidget> getWidgetCreator(
             SimpleOption.TooltipFactory<T> tooltipFactory, GameOptions gameOptions, int x, int y, int width, Consumer<T> changeCallback
         ) {
-            return option -> CyclingButtonWidget.builder(option.textGetter)
+            return option -> CyclingButtonWidget.method_75345(option.textGetter, option::getValue)
                 .values(this.getValues())
                 .tooltip(tooltipFactory)
-                .initially(option.value)
                 .build(x, y, width, 20, option.text, (button, value) -> {
                     this.valueSetter().set(option, value);
                     gameOptions.write();
@@ -415,6 +459,14 @@ public final class SimpleOption<T> {
 
         int maxInclusive();
 
+        default Optional<Integer> getNext(Integer integer) {
+            return Optional.of(integer + 1);
+        }
+
+        default Optional<Integer> getPrevious(Integer integer) {
+            return Optional.of(integer - 1);
+        }
+
         default double toSliderProgress(Integer integer) {
             if (integer == this.minInclusive()) {
                 return 0.0;
@@ -441,7 +493,7 @@ public final class SimpleOption<T> {
          * @see <a href="SimpleOption.html#callbacks-modifiers">Callback Modifiers</a>
          */
         default <R> SimpleOption.SliderCallbacks<R> withModifier(
-            final IntFunction<? extends R> sliderProgressValueToValue, final ToIntFunction<? super R> valueToSliderProgressValue
+            final IntFunction<? extends R> sliderProgressValueToValue, final ToIntFunction<? super R> valueToSliderProgressValue, final boolean bl
         ) {
             return new SimpleOption.SliderCallbacks<R>() {
                 @Override
@@ -452,6 +504,26 @@ public final class SimpleOption<T> {
                 @Override
                 public double toSliderProgress(R value) {
                     return IntSliderCallbacks.this.toSliderProgress(valueToSliderProgressValue.applyAsInt(value));
+                }
+
+                @Override
+                public Optional<R> getNext(R value) {
+                    if (!bl) {
+                        return Optional.empty();
+                    }
+
+                    int i = valueToSliderProgressValue.applyAsInt(value);
+                    return (Optional<R>)Optional.of(sliderProgressValueToValue.apply(IntSliderCallbacks.this.validate(i + 1).orElse(i)));
+                }
+
+                @Override
+                public Optional<R> getPrevious(R value) {
+                    if (!bl) {
+                        return Optional.empty();
+                    }
+
+                    int i = valueToSliderProgressValue.applyAsInt(value);
+                    return (Optional<R>)Optional.of(sliderProgressValueToValue.apply(IntSliderCallbacks.this.validate(i - 1).orElse(i)));
                 }
 
                 @Override
@@ -530,7 +602,7 @@ public final class SimpleOption<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class OptionSliderWidgetImpl<N> extends OptionSliderWidget {
+    public static final class OptionSliderWidgetImpl<N> extends OptionSliderWidget implements Updatable {
         private final SimpleOption<N> option;
         private final SimpleOption.SliderCallbacks<N> callbacks;
         private final SimpleOption.TooltipFactory<N> tooltipFactory;
@@ -584,12 +656,66 @@ public final class SimpleOption<T> {
         }
 
         @Override
+        public void update() {
+            if (this.value != this.callbacks.toSliderProgress(this.option.getValue())) {
+                this.value = this.callbacks.toSliderProgress(this.option.getValue());
+                this.timeToApply = null;
+                this.updateMessage();
+            }
+        }
+
+        @Override
         public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             super.renderWidget(context, mouseX, mouseY, deltaTicks);
             if (this.timeToApply != null && Util.getMeasuringTimeMs() >= this.timeToApply) {
                 this.timeToApply = null;
                 this.applyPendingValue();
+                this.update();
             }
+        }
+
+        @Override
+        public void onRelease(Click click) {
+            super.onRelease(click);
+            if (this.shouldApplyImmediately) {
+                this.update();
+            }
+        }
+
+        @Override
+        public boolean keyPressed(KeyInput input) {
+            if (input.isEnterOrSpace()) {
+                this.sliderFocused = !this.sliderFocused;
+                return true;
+            }
+
+            if (this.sliderFocused) {
+                boolean bl = input.isLeft();
+                boolean bl2 = input.isRight();
+                if (bl) {
+                    Optional<N> optional = this.callbacks.getPrevious(this.callbacks.toValue(this.value));
+                    if (optional.isPresent()) {
+                        this.setValue(this.callbacks.toSliderProgress(optional.get()));
+                        return true;
+                    }
+                }
+
+                if (bl2) {
+                    Optional<N> optional2 = this.callbacks.getNext(this.callbacks.toValue(this.value));
+                    if (optional2.isPresent()) {
+                        this.setValue(this.callbacks.toSliderProgress(optional2.get()));
+                        return true;
+                    }
+                }
+
+                if (bl || bl2) {
+                    float f = bl ? -1.0F : 1.0F;
+                    this.setValue(this.value + f / (this.width - 8));
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 
@@ -622,6 +748,14 @@ public final class SimpleOption<T> {
          * {@return the progress ({@code 0.0} to {@code 1.0}, both inclusive) of the slider}
          */
         double toSliderProgress(T value);
+
+        default Optional<T> getNext(T value) {
+            return Optional.empty();
+        }
+
+        default Optional<T> getPrevious(T value) {
+            return Optional.empty();
+        }
 
         /**
          * {@return the value from the progress ({@code 0.0} to {@code 1.0}, both inclusive) of the slider}

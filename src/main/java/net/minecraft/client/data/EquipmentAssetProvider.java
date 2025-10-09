@@ -43,7 +43,13 @@ public class EquipmentAssetProvider implements DataProvider {
         equipmentBiConsumer.accept(
             EquipmentAssetKeys.TURTLE_SCUTE, EquipmentModel.builder().addMainHumanoidLayer(Identifier.ofVanilla("turtle_scute"), false).build()
         );
-        equipmentBiConsumer.accept(EquipmentAssetKeys.NETHERITE, createHumanoidOnlyModel("netherite"));
+        equipmentBiConsumer.accept(
+            EquipmentAssetKeys.NETHERITE,
+            EquipmentModel.builder()
+                .addHumanoidLayers(Identifier.ofVanilla("netherite"))
+                .addLayers(EquipmentModel.LayerType.NAUTILUS_BODY, new EquipmentModel.Layer(Identifier.ofVanilla("netherite")))
+                .build()
+        );
         equipmentBiConsumer.accept(
             EquipmentAssetKeys.ARMADILLO_SCUTE,
             EquipmentModel.builder()
@@ -69,6 +75,7 @@ public class EquipmentAssetProvider implements DataProvider {
                 .addLayers(EquipmentModel.LayerType.MULE_SADDLE, layer)
                 .addLayers(EquipmentModel.LayerType.SKELETON_HORSE_SADDLE, layer)
                 .addLayers(EquipmentModel.LayerType.ZOMBIE_HORSE_SADDLE, layer)
+                .addLayers(EquipmentModel.LayerType.NAUTILUS_SADDLE, layer)
                 .build()
         );
 
@@ -110,6 +117,7 @@ public class EquipmentAssetProvider implements DataProvider {
         return EquipmentModel.builder()
             .addHumanoidLayers(Identifier.ofVanilla(id))
             .addLayers(EquipmentModel.LayerType.HORSE_BODY, EquipmentModel.Layer.createWithLeatherColor(Identifier.ofVanilla(id), false))
+            .addLayers(EquipmentModel.LayerType.NAUTILUS_BODY, EquipmentModel.Layer.createWithLeatherColor(Identifier.ofVanilla(id), false))
             .build();
     }
 

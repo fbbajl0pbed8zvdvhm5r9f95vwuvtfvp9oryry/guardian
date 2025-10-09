@@ -1,0 +1,48 @@
+package net.minecraft.command.permission;
+
+import net.minecraft.command.DefaultPermissions;
+
+public interface LeveledPermissionPredicate extends PermissionPredicate {
+    @Deprecated
+    LeveledPermissionPredicate ALL = create(PermissionLevel.ALL);
+    LeveledPermissionPredicate MODERATORS = create(PermissionLevel.MODERATORS);
+    LeveledPermissionPredicate GAMEMASTERS = create(PermissionLevel.GAMEMASTERS);
+    LeveledPermissionPredicate ADMINS = create(PermissionLevel.ADMINS);
+    LeveledPermissionPredicate OWNERS = create(PermissionLevel.OWNERS);
+
+    PermissionLevel getLevel();
+
+    @Override
+    default boolean hasPermission(Permission perm) {
+        if (perm instanceof Permission.Level level) {
+            return this.getLevel().isAtLeast(level.level());
+        } else {
+            return perm.equals(DefaultPermissions.ENTITY_SELECTORS) ? this.getLevel().isAtLeast(PermissionLevel.GAMEMASTERS) : false;
+        }
+    }
+
+    static LeveledPermissionPredicate fromLevel(PermissionLevel level) {
+        return switch (level) {
+            case ALL -> ALL;
+            case MODERATORS -> MODERATORS;
+            case GAMEMASTERS -> GAMEMASTERS;
+            case ADMINS -> ADMINS;
+            case OWNERS -> OWNERS;
+        };
+    }
+
+    private static LeveledPermissionPredicate create(final PermissionLevel level) {
+        return new LeveledPermissionPredicate() {
+            @Override
+            public PermissionLevel getLevel() {
+                return level;
+            }
+
+            @Override
+            public String toString() {
+                return "permission level: " + level.name();
+            }
+        };
+    }
+}
+

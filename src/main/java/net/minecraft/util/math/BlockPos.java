@@ -611,86 +611,86 @@ public class BlockPos extends Vec3i {
         return i;
     }
 
-    public static Iterable<BlockPos> method_73159(Box box, Vec3d vec3d) {
-        Vec3d vec3d2 = box.getMinPos();
-        int i = MathHelper.floor(vec3d2.getX());
-        int j = MathHelper.floor(vec3d2.getY());
-        int k = MathHelper.floor(vec3d2.getZ());
-        Vec3d vec3d3 = box.getMaxPos();
-        int l = MathHelper.floor(vec3d3.getX());
-        int m = MathHelper.floor(vec3d3.getY());
-        int n = MathHelper.floor(vec3d3.getZ());
-        return method_73158(i, j, k, l, m, n, vec3d);
+    public static Iterable<BlockPos> iterateCollisionOrder(Box bounds, Vec3d velocity) {
+        Vec3d vec3d = bounds.getMinPos();
+        int i = MathHelper.floor(vec3d.getX());
+        int j = MathHelper.floor(vec3d.getY());
+        int k = MathHelper.floor(vec3d.getZ());
+        Vec3d vec3d2 = bounds.getMaxPos();
+        int l = MathHelper.floor(vec3d2.getX());
+        int m = MathHelper.floor(vec3d2.getY());
+        int n = MathHelper.floor(vec3d2.getZ());
+        return iterateCollisionOrder(i, j, k, l, m, n, velocity);
     }
 
-    public static Iterable<BlockPos> method_73160(BlockPos blockPos, BlockPos blockPos2, Vec3d vec3d) {
-        return method_73158(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), vec3d);
+    public static Iterable<BlockPos> iterateCollisionOrder(BlockPos start, BlockPos end, Vec3d velocity) {
+        return iterateCollisionOrder(start.getX(), start.getY(), start.getZ(), end.getX(), end.getY(), end.getZ(), velocity);
     }
 
-    public static Iterable<BlockPos> method_73158(int i, int j, int k, int l, int m, int n, Vec3d vec3d) {
-        int o = Math.min(i, l);
-        int p = Math.min(j, m);
-        int q = Math.min(k, n);
-        int r = Math.max(i, l);
-        int s = Math.max(j, m);
-        int t = Math.max(k, n);
-        int u = r - o;
-        int v = s - p;
-        int w = t - q;
-        int x = vec3d.x >= 0.0 ? o : r;
-        int y = vec3d.y >= 0.0 ? p : s;
-        int z = vec3d.z >= 0.0 ? q : t;
-        List<Direction.Axis> list = Direction.method_73163(vec3d);
+    public static Iterable<BlockPos> iterateCollisionOrder(int x1, int y1, int z1, int x2, int y2, int z2, Vec3d velocity) {
+        int i = Math.min(x1, x2);
+        int j = Math.min(y1, y2);
+        int k = Math.min(z1, z2);
+        int l = Math.max(x1, x2);
+        int m = Math.max(y1, y2);
+        int n = Math.max(z1, z2);
+        int o = l - i;
+        int p = m - j;
+        int q = n - k;
+        int r = velocity.x >= 0.0 ? i : l;
+        int s = velocity.y >= 0.0 ? j : m;
+        int t = velocity.z >= 0.0 ? k : n;
+        List<Direction.Axis> list = Direction.getCollisionOrder(velocity);
         Direction.Axis axis = list.get(0);
         Direction.Axis axis2 = list.get(1);
         Direction.Axis axis3 = list.get(2);
-        Direction direction = vec3d.getComponentAlongAxis(axis) >= 0.0 ? axis.getPositiveDirection() : axis.getNegativeDirection();
-        Direction direction2 = vec3d.getComponentAlongAxis(axis2) >= 0.0 ? axis2.getPositiveDirection() : axis2.getNegativeDirection();
-        Direction direction3 = vec3d.getComponentAlongAxis(axis3) >= 0.0 ? axis3.getPositiveDirection() : axis3.getNegativeDirection();
-        int ab = axis.choose(u, v, w);
-        int bb = axis2.choose(u, v, w);
-        int cb = axis3.choose(u, v, w);
+        Direction direction = velocity.getComponentAlongAxis(axis) >= 0.0 ? axis.getPositiveDirection() : axis.getNegativeDirection();
+        Direction direction2 = velocity.getComponentAlongAxis(axis2) >= 0.0 ? axis2.getPositiveDirection() : axis2.getNegativeDirection();
+        Direction direction3 = velocity.getComponentAlongAxis(axis3) >= 0.0 ? axis3.getPositiveDirection() : axis3.getNegativeDirection();
+        int u = axis.choose(o, p, q);
+        int v = axis2.choose(o, p, q);
+        int w = axis3.choose(o, p, q);
         return () -> new AbstractIterator<BlockPos>() {
-            private final BlockPos.Mutable field_61950 = new BlockPos.Mutable();
-            private int field_61951;
-            private int field_61952;
-            private int field_61953;
-            private boolean field_61954;
-            private final int field_61955 = direction.getOffsetX();
-            private final int field_61956 = direction.getOffsetY();
-            private final int field_61957 = direction.getOffsetZ();
-            private final int field_61958 = direction2.getOffsetX();
-            private final int field_61959 = direction2.getOffsetY();
-            private final int field_61960 = direction2.getOffsetZ();
-            private final int field_61961 = direction3.getOffsetX();
-            private final int field_61962 = direction3.getOffsetY();
-            private final int field_61963 = direction3.getOffsetZ();
+            private final BlockPos.Mutable pos = new BlockPos.Mutable();
+            private int deltaAxis1;
+            private int deltaAxis2;
+            private int deltaAxis3;
+            private boolean done;
+            private final int axis1x = direction.getOffsetX();
+            private final int axis1y = direction.getOffsetY();
+            private final int axis1z = direction.getOffsetZ();
+            private final int axis2x = direction2.getOffsetX();
+            private final int axis2y = direction2.getOffsetY();
+            private final int axis2z = direction2.getOffsetZ();
+            private final int axis3x = direction3.getOffsetX();
+            private final int axis3y = direction3.getOffsetY();
+            private final int axis3z = direction3.getOffsetZ();
 
             protected BlockPos computeNext() {
-                if (this.field_61954) {
+                if (this.done) {
                     return this.endOfData();
                 }
 
-                this.field_61950
+                this.pos
                     .set(
-                        x + this.field_61955 * this.field_61951 + this.field_61958 * this.field_61952 + this.field_61961 * this.field_61953,
-                        y + this.field_61956 * this.field_61951 + this.field_61959 * this.field_61952 + this.field_61962 * this.field_61953,
-                        z + this.field_61957 * this.field_61951 + this.field_61960 * this.field_61952 + this.field_61963 * this.field_61953
+                        r + this.axis1x * this.deltaAxis1 + this.axis2x * this.deltaAxis2 + this.axis3x * this.deltaAxis3,
+                        s + this.axis1y * this.deltaAxis1 + this.axis2y * this.deltaAxis2 + this.axis3y * this.deltaAxis3,
+                        t + this.axis1z * this.deltaAxis1 + this.axis2z * this.deltaAxis2 + this.axis3z * this.deltaAxis3
                     );
-                if (this.field_61953 < cb) {
-                    this.field_61953++;
-                } else if (this.field_61952 < bb) {
-                    this.field_61952++;
-                    this.field_61953 = 0;
-                } else if (this.field_61951 < ab) {
-                    this.field_61951++;
-                    this.field_61953 = 0;
-                    this.field_61952 = 0;
+                if (this.deltaAxis3 < w) {
+                    this.deltaAxis3++;
+                } else if (this.deltaAxis2 < v) {
+                    this.deltaAxis2++;
+                    this.deltaAxis3 = 0;
+                } else if (this.deltaAxis1 < u) {
+                    this.deltaAxis1++;
+                    this.deltaAxis3 = 0;
+                    this.deltaAxis2 = 0;
                 } else {
-                    this.field_61954 = true;
+                    this.done = true;
                 }
 
-                return this.field_61950;
+                return this.pos;
             }
         };
     }

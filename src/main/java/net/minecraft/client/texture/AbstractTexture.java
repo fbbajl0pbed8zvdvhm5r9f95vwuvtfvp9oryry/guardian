@@ -1,5 +1,6 @@
 package net.minecraft.client.texture;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -7,6 +8,7 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.GpuSampler;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
@@ -14,30 +16,7 @@ public abstract class AbstractTexture implements AutoCloseable {
     protected GpuTexture glTexture;
     @Nullable
     protected GpuTextureView glTextureView;
-
-    public void setClamp(boolean clamp) {
-        if (this.glTexture == null) {
-            throw new IllegalStateException("Texture does not exist, can't change its clamp before something initializes it");
-        }
-
-        this.glTexture.setAddressMode(clamp ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT);
-    }
-
-    public void setFilter(boolean bilinear, boolean mipmap) {
-        if (this.glTexture == null) {
-            throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
-        }
-
-        this.glTexture.setTextureFilter(bilinear ? FilterMode.LINEAR : FilterMode.NEAREST, mipmap);
-    }
-
-    public void setUseMipmaps(boolean useMipmaps) {
-        if (this.glTexture == null) {
-            throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
-        }
-
-        this.glTexture.setUseMipmaps(useMipmaps);
-    }
+    protected GpuSampler field_63613 = RenderSystem.getSamplerCache().get(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR);
 
     @Override
     public void close() {
@@ -66,6 +45,10 @@ public abstract class AbstractTexture implements AutoCloseable {
         } else {
             return this.glTextureView;
         }
+    }
+
+    public GpuSampler method_75484() {
+        return this.field_63613;
     }
 }
 

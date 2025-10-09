@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
@@ -12,6 +11,7 @@ import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.Variants;
@@ -84,7 +84,7 @@ import net.minecraft.world.event.GameEvent;
 public class WolfEntity extends TameableEntity implements Angerable {
     private static final TrackedData<Boolean> BEGGING = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> COLLAR_COLOR = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Integer> ANGER_TIME = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Long> ANGER_END_TIME = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.LONG);
     private static final TrackedData<RegistryEntry<WolfVariant>> VARIANT = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.WOLF_VARIANT);
     private static final TrackedData<RegistryEntry<WolfSoundVariant>> SOUND_VARIANT = DataTracker.registerData(
         WolfEntity.class, TrackedDataHandlerRegistry.WOLF_SOUND_VARIANT
@@ -106,7 +106,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
     private float lastShakeProgress;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
     @Nullable
-    private UUID angryAt;
+    private LazyEntityReference<LivingEntity> angryAt;
 
     public WolfEntity(EntityType<? extends WolfEntity> entityType, World world) {
         super(entityType, world);
@@ -215,7 +215,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
         builder.add(SOUND_VARIANT, registry.getOptional(WolfSoundVariants.CLASSIC).or(registry::getDefaultEntry).orElseThrow());
         builder.add(BEGGING, false);
         builder.add(COLLAR_COLOR, DEFAULT_COLLAR_COLOR.getIndex());
-        builder.add(ANGER_TIME, 0);
+        builder.add(ANGER_END_TIME, -1L);
     }
 
     @Override
@@ -568,28 +568,28 @@ public class WolfEntity extends TameableEntity implements Angerable {
     }
 
     @Override
-    public int getAngerTime() {
-        return this.dataTracker.get(ANGER_TIME);
+    public long getAngerEndTime() {
+        return this.dataTracker.get(ANGER_END_TIME);
     }
 
     @Override
-    public void setAngerTime(int angerTime) {
-        this.dataTracker.set(ANGER_TIME, angerTime);
+    public void setAngerEndTime(long angerEndTime) {
+        this.dataTracker.set(ANGER_END_TIME, angerEndTime);
     }
 
     @Override
     public void chooseRandomAngerTime() {
-        this.setAngerTime(ANGER_TIME_RANGE.get(this.random));
+        this.setAngerDuration(ANGER_TIME_RANGE.get(this.random));
     }
 
     @Nullable
     @Override
-    public UUID getAngryAt() {
+    public LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 
     @Override
-    public void setAngryAt(@Nullable UUID angryAt) {
+    public void setAngryAt(@Nullable LazyEntityReference<LivingEntity> angryAt) {
         this.angryAt = angryAt;
     }
 

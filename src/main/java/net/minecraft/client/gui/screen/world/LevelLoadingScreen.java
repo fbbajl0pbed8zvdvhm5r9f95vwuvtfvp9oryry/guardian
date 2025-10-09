@@ -5,15 +5,16 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.render.block.entity.AbstractEndPortalBlockEntityRenderer;
+import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.texture.TextureSetup;
@@ -130,7 +131,7 @@ public class LevelLoadingScreen extends Screen {
         int k = j * i - chunkGap;
         int l = centerX - k / 2;
         int m = centerY - k / 2;
-        if (SharedConstants.CHUNKS) {
+        if (MinecraftClient.getInstance().debugHudEntryList.isEntryVisible(DebugHudEntries.VISUALIZE_CHUNKS_ON_SERVER)) {
             int n = i / 2 + 1;
             context.fill(centerX - n, centerY - n, centerX + n, centerY + n, Colors.RED);
         }
@@ -155,9 +156,10 @@ public class LevelLoadingScreen extends Screen {
                 break;
             case END_PORTAL:
                 TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
+                AbstractTexture abstractTexture = textureManager.getTexture(AbstractEndPortalBlockEntityRenderer.SKY_TEXTURE);
+                AbstractTexture abstractTexture2 = textureManager.getTexture(AbstractEndPortalBlockEntityRenderer.PORTAL_TEXTURE);
                 TextureSetup textureSetup = TextureSetup.of(
-                    textureManager.getTexture(AbstractEndPortalBlockEntityRenderer.SKY_TEXTURE).getGlTextureView(),
-                    textureManager.getTexture(AbstractEndPortalBlockEntityRenderer.PORTAL_TEXTURE).getGlTextureView()
+                    abstractTexture.getGlTextureView(), abstractTexture.method_75484(), abstractTexture2.getGlTextureView(), abstractTexture2.method_75484()
                 );
                 context.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
                 break;

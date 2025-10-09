@@ -161,11 +161,11 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
                 return ActionResult.PASS;
             }
 
+            PlayerInventory playerInventory = player.getInventory();
             if (world.isClient()) {
-                return ActionResult.SUCCESS;
+                return playerInventory.getSelectedStack().isEmpty() ? ActionResult.PASS : ActionResult.SUCCESS;
             }
 
-            PlayerInventory playerInventory = player.getInventory();
             if (!state.get(POWERED)) {
                 boolean bl = swapSingleStack(stack, player, shelfBlockEntity, optionalInt.getAsInt(), playerInventory);
                 if (bl) {

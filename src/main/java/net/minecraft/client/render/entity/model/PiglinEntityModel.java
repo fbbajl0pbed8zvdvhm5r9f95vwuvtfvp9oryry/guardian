@@ -115,12 +115,12 @@ public class PiglinEntityModel extends PiglinBaseEntityModel<PiglinEntityRenderS
         }
     }
 
-    protected void animateArms(PiglinEntityRenderState piglinEntityRenderState, float f) {
-        float g = piglinEntityRenderState.handSwingProgress;
-        if (g > 0.0F && piglinEntityRenderState.activity == PiglinActivity.ATTACKING_WITH_MELEE_WEAPON) {
-            ArmPosing.meleeAttack(this.rightArm, this.leftArm, piglinEntityRenderState.mainArm, g, piglinEntityRenderState.age);
+    protected void animateArms(PiglinEntityRenderState piglinEntityRenderState) {
+        float f = piglinEntityRenderState.handSwingProgress;
+        if (f > 0.0F && piglinEntityRenderState.activity == PiglinActivity.ATTACKING_WITH_MELEE_WEAPON) {
+            ArmPosing.meleeAttack(this.rightArm, this.leftArm, piglinEntityRenderState.mainArm, f, piglinEntityRenderState.age);
         } else {
-            super.animateArms(piglinEntityRenderState, f);
+            super.animateArms(piglinEntityRenderState);
         }
     }
 

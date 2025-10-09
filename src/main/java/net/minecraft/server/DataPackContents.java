@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.command.CommandRegistryAccess;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.registry.CombinedDynamicRegistries;
 import net.minecraft.registry.Registry;
@@ -43,14 +44,14 @@ public class DataPackContents {
         FeatureSet enabledFeatures,
         CommandManager.RegistrationEnvironment environment,
         List<Registry.PendingTagLoad<?>> pendingTagLoads,
-        int functionPermissionLevel
+        PermissionPredicate permissions
     ) {
         this.reloadableRegistries = new ReloadableRegistries.Lookup(dynamicRegistries.getCombinedRegistryManager());
         this.pendingTagLoads = pendingTagLoads;
         this.recipeManager = new ServerRecipeManager(registries);
         this.commandManager = new CommandManager(environment, CommandRegistryAccess.of(registries, enabledFeatures));
         this.serverAdvancementLoader = new ServerAdvancementLoader(registries);
-        this.functionLoader = new FunctionLoader(functionPermissionLevel, this.commandManager.getDispatcher());
+        this.functionLoader = new FunctionLoader(permissions, this.commandManager.getDispatcher());
     }
 
     /**
@@ -103,7 +104,7 @@ public class DataPackContents {
         List<Registry.PendingTagLoad<?>> pendingTagLoads,
         FeatureSet enabledFeatures,
         CommandManager.RegistrationEnvironment environment,
-        int functionPermissionLevel,
+        PermissionPredicate permissions,
         Executor prepareExecutor,
         Executor applyExecutor
     ) {
@@ -111,7 +112,7 @@ public class DataPackContents {
             .thenCompose(
                 reloadResult -> {
                     DataPackContents dataPackContents = new DataPackContents(
-                        reloadResult.layers(), reloadResult.lookupWithUpdatedTags(), enabledFeatures, environment, pendingTagLoads, functionPermissionLevel
+                        reloadResult.layers(), reloadResult.lookupWithUpdatedTags(), enabledFeatures, environment, pendingTagLoads, permissions
                     );
                     return SimpleResourceReload.start(
                             resourceManager, dataPackContents.getContents(), prepareExecutor, applyExecutor, COMPLETED_UNIT, LOGGER.isDebugEnabled()

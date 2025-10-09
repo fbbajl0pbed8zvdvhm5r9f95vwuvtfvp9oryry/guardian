@@ -31,9 +31,9 @@ public record MobSpawnerEntry(NbtCompound entity, Optional<MobSpawnerEntry.Custo
     }
 
     public MobSpawnerEntry {
-        Optional<Identifier> optional3 = entity.get("id", Identifier.CODEC);
-        if (optional3.isPresent()) {
-            entity.put("id", Identifier.CODEC, optional3.get());
+        Optional<Identifier> optional = entity.get("id", Identifier.CODEC);
+        if (optional.isPresent()) {
+            entity.put("id", Identifier.CODEC, optional.get());
         } else {
             entity.remove("id");
         }

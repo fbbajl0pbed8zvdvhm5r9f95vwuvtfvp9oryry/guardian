@@ -4,6 +4,8 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
@@ -14,6 +16,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.annotation.DeobfuscateClass;
 
@@ -22,17 +25,29 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 public interface GpuDevice {
     CommandEncoder createCommandEncoder();
 
-    GpuTexture createTexture(@Nullable Supplier<String> labelGetter, int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels);
+    GpuSampler createSampler(AddressMode addressMode, AddressMode addressMode2, FilterMode filterMode, FilterMode filterMode2);
 
-    GpuTexture createTexture(@Nullable String label, int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels);
+    GpuTexture createTexture(
+        @Nullable Supplier<String> labelGetter,
+        @GpuTexture.class_12115 int usage,
+        TextureFormat format,
+        int width,
+        int height,
+        int depthOrLayers,
+        int mipLevels
+    );
+
+    GpuTexture createTexture(
+        @Nullable String label, @GpuTexture.class_12115 int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
+    );
 
     GpuTextureView createTextureView(GpuTexture texture);
 
     GpuTextureView createTextureView(GpuTexture texture, int baseMipLevel, int mipLevels);
 
-    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, int usage, int size);
+    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.class_12113 int usage, int size);
 
-    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, int usage, ByteBuffer data);
+    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.class_12113 int usage, ByteBuffer data);
 
     String getImplementationInformation();
 

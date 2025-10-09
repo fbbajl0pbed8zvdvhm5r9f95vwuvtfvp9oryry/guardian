@@ -86,7 +86,7 @@ public class ItemRenderer {
     }
 
     private static boolean useTransparentGlint(RenderLayer renderLayer) {
-        return MinecraftClient.isFabulousGraphicsOrBetter() && renderLayer == TexturedRenderLayers.getItemEntityTranslucentCull();
+        return MinecraftClient.usesImprovedTransparency() && renderLayer == TexturedRenderLayers.getItemEntityTranslucentCull();
     }
 
     private static int getTint(int[] tints, int index) {

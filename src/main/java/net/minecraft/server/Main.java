@@ -247,8 +247,8 @@ public class Main {
             };
             thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
             Runtime.getRuntime().addShutdownHook(thread);
-        } catch (Exception exception4) {
-            LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", exception4);
+        } catch (Throwable throwable) {
+            LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", throwable);
         }
     }
 

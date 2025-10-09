@@ -104,7 +104,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                     RealmsClient realmsClient = RealmsClient.create();
 
                     try {
-                        List<Backup> list = realmsClient.backupsFor(RealmsBackupScreen.this.serverData.id).backups;
+                        List<Backup> list = realmsClient.backupsFor(RealmsBackupScreen.this.serverData.id).backups();
                         RealmsBackupScreen.this.client
                             .execute(
                                 () -> {
@@ -241,7 +241,7 @@ public class RealmsBackupScreen extends RealmsScreen {
             if (metadataKey.contains("uploaded")) {
                 String string = DateFormat.getDateTimeInstance(3, 3).format(this.mBackup.lastModifiedDate);
                 this.mBackup.changeList.put(metadataKey, string);
-                this.mBackup.setUploadedVersion(true);
+                this.mBackup.uploadedVersion = true;
             } else {
                 this.mBackup.changeList.put(metadataKey, this.mBackup.metadata.get(metadataKey));
             }
@@ -288,7 +288,7 @@ public class RealmsBackupScreen extends RealmsScreen {
             int i = this.getContentMiddleY();
             int j = i - 9 - 2;
             int k = i + 2;
-            int l = this.mBackup.isUploadedVersion() ? RealmsScreen.GREEN : Colors.WHITE;
+            int l = this.mBackup.uploadedVersion ? RealmsScreen.GREEN : Colors.WHITE;
             context.drawTextWithShadow(
                 RealmsBackupScreen.this.textRenderer,
                 Text.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentation(this.mBackup.lastModifiedDate)),

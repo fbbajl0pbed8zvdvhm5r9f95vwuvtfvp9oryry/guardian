@@ -44,7 +44,7 @@ public class NoPenaltyTargeting {
         Vec3d vec3d = end.subtract(entity.getX(), entity.getY(), entity.getZ());
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
         return FuzzyPositions.guessBestPathTarget(entity, () -> {
-            BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), horizontalRange, verticalRange, 0, vec3d.x, vec3d.z, angleRange);
+            BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), 0.0, horizontalRange, verticalRange, 0, vec3d.x, vec3d.z, angleRange);
             return blockPos == null ? null : tryMake(entity, horizontalRange, bl, blockPos);
         });
     }
@@ -64,7 +64,7 @@ public class NoPenaltyTargeting {
         Vec3d vec3d = entity.getEntityPos().subtract(start);
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
         return FuzzyPositions.guessBestPathTarget(entity, () -> {
-            BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), horizontalRange, verticalRange, 0, vec3d.x, vec3d.z, (float) (Math.PI / 2));
+            BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), 0.0, horizontalRange, verticalRange, 0, vec3d.x, vec3d.z, (float) (Math.PI / 2));
             return blockPos == null ? null : tryMake(entity, horizontalRange, bl, blockPos);
         });
     }

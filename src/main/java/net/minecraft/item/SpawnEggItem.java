@@ -10,6 +10,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FluidBlock;
 import net.minecraft.block.entity.Spawner;
+import net.minecraft.command.DefaultPermissions;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -62,7 +63,7 @@ public class SpawnEggItem extends Item {
                     return ActionResult.FAIL;
                 }
 
-                if (!serverWorld.getServer().areSpawnerBlocksEnabled()) {
+                if (!serverWorld.areSpawnerBlocksEnabled()) {
                     if (context.getPlayer() instanceof ServerPlayerEntity serverPlayerEntity) {
                         serverPlayerEntity.sendMessage(Text.translatable("advMode.notEnabled.spawner"));
                     }
@@ -196,7 +197,7 @@ public class SpawnEggItem extends Item {
 
     @Override
     public boolean shouldShowOperatorBlockWarnings(ItemStack stack, @Nullable PlayerEntity player) {
-        if (player != null && player.getPermissionLevel() >= 2) {
+        if (player != null && player.getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS)) {
             TypedEntityData<EntityType<?>> typedEntityData = stack.get(DataComponentTypes.ENTITY_DATA);
             if (typedEntityData != null) {
                 return typedEntityData.getType().canPotentiallyExecuteCommands();

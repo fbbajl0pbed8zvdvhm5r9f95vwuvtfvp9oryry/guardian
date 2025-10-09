@@ -75,7 +75,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
-import net.minecraft.util.CubicSampler;
 import net.minecraft.util.CuboidBlockIterator;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.Pool;
@@ -92,6 +91,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.ScopedProfiler;
+import net.minecraft.util.profiling.jfr.FlightProfiler;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.EntityList;
@@ -179,7 +179,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         return this.blockEntities;
     }
 
-    public void handleBlockUpdate(BlockPos pos, BlockState state, int flags) {
+    public void handleBlockUpdate(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
         if (!this.pendingUpdateManager.hasPendingUpdate(pos, state)) {
             super.setBlockState(pos, state, flags, 512);
         }
@@ -201,7 +201,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     @Override
-    public boolean setBlockState(BlockPos pos, BlockState state, int flags, int maxUpdateDepth) {
+    public boolean setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags, int maxUpdateDepth) {
         if (this.pendingUpdateManager.hasPendingSequence()) {
             BlockState blockState = this.getBlockState(pos);
             boolean bl = super.setBlockState(pos, state, flags, maxUpdateDepth);
@@ -305,6 +305,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("blocks")) {
             this.chunkManager.tick(shouldKeepTicking, true);
         }
+
+        FlightProfiler.INSTANCE.onClientFps(this.client.getCurrentFps());
     }
 
     private void tickTime() {
@@ -484,7 +486,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
                     config -> {
                         if (config.shouldAddParticle(this.random)) {
                             this.addParticleClient(
-                                config.getParticle(),
+                                config.options(),
                                 pos.getX() + this.random.nextDouble(),
                                 pos.getY() + this.random.nextDouble(),
                                 pos.getZ() + this.random.nextDouble(),
@@ -585,7 +587,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     private void playSound(double x, double y, double z, SoundEvent event, SoundCategory category, float volume, float pitch, boolean useDistance, long seed) {
-        double d = this.client.gameRenderer.getCamera().getPos().squaredDistanceTo(x, y, z);
+        double d = this.client.gameRenderer.getCamera().getCameraPos().squaredDistanceTo(x, y, z);
         PositionedSoundInstance positionedSoundInstance = new PositionedSoundInstance(event, category, volume, pitch, Random.create(seed), x, y, z);
         if (useDistance && d > 100.0) {
             double e = Math.sqrt(d) / 40.0;
@@ -734,7 +736,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
             ParticlesMode particlesMode = this.getParticlesMode(bl2);
             if (bl) {
                 this.client.particleManager.addParticle(particleEffect, d, e, f, g, h, i);
-            } else if (!(camera.getPos().squaredDistanceTo(d, e, f) > 1024.0)) {
+            } else if (!(camera.getCameraPos().squaredDistanceTo(d, e, f) > 1024.0)) {
                 if (particlesMode != ParticlesMode.MINIMAL) {
                     this.client.particleManager.addParticle(particleEffect, d, e, f, g, h, i);
                 }
@@ -788,14 +790,13 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         return g * 0.8F + 0.2F;
     }
 
-    public int getSkyColor(Vec3d cameraPos, float tickProgress) {
+    public int getSkyColor(Camera camera, float tickProgress) {
         float f = this.getSkyAngle(tickProgress);
-        Vec3d vec3d = cameraPos.subtract(2.0, 2.0, 2.0).multiply(0.25);
-        Vec3d vec3d2 = CubicSampler.sampleColor(vec3d, (x, y, z) -> Vec3d.unpackRgb(this.getBiomeAccess().getBiomeForNoiseGen(x, y, z).value().getSkyColor()));
+        Vec3d vec3d = camera.method_75304().method_75042(registryEntry -> Vec3d.unpackRgb(registryEntry.value().getSkyColor()));
         float g = MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         g = MathHelper.clamp(g, 0.0F, 1.0F);
-        vec3d2 = vec3d2.multiply(g);
-        int i = ColorHelper.getArgb(vec3d2);
+        vec3d = vec3d.multiply(g);
+        int i = ColorHelper.getArgb(vec3d);
         float h = this.getRainGradient(tickProgress);
         if (h > 0.0F) {
             float j = 0.6F;
@@ -840,7 +841,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
             i = ColorHelper.lerp(k * 0.95F, i, l);
         }
 
-        return i;
+        return ColorHelper.withAlpha(0.8F, i);
     }
 
     public float getStarBrightness(float tickProgress) {

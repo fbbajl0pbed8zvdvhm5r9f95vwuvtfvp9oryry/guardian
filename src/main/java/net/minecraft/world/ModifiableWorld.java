@@ -1,6 +1,7 @@
 package net.minecraft.world;
 
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
@@ -24,7 +25,7 @@ public interface ModifiableWorld {
      * @param flags the bitwise flag combination, as described above
      * @param maxUpdateDepth the limit for the cascading block updates
      */
-    boolean setBlockState(BlockPos pos, BlockState state, int flags, int maxUpdateDepth);
+    boolean setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags, int maxUpdateDepth);
 
     /**
      * Updates the block state at a position, calling appropriate callbacks.
@@ -52,7 +53,7 @@ public interface ModifiableWorld {
      * @param state the block state to set
      * @param flags the bitwise flag combination, as described above
      */
-    default boolean setBlockState(BlockPos pos, BlockState state, int flags) {
+    default boolean setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
         return this.setBlockState(pos, state, flags, 512);
     }
 

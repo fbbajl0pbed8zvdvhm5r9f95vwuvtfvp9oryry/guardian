@@ -93,8 +93,6 @@ public class FogRenderer implements AutoCloseable {
                 if (fogModifier2 == null && fogModifier3.isDarknessModifier()) {
                     fogModifier2 = fogModifier3;
                 }
-            } else {
-                fogModifier3.onSkipped();
             }
         }
 
@@ -102,9 +100,9 @@ public class FogRenderer implements AutoCloseable {
             throw new IllegalStateException("No color source environment found");
         }
 
-        int i = fogModifier.getFogColor(world, camera, viewDistance, skyDarkness);
+        int i = fogModifier.getFogColor(world, camera, viewDistance, tickProgress);
         float f = world.getLevelProperties().getVoidDarknessRange();
-        float g = MathHelper.clamp((f + world.getBottomY() - (float)camera.getPos().y) / f, 0.0F, 1.0F);
+        float g = MathHelper.clamp((f + world.getBottomY() - (float)camera.getCameraPos().y) / f, 0.0F, 1.0F);
         if (fogModifier2 != null) {
             LivingEntity livingEntity = (LivingEntity)entity;
             g = fogModifier2.applyDarknessModifier(livingEntity, g, tickProgress);
@@ -165,7 +163,7 @@ public class FogRenderer implements AutoCloseable {
 
         for (FogModifier fogModifier : FOG_MODIFIERS) {
             if (fogModifier.shouldApply(cameraSubmersionType, entity)) {
-                fogModifier.applyStartEndModifier(fogData, entity, camera.getBlockPos(), world, g, tickCounter);
+                fogModifier.applyStartEndModifier(fogData, camera, world, g, tickCounter);
                 break;
             }
         }

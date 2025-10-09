@@ -2,8 +2,6 @@ package net.minecraft.client.gl;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.util.List;
@@ -27,10 +25,6 @@ public class WindowFramebuffer extends Framebuffer {
     private void init(int width, int height) {
         WindowFramebuffer.Size size = this.findSuitableSize(width, height);
         if (this.colorAttachment != null && this.depthAttachment != null) {
-            this.colorAttachment.setTextureFilter(FilterMode.NEAREST, false);
-            this.colorAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            this.colorAttachment.setTextureFilter(FilterMode.NEAREST, false);
-            this.colorAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             this.textureWidth = size.width;
             this.textureHeight = size.height;
         } else {

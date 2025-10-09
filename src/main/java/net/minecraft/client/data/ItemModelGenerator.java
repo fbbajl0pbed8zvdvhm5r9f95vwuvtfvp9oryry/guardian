@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.item.ItemAsset;
 import net.minecraft.client.render.item.model.BundleSelectedItemModel;
 import net.minecraft.client.render.item.model.ItemModel;
 import net.minecraft.client.render.item.model.RangeDispatchItemModel;
@@ -340,6 +341,14 @@ public class ItemModelGenerator {
         this.output.accept(item, createModelWithInHandVariant(unbaked, unbaked4));
     }
 
+    private void registerSpear(Item item) {
+        ItemModel.Unbaked unbaked = ItemModels.basic(this.upload(item, Models.GENERATED));
+        ItemModel.Unbaked unbaked2 = ItemModels.basic(
+            Models.SPEAR_IN_HAND.upload(item, TextureMap.layer0(TextureMap.getSubId(item, "_in_hand")), this.modelCollector)
+        );
+        this.output.accept(item, createModelWithInHandVariant(unbaked, unbaked2), new ItemAsset.Properties(true, false, 1.9F));
+    }
+
     private void registerPotionTinted(Item item, Identifier model) {
         this.output.accept(item, ItemModels.tinted(model, new PotionTintSource()));
     }
@@ -436,6 +445,7 @@ public class ItemModelGenerator {
         this.register(Items.COPPER_SHOVEL, Models.HANDHELD);
         this.register(Items.COPPER_SWORD, Models.HANDHELD);
         this.register(Items.COPPER_HORSE_ARMOR, Models.GENERATED);
+        this.register(Items.COPPER_NAUTILUS_ARMOR, Models.GENERATED);
         this.register(Items.CREEPER_BANNER_PATTERN, Models.GENERATED);
         this.register(Items.CYAN_DYE, Models.GENERATED);
         this.register(Items.DARK_OAK_BOAT, Models.GENERATED);
@@ -444,6 +454,7 @@ public class ItemModelGenerator {
         this.register(Items.DIAMOND_AXE, Models.HANDHELD);
         this.register(Items.DIAMOND_HOE, Models.HANDHELD);
         this.register(Items.DIAMOND_HORSE_ARMOR, Models.GENERATED);
+        this.register(Items.DIAMOND_NAUTILUS_ARMOR, Models.GENERATED);
         this.register(Items.DIAMOND_PICKAXE, Models.HANDHELD);
         this.register(Items.DIAMOND_SHOVEL, Models.HANDHELD);
         this.register(Items.DIAMOND_SWORD, Models.HANDHELD);
@@ -481,6 +492,7 @@ public class ItemModelGenerator {
         this.register(Items.GOLDEN_CARROT, Models.GENERATED);
         this.register(Items.GOLDEN_HOE, Models.HANDHELD);
         this.register(Items.GOLDEN_HORSE_ARMOR, Models.GENERATED);
+        this.register(Items.GOLDEN_NAUTILUS_ARMOR, Models.GENERATED);
         this.register(Items.GOLDEN_PICKAXE, Models.HANDHELD);
         this.register(Items.GOLDEN_SHOVEL, Models.HANDHELD);
         this.register(Items.GOLDEN_SWORD, Models.HANDHELD);
@@ -499,6 +511,7 @@ public class ItemModelGenerator {
         this.register(Items.IRON_AXE, Models.HANDHELD);
         this.register(Items.IRON_HOE, Models.HANDHELD);
         this.register(Items.IRON_HORSE_ARMOR, Models.GENERATED);
+        this.register(Items.IRON_NAUTILUS_ARMOR, Models.GENERATED);
         this.register(Items.IRON_INGOT, Models.GENERATED);
         this.register(Items.IRON_NUGGET, Models.GENERATED);
         this.register(Items.IRON_PICKAXE, Models.HANDHELD);
@@ -558,6 +571,7 @@ public class ItemModelGenerator {
         this.register(Items.NETHERITE_SCRAP, Models.GENERATED);
         this.register(Items.NETHERITE_SHOVEL, Models.HANDHELD);
         this.register(Items.NETHERITE_SWORD, Models.HANDHELD);
+        this.register(Items.NETHERITE_NAUTILUS_ARMOR, Models.GENERATED);
         this.register(Items.NETHER_BRICK, Models.GENERATED);
         this.register(Items.RESIN_BRICK, Models.GENERATED);
         this.register(Items.NETHER_STAR, Models.GENERATED);
@@ -751,6 +765,13 @@ public class ItemModelGenerator {
         this.registerFishingRod(Items.FISHING_ROD);
         this.registerGoatHorn(Items.GOAT_HORN);
         this.registerShield(Items.SHIELD);
+        this.registerSpear(Items.WOODEN_SPEAR);
+        this.registerSpear(Items.STONE_SPEAR);
+        this.registerSpear(Items.COPPER_SPEAR);
+        this.registerSpear(Items.GOLDEN_SPEAR);
+        this.registerSpear(Items.IRON_SPEAR);
+        this.registerSpear(Items.DIAMOND_SPEAR);
+        this.registerSpear(Items.NETHERITE_SPEAR);
         this.registerTippedArrow(Items.TIPPED_ARROW);
         this.registerPotion(Items.POTION);
         this.registerPotion(Items.SPLASH_POTION);
@@ -794,6 +815,7 @@ public class ItemModelGenerator {
         this.register(Items.MAGMA_CUBE_SPAWN_EGG, Models.GENERATED);
         this.register(Items.MOOSHROOM_SPAWN_EGG, Models.GENERATED);
         this.register(Items.MULE_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.NAUTILUS_SPAWN_EGG, Models.GENERATED);
         this.register(Items.OCELOT_SPAWN_EGG, Models.GENERATED);
         this.register(Items.PANDA_SPAWN_EGG, Models.GENERATED);
         this.register(Items.PARROT_SPAWN_EGG, Models.GENERATED);
@@ -838,6 +860,7 @@ public class ItemModelGenerator {
         this.register(Items.ZOMBIE_HORSE_SPAWN_EGG, Models.GENERATED);
         this.register(Items.ZOMBIE_VILLAGER_SPAWN_EGG, Models.GENERATED);
         this.register(Items.ZOMBIFIED_PIGLIN_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.ZOMBIE_NAUTILUS_SPAWN_EGG, Models.GENERATED);
         this.register(Items.AIR);
         this.register(Items.AMETHYST_CLUSTER);
         this.register(Items.SMALL_AMETHYST_BUD);

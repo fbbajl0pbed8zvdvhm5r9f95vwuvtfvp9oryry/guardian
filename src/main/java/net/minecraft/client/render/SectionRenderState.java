@@ -4,6 +4,8 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.EnumMap;
 import java.util.List;
@@ -14,6 +16,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
+import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.gl.RenderPipelines;
 
 @Environment(EnvType.CLIENT)
@@ -28,6 +31,8 @@ public record SectionRenderState(
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         boolean bl = SharedConstants.HOTKEYS && minecraftClient.wireFrame;
         Framebuffer framebuffer = group.getFramebuffer();
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache()
+            .get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -39,7 +44,9 @@ public record SectionRenderState(
                     OptionalDouble.empty()
                 )) {
             RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.bindSampler("Sampler2", minecraftClient.gameRenderer.getLightmapTextureManager().getGlTextureView());
+            renderPass.bindTexture(
+                "Sampler2", minecraftClient.gameRenderer.getLightmapTextureManager().getGlTextureView(), RenderSystem.getSamplerCache().get(FilterMode.LINEAR)
+            );
 
             for (BlockRenderLayer blockRenderLayer : blockRenderLayers) {
                 List<RenderPass.RenderObject<GpuBufferSlice[]>> list = this.drawsPerLayer.get(blockRenderLayer);
@@ -49,7 +56,7 @@ public record SectionRenderState(
                     }
 
                     renderPass.setPipeline(bl ? RenderPipelines.WIREFRAME : blockRenderLayer.getPipeline());
-                    renderPass.bindSampler("Sampler0", blockRenderLayer.getTextureView());
+                    renderPass.bindTexture("Sampler0", blockRenderLayer.method_75424().getGlTextureView(), gpuSampler);
                     renderPass.drawMultipleIndexed(list, gpuBuffer, indexType, List.of("DynamicTransforms"), this.dynamicTransforms);
                 }
             }

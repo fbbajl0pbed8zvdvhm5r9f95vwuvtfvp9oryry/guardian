@@ -22,6 +22,9 @@ public class OutgoingRpcMethods {
     public static final RegistryEntry.Reference<OutgoingRpcMethod.Simple> SERVER_SAVED = OutgoingRpcMethod.createSimpleBuilder()
         .description("Server save completed")
         .buildAndRegisterVanilla("server/saved");
+    public static final RegistryEntry.Reference<OutgoingRpcMethod.Simple> SERVER_ACTIVITY = OutgoingRpcMethod.createSimpleBuilder()
+        .description("Server activity occurred. Rate limited to 1 notification per 30 seconds")
+        .buildAndRegisterVanilla("server/activity");
     public static final RegistryEntry.Reference<OutgoingRpcMethod.Notification<RpcPlayer>> PLAYER_JOINED = OutgoingRpcMethod.createNotificationBuilder(
             RpcPlayer.CODEC.codec()
         )

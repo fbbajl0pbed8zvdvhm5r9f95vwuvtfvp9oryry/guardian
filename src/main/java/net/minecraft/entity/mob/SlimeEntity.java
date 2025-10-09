@@ -274,13 +274,11 @@ public class SlimeEntity extends MobEntity implements Monster {
                 return canMobSpawn(type, world, spawnReason, pos, random);
             }
 
-            if (world.getBiome(pos).isIn(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS)
-                && pos.getY() > 50
-                && pos.getY() < 70
-                && random.nextFloat() < 0.5F
-                && random.nextFloat() < world.getMoonSize()
-                && world.getLightLevel(pos) <= random.nextInt(8)) {
-                return canMobSpawn(type, world, spawnReason, pos, random);
+            if (world.getBiome(pos).isIn(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS) && pos.getY() > 50 && pos.getY() < 70) {
+                float f = world.getMoonSize() * 0.5F;
+                if (random.nextFloat() < f && world.getLightLevel(pos) <= random.nextInt(8)) {
+                    return canMobSpawn(type, world, spawnReason, pos, random);
+                }
             }
 
             if (!(world instanceof StructureWorldAccess)) {

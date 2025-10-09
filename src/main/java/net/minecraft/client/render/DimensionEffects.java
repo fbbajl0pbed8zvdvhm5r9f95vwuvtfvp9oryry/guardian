@@ -23,12 +23,10 @@ public abstract class DimensionEffects {
     });
     private final DimensionEffects.SkyType skyType;
     private final boolean darkened;
-    private final boolean alternateSkyColor;
 
-    public DimensionEffects(DimensionEffects.SkyType skyType, boolean darkened, boolean alternateSkyColor) {
+    public DimensionEffects(DimensionEffects.SkyType skyType, boolean darkened) {
         this.skyType = skyType;
         this.darkened = darkened;
-        this.alternateSkyColor = alternateSkyColor;
     }
 
     public static DimensionEffects byDimensionType(DimensionType dimensionType) {
@@ -60,13 +58,13 @@ public abstract class DimensionEffects {
     }
 
     public boolean hasAlternateSkyColor() {
-        return this.alternateSkyColor;
+        return this.skyType == DimensionEffects.SkyType.END;
     }
 
     @Environment(EnvType.CLIENT)
     public static class End extends DimensionEffects {
         public End() {
-            super(DimensionEffects.SkyType.END, false, true);
+            super(DimensionEffects.SkyType.END, false);
         }
 
         @Override
@@ -83,7 +81,7 @@ public abstract class DimensionEffects {
     @Environment(EnvType.CLIENT)
     public static class Nether extends DimensionEffects {
         public Nether() {
-            super(DimensionEffects.SkyType.NONE, true, false);
+            super(DimensionEffects.SkyType.NONE, true);
         }
 
         @Override
@@ -102,7 +100,7 @@ public abstract class DimensionEffects {
         private static final float SUN_RISE_SET_THRESHOLD = 0.4F;
 
         public Overworld() {
-            super(DimensionEffects.SkyType.NORMAL, false, false);
+            super(DimensionEffects.SkyType.NORMAL, false);
         }
 
         @Override

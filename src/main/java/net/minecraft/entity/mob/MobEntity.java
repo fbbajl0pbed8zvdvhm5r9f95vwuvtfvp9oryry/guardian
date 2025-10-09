@@ -71,6 +71,7 @@ import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -488,6 +489,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Override
     public void tickMovement() {
         super.tickMovement();
+        if (this.getType().isIn(EntityTypeTags.BURN_IN_DAYLIGHT)) {
+            this.tickBurnInDaylight();
+        }
+
         Profiler profiler = Profilers.get();
         profiler.push("looting");
         if (this.getEntityWorld() instanceof ServerWorld serverWorld
@@ -509,6 +514,42 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
 
         profiler.pop();
+    }
+
+    protected EquipmentSlot getDaylightProtectionSlot() {
+        return EquipmentSlot.HEAD;
+    }
+
+    private void tickBurnInDaylight() {
+        if (this.isAlive() && this.isAffectedByDaylight()) {
+            EquipmentSlot equipmentSlot = this.getDaylightProtectionSlot();
+            ItemStack itemStack = this.getEquippedStack(equipmentSlot);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.isDamageable()) {
+                    Item item = itemStack.getItem();
+                    itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
+                    if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
+                        this.sendEquipmentBreakStatus(item, equipmentSlot);
+                        this.equipStack(equipmentSlot, ItemStack.EMPTY);
+                    }
+                }
+            } else {
+                this.setOnFireFor(8.0F);
+            }
+        }
+    }
+
+    private boolean isAffectedByDaylight() {
+        if (this.getEntityWorld().isDay() && !this.getEntityWorld().isClient()) {
+            float f = this.getBrightnessAtEyes();
+            BlockPos blockPos = BlockPos.ofFloored(this.getX(), this.getEyeY(), this.getZ());
+            boolean bl = this.isTouchingWaterOrRain() || this.inPowderSnow || this.wasInPowderSnow;
+            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.getEntityWorld().isSkyVisible(blockPos)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected Vec3i getItemPickUpRangeExpander() {
@@ -1392,21 +1433,15 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     public boolean tryAttack(ServerWorld world, Entity target) {
         float f = (float)this.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
         ItemStack itemStack = this.getWeaponStack();
-        DamageSource damageSource = Optional.ofNullable(itemStack.getItem().getDamageSource(this)).orElse(this.getDamageSources().mobAttack(this));
+        DamageSource damageSource = itemStack.getDamageSource(this, () -> this.getDamageSources().mobAttack(this));
         f = EnchantmentHelper.getDamage(world, itemStack, target, damageSource, f);
         f += itemStack.getItem().getBonusAttackDamage(target, f, damageSource);
+        Vec3d vec3d = target.getVelocity();
         boolean bl = target.damage(world, damageSource, f);
         if (bl) {
-            float g = this.getAttackKnockbackAgainst(target, damageSource);
-            if (g > 0.0F && target instanceof LivingEntity livingEntity) {
-                livingEntity.takeKnockback(
-                    g * 0.5F, MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)), -MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0))
-                );
-                this.setVelocity(this.getVelocity().multiply(0.6, 1.0, 0.6));
-            }
-
-            if (target instanceof LivingEntity livingEntity2) {
-                itemStack.postHit(livingEntity2, this);
+            this.knockbackTarget(target, this.getAttackKnockbackAgainst(target, damageSource), vec3d);
+            if (target instanceof LivingEntity livingEntity) {
+                itemStack.postHit(livingEntity, this);
             }
 
             EnchantmentHelper.onTargetDamaged(world, target, damageSource);
@@ -1414,23 +1449,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             this.playAttackSound();
         }
 
+        this.onAttack();
         return bl;
-    }
-
-    protected void playAttackSound() {
-    }
-
-    protected boolean isAffectedByDaylight() {
-        if (this.getEntityWorld().isDay() && !this.getEntityWorld().isClient()) {
-            float f = this.getBrightnessAtEyes();
-            BlockPos blockPos = BlockPos.ofFloored(this.getX(), this.getEyeY(), this.getZ());
-            boolean bl = this.isTouchingWaterOrRain() || this.inPowderSnow || this.wasInPowderSnow;
-            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.getEntityWorld().isSkyVisible(blockPos)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     @Override

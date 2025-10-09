@@ -445,6 +445,10 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
             f = 3.0F;
             i = 60;
             j = 3;
+        } else if (item.isOf(Items.RED_MUSHROOM)) {
+            f = 3.0F;
+            i = 0;
+            j = 3;
         } else if (item.isOf(Items.CARROT)) {
             f = 3.0F;
             i = 60;
@@ -821,6 +825,10 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         return !this.hasPassengers() && !this.hasVehicle() && this.isTame() && !this.isBaby() && this.getHealth() >= this.getMaxHealth() && this.isInLove();
     }
 
+    public boolean isControlledByMob() {
+        return false;
+    }
+
     @Nullable
     @Override
     public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
@@ -883,11 +891,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
                 this.updateAnger();
             }
 
-            if (strength >= 90) {
-                this.jumpStrength = 1.0F;
-            } else {
-                this.jumpStrength = 0.4F + 0.4F * strength / 90.0F;
-            }
+            this.jumpStrength = this.clampJumpStrength(strength);
         }
     }
 

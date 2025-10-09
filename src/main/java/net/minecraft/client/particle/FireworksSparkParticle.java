@@ -232,7 +232,7 @@ public class FireworksSparkParticle {
 
         private boolean isFar() {
             MinecraftClient minecraftClient = MinecraftClient.getInstance();
-            return minecraftClient.gameRenderer.getCamera().getPos().squaredDistanceTo(this.x, this.y, this.z) >= 256.0;
+            return minecraftClient.gameRenderer.getCamera().getCameraPos().squaredDistanceTo(this.x, this.y, this.z) >= 256.0;
         }
 
         private void addExplosionParticle(

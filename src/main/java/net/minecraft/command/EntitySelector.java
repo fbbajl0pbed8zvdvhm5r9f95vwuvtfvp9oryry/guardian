@@ -105,7 +105,7 @@ public class EntitySelector {
     }
 
     private void checkSourcePermission(ServerCommandSource source) throws CommandSyntaxException {
-        if (this.usesAt && !source.hasElevatedPermissions()) {
+        if (this.usesAt && !source.getPermissions().hasPermission(DefaultPermissions.ENTITY_SELECTORS)) {
             throw EntityArgumentType.NOT_ALLOWED_EXCEPTION.create();
         }
     }

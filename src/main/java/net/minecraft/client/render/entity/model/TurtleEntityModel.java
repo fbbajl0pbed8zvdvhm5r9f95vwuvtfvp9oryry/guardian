@@ -41,7 +41,7 @@ public class TurtleEntityModel extends QuadrupedEntityModel<TurtleEntityRenderSt
             EntityModelPartNames.BODY,
             ModelPartBuilder.create()
                 .uv(7, 37)
-                .cuboid("shell", -9.5F, 3.0F, -10.0F, 19.0F, 20.0F, 6.0F)
+                .cuboid(EntityModelPartNames.SHELL, -9.5F, 3.0F, -10.0F, 19.0F, 20.0F, 6.0F)
                 .uv(31, 1)
                 .cuboid("belly", -5.5F, 3.0F, -13.0F, 11.0F, 18.0F, 3.0F),
             ModelTransform.of(0.0F, 11.0F, -10.0F, (float) (Math.PI / 2), 0.0F, 0.0F)

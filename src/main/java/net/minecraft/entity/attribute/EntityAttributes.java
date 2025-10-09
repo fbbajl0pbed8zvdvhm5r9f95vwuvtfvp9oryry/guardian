@@ -6,6 +6,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
 public class EntityAttributes {
+    public static final double field_63297 = 4.0;
     public static final RegistryEntry<EntityAttribute> ARMOR = register(
         "armor", new ClampedEntityAttribute("attribute.name.armor", 0.0, 0.0, 30.0).setTracked(true)
     );

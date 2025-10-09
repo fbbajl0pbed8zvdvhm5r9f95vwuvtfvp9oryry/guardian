@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen;
 
 import com.mojang.text2speech.Narrator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -28,14 +27,13 @@ public class AccessibilityOnboardingScreen extends Screen {
     private static final int field_41838 = 4;
     private static final int field_41839 = 16;
     private static final float field_60459 = 1000.0F;
+    private static final int field_63528 = 374;
     private final LogoDrawer logoDrawer;
     private final GameOptions gameOptions;
     private final boolean isNarratorUsable;
     private boolean narratorPrompted;
     private float narratorPromptTimer;
     private final Runnable onClose;
-    @Nullable
-    private NarratedMultilineTextWidget textWidget;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, this.yMargin(), 33);
     private float fadeTime;
     private boolean fading = true;
@@ -53,8 +51,8 @@ public class AccessibilityOnboardingScreen extends Screen {
     public void init() {
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addBody(DirectionalLayoutWidget.vertical());
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter().margin(4);
-        this.textWidget = directionalLayoutWidget.add(
-            new NarratedMultilineTextWidget(this.width, this.title, this.textRenderer), positioner -> positioner.margin(8)
+        directionalLayoutWidget.add(
+            NarratedMultilineTextWidget.method_75352(this.title, this.textRenderer).method_75360(374).method_75359(), positioner -> positioner.margin(8)
         );
         if (this.gameOptions.getNarrator().createWidget(this.gameOptions) instanceof CyclingButtonWidget cyclingButtonWidget) {
             this.narratorToggleButton = cyclingButtonWidget;
@@ -79,10 +77,6 @@ public class AccessibilityOnboardingScreen extends Screen {
 
     @Override
     protected void refreshWidgetPositions() {
-        if (this.textWidget != null) {
-            this.textWidget.initMaxWidth(this.width);
-        }
-
         this.layout.refreshPositions();
     }
 

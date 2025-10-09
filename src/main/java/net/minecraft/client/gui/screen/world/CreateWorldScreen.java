@@ -51,6 +51,7 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.world.GeneratorOptionsFactory;
 import net.minecraft.client.world.GeneratorOptionsHolder;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.registry.CombinedDynamicRegistries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -516,7 +517,7 @@ public class CreateWorldScreen extends Screen {
 
     private static SaveLoading.ServerConfig createServerConfig(ResourcePackManager dataPackManager, DataConfiguration dataConfiguration) {
         SaveLoading.DataPacks dataPacks = new SaveLoading.DataPacks(dataPackManager, dataConfiguration, false, true);
-        return new SaveLoading.ServerConfig(dataPacks, CommandManager.RegistrationEnvironment.INTEGRATED, 2);
+        return new SaveLoading.ServerConfig(dataPacks, CommandManager.RegistrationEnvironment.INTEGRATED, LeveledPermissionPredicate.GAMEMASTERS);
     }
 
     private void clearDataPackTempDir() {
@@ -642,7 +643,7 @@ public class CreateWorldScreen extends Screen {
                 adder.copyPositioner().alignHorizontalCenter()
             );
             CyclingButtonWidget<WorldCreator.Mode> cyclingButtonWidget = adder.add(
-                CyclingButtonWidget.<WorldCreator.Mode>builder(value -> value.name)
+                CyclingButtonWidget.<WorldCreator.Mode>builder(value -> value.name, CreateWorldScreen.this.worldCreator.getGameMode())
                     .values(WorldCreator.Mode.SURVIVAL, WorldCreator.Mode.HARDCORE, WorldCreator.Mode.CREATIVE)
                     .build(0, 0, 210, 20, CreateWorldScreen.GAME_MODE_TEXT, (button, value) -> CreateWorldScreen.this.worldCreator.setGameMode(value)),
                 positioner
@@ -653,7 +654,7 @@ public class CreateWorldScreen extends Screen {
                 cyclingButtonWidget.setTooltip(Tooltip.of(creator.getGameMode().getInfo()));
             });
             CyclingButtonWidget<Difficulty> cyclingButtonWidget2 = adder.add(
-                CyclingButtonWidget.builder(Difficulty::getTranslatableName)
+                CyclingButtonWidget.builder(Difficulty::getTranslatableName, CreateWorldScreen.this.worldCreator.getDifficulty())
                     .values(Difficulty.values())
                     .build(0, 0, 210, 20, Text.translatable("options.difficulty"), (button, value) -> CreateWorldScreen.this.worldCreator.setDifficulty(value)),
                 positioner
@@ -664,7 +665,7 @@ public class CreateWorldScreen extends Screen {
                 cyclingButtonWidget2.setTooltip(Tooltip.of(CreateWorldScreen.this.worldCreator.getDifficulty().getInfo()));
             });
             CyclingButtonWidget<Boolean> cyclingButtonWidget3 = adder.add(
-                CyclingButtonWidget.onOffBuilder()
+                CyclingButtonWidget.onOffBuilder(CreateWorldScreen.this.worldCreator.areCheatsEnabled())
                     .tooltip(value -> Tooltip.of(CreateWorldScreen.ALLOW_COMMANDS_INFO_TEXT))
                     .build(0, 0, 210, 20, ALLOW_COMMANDS_TEXT, (button, value) -> CreateWorldScreen.this.worldCreator.setCheatsEnabled(value))
             );
@@ -750,7 +751,7 @@ public class CreateWorldScreen extends Screen {
             super(WORLD_TAB_TITLE_TEXT);
             GridWidget.Adder adder = this.grid.setColumnSpacing(10).setRowSpacing(8).createAdder(2);
             CyclingButtonWidget<WorldCreator.WorldType> cyclingButtonWidget = adder.add(
-                CyclingButtonWidget.builder(WorldCreator.WorldType::getName)
+                CyclingButtonWidget.builder(WorldCreator.WorldType::getName, CreateWorldScreen.this.worldCreator.getWorldType())
                     .values(this.getWorldTypes())
                     .narration(CreateWorldScreen.WorldTab::getWorldTypeNarrationMessage)
                     .build(

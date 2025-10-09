@@ -110,7 +110,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
 
                 if (blockEntity.creakingPuppet == null) {
                     if (blockState.get(CreakingHeartBlock.ACTIVE) == CreakingHeartState.AWAKE) {
-                        if (serverWorld.method_74962()) {
+                        if (serverWorld.shouldSpawnMonsters()) {
                             PlayerEntity playerEntity = world.getClosestPlayer(pos.getX(), pos.getY(), pos.getZ(), 32.0, false);
                             if (playerEntity != null) {
                                 CreakingEntity creakingEntity2 = spawnCreakingPuppet(serverWorld, blockEntity);

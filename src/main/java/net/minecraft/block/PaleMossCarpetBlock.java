@@ -61,11 +61,6 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
         this.shapeFunction = this.createShapeFunction();
     }
 
-    @Override
-    protected VoxelShape getCullingShape(BlockState state) {
-        return VoxelShapes.empty();
-    }
-
     public Function<BlockState, VoxelShape> createShapeFunction() {
         Map<Direction, VoxelShape> map = VoxelShapes.createHorizontalFacingShapeMap(Block.createCuboidZShape(16.0, 0.0, 10.0, 0.0, 1.0));
         Map<Direction, VoxelShape> map2 = VoxelShapes.createFacingShapeMap(Block.createCuboidZShape(16.0, 0.0, 1.0));
@@ -168,7 +163,7 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
         return updateState(this.getDefaultState(), ctx.getWorld(), ctx.getBlockPos(), true);
     }
 
-    public static void placeAt(WorldAccess world, BlockPos pos, Random random, int flags) {
+    public static void placeAt(WorldAccess world, BlockPos pos, Random random, @Block.SetBlockStateFlag int flags) {
         BlockState blockState = Blocks.PALE_MOSS_CARPET.getDefaultState();
         BlockState blockState2 = updateState(blockState, world, pos, true);
         world.setBlockState(pos, blockState2, flags);

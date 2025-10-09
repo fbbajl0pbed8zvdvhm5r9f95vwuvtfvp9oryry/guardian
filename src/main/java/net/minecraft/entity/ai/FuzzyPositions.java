@@ -33,14 +33,21 @@ public class FuzzyPositions {
      */
     @Nullable
     public static BlockPos localFuzz(
-        Random random, int horizontalRange, int verticalRange, int startHeight, double directionX, double directionZ, double angleRange
+        Random random,
+        double minHorizontalRange,
+        double maxHorizontalRange,
+        int verticalRange,
+        int startHeight,
+        double directionX,
+        double directionZ,
+        double angleRange
     ) {
         double d = MathHelper.atan2(directionZ, directionX) - (float) (Math.PI / 2);
         double e = d + (2.0F * random.nextFloat() - 1.0F) * angleRange;
-        double f = Math.sqrt(random.nextDouble()) * MathHelper.SQUARE_ROOT_OF_TWO * horizontalRange;
+        double f = MathHelper.lerp(Math.sqrt(random.nextDouble()), minHorizontalRange, maxHorizontalRange) * MathHelper.SQUARE_ROOT_OF_TWO;
         double g = -f * Math.sin(e);
         double h = f * Math.cos(e);
-        if (!(Math.abs(g) > horizontalRange) && !(Math.abs(h) > horizontalRange)) {
+        if (!(Math.abs(g) > maxHorizontalRange) && !(Math.abs(h) > maxHorizontalRange)) {
             int i = random.nextInt(2 * verticalRange + 1) - verticalRange + startHeight;
             return BlockPos.ofFloored(g, i, h);
         } else {
@@ -139,25 +146,25 @@ public class FuzzyPositions {
      * {@link net.minecraft.entity.mob.MobEntity#getPositionTarget() position target}
      * if it exists.
      */
-    public static BlockPos towardTarget(PathAwareEntity entity, int horizontalRange, Random random, BlockPos fuzz) {
-        int i = fuzz.getX();
-        int j = fuzz.getZ();
-        if (entity.hasPositionTarget() && horizontalRange > 1) {
+    public static BlockPos towardTarget(PathAwareEntity entity, double horizontalRange, Random random, BlockPos fuzz) {
+        double d = fuzz.getX();
+        double e = fuzz.getZ();
+        if (entity.hasPositionTarget() && horizontalRange > 1.0) {
             BlockPos blockPos = entity.getPositionTarget();
             if (entity.getX() > blockPos.getX()) {
-                i -= random.nextInt(horizontalRange / 2);
+                d -= random.nextDouble() * horizontalRange / 2.0;
             } else {
-                i += random.nextInt(horizontalRange / 2);
+                d += random.nextDouble() * horizontalRange / 2.0;
             }
 
             if (entity.getZ() > blockPos.getZ()) {
-                j -= random.nextInt(horizontalRange / 2);
+                e -= random.nextDouble() * horizontalRange / 2.0;
             } else {
-                j += random.nextInt(horizontalRange / 2);
+                e += random.nextDouble() * horizontalRange / 2.0;
             }
         }
 
-        return BlockPos.ofFloored(i + entity.getX(), fuzz.getY() + entity.getY(), j + entity.getZ());
+        return BlockPos.ofFloored(d + entity.getX(), fuzz.getY() + entity.getY(), e + entity.getZ());
     }
 }
 

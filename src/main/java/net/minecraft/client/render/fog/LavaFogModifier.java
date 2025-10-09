@@ -10,7 +10,6 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class LavaFogModifier extends FogModifier {
@@ -22,13 +21,11 @@ public class LavaFogModifier extends FogModifier {
     }
 
     @Override
-    public void applyStartEndModifier(
-        FogData data, Entity cameraEntity, BlockPos cameraPos, ClientWorld world, float viewDistance, RenderTickCounter tickCounter
-    ) {
-        if (cameraEntity.isSpectator()) {
+    public void applyStartEndModifier(FogData data, Camera camera, ClientWorld clientWorld, float f, RenderTickCounter renderTickCounter) {
+        if (camera.getFocusedEntity().isSpectator()) {
             data.environmentalStart = -8.0F;
-            data.environmentalEnd = viewDistance * 0.5F;
-        } else if (cameraEntity instanceof LivingEntity livingEntity && livingEntity.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
+            data.environmentalEnd = f * 0.5F;
+        } else if (camera.getFocusedEntity() instanceof LivingEntity livingEntity && livingEntity.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
             data.environmentalStart = 0.0F;
             data.environmentalEnd = 5.0F;
         } else {

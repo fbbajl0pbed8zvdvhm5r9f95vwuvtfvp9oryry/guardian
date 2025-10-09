@@ -400,7 +400,7 @@ public enum Direction implements StringIdentifiable {
         throw new IllegalArgumentException("No such direction: " + direction + " " + axis);
     }
 
-    public static ImmutableList<Direction.Axis> method_73163(Vec3d vec3d) {
+    public static ImmutableList<Direction.Axis> getCollisionOrder(Vec3d vec3d) {
         return Math.abs(vec3d.x) < Math.abs(vec3d.z) ? YZX : YXZ;
     }
 

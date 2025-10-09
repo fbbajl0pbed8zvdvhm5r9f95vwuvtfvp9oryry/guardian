@@ -45,10 +45,10 @@ public abstract class AbstractSkeletonEntityRenderer<T extends AbstractSkeletonE
         return skeletonEntityRenderState.shaking;
     }
 
-    protected BipedEntityModel.ArmPose getArmPose(AbstractSkeletonEntity abstractSkeletonEntity, Arm arm) {
+    protected BipedEntityModel.ArmPose getArmPose(T abstractSkeletonEntity, Arm arm) {
         return abstractSkeletonEntity.getMainArm() == arm && abstractSkeletonEntity.isAttacking() && abstractSkeletonEntity.getMainHandStack().isOf(Items.BOW)
             ? BipedEntityModel.ArmPose.BOW_AND_ARROW
-            : BipedEntityModel.ArmPose.EMPTY;
+            : super.getArmPose(abstractSkeletonEntity, arm);
     }
 }
 

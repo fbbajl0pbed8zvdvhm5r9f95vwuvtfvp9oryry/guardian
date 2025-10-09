@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
@@ -64,7 +65,7 @@ public class SetNameLootFunction extends ConditionalLootFunction {
         if (sourceEntity != null) {
             Entity entity = context.get(sourceEntity.getParameter());
             if (entity != null) {
-                ServerCommandSource serverCommandSource = entity.getCommandSource(context.getWorld()).withLevel(2);
+                ServerCommandSource serverCommandSource = entity.getCommandSource(context.getWorld()).withPermissions(LeveledPermissionPredicate.GAMEMASTERS);
                 return textComponent -> {
                     try {
                         return Texts.parse(serverCommandSource, textComponent, entity, 0);

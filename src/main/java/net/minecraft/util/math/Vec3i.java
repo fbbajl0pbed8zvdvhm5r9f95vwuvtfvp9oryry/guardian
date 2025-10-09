@@ -9,6 +9,7 @@ import javax.annotation.concurrent.Immutable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Util;
+import org.joml.Vector3i;
 
 /**
  * A vector composed of 3 integers.
@@ -149,6 +150,10 @@ public class Vec3i implements Comparable<Vec3i> {
         } else {
             return scale == 0 ? ZERO : new Vec3i(this.getX() * scale, this.getY() * scale, this.getZ() * scale);
         }
+    }
+
+    public Vec3i multiply(int scaleX, int scaleY, int scaleZ) {
+        return new Vec3i(this.getX() * scaleX, this.getY() * scaleY, this.getZ() * scaleZ);
     }
 
     /**
@@ -382,6 +387,10 @@ public class Vec3i implements Comparable<Vec3i> {
      */
     public int getComponentAlongAxis(Direction.Axis axis) {
         return axis.choose(this.x, this.y, this.z);
+    }
+
+    public Vector3i asVector3i() {
+        return new Vector3i(this.x, this.y, this.z);
     }
 
     @Override

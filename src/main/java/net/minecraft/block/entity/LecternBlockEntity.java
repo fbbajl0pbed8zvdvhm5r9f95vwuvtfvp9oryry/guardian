@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LecternBlock;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
@@ -192,7 +193,9 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedS
         }
 
         Vec3d vec3d = Vec3d.ofCenter(this.pos);
-        return new ServerCommandSource(CommandOutput.DUMMY, vec3d, Vec2f.ZERO, world, 2, string, text, world.getServer(), player);
+        return new ServerCommandSource(
+            CommandOutput.DUMMY, vec3d, Vec2f.ZERO, world, LeveledPermissionPredicate.GAMEMASTERS, string, text, world.getServer(), player
+        );
     }
 
     @Override

@@ -3,7 +3,6 @@ package net.minecraft.client.gui;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
@@ -15,6 +14,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.WoodType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.cursor.Cursor;
 import net.minecraft.client.gui.cursor.StandardCursors;
@@ -44,6 +44,7 @@ import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.item.KeyedItemRenderState;
 import net.minecraft.client.resource.metadata.GuiResourceMetadata;
+import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.Scaling;
 import net.minecraft.client.texture.Sprite;
@@ -95,7 +96,6 @@ public class DrawContext {
     private Cursor cursor = Cursor.DEFAULT;
     @Nullable
     private Runnable tooltipDrawer;
-    private final List<DrawContext.StrokedRectangle> strokedRectangles = new ArrayList<>();
 
     private DrawContext(MinecraftClient client, Matrix3x2fStack matrices, GuiRenderState state) {
         this.client = client;
@@ -208,8 +208,11 @@ public class DrawContext {
             );
     }
 
-    public void drawSelection(int x1, int y1, int x2, int y2) {
-        this.fill(RenderPipelines.GUI_INVERT, x1, y1, x2, y2, Colors.WHITE);
+    public void drawSelection(int x1, int y1, int x2, int y2, boolean bl) {
+        if (bl) {
+            this.fill(RenderPipelines.GUI_INVERT, x1, y1, x2, y2, Colors.WHITE);
+        }
+
         this.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, x1, y1, x2, y2, Colors.BLUE);
     }
 
@@ -276,8 +279,11 @@ public class DrawContext {
         this.drawText(textRenderer, text, x, y, color, true);
     }
 
-    public void drawStrokedRectangle(int x, int y, int width, int height, int color) {
-        this.strokedRectangles.add(new DrawContext.StrokedRectangle(x, y, width, height, color));
+    public void drawStrokedRectangle(int i, int y, int j, int k, int l) {
+        this.fill(i, y, i + j, y + 1, l);
+        this.fill(i, y + k - 1, i + j, y + k, l);
+        this.fill(i, y + 1, i + 1, y + k - 1, l);
+        this.fill(i + j - 1, y + 1, i + j, y + k - 1, l);
     }
 
     public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
@@ -547,10 +553,12 @@ public class DrawContext {
     ) {
         if (width > 0 && height > 0) {
             if (tileWidth > 0 && tileHeight > 0) {
-                GpuTextureView gpuTextureView = this.client.getTextureManager().getTexture(sprite.getAtlasId()).getGlTextureView();
+                AbstractTexture abstractTexture = this.client.getTextureManager().getTexture(sprite.getAtlasId());
+                GpuTextureView gpuTextureView = abstractTexture.getGlTextureView();
                 this.drawTiledTexturedQuad(
                     pipeline,
                     gpuTextureView,
+                    abstractTexture.method_75484(),
                     tileWidth,
                     tileHeight,
                     x,
@@ -656,28 +664,28 @@ public class DrawContext {
     }
 
     private void drawTexturedQuad(RenderPipeline pipeline, Identifier sprite, int x1, int x2, int y1, int y2, float u1, float u2, float v1, float v2, int color) {
-        GpuTextureView gpuTextureView = this.client.getTextureManager().getTexture(sprite).getGlTextureView();
-        this.drawTexturedQuad(pipeline, gpuTextureView, x1, y1, x2, y2, u1, u2, v1, v2, color);
+        AbstractTexture abstractTexture = this.client.getTextureManager().getTexture(sprite);
+        this.drawTexturedQuad(pipeline, abstractTexture.getGlTextureView(), abstractTexture.method_75484(), x1, y1, x2, y2, u1, u2, v1, v2, color);
     }
 
     private void drawTexturedQuad(
-        RenderPipeline pipeline, GpuTextureView texture, int x1, int y1, int x2, int y2, float u1, float u2, float v1, float v2, int color
+        RenderPipeline pipeline, GpuTextureView texture, GpuSampler gpuSampler, int i, int j, int k, int l, float f, float g, float h, float m, int n
     ) {
         this.state
             .addSimpleElement(
                 new TexturedQuadGuiElementRenderState(
                     pipeline,
-                    TextureSetup.withoutGlTexture(texture),
+                    TextureSetup.withoutGlTexture(texture, gpuSampler),
                     new Matrix3x2f(this.matrices),
-                    x1,
-                    y1,
-                    x2,
-                    y2,
-                    u1,
-                    u2,
-                    v1,
-                    v2,
-                    color,
+                    i,
+                    j,
+                    k,
+                    l,
+                    f,
+                    g,
+                    h,
+                    m,
+                    n,
                     this.scissorStack.peekLast()
                 )
             );
@@ -686,35 +694,36 @@ public class DrawContext {
     private void drawTiledTexturedQuad(
         RenderPipeline pipeline,
         GpuTextureView texture,
-        int tileWidth,
-        int tileHeight,
-        int x0,
-        int y0,
-        int x1,
-        int y1,
-        float u0,
-        float u1,
-        float v0,
-        float v1,
-        int color
+        GpuSampler gpuSampler,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        int n,
+        float f,
+        float g,
+        float h,
+        float o,
+        int p
     ) {
         this.state
             .addSimpleElement(
                 new TiledTexturedQuadGuiElementRenderState(
                     pipeline,
-                    TextureSetup.withoutGlTexture(texture),
+                    TextureSetup.withoutGlTexture(texture, gpuSampler),
                     new Matrix3x2f(this.matrices),
-                    tileWidth,
-                    tileHeight,
-                    x0,
-                    y0,
-                    x1,
-                    y1,
-                    u0,
-                    u1,
-                    v0,
-                    v1,
-                    color,
+                    i,
+                    j,
+                    k,
+                    l,
+                    m,
+                    n,
+                    f,
+                    g,
+                    h,
+                    o,
+                    p,
                     this.scissorStack.peekLast()
                 )
             );
@@ -883,16 +892,6 @@ public class DrawContext {
     }
 
     public void drawDeferredElements() {
-        if (!this.strokedRectangles.isEmpty()) {
-            this.createNewRootLayer();
-
-            for (DrawContext.StrokedRectangle strokedRectangle : this.strokedRectangles) {
-                strokedRectangle.draw(this);
-            }
-
-            this.strokedRectangles.clear();
-        }
-
         if (this.tooltipDrawer != null) {
             this.createNewRootLayer();
             this.tooltipDrawer.run();
@@ -956,8 +955,10 @@ public class DrawContext {
     public void drawMap(MapRenderState mapState) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         TextureManager textureManager = minecraftClient.getTextureManager();
-        GpuTextureView gpuTextureView = textureManager.getTexture(mapState.texture).getGlTextureView();
-        this.drawTexturedQuad(RenderPipelines.GUI_TEXTURED, gpuTextureView, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
+        AbstractTexture abstractTexture = textureManager.getTexture(mapState.texture);
+        this.drawTexturedQuad(
+            RenderPipelines.GUI_TEXTURED, abstractTexture.getGlTextureView(), abstractTexture.method_75484(), 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1
+        );
 
         for (MapRenderState.Decoration decoration : mapState.decorations) {
             if (decoration.alwaysRendered) {
@@ -968,9 +969,20 @@ public class DrawContext {
                 this.matrices.translate(-0.125F, 0.125F);
                 Sprite sprite = decoration.sprite;
                 if (sprite != null) {
-                    GpuTextureView gpuTextureView2 = textureManager.getTexture(sprite.getAtlasId()).getGlTextureView();
+                    AbstractTexture abstractTexture2 = textureManager.getTexture(sprite.getAtlasId());
                     this.drawTexturedQuad(
-                        RenderPipelines.GUI_TEXTURED, gpuTextureView2, -1, -1, 1, 1, sprite.getMinU(), sprite.getMaxU(), sprite.getMaxV(), sprite.getMinV(), -1
+                        RenderPipelines.GUI_TEXTURED,
+                        abstractTexture2.getGlTextureView(),
+                        abstractTexture2.method_75484(),
+                        -1,
+                        -1,
+                        1,
+                        1,
+                        sprite.getMinU(),
+                        sprite.getMaxU(),
+                        sprite.getMaxV(),
+                        sprite.getMinV(),
+                        -1
                     );
                 }
 
@@ -1086,16 +1098,6 @@ public class DrawContext {
 
         public boolean contains(int x, int y) {
             return this.stack.isEmpty() ? true : this.stack.peek().contains(x, y);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    record StrokedRectangle(int x, int y, int width, int height, int color) {
-        public void draw(DrawContext context) {
-            context.fill(this.x, this.y, this.x + this.width, this.y + 1, this.color);
-            context.fill(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.color);
-            context.fill(this.x, this.y + 1, this.x + 1, this.y + this.height - 1, this.color);
-            context.fill(this.x + this.width - 1, this.y + 1, this.x + this.width, this.y + this.height - 1, this.color);
         }
     }
 }

@@ -35,6 +35,7 @@ import net.minecraft.network.state.ConfigurationStates;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
+import net.minecraft.server.dedicated.management.ActivityNotifier;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Uuids;
@@ -67,6 +68,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
     private final byte[] nonce;
     final MinecraftServer server;
     final ClientConnection connection;
+    final ActivityNotifier activityNotifier;
     private volatile ServerLoginNetworkHandler.State state = ServerLoginNetworkHandler.State.HELLO;
     private int loginTicks;
     @Nullable
@@ -79,6 +81,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
     public ServerLoginNetworkHandler(MinecraftServer server, ClientConnection connection, boolean transferred) {
         this.server = server;
         this.connection = connection;
+        this.activityNotifier = this.server.getActivityNotifier();
         this.nonce = Ints.toByteArray(Random.create().nextInt());
         this.transferred = transferred;
     }
@@ -212,6 +215,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
                     if (profileResult != null) {
                         GameProfile gameProfile = profileResult.profile();
                         ServerLoginNetworkHandler.LOGGER.info("UUID of player {} is {}", gameProfile.name(), gameProfile.id());
+                        ServerLoginNetworkHandler.this.activityNotifier.notifyListenersWithRateLimit();
                         ServerLoginNetworkHandler.this.startVerify(gameProfile);
                     } else if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
                         ServerLoginNetworkHandler.LOGGER.warn("Failed to verify username but will let them in anyway!");

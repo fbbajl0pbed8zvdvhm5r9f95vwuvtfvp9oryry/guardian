@@ -55,6 +55,7 @@ public class SmithingTemplateItem extends Item {
     private static final Identifier EMPTY_SLOT_AXE_TEXTURE = Identifier.ofVanilla("container/slot/axe");
     private static final Identifier EMPTY_SLOT_SWORD_TEXTURE = Identifier.ofVanilla("container/slot/sword");
     private static final Identifier EMPTY_SLOT_SHOVEL_TEXTURE = Identifier.ofVanilla("container/slot/shovel");
+    private static final Identifier EMPTY_SLOT_SPEAR_TEXTURE = Identifier.ofVanilla("container/slot/spear");
     private static final Identifier EMPTY_SLOT_PICKAXE_TEXTURE = Identifier.ofVanilla("container/slot/pickaxe");
     private static final Identifier EMPTY_SLOT_INGOT_TEXTURE = Identifier.ofVanilla("container/slot/ingot");
     private static final Identifier EMPTY_SLOT_REDSTONE_DUST_TEXTURE = Identifier.ofVanilla("container/slot/redstone_dust");
@@ -63,6 +64,7 @@ public class SmithingTemplateItem extends Item {
     private static final Identifier EMPTY_SLOT_DIAMOND_TEXTURE = Identifier.ofVanilla("container/slot/diamond");
     private static final Identifier EMPTY_SLOT_LAPIS_LAZULI_TEXTURE = Identifier.ofVanilla("container/slot/lapis_lazuli");
     private static final Identifier EMPTY_SLOT_AMETHYST_SHARD_TEXTURE = Identifier.ofVanilla("container/slot/amethyst_shard");
+    private static final Identifier EMPTY_SLOT_NAUTILUS_ARMOR_TEXTURE = Identifier.ofVanilla("container/slot/nautilus_armor");
     private final Text appliesToText;
     private final Text ingredientsText;
     private final Text baseSlotDescriptionText;
@@ -138,7 +140,9 @@ public class SmithingTemplateItem extends Item {
             EMPTY_SLOT_AXE_TEXTURE,
             EMPTY_ARMOR_SLOT_BOOTS_TEXTURE,
             EMPTY_SLOT_HOE_TEXTURE,
-            EMPTY_SLOT_SHOVEL_TEXTURE
+            EMPTY_SLOT_SHOVEL_TEXTURE,
+            EMPTY_SLOT_NAUTILUS_ARMOR_TEXTURE,
+            EMPTY_SLOT_SPEAR_TEXTURE
         );
     }
 

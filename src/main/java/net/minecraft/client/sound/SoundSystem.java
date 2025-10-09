@@ -482,7 +482,7 @@ public class SoundSystem {
     public void updateListenerPosition(Camera camera) {
         if (this.started && camera.isReady()) {
             SoundListenerTransform soundListenerTransform = new SoundListenerTransform(
-                camera.getPos(), new Vec3d(camera.getHorizontalPlane()), new Vec3d(camera.getVerticalPlane())
+                camera.getCameraPos(), new Vec3d(camera.getHorizontalPlane()), new Vec3d(camera.getVerticalPlane())
             );
             this.taskQueue.execute(() -> this.listener.setTransform(soundListenerTransform));
         }

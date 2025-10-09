@@ -6,55 +6,62 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Colors;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.ColorHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.debug.DebugDataStore;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.world.debug.gizmo.TextGizmo;
 
 @Environment(EnvType.CLIENT)
 public class SkyLightDebugRenderer implements DebugRenderer.Renderer {
     private final MinecraftClient client;
+    private final boolean field_63590;
+    private final boolean field_63591;
     private static final int RANGE = 10;
 
-    public SkyLightDebugRenderer(MinecraftClient client) {
+    public SkyLightDebugRenderer(MinecraftClient client, boolean bl, boolean bl2) {
         this.client = client;
+        this.field_63590 = bl;
+        this.field_63591 = bl2;
     }
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
         World world = this.client.world;
-        BlockPos blockPos = BlockPos.ofFloored(cameraX, cameraY, cameraZ);
+        BlockPos blockPos = BlockPos.ofFloored(d, cameraX, cameraY);
         LongSet longSet = new LongOpenHashSet();
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             int i = world.getLightLevel(LightType.SKY, blockPos2);
-            float f = (15 - i) / 15.0F * 0.5F + 0.16F;
-            int j = MathHelper.hsvToRgb(f, 0.9F, 0.9F);
             long l = ChunkSectionPos.fromBlockPos(blockPos2.asLong());
             if (longSet.add(l)) {
-                DebugRenderer.drawString(
-                    matrices,
-                    vertexConsumers,
+                GizmoDrawing.text(
                     world.getChunkManager().getLightingProvider().displaySectionLevel(LightType.SKY, ChunkSectionPos.from(l)),
-                    ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackX(l), 8),
-                    ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackY(l), 8),
-                    ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackZ(l), 8),
-                    Colors.RED,
-                    0.3F
+                    new Vec3d(
+                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackX(l), 8),
+                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackY(l), 8),
+                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackZ(l), 8)
+                    ),
+                    TextGizmo.Style.left(-65536).scaled(4.8F)
                 );
             }
 
-            if (i != 15) {
-                DebugRenderer.drawString(
-                    matrices, vertexConsumers, String.valueOf(i), blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, j
-                );
+            if (i != 15 && this.field_63591) {
+                int j = ColorHelper.lerp(i / 15.0F, Colors.BLUE, -16711681);
+                GizmoDrawing.text(String.valueOf(i), Vec3d.add(blockPos2, 0.5, 0.25, 0.5), TextGizmo.Style.left(j));
+            }
+
+            if (this.field_63590) {
+                int k = world.getLightLevel(LightType.BLOCK, blockPos2);
+                if (k != 0) {
+                    int m = ColorHelper.lerp(k / 15.0F, -5636096, Colors.YELLOW);
+                    GizmoDrawing.text(String.valueOf(world.getLightLevel(LightType.BLOCK, blockPos2)), Vec3d.ofCenter(blockPos2), TextGizmo.Style.left(m));
+                }
             }
         }
     }

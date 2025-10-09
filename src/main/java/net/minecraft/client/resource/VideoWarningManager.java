@@ -32,7 +32,6 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
     private ImmutableMap<String, String> warnings = ImmutableMap.of();
     private boolean warningScheduled;
     private boolean warned;
-    private boolean cancelledAfterWarning;
 
     public boolean hasWarning() {
         return !this.warnings.isEmpty();
@@ -50,23 +49,13 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
         this.warned = true;
     }
 
-    public void cancelAfterWarnings() {
-        this.warned = true;
-        this.cancelledAfterWarning = true;
-    }
-
     public boolean shouldWarn() {
         return this.warningScheduled && !this.warned;
-    }
-
-    public boolean hasCancelledAfterWarning() {
-        return this.cancelledAfterWarning;
     }
 
     public void reset() {
         this.warningScheduled = false;
         this.warned = false;
-        this.cancelledAfterWarning = false;
     }
 
     @Nullable

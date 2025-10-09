@@ -9,13 +9,10 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public abstract class FogModifier {
-    public abstract void applyStartEndModifier(
-        FogData data, Entity cameraEntity, BlockPos cameraPos, ClientWorld world, float viewDistance, RenderTickCounter tickCounter
-    );
+    public abstract void applyStartEndModifier(FogData data, Camera camera, ClientWorld clientWorld, float f, RenderTickCounter renderTickCounter);
 
     public boolean isColorSource() {
         return true;
@@ -34,8 +31,5 @@ public abstract class FogModifier {
     }
 
     public abstract boolean shouldApply(@Nullable CameraSubmersionType submersionType, Entity cameraEntity);
-
-    public void onSkipped() {
-    }
 }
 

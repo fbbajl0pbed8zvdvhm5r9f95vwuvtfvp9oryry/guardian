@@ -93,7 +93,6 @@ public class Raid {
     public static final int MAX_DESPAWN_COUNTER = 2400;
     public static final int field_30671 = 600;
     private static final int field_30687 = 30;
-    public static final int field_30672 = 24000;
     public static final int field_30673 = 5;
     private static final int field_30688 = 2;
     private static final Text EVENT_TEXT = Text.translatable("event.minecraft.raid");

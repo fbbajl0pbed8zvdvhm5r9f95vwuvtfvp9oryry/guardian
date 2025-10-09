@@ -565,14 +565,18 @@ public class CatEntity extends TameableEntity {
         @Override
         public void stop() {
             this.cat.setInSleepingPose(false);
-            float f = this.cat.getEntityWorld().getSkyAngle(1.0F);
-            if (this.owner.getSleepTimer() >= 100 && f > 0.77 && f < 0.8 && this.cat.getEntityWorld().getRandom().nextFloat() < 0.7) {
+            if (this.owner.getSleepTimer() >= 100 && this.isMorning() && this.cat.getEntityWorld().getRandom().nextFloat() < 0.7) {
                 this.dropMorningGifts();
             }
 
             this.ticksOnBed = 0;
             this.cat.setHeadDown(false);
             this.cat.getNavigation().stop();
+        }
+
+        private boolean isMorning() {
+            long l = this.cat.getEntityWorld().getTimeOfDay() % 24000L;
+            return l >= 23667L || l < 362L;
         }
 
         private void dropMorningGifts() {

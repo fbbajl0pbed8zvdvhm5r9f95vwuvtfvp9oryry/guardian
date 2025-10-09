@@ -78,7 +78,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             this.templateList = new RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList();
             this.setPagination(new WorldTemplatePaginatedList(10));
         } else {
-            this.templateList = new RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList(Lists.newArrayList(templateList.templates));
+            this.templateList = new RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList(Lists.newArrayList(templateList.templates()));
             this.setPagination(templateList);
         }
 
@@ -121,8 +121,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     void updateButtonStates() {
-        this.publisherButton.visible = this.selectedTemplate != null && !this.selectedTemplate.link.isEmpty();
-        this.trailerButton.visible = this.selectedTemplate != null && !this.selectedTemplate.trailer.isEmpty();
+        this.publisherButton.visible = this.selectedTemplate != null && !this.selectedTemplate.link().isEmpty();
+        this.trailerButton.visible = this.selectedTemplate != null && !this.selectedTemplate.trailer().isEmpty();
         this.selectButton.active = this.selectedTemplate != null;
     }
 
@@ -138,14 +138,14 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     private void onTrailer() {
-        if (this.selectedTemplate != null && !this.selectedTemplate.trailer.isBlank()) {
-            ConfirmLinkScreen.open(this, this.selectedTemplate.trailer);
+        if (this.selectedTemplate != null && !this.selectedTemplate.trailer().isBlank()) {
+            ConfirmLinkScreen.open(this, this.selectedTemplate.trailer());
         }
     }
 
     private void onPublish() {
-        if (this.selectedTemplate != null && !this.selectedTemplate.link.isBlank()) {
-            ConfirmLinkScreen.open(this, this.selectedTemplate.link);
+        if (this.selectedTemplate != null && !this.selectedTemplate.link().isBlank()) {
+            ConfirmLinkScreen.open(this, this.selectedTemplate.link());
         }
     }
 
@@ -175,11 +175,11 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                                     } else {
                                         WorldTemplatePaginatedList worldTemplatePaginatedListx = either.left().get();
 
-                                        for (WorldTemplate worldTemplate : worldTemplatePaginatedListx.templates) {
+                                        for (WorldTemplate worldTemplate : worldTemplatePaginatedListx.templates()) {
                                             RealmsSelectWorldTemplateScreen.this.templateList.addEntry(worldTemplate);
                                         }
 
-                                        if (worldTemplatePaginatedListx.templates.isEmpty()) {
+                                        if (worldTemplatePaginatedListx.templates().isEmpty()) {
                                             if (RealmsSelectWorldTemplateScreen.this.templateList.isEmpty()) {
                                                 String string = I18n.translate("mco.template.select.none", "%link");
                                                 TextRenderingUtils.LineSegment lineSegment = TextRenderingUtils.LineSegment.link(
@@ -204,7 +204,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
     Either<WorldTemplatePaginatedList, Exception> fetchWorldTemplates(WorldTemplatePaginatedList templateList, RealmsClient realms) {
         try {
-            return Either.left(realms.fetchWorldTemplates(templateList.page + 1, templateList.size, this.worldType));
+            return Either.left(realms.fetchWorldTemplates(templateList.page() + 1, templateList.size(), this.worldType));
         } catch (RealmsServiceException realmsServiceException) {
             return Either.right(realmsServiceException);
         }
@@ -311,16 +311,16 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
         public WorldTemplateObjectSelectionListEntry(final WorldTemplate template) {
             this.mTemplate = template;
-            if (!template.link.isBlank()) {
+            if (!template.link().isBlank()) {
                 this.infoButton = new TexturedButtonWidget(
-                    15, 15, LINK_TEXTURES, ConfirmLinkScreen.opening(RealmsSelectWorldTemplateScreen.this, template.link), INFO_TOOLTIP_TEXT
+                    15, 15, LINK_TEXTURES, ConfirmLinkScreen.opening(RealmsSelectWorldTemplateScreen.this, template.link()), INFO_TOOLTIP_TEXT
                 );
                 this.infoButton.setTooltip(Tooltip.of(INFO_TOOLTIP_TEXT));
             }
 
-            if (!template.trailer.isBlank()) {
+            if (!template.trailer().isBlank()) {
                 this.trailerButton = new TexturedButtonWidget(
-                    15, 15, VIDEO_LINK_TEXTURES, ConfirmLinkScreen.opening(RealmsSelectWorldTemplateScreen.this, template.trailer), TRAILER_TOOLTIP_TEXT
+                    15, 15, VIDEO_LINK_TEXTURES, ConfirmLinkScreen.opening(RealmsSelectWorldTemplateScreen.this, template.trailer()), TRAILER_TOOLTIP_TEXT
                 );
                 this.trailerButton.setTooltip(Tooltip.of(TRAILER_TOOLTIP_TEXT));
             }
@@ -349,7 +349,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             context.drawTexture(
                 RenderPipelines.GUI_TEXTURED,
-                RealmsTextureManager.getTextureId(this.mTemplate.id, this.mTemplate.image),
+                RealmsTextureManager.getTextureId(this.mTemplate.id(), this.mTemplate.image()),
                 this.getContentX() + 1,
                 this.getContentY() + 1 + 1,
                 0.0F,
@@ -363,7 +363,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 RenderPipelines.GUI_TEXTURED, RealmsSelectWorldTemplateScreen.SLOT_FRAME_TEXTURE, this.getContentX(), this.getContentY() + 1, 40, 40
             );
             int i = 5;
-            int j = RealmsSelectWorldTemplateScreen.this.textRenderer.getWidth(this.mTemplate.version);
+            int j = RealmsSelectWorldTemplateScreen.this.textRenderer.getWidth(this.mTemplate.version());
             if (this.infoButton != null) {
                 this.infoButton.setPosition(this.getContentRightEnd() - j - this.infoButton.getWidth() - 10, this.getContentY());
                 this.infoButton.render(context, mouseX, mouseY, deltaTicks);
@@ -376,15 +376,15 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
             int k = this.getContentX() + 45 + 20;
             int l = this.getContentY() + 5;
-            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.name, k, l, Colors.WHITE);
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.name(), k, l, Colors.WHITE);
             context.drawTextWithShadow(
-                RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.version, this.getContentRightEnd() - j - 5, l, Colors.LIGHT_GRAY
+                RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.version(), this.getContentRightEnd() - j - 5, l, Colors.LIGHT_GRAY
             );
-            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.author, k, l + 9 + 5, Colors.LIGHT_GRAY);
-            if (!this.mTemplate.recommendedPlayers.isBlank()) {
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.author(), k, l + 9 + 5, Colors.LIGHT_GRAY);
+            if (!this.mTemplate.recommendedPlayers().isBlank()) {
                 context.drawTextWithShadow(
                     RealmsSelectWorldTemplateScreen.this.textRenderer,
-                    this.mTemplate.recommendedPlayers,
+                    this.mTemplate.recommendedPlayers(),
                     k,
                     this.getContentBottomEnd() - 9 / 2 - 5,
                     Colors.GRAY
@@ -395,10 +395,10 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         @Override
         public Text getNarration() {
             Text text = ScreenTexts.joinLines(
-                Text.literal(this.mTemplate.name),
-                Text.translatable("mco.template.select.narrate.authors", this.mTemplate.author),
-                Text.literal(this.mTemplate.recommendedPlayers),
-                Text.translatable("mco.template.select.narrate.version", this.mTemplate.version)
+                Text.literal(this.mTemplate.name()),
+                Text.translatable("mco.template.select.narrate.authors", this.mTemplate.author()),
+                Text.literal(this.mTemplate.recommendedPlayers()),
+                Text.translatable("mco.template.select.narrate.version", this.mTemplate.version())
             );
             return Text.translatable("narrator.select", text);
         }

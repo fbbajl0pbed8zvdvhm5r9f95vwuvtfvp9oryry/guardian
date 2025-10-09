@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.client.resource.metadata.TextureResourceMetadata;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
@@ -25,10 +26,12 @@ public interface SpriteOpener {
     static SpriteOpener create(Set<ResourceMetadataSerializer<?>> additionalMetadata) {
         return (id, resource) -> {
             Optional<AnimationResourceMetadata> optional;
+            Optional<TextureResourceMetadata> optional2;
             List<ResourceMetadataSerializer.Value<?>> list;
             try {
                 ResourceMetadata resourceMetadata = resource.getMetadata();
                 optional = resourceMetadata.decode(AnimationResourceMetadata.SERIALIZER);
+                optional2 = resourceMetadata.decode(TextureResourceMetadata.SERIALIZER);
                 list = resourceMetadata.decode(additionalMetadata);
             } catch (Exception exception) {
                 LOGGER.error("Unable to parse metadata from {}", id, exception);
@@ -63,7 +66,8 @@ public interface SpriteOpener {
                 spriteDimensions = new SpriteDimensions(nativeImage.getWidth(), nativeImage.getHeight());
             }
 
-            return new SpriteContents(id, spriteDimensions, nativeImage, optional, list);
+            boolean bl = optional2.map(TextureResourceMetadata::darkenedCutoutMipmap).orElse(false);
+            return new SpriteContents(id, spriteDimensions, nativeImage, optional, list, bl);
         };
     }
 

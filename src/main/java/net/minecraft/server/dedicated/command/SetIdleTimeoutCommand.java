@@ -10,7 +10,7 @@ public class SetIdleTimeoutCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("setidletimeout")
-                .requires(CommandManager.requirePermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.ADMINS_CHECK))
                 .then(
                     CommandManager.argument("minutes", IntegerArgumentType.integer(0))
                         .executes(context -> execute(context.getSource(), IntegerArgumentType.getInteger(context, "minutes")))

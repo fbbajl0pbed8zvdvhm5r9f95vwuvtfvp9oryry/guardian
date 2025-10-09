@@ -108,6 +108,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.NbtWriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.ErrorReporter;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -115,6 +116,8 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.timer.stopwatch.Stopwatch;
+import net.minecraft.world.timer.stopwatch.StopwatchPersistentState;
 import org.slf4j.Logger;
 
 public class ExecuteCommand {
@@ -136,11 +139,11 @@ public class ExecuteCommand {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
         LiteralCommandNode<ServerCommandSource> literalCommandNode = dispatcher.register(
-            CommandManager.literal("execute").requires(CommandManager.requirePermissionLevel(2))
+            CommandManager.literal("execute").requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
         );
         dispatcher.register(
             CommandManager.literal("execute")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(CommandManager.literal("run").redirect(dispatcher.getRoot()))
                 .then(addConditionArguments(literalCommandNode, CommandManager.literal("if"), true, commandRegistryAccess))
                 .then(addConditionArguments(literalCommandNode, CommandManager.literal("unless"), false, commandRegistryAccess))
@@ -786,6 +789,21 @@ public class ExecuteCommand {
                                     )
                             )
                     )
+            )
+            .then(
+                CommandManager.literal("stopwatch")
+                    .then(
+                        CommandManager.argument("id", IdentifierArgumentType.identifier())
+                            .suggests(StopwatchCommand.STOPWATCH_SUGGESTION_PROVIDER)
+                            .then(
+                                addConditionLogic(
+                                    root,
+                                    CommandManager.argument("range", NumberRangeArgumentType.floatRange()),
+                                    positive,
+                                    contect -> testStopwatchRange(contect, NumberRangeArgumentType.FloatRangeArgumentType.getRangeArgument(contect, "range"))
+                                )
+                            )
+                    )
             );
 
         for (DataCommand.ObjectType objectType : DataCommand.SOURCE_OBJECT_TYPES) {
@@ -894,6 +912,19 @@ public class ExecuteCommand {
         Scoreboard scoreboard = context.getSource().getServer().getScoreboard();
         ReadableScoreboardScore readableScoreboardScore = scoreboard.getScore(scoreHolder, scoreboardObjective);
         return readableScoreboardScore == null ? false : range.test(readableScoreboardScore.getScore());
+    }
+
+    private static boolean testStopwatchRange(CommandContext<ServerCommandSource> context, NumberRange.DoubleRange range) throws CommandSyntaxException {
+        Identifier identifier = IdentifierArgumentType.getIdentifier(context, "id");
+        StopwatchPersistentState stopwatchPersistentState = context.getSource().getServer().getStopwatchPersistentState();
+        Stopwatch stopwatch = stopwatchPersistentState.get(identifier);
+        if (stopwatch == null) {
+            throw StopwatchCommand.DOES_NOT_EXIST_EXCEPTION.create(identifier);
+        }
+
+        long l = StopwatchPersistentState.getTimeMs();
+        double d = stopwatch.getElapsedTimeSeconds(l);
+        return range.test(d);
     }
 
     private static boolean testLootCondition(ServerCommandSource source, RegistryEntry<LootCondition> lootCondition) {

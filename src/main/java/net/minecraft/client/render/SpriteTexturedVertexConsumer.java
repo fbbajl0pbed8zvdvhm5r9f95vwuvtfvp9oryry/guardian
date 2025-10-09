@@ -25,6 +25,11 @@ public class SpriteTexturedVertexConsumer implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer color(int argb) {
+        return this.delegate.color(argb);
+    }
+
+    @Override
     public VertexConsumer texture(float u, float v) {
         return this.delegate.texture(this.sprite.getFrameU(u), this.sprite.getFrameV(v));
     }
@@ -42,6 +47,12 @@ public class SpriteTexturedVertexConsumer implements VertexConsumer {
     @Override
     public VertexConsumer normal(float x, float y, float z) {
         return this.delegate.normal(x, y, z);
+    }
+
+    @Override
+    public VertexConsumer method_75298(float f) {
+        this.delegate.method_75298(f);
+        return this;
     }
 
     @Override

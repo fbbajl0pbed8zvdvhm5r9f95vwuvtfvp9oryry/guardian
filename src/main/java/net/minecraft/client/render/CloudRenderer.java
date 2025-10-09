@@ -192,13 +192,15 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                         .createCommandEncoder()
                         .mapBuffer(this.cloudInfoBuffer.getBlocking(), false, true)) {
                     Std140Builder.intoBuffer(mappedView2.data())
-                        .putVec4(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), 1.0F)
+                        .putVec4(
+                            ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), ColorHelper.getAlphaFloat(color)
+                        )
                         .putVec3(-o, f, -p)
                         .putVec3(12.0F, 4.0F, 12.0F);
                 }
 
                 GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                    .write(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
+                    .write(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
                 Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
                 Framebuffer framebuffer2 = MinecraftClient.getInstance().worldRenderer.getCloudsFramebuffer();
                 RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);

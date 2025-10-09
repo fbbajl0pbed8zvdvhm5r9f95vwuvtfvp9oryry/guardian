@@ -32,6 +32,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientCommandSource;
@@ -504,6 +505,10 @@ public class ChatInputSuggestor {
                 if (message != null) {
                     context.drawTooltip(ChatInputSuggestor.this.textRenderer, Texts.toText(message), mouseX, mouseY);
                 }
+            }
+
+            if (this.area.contains(mouseX, mouseY)) {
+                context.setCursor(StandardCursors.POINTING_HAND);
             }
         }
 

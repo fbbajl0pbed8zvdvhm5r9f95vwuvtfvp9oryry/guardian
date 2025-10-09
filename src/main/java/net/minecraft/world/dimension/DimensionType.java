@@ -20,6 +20,7 @@ import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.intprovider.IntProvider;
+import net.minecraft.world.MoonPhase;
 import net.minecraft.world.World;
 
 public record DimensionType(
@@ -71,7 +72,7 @@ public record DimensionType(
         )
     );
     public static final PacketCodec<RegistryByteBuf, RegistryEntry<DimensionType>> PACKET_CODEC = PacketCodecs.registryEntry(RegistryKeys.DIMENSION_TYPE);
-    public static final int field_31440 = 8;
+    private static final MoonPhase[] MOON_PHASES = MoonPhase.values();
     public static final float[] MOON_SIZES = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     public static final Codec<RegistryEntry<DimensionType>> REGISTRY_CODEC = RegistryElementCodec.of(RegistryKeys.DIMENSION_TYPE, CODEC);
 
@@ -132,8 +133,9 @@ public record DimensionType(
      * 
      * @param time the time to calculate the index from
      */
-    public int getMoonPhase(long time) {
-        return (int)(time / 24000L % 8L + 8L) % 8;
+    public MoonPhase getMoonPhase(long time) {
+        int i = (int)(time / 24000L % MOON_PHASES.length + MOON_PHASES.length) % MOON_PHASES.length;
+        return MOON_PHASES[i];
     }
 
     public boolean piglinSafe() {

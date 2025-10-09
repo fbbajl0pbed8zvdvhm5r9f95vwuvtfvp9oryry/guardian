@@ -40,7 +40,7 @@ public class VillagerWorkTask extends MultiTickTask<VillagerEntity> {
             .ifPresent(pos -> brain.remember(MemoryModuleType.LOOK_TARGET, new BlockPosLookTarget(pos.pos())));
         villagerEntity.playWorkSound();
         this.performAdditionalWork(serverWorld, villagerEntity);
-        if (villagerEntity.shouldRestock()) {
+        if (villagerEntity.shouldRestock(serverWorld)) {
             villagerEntity.restock();
         }
     }

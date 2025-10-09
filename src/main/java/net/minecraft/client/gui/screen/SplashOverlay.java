@@ -136,7 +136,7 @@ public class SplashOverlay extends Overlay {
             this.reloadCompleteTime = Util.getMeasuringTimeMs();
             if (this.client.currentScreen != null) {
                 Window window = this.client.getWindow();
-                this.client.currentScreen.init(this.client, window.getScaledWidth(), window.getScaledHeight());
+                this.client.currentScreen.init(window.getScaledWidth(), window.getScaledHeight());
             }
         }
     }
@@ -172,7 +172,7 @@ public class SplashOverlay extends Overlay {
             ResourceFactory resourceFactory = MinecraftClient.getInstance().getDefaultResourcePack().getFactory();
 
             try (InputStream inputStream = resourceFactory.open(SplashOverlay.LOGO)) {
-                return new TextureContents(NativeImage.read(inputStream), new TextureResourceMetadata(true, true));
+                return new TextureContents(NativeImage.read(inputStream), new TextureResourceMetadata(true, true, false));
             }
         }
     }

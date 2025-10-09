@@ -10,7 +10,7 @@ import net.minecraft.world.SpawnHelper;
 public class DebugMobSpawningCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilder = CommandManager.literal("debugmobspawning")
-            .requires(CommandManager.requirePermissionLevel(2));
+            .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK));
 
         for (SpawnGroup spawnGroup : SpawnGroup.values()) {
             literalArgumentBuilder.then(

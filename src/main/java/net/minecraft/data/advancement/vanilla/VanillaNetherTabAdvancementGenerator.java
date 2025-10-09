@@ -326,6 +326,7 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
                         .addEffect(StatusEffects.WEAVING)
                         .addEffect(StatusEffects.TRIAL_OMEN)
                         .addEffect(StatusEffects.RAID_OMEN)
+                        .addEffect(StatusEffects.BREATH_OF_THE_NAUTILUS)
                 )
             )
             .build(exporter, "nether/all_effects");

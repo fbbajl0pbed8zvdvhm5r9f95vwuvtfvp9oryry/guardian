@@ -73,7 +73,7 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
     }
 
     public void configure(Camera camera) {
-        this.cameraPos = camera.getPos();
+        this.cameraPos = camera.getCameraPos();
     }
 
     @Nullable

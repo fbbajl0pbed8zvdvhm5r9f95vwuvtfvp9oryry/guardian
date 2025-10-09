@@ -353,7 +353,7 @@ public class MapState extends PersistentState {
 
     private byte getPlayerMarkerRotation(@Nullable WorldAccess world, double rotation) {
         if (this.dimension == World.NETHER && world != null) {
-            int i = (int)(world.getLevelProperties().getTimeOfDay() / 10L);
+            int i = (int)(world.getTime() / 10L);
             return (byte)(i * i * 34187121 + i * 121 >> 15 & 15);
         } else {
             double d = rotation < 0.0 ? rotation - 8.0 : rotation + 8.0;

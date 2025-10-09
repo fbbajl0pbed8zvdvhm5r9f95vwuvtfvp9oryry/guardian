@@ -419,7 +419,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
      * @see #getStateForNeighborUpdate
      * @see #neighborUpdate
      */
-    protected void prepare(BlockState state, WorldAccess world, BlockPos pos, int flags, int maxUpdateDepth) {
+    protected void prepare(BlockState state, WorldAccess world, BlockPos pos, @Block.SetBlockStateFlag int flags, int maxUpdateDepth) {
     }
 
     /**
@@ -1446,11 +1446,11 @@ public abstract class AbstractBlock implements ToggleableFeature {
             this.getBlock().neighborUpdate(this.asBlockState(), world, pos, sourceBlock, wireOrientation, notify);
         }
 
-        public final void updateNeighbors(WorldAccess world, BlockPos pos, int flags) {
+        public final void updateNeighbors(WorldAccess world, BlockPos pos, @Block.SetBlockStateFlag int flags) {
             this.updateNeighbors(world, pos, flags, 512);
         }
 
-        public final void updateNeighbors(WorldAccess world, BlockPos pos, int flags, int maxUpdateDepth) {
+        public final void updateNeighbors(WorldAccess world, BlockPos pos, @Block.SetBlockStateFlag int flags, int maxUpdateDepth) {
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
             for (Direction direction : AbstractBlock.DIRECTIONS) {
@@ -1459,11 +1459,11 @@ public abstract class AbstractBlock implements ToggleableFeature {
             }
         }
 
-        public final void prepare(WorldAccess world, BlockPos pos, int flags) {
+        public final void prepare(WorldAccess world, BlockPos pos, @Block.SetBlockStateFlag int flags) {
             this.prepare(world, pos, flags, 512);
         }
 
-        public void prepare(WorldAccess world, BlockPos pos, int flags, int maxUpdateDepth) {
+        public void prepare(WorldAccess world, BlockPos pos, @Block.SetBlockStateFlag int flags, int maxUpdateDepth) {
             this.getBlock().prepare(this.asBlockState(), world, pos, flags, maxUpdateDepth);
         }
 

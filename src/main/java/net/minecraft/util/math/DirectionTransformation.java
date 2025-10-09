@@ -1,8 +1,5 @@
 package net.minecraft.util.math;
 
-import com.mojang.datafixers.util.Pair;
-import it.unimi.dsi.fastutil.booleans.BooleanArrayList;
-import it.unimi.dsi.fastutil.booleans.BooleanList;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -12,6 +9,7 @@ import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
 import org.joml.Matrix3f;
 import org.joml.Matrix3fc;
+import org.joml.Vector3i;
 
 public enum DirectionTransformation implements StringIdentifiable {
     IDENTITY("identity", AxisTransformation.P123, false, false, false),
@@ -63,7 +61,6 @@ public enum DirectionTransformation implements StringIdentifiable {
     ROT_90_REF_Z_NEG("rot_90_ref_z_neg", AxisTransformation.P213, false, true, true),
     ROT_90_REF_Z_POS("rot_90_ref_z_pos", AxisTransformation.P213, true, false, true);
 
-    private static final Direction.Axis[] AXES = Direction.Axis.values();
     private final Matrix3fc matrix;
     private final String name;
     @Nullable
@@ -73,30 +70,28 @@ public enum DirectionTransformation implements StringIdentifiable {
     private final boolean flipZ;
     private final AxisTransformation axisTransformation;
     private static final DirectionTransformation[][] COMBINATIONS = Util.make(
-        new DirectionTransformation[values().length][values().length],
-        combinations -> {
-            Map<Pair<AxisTransformation, BooleanList>, DirectionTransformation> map = Arrays.stream(values())
-                .collect(
-                    Collectors.toMap(
-                        transformation -> Pair.of(transformation.axisTransformation, transformation.getAxisFlips()),
-                        transformation -> (DirectionTransformation)transformation
-                    )
-                );
+        () -> {
+            DirectionTransformation[] directionTransformations = values();
+            DirectionTransformation[][] directionTransformations2 = new DirectionTransformation[directionTransformations.length][directionTransformations.length];
+            Map<Integer, DirectionTransformation> map = Arrays.stream(directionTransformations)
+                .collect(Collectors.toMap(DirectionTransformation::getIndex, transformation -> (DirectionTransformation)transformation));
 
-            for (DirectionTransformation directionTransformation : values()) {
-                for (DirectionTransformation directionTransformation2 : values()) {
-                    BooleanList booleanList = directionTransformation.getAxisFlips();
-                    BooleanList booleanList2 = directionTransformation2.getAxisFlips();
+            for (DirectionTransformation directionTransformation : directionTransformations) {
+                for (DirectionTransformation directionTransformation2 : directionTransformations) {
                     AxisTransformation axisTransformation = directionTransformation2.axisTransformation.prepend(directionTransformation.axisTransformation);
-                    BooleanArrayList booleanArrayList = new BooleanArrayList(3);
-
-                    for (int i = 0; i < 3; i++) {
-                        booleanArrayList.add(booleanList.getBoolean(i) ^ booleanList2.getBoolean(directionTransformation.axisTransformation.map(i)));
-                    }
-
-                    combinations[directionTransformation.ordinal()][directionTransformation2.ordinal()] = map.get(Pair.of(axisTransformation, booleanArrayList));
+                    boolean bl = directionTransformation.shouldFlipDirection(Direction.Axis.X)
+                        ^ directionTransformation2.shouldFlipDirection(directionTransformation.axisTransformation.map(Direction.Axis.X));
+                    boolean bl2 = directionTransformation.shouldFlipDirection(Direction.Axis.Y)
+                        ^ directionTransformation2.shouldFlipDirection(directionTransformation.axisTransformation.map(Direction.Axis.Y));
+                    boolean bl3 = directionTransformation.shouldFlipDirection(Direction.Axis.Z)
+                        ^ directionTransformation2.shouldFlipDirection(directionTransformation.axisTransformation.map(Direction.Axis.Z));
+                    directionTransformations2[directionTransformation.ordinal()][directionTransformation2.ordinal()] = map.get(
+                        toIndex(bl, bl2, bl3, axisTransformation)
+                    );
                 }
             }
+
+            return directionTransformations2;
         }
     );
     private static final DirectionTransformation[] INVERSES = Arrays.stream(values())
@@ -128,13 +123,16 @@ public enum DirectionTransformation implements StringIdentifiable {
         this.flipY = flipY;
         this.flipZ = flipZ;
         this.axisTransformation = axisTransformation;
-        Matrix3f matrix3f = new Matrix3f().scaling(flipX ? -1.0F : 1.0F, flipY ? -1.0F : 1.0F, flipZ ? -1.0F : 1.0F);
-        matrix3f.mul(axisTransformation.getMatrix());
-        this.matrix = matrix3f;
+        this.matrix = new Matrix3f().scaling(flipX ? -1.0F : 1.0F, flipY ? -1.0F : 1.0F, flipZ ? -1.0F : 1.0F).mul(axisTransformation.getMatrix());
     }
 
-    private BooleanList getAxisFlips() {
-        return new BooleanArrayList(new boolean[]{this.flipX, this.flipY, this.flipZ});
+    private static int toIndex(boolean flipX, boolean flipY, boolean flipZ, AxisTransformation axisTransformation) {
+        int i = (flipZ ? 4 : 0) + (flipY ? 2 : 0) + (flipX ? 1 : 0);
+        return axisTransformation.ordinal() << 3 | i;
+    }
+
+    private int getIndex() {
+        return toIndex(this.flipX, this.flipY, this.flipZ, this.axisTransformation);
     }
 
     public DirectionTransformation prepend(DirectionTransformation transformation) {
@@ -161,16 +159,24 @@ public enum DirectionTransformation implements StringIdentifiable {
 
     public Direction map(Direction direction) {
         if (this.mappings == null) {
-            this.mappings = Util.mapEnum(Direction.class, directionx -> {
-                Direction.Axis axis = directionx.getAxis();
-                Direction.AxisDirection axisDirection = directionx.getDirection();
-                Direction.Axis axis2 = this.map(axis);
+            this.mappings = Util.mapEnum(Direction.class, d -> {
+                Direction.Axis axis = d.getAxis();
+                Direction.AxisDirection axisDirection = d.getDirection();
+                Direction.Axis axis2 = this.axisTransformation.getInverse().map(axis);
                 Direction.AxisDirection axisDirection2 = this.shouldFlipDirection(axis2) ? axisDirection.getOpposite() : axisDirection;
                 return Direction.from(axis2, axisDirection2);
             });
         }
 
         return this.mappings.get(direction);
+    }
+
+    public Vector3i map(Vector3i vec) {
+        this.axisTransformation.map(vec);
+        vec.x = vec.x * (this.flipX ? -1 : 1);
+        vec.y = vec.y * (this.flipY ? -1 : 1);
+        vec.z = vec.z * (this.flipZ ? -1 : 1);
+        return vec;
     }
 
     public boolean shouldFlipDirection(Direction.Axis axis) {
@@ -181,8 +187,8 @@ public enum DirectionTransformation implements StringIdentifiable {
         };
     }
 
-    public Direction.Axis map(Direction.Axis axis) {
-        return AXES[this.axisTransformation.map(axis.ordinal())];
+    public AxisTransformation getAxisTransformation() {
+        return this.axisTransformation;
     }
 
     public Orientation mapJigsawOrientation(Orientation orientation) {

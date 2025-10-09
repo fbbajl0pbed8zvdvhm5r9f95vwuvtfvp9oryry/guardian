@@ -1515,6 +1515,13 @@ public class ItemGroups {
                         entries.add(Items.GOLDEN_AXE);
                         entries.add(Items.DIAMOND_AXE);
                         entries.add(Items.NETHERITE_AXE);
+                        entries.add(Items.WOODEN_SPEAR);
+                        entries.add(Items.STONE_SPEAR);
+                        entries.add(Items.COPPER_SPEAR);
+                        entries.add(Items.IRON_SPEAR);
+                        entries.add(Items.GOLDEN_SPEAR);
+                        entries.add(Items.DIAMOND_SPEAR);
+                        entries.add(Items.NETHERITE_SPEAR);
                         entries.add(Items.TRIDENT);
                         entries.add(Items.MACE);
                         entries.add(Items.SHIELD);
@@ -1553,6 +1560,11 @@ public class ItemGroups {
                         entries.add(Items.GOLDEN_HORSE_ARMOR);
                         entries.add(Items.DIAMOND_HORSE_ARMOR);
                         entries.add(Items.WOLF_ARMOR);
+                        entries.add(Items.COPPER_NAUTILUS_ARMOR);
+                        entries.add(Items.IRON_NAUTILUS_ARMOR);
+                        entries.add(Items.GOLDEN_NAUTILUS_ARMOR);
+                        entries.add(Items.DIAMOND_NAUTILUS_ARMOR);
+                        entries.add(Items.NETHERITE_NAUTILUS_ARMOR);
                         entries.add(Items.TOTEM_OF_UNDYING);
                         entries.add(Items.TNT);
                         entries.add(Items.END_CRYSTAL);
@@ -1877,6 +1889,7 @@ public class ItemGroups {
                     entries.add(Items.MAGMA_CUBE_SPAWN_EGG);
                     entries.add(Items.MOOSHROOM_SPAWN_EGG);
                     entries.add(Items.MULE_SPAWN_EGG);
+                    entries.add(Items.NAUTILUS_SPAWN_EGG);
                     entries.add(Items.OCELOT_SPAWN_EGG);
                     entries.add(Items.PANDA_SPAWN_EGG);
                     entries.add(Items.PARROT_SPAWN_EGG);
@@ -1917,6 +1930,7 @@ public class ItemGroups {
                     entries.add(Items.ZOGLIN_SPAWN_EGG);
                     entries.add(Items.ZOMBIE_SPAWN_EGG);
                     entries.add(Items.ZOMBIE_HORSE_SPAWN_EGG);
+                    entries.add(Items.ZOMBIE_NAUTILUS_SPAWN_EGG);
                     entries.add(Items.ZOMBIE_VILLAGER_SPAWN_EGG);
                     entries.add(Items.ZOMBIFIED_PIGLIN_SPAWN_EGG);
                 })

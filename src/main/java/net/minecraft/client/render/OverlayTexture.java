@@ -1,8 +1,10 @@
 package net.minecraft.client.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Colors;
@@ -16,6 +18,7 @@ public class OverlayTexture implements AutoCloseable {
     public static final int field_32955 = 10;
     public static final int DEFAULT_UV = packUv(0, 10);
     private final NativeImageBackedTexture texture = new NativeImageBackedTexture("Entity Color Overlay", 16, 16, false);
+    private final GpuSampler field_63615;
 
     public OverlayTexture() {
         NativeImage nativeImage = this.texture.getImage();
@@ -31,8 +34,8 @@ public class OverlayTexture implements AutoCloseable {
             }
         }
 
-        this.texture.setClamp(true);
         this.texture.upload();
+        this.field_63615 = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
     }
 
     @Override
@@ -41,7 +44,7 @@ public class OverlayTexture implements AutoCloseable {
     }
 
     public void setupOverlayColor() {
-        RenderSystem.setupOverlayColor(this.texture.getGlTextureView());
+        RenderSystem.setupOverlayColor(this.texture.getGlTextureView(), this.field_63615);
     }
 
     public static int getU(float whiteOverlayProgress) {

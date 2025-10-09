@@ -3,7 +3,6 @@ package net.minecraft.server.dedicated.management.handler;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.stream.Stream;
-import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.server.dedicated.management.ManagementLogger;
 import net.minecraft.server.dedicated.management.RpcException;
@@ -13,10 +12,12 @@ import net.minecraft.world.GameRules;
 
 public class GameRuleManagementHandlerImpl implements GameRuleManagementHandler {
     private final MinecraftDedicatedServer server;
+    private final GameRules gameRules;
     private final ManagementLogger logger;
 
     public GameRuleManagementHandlerImpl(MinecraftDedicatedServer server, ManagementLogger logger) {
         this.server = server;
+        this.gameRules = server.getSaveProperties().getGameRules();
         this.logger = logger;
     }
 
@@ -42,7 +43,7 @@ public class GameRuleManagementHandlerImpl implements GameRuleManagementHandler 
 
     @Override
     public <T extends GameRules.Rule<T>> T getRule(GameRules.Key<T> key) {
-        return this.server.getGameRules().get(key);
+        return this.gameRules.get(key);
     }
 
     @Override
@@ -58,8 +59,7 @@ public class GameRuleManagementHandlerImpl implements GameRuleManagementHandler 
 
     @Override
     public Stream<Entry<GameRules.Key<?>, GameRules.Type<?>>> getRules() {
-        FeatureSet featureSet = this.server.getSaveProperties().getLevelInfo().getDataConfiguration().enabledFeatures();
-        return GameRules.streamAllRules(featureSet);
+        return GameRules.streamAllRules(this.server.getSaveProperties().getEnabledFeatures());
     }
 
     private Optional<GameRules.Key<?>> getRuleKey(String name) {
@@ -69,7 +69,7 @@ public class GameRuleManagementHandlerImpl implements GameRuleManagementHandler 
 
     private GameRules.Rule<?> getRule(String name) {
         GameRules.Key<?> key = this.getRuleKey(name).orElseThrow(() -> new RpcException("Game rule '" + name + "' does not exist"));
-        return this.server.getGameRules().get((GameRules.Key<GameRules.Rule<?>>)key);
+        return this.gameRules.get((GameRules.Key<GameRules.Rule<?>>)key);
     }
 }
 

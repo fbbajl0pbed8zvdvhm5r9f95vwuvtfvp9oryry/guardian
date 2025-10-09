@@ -5,10 +5,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Updatable;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.input.AbstractInput;
@@ -19,9 +20,10 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class CyclingButtonWidget<T> extends PressableWidget {
+public class CyclingButtonWidget<T> extends PressableWidget implements Updatable {
     public static final BooleanSupplier HAS_ALT_DOWN = () -> MinecraftClient.getInstance().isAltPressed();
     private static final List<Boolean> BOOLEAN_VALUES = ImmutableList.of(Boolean.TRUE, Boolean.FALSE);
+    private final Supplier<T> field_63504;
     private final Text optionText;
     private int index;
     private T value;
@@ -41,6 +43,7 @@ public class CyclingButtonWidget<T> extends PressableWidget {
         Text optionText,
         int index,
         T value,
+        Supplier<T> supplier,
         CyclingButtonWidget.Values<T> values,
         Function<T, Text> valueToText,
         Function<CyclingButtonWidget<T>, MutableText> narrationMessageFactory,
@@ -51,6 +54,7 @@ public class CyclingButtonWidget<T> extends PressableWidget {
         super(x, y, width, height, message);
         this.optionText = optionText;
         this.index = index;
+        this.field_63504 = supplier;
         this.value = value;
         this.values = values;
         this.valueToText = valueToText;
@@ -108,6 +112,11 @@ public class CyclingButtonWidget<T> extends PressableWidget {
         this.internalSetValue(value);
     }
 
+    @Override
+    public void update() {
+        this.setValue(this.field_63504.get());
+    }
+
     private void internalSetValue(T value) {
         Text text = this.composeText(value);
         this.setMessage(text);
@@ -157,11 +166,15 @@ public class CyclingButtonWidget<T> extends PressableWidget {
         return getNarrationMessage(this.optionTextOmitted ? this.composeGenericOptionText(this.value) : this.getMessage());
     }
 
+    public static <T> CyclingButtonWidget.Builder<T> method_75345(Function<T, Text> function, Supplier<T> supplier) {
+        return new CyclingButtonWidget.Builder<>(function, supplier);
+    }
+
     /**
      * Creates a new builder for a cycling button widget.
      */
-    public static <T> CyclingButtonWidget.Builder<T> builder(Function<T, Text> valueToText) {
-        return new CyclingButtonWidget.Builder<>(valueToText);
+    public static <T> CyclingButtonWidget.Builder<T> builder(Function<T, Text> valueToText, T object) {
+        return new CyclingButtonWidget.Builder<>(valueToText, () -> object);
     }
 
     /**
@@ -170,8 +183,8 @@ public class CyclingButtonWidget<T> extends PressableWidget {
      * {@code on} for {@code true} and {@code off} for {@code false}.
      * Its current initial value is {@code true}.
      */
-    public static CyclingButtonWidget.Builder<Boolean> onOffBuilder(Text on, Text off) {
-        return new CyclingButtonWidget.Builder<Boolean>(value -> value ? on : off).values(BOOLEAN_VALUES);
+    public static CyclingButtonWidget.Builder<Boolean> onOffBuilder(Text on, Text off, boolean bl) {
+        return new CyclingButtonWidget.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? on : off, () -> bl).values(BOOLEAN_VALUES);
     }
 
     /**
@@ -181,19 +194,9 @@ public class CyclingButtonWidget<T> extends PressableWidget {
      * {@link net.minecraft.screen.ScreenTexts#OFF} for {@code false}.
      * Its current initial value is {@code true}.
      */
-    public static CyclingButtonWidget.Builder<Boolean> onOffBuilder() {
-        return new CyclingButtonWidget.Builder<Boolean>(value -> value ? ScreenTexts.ON : ScreenTexts.OFF).values(BOOLEAN_VALUES);
-    }
-
-    /**
-     * Creates a builder for a cycling button widget that only has {@linkplain Boolean#TRUE}
-     * and {@linkplain Boolean#FALSE} values. It displays
-     * {@link net.minecraft.screen.ScreenTexts#ON} for {@code true} and
-     * {@link net.minecraft.screen.ScreenTexts#OFF} for {@code false}.
-     * Its current initial value is set to {@code initialValue}.
-     */
-    public static CyclingButtonWidget.Builder<Boolean> onOffBuilder(boolean initialValue) {
-        return onOffBuilder().initially(initialValue);
+    public static CyclingButtonWidget.Builder<Boolean> onOffBuilder(boolean bl) {
+        return new CyclingButtonWidget.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? ScreenTexts.ON : ScreenTexts.OFF, () -> bl::getAsBoolean)
+            .values(BOOLEAN_VALUES);
     }
 
     /**
@@ -207,9 +210,7 @@ public class CyclingButtonWidget<T> extends PressableWidget {
      */
     @Environment(EnvType.CLIENT)
     public static class Builder<T> {
-        private int initialIndex;
-        @Nullable
-        private T value;
+        private final Supplier<T> field_63505;
         private final Function<T, Text> valueToText;
         private SimpleOption.TooltipFactory<T> tooltipFactory = value -> null;
         private Function<CyclingButtonWidget<T>, MutableText> narrationMessageFactory = CyclingButtonWidget::getGenericNarrationMessage;
@@ -221,8 +222,9 @@ public class CyclingButtonWidget<T> extends PressableWidget {
          * 
          * @see CyclingButtonWidget#builder(Function)
          */
-        public Builder(Function<T, Text> valueToText) {
+        public Builder(Function<T, Text> valueToText, Supplier<T> supplier) {
             this.valueToText = valueToText;
+            this.field_63505 = supplier;
         }
 
         /**
@@ -279,25 +281,6 @@ public class CyclingButtonWidget<T> extends PressableWidget {
         }
 
         /**
-         * Sets the initial value of this button widget.
-         * 
-         * <p>This is not effective if {@code value} is not in the default
-         * values (i.e. excluding alternative values).
-         * 
-         * <p>If this is not called, the initial value defaults to the first
-         * value in the values list supplied.
-         */
-        public CyclingButtonWidget.Builder<T> initially(T value) {
-            this.value = value;
-            int i = this.values.getDefaults().indexOf(value);
-            if (i != -1) {
-                this.initialIndex = i;
-            }
-
-            return this;
-        }
-
-        /**
          * Overrides the narration message of the button to build.
          * 
          * <p>If this is not called, the button will use
@@ -342,7 +325,8 @@ public class CyclingButtonWidget<T> extends PressableWidget {
                 throw new IllegalStateException("No values for cycle button");
             }
 
-            T object = this.value != null ? this.value : list.get(this.initialIndex);
+            T object = this.field_63505.get();
+            int i = list.indexOf(object);
             Text text = this.valueToText.apply(object);
             Text text2 = this.optionTextOmitted ? text : ScreenTexts.composeGenericOptionText(optionText, text);
             return new CyclingButtonWidget<>(
@@ -352,8 +336,9 @@ public class CyclingButtonWidget<T> extends PressableWidget {
                 height,
                 text2,
                 optionText,
-                this.initialIndex,
+                i,
                 object,
+                this.field_63505,
                 this.values,
                 this.valueToText,
                 this.narrationMessageFactory,

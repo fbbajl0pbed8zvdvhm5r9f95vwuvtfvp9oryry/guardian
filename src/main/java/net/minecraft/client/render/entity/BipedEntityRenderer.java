@@ -10,13 +10,17 @@ import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.SwingAnimationComponent;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
+import net.minecraft.util.SwingAnimationType;
 
 @Environment(EnvType.CLIENT)
 public abstract class BipedEntityRenderer<T extends MobEntity, S extends BipedEntityRenderState, M extends BipedEntityModel<S>>
@@ -39,7 +43,13 @@ public abstract class BipedEntityRenderer<T extends MobEntity, S extends BipedEn
     }
 
     protected BipedEntityModel.ArmPose getArmPose(T entity, Arm arm) {
-        return BipedEntityModel.ArmPose.EMPTY;
+        ItemStack itemStack = entity.getStackInArm(arm);
+        SwingAnimationComponent swingAnimationComponent = itemStack.get(DataComponentTypes.SWING_ANIMATION);
+        if (swingAnimationComponent != null && swingAnimationComponent.type() == SwingAnimationType.STAB && entity.handSwinging) {
+            return BipedEntityModel.ArmPose.SPEAR;
+        } else {
+            return itemStack.isIn(ItemTags.SPEARS) ? BipedEntityModel.ArmPose.SPEAR : BipedEntityModel.ArmPose.EMPTY;
+        }
     }
 
     public void updateRenderState(T mobEntity, S bipedEntityRenderState, float f) {
@@ -50,7 +60,7 @@ public abstract class BipedEntityRenderer<T extends MobEntity, S extends BipedEn
     }
 
     public static void updateBipedRenderState(LivingEntity entity, BipedEntityRenderState state, float tickProgress, ItemModelManager itemModelResolver) {
-        ArmedEntityRenderState.updateRenderState(entity, state, itemModelResolver);
+        ArmedEntityRenderState.updateRenderState(entity, state, itemModelResolver, tickProgress);
         state.isInSneakingPose = entity.isInSneakingPose();
         state.isGliding = entity.isGliding();
         state.isSwimming = entity.isInSwimmingPose();
@@ -66,12 +76,11 @@ public abstract class BipedEntityRenderer<T extends MobEntity, S extends BipedEn
             state.limbAmplitudeInverse = 1.0F;
         }
 
-        state.handSwingProgress = entity.getHandSwingProgress(tickProgress);
         state.leaningPitch = entity.getLeaningPitch(tickProgress);
         state.preferredArm = getPreferredArm(entity);
         state.activeHand = entity.getActiveHand();
         state.crossbowPullTime = CrossbowItem.getPullTime(entity.getActiveItem(), entity);
-        state.itemUseTime = entity.getItemUseTime();
+        state.itemUseTime = entity.getItemUseTime(tickProgress);
         state.isUsingItem = entity.isUsingItem();
         state.leftWingPitch = entity.elytraFlightController.leftWingPitch(tickProgress);
         state.leftWingYaw = entity.elytraFlightController.leftWingYaw(tickProgress);

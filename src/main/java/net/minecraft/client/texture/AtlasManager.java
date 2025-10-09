@@ -35,7 +35,8 @@ public class AtlasManager implements ResourceReloader, SpriteHolder, AutoCloseab
         new AtlasManager.Metadata(SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE, Atlases.PARTICLES, false),
         new AtlasManager.Metadata(TexturedRenderLayers.SHIELD_PATTERNS_ATLAS_TEXTURE, Atlases.SHIELD_PATTERNS, false),
         new AtlasManager.Metadata(TexturedRenderLayers.SHULKER_BOXES_ATLAS_TEXTURE, Atlases.SHULKER_BOXES, false),
-        new AtlasManager.Metadata(TexturedRenderLayers.SIGNS_ATLAS_TEXTURE, Atlases.SIGNS, false)
+        new AtlasManager.Metadata(TexturedRenderLayers.SIGNS_ATLAS_TEXTURE, Atlases.SIGNS, false),
+        new AtlasManager.Metadata(TexturedRenderLayers.field_63577, Atlases.CELESTIALS, false)
     );
     public static final ResourceReloader.Key<AtlasManager.Stitch> stitchKey = new ResourceReloader.Key<>();
     private final Map<Identifier, AtlasManager.Entry> entriesByTextureId = new HashMap<>();

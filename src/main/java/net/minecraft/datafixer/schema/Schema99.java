@@ -325,12 +325,14 @@ public class Schema99 extends Schema {
                 )
             )
         );
+        schema.registerType(false, TypeReferences.STOPWATCHES_SAVED_DATA, DSL::remainder);
         schema.registerType(
             false,
             TypeReferences.SAVED_DATA_STRUCTURE_FEATURE_INDICES,
             () -> DSL.optionalFields("data", DSL.optionalFields("Features", DSL.compoundList(TypeReferences.STRUCTURE_FEATURE.in(schema))))
         );
         schema.registerType(false, TypeReferences.WORLD_BORDER_SAVED_DATA, DSL::remainder);
+        schema.registerType(false, TypeReferences.DEBUG_PROFILE, DSL::remainder);
         schema.registerType(false, TypeReferences.STRUCTURE_FEATURE, DSL::remainder);
         schema.registerType(false, TypeReferences.OBJECTIVE, DSL::remainder);
         schema.registerType(

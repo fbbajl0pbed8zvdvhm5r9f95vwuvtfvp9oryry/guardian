@@ -47,6 +47,10 @@ public interface EnchantmentEffectComponentTypes {
         "post_attack",
         builder -> builder.codec(TargetedEnchantmentEffect.createPostAttackCodec(EnchantmentEntityEffect.CODEC, LootContextTypes.ENCHANTED_DAMAGE).listOf())
     );
+    ComponentType<List<EnchantmentEffectEntry<EnchantmentEntityEffect>>> POST_PIERCING_ATTACK = register(
+        "post_piercing_attack",
+        builder -> builder.codec(EnchantmentEffectEntry.createCodec(EnchantmentEntityEffect.CODEC, LootContextTypes.ENCHANTED_DAMAGE).listOf())
+    );
     ComponentType<List<EnchantmentEffectEntry<EnchantmentEntityEffect>>> HIT_BLOCK = register(
         "hit_block", builder -> builder.codec(EnchantmentEffectEntry.createCodec(EnchantmentEntityEffect.CODEC, LootContextTypes.HIT_BLOCK).listOf())
     );

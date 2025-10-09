@@ -10,6 +10,7 @@ import net.minecraft.entity.passive.CamelBrain;
 import net.minecraft.entity.passive.FrogBrain;
 import net.minecraft.entity.passive.GoatBrain;
 import net.minecraft.entity.passive.HappyGhastEntity;
+import net.minecraft.entity.passive.NautilusBrain;
 import net.minecraft.entity.passive.SnifferBrain;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -61,6 +62,9 @@ public class SensorType<U extends Sensor<?>> {
     );
     public static final SensorType<TemptationsSensor> HAPPY_GHAST_TEMPTATIONS = register(
         "happy_ghast_temptations", () -> new TemptationsSensor(HappyGhastEntity.FOOD_PREDICATE)
+    );
+    public static final SensorType<TemptationsSensor> NAUTILUS_TEMPTATIONS = register(
+        "nautilus_temptations", () -> new TemptationsSensor(NautilusBrain.getNautilusFoodPredicate())
     );
     public static final SensorType<FrogAttackablesSensor> FROG_ATTACKABLES = register("frog_attackables", FrogAttackablesSensor::new);
     public static final SensorType<IsInWaterSensor> IS_IN_WATER = register("is_in_water", IsInWaterSensor::new);

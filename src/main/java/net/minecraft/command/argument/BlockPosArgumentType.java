@@ -59,7 +59,7 @@ public class BlockPosArgumentType implements ArgumentType<PosArgument> {
     }
 
     public PosArgument parse(StringReader stringReader) throws CommandSyntaxException {
-        return stringReader.canRead() && stringReader.peek() == '^' ? LookingPosArgument.parse(stringReader) : DefaultPosArgument.parse(stringReader);
+        return stringReader.canRead() && stringReader.peek() == '^' ? LocalPosArgument.parse(stringReader) : DefaultPosArgument.parse(stringReader);
     }
 
     @Override

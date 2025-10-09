@@ -9,39 +9,38 @@ import net.minecraft.client.realms.util.JsonUtils;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class WorldTemplate extends ValueObject {
+public record WorldTemplate(
+    String id,
+    String name,
+    String version,
+    String author,
+    String link,
+    @Nullable String image,
+    String trailer,
+    String recommendedPlayers,
+    WorldTemplate.WorldTemplateType type
+) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public String id = "";
-    public String name = "";
-    public String version = "";
-    public String author = "";
-    public String link = "";
+
     @Nullable
-    public String image;
-    public String trailer = "";
-    public String recommendedPlayers = "";
-    public WorldTemplate.WorldTemplateType type = WorldTemplate.WorldTemplateType.WORLD_TEMPLATE;
-
     public static WorldTemplate parse(JsonObject node) {
-        WorldTemplate worldTemplate = new WorldTemplate();
-
         try {
-            worldTemplate.id = JsonUtils.getNullableStringOr("id", node, "");
-            worldTemplate.name = JsonUtils.getNullableStringOr("name", node, "");
-            worldTemplate.version = JsonUtils.getNullableStringOr("version", node, "");
-            worldTemplate.author = JsonUtils.getNullableStringOr("author", node, "");
-            worldTemplate.link = JsonUtils.getNullableStringOr("link", node, "");
-            worldTemplate.image = JsonUtils.getNullableStringOr("image", node, null);
-            worldTemplate.trailer = JsonUtils.getNullableStringOr("trailer", node, "");
-            worldTemplate.recommendedPlayers = JsonUtils.getNullableStringOr("recommendedPlayers", node, "");
-            worldTemplate.type = WorldTemplate.WorldTemplateType.valueOf(
-                JsonUtils.getNullableStringOr("type", node, WorldTemplate.WorldTemplateType.WORLD_TEMPLATE.name())
+            String string = JsonUtils.getNullableStringOr("type", node, null);
+            return new WorldTemplate(
+                JsonUtils.getNullableStringOr("id", node, ""),
+                JsonUtils.getNullableStringOr("name", node, ""),
+                JsonUtils.getNullableStringOr("version", node, ""),
+                JsonUtils.getNullableStringOr("author", node, ""),
+                JsonUtils.getNullableStringOr("link", node, ""),
+                JsonUtils.getNullableStringOr("image", node, null),
+                JsonUtils.getNullableStringOr("trailer", node, ""),
+                JsonUtils.getNullableStringOr("recommendedPlayers", node, ""),
+                string == null ? WorldTemplate.WorldTemplateType.WORLD_TEMPLATE : WorldTemplate.WorldTemplateType.valueOf(string)
             );
         } catch (Exception exception) {
-            LOGGER.error("Could not parse WorldTemplate: {}", exception.getMessage());
+            LOGGER.error("Could not parse WorldTemplate", exception);
+            return null;
         }
-
-        return worldTemplate;
     }
 
     @Environment(EnvType.CLIENT)

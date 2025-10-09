@@ -65,7 +65,10 @@ public class NetherPortalBlock extends Block implements Portal {
 
     @Override
     protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (world.getDimension().natural() && world.method_74962() && random.nextInt(2000) < world.getDifficulty().getId() && world.shouldTickBlockAt(pos)) {
+        if (world.getDimension().natural()
+            && world.shouldSpawnMonsters()
+            && random.nextInt(2000) < world.getDifficulty().getId()
+            && world.shouldTickBlockAt(pos)) {
             while (world.getBlockState(pos).isOf(this)) {
                 pos = pos.down();
             }

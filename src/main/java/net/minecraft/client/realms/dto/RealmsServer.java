@@ -126,7 +126,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
                 return realmsServer;
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse McoServer: {}", exception.getMessage());
+            LOGGER.error("Could not parse McoServer", exception);
             return new RealmsServer();
         }
     }
@@ -168,8 +168,8 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
         server.players
             .sort(
                 (a, b) -> ComparisonChain.start()
-                    .compareFalseFirst(b.isAccepted(), a.isAccepted())
-                    .compare(a.getName().toLowerCase(Locale.ROOT), b.getName().toLowerCase(Locale.ROOT))
+                    .compareFalseFirst(b.accepted, a.accepted)
+                    .compare(a.name.toLowerCase(Locale.ROOT), b.name.toLowerCase(Locale.ROOT))
                     .result()
             );
     }
@@ -244,7 +244,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
             .isEquals();
     }
 
-    public RealmsServer clone() {
+    public RealmsServer method_25067() {
         RealmsServer realmsServer = new RealmsServer();
         realmsServer.id = this.id;
         realmsServer.remoteSubscriptionId = this.remoteSubscriptionId;
@@ -253,7 +253,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
         realmsServer.state = this.state;
         realmsServer.owner = this.owner;
         realmsServer.players = this.players;
-        realmsServer.emptySlots = this.emptySlots.stream().map(RealmsSlot::clone).toList();
+        realmsServer.emptySlots = this.emptySlots.stream().map(RealmsSlot::method_71181).toList();
         realmsServer.slots = this.cloneSlots(this.slots);
         realmsServer.expired = this.expired;
         realmsServer.expiredTrial = this.expiredTrial;
@@ -270,7 +270,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
         realmsServer.parentWorldId = this.parentWorldId;
         realmsServer.activeVersion = this.activeVersion;
         realmsServer.compatibility = this.compatibility;
-        realmsServer.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.clone() : null;
+        realmsServer.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.method_71188() : null;
         return realmsServer;
     }
 
@@ -278,7 +278,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
         Map<Integer, RealmsSlot> map = Maps.newHashMap();
 
         for (Entry<Integer, RealmsSlot> entry : slots.entrySet()) {
-            map.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.clone(), entry.getValue().settings));
+            map.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.method_25083(), entry.getValue().settings));
         }
 
         return map;

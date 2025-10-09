@@ -77,12 +77,12 @@ public class MultilineTextWidget extends AbstractTextWidget {
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         MultilineText multilineText = this.cacheKeyToText.map(this.getCacheKey());
-        int i = this.getX();
-        int j = this.getY();
+        int i = this.method_75354();
+        int j = this.method_75355();
         int k = 9;
         int l = this.getTextColor();
         if (this.centered) {
-            int m = i + this.getWidth() / 2;
+            int m = this.getX() + this.getWidth() / 2;
             multilineText.draw(context, MultilineText.Alignment.CENTER, m, j, k, true, l);
         } else {
             multilineText.draw(context, MultilineText.Alignment.LEFT, i, j, k, true, l);
@@ -94,11 +94,19 @@ public class MultilineTextWidget extends AbstractTextWidget {
         }
     }
 
+    protected int method_75354() {
+        return this.getX();
+    }
+
+    protected int method_75355() {
+        return this.getY();
+    }
+
     @Nullable
     private Style getStyleAt(double mouseX, double mouseY) {
         MultilineText multilineText = this.cacheKeyToText.map(this.getCacheKey());
-        int i = this.getX();
-        int j = this.getY();
+        int i = this.method_75354();
+        int j = this.method_75355();
         int k = 9;
         if (this.centered) {
             int l = i + this.getWidth() / 2;

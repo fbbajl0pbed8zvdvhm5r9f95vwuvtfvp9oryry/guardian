@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
 import net.minecraft.enchantment.effect.value.AddEnchantmentEffect;
+import net.minecraft.enchantment.effect.value.ExponentialEnchantmentEffect;
 import net.minecraft.enchantment.effect.value.MultiplyEnchantmentEffect;
 import net.minecraft.enchantment.effect.value.RemoveBinomialEnchantmentEffect;
 import net.minecraft.enchantment.effect.value.SetEnchantmentEffect;
@@ -19,6 +20,7 @@ public interface EnchantmentValueEffect {
         Registry.register(registry, "all_of", AllOfEnchantmentEffects.ValueEffects.CODEC);
         Registry.register(registry, "multiply", MultiplyEnchantmentEffect.CODEC);
         Registry.register(registry, "remove_binomial", RemoveBinomialEnchantmentEffect.CODEC);
+        Registry.register(registry, "exponential", ExponentialEnchantmentEffect.CODEC);
         return Registry.register(registry, "set", SetEnchantmentEffect.CODEC);
     }
 

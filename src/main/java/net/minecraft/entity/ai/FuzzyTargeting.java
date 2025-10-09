@@ -62,7 +62,7 @@ public class FuzzyTargeting {
     public static Vec3d findTo(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d end) {
         Vec3d vec3d = end.subtract(entity.getX(), entity.getY(), entity.getZ());
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
-        return findValid(entity, horizontalRange, verticalRange, vec3d, bl);
+        return findValid(entity, 0.0, horizontalRange, verticalRange, vec3d, bl);
     }
 
     /**
@@ -77,24 +77,31 @@ public class FuzzyTargeting {
      */
     @Nullable
     public static Vec3d findFrom(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d start) {
-        Vec3d vec3d = entity.getEntityPos().subtract(start);
-        boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
-        return findValid(entity, horizontalRange, verticalRange, vec3d, bl);
+        return findFrom(entity, 0.0, horizontalRange, verticalRange, start);
     }
 
     @Nullable
-    private static Vec3d findValid(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d direction, boolean posTargetInRange) {
+    public static Vec3d findFrom(PathAwareEntity entity, double minHorizontalRange, double maxHorizontalRange, int verticalRange, Vec3d start) {
+        Vec3d vec3d = entity.getEntityPos().subtract(start);
+        boolean bl = NavigationConditions.isPositionTargetInRange(entity, maxHorizontalRange);
+        return findValid(entity, minHorizontalRange, maxHorizontalRange, verticalRange, vec3d, bl);
+    }
+
+    @Nullable
+    private static Vec3d findValid(
+        PathAwareEntity entity, double minHorizontalRange, double maxHorizontalRange, int verticalRange, Vec3d direction, boolean posTargetInRange
+    ) {
         return FuzzyPositions.guessBestPathTarget(
             entity,
             () -> {
                 BlockPos blockPos = FuzzyPositions.localFuzz(
-                    entity.getRandom(), horizontalRange, verticalRange, 0, direction.x, direction.z, (float) (Math.PI / 2)
+                    entity.getRandom(), minHorizontalRange, maxHorizontalRange, verticalRange, 0, direction.x, direction.z, (float) (Math.PI / 2)
                 );
                 if (blockPos == null) {
                     return null;
                 }
 
-                BlockPos blockPos2 = towardTarget(entity, horizontalRange, posTargetInRange, blockPos);
+                BlockPos blockPos2 = towardTarget(entity, maxHorizontalRange, posTargetInRange, blockPos);
                 return blockPos2 == null ? null : validate(entity, blockPos2);
             }
         );
@@ -120,10 +127,9 @@ public class FuzzyTargeting {
      * @return the chosen position or null if none could be found
      * 
      * @param entity the entity doing the pathing
-     * @param horizontalRange the horizontal pathing range (how far the point can be from the entity's starting position on the X or Z range)
      */
     @Nullable
-    public static BlockPos towardTarget(PathAwareEntity entity, int horizontalRange, boolean posTargetInRange, BlockPos relativeInRangePos) {
+    public static BlockPos towardTarget(PathAwareEntity entity, double horizontalRange, boolean posTargetInRange, BlockPos relativeInRangePos) {
         BlockPos blockPos = FuzzyPositions.towardTarget(entity, horizontalRange, entity.getRandom(), relativeInRangePos);
         return !NavigationConditions.isHeightInvalid(blockPos, entity)
                 && !NavigationConditions.isPositionTargetOutOfWalkRange(posTargetInRange, entity, blockPos)

@@ -319,23 +319,20 @@ public final class VoxelShapes {
             return new SimpleVoxelShape(voxelSet);
         }
 
-        Direction.Axis axis = transformation.map(Direction.Axis.X);
-        Direction.Axis axis2 = transformation.map(Direction.Axis.Y);
-        Direction.Axis axis3 = transformation.map(Direction.Axis.Z);
+        Direction.Axis axis = transformation.getAxisTransformation().map(Direction.Axis.X);
+        Direction.Axis axis2 = transformation.getAxisTransformation().map(Direction.Axis.Y);
+        Direction.Axis axis3 = transformation.getAxisTransformation().map(Direction.Axis.Z);
         DoubleList doubleList = shape.getPointPositions(axis);
         DoubleList doubleList2 = shape.getPointPositions(axis2);
         DoubleList doubleList3 = shape.getPointPositions(axis3);
-        boolean bl = transformation.shouldFlipDirection(axis);
-        boolean bl2 = transformation.shouldFlipDirection(axis2);
-        boolean bl3 = transformation.shouldFlipDirection(axis3);
-        boolean bl4 = axis.choose(bl, bl2, bl3);
-        boolean bl5 = axis2.choose(bl, bl2, bl3);
-        boolean bl6 = axis3.choose(bl, bl2, bl3);
+        boolean bl = transformation.shouldFlipDirection(Direction.Axis.X);
+        boolean bl2 = transformation.shouldFlipDirection(Direction.Axis.Y);
+        boolean bl3 = transformation.shouldFlipDirection(Direction.Axis.Z);
         return new ArrayVoxelShape(
             voxelSet,
-            transform(doubleList, bl4, anchor.getComponentAlongAxis(axis), anchor.x),
-            transform(doubleList2, bl5, anchor.getComponentAlongAxis(axis2), anchor.y),
-            transform(doubleList3, bl6, anchor.getComponentAlongAxis(axis3), anchor.z)
+            transform(doubleList, bl, anchor.getComponentAlongAxis(axis), anchor.x),
+            transform(doubleList2, bl2, anchor.getComponentAlongAxis(axis2), anchor.y),
+            transform(doubleList3, bl3, anchor.getComponentAlongAxis(axis3), anchor.z)
         );
     }
 
@@ -347,10 +344,14 @@ public final class VoxelShapes {
 
         int i = pointPositions.size();
         DoubleList doubleList = new DoubleArrayList(i);
-        int j = flip ? -1 : 1;
-
-        for (int k = flip ? i - 1 : 0; k >= 0 && k < i; k += j) {
-            doubleList.add(anchor + j * (pointPositions.getDouble(k) - component));
+        if (flip) {
+            for (int j = i - 1; j >= 0; j--) {
+                doubleList.add(-(pointPositions.getDouble(j) - component) + anchor);
+            }
+        } else {
+            for (int k = 0; k >= 0 && k < i; k++) {
+                doubleList.add(pointPositions.getDouble(k) - component + anchor);
+            }
         }
 
         return doubleList;

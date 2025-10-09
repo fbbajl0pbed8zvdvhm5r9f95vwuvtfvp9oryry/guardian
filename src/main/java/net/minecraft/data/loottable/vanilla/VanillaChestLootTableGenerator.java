@@ -126,6 +126,7 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .rolls(UniformLootNumberProvider.create(0.0F, 1.0F))
                         .with(ItemEntry.builder(Items.LEATHER_CHESTPLATE))
                         .with(ItemEntry.builder(Items.IRON_SWORD))
+                        .with(ItemEntry.builder(Items.IRON_SPEAR))
                 )
                 .pool(
                     LootPool.builder()
@@ -138,6 +139,31 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .rolls(UniformLootNumberProvider.create(0.0F, 2.0F))
                         .with(ItemEntry.builder(Items.POTION))
                         .apply(SetPotionLootFunction.builder(Potions.WATER_BREATHING))
+                )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(EmptyEntry.builder().weight(148))
+                        .with(
+                            ItemEntry.builder(Items.COPPER_NAUTILUS_ARMOR)
+                                .weight(20)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                        .with(
+                            ItemEntry.builder(Items.IRON_NAUTILUS_ARMOR)
+                                .weight(10)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                        .with(
+                            ItemEntry.builder(Items.GOLDEN_NAUTILUS_ARMOR)
+                                .weight(5)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                        .with(
+                            ItemEntry.builder(Items.DIAMOND_NAUTILUS_ARMOR)
+                                .weight(2)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
                 )
         );
         lootTableBiConsumer.accept(LootTables.ANCIENT_CITY_CHEST, this.createAncientCityChestTableBuilder());
@@ -322,6 +348,7 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.COAL).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 4.0F))))
                         .with(ItemEntry.builder(Items.GOLD_NUGGET).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 3.0F))))
                         .with(ItemEntry.builder(Items.EMERALD))
+                        .with(ItemEntry.builder(Items.STONE_SPEAR).weight(2))
                         .with(ItemEntry.builder(Items.WHEAT).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 3.0F))))
                 )
                 .pool(
@@ -345,6 +372,31 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                                 .apply(SetNameLootFunction.builder(Text.translatable("filled_map.buried_treasure"), SetNameLootFunction.Target.ITEM_NAME))
                         )
                 )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(EmptyEntry.builder().weight(148))
+                        .with(
+                            ItemEntry.builder(Items.COPPER_NAUTILUS_ARMOR)
+                                .weight(20)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                        .with(
+                            ItemEntry.builder(Items.IRON_NAUTILUS_ARMOR)
+                                .weight(10)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                        .with(
+                            ItemEntry.builder(Items.GOLDEN_NAUTILUS_ARMOR)
+                                .weight(5)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                        .with(
+                            ItemEntry.builder(Items.DIAMOND_NAUTILUS_ARMOR)
+                                .weight(2)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                )
         );
         lootTableBiConsumer.accept(
             LootTables.UNDERWATER_RUIN_SMALL_CHEST,
@@ -354,6 +406,7 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .rolls(UniformLootNumberProvider.create(2.0F, 8.0F))
                         .with(ItemEntry.builder(Items.COAL).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 4.0F))))
                         .with(ItemEntry.builder(Items.STONE_AXE).weight(2))
+                        .with(ItemEntry.builder(Items.STONE_SPEAR).weight(2))
                         .with(ItemEntry.builder(Items.ROTTEN_FLESH).weight(5))
                         .with(ItemEntry.builder(Items.EMERALD))
                         .with(ItemEntry.builder(Items.WHEAT).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 3.0F))))
@@ -377,6 +430,31 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                                 .apply(SetNameLootFunction.builder(Text.translatable("filled_map.buried_treasure"), SetNameLootFunction.Target.ITEM_NAME))
                         )
                 )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(EmptyEntry.builder().weight(148))
+                        .with(
+                            ItemEntry.builder(Items.COPPER_NAUTILUS_ARMOR)
+                                .weight(20)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                        .with(
+                            ItemEntry.builder(Items.IRON_NAUTILUS_ARMOR)
+                                .weight(10)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                        .with(
+                            ItemEntry.builder(Items.GOLDEN_NAUTILUS_ARMOR)
+                                .weight(5)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                        .with(
+                            ItemEntry.builder(Items.DIAMOND_NAUTILUS_ARMOR)
+                                .weight(2)
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        )
+                )
         );
         lootTableBiConsumer.accept(
             LootTables.VILLAGE_WEAPONSMITH_CHEST,
@@ -391,6 +469,8 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         .with(ItemEntry.builder(Items.APPLE).weight(15).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 3.0F))))
                         .with(ItemEntry.builder(Items.IRON_PICKAXE).weight(5))
                         .with(ItemEntry.builder(Items.IRON_SWORD).weight(5))
+                        .with(ItemEntry.builder(Items.IRON_SPEAR).weight(5))
+                        .with(ItemEntry.builder(Items.COPPER_SPEAR).weight(7))
                         .with(ItemEntry.builder(Items.IRON_CHESTPLATE).weight(5))
                         .with(ItemEntry.builder(Items.IRON_HELMET).weight(5))
                         .with(ItemEntry.builder(Items.IRON_LEGGINGS).weight(5))
@@ -1446,6 +1526,19 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                             .weight(1)
                             .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(2.0F)))
                     )
+            )
+            .pool(
+                LootPool.builder()
+                    .rolls(ConstantLootNumberProvider.create(1.0F))
+                    .with(EmptyEntry.builder().weight(148))
+                    .with(
+                        ItemEntry.builder(Items.COPPER_NAUTILUS_ARMOR).weight(20).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                    )
+                    .with(ItemEntry.builder(Items.IRON_NAUTILUS_ARMOR).weight(10).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                    .with(ItemEntry.builder(Items.GOLDEN_NAUTILUS_ARMOR).weight(5).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                    .with(
+                        ItemEntry.builder(Items.DIAMOND_NAUTILUS_ARMOR).weight(2).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                    )
             );
     }
 
@@ -1484,6 +1577,19 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         ItemEntry.builder(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE)
                             .weight(1)
                             .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(2.0F)))
+                    )
+            )
+            .pool(
+                LootPool.builder()
+                    .rolls(ConstantLootNumberProvider.create(1.0F))
+                    .with(EmptyEntry.builder().weight(148))
+                    .with(
+                        ItemEntry.builder(Items.COPPER_NAUTILUS_ARMOR).weight(20).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                    )
+                    .with(ItemEntry.builder(Items.IRON_NAUTILUS_ARMOR).weight(10).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                    .with(ItemEntry.builder(Items.GOLDEN_NAUTILUS_ARMOR).weight(5).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                    .with(
+                        ItemEntry.builder(Items.DIAMOND_NAUTILUS_ARMOR).weight(2).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
                     )
             );
     }
@@ -1642,6 +1748,11 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                             .apply(EnchantWithLevelsLootFunction.builder(this.registries, UniformLootNumberProvider.create(20.0F, 39.0F)))
                     )
                     .with(
+                        ItemEntry.builder(Items.DIAMOND_SPEAR)
+                            .weight(3)
+                            .apply(EnchantWithLevelsLootFunction.builder(this.registries, UniformLootNumberProvider.create(20.0F, 39.0F)))
+                    )
+                    .with(
                         ItemEntry.builder(Items.DIAMOND_BOOTS)
                             .weight(3)
                             .apply(EnchantWithLevelsLootFunction.builder(this.registries, UniformLootNumberProvider.create(20.0F, 39.0F)))
@@ -1758,6 +1869,12 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                             .apply(EnchantRandomlyLootFunction.builder(this.registries))
                     )
                     .with(
+                        ItemEntry.builder(Items.DIAMOND_SPEAR)
+                            .weight(6)
+                            .apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.8F, 1.0F)))
+                            .apply(EnchantRandomlyLootFunction.builder(this.registries))
+                    )
+                    .with(
                         ItemEntry.builder(Items.DIAMOND_CHESTPLATE)
                             .weight(6)
                             .apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.8F, 1.0F)))
@@ -1782,6 +1899,7 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                             .apply(EnchantRandomlyLootFunction.builder(this.registries))
                     )
                     .with(ItemEntry.builder(Items.DIAMOND_SWORD).weight(6))
+                    .with(ItemEntry.builder(Items.DIAMOND_SPEAR).weight(6))
                     .with(ItemEntry.builder(Items.DIAMOND_CHESTPLATE).weight(5))
                     .with(ItemEntry.builder(Items.DIAMOND_HELMET).weight(5))
                     .with(ItemEntry.builder(Items.DIAMOND_BOOTS).weight(5))
@@ -2141,6 +2259,19 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                         ItemEntry.builder(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE)
                             .weight(1)
                             .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(2.0F)))
+                    )
+            )
+            .pool(
+                LootPool.builder()
+                    .rolls(ConstantLootNumberProvider.create(1.0F))
+                    .with(EmptyEntry.builder().weight(148))
+                    .with(
+                        ItemEntry.builder(Items.COPPER_NAUTILUS_ARMOR).weight(20).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                    )
+                    .with(ItemEntry.builder(Items.IRON_NAUTILUS_ARMOR).weight(10).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                    .with(ItemEntry.builder(Items.GOLDEN_NAUTILUS_ARMOR).weight(5).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
+                    .with(
+                        ItemEntry.builder(Items.DIAMOND_NAUTILUS_ARMOR).weight(2).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
                     )
             );
     }

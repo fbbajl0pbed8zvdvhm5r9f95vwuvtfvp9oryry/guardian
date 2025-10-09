@@ -1,5 +1,6 @@
 package net.minecraft.server.rcon;
 
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
@@ -29,7 +30,15 @@ public class RconCommandOutput implements CommandOutput {
     public ServerCommandSource createRconCommandSource() {
         ServerWorld serverWorld = this.server.getOverworld();
         return new ServerCommandSource(
-            this, Vec3d.of(serverWorld.getSpawnPoint().getPos()), Vec2f.ZERO, serverWorld, 4, "Rcon", RCON_NAME_TEXT, this.server, null
+            this,
+            Vec3d.of(serverWorld.getSpawnPoint().getPos()),
+            Vec2f.ZERO,
+            serverWorld,
+            LeveledPermissionPredicate.OWNERS,
+            "Rcon",
+            RCON_NAME_TEXT,
+            this.server,
+            null
         );
     }
 

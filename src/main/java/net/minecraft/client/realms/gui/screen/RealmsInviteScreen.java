@@ -71,7 +71,7 @@ public class RealmsInviteScreen extends RealmsScreen {
         if (this.inviteButton != null && this.nameWidget != null) {
             if (StringHelper.isBlank(this.nameWidget.getText())) {
                 this.showError(PLAYER_ERROR_TEXT);
-            } else if (this.serverData.players.stream().anyMatch(playerInfo -> playerInfo.getName().equalsIgnoreCase(this.nameWidget.getText()))) {
+            } else if (this.serverData.players.stream().anyMatch(playerInfo -> playerInfo.name.equalsIgnoreCase(this.nameWidget.getText()))) {
                 this.showError(field_61501);
             } else {
                 long l = this.serverData.id;

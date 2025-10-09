@@ -68,8 +68,8 @@ public class WorldEventHandler {
             case 1038:
                 Camera camera = this.client.gameRenderer.getCamera();
                 if (camera.isReady()) {
-                    Vec3d vec3d = Vec3d.ofCenter(pos).subtract(camera.getPos()).normalize();
-                    Vec3d vec3d2 = camera.getPos().add(vec3d.multiply(2.0));
+                    Vec3d vec3d = Vec3d.ofCenter(pos).subtract(camera.getCameraPos()).normalize();
+                    Vec3d vec3d2 = camera.getCameraPos().add(vec3d.multiply(2.0));
                     if (eventId == WorldEvents.WITHER_SPAWNS) {
                         this.world.playSoundClient(vec3d2.x, vec3d2.y, vec3d2.z, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1.0F, 1.0F, false);
                     } else if (eventId == WorldEvents.END_PORTAL_OPENED) {

@@ -250,7 +250,7 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
                 VexEntity vexEntity = EntityType.VEX.create(EvokerEntity.this.getEntityWorld(), SpawnReason.MOB_SUMMONED);
                 if (vexEntity != null) {
                     vexEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                    vexEntity.initialize(serverWorld, EvokerEntity.this.getEntityWorld().getLocalDifficulty(blockPos), SpawnReason.MOB_SUMMONED, null);
+                    vexEntity.initialize(serverWorld, serverWorld.getLocalDifficulty(blockPos), SpawnReason.MOB_SUMMONED, null);
                     vexEntity.setOwner(EvokerEntity.this);
                     vexEntity.setBounds(blockPos);
                     vexEntity.setLifeTicks(20 * (30 + EvokerEntity.this.random.nextInt(90)));

@@ -3,6 +3,10 @@ package net.minecraft.client.util;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -151,8 +155,13 @@ public class InputUtil {
     public static final int GLFW_PRESS = 0;
     public static final int GLFW_REPEAT = 2;
     public static final int GLFW_MOUSE_BUTTON_LEFT = 0;
-    public static final int GLFW_MOUSE_BUTTON_MIDDLE = 2;
     public static final int GLFW_MOUSE_BUTTON_RIGHT = 1;
+    public static final int GLFW_MOUSE_BUTTON_MIDDLE = 2;
+    public static final int field_63448 = 3;
+    public static final int field_63449 = 4;
+    public static final int field_63450 = 5;
+    public static final int field_63451 = 6;
+    public static final int field_63452 = 0;
     public static final int GLFW_MOD_SHIFT = 1;
     public static final int GLFW_MOD_CONTROL = 2;
     public static final int GLFW_MOD_ALT = 4;
@@ -312,6 +321,12 @@ public class InputUtil {
         public String toString() {
             return this.translationKey;
         }
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Environment(EnvType.CLIENT)
+    public @interface Keycode {
     }
 
     @Environment(EnvType.CLIENT)

@@ -278,7 +278,9 @@ public class StructureTemplate {
         return transformAround(pos, placementData.getMirror(), placementData.getRotation(), placementData.getPosition());
     }
 
-    public boolean place(ServerWorldAccess world, BlockPos pos, BlockPos pivot, StructurePlacementData placementData, Random random, int flags) {
+    public boolean place(
+        ServerWorldAccess world, BlockPos pos, BlockPos pivot, StructurePlacementData placementData, Random random, @Block.SetBlockStateFlag int flags
+    ) {
         if (this.blockInfoLists.isEmpty()) {
             return false;
         }
@@ -438,11 +440,11 @@ public class StructureTemplate {
         }
     }
 
-    public static void updateCorner(WorldAccess world, int flags, VoxelSet set, BlockPos startPos) {
+    public static void updateCorner(WorldAccess world, @Block.SetBlockStateFlag int flags, VoxelSet set, BlockPos startPos) {
         updateCorner(world, flags, set, startPos.getX(), startPos.getY(), startPos.getZ());
     }
 
-    public static void updateCorner(WorldAccess world, int flags, VoxelSet set, int startX, int startY, int startZ) {
+    public static void updateCorner(WorldAccess world, @Block.SetBlockStateFlag int flags, VoxelSet set, int startX, int startY, int startZ) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         BlockPos.Mutable mutable2 = new BlockPos.Mutable();
         set.forEachDirection(

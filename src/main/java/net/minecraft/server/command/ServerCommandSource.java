@@ -20,9 +20,9 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.command.CommandSource;
-import net.minecraft.command.PermissionLevelSource;
 import net.minecraft.command.ReturnValueConsumer;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.message.MessageType;
 import net.minecraft.network.message.SentMessage;
@@ -57,13 +57,13 @@ import net.minecraft.world.dimension.DimensionType;
  * @see MinecraftServer#getCommandSource()
  * @see Entity#getCommandSource
  */
-public class ServerCommandSource implements AbstractServerCommandSource<ServerCommandSource>, PermissionLevelSource, CommandSource {
+public class ServerCommandSource implements AbstractServerCommandSource<ServerCommandSource>, CommandSource {
     public static final SimpleCommandExceptionType REQUIRES_PLAYER_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("permissions.requires.player"));
     public static final SimpleCommandExceptionType REQUIRES_ENTITY_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("permissions.requires.entity"));
     private final CommandOutput output;
     private final Vec3d position;
     private final ServerWorld world;
-    private final int level;
+    private final PermissionPredicate permissions;
     private final String name;
     private final Text displayName;
     private final MinecraftServer server;
@@ -81,7 +81,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
         Vec3d pos,
         Vec2f rot,
         ServerWorld world,
-        int level,
+        PermissionPredicate permissions,
         String name,
         Text displayName,
         MinecraftServer server,
@@ -92,7 +92,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
             pos,
             rot,
             world,
-            level,
+            permissions,
             name,
             displayName,
             server,
@@ -105,12 +105,12 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
         );
     }
 
-    protected ServerCommandSource(
+    private ServerCommandSource(
         CommandOutput output,
         Vec3d pos,
         Vec2f rot,
         ServerWorld world,
-        int level,
+        PermissionPredicate permissions,
         String name,
         Text displayName,
         MinecraftServer server,
@@ -126,7 +126,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
         this.world = world;
         this.silent = silent;
         this.entity = entity;
-        this.level = level;
+        this.permissions = permissions;
         this.name = name;
         this.displayName = displayName;
         this.server = server;
@@ -145,7 +145,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
                 this.position,
                 this.rotation,
                 this.world,
-                this.level,
+                this.permissions,
                 this.name,
                 this.displayName,
                 this.server,
@@ -166,7 +166,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
                 this.position,
                 this.rotation,
                 this.world,
-                this.level,
+                this.permissions,
                 entity.getStringifiedName(),
                 entity.getDisplayName(),
                 this.server,
@@ -187,7 +187,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
                 position,
                 this.rotation,
                 this.world,
-                this.level,
+                this.permissions,
                 this.name,
                 this.displayName,
                 this.server,
@@ -208,7 +208,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
                 this.position,
                 rotation,
                 this.world,
-                this.level,
+                this.permissions,
                 this.name,
                 this.displayName,
                 this.server,
@@ -229,7 +229,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
                 this.position,
                 this.rotation,
                 this.world,
-                this.level,
+                this.permissions,
                 this.name,
                 this.displayName,
                 this.server,
@@ -254,7 +254,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
                 this.position,
                 this.rotation,
                 this.world,
-                this.level,
+                this.permissions,
                 this.name,
                 this.displayName,
                 this.server,
@@ -268,15 +268,15 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
             : this;
     }
 
-    public ServerCommandSource withLevel(int level) {
-        return level == this.level
+    public ServerCommandSource withPermissions(PermissionPredicate permissions) {
+        return permissions == this.permissions
             ? this
             : new ServerCommandSource(
                 this.output,
                 this.position,
                 this.rotation,
                 this.world,
-                level,
+                permissions,
                 this.name,
                 this.displayName,
                 this.server,
@@ -289,25 +289,8 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
             );
     }
 
-    public ServerCommandSource withMaxLevel(int level) {
-        return level <= this.level
-            ? this
-            : new ServerCommandSource(
-                this.output,
-                this.position,
-                this.rotation,
-                this.world,
-                level,
-                this.name,
-                this.displayName,
-                this.server,
-                this.entity,
-                this.silent,
-                this.returnValueConsumer,
-                this.entityAnchor,
-                this.signedArguments,
-                this.messageChainTaskQueue
-            );
+    public ServerCommandSource withAdditionalPermissions(PermissionPredicate permissions) {
+        return this.withPermissions(this.permissions.or(permissions));
     }
 
     public ServerCommandSource withEntityAnchor(EntityAnchorArgumentType.EntityAnchor anchor) {
@@ -318,7 +301,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
                 this.position,
                 this.rotation,
                 this.world,
-                this.level,
+                this.permissions,
                 this.name,
                 this.displayName,
                 this.server,
@@ -343,7 +326,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
             vec3d,
             this.rotation,
             world,
-            this.level,
+            this.permissions,
             this.name,
             this.displayName,
             this.server,
@@ -379,7 +362,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
                 this.position,
                 this.rotation,
                 this.world,
-                this.level,
+                this.permissions,
                 this.name,
                 this.displayName,
                 this.server,
@@ -401,8 +384,8 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
     }
 
     @Override
-    public boolean hasPermissionLevel(int level) {
-        return this.level >= level;
+    public PermissionPredicate getPermissions() {
+        return this.permissions;
     }
 
     public Vec3d getPosition() {
@@ -536,7 +519,8 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
 
     private void sendToOps(Text message) {
         Text text = Text.translatable("chat.type.admin", this.getDisplayName(), message).formatted(Formatting.GRAY, Formatting.ITALIC);
-        if (this.server.getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK)) {
+        GameRules gameRules = this.world.getGameRules();
+        if (gameRules.getBoolean(GameRules.SEND_COMMAND_FEEDBACK)) {
             for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getPlayerList()) {
                 if (serverPlayerEntity.getCommandOutput() != this.output
                     && this.server.getPlayerManager().isOperator(serverPlayerEntity.getPlayerConfigEntry())) {
@@ -545,7 +529,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
             }
         }
 
-        if (this.output != this.server && this.server.getGameRules().getBoolean(GameRules.LOG_ADMIN_COMMANDS)) {
+        if (this.output != this.server && gameRules.getBoolean(GameRules.LOG_ADMIN_COMMANDS)) {
             this.server.sendMessage(text);
         }
     }

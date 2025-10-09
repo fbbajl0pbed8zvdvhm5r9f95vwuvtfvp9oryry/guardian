@@ -431,19 +431,24 @@ public class DefaultBiomeFeatures {
         builder.spawn(SpawnGroup.UNDERGROUND_WATER_CREATURE, 10, new SpawnSettings.SpawnEntry(EntityType.GLOW_SQUID, 4, 6));
     }
 
-    public static void addBatsAndMonsters(SpawnSettings.Builder builder) {
-        addBatsAndMonsters(builder, 100);
+    public static void addCaveAndMonsters(SpawnSettings.Builder builder) {
+        addCaveAndMonsters(builder, 100);
     }
 
-    public static void addBatsAndMonsters(SpawnSettings.Builder builder, int skeletonWeight) {
+    public static void addCaveAndMonsters(SpawnSettings.Builder builder, int skeletonWeight) {
         addCaveMobs(builder);
-        addMonsters(builder, 95, 5, skeletonWeight, false);
+        addMonsters(builder, 95, 5, 0, skeletonWeight, false);
+    }
+
+    public static void addCaveAndMonstersAndZombieHorse(SpawnSettings.Builder builder) {
+        addCaveMobs(builder);
+        addMonsters(builder, 90, 5, 5, 100, false);
     }
 
     public static void addOceanMobs(SpawnSettings.Builder builder, int squidWeight, int squidMaxGroupSize, int codWeight) {
         builder.spawn(SpawnGroup.WATER_CREATURE, squidWeight, new SpawnSettings.SpawnEntry(EntityType.SQUID, 1, squidMaxGroupSize));
         builder.spawn(SpawnGroup.WATER_AMBIENT, codWeight, new SpawnSettings.SpawnEntry(EntityType.COD, 3, 6));
-        addBatsAndMonsters(builder);
+        addCaveAndMonsters(builder);
         builder.spawn(SpawnGroup.MONSTER, 5, new SpawnSettings.SpawnEntry(EntityType.DROWNED, 1, 1));
     }
 
@@ -452,21 +457,21 @@ public class DefaultBiomeFeatures {
         builder.spawn(SpawnGroup.WATER_AMBIENT, 25, new SpawnSettings.SpawnEntry(EntityType.TROPICAL_FISH, 8, 8));
         builder.spawn(SpawnGroup.WATER_CREATURE, 2, new SpawnSettings.SpawnEntry(EntityType.DOLPHIN, 1, 2));
         builder.spawn(SpawnGroup.MONSTER, 5, new SpawnSettings.SpawnEntry(EntityType.DROWNED, 1, 1));
-        addBatsAndMonsters(builder);
+        addCaveAndMonsters(builder);
     }
 
     public static void addPlainsMobs(SpawnSettings.Builder builder) {
         addFarmAnimals(builder);
         builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.HORSE, 2, 6));
         builder.spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.DONKEY, 1, 3));
-        addBatsAndMonsters(builder);
+        addCaveAndMonstersAndZombieHorse(builder);
     }
 
-    public static void addSnowyMobs(SpawnSettings.Builder builder) {
+    public static void addSnowyMobs(SpawnSettings.Builder builder, boolean zombieHorse) {
         builder.spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 3));
         builder.spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.POLAR_BEAR, 1, 2));
         addCaveMobs(builder);
-        addMonsters(builder, 95, 5, 20, false);
+        addMonsters(builder, zombieHorse ? 90 : 95, 5, zombieHorse ? 5 : 0, 20, false);
         builder.spawn(SpawnGroup.MONSTER, 80, new SpawnSettings.SpawnEntry(EntityType.STRAY, 4, 4));
     }
 
@@ -474,21 +479,27 @@ public class DefaultBiomeFeatures {
         builder.spawn(SpawnGroup.CREATURE, 12, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 3));
         builder.spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.CAMEL, 1, 1));
         addCaveMobs(builder);
-        addMonsters(builder, 19, 1, 100, false);
+        addMonsters(builder, 19, 1, 0, 100, false);
         builder.spawn(SpawnGroup.MONSTER, 80, new SpawnSettings.SpawnEntry(EntityType.HUSK, 4, 4));
     }
 
     public static void addDripstoneCaveMobs(SpawnSettings.Builder builder) {
         addCaveMobs(builder);
         int i = 95;
-        addMonsters(builder, 95, 5, 100, false);
+        addMonsters(builder, 95, 5, 0, 100, false);
         builder.spawn(SpawnGroup.MONSTER, 95, new SpawnSettings.SpawnEntry(EntityType.DROWNED, 4, 4));
     }
 
-    public static void addMonsters(SpawnSettings.Builder builder, int zombieWeight, int zombieVillagerWeight, int skeletonWeight, boolean drowned) {
+    public static void addMonsters(
+        SpawnSettings.Builder builder, int zombieWeight, int zombieVillagerWeight, int zombieHorseWeight, int skeletonWeight, boolean drowned
+    ) {
         builder.spawn(SpawnGroup.MONSTER, 100, new SpawnSettings.SpawnEntry(EntityType.SPIDER, 4, 4));
         builder.spawn(SpawnGroup.MONSTER, zombieWeight, new SpawnSettings.SpawnEntry(drowned ? EntityType.DROWNED : EntityType.ZOMBIE, 4, 4));
         builder.spawn(SpawnGroup.MONSTER, zombieVillagerWeight, new SpawnSettings.SpawnEntry(EntityType.ZOMBIE_VILLAGER, 1, 1));
+        if (zombieHorseWeight > 0) {
+            builder.spawn(SpawnGroup.MONSTER, zombieHorseWeight, new SpawnSettings.SpawnEntry(EntityType.ZOMBIE_HORSE, 1, 1));
+        }
+
         builder.spawn(SpawnGroup.MONSTER, skeletonWeight, new SpawnSettings.SpawnEntry(EntityType.SKELETON, 4, 4));
         builder.spawn(SpawnGroup.MONSTER, 100, new SpawnSettings.SpawnEntry(EntityType.CREEPER, 4, 4));
         builder.spawn(SpawnGroup.MONSTER, 100, new SpawnSettings.SpawnEntry(EntityType.SLIME, 4, 4));
@@ -504,7 +515,7 @@ public class DefaultBiomeFeatures {
     public static void addJungleMobs(SpawnSettings.Builder builder) {
         addFarmAnimals(builder);
         builder.spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntityType.CHICKEN, 4, 4));
-        addBatsAndMonsters(builder);
+        addCaveAndMonsters(builder);
     }
 
     public static void addEndMobs(SpawnSettings.Builder builder) {

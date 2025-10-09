@@ -23,7 +23,7 @@ public class BanIpCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("ban-ip")
-                .requires(CommandManager.requirePermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.ADMINS_CHECK))
                 .then(
                     CommandManager.argument("target", StringArgumentType.word())
                         .executes(context -> checkIp(context.getSource(), StringArgumentType.getString(context, "target"), null))

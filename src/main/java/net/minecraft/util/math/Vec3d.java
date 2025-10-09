@@ -9,6 +9,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.random.Random;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * An immutable vector composed of 3 doubles.
@@ -131,7 +132,7 @@ public class Vec3d implements Position {
     /**
      * Copies the given vector.
      */
-    public Vec3d(Vector3f vec) {
+    public Vec3d(Vector3fc vec) {
         this(vec.x(), vec.y(), vec.z());
     }
 
@@ -332,6 +333,10 @@ public class Vec3d implements Position {
         return this.add((random.nextFloat() - 0.5F) * multiplier, (random.nextFloat() - 0.5F) * multiplier, (random.nextFloat() - 0.5F) * multiplier);
     }
 
+    public Vec3d addHorizontalRandom(Random random, float multiplier) {
+        return this.add((random.nextFloat() - 0.5F) * multiplier, 0.0, (random.nextFloat() - 0.5F) * multiplier);
+    }
+
     /**
      * {@return the length of this vector}
      * 
@@ -487,6 +492,12 @@ public class Vec3d implements Position {
         return new Vec3d(g * h, i, f * h);
     }
 
+    public Vec2f getYawAndPitch() {
+        float f = (float)Math.atan2(-this.x, this.z) * (180.0F / (float)Math.PI);
+        float g = (float)Math.asin(-this.y / Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z)) * (180.0F / (float)Math.PI);
+        return new Vec2f(g, f);
+    }
+
     /**
      * Applies the floor function to the coordinates chosen by the given axes.
      */
@@ -540,6 +551,26 @@ public class Vec3d implements Position {
 
     public Vec3d projectOnto(Vec3d vec) {
         return vec.lengthSquared() == 0.0 ? vec : vec.multiply(this.dotProduct(vec)).multiply(1.0 / vec.lengthSquared());
+    }
+
+    public static Vec3d transformLocalPos(Vec2f rotation, Vec3d vec) {
+        float f = MathHelper.cos((rotation.y + 90.0F) * (float) (Math.PI / 180.0));
+        float g = MathHelper.sin((rotation.y + 90.0F) * (float) (Math.PI / 180.0));
+        float h = MathHelper.cos(-rotation.x * (float) (Math.PI / 180.0));
+        float i = MathHelper.sin(-rotation.x * (float) (Math.PI / 180.0));
+        float j = MathHelper.cos((-rotation.x + 90.0F) * (float) (Math.PI / 180.0));
+        float k = MathHelper.sin((-rotation.x + 90.0F) * (float) (Math.PI / 180.0));
+        Vec3d vec3d = new Vec3d(f * h, i, g * h);
+        Vec3d vec3d2 = new Vec3d(f * j, k, g * j);
+        Vec3d vec3d3 = vec3d.crossProduct(vec3d2).multiply(-1.0);
+        double d = vec3d.x * vec.z + vec3d2.x * vec.y + vec3d3.x * vec.x;
+        double e = vec3d.y * vec.z + vec3d2.y * vec.y + vec3d3.y * vec.x;
+        double l = vec3d.z * vec.z + vec3d2.z * vec.y + vec3d3.z * vec.x;
+        return new Vec3d(d, e, l);
+    }
+
+    public Vec3d transformLocalPos(Vec3d vec) {
+        return transformLocalPos(this.getYawAndPitch(), vec);
     }
 }
 

@@ -333,7 +333,7 @@ public class TestCommand {
             context -> TestFinder.builder().failed(context, BoolArgumentType.getBool(context, "onlyRequiredTests"))
         );
         LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilder = CommandManager.literal("test")
-            .requires(CommandManager.requirePermissionLevel(2))
+            .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
             .then(
                 CommandManager.literal("run")
                     .then(

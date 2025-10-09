@@ -96,32 +96,6 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
     abstract SoundEvent getStepSound();
 
     @Override
-    public void tickMovement() {
-        boolean bl = this.isAffectedByDaylight();
-        if (bl) {
-            ItemStack itemStack = this.getEquippedStack(EquipmentSlot.HEAD);
-            if (!itemStack.isEmpty()) {
-                if (itemStack.isDamageable()) {
-                    Item item = itemStack.getItem();
-                    itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
-                    if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
-                        this.sendEquipmentBreakStatus(item, EquipmentSlot.HEAD);
-                        this.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
-                    }
-                }
-
-                bl = false;
-            }
-
-            if (bl) {
-                this.setOnFireFor(8.0F);
-            }
-        }
-
-        super.tickMovement();
-    }
-
-    @Override
     public void tickRiding() {
         super.tickRiding();
         if (this.getControllingVehicle() instanceof PathAwareEntity pathAwareEntity) {

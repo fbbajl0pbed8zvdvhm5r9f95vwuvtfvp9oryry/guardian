@@ -158,6 +158,10 @@ public class TestContext {
     }
 
     public <E extends Entity> E spawnEntity(EntityType<E> type, Vec3d pos) {
+        return this.spawnEntity(type, pos, null);
+    }
+
+    public <E extends Entity> E spawnEntity(EntityType<E> type, Vec3d pos, @Nullable SpawnReason reason) {
         ServerWorld serverWorld = this.getWorld();
         E entity = type.create(serverWorld, SpawnReason.STRUCTURE);
         if (entity == null) {
@@ -173,8 +177,16 @@ public class TestContext {
         entity.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, f, entity.getPitch());
         entity.setBodyYaw(f);
         entity.setHeadYaw(f);
-        serverWorld.spawnEntity(entity);
+        if (reason != null && entity instanceof MobEntity mobEntity2) {
+            mobEntity2.initialize(this.getWorld(), this.getWorld().getLocalDifficulty(mobEntity2.getBlockPos()), reason, null);
+        }
+
+        serverWorld.spawnEntityAndPassengers(entity);
         return entity;
+    }
+
+    public <E extends MobEntity> E spawnEntity(EntityType<E> type, int x, int y, int z, SpawnReason reason) {
+        return this.spawnEntity(type, new Vec3d(x, y, z), reason);
     }
 
     public void damage(Entity entity, DamageSource damageSource, float amount) {
@@ -389,14 +401,6 @@ public class TestContext {
         }
 
         this.getWorld().setBlockState(this.getAbsolutePos(pos), blockState, Block.NOTIFY_ALL);
-    }
-
-    public void useNightTime() {
-        this.setTime(13000);
-    }
-
-    public void setTime(int timeOfDay) {
-        this.getWorld().setTimeOfDay(timeOfDay);
     }
 
     public void expectBlock(Block block, int x, int y, int z) {
@@ -953,6 +957,10 @@ public class TestContext {
         }
     }
 
+    public void assertTrue(boolean condition, String message) {
+        this.assertTrue(condition, Text.literal(message));
+    }
+
     public <N> void assertEquals(N expected, N value, Text message) {
         if (!expected.equals(value)) {
             throw this.createError("test.error.value_not_equal", message, expected, value);
@@ -961,6 +969,10 @@ public class TestContext {
 
     public void assertFalse(boolean condition, Text message) {
         this.assertTrue(!condition, message);
+    }
+
+    public void assertFalse(boolean condition, String message) {
+        this.assertFalse(condition, Text.literal(message));
     }
 
     public long getTick() {

@@ -11,7 +11,6 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.MovingBlockRenderState;
-import net.minecraft.client.render.entity.state.EntityHitboxAndView;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.BakedQuad;
@@ -33,11 +32,6 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
 
     public BatchingRenderCommandQueue getBatchingQueue(int i) {
         return this.batchingQueues.computeIfAbsent(i, orderx -> new BatchingRenderCommandQueue(this));
-    }
-
-    @Override
-    public void submitDebugHitbox(MatrixStack matrices, EntityRenderState renderState, EntityHitboxAndView debugHitbox) {
-        this.getBatchingQueue(0).submitDebugHitbox(matrices, renderState, debugHitbox);
     }
 
     @Override
@@ -197,10 +191,6 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
 
     @Environment(EnvType.CLIENT)
     public record CustomCommand(MatrixStack.Entry matricesEntry, OrderedRenderCommandQueue.Custom customRenderer) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record DebugHitboxCommand(Matrix4f pose, EntityRenderState renderState, EntityHitboxAndView debugHitbox) {
     }
 
     @Environment(EnvType.CLIENT)

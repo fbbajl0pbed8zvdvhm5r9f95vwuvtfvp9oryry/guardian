@@ -30,7 +30,7 @@ public record RealmsServerAddress(
                 return realmsServerAddress;
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsServerAddress: {}", exception.getMessage());
+            LOGGER.error("Could not parse RealmsServerAddress", exception);
             return NULL;
         }
     }

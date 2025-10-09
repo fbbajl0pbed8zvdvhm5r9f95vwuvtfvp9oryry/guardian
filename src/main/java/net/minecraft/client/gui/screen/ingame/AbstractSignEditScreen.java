@@ -71,10 +71,7 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     private boolean canEdit() {
-        return this.client != null
-            && this.client.player != null
-            && !this.blockEntity.isRemoved()
-            && !this.blockEntity.isPlayerTooFarToEdit(this.client.player.getUuid());
+        return this.client.player != null && !this.blockEntity.isRemoved() && !this.blockEntity.isPlayerTooFarToEdit(this.client.player.getUuid());
     }
 
     @Override
@@ -191,7 +188,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.textRenderer.getWidth(string2.substring(0, v)) - this.textRenderer.getWidth(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
-                    context.drawSelection(y, m, z, m + this.blockEntity.getTextLineHeight());
+                    context.drawSelection(y, m, z, m + this.blockEntity.getTextLineHeight(), true);
                 }
             }
         }

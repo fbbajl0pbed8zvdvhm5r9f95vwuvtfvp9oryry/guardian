@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -13,6 +12,7 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -80,9 +80,9 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     private int lastAngrySoundAge = Integer.MIN_VALUE;
     private int ageWhenTargetSet;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
-    private int angerTime;
+    private long angerEndTime;
     @Nullable
-    private UUID angryAt;
+    private LazyEntityReference<LivingEntity> angryAt;
 
     public EndermanEntity(EntityType<? extends EndermanEntity> entityType, World world) {
         super(entityType, world);
@@ -147,27 +147,27 @@ public class EndermanEntity extends HostileEntity implements Angerable {
 
     @Override
     public void chooseRandomAngerTime() {
-        this.setAngerTime(ANGER_TIME_RANGE.get(this.random));
+        this.setAngerDuration(ANGER_TIME_RANGE.get(this.random));
     }
 
     @Override
-    public void setAngerTime(int angerTime) {
-        this.angerTime = angerTime;
+    public void setAngerEndTime(long angerEndTime) {
+        this.angerEndTime = angerEndTime;
     }
 
     @Override
-    public int getAngerTime() {
-        return this.angerTime;
+    public long getAngerEndTime() {
+        return this.angerEndTime;
     }
 
     @Override
-    public void setAngryAt(@Nullable UUID angryAt) {
+    public void setAngryAt(@Nullable LazyEntityReference<LivingEntity> angryAt) {
         this.angryAt = angryAt;
     }
 
     @Nullable
     @Override
-    public UUID getAngryAt() {
+    public LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 

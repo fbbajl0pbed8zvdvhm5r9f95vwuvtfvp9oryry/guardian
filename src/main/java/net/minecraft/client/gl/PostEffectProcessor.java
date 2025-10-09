@@ -88,8 +88,7 @@ public class PostEffectProcessor implements AutoCloseable {
             switch (input2) {
                 case PostEffectPipeline.TextureSampler(String string2, Identifier identifier, int i, int j, boolean bl):
                     AbstractTexture abstractTexture = textureManager.getTexture(identifier.withPath(name -> "textures/effect/" + name + ".png"));
-                    abstractTexture.setFilter(bl, false);
-                    list.add(new PostEffectPass.TextureSampler(string2, abstractTexture, i, j));
+                    list.add(new PostEffectPass.TextureSampler(string2, abstractTexture, i, j, bl));
                     break;
                 case PostEffectPipeline.TargetSampler(String string3, Identifier identifier2, boolean bl2, boolean bl3):
                     list.add(new PostEffectPass.TargetSampler(string3, identifier2, bl2, bl3));

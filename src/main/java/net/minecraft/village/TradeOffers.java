@@ -54,7 +54,6 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.Structure;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -1248,7 +1247,7 @@ public class TradeOffers {
         }
 
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             return new TradeOffer(this.stack, new ItemStack(Items.EMERALD, this.price), this.maxUses, this.experience, this.multiplier);
         }
     }
@@ -1258,7 +1257,7 @@ public class TradeOffers {
         }
 
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             return null;
         }
     }
@@ -1281,9 +1280,8 @@ public class TradeOffers {
         }
 
         @Override
-        public TradeOffer create(Entity entity, Random random) {
-            Optional<RegistryEntry<Enchantment>> optional = entity.getEntityWorld()
-                .getRegistryManager()
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
+            Optional<RegistryEntry<Enchantment>> optional = world.getRegistryManager()
                 .getOrThrow(RegistryKeys.ENCHANTMENT)
                 .getRandomEntry(this.possibleEnchantments, random);
             int l;
@@ -1322,7 +1320,7 @@ public class TradeOffers {
          * @return a new trade offer, or {@code null} if none should be created
          */
         @Nullable
-        TradeOffer create(Entity entity, Random random);
+        TradeOffer create(ServerWorld world, Entity entity, Random random);
     }
 
     static class ProcessItemFactory implements TradeOffers.Factory {
@@ -1386,9 +1384,8 @@ public class TradeOffers {
 
         @Nullable
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             ItemStack itemStack = this.processed.copy();
-            World world = entity.getEntityWorld();
             this.enchantmentProviderKey
                 .ifPresent(
                     key -> EnchantmentHelper.applyEnchantmentProvider(
@@ -1419,7 +1416,7 @@ public class TradeOffers {
         }
 
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             TradedItem tradedItem = new TradedItem(Items.EMERALD, this.price);
             ItemStack itemStack = new ItemStack(this.sell);
             if (itemStack.isIn(ItemTags.DYEABLE)) {
@@ -1464,9 +1461,9 @@ public class TradeOffers {
         }
 
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             int i = 5 + random.nextInt(15);
-            DynamicRegistryManager dynamicRegistryManager = entity.getEntityWorld().getRegistryManager();
+            DynamicRegistryManager dynamicRegistryManager = world.getRegistryManager();
             Optional<RegistryEntryList.Named<Enchantment>> optional = dynamicRegistryManager.getOrThrow(RegistryKeys.ENCHANTMENT)
                 .getOptional(EnchantmentTags.ON_TRADED_EQUIPMENT);
             ItemStack itemStack = EnchantmentHelper.enchant(random, new ItemStack(this.tool.getItem()), i, dynamicRegistryManager, optional);
@@ -1533,9 +1530,8 @@ public class TradeOffers {
         }
 
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             ItemStack itemStack = this.sell.copy();
-            World world = entity.getEntityWorld();
             this.enchantmentProviderKey
                 .ifPresent(
                     key -> EnchantmentHelper.applyEnchantmentProvider(
@@ -1565,20 +1561,16 @@ public class TradeOffers {
 
         @Nullable
         @Override
-        public TradeOffer create(Entity entity, Random random) {
-            if (entity.getEntityWorld() instanceof ServerWorld serverWorld) {
-                BlockPos blockPos = serverWorld.locateStructure(this.structure, entity.getBlockPos(), 100, true);
-                if (blockPos != null) {
-                    ItemStack itemStack = FilledMapItem.createMap(serverWorld, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
-                    FilledMapItem.fillExplorationMap(serverWorld, itemStack);
-                    MapState.addDecorationsNbt(itemStack, blockPos, "+", this.decoration);
-                    itemStack.set(DataComponentTypes.ITEM_NAME, Text.translatable(this.nameKey));
-                    return new TradeOffer(
-                        new TradedItem(Items.EMERALD, this.price), Optional.of(new TradedItem(Items.COMPASS)), itemStack, this.maxUses, this.experience, 0.2F
-                    );
-                } else {
-                    return null;
-                }
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
+            BlockPos blockPos = world.locateStructure(this.structure, entity.getBlockPos(), 100, true);
+            if (blockPos != null) {
+                ItemStack itemStack = FilledMapItem.createMap(world, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
+                FilledMapItem.fillExplorationMap(world, itemStack);
+                MapState.addDecorationsNbt(itemStack, blockPos, "+", this.decoration);
+                itemStack.set(DataComponentTypes.ITEM_NAME, Text.translatable(this.nameKey));
+                return new TradeOffer(
+                    new TradedItem(Items.EMERALD, this.price), Optional.of(new TradedItem(Items.COMPASS)), itemStack, this.maxUses, this.experience, 0.2F
+                );
             } else {
                 return null;
             }
@@ -1607,11 +1599,11 @@ public class TradeOffers {
         }
 
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             TradedItem tradedItem = new TradedItem(Items.EMERALD, this.price);
             List<RegistryEntry<Potion>> list = Registries.POTION
                 .streamEntries()
-                .filter(entry -> !entry.value().getEffects().isEmpty() && entity.getEntityWorld().getBrewingRecipeRegistry().isBrewable(entry))
+                .filter(entry -> !entry.value().getEffects().isEmpty() && world.getBrewingRecipeRegistry().isBrewable(entry))
                 .collect(Collectors.toList());
             RegistryEntry<Potion> registryEntry = Util.getRandom(list, random);
             ItemStack itemStack = new ItemStack(this.sell.getItem(), this.sellCount);
@@ -1639,7 +1631,7 @@ public class TradeOffers {
 
         @Nullable
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
             itemStack.set(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, this.stewEffects);
             return new TradeOffer(new TradedItem(Items.EMERALD), itemStack, 12, this.experience, this.multiplier);
@@ -1664,7 +1656,7 @@ public class TradeOffers {
 
         @Nullable
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             if (entity instanceof VillagerDataContainer villagerDataContainer) {
                 RegistryKey<VillagerType> registryKey = villagerDataContainer.getVillagerData().type().getKey().orElse(null);
                 if (registryKey == null) {
@@ -1687,7 +1679,7 @@ public class TradeOffers {
 
         @Nullable
         @Override
-        public TradeOffer create(Entity entity, Random random) {
+        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
             if (entity instanceof VillagerDataContainer villagerDataContainer) {
                 RegistryKey<VillagerType> registryKey = villagerDataContainer.getVillagerData().type().getKey().orElse(null);
                 if (registryKey == null) {
@@ -1695,7 +1687,7 @@ public class TradeOffers {
                 }
 
                 TradeOffers.Factory factory = this.typeToFactory.get(registryKey);
-                return factory == null ? null : factory.create(entity, random);
+                return factory == null ? null : factory.create(world, entity, random);
             } else {
                 return null;
             }

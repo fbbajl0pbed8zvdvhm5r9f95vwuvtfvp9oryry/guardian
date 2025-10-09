@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -42,6 +41,7 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
         this.nameField.setFocusUnlocked(false);
         this.nameField.setEditableColor(-1);
         this.nameField.setUneditableColor(-1);
+        this.nameField.method_75351(false);
         this.nameField.setDrawsBackground(false);
         this.nameField.setMaxLength(50);
         this.nameField.setChangedListener(this::onRenamed);
@@ -62,9 +62,9 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height) {
+    public void resize(int i, int j) {
         String string = this.nameField.getText();
-        this.init(client, width, height);
+        this.init(i, j);
         this.nameField.setText(string);
     }
 

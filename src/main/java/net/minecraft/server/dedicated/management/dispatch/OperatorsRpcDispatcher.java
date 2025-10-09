@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
+import net.minecraft.command.permission.PermissionLevel;
 import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.dedicated.management.RpcPlayer;
@@ -92,7 +93,7 @@ public class OperatorsRpcDispatcher {
             .filter(entry -> entry.getKey() != null)
             .map(
                 operator -> new OperatorsRpcDispatcher.ConfigEntry(
-                    operator.getKey(), Optional.of(operator.getPermissionLevel()), Optional.of(operator.canBypassPlayerLimit())
+                    operator.getKey(), Optional.of(operator.getLevel().getLevel()), Optional.of(operator.canBypassPlayerLimit())
                 )
             )
             .collect(Collectors.toSet());
@@ -107,14 +108,14 @@ public class OperatorsRpcDispatcher {
         return get(dispatcher);
     }
 
-    record ConfigEntry(PlayerConfigEntry user, Optional<Integer> permissionLevel, Optional<Boolean> bypassesPlayerLimit) {
+    record ConfigEntry(PlayerConfigEntry user, Optional<PermissionLevel> permissionLevel, Optional<Boolean> bypassesPlayerLimit) {
     }
 
-    public record RpcEntry(RpcPlayer player, Optional<Integer> permissionLevel, Optional<Boolean> bypassesPlayerLimit) {
+    public record RpcEntry(RpcPlayer player, Optional<PermissionLevel> permissionLevel, Optional<Boolean> bypassesPlayerLimit) {
         public static final MapCodec<OperatorsRpcDispatcher.RpcEntry> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     RpcPlayer.CODEC.codec().fieldOf("player").forGetter(OperatorsRpcDispatcher.RpcEntry::player),
-                    Codec.INT.optionalFieldOf("permissionLevel").forGetter(OperatorsRpcDispatcher.RpcEntry::permissionLevel),
+                    PermissionLevel.NUMERIC_CODEC.optionalFieldOf("permissionLevel").forGetter(OperatorsRpcDispatcher.RpcEntry::permissionLevel),
                     Codec.BOOL.optionalFieldOf("bypassesPlayerLimit").forGetter(OperatorsRpcDispatcher.RpcEntry::bypassesPlayerLimit)
                 )
                 .apply(instance, OperatorsRpcDispatcher.RpcEntry::new)
@@ -123,7 +124,7 @@ public class OperatorsRpcDispatcher {
         public static OperatorsRpcDispatcher.RpcEntry of(OperatorEntry operator) {
             return new OperatorsRpcDispatcher.RpcEntry(
                 RpcPlayer.of(Objects.requireNonNull(operator.getKey())),
-                Optional.of(operator.getPermissionLevel()),
+                Optional.of(operator.getLevel().getLevel()),
                 Optional.of(operator.canBypassPlayerLimit())
             );
         }

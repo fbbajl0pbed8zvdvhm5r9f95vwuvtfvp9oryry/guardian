@@ -23,6 +23,7 @@ import net.minecraft.command.ReturnValueConsumer;
 import net.minecraft.command.argument.CommandFunctionArgumentType;
 import net.minecraft.command.argument.NbtCompoundArgumentType;
 import net.minecraft.command.argument.NbtPathArgumentType;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.server.function.CommandFunction;
@@ -74,7 +75,7 @@ public class FunctionCommand {
 
         dispatcher.register(
             CommandManager.literal("function")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.argument("name", CommandFunctionArgumentType.commandFunction())
                         .suggests(SUGGESTION_PROVIDER)
@@ -106,7 +107,7 @@ public class FunctionCommand {
     }
 
     public static ServerCommandSource createFunctionCommandSource(ServerCommandSource source) {
-        return source.withSilent().withMaxLevel(2);
+        return source.withSilent().withAdditionalPermissions(LeveledPermissionPredicate.GAMEMASTERS);
     }
 
     public static <T extends AbstractServerCommandSource<T>> void enqueueAction(

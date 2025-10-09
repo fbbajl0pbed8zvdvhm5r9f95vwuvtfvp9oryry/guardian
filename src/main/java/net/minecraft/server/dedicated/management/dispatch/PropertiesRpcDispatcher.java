@@ -1,5 +1,7 @@
 package net.minecraft.server.dedicated.management.dispatch;
 
+import net.minecraft.command.permission.LeveledPermissionPredicate;
+import net.minecraft.command.permission.PermissionLevel;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -133,12 +135,14 @@ public class PropertiesRpcDispatcher {
         return dispatcher.getPropertiesHandler().setStatusHeartbeatInterval(statusHeartbeatInterval, remote);
     }
 
-    public static int getOperatorUserPermissionLevel(ManagementHandlerDispatcher dispatcher) {
-        return dispatcher.getPropertiesHandler().getOperatorUserPermissionLevel();
+    public static PermissionLevel getOperatorUserPermissionLevel(ManagementHandlerDispatcher dispatcher) {
+        return dispatcher.getPropertiesHandler().getOperatorUserPermissionLevel().getLevel();
     }
 
-    public static int setOperatorUserPermissionLevel(ManagementHandlerDispatcher dispatcher, int operatorUserPermissionLevel, ManagementConnectionId remote) {
-        return dispatcher.getPropertiesHandler().setOperatorUserPermissionLevel(operatorUserPermissionLevel, remote);
+    public static PermissionLevel setOperatorUserPermissionLevel(
+        ManagementHandlerDispatcher dispatcher, PermissionLevel permissionLevel, ManagementConnectionId remote
+    ) {
+        return dispatcher.getPropertiesHandler().setOperatorUserPermissionLevel(LeveledPermissionPredicate.fromLevel(permissionLevel), remote).getLevel();
     }
 
     public static boolean getHideOnlinePlayers(ManagementHandlerDispatcher dispatcher) {

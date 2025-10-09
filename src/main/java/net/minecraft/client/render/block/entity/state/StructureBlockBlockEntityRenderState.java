@@ -20,7 +20,7 @@ public class StructureBlockBlockEntityRenderState extends BlockEntityRenderState
         AIR,
         BARRIER,
         LIGHT,
-        STRUCUTRE_VOID;
+        STRUCTURE_VOID;
     }
 }
 

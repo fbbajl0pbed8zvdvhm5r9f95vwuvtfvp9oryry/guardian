@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class ZombieEntityRenderState extends BipedEntityRenderState {
+public class ZombieEntityRenderState extends LancerEntityRenderState {
     public boolean attacking;
     public boolean convertingInWater;
 }

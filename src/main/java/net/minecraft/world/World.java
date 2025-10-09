@@ -92,7 +92,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
     public static final int MAX_UPDATE_DEPTH = 512;
     public static final int field_30967 = 32;
     public static final int field_30968 = 15;
-    public static final int field_30969 = 24000;
     public static final int MAX_Y = 20000000;
     public static final int MIN_Y = -20000000;
     private static final Pool<BlockParticleEffect> EXPLOSION_BLOCK_PARTICLES = Pool.<BlockParticleEffect>builder()
@@ -229,12 +228,12 @@ public abstract class World implements WorldAccess, AutoCloseable {
     }
 
     @Override
-    public boolean setBlockState(BlockPos pos, BlockState state, int flags) {
+    public boolean setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
         return this.setBlockState(pos, state, flags, 512);
     }
 
     @Override
-    public boolean setBlockState(BlockPos pos, BlockState state, int flags, int maxUpdateDepth) {
+    public boolean setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags, int maxUpdateDepth) {
         if (this.isOutOfHeightLimit(pos)) {
             return false;
         }
@@ -359,7 +358,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     @Override
     public void replaceWithStateForNeighborUpdate(
-        Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, int flags, int maxUpdateDepth
+        Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, @Block.SetBlockStateFlag int flags, int maxUpdateDepth
     ) {
         this.neighborUpdater.replaceWithStateForNeighborUpdate(direction, neighborState, pos, neighborPos, flags, maxUpdateDepth);
     }
@@ -957,17 +956,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
     }
 
     /**
-     * {@return the time}
-     * 
-     * <p>Time is used to track scheduled ticks and cannot be modified or frozen.
-     * 
-     * @see WorldProperties#getTime
-     */
-    public long getTime() {
-        return this.properties.getTime();
-    }
-
-    /**
      * {@return the time of day}
      * 
      * <p>Time of day is different to "time", which is incremented on every tick and
@@ -1133,18 +1121,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
                 }
             }
         }
-    }
-
-    @Override
-    public LocalDifficulty getLocalDifficulty(BlockPos pos) {
-        long l = 0L;
-        float f = 0.0F;
-        if (this.isChunkLoaded(pos)) {
-            f = this.getMoonSize();
-            l = this.getWorldChunk(pos).getInhabitedTime();
-        }
-
-        return new LocalDifficulty(this.getDifficulty(), this.getTimeOfDay(), l, f);
     }
 
     @Override

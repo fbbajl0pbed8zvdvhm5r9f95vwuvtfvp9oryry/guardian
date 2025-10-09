@@ -6,6 +6,9 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
@@ -15,6 +18,8 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.LanServerPinger;
 import net.minecraft.client.toast.SystemToast;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.server.MinecraftServer;
@@ -37,6 +42,8 @@ import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.chunk.ChunkLoadProgress;
+import net.minecraft.world.debug.gizmo.GizmoCollectorImpl;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.storage.StorageKey;
 import org.slf4j.Logger;
@@ -56,6 +63,8 @@ public class IntegratedServer extends MinecraftServer {
     @Nullable
     private UUID localPlayerUuid;
     private int simulationDistance = 0;
+    private volatile List<GizmoCollectorImpl.VisibilityConfigurableGizmo> field_63623 = new ArrayList<>();
+    private final GizmoCollectorImpl field_63624 = new GizmoCollectorImpl();
 
     public IntegratedServer(
         Thread serverThread,
@@ -109,7 +118,11 @@ public class IntegratedServer extends MinecraftServer {
                 this.sendTimeUpdatePackets();
             }
 
-            super.tick(shouldKeepTicking);
+            try (GizmoDrawing.CollectorScope collectorScope = GizmoDrawing.using(this.field_63624)) {
+                super.tick(shouldKeepTicking);
+            }
+
+            this.field_63623 = this.field_63624.extractGizmos();
             int i = Math.max(2, this.client.options.getViewDistance().getValue());
             if (i != this.getPlayerManager().getViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerManager().getViewDistance());
@@ -202,8 +215,8 @@ public class IntegratedServer extends MinecraftServer {
             this.lanPinger.start();
             this.forcedGameMode = gameMode;
             this.getPlayerManager().setCheatsAllowed(cheatsAllowed);
-            int i = this.getPermissionLevel(this.client.player.getPlayerConfigEntry());
-            this.client.player.setClientPermissionLevel(i);
+            PermissionPredicate permissionPredicate = this.getPermissionLevel(this.client.player.getPlayerConfigEntry());
+            this.client.player.method_75411(permissionPredicate);
 
             for (ServerPlayerEntity serverPlayerEntity : this.getPlayerManager().getPlayerList()) {
                 this.getCommandManager().sendCommandTree(serverPlayerEntity);
@@ -257,13 +270,12 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public int getOpPermissionLevel() {
-        return 2;
+    public LeveledPermissionPredicate getOpPermissionLevel() {
+        return LeveledPermissionPredicate.GAMEMASTERS;
     }
 
-    @Override
-    public int getFunctionPermissionLevel() {
-        return 2;
+    public LeveledPermissionPredicate getFunctionPermissions() {
+        return LeveledPermissionPredicate.GAMEMASTERS;
     }
 
     public void setLocalPlayerUuid(UUID localPlayerUuid) {
@@ -339,6 +351,10 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public int getMaxPlayerCount() {
         return 8;
+    }
+
+    public Collection<GizmoCollectorImpl.VisibilityConfigurableGizmo> method_75491() {
+        return this.field_63623;
     }
 }
 

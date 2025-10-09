@@ -15,7 +15,7 @@ import org.joml.Vector4fc;
 
 @Environment(EnvType.CLIENT)
 public class DynamicUniforms implements AutoCloseable {
-    public static final int SIZE = new Std140SizeCalculator().putMat4f().putVec4().putVec3().putMat4f().putFloat().get();
+    public static final int SIZE = new Std140SizeCalculator().putMat4f().putVec4().putVec3().putMat4f().get();
     private static final int DEFAULT_CAPACITY = 2;
     private final DynamicUniformStorage<DynamicUniforms.UniformValue> storage = new DynamicUniformStorage<>("Dynamic Transforms UBO", SIZE, 2);
 
@@ -28,12 +28,10 @@ public class DynamicUniforms implements AutoCloseable {
         this.storage.close();
     }
 
-    public GpuBufferSlice write(Matrix4fc modelView, Vector4fc colorModulator, Vector3fc modelOffset, Matrix4fc textureMatrix, float lineWidth) {
+    public GpuBufferSlice write(Matrix4fc modelView, Vector4fc colorModulator, Vector3fc modelOffset, Matrix4fc textureMatrix) {
         return this.storage
             .write(
-                new DynamicUniforms.UniformValue(
-                    new Matrix4f(modelView), new Vector4f(colorModulator), new Vector3f(modelOffset), new Matrix4f(textureMatrix), lineWidth
-                )
+                new DynamicUniforms.UniformValue(new Matrix4f(modelView), new Vector4f(colorModulator), new Vector3f(modelOffset), new Matrix4f(textureMatrix))
             );
     }
 
@@ -42,16 +40,11 @@ public class DynamicUniforms implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    public record UniformValue(Matrix4fc modelView, Vector4fc colorModulator, Vector3fc modelOffset, Matrix4fc textureMatrix, float lineWidth)
+    public record UniformValue(Matrix4fc modelView, Vector4fc colorModulator, Vector3fc modelOffset, Matrix4fc textureMatrix)
         implements DynamicUniformStorage.Uploadable {
         @Override
         public void write(ByteBuffer buffer) {
-            Std140Builder.intoBuffer(buffer)
-                .putMat4f(this.modelView)
-                .putVec4(this.colorModulator)
-                .putVec3(this.modelOffset)
-                .putMat4f(this.textureMatrix)
-                .putFloat(this.lineWidth);
+            Std140Builder.intoBuffer(buffer).putMat4f(this.modelView).putVec4(this.colorModulator).putVec3(this.modelOffset).putMat4f(this.textureMatrix);
         }
     }
 }

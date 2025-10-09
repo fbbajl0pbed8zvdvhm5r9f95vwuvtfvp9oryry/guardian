@@ -2,22 +2,21 @@ package net.minecraft.client.render.debug;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.world.debug.DebugDataStore;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
 @Environment(EnvType.CLIENT)
 public class VillageSectionsDebugRenderer implements DebugRenderer.Renderer {
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
-        store.forEachBlockData(DebugSubscriptionTypes.VILLAGE_SECTIONS, (pos, data) -> {
-            ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(pos);
-            DebugRenderer.drawBlockBox(matrices, vertexConsumers, chunkSectionPos.getCenterPos(), 0.2F, 1.0F, 0.2F, 0.15F);
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+        store.forEachBlockData(DebugSubscriptionTypes.VILLAGE_SECTIONS, (blockPos, unit) -> {
+            ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(blockPos);
+            GizmoDrawing.box(chunkSectionPos.getCenterPos(), DrawStyle.filled(ColorHelper.fromFloats(0.15F, 0.2F, 1.0F, 0.2F)));
         });
     }
 }

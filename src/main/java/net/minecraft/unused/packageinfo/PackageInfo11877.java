@@ -3,13 +3,13 @@ package net.minecraft.unused.packageinfo;
 import javax.annotation.ParametersAreNonnullByDefault;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.annotation.FieldsAreNonnullByDefault;
-import net.minecraft.util.annotation.MethodsReturnNonnullByDefault;
+import net.minecraft.util.annotation.ClientFieldsAreNonnullByDefault;
+import net.minecraft.util.annotation.ClientMethodsReturnNonnullByDefault;
 
 // $VF: synthetic class
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
-@FieldsAreNonnullByDefault
+@ClientMethodsReturnNonnullByDefault
+@ClientFieldsAreNonnullByDefault
 @Environment(EnvType.CLIENT)
 interface PackageInfo11877 {
 }

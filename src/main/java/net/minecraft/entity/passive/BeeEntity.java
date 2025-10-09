@@ -6,7 +6,6 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -27,6 +26,7 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Flutterer;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.AboveGroundTargeting;
@@ -97,7 +97,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     public static final float field_30271 = 120.32113F;
     public static final int field_28638 = MathHelper.ceil(1.4959966F);
     private static final TrackedData<Byte> BEE_FLAGS = DataTracker.registerData(BeeEntity.class, TrackedDataHandlerRegistry.BYTE);
-    private static final TrackedData<Integer> ANGER = DataTracker.registerData(BeeEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Long> ANGER_END_TIME = DataTracker.registerData(BeeEntity.class, TrackedDataHandlerRegistry.LONG);
     private static final int NEAR_TARGET_FLAG = 2;
     private static final int HAS_STUNG_FLAG = 4;
     private static final int HAS_NECTAR_FLAG = 8;
@@ -140,7 +140,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     private static final int DEFAULT_CROPS_GROWN_SINCE_POLLINATION = 0;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
     @Nullable
-    private UUID angryAt;
+    private LazyEntityReference<LivingEntity> angryAt;
     private float currentPitch;
     private float lastPitch;
     private int ticksSinceSting;
@@ -177,7 +177,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(BEE_FLAGS, (byte)0);
-        builder.add(ANGER, 0);
+        builder.add(ANGER_END_TIME, -1L);
     }
 
     @Override
@@ -419,29 +419,29 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     }
 
     @Override
-    public int getAngerTime() {
-        return this.dataTracker.get(ANGER);
+    public long getAngerEndTime() {
+        return this.dataTracker.get(ANGER_END_TIME);
     }
 
     @Override
-    public void setAngerTime(int angerTime) {
-        this.dataTracker.set(ANGER, angerTime);
+    public void setAngerEndTime(long angerEndTime) {
+        this.dataTracker.set(ANGER_END_TIME, angerEndTime);
     }
 
     @Nullable
     @Override
-    public UUID getAngryAt() {
+    public LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 
     @Override
-    public void setAngryAt(@Nullable UUID angryAt) {
+    public void setAngryAt(@Nullable LazyEntityReference<LivingEntity> angryAt) {
         this.angryAt = angryAt;
     }
 
     @Override
     public void chooseRandomAngerTime() {
-        this.setAngerTime(ANGER_TIME_RANGE.get(this.random));
+        this.setAngerDuration(ANGER_TIME_RANGE.get(this.random));
     }
 
     private boolean doesHiveHaveSpace(BlockPos pos) {

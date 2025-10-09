@@ -7,6 +7,8 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
@@ -77,6 +79,7 @@ public class GlBackend implements GpuDevice {
         this.commandEncoder = new GlCommandEncoder(this);
         this.uniformOffsetAlignment = GL11.glGetInteger(GL31.GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT);
         GL11.glEnable(34895);
+        GL11.glEnable(34370);
     }
 
     public DebugLabelManager getDebugLabelManager() {
@@ -89,8 +92,19 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
+    public GpuSampler createSampler(AddressMode addressMode, AddressMode addressMode2, FilterMode filterMode, FilterMode filterMode2) {
+        return new GlSampler(addressMode, addressMode2, filterMode, filterMode2);
+    }
+
+    @Override
     public GpuTexture createTexture(
-        @Nullable Supplier<String> labelGetter, int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
+        @Nullable Supplier<String> labelGetter,
+        @GpuTexture.class_12115 int usage,
+        TextureFormat format,
+        int width,
+        int height,
+        int depthOrLayers,
+        int mipLevels
     ) {
         return this.createTexture(
             this.debugLabelManager.isUsable() && labelGetter != null ? labelGetter.get() : null, usage, format, width, height, depthOrLayers, mipLevels
@@ -98,7 +112,9 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuTexture createTexture(@Nullable String label, int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels) {
+    public GpuTexture createTexture(
+        @Nullable String label, @GpuTexture.class_12115 int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
+    ) {
         if (mipLevels < 1) {
             throw new IllegalArgumentException("mipLevels must be at least 1");
         }
@@ -200,7 +216,7 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, int usage, int size) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.class_12113 int usage, int size) {
         if (size <= 0) {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
         }
@@ -221,7 +237,7 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, int usage, ByteBuffer data) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.class_12113 int usage, ByteBuffer data) {
         if (!data.hasRemaining()) {
             throw new IllegalArgumentException("Buffer source must not be empty");
         }

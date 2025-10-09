@@ -20,6 +20,8 @@ import java.util.stream.Stream;
 import java.util.stream.Stream.Builder;
 import javax.annotation.Nullable;
 import net.minecraft.command.argument.RegistrySelectorArgumentType;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.registry.CombinedDynamicRegistries;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -95,7 +97,9 @@ public class TestServer extends MinecraftServer {
         DataConfiguration dataConfiguration = new DataConfiguration(new DataPackSettings(arrayList, List.of()), ENABLED_FEATURES);
         LevelInfo levelInfo = new LevelInfo("Test Level", GameMode.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(ENABLED_FEATURES), dataConfiguration);
         SaveLoading.DataPacks dataPacks = new SaveLoading.DataPacks(resourcePackManager, dataConfiguration, false, true);
-        SaveLoading.ServerConfig serverConfig = new SaveLoading.ServerConfig(dataPacks, CommandManager.RegistrationEnvironment.DEDICATED, 4);
+        SaveLoading.ServerConfig serverConfig = new SaveLoading.ServerConfig(
+            dataPacks, CommandManager.RegistrationEnvironment.DEDICATED, LeveledPermissionPredicate.OWNERS
+        );
 
         try {
             LOGGER.debug("Starting resource loading");
@@ -287,13 +291,13 @@ public class TestServer extends MinecraftServer {
     }
 
     @Override
-    public int getOpPermissionLevel() {
-        return 0;
+    public LeveledPermissionPredicate getOpPermissionLevel() {
+        return LeveledPermissionPredicate.ALL;
     }
 
     @Override
-    public int getFunctionPermissionLevel() {
-        return 4;
+    public PermissionPredicate getFunctionPermissions() {
+        return LeveledPermissionPredicate.OWNERS;
     }
 
     @Override
@@ -314,16 +318,6 @@ public class TestServer extends MinecraftServer {
     @Override
     public boolean isUsingNativeTransport() {
         return false;
-    }
-
-    @Override
-    public boolean areCommandBlocksEnabled() {
-        return true;
-    }
-
-    @Override
-    public boolean areSpawnerBlocksEnabled() {
-        return true;
     }
 
     @Override

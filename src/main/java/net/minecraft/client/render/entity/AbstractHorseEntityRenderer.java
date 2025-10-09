@@ -17,6 +17,7 @@ public abstract class AbstractHorseEntityRenderer<T extends AbstractHorseEntity,
     public void updateRenderState(T abstractHorseEntity, S livingHorseEntityRenderState, float f) {
         super.updateRenderState(abstractHorseEntity, livingHorseEntityRenderState, f);
         livingHorseEntityRenderState.saddleStack = abstractHorseEntity.getEquippedStack(EquipmentSlot.SADDLE).copy();
+        livingHorseEntityRenderState.field_63605 = abstractHorseEntity.getBodyArmor().copy();
         livingHorseEntityRenderState.hasPassengers = abstractHorseEntity.hasPassengers();
         livingHorseEntityRenderState.eatingGrassAnimationProgress = abstractHorseEntity.getEatingGrassAnimationProgress(f);
         livingHorseEntityRenderState.angryAnimationProgress = abstractHorseEntity.getAngryAnimationProgress(f);

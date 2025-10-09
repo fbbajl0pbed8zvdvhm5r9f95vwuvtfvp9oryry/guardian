@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
@@ -21,18 +22,17 @@ public class AtmosphericFogModifier extends StandardFogModifier {
     private float fogMultiplier;
 
     @Override
-    public void applyStartEndModifier(
-        FogData data, Entity cameraEntity, BlockPos cameraPos, ClientWorld world, float viewDistance, RenderTickCounter tickCounter
-    ) {
-        Biome biome = world.getBiome(cameraPos).value();
-        float f = tickCounter.getDynamicDeltaTicks();
+    public void applyStartEndModifier(FogData data, Camera camera, ClientWorld clientWorld, float f, RenderTickCounter renderTickCounter) {
+        BlockPos blockPos = camera.getBlockPos();
+        Biome biome = clientWorld.getBiome(blockPos).value();
+        float g = renderTickCounter.getDynamicDeltaTicks();
         boolean bl = biome.hasPrecipitation();
-        float g = MathHelper.clamp((world.getLightingProvider().get(LightType.SKY).getLightLevel(cameraPos) - 8.0F) / 7.0F, 0.0F, 1.0F);
-        float h = world.getRainGradient(tickCounter.getTickProgress(false)) * g * (bl ? 1.0F : 0.5F);
-        this.fogMultiplier = this.fogMultiplier + (h - this.fogMultiplier) * f * 0.2F;
+        float h = MathHelper.clamp((clientWorld.getLightingProvider().get(LightType.SKY).getLightLevel(blockPos) - 8.0F) / 7.0F, 0.0F, 1.0F);
+        float i = clientWorld.getRainGradient(renderTickCounter.getTickProgress(false)) * h * (bl ? 1.0F : 0.5F);
+        this.fogMultiplier = this.fogMultiplier + (i - this.fogMultiplier) * g * 0.2F;
         data.environmentalStart = this.fogMultiplier * -160.0F;
         data.environmentalEnd = 1024.0F + -256.0F * this.fogMultiplier;
-        data.skyEnd = viewDistance;
+        data.skyEnd = f;
         data.cloudEnd = MinecraftClient.getInstance().options.getCloudRenderDistance().getValue() * 16;
     }
 

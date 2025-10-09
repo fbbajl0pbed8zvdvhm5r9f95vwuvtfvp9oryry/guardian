@@ -155,6 +155,7 @@ public class TaskTriggerer<E extends LivingEntity, M> implements App<TaskTrigger
         extends TaskTriggerer<E, MemoryQueryResult<F, Value>> {
         QueryMemory(final MemoryQuery<F, Value> query) {
             super(new TaskTriggerer.TaskFunction<E, MemoryQueryResult<F, Value>>() {
+                @Nullable
                 public MemoryQueryResult<F, Value> run(ServerWorld serverWorld, E livingEntity, long l) {
                     Brain<?> brain = livingEntity.getBrain();
                     Optional<Value> optional = brain.getOptionalMemory(query.memory());

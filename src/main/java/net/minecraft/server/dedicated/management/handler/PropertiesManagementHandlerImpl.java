@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated.management.handler;
 
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.server.dedicated.management.ManagementLogger;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
@@ -210,14 +211,16 @@ public class PropertiesManagementHandlerImpl implements PropertiesManagementHand
     }
 
     @Override
-    public int getOperatorUserPermissionLevel() {
+    public LeveledPermissionPredicate getOperatorUserPermissionLevel() {
         return this.server.getOpPermissionLevel();
     }
 
     @Override
-    public int setOperatorUserPermissionLevel(int operatorUserPermissionLevel, ManagementConnectionId remote) {
+    public LeveledPermissionPredicate setOperatorUserPermissionLevel(LeveledPermissionPredicate operatorUserPermissionLevel, ManagementConnectionId remote) {
         this.logger
-            .logAction(remote, "Update operator user permission level from {} to {}", this.getOperatorUserPermissionLevel(), operatorUserPermissionLevel);
+            .logAction(
+                remote, "Update operator user permission level from {} to {}", this.getOperatorUserPermissionLevel(), operatorUserPermissionLevel.getLevel()
+            );
         this.server.setOperatorUserPermissionLevel(operatorUserPermissionLevel);
         return this.getOperatorUserPermissionLevel();
     }

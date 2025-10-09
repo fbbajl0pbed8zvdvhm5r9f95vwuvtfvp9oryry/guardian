@@ -26,7 +26,7 @@ public class WhitelistCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("whitelist")
-                .requires(CommandManager.requirePermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.ADMINS_CHECK))
                 .then(CommandManager.literal("on").executes(context -> executeOn(context.getSource())))
                 .then(CommandManager.literal("off").executes(context -> executeOff(context.getSource())))
                 .then(CommandManager.literal("list").executes(context -> executeList(context.getSource())))

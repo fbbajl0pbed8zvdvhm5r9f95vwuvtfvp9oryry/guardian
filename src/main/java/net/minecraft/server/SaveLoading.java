@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Stream;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.registry.CombinedDynamicRegistries;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
@@ -59,7 +60,7 @@ public class SaveLoading {
                     list,
                     dataConfiguration.enabledFeatures(),
                     serverConfig.commandEnvironment(),
-                    serverConfig.functionPermissionLevel(),
+                    serverConfig.functionCompilationPermissions(),
                     prepareExecutor,
                     applyExecutor
                 )
@@ -112,7 +113,9 @@ public class SaveLoading {
         );
     }
 
-    public record ServerConfig(SaveLoading.DataPacks dataPacks, CommandManager.RegistrationEnvironment commandEnvironment, int functionPermissionLevel) {
+    public record ServerConfig(
+        SaveLoading.DataPacks dataPacks, CommandManager.RegistrationEnvironment commandEnvironment, PermissionPredicate functionCompilationPermissions
+    ) {
     }
 }
 

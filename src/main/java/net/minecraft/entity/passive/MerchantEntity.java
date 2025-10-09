@@ -21,6 +21,7 @@ import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
@@ -97,16 +98,16 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
 
     @Override
     public TradeOfferList getOffers() {
-        if (this.getEntityWorld().isClient()) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
+            if (this.offers == null) {
+                this.offers = new TradeOfferList();
+                this.fillRecipes(serverWorld);
+            }
+
+            return this.offers;
+        } else {
             throw new IllegalStateException("Cannot load Villager offers on the client");
         }
-
-        if (this.offers == null) {
-            this.offers = new TradeOfferList();
-            this.fillRecipes();
-        }
-
-        return this.offers;
     }
 
     @Override
@@ -217,14 +218,14 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
         return i >= 0 && i < this.inventory.size() ? StackReference.of(this.inventory, i) : super.getStackReference(mappedIndex);
     }
 
-    protected abstract void fillRecipes();
+    protected abstract void fillRecipes(ServerWorld world);
 
-    protected void fillRecipesFromPool(TradeOfferList recipeList, TradeOffers.Factory[] pool, int count) {
+    protected void fillRecipesFromPool(ServerWorld world, TradeOfferList recipeList, TradeOffers.Factory[] pool, int count) {
         ArrayList<TradeOffers.Factory> arrayList = Lists.newArrayList(pool);
         int i = 0;
 
         while (i < count && !arrayList.isEmpty()) {
-            TradeOffer tradeOffer = arrayList.remove(this.random.nextInt(arrayList.size())).create(this, this.random);
+            TradeOffer tradeOffer = arrayList.remove(this.random.nextInt(arrayList.size())).create(world, this, this.random);
             if (tradeOffer != null) {
                 recipeList.add(tradeOffer);
                 i++;

@@ -22,7 +22,6 @@ import net.minecraft.client.realms.dto.Ops;
 import net.minecraft.client.realms.dto.PendingInvite;
 import net.minecraft.client.realms.dto.PendingInvitesList;
 import net.minecraft.client.realms.dto.PingResult;
-import net.minecraft.client.realms.dto.PlayerActivities;
 import net.minecraft.client.realms.dto.PlayerInfo;
 import net.minecraft.client.realms.dto.RealmsConfigurationDto;
 import net.minecraft.client.realms.dto.RealmsDescriptionDto;
@@ -41,6 +40,7 @@ import net.minecraft.client.realms.dto.RealmsWorldOptions;
 import net.minecraft.client.realms.dto.RealmsWorldResetDto;
 import net.minecraft.client.realms.dto.RegionData;
 import net.minecraft.client.realms.dto.RegionSelectionMethod;
+import net.minecraft.client.realms.dto.SentInvite;
 import net.minecraft.client.realms.dto.Subscription;
 import net.minecraft.client.realms.dto.UploadInfo;
 import net.minecraft.client.realms.dto.WorldDownload;
@@ -82,7 +82,6 @@ public class RealmsClient {
     private static final String CREATE_PRERELEASE_REALM_ENDPOINT = "/$PARENT_WORLD_ID/createPrereleaseRealm";
     private static final String LIST_PRERELEASE_ELIGIBLE_WORLDS_ENDPOINT = "/listPrereleaseEligibleWorlds";
     private static final String WORLD_INITIALIZE_ENDPOINT = "/$WORLD_ID/initialize";
-    private static final String WORLD_ENDPOINT = "/$WORLD_ID";
     private static final String LIVEPLAYERLIST_ENDPOINT = "/liveplayerlist";
     private static final String WORLD_ENDPOINT_2 = "/$WORLD_ID";
     private static final String WORLD_PROFILE_ENDPOINT = "/$WORLD_ID/$PROFILE_UUID";
@@ -93,7 +92,6 @@ public class RealmsClient {
     private static final String ID_ENDPOINT = "/$ID";
     private static final String WORLD_ENDPOINT_3 = "/$WORLD_ID";
     private static final String INVITE_ENDPOINT = "/$WORLD_ID/invite/$UUID";
-    private static final String COUNT_PENDING_ENDPOINT = "/count/pending";
     private static final String PENDING_ENDPOINT = "/pending";
     private static final String ACCEPT_INVITATION_ENDPOINT = "/accept/$INVITATION_ID";
     private static final String REJECT_INVITATION_ENDPOINT = "/reject/$INVITATION_ID";
@@ -186,7 +184,7 @@ public class RealmsClient {
     public List<RealmsServer> getPrereleaseEligibleServers() throws RealmsServiceException {
         String string = this.url("worlds/listPrereleaseEligibleWorlds");
         String string2 = this.execute(Request.get(string));
-        return RealmsServerList.parse(JSON, string2).servers;
+        return RealmsServerList.parse(JSON, string2).servers();
     }
 
     public RealmsServer createPrereleaseServer(Long parentWorldId) throws RealmsServiceException {
@@ -249,15 +247,9 @@ public class RealmsClient {
 
             return realmsRegionDataList;
         } catch (Exception exception) {
-            LOGGER.error("Could not parse PreferredRegionSelections: {}", exception.getMessage());
+            LOGGER.error("Could not parse PreferredRegionSelections", exception);
             return RealmsRegionDataList.empty();
         }
-    }
-
-    public PlayerActivities getPlayerActivities(long worldId) throws RealmsServiceException {
-        String string = this.url("activities" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(worldId)));
-        String string2 = this.execute(Request.get(string));
-        return PlayerActivities.parse(string2);
     }
 
     public RealmsServerPlayerList getLiveStats() throws RealmsServiceException {
@@ -309,10 +301,10 @@ public class RealmsClient {
     }
 
     public List<PlayerInfo> invite(long worldId, String profileName) throws RealmsServiceException {
-        PlayerInfo playerInfo = new PlayerInfo();
-        playerInfo.setName(profileName);
+        SentInvite sentInvite = new SentInvite();
+        sentInvite.profileName = profileName;
         String string = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(worldId)));
-        String string2 = this.execute(Request.post(string, JSON.toJson(playerInfo)));
+        String string2 = this.execute(Request.post(string, JSON.toJson(sentInvite)));
         return RealmsServer.parse(JSON, string2).players;
     }
 
@@ -412,19 +404,19 @@ public class RealmsClient {
     }
 
     public int pendingInvitesCount() throws RealmsServiceException {
-        return this.pendingInvites().pendingInvites.size();
+        return this.pendingInvites().pendingInvites().size();
     }
 
     public PendingInvitesList pendingInvites() throws RealmsServiceException {
         String string = this.url("invites/pending");
         String string2 = this.execute(Request.get(string));
         PendingInvitesList pendingInvitesList = PendingInvitesList.parse(string2);
-        pendingInvitesList.pendingInvites.removeIf(this::isOwnerBlocked);
+        pendingInvitesList.pendingInvites().removeIf(this::isOwnerBlocked);
         return pendingInvitesList;
     }
 
     private boolean isOwnerBlocked(PendingInvite invite) {
-        return this.client.getSocialInteractionsManager().isPlayerBlocked(invite.worldOwnerUuid);
+        return this.client.getSocialInteractionsManager().isPlayerBlocked(invite.worldOwnerUuid());
     }
 
     public void acceptInvitation(String invitationId) throws RealmsServiceException {
@@ -446,7 +438,7 @@ public class RealmsClient {
         String string2 = UploadTokenCache.get(worldId);
         UploadInfo uploadInfo = UploadInfo.parse(this.execute(Request.put(string, UploadInfo.createRequestContent(string2))));
         if (uploadInfo != null) {
-            UploadTokenCache.put(worldId, uploadInfo.getToken());
+            UploadTokenCache.put(worldId, uploadInfo.token());
         }
 
         return uploadInfo;
@@ -488,7 +480,7 @@ public class RealmsClient {
         return this.url(path, null);
     }
 
-    private String url(String path, @Nullable String queryString) throws RealmsServiceException {
+    private String url(String path, @Nullable String queryString) {
         return url(path, queryString, this.getFeatureFlags().contains("realms_in_aks"));
     }
 

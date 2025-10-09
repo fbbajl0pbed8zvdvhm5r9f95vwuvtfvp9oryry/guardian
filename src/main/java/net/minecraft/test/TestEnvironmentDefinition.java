@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
@@ -96,7 +97,10 @@ public interface TestEnvironmentDefinition {
             CommandFunctionManager commandFunctionManager = minecraftServer.getCommandFunctionManager();
             Optional<CommandFunction<ServerCommandSource>> optional = commandFunctionManager.getFunction(functionId);
             if (optional.isPresent()) {
-                ServerCommandSource serverCommandSource = minecraftServer.getCommandSource().withLevel(2).withSilent().withWorld(world);
+                ServerCommandSource serverCommandSource = minecraftServer.getCommandSource()
+                    .withPermissions(LeveledPermissionPredicate.GAMEMASTERS)
+                    .withSilent()
+                    .withWorld(world);
                 commandFunctionManager.execute(optional.get(), serverCommandSource);
             } else {
                 LOGGER.error("Test Batch failed for non-existent function {}", functionId);

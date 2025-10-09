@@ -65,7 +65,7 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
         return this.test(new CachedBlockPosition(world, pos, false));
     }
 
-    public boolean setBlockState(ServerWorld world, BlockPos pos, int flags) {
+    public boolean setBlockState(ServerWorld world, BlockPos pos, @Block.SetBlockStateFlag int flags) {
         BlockState blockState = (flags & Block.FORCE_STATE) != 0 ? this.state : Block.postProcessState(this.state, world, pos);
         if (blockState.isAir()) {
             blockState = this.state;

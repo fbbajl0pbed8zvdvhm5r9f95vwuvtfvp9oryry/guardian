@@ -32,7 +32,7 @@ public abstract class NeedleAngleState {
         return world == null ? 0.0F : this.getAngle(stack, world, seed, pos);
     }
 
-    protected abstract float getAngle(ItemStack stack, ClientWorld world, int seed, @Nullable HeldItemContext context);
+    protected abstract float getAngle(ItemStack stack, ClientWorld world, int seed, HeldItemContext context);
 
     protected boolean hasWobble() {
         return this.wobble;

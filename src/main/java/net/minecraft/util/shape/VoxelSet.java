@@ -3,6 +3,7 @@ package net.minecraft.util.shape;
 import net.minecraft.util.math.AxisCycleDirection;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.DirectionTransformation;
+import org.joml.Vector3i;
 
 public abstract class VoxelSet {
     private static final Direction.Axis[] AXES = Direction.Axis.values();
@@ -25,34 +26,37 @@ public abstract class VoxelSet {
             return this;
         }
 
-        Direction.Axis axis = transformation.map(Direction.Axis.X);
-        Direction.Axis axis2 = transformation.map(Direction.Axis.Y);
-        Direction.Axis axis3 = transformation.map(Direction.Axis.Z);
-        int i = axis.choose(this.sizeX, this.sizeY, this.sizeZ);
-        int j = axis2.choose(this.sizeX, this.sizeY, this.sizeZ);
-        int k = axis3.choose(this.sizeX, this.sizeY, this.sizeZ);
-        boolean bl = transformation.shouldFlipDirection(axis);
-        boolean bl2 = transformation.shouldFlipDirection(axis2);
-        boolean bl3 = transformation.shouldFlipDirection(axis3);
-        boolean bl4 = axis.choose(bl, bl2, bl3);
-        boolean bl5 = axis2.choose(bl, bl2, bl3);
-        boolean bl6 = axis3.choose(bl, bl2, bl3);
-        VoxelSet voxelSet = new BitSetVoxelSet(i, j, k);
+        Vector3i vector3i = transformation.map(new Vector3i(this.sizeX, this.sizeY, this.sizeZ));
+        int i = method_75279(vector3i, 0);
+        int j = method_75279(vector3i, 1);
+        int k = method_75279(vector3i, 2);
+        VoxelSet voxelSet = new BitSetVoxelSet(vector3i.x, vector3i.y, vector3i.z);
 
         for (int l = 0; l < this.sizeX; l++) {
             for (int m = 0; m < this.sizeY; m++) {
                 for (int n = 0; n < this.sizeZ; n++) {
                     if (this.contains(l, m, n)) {
-                        int o = axis.choose(l, m, n);
-                        int p = axis2.choose(l, m, n);
-                        int q = axis3.choose(l, m, n);
-                        voxelSet.set(bl4 ? i - 1 - o : o, bl5 ? j - 1 - p : p, bl6 ? k - 1 - q : q);
+                        Vector3i vector3i2 = transformation.map(vector3i.set(l, m, n));
+                        int o = i + vector3i2.x;
+                        int p = j + vector3i2.y;
+                        int q = k + vector3i2.z;
+                        voxelSet.set(o, p, q);
                     }
                 }
             }
         }
 
         return voxelSet;
+    }
+
+    private static int method_75279(Vector3i vector3i, int i) {
+        int j = vector3i.get(i);
+        if (j < 0) {
+            vector3i.setComponent(i, -j);
+            return -j - 1;
+        } else {
+            return 0;
+        }
     }
 
     public boolean inBoundsAndContains(AxisCycleDirection cycle, int x, int y, int z) {

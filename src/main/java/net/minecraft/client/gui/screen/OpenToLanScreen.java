@@ -26,7 +26,6 @@ public class OpenToLanScreen extends Screen {
     private static final Text PORT_TEXT = Text.translatable("lanServer.port");
     private static final Text UNAVAILABLE_PORT_TEXT = Text.translatable("lanServer.port.unavailable", 1024, 65535);
     private static final Text INVALID_PORT_TEXT = Text.translatable("lanServer.port.invalid", 1024, 65535);
-    private static final int ERROR_TEXT_COLOR = -43691;
     private final Screen parent;
     private GameMode gameMode = GameMode.SURVIVAL;
     private boolean allowCommands;
@@ -45,9 +44,8 @@ public class OpenToLanScreen extends Screen {
         this.gameMode = integratedServer.getDefaultGameMode();
         this.allowCommands = integratedServer.getSaveProperties().areCommandsAllowed();
         this.addDrawableChild(
-            CyclingButtonWidget.builder(GameMode::getSimpleTranslatableName)
+            CyclingButtonWidget.builder(GameMode::getSimpleTranslatableName, this.gameMode)
                 .values(GameMode.SURVIVAL, GameMode.SPECTATOR, GameMode.CREATIVE, GameMode.ADVENTURE)
-                .initially(this.gameMode)
                 .build(this.width / 2 - 155, 100, 150, 20, GAME_MODE_TEXT, (button, gameMode) -> this.gameMode = gameMode)
         );
         this.addDrawableChild(
@@ -76,7 +74,7 @@ public class OpenToLanScreen extends Screen {
                 this.portField.setTooltip(null);
                 buttonWidget.active = true;
             } else {
-                this.portField.setEditableColor(-43691);
+                this.portField.setEditableColor(-2142128);
                 this.portField.setTooltip(Tooltip.of(text));
                 buttonWidget.active = false;
             }

@@ -82,7 +82,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private void checkDownloadSize() {
         if (!this.finished && !this.checked) {
             this.checked = true;
-            if (this.getContentLength(this.worldDownload.downloadLink) >= 5368709120L) {
+            if (this.getContentLength(this.worldDownload.downloadLink()) >= 5368709120L) {
                 Text text = Text.translatable("mco.download.confirmation.oversized", SizeUnit.getUserFriendlyString(5368709120L));
                 this.client.setScreen(RealmsPopups.createNonContinuableWarningPopup(this, text, popupScreen -> {
                     this.client.setScreen(this);
@@ -221,7 +221,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
 
                     this.status = Text.translatable("mco.download.downloading", this.worldName);
                     FileDownload fileDownload = new FileDownload();
-                    fileDownload.contentLength(this.worldDownload.downloadLink);
+                    fileDownload.contentLength(this.worldDownload.downloadLink());
                     fileDownload.downloadWorld(this.worldDownload, this.worldName, this.downloadStatus, this.client.getLevelStorage());
 
                     while (!fileDownload.isFinished()) {

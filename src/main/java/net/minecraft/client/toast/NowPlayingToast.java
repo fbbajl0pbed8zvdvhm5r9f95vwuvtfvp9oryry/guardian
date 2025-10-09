@@ -38,7 +38,8 @@ public class NowPlayingToast implements Toast {
         this.client = MinecraftClient.getInstance();
     }
 
-    public static void draw(DrawContext context, TextRenderer textRenderer) {
+    public static void draw(MinecraftClient client, DrawContext context, TextRenderer textRenderer) {
+        musicTranslationKey = client.getMusicTracker().getCurrentMusicTranslationKey();
         if (musicTranslationKey != null) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, getMusicTextWidth(musicTranslationKey, textRenderer), 30);
             int i = 7;
@@ -48,7 +49,6 @@ public class NowPlayingToast implements Toast {
     }
 
     public static void tick() {
-        musicTranslationKey = MinecraftClient.getInstance().getMusicTracker().getCurrentMusicTranslationKey();
         if (musicTranslationKey != null) {
             long l = System.currentTimeMillis();
             if (l > lastMusicNoteColorChangeTime + 25L) {
@@ -79,7 +79,7 @@ public class NowPlayingToast implements Toast {
 
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
-        draw(context, textRenderer);
+        draw(this.client, context, textRenderer);
     }
 
     @Override

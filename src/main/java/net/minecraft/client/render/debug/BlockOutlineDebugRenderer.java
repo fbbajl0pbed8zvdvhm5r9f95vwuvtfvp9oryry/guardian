@@ -5,18 +5,16 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.debug.DebugDataStore;
-import org.joml.Matrix4f;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
 @Environment(EnvType.CLIENT)
 public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
@@ -27,12 +25,9 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
-        Matrix4f matrix4f = matrices.peek().getPositionMatrix();
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
         BlockView blockView = this.client.player.getEntityWorld();
-        BlockPos blockPos = BlockPos.ofFloored(cameraX, cameraY, cameraZ);
+        BlockPos blockPos = BlockPos.ofFloored(d, cameraX, cameraY);
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-6, -6, -6), blockPos.add(6, 6, 6))) {
             BlockState blockState = blockView.getBlockState(blockPos2);
@@ -41,62 +36,23 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
 
                 for (Box box : voxelShape.getBoundingBoxes()) {
                     Box box2 = box.offset(blockPos2).expand(0.002);
-                    float f = (float)(box2.minX - cameraX);
-                    float g = (float)(box2.minY - cameraY);
-                    float h = (float)(box2.minZ - cameraZ);
-                    float i = (float)(box2.maxX - cameraX);
-                    float j = (float)(box2.maxY - cameraY);
-                    float k = (float)(box2.maxZ - cameraZ);
-                    int l = -2130771968;
-                    if (blockState.isSideSolidFullSquare(blockView, blockPos2, Direction.WEST)) {
-                        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugFilledBox());
-                        vertexConsumer.vertex(matrix4f, f, g, h).color(-2130771968);
-                        vertexConsumer.vertex(matrix4f, f, g, k).color(-2130771968);
-                        vertexConsumer.vertex(matrix4f, f, j, h).color(-2130771968);
-                        vertexConsumer.vertex(matrix4f, f, j, k).color(-2130771968);
-                    }
-
-                    if (blockState.isSideSolidFullSquare(blockView, blockPos2, Direction.SOUTH)) {
-                        VertexConsumer vertexConsumer2 = vertexConsumers.getBuffer(RenderLayer.getDebugFilledBox());
-                        vertexConsumer2.vertex(matrix4f, f, j, k).color(-2130771968);
-                        vertexConsumer2.vertex(matrix4f, f, g, k).color(-2130771968);
-                        vertexConsumer2.vertex(matrix4f, i, j, k).color(-2130771968);
-                        vertexConsumer2.vertex(matrix4f, i, g, k).color(-2130771968);
-                    }
-
-                    if (blockState.isSideSolidFullSquare(blockView, blockPos2, Direction.EAST)) {
-                        VertexConsumer vertexConsumer3 = vertexConsumers.getBuffer(RenderLayer.getDebugFilledBox());
-                        vertexConsumer3.vertex(matrix4f, i, g, k).color(-2130771968);
-                        vertexConsumer3.vertex(matrix4f, i, g, h).color(-2130771968);
-                        vertexConsumer3.vertex(matrix4f, i, j, k).color(-2130771968);
-                        vertexConsumer3.vertex(matrix4f, i, j, h).color(-2130771968);
-                    }
-
-                    if (blockState.isSideSolidFullSquare(blockView, blockPos2, Direction.NORTH)) {
-                        VertexConsumer vertexConsumer4 = vertexConsumers.getBuffer(RenderLayer.getDebugFilledBox());
-                        vertexConsumer4.vertex(matrix4f, i, j, h).color(-2130771968);
-                        vertexConsumer4.vertex(matrix4f, i, g, h).color(-2130771968);
-                        vertexConsumer4.vertex(matrix4f, f, j, h).color(-2130771968);
-                        vertexConsumer4.vertex(matrix4f, f, g, h).color(-2130771968);
-                    }
-
-                    if (blockState.isSideSolidFullSquare(blockView, blockPos2, Direction.DOWN)) {
-                        VertexConsumer vertexConsumer5 = vertexConsumers.getBuffer(RenderLayer.getDebugFilledBox());
-                        vertexConsumer5.vertex(matrix4f, f, g, h).color(-2130771968);
-                        vertexConsumer5.vertex(matrix4f, i, g, h).color(-2130771968);
-                        vertexConsumer5.vertex(matrix4f, f, g, k).color(-2130771968);
-                        vertexConsumer5.vertex(matrix4f, i, g, k).color(-2130771968);
-                    }
-
-                    if (blockState.isSideSolidFullSquare(blockView, blockPos2, Direction.UP)) {
-                        VertexConsumer vertexConsumer6 = vertexConsumers.getBuffer(RenderLayer.getDebugFilledBox());
-                        vertexConsumer6.vertex(matrix4f, f, j, h).color(-2130771968);
-                        vertexConsumer6.vertex(matrix4f, f, j, k).color(-2130771968);
-                        vertexConsumer6.vertex(matrix4f, i, j, h).color(-2130771968);
-                        vertexConsumer6.vertex(matrix4f, i, j, k).color(-2130771968);
-                    }
+                    int i = -2130771968;
+                    Vec3d vec3d = box2.getMinPos();
+                    Vec3d vec3d2 = box2.getMaxPos();
+                    method_75450(blockPos2, blockState, blockView, Direction.WEST, vec3d, vec3d2, -2130771968);
+                    method_75450(blockPos2, blockState, blockView, Direction.SOUTH, vec3d, vec3d2, -2130771968);
+                    method_75450(blockPos2, blockState, blockView, Direction.EAST, vec3d, vec3d2, -2130771968);
+                    method_75450(blockPos2, blockState, blockView, Direction.NORTH, vec3d, vec3d2, -2130771968);
+                    method_75450(blockPos2, blockState, blockView, Direction.DOWN, vec3d, vec3d2, -2130771968);
+                    method_75450(blockPos2, blockState, blockView, Direction.UP, vec3d, vec3d2, -2130771968);
                 }
             }
+        }
+    }
+
+    private static void method_75450(BlockPos blockPos, BlockState blockState, BlockView blockView, Direction direction, Vec3d vec3d, Vec3d vec3d2, int i) {
+        if (blockState.isSideSolidFullSquare(blockView, blockPos, direction)) {
+            GizmoDrawing.face(vec3d, vec3d2, direction, DrawStyle.filled(i));
         }
     }
 }

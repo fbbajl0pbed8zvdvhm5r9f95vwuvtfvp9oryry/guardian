@@ -8,16 +8,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexRendering;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ColorHelper;
+import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.debug.DebugDataStore;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
 @Environment(EnvType.CLIENT)
 public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
@@ -30,49 +31,34 @@ public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
-        double d = Util.getMeasuringTimeNano();
-        if (d - this.lastEntityCheckTime > 1.0E8) {
-            this.lastEntityCheckTime = d;
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+        double e = Util.getMeasuringTimeNano();
+        if (e - this.lastEntityCheckTime > 1.0E8) {
+            this.lastEntityCheckTime = e;
             Entity entity = this.client.gameRenderer.getCamera().getFocusedEntity();
             this.entities = ImmutableList.copyOf(entity.getEntityWorld().getOtherEntities(entity, entity.getBoundingBox().expand(16.0)));
         }
 
         PlayerEntity playerEntity = this.client.player;
         if (playerEntity != null && playerEntity.supportingBlockPos.isPresent()) {
-            this.renderBlockHighlights(matrices, vertexConsumers, cameraX, cameraY, cameraZ, playerEntity, () -> 0.0, 1.0F, 0.0F, 0.0F);
+            this.renderBlockHighlights(playerEntity, () -> 0.0, -65536);
         }
 
         for (Entity entity2 : this.entities) {
             if (entity2 != playerEntity) {
-                this.renderBlockHighlights(
-                    matrices, vertexConsumers, cameraX, cameraY, cameraZ, entity2, () -> this.getAdditionalDilation(entity2), 0.0F, 1.0F, 0.0F
-                );
+                this.renderBlockHighlights(entity2, () -> this.getAdditionalDilation(entity2), -16711936);
             }
         }
     }
 
-    private void renderBlockHighlights(
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        double cameraX,
-        double cameraY,
-        double cameraZ,
-        Entity entity,
-        DoubleSupplier extraDilation,
-        float red,
-        float green,
-        float blue
-    ) {
-        entity.supportingBlockPos.ifPresent(pos -> {
-            double j = extraDilation.getAsDouble();
-            BlockPos blockPos = entity.getSteppingPos();
-            this.renderBlockHighlight(blockPos, matrices, cameraX, cameraY, cameraZ, vertexConsumers, 0.02 + j, red, green, blue);
-            BlockPos blockPos2 = entity.getLandingPos();
-            if (!blockPos2.equals(blockPos)) {
-                this.renderBlockHighlight(blockPos2, matrices, cameraX, cameraY, cameraZ, vertexConsumers, 0.04 + j, 0.0F, 1.0F, 1.0F);
+    private void renderBlockHighlights(Entity entity, DoubleSupplier doubleSupplier, int i) {
+        entity.supportingBlockPos.ifPresent(blockPos -> {
+            double d = doubleSupplier.getAsDouble();
+            BlockPos blockPos2 = entity.getSteppingPos();
+            this.renderBlockHighlight(blockPos2, 0.02 + d, i);
+            BlockPos blockPos3 = entity.getLandingPos();
+            if (!blockPos3.equals(blockPos2)) {
+                this.renderBlockHighlight(blockPos3, 0.04 + d, -16711681);
             }
         });
     }
@@ -81,38 +67,20 @@ public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
         return 0.02 * (String.valueOf(entity.getId() + 0.132453657).hashCode() % 1000) / 1000.0;
     }
 
-    private void renderBlockHighlight(
-        BlockPos pos,
-        MatrixStack matrices,
-        double cameraX,
-        double cameraY,
-        double cameraZ,
-        VertexConsumerProvider vertexConsumers,
-        double dilation,
-        float red,
-        float green,
-        float blue
-    ) {
-        double d = pos.getX() - cameraX - 2.0 * dilation;
-        double e = pos.getY() - cameraY - 2.0 * dilation;
-        double f = pos.getZ() - cameraZ - 2.0 * dilation;
-        double g = d + 1.0 + 4.0 * dilation;
-        double h = e + 1.0 + 4.0 * dilation;
-        double i = f + 1.0 + 4.0 * dilation;
-        VertexRendering.drawBox(matrices.peek(), vertexConsumers.getBuffer(RenderLayer.getLines()), d, e, f, g, h, i, red, green, blue, 0.4F);
-        DebugRenderer.drawVoxelShapeOutlines(
-            matrices,
-            vertexConsumers.getBuffer(RenderLayer.getLines()),
-            this.client.world.getBlockState(pos).getCollisionShape(this.client.world, pos, ShapeContext.absent()).offset(pos),
-            -cameraX,
-            -cameraY,
-            -cameraZ,
-            red,
-            green,
-            blue,
-            1.0F,
-            false
-        );
+    private void renderBlockHighlight(BlockPos pos, double d, int i) {
+        double e = pos.getX() - 2.0 * d;
+        double f = pos.getY() - 2.0 * d;
+        double g = pos.getZ() - 2.0 * d;
+        double h = e + 1.0 + 4.0 * d;
+        double j = f + 1.0 + 4.0 * d;
+        double k = g + 1.0 + 4.0 * d;
+        GizmoDrawing.box(new Box(e, f, g, h, j, k), DrawStyle.stroked(ColorHelper.withAlpha(0.4F, i)));
+        VoxelShape voxelShape = this.client.world.getBlockState(pos).getCollisionShape(this.client.world, pos, ShapeContext.absent()).offset(pos);
+        DrawStyle drawStyle = DrawStyle.stroked(i);
+
+        for (Box box : voxelShape.getBoundingBoxes()) {
+            GizmoDrawing.box(box, drawStyle);
+        }
     }
 }
 

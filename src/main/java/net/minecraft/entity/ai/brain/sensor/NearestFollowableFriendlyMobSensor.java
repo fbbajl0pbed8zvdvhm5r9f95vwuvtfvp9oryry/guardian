@@ -10,9 +10,8 @@ public class NearestFollowableFriendlyMobSensor extends NearestVisibleAdultSenso
     @Override
     protected void find(LivingEntity entity, LivingTargetCache targetCache) {
         Optional<LivingEntity> optional = targetCache.findFirst(
-                potentialFriend -> potentialFriend.getType().isIn(EntityTypeTags.FOLLOWABLE_FRIENDLY_MOBS) && !potentialFriend.isBaby()
-            )
-            .map(LivingEntity.class::cast);
+            potentialFriend -> potentialFriend.getType().isIn(EntityTypeTags.FOLLOWABLE_FRIENDLY_MOBS) && !potentialFriend.isBaby()
+        );
         entity.getBrain().remember(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
     }
 }

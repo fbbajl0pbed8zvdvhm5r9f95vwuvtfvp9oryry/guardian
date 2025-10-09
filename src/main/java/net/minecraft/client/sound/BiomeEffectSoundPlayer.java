@@ -66,25 +66,25 @@ public class BiomeEffectSoundPlayer implements ClientPlayerTickable {
         }
 
         this.additionsSound.ifPresent(sound -> {
-            if (this.random.nextDouble() < sound.getChance()) {
-                this.soundManager.play(PositionedSoundInstance.ambient(sound.getSound().value()));
+            if (this.random.nextDouble() < sound.tickChance()) {
+                this.soundManager.play(PositionedSoundInstance.ambient(sound.sound().value()));
             }
         });
         this.moodSound
             .ifPresent(
                 sound -> {
                     World world = this.player.getEntityWorld();
-                    int i = sound.getSpawnRange() * 2 + 1;
+                    int i = sound.blockSearchExtent() * 2 + 1;
                     BlockPos blockPos = BlockPos.ofFloored(
-                        this.player.getX() + this.random.nextInt(i) - sound.getSpawnRange(),
-                        this.player.getEyeY() + this.random.nextInt(i) - sound.getSpawnRange(),
-                        this.player.getZ() + this.random.nextInt(i) - sound.getSpawnRange()
+                        this.player.getX() + this.random.nextInt(i) - sound.blockSearchExtent(),
+                        this.player.getEyeY() + this.random.nextInt(i) - sound.blockSearchExtent(),
+                        this.player.getZ() + this.random.nextInt(i) - sound.blockSearchExtent()
                     );
                     int j = world.getLightLevel(LightType.SKY, blockPos);
                     if (j > 0) {
                         this.moodPercentage -= j / 15.0F * 0.001F;
                     } else {
-                        this.moodPercentage = this.moodPercentage - (float)(world.getLightLevel(LightType.BLOCK, blockPos) - 1) / sound.getCultivationTicks();
+                        this.moodPercentage = this.moodPercentage - (float)(world.getLightLevel(LightType.BLOCK, blockPos) - 1) / sound.tickDelay();
                     }
 
                     if (this.moodPercentage >= 1.0F) {
@@ -95,9 +95,9 @@ public class BiomeEffectSoundPlayer implements ClientPlayerTickable {
                         double h = e - this.player.getEyeY();
                         double k = f - this.player.getZ();
                         double l = Math.sqrt(g * g + h * h + k * k);
-                        double m = l + sound.getExtraDistance();
+                        double m = l + sound.offset();
                         PositionedSoundInstance positionedSoundInstance = PositionedSoundInstance.ambient(
-                            sound.getSound().value(),
+                            sound.sound().value(),
                             this.random,
                             this.player.getX() + g / l * m,
                             this.player.getEyeY() + h / l * m,

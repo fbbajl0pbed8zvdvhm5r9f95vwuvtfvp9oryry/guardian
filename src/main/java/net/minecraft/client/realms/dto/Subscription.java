@@ -2,6 +2,7 @@ package net.minecraft.client.realms.dto;
 
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.util.JsonUtils;
@@ -9,33 +10,32 @@ import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class Subscription extends ValueObject {
+public record Subscription(long startDate, int daysLeft, Subscription.SubscriptionType type) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public long startDate;
-    public int daysLeft;
-    public Subscription.SubscriptionType type = Subscription.SubscriptionType.NORMAL;
 
     public static Subscription parse(String json) {
-        Subscription subscription = new Subscription();
-
         try {
             JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
-            subscription.startDate = JsonUtils.getLongOr("startDate", jsonObject, 0L);
-            subscription.daysLeft = JsonUtils.getIntOr("daysLeft", jsonObject, 0);
-            subscription.type = typeFrom(JsonUtils.getNullableStringOr("subscriptionType", jsonObject, Subscription.SubscriptionType.NORMAL.name()));
+            return new Subscription(
+                JsonUtils.getLongOr("startDate", jsonObject, 0L),
+                JsonUtils.getIntOr("daysLeft", jsonObject, 0),
+                typeFrom(JsonUtils.getNullableStringOr("subscriptionType", jsonObject, null))
+            );
         } catch (Exception exception) {
-            LOGGER.error("Could not parse Subscription: {}", exception.getMessage());
+            LOGGER.error("Could not parse Subscription", exception);
+            return new Subscription(0L, 0, Subscription.SubscriptionType.NORMAL);
         }
-
-        return subscription;
     }
 
-    private static Subscription.SubscriptionType typeFrom(String subscriptionType) {
+    private static Subscription.SubscriptionType typeFrom(@Nullable String subscriptionType) {
         try {
-            return Subscription.SubscriptionType.valueOf(subscriptionType);
-        } catch (Exception exception) {
-            return Subscription.SubscriptionType.NORMAL;
+            if (subscriptionType != null) {
+                return Subscription.SubscriptionType.valueOf(subscriptionType);
+            }
+        } catch (Exception var2) {
         }
+
+        return Subscription.SubscriptionType.NORMAL;
     }
 
     @Environment(EnvType.CLIENT)

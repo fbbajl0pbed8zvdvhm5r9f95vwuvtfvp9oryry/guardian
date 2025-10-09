@@ -39,8 +39,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.EulerAngle;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.village.VillagerData;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import org.joml.Quaternionfc;
+import org.joml.Vector3fc;
 
 public class TrackedDataHandlerRegistry {
     private static final Int2ObjectBiMap<TrackedDataHandler<?>> DATA_HANDLERS = Int2ObjectBiMap.create(16);
@@ -121,8 +121,8 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<SnifferEntity.State> SNIFFER_STATE = TrackedDataHandler.create(SnifferEntity.State.PACKET_CODEC);
     public static final TrackedDataHandler<Oxidizable.OxidationLevel> OXIDATION_LEVEL = TrackedDataHandler.create(Oxidizable.OxidationLevel.PACKET_CODEC);
     public static final TrackedDataHandler<CopperGolemState> COPPER_GOLEM_STATE = TrackedDataHandler.create(CopperGolemState.PACKET_CODEC);
-    public static final TrackedDataHandler<Vector3f> VECTOR_3F = TrackedDataHandler.create(PacketCodecs.VECTOR_3F);
-    public static final TrackedDataHandler<Quaternionf> QUATERNION_F = TrackedDataHandler.create(PacketCodecs.QUATERNION_F);
+    public static final TrackedDataHandler<Vector3fc> VECTOR_3F = TrackedDataHandler.create(PacketCodecs.VECTOR_3F);
+    public static final TrackedDataHandler<Quaternionfc> QUATERNION_F = TrackedDataHandler.create(PacketCodecs.QUATERNION_F);
     public static final TrackedDataHandler<ProfileComponent> PROFILE = TrackedDataHandler.create(ProfileComponent.PACKET_CODEC);
 
     public static void register(TrackedDataHandler<?> handler) {

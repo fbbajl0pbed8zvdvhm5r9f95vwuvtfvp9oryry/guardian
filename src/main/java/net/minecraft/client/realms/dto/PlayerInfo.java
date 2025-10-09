@@ -4,7 +4,6 @@ import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 import com.mojang.util.UUIDTypeAdapter;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsSerializable;
@@ -12,56 +11,23 @@ import net.minecraft.client.realms.RealmsSerializable;
 @Environment(EnvType.CLIENT)
 public class PlayerInfo extends ValueObject implements RealmsSerializable {
     @SerializedName("name")
-    @Nullable
-    private String name;
+    public final String name;
     @SerializedName("uuid")
     @JsonAdapter(UUIDTypeAdapter.class)
-    private UUID uuid;
+    public final UUID uuid;
     @SerializedName("operator")
-    private boolean operator;
+    public boolean operator;
     @SerializedName("accepted")
-    private boolean accepted;
+    public final boolean accepted;
     @SerializedName("online")
-    private boolean online;
+    public final boolean online;
 
-    public String getName() {
-        return this.name == null ? "" : this.name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public UUID getUuid() {
-        return this.uuid;
-    }
-
-    public void setUuid(UUID uuid) {
-        this.uuid = uuid;
-    }
-
-    public boolean isOperator() {
-        return this.operator;
-    }
-
-    public void setOperator(boolean operator) {
-        this.operator = operator;
-    }
-
-    public boolean isAccepted() {
-        return this.accepted;
-    }
-
-    public void setAccepted(boolean accepted) {
-        this.accepted = accepted;
-    }
-
-    public boolean isOnline() {
-        return this.online;
-    }
-
-    public void setOnline(boolean online) {
-        this.online = online;
+    public PlayerInfo(String string, UUID uUID, boolean bl, boolean bl2, boolean bl3) {
+        this.name = string;
+        this.uuid = uUID;
+        this.operator = bl;
+        this.accepted = bl2;
+        this.online = bl3;
     }
 }
 

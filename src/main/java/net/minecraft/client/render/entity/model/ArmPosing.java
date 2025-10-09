@@ -3,7 +3,9 @@ package net.minecraft.client.render.entity.model;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.render.entity.state.LancerEntityRenderState;
 import net.minecraft.util.Arm;
+import net.minecraft.util.SwingAnimationType;
 import net.minecraft.util.math.MathHelper;
 
 /**
@@ -20,16 +22,16 @@ public class ArmPosing {
         modelPart2.pitch = -1.5F + head.pitch;
     }
 
-    public static void charge(ModelPart holdingArm, ModelPart pullingArm, float crossbowPullTime, int itemUseTime, boolean rightArm) {
+    public static void charge(ModelPart holdingArm, ModelPart pullingArm, float crossbowPullTime, float f, boolean rightArm) {
         ModelPart modelPart = rightArm ? holdingArm : pullingArm;
         ModelPart modelPart2 = rightArm ? pullingArm : holdingArm;
         modelPart.yaw = rightArm ? -0.8F : 0.8F;
         modelPart.pitch = -0.97079635F;
         modelPart2.pitch = modelPart.pitch;
-        float f = MathHelper.clamp(itemUseTime, 0.0F, crossbowPullTime);
-        float g = f / crossbowPullTime;
-        modelPart2.yaw = MathHelper.lerp(g, 0.4F, 0.85F) * (rightArm ? 1 : -1);
-        modelPart2.pitch = MathHelper.lerp(g, modelPart2.pitch, (float) (-Math.PI / 2));
+        float g = MathHelper.clamp(f, 0.0F, crossbowPullTime);
+        float h = g / crossbowPullTime;
+        modelPart2.yaw = MathHelper.lerp(h, 0.4F, 0.85F) * (rightArm ? 1 : -1);
+        modelPart2.pitch = MathHelper.lerp(h, modelPart2.pitch, (float) (-Math.PI / 2));
     }
 
     public static void meleeAttack(ModelPart rightArm, ModelPart leftArm, Arm mainArm, float swingProgress, float animationProgress) {
@@ -64,19 +66,24 @@ public class ArmPosing {
         swingArm(leftArm, animationProgress, -1.0F);
     }
 
-    public static void zombieArms(ModelPart leftArm, ModelPart rightArm, boolean attacking, float swingProgress, float animationProgress) {
-        float f = MathHelper.sin(swingProgress * (float) Math.PI);
-        float g = MathHelper.sin((1.0F - (1.0F - swingProgress) * (1.0F - swingProgress)) * (float) Math.PI);
-        rightArm.roll = 0.0F;
-        leftArm.roll = 0.0F;
-        rightArm.yaw = -(0.1F - f * 0.6F);
-        leftArm.yaw = 0.1F - f * 0.6F;
-        float h = (float) -Math.PI / (attacking ? 1.5F : 2.25F);
-        rightArm.pitch = h;
-        leftArm.pitch = h;
-        rightArm.pitch += f * 1.2F - g * 0.4F;
-        leftArm.pitch += f * 1.2F - g * 0.4F;
-        swingArms(rightArm, leftArm, animationProgress);
+    public static <T extends LancerEntityRenderState> void zombieArms(ModelPart leftArm, ModelPart rightArm, boolean attacking, T lancerEntityRenderState) {
+        boolean bl = lancerEntityRenderState.swingAnimationType != SwingAnimationType.STAB;
+        if (bl) {
+            float f = lancerEntityRenderState.handSwingProgress;
+            float g = (float) -Math.PI / (attacking ? 1.5F : 2.25F);
+            float h = MathHelper.sin(f * (float) Math.PI);
+            float i = MathHelper.sin((1.0F - (1.0F - f) * (1.0F - f)) * (float) Math.PI);
+            rightArm.roll = 0.0F;
+            rightArm.yaw = -(0.1F - h * 0.6F);
+            rightArm.pitch = g;
+            rightArm.pitch += h * 1.2F - i * 0.4F;
+            leftArm.roll = 0.0F;
+            leftArm.yaw = 0.1F - h * 0.6F;
+            leftArm.pitch = g;
+            leftArm.pitch += h * 1.2F - i * 0.4F;
+        }
+
+        swingArms(rightArm, leftArm, lancerEntityRenderState.age);
     }
 }
 

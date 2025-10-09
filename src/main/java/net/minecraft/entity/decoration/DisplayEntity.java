@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.PositionInterpolator;
@@ -36,7 +37,9 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.slf4j.Logger;
 
 public abstract class DisplayEntity extends Entity {
@@ -45,10 +48,10 @@ public abstract class DisplayEntity extends Entity {
     private static final TrackedData<Integer> START_INTERPOLATION = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> INTERPOLATION_DURATION = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> TELEPORT_DURATION = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Vector3f> TRANSLATION = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.VECTOR_3F);
-    private static final TrackedData<Vector3f> SCALE = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.VECTOR_3F);
-    private static final TrackedData<Quaternionf> LEFT_ROTATION = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.QUATERNION_F);
-    private static final TrackedData<Quaternionf> RIGHT_ROTATION = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.QUATERNION_F);
+    private static final TrackedData<Vector3fc> TRANSLATION = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.VECTOR_3F);
+    private static final TrackedData<Vector3fc> SCALE = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.VECTOR_3F);
+    private static final TrackedData<Quaternionfc> LEFT_ROTATION = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.QUATERNION_F);
+    private static final TrackedData<Quaternionfc> RIGHT_ROTATION = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.QUATERNION_F);
     private static final TrackedData<Byte> BILLBOARD = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Integer> BRIGHTNESS = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Float> VIEW_RANGE = DataTracker.registerData(DisplayEntity.class, TrackedDataHandlerRegistry.FLOAT);
@@ -129,11 +132,11 @@ public abstract class DisplayEntity extends Entity {
     }
 
     private static AffineTransformation getTransformation(DataTracker dataTracker) {
-        Vector3f vector3f = dataTracker.get(TRANSLATION);
-        Quaternionf quaternionf = dataTracker.get(LEFT_ROTATION);
-        Vector3f vector3f2 = dataTracker.get(SCALE);
-        Quaternionf quaternionf2 = dataTracker.get(RIGHT_ROTATION);
-        return new AffineTransformation(vector3f, quaternionf, vector3f2, quaternionf2);
+        Vector3fc vector3fc = dataTracker.get(TRANSLATION);
+        Quaternionfc quaternionfc = dataTracker.get(LEFT_ROTATION);
+        Vector3fc vector3fc2 = dataTracker.get(SCALE);
+        Quaternionfc quaternionfc2 = dataTracker.get(RIGHT_ROTATION);
+        return new AffineTransformation(vector3fc, quaternionfc, vector3fc2, quaternionfc2);
     }
 
     @Override
@@ -780,7 +783,7 @@ public abstract class DisplayEntity extends Entity {
             if (optional2.isPresent()) {
                 try {
                     if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
-                        ServerCommandSource serverCommandSource = this.getCommandSource(serverWorld).withLevel(2);
+                        ServerCommandSource serverCommandSource = this.getCommandSource(serverWorld).withPermissions(LeveledPermissionPredicate.GAMEMASTERS);
                         Text text = Texts.parse(serverCommandSource, optional2.get(), this, 0);
                         this.setText(text);
                     } else {

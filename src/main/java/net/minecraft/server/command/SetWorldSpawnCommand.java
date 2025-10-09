@@ -15,7 +15,7 @@ public class SetWorldSpawnCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("setworldspawn")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .executes(context -> execute(context.getSource(), BlockPos.ofFloored(context.getSource().getPosition()), DefaultPosArgument.DEFAULT_ROTATION))
                 .then(
                     CommandManager.argument("pos", BlockPosArgumentType.blockPos())

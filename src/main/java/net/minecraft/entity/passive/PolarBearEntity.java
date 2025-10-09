@@ -1,12 +1,12 @@
 package net.minecraft.entity.passive;
 
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -56,9 +56,9 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
     private float warningAnimationProgress;
     private int warningSoundCooldown;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
-    private int angerTime;
+    private long angerEndTime;
     @Nullable
-    private UUID angryAt;
+    private LazyEntityReference<LivingEntity> angryAt;
 
     public PolarBearEntity(EntityType<? extends PolarBearEntity> entityType, World world) {
         super(entityType, world);
@@ -122,27 +122,27 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
 
     @Override
     public void chooseRandomAngerTime() {
-        this.setAngerTime(ANGER_TIME_RANGE.get(this.random));
+        this.setAngerDuration(ANGER_TIME_RANGE.get(this.random));
     }
 
     @Override
-    public void setAngerTime(int angerTime) {
-        this.angerTime = angerTime;
+    public void setAngerEndTime(long angerEndTime) {
+        this.angerEndTime = angerEndTime;
     }
 
     @Override
-    public int getAngerTime() {
-        return this.angerTime;
+    public long getAngerEndTime() {
+        return this.angerEndTime;
     }
 
     @Override
-    public void setAngryAt(@Nullable UUID angryAt) {
+    public void setAngryAt(@Nullable LazyEntityReference<LivingEntity> angryAt) {
         this.angryAt = angryAt;
     }
 
     @Nullable
     @Override
-    public UUID getAngryAt() {
+    public LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 

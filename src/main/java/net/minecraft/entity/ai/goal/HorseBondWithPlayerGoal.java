@@ -23,7 +23,7 @@ public class HorseBondWithPlayerGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (!this.horse.isTame() && this.horse.hasPassengers()) {
+        if (!this.horse.isControlledByMob() && !this.horse.isTame() && this.horse.hasPassengers()) {
             Vec3d vec3d = NoPenaltyTargeting.find(this.horse, 5, 4);
             if (vec3d == null) {
                 return false;

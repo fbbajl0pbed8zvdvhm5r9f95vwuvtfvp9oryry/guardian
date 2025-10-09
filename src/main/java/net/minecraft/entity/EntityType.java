@@ -67,6 +67,7 @@ import net.minecraft.entity.mob.WitherSkeletonEntity;
 import net.minecraft.entity.mob.ZoglinEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.mob.ZombieHorseEntity;
+import net.minecraft.entity.mob.ZombieNautilusEntity;
 import net.minecraft.entity.mob.ZombieVillagerEntity;
 import net.minecraft.entity.mob.ZombifiedPiglinEntity;
 import net.minecraft.entity.passive.AllayEntity;
@@ -92,6 +93,7 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.LlamaEntity;
 import net.minecraft.entity.passive.MooshroomEntity;
 import net.minecraft.entity.passive.MuleEntity;
+import net.minecraft.entity.passive.NautilusEntity;
 import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.passive.PandaEntity;
 import net.minecraft.entity.passive.ParrotEntity;
@@ -823,6 +825,14 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(1.2125F)
             .maxTrackingRange(8)
     );
+    public static final EntityType<NautilusEntity> NAUTILUS = register(
+        "nautilus",
+        EntityType.Builder.create(NautilusEntity::new, SpawnGroup.WATER_CREATURE)
+            .dimensions(0.875F, 0.95F)
+            .passengerAttachments(1.1375F)
+            .eyeHeight(0.2751F)
+            .maxTrackingRange(10)
+    );
     public static final EntityType<BoatEntity> OAK_BOAT = register(
         "oak_boat",
         EntityType.Builder.create(getBoatFactory(() -> Items.OAK_BOAT), SpawnGroup.MISC)
@@ -1283,11 +1293,21 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     );
     public static final EntityType<ZombieHorseEntity> ZOMBIE_HORSE = register(
         "zombie_horse",
-        EntityType.Builder.create(ZombieHorseEntity::new, SpawnGroup.CREATURE)
+        EntityType.Builder.create(ZombieHorseEntity::new, SpawnGroup.MONSTER)
             .dimensions(1.3964844F, 1.6F)
             .eyeHeight(1.52F)
             .passengerAttachments(1.31875F)
             .maxTrackingRange(10)
+            .notAllowedInPeaceful()
+    );
+    public static final EntityType<ZombieNautilusEntity> ZOMBIE_NAUTILUS = register(
+        "zombie_nautilus",
+        EntityType.Builder.create(ZombieNautilusEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.875F, 0.95F)
+            .passengerAttachments(1.1375F)
+            .eyeHeight(0.2751F)
+            .maxTrackingRange(10)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<ZombieVillagerEntity> ZOMBIE_VILLAGER = register(
         "zombie_villager",

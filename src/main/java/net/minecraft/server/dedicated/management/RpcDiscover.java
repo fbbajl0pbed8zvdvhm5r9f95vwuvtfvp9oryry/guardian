@@ -30,7 +30,7 @@ public class RpcDiscover {
             map.put(rpcSchemaEntry.name(), rpcSchemaEntry.schema());
         }
 
-        RpcDiscover.Info info = new RpcDiscover.Info("Minecraft Server JSON-RPC", "1.0.0");
+        RpcDiscover.Info info = new RpcDiscover.Info("Minecraft Server JSON-RPC", "1.1.0");
         return new RpcDiscover.Document("1.3.2", info, list, new RpcDiscover.Components(map));
     }
 

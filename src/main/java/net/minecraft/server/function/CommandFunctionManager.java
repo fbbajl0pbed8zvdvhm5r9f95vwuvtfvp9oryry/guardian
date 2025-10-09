@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.command.CommandExecutionContext;
 import net.minecraft.command.ReturnValueConsumer;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -121,7 +122,7 @@ public class CommandFunctionManager {
      * command source}.
      */
     public ServerCommandSource getScheduledCommandSource() {
-        return this.server.getCommandSource().withLevel(2).withSilent();
+        return this.server.getCommandSource().withPermissions(LeveledPermissionPredicate.GAMEMASTERS).withSilent();
     }
 
     public Optional<CommandFunction<ServerCommandSource>> getFunction(Identifier id) {

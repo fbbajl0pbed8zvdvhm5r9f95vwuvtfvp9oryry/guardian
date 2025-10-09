@@ -212,7 +212,7 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
 
     @Override
     public boolean keyPressed(KeyInput input) {
-        if (input.hasCtrl()) {
+        if (input.hasCtrlOrCmd()) {
             int i = this.getTabForKey(input);
             if (i != -1) {
                 this.selectTab(MathHelper.clamp(i, 0, this.tabs.size() - 1), true);

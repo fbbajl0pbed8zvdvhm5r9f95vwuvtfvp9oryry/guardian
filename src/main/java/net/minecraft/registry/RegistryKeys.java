@@ -11,6 +11,8 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.block.spawner.TrialSpawnerConfig;
 import net.minecraft.command.argument.serialize.ArgumentSerializer;
+import net.minecraft.command.permission.Permission;
+import net.minecraft.command.permission.PermissionCheck;
 import net.minecraft.component.ComponentType;
 import net.minecraft.dialog.action.DialogAction;
 import net.minecraft.dialog.body.DialogBody;
@@ -225,6 +227,8 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<VillagerType>> VILLAGER_TYPE = of("villager_type");
     public static final RegistryKey<Registry<IncomingRpcMethod>> INCOMING_RPC_METHODS = of("incoming_rpc_methods");
     public static final RegistryKey<Registry<OutgoingRpcMethod<?, ?>>> OUTGOING_RPC_METHODS = of("outgoing_rpc_methods");
+    public static final RegistryKey<Registry<MapCodec<? extends Permission>>> PERMISSION_TYPE = of("permission_type");
+    public static final RegistryKey<Registry<MapCodec<? extends PermissionCheck>>> PERMISSION_CHECK_TYPE = of("permission_check_type");
     public static final RegistryKey<Registry<BannerPattern>> BANNER_PATTERN = of("banner_pattern");
     public static final RegistryKey<Registry<Biome>> BIOME = of("worldgen/biome");
     public static final RegistryKey<Registry<CatVariant>> CAT_VARIANT = of("cat_variant");

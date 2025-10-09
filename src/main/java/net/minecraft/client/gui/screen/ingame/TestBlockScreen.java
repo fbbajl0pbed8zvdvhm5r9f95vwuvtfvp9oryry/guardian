@@ -45,10 +45,9 @@ public class TestBlockScreen extends Screen {
         this.setInitialFocus(this.textField);
         this.setMode(this.mode);
         this.addDrawableChild(
-            CyclingButtonWidget.builder(TestBlockMode::getName)
+            CyclingButtonWidget.builder(TestBlockMode::getName, this.mode)
                 .values(MODES)
                 .omitKeyText()
-                .initially(this.mode)
                 .build(this.width / 2 - 4 - 150, 185, 50, 20, TITLE_TEXT, (button, mode) -> this.setMode(mode))
         );
         this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.onDone()).dimensions(this.width / 2 - 4 - 150, 210, 150, 20).build());

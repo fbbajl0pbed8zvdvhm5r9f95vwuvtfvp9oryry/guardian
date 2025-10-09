@@ -12,7 +12,7 @@ public class WardenSpawnTrackerCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("warden_spawn_tracker")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.literal("clear")
                         .executes(context -> clearTracker(context.getSource(), ImmutableList.of(context.getSource().getPlayerOrThrow())))

@@ -19,7 +19,6 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.task.AdmireItemTask;
 import net.minecraft.entity.ai.brain.task.AdmireItemTimeLimitTask;
-import net.minecraft.entity.ai.brain.task.AttackTask;
 import net.minecraft.entity.ai.brain.task.CrossbowAttackTask;
 import net.minecraft.entity.ai.brain.task.DefeatTargetTask;
 import net.minecraft.entity.ai.brain.task.FindEntityTask;
@@ -33,6 +32,7 @@ import net.minecraft.entity.ai.brain.task.HuntFinishTask;
 import net.minecraft.entity.ai.brain.task.HuntHoglinTask;
 import net.minecraft.entity.ai.brain.task.LookAtMobTask;
 import net.minecraft.entity.ai.brain.task.LookAtMobWithIntervalTask;
+import net.minecraft.entity.ai.brain.task.LookTowardsAttackTargetTask;
 import net.minecraft.entity.ai.brain.task.MeleeAttackTask;
 import net.minecraft.entity.ai.brain.task.MemoryTransferTask;
 import net.minecraft.entity.ai.brain.task.MoveToTargetTask;
@@ -174,7 +174,7 @@ public class PiglinBrain {
             10,
             ImmutableList.of(
                 ForgetAttackTargetTask.create((world, target) -> !isPreferredAttackTarget(world, piglin, target)),
-                TaskTriggerer.runIf(PiglinBrain::isHoldingCrossbow, AttackTask.create(5, 0.75F)),
+                TaskTriggerer.runIf(PiglinBrain::isHoldingCrossbow, LookTowardsAttackTargetTask.create(5, 0.75F)),
                 RangedApproachTask.create(1.0F),
                 MeleeAttackTask.create(20),
                 new CrossbowAttackTask(),

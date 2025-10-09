@@ -23,16 +23,20 @@ public abstract class GpuBufferManager {
         }
     }
 
-    public abstract GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, int usage, int size);
+    public abstract GlGpuBuffer createBuffer(
+        BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, @GpuBuffer.class_12113 int usage, int size
+    );
 
-    public abstract GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, int usage, ByteBuffer data);
+    public abstract GlGpuBuffer createBuffer(
+        BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, @GpuBuffer.class_12113 int usage, ByteBuffer data
+    );
 
     public abstract GlGpuBuffer.Mapped mapBufferRange(BufferManager bufferManager, GlGpuBuffer buffer, int offset, int length, int flags);
 
     @Environment(EnvType.CLIENT)
     static class ARBGpuBufferManager extends GpuBufferManager {
         @Override
-        public GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, int usage, int size) {
+        public GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, @GpuBuffer.class_12113 int usage, int size) {
             int i = bufferManager.createBuffer();
             bufferManager.setBufferStorage(i, size, usage);
             ByteBuffer byteBuffer = this.mapBufferRange(bufferManager, usage, i, size);
@@ -40,7 +44,9 @@ public abstract class GpuBufferManager {
         }
 
         @Override
-        public GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, int usage, ByteBuffer data) {
+        public GlGpuBuffer createBuffer(
+            BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, @GpuBuffer.class_12113 int usage, ByteBuffer data
+        ) {
             int i = bufferManager.createBuffer();
             int j = data.remaining();
             bufferManager.setBufferStorage(i, data, usage);
@@ -49,7 +55,7 @@ public abstract class GpuBufferManager {
         }
 
         @Nullable
-        private ByteBuffer mapBufferRange(BufferManager bufferManager, int usage, int buffer, int length) {
+        private ByteBuffer mapBufferRange(BufferManager bufferManager, @GpuBuffer.class_12113 int usage, int buffer, int length) {
             int i = 0;
             if ((usage & GpuBuffer.USAGE_MAP_READ) != 0) {
                 i |= GL30.GL_MAP_READ_BIT;
@@ -90,14 +96,16 @@ public abstract class GpuBufferManager {
     @Environment(EnvType.CLIENT)
     static class DirectGpuBufferManager extends GpuBufferManager {
         @Override
-        public GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, int usage, int size) {
+        public GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, @GpuBuffer.class_12113 int usage, int size) {
             int i = bufferManager.createBuffer();
             bufferManager.setBufferData(i, size, usage);
             return new GlGpuBuffer(debugLabelSupplier, bufferManager, usage, size, i, null);
         }
 
         @Override
-        public GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, int usage, ByteBuffer data) {
+        public GlGpuBuffer createBuffer(
+            BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, @GpuBuffer.class_12113 int usage, ByteBuffer data
+        ) {
             int i = bufferManager.createBuffer();
             int j = data.remaining();
             bufferManager.setBufferData(i, data, usage);

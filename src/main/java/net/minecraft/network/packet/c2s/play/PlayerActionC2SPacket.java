@@ -73,7 +73,8 @@ public class PlayerActionC2SPacket implements Packet<ServerPlayPacketListener> {
         DROP_ALL_ITEMS,
         DROP_ITEM,
         RELEASE_USE_ITEM,
-        SWAP_ITEM_WITH_OFFHAND;
+        SWAP_ITEM_WITH_OFFHAND,
+        STAB;
     }
 }
 

@@ -18,6 +18,8 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
+import net.minecraft.command.permission.PermissionLevel;
 import net.minecraft.network.encryption.BearerToken;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
@@ -87,8 +89,18 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
     public final boolean hardcore = this.parseBoolean("hardcore", false);
     public final boolean useNativeTransport = this.parseBoolean("use-native-transport", true);
     public final AbstractPropertiesHandler<ServerPropertiesHandler>.PropertyAccessor<Integer> spawnProtection = this.intAccessor("spawn-protection", 16);
-    public final AbstractPropertiesHandler<ServerPropertiesHandler>.PropertyAccessor<Integer> opPermissionLevel = this.intAccessor("op-permission-level", 4);
-    public final int functionPermissionLevel = this.getInt("function-permission-level", 2);
+    public final AbstractPropertiesHandler<ServerPropertiesHandler>.PropertyAccessor<LeveledPermissionPredicate> opPermissionLevel = this.accessor(
+        "op-permission-level",
+        ServerPropertiesHandler::parsePermissionLevel,
+        ServerPropertiesHandler::permissionLevelToString,
+        LeveledPermissionPredicate.OWNERS
+    );
+    public final LeveledPermissionPredicate functionPermissionLevel = this.get(
+        "function-permission-level",
+        ServerPropertiesHandler::parsePermissionLevel,
+        ServerPropertiesHandler::permissionLevelToString,
+        LeveledPermissionPredicate.GAMEMASTERS
+    );
     public final long maxTickTime = this.parseLong("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
     public final int maxChainedNeighborUpdates = this.getInt("max-chained-neighbor-updates", 1000000);
     public final int rateLimit = this.getInt("rate-limit", 0);
@@ -227,6 +239,20 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
         List<String> list = COMMA_SPLITTER.splitToList(enabled);
         List<String> list2 = COMMA_SPLITTER.splitToList(disabled);
         return new DataPackSettings(list, list2);
+    }
+
+    @Nullable
+    public static LeveledPermissionPredicate parsePermissionLevel(String value) {
+        try {
+            PermissionLevel permissionLevel = PermissionLevel.fromLevel(Integer.parseInt(value));
+            return LeveledPermissionPredicate.fromLevel(permissionLevel);
+        } catch (NumberFormatException numberFormatException) {
+            return null;
+        }
+    }
+
+    public static String permissionLevelToString(LeveledPermissionPredicate level) {
+        return Integer.toString(level.getLevel().getLevel());
     }
 
     public DimensionOptionsRegistryHolder createDimensionsRegistryHolder(RegistryWrapper.WrapperLookup registries) {

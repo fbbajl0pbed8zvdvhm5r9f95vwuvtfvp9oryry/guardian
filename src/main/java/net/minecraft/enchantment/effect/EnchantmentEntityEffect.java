@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
 import net.minecraft.enchantment.EnchantmentEffectContext;
+import net.minecraft.enchantment.effect.entity.ApplyImpulseEnchantmentEffect;
 import net.minecraft.enchantment.effect.entity.ApplyMobEffectEnchantmentEffect;
 import net.minecraft.enchantment.effect.entity.ChangeItemDamageEnchantmentEffect;
 import net.minecraft.enchantment.effect.entity.DamageEntityEnchantmentEffect;
@@ -34,6 +35,7 @@ public interface EnchantmentEntityEffect extends EnchantmentLocationBasedEffect 
         Registry.register(registry, "damage_entity", DamageEntityEnchantmentEffect.CODEC);
         Registry.register(registry, "explode", ExplodeEnchantmentEffect.CODEC);
         Registry.register(registry, "ignite", IgniteEnchantmentEffect.CODEC);
+        Registry.register(registry, "apply_impulse", ApplyImpulseEnchantmentEffect.CODEC);
         Registry.register(registry, "play_sound", PlaySoundEnchantmentEffect.CODEC);
         Registry.register(registry, "replace_block", ReplaceBlockEnchantmentEffect.CODEC);
         Registry.register(registry, "replace_disk", ReplaceDiskEnchantmentEffect.CODEC);

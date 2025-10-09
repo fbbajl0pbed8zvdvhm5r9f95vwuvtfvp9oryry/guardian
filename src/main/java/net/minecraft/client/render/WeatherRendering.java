@@ -31,8 +31,8 @@ import net.minecraft.world.biome.Biome;
 
 @Environment(EnvType.CLIENT)
 public class WeatherRendering {
+    private static final float field_63581 = 0.225F;
     private static final int field_53148 = 10;
-    private static final int field_53149 = 21;
     private static final Identifier RAIN_TEXTURE = Identifier.ofVanilla("textures/environment/rain.png");
     private static final Identifier SNOW_TEXTURE = Identifier.ofVanilla("textures/environment/snow.png");
     private static final int field_53152 = 32;
@@ -63,7 +63,7 @@ public class WeatherRendering {
     public void buildPrecipitationPieces(World world, int ticks, float tickProgress, Vec3d vec3d, WeatherRenderState weatherRenderState) {
         weatherRenderState.intensity = world.getRainGradient(tickProgress);
         if (!(weatherRenderState.intensity <= 0.0F)) {
-            weatherRenderState.radius = MinecraftClient.isFancyGraphicsOrBetter() ? 10 : 5;
+            weatherRenderState.radius = MinecraftClient.getInstance().options.getWeatherRadius().getValue();
             int i = MathHelper.floor(vec3d.x);
             int j = MathHelper.floor(vec3d.y);
             int k = MathHelper.floor(vec3d.z);
@@ -96,14 +96,14 @@ public class WeatherRendering {
 
     public void renderPrecipitation(VertexConsumerProvider vertexConsumers, Vec3d pos, WeatherRenderState weatherRenderState) {
         if (!weatherRenderState.rainPieces.isEmpty()) {
-            RenderLayer renderLayer = RenderLayer.getWeather(RAIN_TEXTURE, MinecraftClient.isFabulousGraphicsOrBetter());
+            RenderLayer renderLayer = RenderLayer.getWeather(RAIN_TEXTURE, MinecraftClient.usesImprovedTransparency());
             this.renderPieces(
                 vertexConsumers.getBuffer(renderLayer), weatherRenderState.rainPieces, pos, 1.0F, weatherRenderState.radius, weatherRenderState.intensity
             );
         }
 
         if (!weatherRenderState.snowPieces.isEmpty()) {
-            RenderLayer renderLayer2 = RenderLayer.getWeather(SNOW_TEXTURE, MinecraftClient.isFabulousGraphicsOrBetter());
+            RenderLayer renderLayer2 = RenderLayer.getWeather(SNOW_TEXTURE, MinecraftClient.usesImprovedTransparency());
             this.renderPieces(
                 vertexConsumers.getBuffer(renderLayer2), weatherRenderState.snowPieces, pos, 0.8F, weatherRenderState.radius, weatherRenderState.intensity
             );
@@ -131,44 +131,48 @@ public class WeatherRendering {
     }
 
     private void renderPieces(VertexConsumer vertexConsumer, List<WeatherRendering.Piece> pieces, Vec3d pos, float intensity, int range, float gradient) {
+        float f = range * range;
+
         for (WeatherRendering.Piece piece : pieces) {
-            float f = (float)(piece.x + 0.5 - pos.x);
-            float g = (float)(piece.z + 0.5 - pos.z);
-            float h = (float)MathHelper.squaredHypot(f, g);
-            float i = MathHelper.lerp(h / (range * range), intensity, 0.5F) * gradient;
-            int j = ColorHelper.getWhite(i);
-            int k = (piece.z - MathHelper.floor(pos.z) + 16) * 32 + piece.x - MathHelper.floor(pos.x) + 16;
-            float l = this.NORMAL_LINE_DX[k] / 2.0F;
-            float m = this.NORMAL_LINE_DZ[k] / 2.0F;
-            float n = f - l;
-            float o = f + l;
-            float p = (float)(piece.topY - pos.y);
-            float q = (float)(piece.bottomY - pos.y);
-            float r = g - m;
-            float s = g + m;
-            float t = piece.uOffset + 0.0F;
-            float u = piece.uOffset + 1.0F;
-            float v = piece.bottomY * 0.25F + piece.vOffset;
-            float w = piece.topY * 0.25F + piece.vOffset;
-            vertexConsumer.vertex(n, p, r).texture(t, v).color(j).light(piece.lightCoords);
-            vertexConsumer.vertex(o, p, s).texture(u, v).color(j).light(piece.lightCoords);
-            vertexConsumer.vertex(o, q, s).texture(u, w).color(j).light(piece.lightCoords);
-            vertexConsumer.vertex(n, q, r).texture(t, w).color(j).light(piece.lightCoords);
+            float g = (float)(piece.x + 0.5 - pos.x);
+            float h = (float)(piece.z + 0.5 - pos.z);
+            float i = (float)MathHelper.squaredHypot(g, h);
+            float j = MathHelper.lerp(Math.min(i / f, 1.0F), intensity, 0.5F) * gradient;
+            int k = ColorHelper.getWhite(j);
+            int l = (piece.z - MathHelper.floor(pos.z) + 16) * 32 + piece.x - MathHelper.floor(pos.x) + 16;
+            float m = this.NORMAL_LINE_DX[l] / 2.0F;
+            float n = this.NORMAL_LINE_DZ[l] / 2.0F;
+            float o = g - m;
+            float p = g + m;
+            float q = (float)(piece.topY - pos.y);
+            float r = (float)(piece.bottomY - pos.y);
+            float s = h - n;
+            float t = h + n;
+            float u = piece.uOffset + 0.0F;
+            float v = piece.uOffset + 1.0F;
+            float w = piece.bottomY * 0.25F + piece.vOffset;
+            float x = piece.topY * 0.25F + piece.vOffset;
+            vertexConsumer.vertex(o, q, s).texture(u, w).color(k).light(piece.lightCoords);
+            vertexConsumer.vertex(p, q, t).texture(v, w).color(k).light(piece.lightCoords);
+            vertexConsumer.vertex(p, r, t).texture(v, x).color(k).light(piece.lightCoords);
+            vertexConsumer.vertex(o, r, s).texture(u, x).color(k).light(piece.lightCoords);
         }
     }
 
-    public void addParticlesAndSound(ClientWorld world, Camera camera, int ticks, ParticlesMode particlesMode) {
-        float f = world.getRainGradient(1.0F) / (MinecraftClient.isFancyGraphicsOrBetter() ? 1.0F : 2.0F);
+    public void addParticlesAndSound(ClientWorld world, Camera camera, int ticks, ParticlesMode particlesMode, int i) {
+        float f = world.getRainGradient(1.0F);
         if (!(f <= 0.0F)) {
             Random random = Random.create(ticks * 312987231L);
-            BlockPos blockPos = BlockPos.ofFloored(camera.getPos());
+            BlockPos blockPos = BlockPos.ofFloored(camera.getCameraPos());
             BlockPos blockPos2 = null;
-            int i = (int)(100.0F * f * f) / (particlesMode == ParticlesMode.DECREASED ? 2 : 1);
+            int j = 2 * i + 1;
+            int k = j * j;
+            int l = (int)(0.225F * k * f * f) / (particlesMode == ParticlesMode.DECREASED ? 2 : 1);
 
-            for (int j = 0; j < i; j++) {
-                int k = random.nextInt(21) - 10;
-                int l = random.nextInt(21) - 10;
-                BlockPos blockPos3 = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos.add(k, 0, l));
+            for (int m = 0; m < l; m++) {
+                int n = random.nextInt(j) - i;
+                int o = random.nextInt(j) - i;
+                BlockPos blockPos3 = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos.add(n, 0, o));
                 if (blockPos3.getY() > world.getBottomY()
                     && blockPos3.getY() <= blockPos.getY() + 10
                     && blockPos3.getY() >= blockPos.getY() - 10
@@ -185,13 +189,13 @@ public class WeatherRendering {
                     VoxelShape voxelShape = blockState.getCollisionShape(world, blockPos2);
                     double g = voxelShape.getEndingCoord(Direction.Axis.Y, d, e);
                     double h = fluidState.getHeight(world, blockPos2);
-                    double m = Math.max(g, h);
+                    double p = Math.max(g, h);
                     ParticleEffect particleEffect = !fluidState.isIn(FluidTags.LAVA)
                             && !blockState.isOf(Blocks.MAGMA_BLOCK)
                             && !CampfireBlock.isLitCampfire(blockState)
                         ? ParticleTypes.RAIN
                         : ParticleTypes.SMOKE;
-                    world.addParticleClient(particleEffect, blockPos2.getX() + d, blockPos2.getY() + m, blockPos2.getZ() + e, 0.0, 0.0, 0.0);
+                    world.addParticleClient(particleEffect, blockPos2.getX() + d, blockPos2.getY() + p, blockPos2.getZ() + e, 0.0, 0.0, 0.0);
                 }
             }
 

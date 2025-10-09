@@ -20,6 +20,8 @@ public interface ManagementListener {
 
     void onServerSaved();
 
+    void onServerActivity();
+
     void onOperatorAdded(OperatorEntry operator);
 
     void onOperatorRemoved(OperatorEntry operator);

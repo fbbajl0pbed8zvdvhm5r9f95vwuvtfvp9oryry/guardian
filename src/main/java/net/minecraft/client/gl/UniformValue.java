@@ -9,10 +9,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.dynamic.Codecs;
 import org.joml.Matrix4fc;
-import org.joml.Vector2f;
-import org.joml.Vector3f;
-import org.joml.Vector3i;
-import org.joml.Vector4f;
+import org.joml.Vector2fc;
+import org.joml.Vector3fc;
+import org.joml.Vector3ic;
+import org.joml.Vector4fc;
 
 @Environment(EnvType.CLIENT)
 public interface UniformValue {
@@ -110,7 +110,7 @@ public interface UniformValue {
     }
 
     @Environment(EnvType.CLIENT)
-    record Vec2fValue(Vector2f value) implements UniformValue {
+    record Vec2fValue(Vector2fc value) implements UniformValue {
         public static final Codec<UniformValue.Vec2fValue> CODEC = Codecs.VECTOR_2F.xmap(UniformValue.Vec2fValue::new, UniformValue.Vec2fValue::value);
 
         @Override
@@ -130,7 +130,7 @@ public interface UniformValue {
     }
 
     @Environment(EnvType.CLIENT)
-    record Vec3fValue(Vector3f value) implements UniformValue {
+    record Vec3fValue(Vector3fc value) implements UniformValue {
         public static final Codec<UniformValue.Vec3fValue> CODEC = Codecs.VECTOR_3F.xmap(UniformValue.Vec3fValue::new, UniformValue.Vec3fValue::value);
 
         @Override
@@ -150,7 +150,7 @@ public interface UniformValue {
     }
 
     @Environment(EnvType.CLIENT)
-    record Vec3iValue(Vector3i value) implements UniformValue {
+    record Vec3iValue(Vector3ic value) implements UniformValue {
         public static final Codec<UniformValue.Vec3iValue> CODEC = Codecs.VECTOR_3I.xmap(UniformValue.Vec3iValue::new, UniformValue.Vec3iValue::value);
 
         @Override
@@ -170,7 +170,7 @@ public interface UniformValue {
     }
 
     @Environment(EnvType.CLIENT)
-    record Vec4fValue(Vector4f value) implements UniformValue {
+    record Vec4fValue(Vector4fc value) implements UniformValue {
         public static final Codec<UniformValue.Vec4fValue> CODEC = Codecs.VECTOR_4F.xmap(UniformValue.Vec4fValue::new, UniformValue.Vec4fValue::value);
 
         @Override

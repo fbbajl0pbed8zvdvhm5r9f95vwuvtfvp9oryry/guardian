@@ -14,5 +14,6 @@ public class Atlases {
     public static final Identifier SHIELD_PATTERNS = Identifier.ofVanilla("shield_patterns");
     public static final Identifier SHULKER_BOXES = Identifier.ofVanilla("shulker_boxes");
     public static final Identifier SIGNS = Identifier.ofVanilla("signs");
+    public static final Identifier CELESTIALS = Identifier.ofVanilla("celestials");
 }
 

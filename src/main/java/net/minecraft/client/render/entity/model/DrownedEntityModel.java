@@ -37,12 +37,12 @@ public class DrownedEntityModel extends ZombieEntityModel<ZombieEntityRenderStat
     @Override
     public void setAngles(ZombieEntityRenderState zombieEntityRenderState) {
         super.setAngles(zombieEntityRenderState);
-        if (zombieEntityRenderState.leftArmPose == BipedEntityModel.ArmPose.THROW_SPEAR) {
+        if (zombieEntityRenderState.leftArmPose == BipedEntityModel.ArmPose.THROW_TRIDENT) {
             this.leftArm.pitch = this.leftArm.pitch * 0.5F - (float) Math.PI;
             this.leftArm.yaw = 0.0F;
         }
 
-        if (zombieEntityRenderState.rightArmPose == BipedEntityModel.ArmPose.THROW_SPEAR) {
+        if (zombieEntityRenderState.rightArmPose == BipedEntityModel.ArmPose.THROW_TRIDENT) {
             this.rightArm.pitch = this.rightArm.pitch * 0.5F - (float) Math.PI;
             this.rightArm.yaw = 0.0F;
         }

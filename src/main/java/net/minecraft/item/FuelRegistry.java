@@ -72,6 +72,7 @@ public class FuelRegistry {
             .add(ItemTags.HANGING_SIGNS, itemSmeltTime * 4)
             .add(Items.WOODEN_SHOVEL, itemSmeltTime)
             .add(Items.WOODEN_SWORD, itemSmeltTime)
+            .add(Items.WOODEN_SPEAR, itemSmeltTime)
             .add(Items.WOODEN_HOE, itemSmeltTime)
             .add(Items.WOODEN_AXE, itemSmeltTime)
             .add(Items.WOODEN_PICKAXE, itemSmeltTime)

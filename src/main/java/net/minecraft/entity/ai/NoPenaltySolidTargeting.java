@@ -31,7 +31,7 @@ public class NoPenaltySolidTargeting {
         double rangeAngle,
         boolean posTargetInRange
     ) {
-        BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), horizontalRange, verticalRange, startHeight, directionX, directionZ, rangeAngle);
+        BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), 0.0, horizontalRange, verticalRange, startHeight, directionX, directionZ, rangeAngle);
         if (blockPos == null) {
             return null;
         } else {

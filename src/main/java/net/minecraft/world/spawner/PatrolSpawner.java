@@ -32,7 +32,7 @@ public class PatrolSpawner implements SpecialSpawner {
                 this.cooldown--;
                 if (this.cooldown <= 0) {
                     this.cooldown = this.cooldown + 12000 + random.nextInt(1200);
-                    long l = world.getTimeOfDay() / 24000L;
+                    long l = world.getDay();
                     if (l >= 5L && world.isDay()) {
                         if (random.nextInt(5) == 0) {
                             int i = world.getPlayers().size();

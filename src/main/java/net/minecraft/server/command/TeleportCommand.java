@@ -35,7 +35,7 @@ public class TeleportCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         LiteralCommandNode<ServerCommandSource> literalCommandNode = dispatcher.register(
             CommandManager.literal("teleport")
-                .requires(CommandManager.requirePermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
                     CommandManager.argument("location", Vec3ArgumentType.vec3())
                         .executes(
@@ -150,7 +150,9 @@ public class TeleportCommand {
                         )
                 )
         );
-        dispatcher.register(CommandManager.literal("tp").requires(CommandManager.requirePermissionLevel(2)).redirect(literalCommandNode));
+        dispatcher.register(
+            CommandManager.literal("tp").requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)).redirect(literalCommandNode)
+        );
     }
 
     private static int execute(ServerCommandSource source, Collection<? extends Entity> targets, Entity destination) throws CommandSyntaxException {

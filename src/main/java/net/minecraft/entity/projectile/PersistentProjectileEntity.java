@@ -3,6 +3,9 @@ package net.minecraft.entity.projectile;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -265,7 +268,9 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     private void applyCollision(BlockHitResult blockHitResult) {
         while (this.isAlive()) {
             Vec3d vec3d = this.getEntityPos();
-            EntityHitResult entityHitResult = this.getEntityCollision(vec3d, blockHitResult.getPos());
+            ArrayList<EntityHitResult> arrayList = new ArrayList<>(this.method_75208(vec3d, blockHitResult.getPos()));
+            arrayList.sort(Comparator.comparingDouble(entityHitResultx -> vec3d.squaredDistanceTo(entityHitResultx.getEntity().getEntityPos())));
+            EntityHitResult entityHitResult = arrayList.isEmpty() ? null : arrayList.getFirst();
             Vec3d vec3d2 = Objects.requireNonNullElse(entityHitResult, blockHitResult).getPos();
             this.setPosition(vec3d2);
             this.tickBlockCollision(vec3d, vec3d2);
@@ -273,14 +278,14 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                 this.tickPortalTeleportation();
             }
 
-            if (entityHitResult == null) {
+            if (arrayList.isEmpty()) {
                 if (this.isAlive() && blockHitResult.getType() != HitResult.Type.MISS) {
                     this.hitOrDeflect(blockHitResult);
                     this.velocityDirty = true;
                 }
                 break;
             } else if (this.isAlive() && !this.noClip) {
-                ProjectileDeflection projectileDeflection = this.hitOrDeflect(entityHitResult);
+                ProjectileDeflection projectileDeflection = this.hitOrDeflect(arrayList);
                 this.velocityDirty = true;
                 if (this.getPierceLevel() > 0 && projectileDeflection == ProjectileDeflection.NONE) {
                     continue;
@@ -288,6 +293,17 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                 break;
             }
         }
+    }
+
+    private ProjectileDeflection hitOrDeflect(Collection<EntityHitResult> hitResults) {
+        for (EntityHitResult entityHitResult : hitResults) {
+            ProjectileDeflection projectileDeflection = this.hitOrDeflect(entityHitResult);
+            if (!this.isAlive() || projectileDeflection != ProjectileDeflection.NONE) {
+                return projectileDeflection;
+            }
+        }
+
+        return ProjectileDeflection.NONE;
     }
 
     private void applyDrag(float drag) {
@@ -556,6 +572,12 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     protected EntityHitResult getEntityCollision(Vec3d currentPosition, Vec3d nextPosition) {
         return ProjectileUtil.getEntityCollision(
             this.getEntityWorld(), this, currentPosition, nextPosition, this.getBoundingBox().stretch(this.getVelocity()).expand(1.0), this::canHit
+        );
+    }
+
+    protected Collection<EntityHitResult> method_75208(Vec3d vec3d, Vec3d vec3d2) {
+        return ProjectileUtil.collectPiercingCollisions(
+            this.getEntityWorld(), this, vec3d, vec3d2, this.getBoundingBox().stretch(this.getVelocity()).expand(1.0), this::canHit
         );
     }
 

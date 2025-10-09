@@ -10,7 +10,7 @@ import net.minecraft.world.GameRules;
 public class GameRuleCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
         final LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilder = CommandManager.literal("gamerule")
-            .requires(CommandManager.requirePermissionLevel(2));
+            .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK));
         new GameRules(commandRegistryAccess.getEnabledFeatures())
             .accept(
                 new GameRules.Visitor() {
@@ -29,7 +29,7 @@ public class GameRuleCommand {
 
     static <T extends GameRules.Rule<T>> int executeSet(CommandContext<ServerCommandSource> context, GameRules.Key<T> key) {
         ServerCommandSource serverCommandSource = context.getSource();
-        T rule = serverCommandSource.getServer().getGameRules().get(key);
+        T rule = serverCommandSource.getWorld().getGameRules().get(key);
         rule.set(context, "value");
         serverCommandSource.getServer().onGameRuleUpdated(key.getName(), rule);
         serverCommandSource.sendFeedback(() -> Text.translatable("commands.gamerule.set", key.getName(), rule.toString()), true);
@@ -37,7 +37,7 @@ public class GameRuleCommand {
     }
 
     static <T extends GameRules.Rule<T>> int executeQuery(ServerCommandSource source, GameRules.Key<T> key) {
-        T rule = source.getServer().getGameRules().get(key);
+        T rule = source.getWorld().getGameRules().get(key);
         source.sendFeedback(() -> Text.translatable("commands.gamerule.query", key.getName(), rule.toString()), false);
         return rule.getCommandResult();
     }

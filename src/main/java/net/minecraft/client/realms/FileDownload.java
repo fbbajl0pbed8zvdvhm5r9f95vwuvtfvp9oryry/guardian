@@ -118,7 +118,7 @@ public class FileDownload {
 
                     try {
                         this.backupFile = File.createTempFile("backup", ".tar.gz");
-                        this.httpRequest = new HttpGet(download.downloadLink);
+                        this.httpRequest = new HttpGet(download.downloadLink());
                         closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
                         HttpResponse httpResponse = closeableHttpClient.execute(this.httpRequest);
                         status.totalBytes = Long.parseLong(httpResponse.getFirstHeader("Content-Length").getValue());
@@ -136,7 +136,7 @@ public class FileDownload {
                         this.error = true;
                         this.httpRequest.abort();
                     } catch (Exception exception3) {
-                        LOGGER.error("Caught exception while downloading: {}", exception3.getMessage());
+                        LOGGER.error("Caught exception while downloading", exception3);
                         this.error = true;
                         return;
                     } finally {
@@ -146,10 +146,10 @@ public class FileDownload {
                         }
 
                         if (!this.error) {
-                            if (!download.resourcePackUrl.isEmpty() && !download.resourcePackHash.isEmpty()) {
+                            if (!download.resourcePackUrl().isEmpty() && !download.resourcePackHash().isEmpty()) {
                                 try {
                                     this.backupFile = File.createTempFile("resources", ".tar.gz");
-                                    this.httpRequest = new HttpGet(download.resourcePackUrl);
+                                    this.httpRequest = new HttpGet(download.resourcePackUrl());
                                     HttpResponse httpResponse5 = closeableHttpClient.execute(this.httpRequest);
                                     status.totalBytes = Long.parseLong(httpResponse5.getFirstHeader("Content-Length").getValue());
                                     if (httpResponse5.getStatusLine().getStatusCode() != 200) {
@@ -323,7 +323,7 @@ public class FileDownload {
             } catch (IOException | NbtException | NbtCrashException exception5) {
                 LOGGER.error("Failed to modify unpacked realms level {}", string3, exception5);
             } catch (SymlinkValidationException symlinkValidationException3) {
-                LOGGER.warn("{}", symlinkValidationException3.getMessage());
+                LOGGER.warn("Failed to download file", symlinkValidationException3);
             }
 
             this.resourcePackPath = new File(file, string3 + File.separator + "resources.zip");
@@ -406,12 +406,12 @@ public class FileDownload {
             if (this.downloadStatus.bytesWritten >= this.downloadStatus.totalBytes && !FileDownload.this.cancelled) {
                 try {
                     String string = Hashing.sha1().hashBytes(Files.toByteArray(this.tempFile)).toString();
-                    if (string.equals(this.worldDownload.resourcePackHash)) {
+                    if (string.equals(this.worldDownload.resourcePackHash())) {
                         FileUtils.copyFile(this.tempFile, FileDownload.this.resourcePackPath);
                         FileDownload.this.finished = true;
                     } else {
                         FileDownload.LOGGER
-                            .error("Resourcepack had wrong hash (expected {}, found {}). Deleting it.", this.worldDownload.resourcePackHash, string);
+                            .error("Resourcepack had wrong hash (expected {}, found {}). Deleting it.", this.worldDownload.resourcePackHash(), string);
                         FileUtils.deleteQuietly(this.tempFile);
                         FileDownload.this.error = true;
                     }

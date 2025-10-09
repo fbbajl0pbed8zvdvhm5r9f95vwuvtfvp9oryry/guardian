@@ -48,6 +48,11 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
         }
 
         @Override
+        public VertexConsumer color(int argb) {
+            return this;
+        }
+
+        @Override
         public VertexConsumer texture(float u, float v) {
             this.delegate.texture(u, v);
             return this;
@@ -65,6 +70,11 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
 
         @Override
         public VertexConsumer normal(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer method_75298(float f) {
             return this;
         }
     }

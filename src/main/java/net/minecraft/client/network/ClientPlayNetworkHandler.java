@@ -77,6 +77,9 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.DataCache;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.SignedArgumentList;
+import net.minecraft.command.permission.Permission;
+import net.minecraft.command.permission.PermissionCheck;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.command.suggestion.SuggestionProviders;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
@@ -299,6 +302,7 @@ import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.screen.sync.ComponentChangesHash;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
@@ -343,6 +347,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private static final Text CONFIRM_SUGGEST_COMMAND_TEXT = Text.translatable("multiplayer.confirm_command.suggest_command");
     private static final int ACKNOWLEDGMENT_BATCH_SIZE = 64;
     public static final int field_54852 = 64;
+    private static final Permission field_63565 = Permission.Atom.ofVanilla("client/commands/restricted");
+    static final PermissionCheck field_63566 = new PermissionCheck.Require(field_63565);
+    private static final PermissionPredicate field_63567 = permission -> permission.equals(field_63565);
     private static final CommandTreeS2CPacket.NodeFactory<ClientCommandSource> COMMAND_NODE_FACTORY = new CommandTreeS2CPacket.NodeFactory<ClientCommandSource>() {
         @Override
         public ArgumentBuilder<ClientCommandSource, ?> literal(String name) {
@@ -366,7 +373,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             }
 
             if (requireTrusted) {
-                arg.requires(ClientCommandSource::isTrusted);
+                arg.requires(CommandManager.requirePermissionLevel(ClientPlayNetworkHandler.field_63566));
             }
 
             return arg;
@@ -429,8 +436,12 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             .asInt();
         this.enabledFeatures = clientConnectionState.enabledFeatures();
         this.advancementHandler = new ClientAdvancementManager(client, this.worldSession);
-        this.commandSource = new ClientCommandSource(this, client, true);
-        this.restrictedCommandSource = new ClientCommandSource(this, client, false);
+        PermissionPredicate permissionPredicate = permission -> {
+            ClientPlayerEntity clientPlayerEntity = client.player;
+            return clientPlayerEntity != null && clientPlayerEntity.getPermissions().hasPermission(permission);
+        };
+        this.commandSource = new ClientCommandSource(this, client, permissionPredicate.or(field_63567));
+        this.restrictedCommandSource = new ClientCommandSource(this, client, PermissionPredicate.NONE);
         this.pingMeasurer = new PingMeasurer(this, client.getDebugHud().getPingLog());
         this.debugSubscriptionManager = new ClientDebugSubscriptionManager(this, client.getDebugHud());
         if (clientConnectionState.chatState() != null) {

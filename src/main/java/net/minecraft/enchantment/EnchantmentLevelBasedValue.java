@@ -25,6 +25,7 @@ public interface EnchantmentLevelBasedValue {
         Registry.register(registry, "fraction", EnchantmentLevelBasedValue.Fraction.CODEC);
         Registry.register(registry, "levels_squared", EnchantmentLevelBasedValue.LevelsSquared.CODEC);
         Registry.register(registry, "linear", EnchantmentLevelBasedValue.Linear.CODEC);
+        Registry.register(registry, "exponent", EnchantmentLevelBasedValue.Exponent.CODEC);
         return Registry.register(registry, "lookup", EnchantmentLevelBasedValue.Lookup.CODEC);
     }
 
@@ -90,6 +91,26 @@ public interface EnchantmentLevelBasedValue {
         @Override
         public MapCodec<EnchantmentLevelBasedValue.Constant> getCodec() {
             return TYPE_CODEC;
+        }
+    }
+
+    record Exponent(EnchantmentLevelBasedValue base, EnchantmentLevelBasedValue power) implements EnchantmentLevelBasedValue {
+        public static final MapCodec<EnchantmentLevelBasedValue.Exponent> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    EnchantmentLevelBasedValue.CODEC.fieldOf("base").forGetter(EnchantmentLevelBasedValue.Exponent::base),
+                    EnchantmentLevelBasedValue.CODEC.fieldOf("power").forGetter(EnchantmentLevelBasedValue.Exponent::power)
+                )
+                .apply(instance, EnchantmentLevelBasedValue.Exponent::new)
+        );
+
+        @Override
+        public float getValue(int level) {
+            return (float)Math.pow(this.base.getValue(level), this.power.getValue(level));
+        }
+
+        @Override
+        public MapCodec<EnchantmentLevelBasedValue.Exponent> getCodec() {
+            return CODEC;
         }
     }
 

@@ -33,6 +33,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
 
 public class ItemPredicateArgumentType extends ParserBackedArgumentType<ItemPredicateArgumentType.ItemStackPredicateArgument> {
@@ -67,8 +68,13 @@ public class ItemPredicateArgumentType extends ParserBackedArgumentType<ItemPred
         )
         .collect(Collectors.toUnmodifiableMap(ItemPredicateArgumentType.SubPredicateCheck::id, check -> (ItemPredicateArgumentType.SubPredicateCheck)check));
 
+    private static ItemPredicateArgumentType.SubPredicateCheck hasComponentCheck(RegistryEntry.Reference<ComponentType<?>> type) {
+        Predicate<ItemStack> predicate = holder -> holder.contains(type.value());
+        return new ItemPredicateArgumentType.SubPredicateCheck(type.registryKey().getValue(), Unit.CODEC.map(v -> predicate));
+    }
+
     public ItemPredicateArgumentType(CommandRegistryAccess commandRegistryAccess) {
-        super(ItemPredicateParsing.createParser(new ItemPredicateArgumentType.Context(commandRegistryAccess)).map(list -> Util.allOf(list)::test));
+        super(ItemPredicateParsing.createParser(new ItemPredicateArgumentType.Context(commandRegistryAccess)).map(predicates -> Util.allOf(predicates)::test));
     }
 
     public static ItemPredicateArgumentType itemPredicate(CommandRegistryAccess commandRegistryAccess) {
@@ -165,6 +171,11 @@ public class ItemPredicateArgumentType extends ParserBackedArgumentType<ItemPred
                 : this.itemSubPredicateTypeRegistryWrapper
                     .getOptional(RegistryKey.of(RegistryKeys.DATA_COMPONENT_PREDICATE_TYPE, identifier))
                     .map(ItemPredicateArgumentType.SubPredicateCheck::new)
+                    .or(
+                        () -> this.dataComponentTypeRegistryWrapper
+                            .getOptional(RegistryKey.of(RegistryKeys.DATA_COMPONENT_TYPE, identifier))
+                            .map(ItemPredicateArgumentType::hasComponentCheck)
+                    )
                     .orElseThrow(() -> ItemPredicateArgumentType.UNKNOWN_ITEM_PREDICATE_EXCEPTION.createWithContext(immutableStringReader, identifier));
         }
 

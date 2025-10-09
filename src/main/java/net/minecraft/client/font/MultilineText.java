@@ -65,7 +65,7 @@ public interface MultilineText {
 
                     for (MultilineText.Line line : this.getLines()) {
                         int j = alignment.getAdjustedX(x, line.width);
-                        context.drawTextWithShadow(renderer, line.text, j, i, color);
+                        context.drawText(renderer, line.text, j, i, color, bl);
                         i += lineHeight;
                     }
 

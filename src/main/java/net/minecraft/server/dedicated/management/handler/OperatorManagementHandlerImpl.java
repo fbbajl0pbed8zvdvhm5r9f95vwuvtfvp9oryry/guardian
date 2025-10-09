@@ -2,6 +2,8 @@ package net.minecraft.server.dedicated.management.handler;
 
 import java.util.Collection;
 import java.util.Optional;
+import net.minecraft.command.permission.LeveledPermissionPredicate;
+import net.minecraft.command.permission.PermissionLevel;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.PlayerConfigEntry;
@@ -24,10 +26,10 @@ public class OperatorManagementHandlerImpl implements OperatorManagementHandler 
 
     @Override
     public void addToOperators(
-        PlayerConfigEntry player, Optional<Integer> permissionLevel, Optional<Boolean> canBypassPlayerLimit, ManagementConnectionId remote
+        PlayerConfigEntry player, Optional<PermissionLevel> permissionLevel, Optional<Boolean> canBypassPlayerLimit, ManagementConnectionId remote
     ) {
         this.logger.logAction(remote, "Op '{}'", player);
-        this.server.getPlayerManager().addToOperators(player, permissionLevel, canBypassPlayerLimit);
+        this.server.getPlayerManager().addToOperators(player, permissionLevel.map(LeveledPermissionPredicate::fromLevel), canBypassPlayerLimit);
     }
 
     @Override

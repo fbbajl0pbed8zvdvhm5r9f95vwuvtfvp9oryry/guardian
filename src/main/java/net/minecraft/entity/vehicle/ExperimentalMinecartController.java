@@ -245,7 +245,7 @@ public class ExperimentalMinecartController extends MinecartController {
                 this.minecart.onLanding();
                 this.minecart.resetPosition();
                 if (blockState.isOf(Blocks.ACTIVATOR_RAIL)) {
-                    this.minecart.onActivatorRail(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockState.get(PoweredRailBlock.POWERED));
+                    this.minecart.onActivatorRail(world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockState.get(PoweredRailBlock.POWERED));
                 }
 
                 RailShape railShape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());

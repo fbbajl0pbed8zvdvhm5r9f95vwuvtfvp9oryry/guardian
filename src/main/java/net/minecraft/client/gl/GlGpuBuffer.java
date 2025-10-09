@@ -22,7 +22,12 @@ public class GlGpuBuffer extends GpuBuffer {
     protected ByteBuffer backingBuffer;
 
     protected GlGpuBuffer(
-        @Nullable Supplier<String> debugLabelSupplier, BufferManager bufferManager, int usage, int size, int id, @Nullable ByteBuffer backingBuffer
+        @Nullable Supplier<String> debugLabelSupplier,
+        BufferManager bufferManager,
+        @GpuBuffer.class_12113 int usage,
+        int size,
+        int id,
+        @Nullable ByteBuffer backingBuffer
     ) {
         super(usage, size);
         this.debugLabelSupplier = debugLabelSupplier;

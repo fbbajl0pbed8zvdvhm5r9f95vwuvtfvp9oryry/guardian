@@ -66,7 +66,7 @@ public class Mouse {
         this.scroller = new Scroller();
     }
 
-    private void onMouseButton(long window, MouseInput input, int action) {
+    private void onMouseButton(long window, MouseInput input, @MouseInput.MouseAction int action) {
         Window window2 = this.client.getWindow();
         if (window == window2.getHandle()) {
             this.client.getInactivityFpsLimiter().onInput();

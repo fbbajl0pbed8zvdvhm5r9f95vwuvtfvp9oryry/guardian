@@ -2,45 +2,38 @@ package net.minecraft.scoreboard;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.world.PersistentState;
+import net.minecraft.world.PersistentStateType;
 
 public class ScoreboardState extends PersistentState {
-    public static final String SCOREBOARD_KEY = "scoreboard";
-    private final Scoreboard scoreboard;
+    public static final PersistentStateType<ScoreboardState> TYPE = new PersistentStateType<>(
+        "scoreboard",
+        ScoreboardState::new,
+        ScoreboardState.Packed.CODEC.xmap(ScoreboardState::new, ScoreboardState::getPackedState),
+        DataFixTypes.SAVED_DATA_SCOREBOARD
+    );
+    private ScoreboardState.Packed packedState;
 
-    public ScoreboardState(Scoreboard scoreboard) {
-        this.scoreboard = scoreboard;
+    private ScoreboardState() {
+        this(ScoreboardState.Packed.EMPTY);
     }
 
-    public void unpack(ScoreboardState.Packed packed) {
-        packed.objectives().forEach(this.scoreboard::addObjective);
-        packed.scores().forEach(this.scoreboard::addEntry);
-        packed.displaySlots().forEach((slot, objectiveName) -> {
-            ScoreboardObjective scoreboardObjective = this.scoreboard.getNullableObjective(objectiveName);
-            this.scoreboard.setObjectiveSlot(slot, scoreboardObjective);
-        });
-        packed.teams().forEach(this.scoreboard::addTeam);
+    public ScoreboardState(ScoreboardState.Packed packedState) {
+        this.packedState = packedState;
     }
 
-    public ScoreboardState.Packed pack() {
-        Map<ScoreboardDisplaySlot, String> map = new EnumMap<>(ScoreboardDisplaySlot.class);
+    public ScoreboardState.Packed getPackedState() {
+        return this.packedState;
+    }
 
-        for (ScoreboardDisplaySlot scoreboardDisplaySlot : ScoreboardDisplaySlot.values()) {
-            ScoreboardObjective scoreboardObjective = this.scoreboard.getObjectiveForSlot(scoreboardDisplaySlot);
-            if (scoreboardObjective != null) {
-                map.put(scoreboardDisplaySlot, scoreboardObjective.getName());
-            }
+    public void set(ScoreboardState.Packed packed) {
+        if (!packed.equals(this.packedState)) {
+            this.packedState = packed;
+            this.markDirty();
         }
-
-        return new ScoreboardState.Packed(
-            this.scoreboard.getObjectives().stream().map(ScoreboardObjective::pack).toList(),
-            this.scoreboard.pack(),
-            map,
-            this.scoreboard.getTeams().stream().map(Team::pack).toList()
-        );
     }
 
     public record Packed(
@@ -49,6 +42,7 @@ public class ScoreboardState extends PersistentState {
         Map<ScoreboardDisplaySlot, String> displaySlots,
         List<Team.Packed> teams
     ) {
+        public static final ScoreboardState.Packed EMPTY = new ScoreboardState.Packed(List.of(), List.of(), Map.of(), List.of());
         public static final Codec<ScoreboardState.Packed> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     ScoreboardObjective.Packed.CODEC.listOf().optionalFieldOf("Objectives", List.of()).forGetter(ScoreboardState.Packed::objectives),

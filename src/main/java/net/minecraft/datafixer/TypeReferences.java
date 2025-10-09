@@ -35,6 +35,7 @@ public class TypeReferences {
     public static final TypeReference SAVED_DATA_RAIDS = create("saved_data/raids");
     public static final TypeReference SAVED_DATA_RANDOM_SEQUENCES = create("saved_data/random_sequences");
     public static final TypeReference SAVED_DATA_SCOREBOARD = create("saved_data/scoreboard");
+    public static final TypeReference STOPWATCHES_SAVED_DATA = create("saved_data/stopwatches");
     public static final TypeReference SAVED_DATA_STRUCTURE_FEATURE_INDICES = create("saved_data/structure_feature_indices");
     public static final TypeReference WORLD_BORDER_SAVED_DATA = create("saved_data/world_border");
     public static final TypeReference ADVANCEMENTS = create("advancements");
@@ -46,6 +47,7 @@ public class TypeReferences {
      * A type reference which refers to the entity data in a chunk.
      */
     public static final TypeReference ENTITY_CHUNK = create("entity_chunk");
+    public static final TypeReference DEBUG_PROFILE = create("debug_profile");
     /**
      * A type reference which refers to a block entity.
      */

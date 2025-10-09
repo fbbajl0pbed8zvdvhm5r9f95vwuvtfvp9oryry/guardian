@@ -148,9 +148,8 @@ public class OptionsScreen extends Screen {
     }
 
     public static CyclingButtonWidget<Difficulty> createDifficultyButtonWidget(int x, int y, String translationKey, MinecraftClient client) {
-        return CyclingButtonWidget.builder(Difficulty::getTranslatableName)
+        return CyclingButtonWidget.builder(Difficulty::getTranslatableName, client.world.getDifficulty())
             .values(Difficulty.values())
-            .initially(client.world.getDifficulty())
             .build(
                 x,
                 y,

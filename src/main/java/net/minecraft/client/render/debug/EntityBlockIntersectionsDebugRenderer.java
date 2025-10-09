@@ -2,28 +2,22 @@ package net.minecraft.client.render.debug;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.ColorHelper;
 import net.minecraft.world.debug.DebugDataStore;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
 @Environment(EnvType.CLIENT)
 public class EntityBlockIntersectionsDebugRenderer implements DebugRenderer.Renderer {
     private static final float EXPANSION = 0.02F;
 
     @Override
-    public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
-    ) {
-        store.forEachBlockData(DebugSubscriptionTypes.ENTITY_BLOCK_INTERSECTIONS, (pos, intersection) -> {
-            float f = ColorHelper.getRedFloat(intersection.getColor());
-            float g = ColorHelper.getGreenFloat(intersection.getColor());
-            float h = ColorHelper.getBlueFloat(intersection.getColor());
-            float i = ColorHelper.getAlphaFloat(intersection.getColor());
-            DebugRenderer.drawBox(matrices, vertexConsumers, pos, 0.02F, f, g, h, i);
-        });
+    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+        store.forEachBlockData(
+            DebugSubscriptionTypes.ENTITY_BLOCK_INTERSECTIONS,
+            (blockPos, entityBlockIntersectionType) -> GizmoDrawing.box(blockPos, 0.02F, DrawStyle.filled(entityBlockIntersectionType.getColor()))
+        );
     }
 }
 

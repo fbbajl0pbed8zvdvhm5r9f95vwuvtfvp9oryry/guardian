@@ -6,6 +6,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
@@ -45,8 +46,8 @@ public class MinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public void onActivatorRail(int x, int y, int z, boolean powered) {
-        if (powered) {
+    public void onActivatorRail(ServerWorld serverWorld, int y, int z, int i, boolean bl) {
+        if (bl) {
             if (this.hasPassengers()) {
                 this.removeAllPassengers();
             }

@@ -9,6 +9,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jetbrains.annotations.Contract;
 
 @Environment(EnvType.CLIENT)
 public class JsonUtils {
@@ -44,11 +45,8 @@ public class JsonUtils {
         }
     }
 
-    public static String getStringOr(String key, JsonObject node, String defaultValue) {
-        return getNullableStringOr(key, node, defaultValue);
-    }
-
     @Nullable
+    @Contract("_,_,!null->!null;_,_,null->_")
     public static String getNullableStringOr(String key, JsonObject node, @Nullable String defaultValue) {
         JsonElement jsonElement = node.get(key);
         if (jsonElement != null) {
@@ -59,6 +57,7 @@ public class JsonUtils {
     }
 
     @Nullable
+    @Contract("_,_,!null->!null;_,_,null->_")
     public static UUID getUuidOr(String key, JsonObject node, @Nullable UUID defaultValue) {
         String string = getNullableStringOr(key, node, null);
         return string == null ? defaultValue : UndashedUuid.fromStringLenient(string);

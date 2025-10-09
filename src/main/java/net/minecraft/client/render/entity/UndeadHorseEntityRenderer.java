@@ -25,6 +25,16 @@ public class UndeadHorseEntityRenderer
             new SaddleFeatureRenderer<>(
                 this,
                 ctx.getEquipmentRenderer(),
+                EquipmentModel.LayerType.HORSE_BODY,
+                livingHorseEntityRenderState -> livingHorseEntityRenderState.field_63605,
+                new HorseEntityModel(ctx.getPart(EntityModelLayers.UNDEAD_HORSE_ARMOR)),
+                new HorseEntityModel(ctx.getPart(EntityModelLayers.UNDEAD_HORSE_BABY_ARMOR))
+            )
+        );
+        this.addFeature(
+            new SaddleFeatureRenderer<>(
+                this,
+                ctx.getEquipmentRenderer(),
                 type.saddleLayerType,
                 livingHorseEntityRenderState -> livingHorseEntityRenderState.saddleStack,
                 new HorseSaddleEntityModel(ctx.getPart(type.saddleModelLayer)),

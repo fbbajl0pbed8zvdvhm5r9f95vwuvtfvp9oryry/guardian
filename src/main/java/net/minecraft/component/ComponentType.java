@@ -45,6 +45,8 @@ public interface ComponentType<T> {
         return this.getCodec() == null;
     }
 
+    boolean skipsHandAnimation();
+
     PacketCodec<? super RegistryByteBuf, T> getPacketCodec();
 
     class Builder<T> {
@@ -53,6 +55,7 @@ public interface ComponentType<T> {
         @Nullable
         private PacketCodec<? super RegistryByteBuf, T> packetCodec;
         private boolean cache;
+        private boolean skipsHandAnimation;
 
         public ComponentType.Builder<T> codec(Codec<T> codec) {
             this.codec = codec;
@@ -74,17 +77,29 @@ public interface ComponentType<T> {
                 this.packetCodec, () -> PacketCodecs.registryCodec(Objects.requireNonNull(this.codec, "Missing Codec for component"))
             );
             Codec<T> codec = this.cache && this.codec != null ? DataComponentTypes.CACHE.wrap(this.codec) : this.codec;
-            return new ComponentType.Builder.SimpleDataComponentType<>(codec, packetCodec);
+            return new ComponentType.Builder.SimpleDataComponentType<>(codec, packetCodec, this.skipsHandAnimation);
+        }
+
+        public ComponentType.Builder<T> skipsHandAnimation() {
+            this.skipsHandAnimation = true;
+            return this;
         }
 
         static class SimpleDataComponentType<T> implements ComponentType<T> {
             @Nullable
             private final Codec<T> codec;
             private final PacketCodec<? super RegistryByteBuf, T> packetCodec;
+            private final boolean skipsHandAnimation;
 
-            SimpleDataComponentType(@Nullable Codec<T> codec, PacketCodec<? super RegistryByteBuf, T> packetCodec) {
+            SimpleDataComponentType(@Nullable Codec<T> codec, PacketCodec<? super RegistryByteBuf, T> packetCodec, boolean skipsHandAnimation) {
                 this.codec = codec;
                 this.packetCodec = packetCodec;
+                this.skipsHandAnimation = skipsHandAnimation;
+            }
+
+            @Override
+            public boolean skipsHandAnimation() {
+                return this.skipsHandAnimation;
             }
 
             @Nullable

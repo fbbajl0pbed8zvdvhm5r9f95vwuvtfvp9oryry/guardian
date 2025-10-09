@@ -303,7 +303,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         return this.controller.getMaxSpeed(world);
     }
 
-    public void onActivatorRail(int x, int y, int z, boolean powered) {
+    public void onActivatorRail(ServerWorld serverWorld, int y, int z, int i, boolean bl) {
     }
 
     @Override

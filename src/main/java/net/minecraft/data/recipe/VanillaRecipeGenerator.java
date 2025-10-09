@@ -846,6 +846,14 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("#")
             .criterion("has_diamond", this.conditionsFromTag(ItemTags.DIAMOND_TOOL_MATERIALS))
             .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.COMBAT, Items.DIAMOND_SPEAR)
+            .input('#', Items.STICK)
+            .input('X', ItemTags.DIAMOND_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
+            .criterion("has_diamond", this.conditionsFromTag(ItemTags.DIAMOND_TOOL_MATERIALS))
+            .offerTo(this.exporter);
         this.createShaped(RecipeCategory.BUILDING_BLOCKS, Blocks.DIORITE, 2)
             .input('Q', Items.QUARTZ)
             .input('C', Blocks.COBBLESTONE)
@@ -1075,6 +1083,14 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("#")
             .criterion("has_gold_ingot", this.conditionsFromTag(ItemTags.GOLD_TOOL_MATERIALS))
             .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.COMBAT, Items.GOLDEN_SPEAR)
+            .input('#', Items.STICK)
+            .input('X', ItemTags.GOLD_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
+            .criterion("has_gold_ingot", this.conditionsFromTag(ItemTags.GOLD_TOOL_MATERIALS))
+            .offerTo(this.exporter);
         this.offerReversibleCompactingRecipesWithReverseRecipeGroup(
             RecipeCategory.MISC, Items.GOLD_INGOT, RecipeCategory.BUILDING_BLOCKS, Items.GOLD_BLOCK, "gold_ingot_from_gold_block", "gold_ingot"
         );
@@ -1202,6 +1218,14 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("#")
             .criterion("has_iron_ingot", this.conditionsFromTag(ItemTags.IRON_TOOL_MATERIALS))
             .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.COMBAT, Items.IRON_SPEAR)
+            .input('#', Items.STICK)
+            .input('X', ItemTags.IRON_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
+            .criterion("has_iron_ingot", this.conditionsFromTag(ItemTags.IRON_TOOL_MATERIALS))
+            .offerTo(this.exporter);
         this.offer2x2CompactingRecipe(RecipeCategory.REDSTONE, Blocks.IRON_TRAPDOOR, Items.IRON_INGOT);
         this.createShaped(RecipeCategory.DECORATIONS, Items.ITEM_FRAME)
             .input('#', Items.STICK)
@@ -1316,6 +1340,14 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("X")
             .pattern("X")
             .pattern("#")
+            .criterion("has_copper_ingot", this.conditionsFromTag(ItemTags.COPPER_TOOL_MATERIALS))
+            .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.COMBAT, Items.COPPER_SPEAR)
+            .input('#', Items.STICK)
+            .input('X', ItemTags.COPPER_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
             .criterion("has_copper_ingot", this.conditionsFromTag(ItemTags.COPPER_TOOL_MATERIALS))
             .offerTo(this.exporter);
         this.createShaped(RecipeCategory.COMBAT, Items.COPPER_BOOTS)
@@ -1873,6 +1905,14 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("#")
             .criterion("has_cobblestone", this.conditionsFromTag(ItemTags.STONE_TOOL_MATERIALS))
             .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.COMBAT, Items.STONE_SPEAR)
+            .input('#', Items.STICK)
+            .input('X', ItemTags.STONE_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
+            .criterion("has_cobblestone", this.conditionsFromTag(ItemTags.STONE_TOOL_MATERIALS))
+            .offerTo(this.exporter);
         this.createShaped(RecipeCategory.BUILDING_BLOCKS, Blocks.WHITE_WOOL)
             .input('#', Items.STRING)
             .pattern("##")
@@ -2032,6 +2072,14 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("X")
             .pattern("X")
             .pattern("#")
+            .criterion("has_stick", this.conditionsFromItem(Items.STICK))
+            .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.COMBAT, Items.WOODEN_SPEAR)
+            .input('#', Items.STICK)
+            .input('X', ItemTags.WOODEN_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
             .criterion("has_stick", this.conditionsFromItem(Items.STICK))
             .offerTo(this.exporter);
         this.createShapeless(RecipeCategory.MISC, Items.WRITABLE_BOOK)
@@ -2300,11 +2348,13 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.GOLDEN_AXE,
                     Items.GOLDEN_HOE,
                     Items.GOLDEN_SWORD,
+                    Items.GOLDEN_SPEAR,
                     Items.GOLDEN_HELMET,
                     Items.GOLDEN_CHESTPLATE,
                     Items.GOLDEN_LEGGINGS,
                     Items.GOLDEN_BOOTS,
-                    Items.GOLDEN_HORSE_ARMOR
+                    Items.GOLDEN_HORSE_ARMOR,
+                    Items.GOLDEN_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.GOLD_NUGGET,
@@ -2316,11 +2366,13 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_golden_axe", this.conditionsFromItem(Items.GOLDEN_AXE))
             .criterion("has_golden_hoe", this.conditionsFromItem(Items.GOLDEN_HOE))
             .criterion("has_golden_sword", this.conditionsFromItem(Items.GOLDEN_SWORD))
+            .criterion("has_golden_spear", this.conditionsFromItem(Items.GOLDEN_SPEAR))
             .criterion("has_golden_helmet", this.conditionsFromItem(Items.GOLDEN_HELMET))
             .criterion("has_golden_chestplate", this.conditionsFromItem(Items.GOLDEN_CHESTPLATE))
             .criterion("has_golden_leggings", this.conditionsFromItem(Items.GOLDEN_LEGGINGS))
             .criterion("has_golden_boots", this.conditionsFromItem(Items.GOLDEN_BOOTS))
             .criterion("has_golden_horse_armor", this.conditionsFromItem(Items.GOLDEN_HORSE_ARMOR))
+            .criterion("has_golden_nautilus_armor", this.conditionsFromItem(Items.GOLDEN_NAUTILUS_ARMOR))
             .offerTo(this.exporter, getSmeltingItemPath(Items.GOLD_NUGGET));
         CookingRecipeJsonBuilder.createSmelting(
                 Ingredient.ofItems(
@@ -2329,11 +2381,13 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.COPPER_AXE,
                     Items.COPPER_HOE,
                     Items.COPPER_SWORD,
+                    Items.COPPER_SPEAR,
                     Items.COPPER_HELMET,
                     Items.COPPER_CHESTPLATE,
                     Items.COPPER_LEGGINGS,
                     Items.COPPER_BOOTS,
-                    Items.COPPER_HORSE_ARMOR
+                    Items.COPPER_HORSE_ARMOR,
+                    Items.COPPER_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.COPPER_NUGGET,
@@ -2345,11 +2399,13 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_copper_axe", this.conditionsFromItem(Items.COPPER_AXE))
             .criterion("has_copper_hoe", this.conditionsFromItem(Items.COPPER_HOE))
             .criterion("has_copper_sword", this.conditionsFromItem(Items.COPPER_SWORD))
+            .criterion("has_copper_spear", this.conditionsFromItem(Items.COPPER_SPEAR))
             .criterion("has_copper_helmet", this.conditionsFromItem(Items.COPPER_HELMET))
             .criterion("has_copper_chestplate", this.conditionsFromItem(Items.COPPER_CHESTPLATE))
             .criterion("has_copper_leggings", this.conditionsFromItem(Items.COPPER_LEGGINGS))
             .criterion("has_copper_boots", this.conditionsFromItem(Items.COPPER_BOOTS))
             .criterion("has_copper_horse_armor", this.conditionsFromItem(Items.COPPER_HORSE_ARMOR))
+            .criterion("has_copper_nautilus_armor", this.conditionsFromItem(Items.COPPER_NAUTILUS_ARMOR))
             .offerTo(this.exporter, getSmeltingItemPath(Items.COPPER_NUGGET));
         CookingRecipeJsonBuilder.createSmelting(
                 Ingredient.ofItems(
@@ -2358,6 +2414,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.IRON_AXE,
                     Items.IRON_HOE,
                     Items.IRON_SWORD,
+                    Items.IRON_SPEAR,
                     Items.IRON_HELMET,
                     Items.IRON_CHESTPLATE,
                     Items.IRON_LEGGINGS,
@@ -2366,7 +2423,8 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.CHAINMAIL_HELMET,
                     Items.CHAINMAIL_CHESTPLATE,
                     Items.CHAINMAIL_LEGGINGS,
-                    Items.CHAINMAIL_BOOTS
+                    Items.CHAINMAIL_BOOTS,
+                    Items.IRON_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.IRON_NUGGET,
@@ -2378,6 +2436,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_iron_axe", this.conditionsFromItem(Items.IRON_AXE))
             .criterion("has_iron_hoe", this.conditionsFromItem(Items.IRON_HOE))
             .criterion("has_iron_sword", this.conditionsFromItem(Items.IRON_SWORD))
+            .criterion("has_iron_spear", this.conditionsFromItem(Items.IRON_SPEAR))
             .criterion("has_iron_helmet", this.conditionsFromItem(Items.IRON_HELMET))
             .criterion("has_iron_chestplate", this.conditionsFromItem(Items.IRON_CHESTPLATE))
             .criterion("has_iron_leggings", this.conditionsFromItem(Items.IRON_LEGGINGS))
@@ -2387,6 +2446,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_chainmail_chestplate", this.conditionsFromItem(Items.CHAINMAIL_CHESTPLATE))
             .criterion("has_chainmail_leggings", this.conditionsFromItem(Items.CHAINMAIL_LEGGINGS))
             .criterion("has_chainmail_boots", this.conditionsFromItem(Items.CHAINMAIL_BOOTS))
+            .criterion("has_iron_nautilus_armor", this.conditionsFromItem(Items.IRON_NAUTILUS_ARMOR))
             .offerTo(this.exporter, getSmeltingItemPath(Items.IRON_NUGGET));
         CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItem(Blocks.CLAY), RecipeCategory.BUILDING_BLOCKS, Blocks.TERRACOTTA.asItem(), 0.35F, 200)
             .criterion("has_clay_block", this.conditionsFromItem(Blocks.CLAY))
@@ -2539,6 +2599,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.GOLDEN_AXE,
                     Items.GOLDEN_HOE,
                     Items.GOLDEN_SWORD,
+                    Items.GOLDEN_SPEAR,
                     Items.GOLDEN_HELMET,
                     Items.GOLDEN_CHESTPLATE,
                     Items.GOLDEN_LEGGINGS,
@@ -2555,6 +2616,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_golden_axe", this.conditionsFromItem(Items.GOLDEN_AXE))
             .criterion("has_golden_hoe", this.conditionsFromItem(Items.GOLDEN_HOE))
             .criterion("has_golden_sword", this.conditionsFromItem(Items.GOLDEN_SWORD))
+            .criterion("has_golden_spear", this.conditionsFromItem(Items.GOLDEN_SPEAR))
             .criterion("has_golden_helmet", this.conditionsFromItem(Items.GOLDEN_HELMET))
             .criterion("has_golden_chestplate", this.conditionsFromItem(Items.GOLDEN_CHESTPLATE))
             .criterion("has_golden_leggings", this.conditionsFromItem(Items.GOLDEN_LEGGINGS))
@@ -2568,6 +2630,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.COPPER_AXE,
                     Items.COPPER_HOE,
                     Items.COPPER_SWORD,
+                    Items.COPPER_SPEAR,
                     Items.COPPER_HELMET,
                     Items.COPPER_CHESTPLATE,
                     Items.COPPER_LEGGINGS,
@@ -2584,6 +2647,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_copper_axe", this.conditionsFromItem(Items.COPPER_AXE))
             .criterion("has_copper_hoe", this.conditionsFromItem(Items.COPPER_HOE))
             .criterion("has_copper_sword", this.conditionsFromItem(Items.COPPER_SWORD))
+            .criterion("has_copper_spear", this.conditionsFromItem(Items.COPPER_SPEAR))
             .criterion("has_copper_helmet", this.conditionsFromItem(Items.COPPER_HELMET))
             .criterion("has_copper_chestplate", this.conditionsFromItem(Items.COPPER_CHESTPLATE))
             .criterion("has_copper_leggings", this.conditionsFromItem(Items.COPPER_LEGGINGS))
@@ -2597,6 +2661,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.IRON_AXE,
                     Items.IRON_HOE,
                     Items.IRON_SWORD,
+                    Items.IRON_SPEAR,
                     Items.IRON_HELMET,
                     Items.IRON_CHESTPLATE,
                     Items.IRON_LEGGINGS,
@@ -2617,6 +2682,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_iron_axe", this.conditionsFromItem(Items.IRON_AXE))
             .criterion("has_iron_hoe", this.conditionsFromItem(Items.IRON_HOE))
             .criterion("has_iron_sword", this.conditionsFromItem(Items.IRON_SWORD))
+            .criterion("has_iron_spear", this.conditionsFromItem(Items.IRON_SPEAR))
             .criterion("has_iron_helmet", this.conditionsFromItem(Items.IRON_HELMET))
             .criterion("has_iron_chestplate", this.conditionsFromItem(Items.IRON_CHESTPLATE))
             .criterion("has_iron_leggings", this.conditionsFromItem(Items.IRON_LEGGINGS))
@@ -2880,7 +2946,9 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_LEGGINGS, RecipeCategory.COMBAT, Items.NETHERITE_LEGGINGS);
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_HELMET, RecipeCategory.COMBAT, Items.NETHERITE_HELMET);
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_BOOTS, RecipeCategory.COMBAT, Items.NETHERITE_BOOTS);
+        this.offerNetheriteUpgradeRecipe(Items.DIAMOND_NAUTILUS_ARMOR, RecipeCategory.COMBAT, Items.NETHERITE_NAUTILUS_ARMOR);
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_SWORD, RecipeCategory.COMBAT, Items.NETHERITE_SWORD);
+        this.offerNetheriteUpgradeRecipe(Items.DIAMOND_SPEAR, RecipeCategory.COMBAT, Items.NETHERITE_SPEAR);
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_AXE, RecipeCategory.TOOLS, Items.NETHERITE_AXE);
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_PICKAXE, RecipeCategory.TOOLS, Items.NETHERITE_PICKAXE);
         this.offerNetheriteUpgradeRecipe(Items.DIAMOND_HOE, RecipeCategory.TOOLS, Items.NETHERITE_HOE);

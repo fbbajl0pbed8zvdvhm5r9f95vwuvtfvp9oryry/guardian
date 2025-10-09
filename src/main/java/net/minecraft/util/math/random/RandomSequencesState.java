@@ -12,54 +12,46 @@ import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
 
 public class RandomSequencesState extends PersistentState {
-    public static final PersistentStateType<RandomSequencesState> STATE_TYPE = new PersistentStateType<>(
-        "random_sequences",
-        state -> new RandomSequencesState(state.worldSeed()),
-        state -> createCodec(state.worldSeed()),
-        DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+    public static final Codec<RandomSequencesState> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                Codec.INT.fieldOf("salt").forGetter(RandomSequencesState::getSalt),
+                Codec.BOOL.optionalFieldOf("include_world_seed", true).forGetter(RandomSequencesState::shouldIncludeWorldSeed),
+                Codec.BOOL.optionalFieldOf("include_sequence_id", true).forGetter(RandomSequencesState::shouldIncludeSequenceId),
+                Codec.unboundedMap(Identifier.CODEC, RandomSequence.CODEC)
+                    .fieldOf("sequences")
+                    .forGetter(randomSequencesState -> randomSequencesState.sequences)
+            )
+            .apply(instance, RandomSequencesState::new)
     );
-    private final long seed;
+    public static final PersistentStateType<RandomSequencesState> STATE_TYPE = new PersistentStateType<>(
+        "random_sequences", RandomSequencesState::new, CODEC, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+    );
     private int salt;
     private boolean includeWorldSeed = true;
     private boolean includeSequenceId = true;
     private final Map<Identifier, RandomSequence> sequences = new Object2ObjectOpenHashMap<>();
 
-    public RandomSequencesState(long seed) {
-        this.seed = seed;
+    public RandomSequencesState() {
     }
 
-    private RandomSequencesState(long seed, int salt, boolean includeWorldSeed, boolean includeSequenceId, Map<Identifier, RandomSequence> sequences) {
-        this.seed = seed;
+    private RandomSequencesState(int salt, boolean includeWorldSeed, boolean includeSequenceId, Map<Identifier, RandomSequence> sequences) {
         this.salt = salt;
         this.includeWorldSeed = includeWorldSeed;
         this.includeSequenceId = includeSequenceId;
         this.sequences.putAll(sequences);
     }
 
-    public static Codec<RandomSequencesState> createCodec(long seed) {
-        return RecordCodecBuilder.create(
-            instance -> instance.group(
-                    RecordCodecBuilder.point(seed),
-                    Codec.INT.fieldOf("salt").forGetter(state -> state.salt),
-                    Codec.BOOL.optionalFieldOf("include_world_seed", true).forGetter(state -> state.includeWorldSeed),
-                    Codec.BOOL.optionalFieldOf("include_sequence_id", true).forGetter(state -> state.includeSequenceId),
-                    Codec.unboundedMap(Identifier.CODEC, RandomSequence.CODEC).fieldOf("sequences").forGetter(state -> state.sequences)
-                )
-                .apply(instance, RandomSequencesState::new)
-        );
-    }
-
-    public Random getOrCreate(Identifier id) {
-        Random random = this.sequences.computeIfAbsent(id, this::createSequence).getSource();
+    public Random getOrCreate(Identifier id, long worldSeed) {
+        Random random = this.sequences.computeIfAbsent(id, idx -> this.createSequence(idx, worldSeed)).getSource();
         return new RandomSequencesState.WrappedRandom(random);
     }
 
-    private RandomSequence createSequence(Identifier id) {
-        return this.createSequence(id, this.salt, this.includeWorldSeed, this.includeSequenceId);
+    private RandomSequence createSequence(Identifier id, long worldSeed) {
+        return this.createSequence(id, worldSeed, this.salt, this.includeWorldSeed, this.includeSequenceId);
     }
 
-    private RandomSequence createSequence(Identifier id, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
-        long l = (includeWorldSeed ? this.seed : 0L) ^ salt;
+    private RandomSequence createSequence(Identifier id, long worldSeed, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
+        long l = (includeWorldSeed ? worldSeed : 0L) ^ salt;
         return new RandomSequence(l, includeSequenceId ? Optional.of(id) : Optional.empty());
     }
 
@@ -79,12 +71,24 @@ public class RandomSequencesState extends PersistentState {
         return i;
     }
 
-    public void reset(Identifier id) {
-        this.sequences.put(id, this.createSequence(id));
+    public void reset(Identifier id, long worldSeed) {
+        this.sequences.put(id, this.createSequence(id, worldSeed));
     }
 
-    public void reset(Identifier id, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
-        this.sequences.put(id, this.createSequence(id, salt, includeWorldSeed, includeSequenceId));
+    public void reset(Identifier id, long worldSeed, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
+        this.sequences.put(id, this.createSequence(id, worldSeed, salt, includeWorldSeed, includeSequenceId));
+    }
+
+    private int getSalt() {
+        return this.salt;
+    }
+
+    private boolean shouldIncludeWorldSeed() {
+        return this.includeWorldSeed;
+    }
+
+    private boolean shouldIncludeSequenceId() {
+        return this.includeSequenceId;
     }
 
     class WrappedRandom implements Random {

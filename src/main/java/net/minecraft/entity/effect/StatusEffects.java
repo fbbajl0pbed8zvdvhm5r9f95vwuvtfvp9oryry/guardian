@@ -133,6 +133,9 @@ public class StatusEffects {
     public static final RegistryEntry<StatusEffect> INFESTED = register(
         "infested", new InfestedStatusEffect(StatusEffectCategory.HARMFUL, 9214860, 0.1F, random -> MathHelper.nextBetween(random, 1, 2))
     );
+    public static final RegistryEntry<StatusEffect> BREATH_OF_THE_NAUTILUS = register(
+        "breath_of_the_nautilus", new StatusEffect(StatusEffectCategory.BENEFICIAL, 65518)
+    );
 
     private static RegistryEntry<StatusEffect> register(String id, StatusEffect statusEffect) {
         return Registry.registerReference(Registries.STATUS_EFFECT, Identifier.ofVanilla(id), statusEffect);

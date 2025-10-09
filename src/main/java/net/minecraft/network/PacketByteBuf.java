@@ -69,7 +69,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * A packet byte buf is a specialized byte buf with utility methods adapted
@@ -923,10 +925,10 @@ public class PacketByteBuf extends ByteBuf {
         writeVector3f(this, vector3f);
     }
 
-    public static void writeVector3f(ByteBuf buf, Vector3f vector) {
-        buf.writeFloat(vector.x());
-        buf.writeFloat(vector.y());
-        buf.writeFloat(vector.z());
+    public static void writeVector3f(ByteBuf buf, Vector3fc vec) {
+        buf.writeFloat(vec.x());
+        buf.writeFloat(vec.y());
+        buf.writeFloat(vec.z());
     }
 
     /**
@@ -953,11 +955,11 @@ public class PacketByteBuf extends ByteBuf {
         writeQuaternionf(this, quaternionf);
     }
 
-    public static void writeQuaternionf(ByteBuf buf, Quaternionf quaternion) {
-        buf.writeFloat(quaternion.x);
-        buf.writeFloat(quaternion.y);
-        buf.writeFloat(quaternion.z);
-        buf.writeFloat(quaternion.w);
+    public static void writeQuaternionf(ByteBuf buf, Quaternionfc quaternion) {
+        buf.writeFloat(quaternion.x());
+        buf.writeFloat(quaternion.y());
+        buf.writeFloat(quaternion.z());
+        buf.writeFloat(quaternion.w());
     }
 
     public static Vec3d readVec3d(ByteBuf buf) {

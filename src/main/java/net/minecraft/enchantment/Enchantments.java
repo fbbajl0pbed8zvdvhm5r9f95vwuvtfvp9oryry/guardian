@@ -11,6 +11,7 @@ import net.minecraft.enchantment.effect.AllOfEnchantmentEffects;
 import net.minecraft.enchantment.effect.AttributeEnchantmentEffect;
 import net.minecraft.enchantment.effect.DamageImmunityEnchantmentEffect;
 import net.minecraft.enchantment.effect.EnchantmentEffectTarget;
+import net.minecraft.enchantment.effect.entity.ApplyImpulseEnchantmentEffect;
 import net.minecraft.enchantment.effect.entity.ApplyMobEffectEnchantmentEffect;
 import net.minecraft.enchantment.effect.entity.ChangeItemDamageEnchantmentEffect;
 import net.minecraft.enchantment.effect.entity.DamageEntityEnchantmentEffect;
@@ -119,6 +120,7 @@ public class Enchantments {
     public static final RegistryKey<Enchantment> DENSITY = of("density");
     public static final RegistryKey<Enchantment> BREACH = of("breach");
     public static final RegistryKey<Enchantment> WIND_BURST = of("wind_burst");
+    public static final RegistryKey<Enchantment> LUNGE = of("lunge");
     public static final RegistryKey<Enchantment> MENDING = of("mending");
     public static final RegistryKey<Enchantment> VANISHING_CURSE = of("vanishing_curse");
 
@@ -554,7 +556,7 @@ public class Enchantments {
                 .addEffect(
                     EnchantmentEffectComponentTypes.TICK,
                     new PlaySoundEnchantmentEffect(
-                        SoundEvents.PARTICLE_SOUL_ESCAPE, ConstantFloatProvider.create(0.6F), UniformFloatProvider.create(0.6F, 1.0F)
+                        List.of(SoundEvents.PARTICLE_SOUL_ESCAPE), ConstantFloatProvider.create(0.6F), UniformFloatProvider.create(0.6F, 1.0F)
                     ),
                     AllOfLootCondition.builder(
                         RandomChanceLootCondition.builder(0.35F), EntityPropertiesLootCondition.builder(LootContext.EntityReference.THIS, builder)
@@ -591,7 +593,7 @@ public class Enchantments {
             Enchantment.builder(
                     Enchantment.definition(
                         registryEntryLookup3.getOrThrow(ItemTags.SHARP_WEAPON_ENCHANTABLE),
-                        registryEntryLookup3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        registryEntryLookup3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         10,
                         5,
                         Enchantment.leveledCost(1, 11),
@@ -609,7 +611,7 @@ public class Enchantments {
             Enchantment.builder(
                     Enchantment.definition(
                         registryEntryLookup3.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
-                        registryEntryLookup3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        registryEntryLookup3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         5,
                         5,
                         Enchantment.leveledCost(5, 8),
@@ -634,7 +636,7 @@ public class Enchantments {
             Enchantment.builder(
                     Enchantment.definition(
                         registryEntryLookup3.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
-                        registryEntryLookup3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        registryEntryLookup3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         5,
                         5,
                         Enchantment.leveledCost(5, 8),
@@ -676,7 +678,7 @@ public class Enchantments {
             KNOCKBACK,
             Enchantment.builder(
                     Enchantment.definition(
-                        registryEntryLookup3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        registryEntryLookup3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         5,
                         2,
                         Enchantment.leveledCost(5, 20),
@@ -693,7 +695,7 @@ public class Enchantments {
             Enchantment.builder(
                     Enchantment.definition(
                         registryEntryLookup3.getOrThrow(ItemTags.FIRE_ASPECT_ENCHANTABLE),
-                        registryEntryLookup3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        registryEntryLookup3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         2,
                         2,
                         Enchantment.leveledCost(10, 20),
@@ -715,7 +717,7 @@ public class Enchantments {
             LOOTING,
             Enchantment.builder(
                     Enchantment.definition(
-                        registryEntryLookup3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        registryEntryLookup3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.leveledCost(15, 9),
@@ -740,7 +742,7 @@ public class Enchantments {
             SWEEPING_EDGE,
             Enchantment.builder(
                     Enchantment.definition(
-                        registryEntryLookup3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        registryEntryLookup3.getOrThrow(ItemTags.SWEEPING_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.leveledCost(5, 9),
@@ -1025,6 +1027,49 @@ public class Enchantments {
         );
         register(
             registry,
+            LUNGE,
+            Enchantment.builder(
+                    Enchantment.definition(
+                        registryEntryLookup3.getOrThrow(ItemTags.LUNGE_ENCHANTABLE),
+                        5,
+                        3,
+                        Enchantment.leveledCost(5, 8),
+                        Enchantment.leveledCost(25, 8),
+                        2,
+                        AttributeModifierSlot.HAND
+                    )
+                )
+                .exclusiveSet(registryEntryLookup2.getOrThrow(EnchantmentTags.LUNGE_EXCLUSIVE_SET))
+                .addEffect(
+                    EnchantmentEffectComponentTypes.POST_PIERCING_ATTACK,
+                    AllOfEnchantmentEffects.allOf(
+                        new ChangeItemDamageEnchantmentEffect(
+                            new EnchantmentLevelBasedValue.Exponent(EnchantmentLevelBasedValue.constant(2.0F), EnchantmentLevelBasedValue.linear(3.0F, 2.0F))
+                        ),
+                        new ApplyImpulseEnchantmentEffect(new Vec3d(0.0, 0.0, 1.0), new Vec3d(1.0, 0.0, 1.0), EnchantmentLevelBasedValue.linear(0.458F)),
+                        new PlaySoundEnchantmentEffect(
+                            List.of(SoundEvents.ITEM_SPEAR_LUNGE_1, SoundEvents.ITEM_SPEAR_LUNGE_2, SoundEvents.ITEM_SPEAR_LUNGE_3),
+                            ConstantFloatProvider.create(1.0F),
+                            ConstantFloatProvider.create(1.0F)
+                        )
+                    ),
+                    AllOfLootCondition.builder(
+                        InvertedLootCondition.builder(
+                            EntityPropertiesLootCondition.builder(
+                                LootContext.EntityReference.THIS, EntityPredicate.Builder.create().vehicle(EntityPredicate.Builder.create())
+                            )
+                        ),
+                        EntityPropertiesLootCondition.builder(
+                            LootContext.EntityReference.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().isFallFlying(false))
+                        ),
+                        EntityPropertiesLootCondition.builder(
+                            LootContext.EntityReference.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().isInWater(false))
+                        )
+                    )
+                )
+        );
+        register(
+            registry,
             CHANNELING,
             Enchantment.builder(
                     Enchantment.definition(
@@ -1043,7 +1088,9 @@ public class Enchantments {
                     EnchantmentEffectTarget.VICTIM,
                     AllOfEnchantmentEffects.allOf(
                         new SummonEntityEnchantmentEffect(RegistryEntryList.of(EntityType.LIGHTNING_BOLT.getRegistryEntry()), false),
-                        new PlaySoundEnchantmentEffect(SoundEvents.ITEM_TRIDENT_THUNDER, ConstantFloatProvider.create(5.0F), ConstantFloatProvider.create(1.0F))
+                        new PlaySoundEnchantmentEffect(
+                            List.of(SoundEvents.ITEM_TRIDENT_THUNDER), ConstantFloatProvider.create(5.0F), ConstantFloatProvider.create(1.0F)
+                        )
                     ),
                     AllOfLootCondition.builder(
                         WeatherCheckLootCondition.create().thundering(true),
@@ -1059,7 +1106,9 @@ public class Enchantments {
                     EnchantmentEffectComponentTypes.HIT_BLOCK,
                     AllOfEnchantmentEffects.allOf(
                         new SummonEntityEnchantmentEffect(RegistryEntryList.of(EntityType.LIGHTNING_BOLT.getRegistryEntry()), false),
-                        new PlaySoundEnchantmentEffect(SoundEvents.ITEM_TRIDENT_THUNDER, ConstantFloatProvider.create(5.0F), ConstantFloatProvider.create(1.0F))
+                        new PlaySoundEnchantmentEffect(
+                            List.of(SoundEvents.ITEM_TRIDENT_THUNDER), ConstantFloatProvider.create(5.0F), ConstantFloatProvider.create(1.0F)
+                        )
                     ),
                     AllOfLootCondition.builder(
                         WeatherCheckLootCondition.create().thundering(true),

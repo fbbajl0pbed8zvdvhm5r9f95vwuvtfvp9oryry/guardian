@@ -39,7 +39,7 @@ public class ItemPickupParticleRenderer extends ParticleRenderer<ItemPickupParti
             double h = MathHelper.lerp(f, particle.renderState.x, d);
             double i = MathHelper.lerp(f, particle.renderState.y, e);
             double j = MathHelper.lerp(f, particle.renderState.z, g);
-            Vec3d vec3d = camera.getPos();
+            Vec3d vec3d = camera.getCameraPos();
             return new ItemPickupParticleRenderer.Instance(particle.renderState, h - vec3d.getX(), i - vec3d.getY(), j - vec3d.getZ());
         }
     }

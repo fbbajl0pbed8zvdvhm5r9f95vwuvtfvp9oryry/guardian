@@ -47,6 +47,11 @@ public class CompositeManagementListener implements ManagementListener {
     }
 
     @Override
+    public void onServerActivity() {
+        this.listeners.forEach(ManagementListener::onServerActivity);
+    }
+
+    @Override
     public void onOperatorAdded(OperatorEntry operator) {
         this.listeners.forEach(listener -> listener.onOperatorAdded(operator));
     }

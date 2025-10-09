@@ -1,15 +1,21 @@
 package net.minecraft.client.input;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.InputUtil;
 
 @Environment(EnvType.CLIENT)
 public interface AbstractInput {
-    int field_62593 = -1;
+    int NOT_A_NUMBER = -1;
 
+    @InputUtil.Keycode
     int getKeycode();
 
+    @AbstractInput.Modifier
     int modifiers();
 
     default boolean isEnterOrSpace() {
@@ -60,23 +66,33 @@ public interface AbstractInput {
     }
 
     default boolean hasCtrl() {
+        return (this.modifiers() & 2) != 0;
+    }
+
+    default boolean hasCtrlOrCmd() {
         return (this.modifiers() & SystemKeycodes.CTRL_MOD) != 0;
     }
 
     default boolean isSelectAll() {
-        return this.getKeycode() == InputUtil.GLFW_KEY_A && this.hasCtrl() && !this.hasShift() && !this.hasAlt();
+        return this.getKeycode() == InputUtil.GLFW_KEY_A && this.hasCtrlOrCmd() && !this.hasShift() && !this.hasAlt();
     }
 
     default boolean isCopy() {
-        return this.getKeycode() == InputUtil.GLFW_KEY_C && this.hasCtrl() && !this.hasShift() && !this.hasAlt();
+        return this.getKeycode() == InputUtil.GLFW_KEY_C && this.hasCtrlOrCmd() && !this.hasShift() && !this.hasAlt();
     }
 
     default boolean isPaste() {
-        return this.getKeycode() == InputUtil.GLFW_KEY_V && this.hasCtrl() && !this.hasShift() && !this.hasAlt();
+        return this.getKeycode() == InputUtil.GLFW_KEY_V && this.hasCtrlOrCmd() && !this.hasShift() && !this.hasAlt();
     }
 
     default boolean isCut() {
-        return this.getKeycode() == InputUtil.GLFW_KEY_X && this.hasCtrl() && !this.hasShift() && !this.hasAlt();
+        return this.getKeycode() == InputUtil.GLFW_KEY_X && this.hasCtrlOrCmd() && !this.hasShift() && !this.hasAlt();
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Environment(EnvType.CLIENT)
+    @interface Modifier {
     }
 }
 

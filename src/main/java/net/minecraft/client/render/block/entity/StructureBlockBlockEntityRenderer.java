@@ -9,24 +9,26 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBoxRendering;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexRendering;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.render.block.entity.state.StructureBlockBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.shape.BitSetVoxelSet;
 import net.minecraft.util.shape.VoxelSet;
-import org.joml.Matrix4f;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 
 @Environment(EnvType.CLIENT)
 public class StructureBlockBlockEntityRenderer<T extends BlockEntity & StructureBoxRendering>
     implements BlockEntityRenderer<T, StructureBlockBlockEntityRenderState> {
+    public static final int field_63584 = ColorHelper.fromFloats(0.2F, 0.75F, 0.75F, 1.0F);
+
     public StructureBlockBlockEntityRenderState createRenderState() {
         return new StructureBlockBlockEntityRenderState();
     }
@@ -62,7 +64,7 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
                         if (blockState.isAir()) {
                             state.invisibleBlocks[l] = StructureBlockBlockEntityRenderState.InvisibleRenderType.AIR;
                         } else if (blockState.isOf(Blocks.STRUCTURE_VOID)) {
-                            state.invisibleBlocks[l] = StructureBlockBlockEntityRenderState.InvisibleRenderType.STRUCUTRE_VOID;
+                            state.invisibleBlocks[l] = StructureBlockBlockEntityRenderState.InvisibleRenderType.STRUCTURE_VOID;
                         } else if (blockState.isOf(Blocks.BARRIER)) {
                             state.invisibleBlocks[l] = StructureBlockBlockEntityRenderState.InvisibleRenderType.BARRIER;
                         } else if (blockState.isOf(Blocks.LIGHT)) {
@@ -96,75 +98,56 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
                 if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
                     float f = 1.0F;
                     float g = 0.9F;
-                    float h = 0.5F;
                     BlockPos blockPos2 = blockPos.add(vec3i);
-                    orderedRenderCommandQueue.submitCustom(
-                        matrixStack,
-                        RenderLayer.getLines(),
-                        (matricesEntry, vertexConsumer) -> VertexRendering.drawBox(
-                            matricesEntry,
-                            vertexConsumer,
-                            blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ(),
-                            blockPos2.getX(),
-                            blockPos2.getY(),
-                            blockPos2.getZ(),
-                            0.9F,
-                            0.9F,
-                            0.9F,
-                            1.0F,
-                            0.5F,
-                            0.5F,
-                            0.5F
-                        )
+                    GizmoDrawing.box(
+                        new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ())
+                            .offset(structureBlockBlockEntityRenderState.pos),
+                        DrawStyle.stroked(ColorHelper.fromFloats(1.0F, 0.9F, 0.9F, 0.9F)),
+                        true
                     );
-                    this.renderInvisibleBlocks(structureBlockBlockEntityRenderState, blockPos, vec3i, orderedRenderCommandQueue, matrixStack);
+                    this.renderInvisibleBlocks(structureBlockBlockEntityRenderState, blockPos, vec3i);
                 }
             }
         }
     }
 
-    private void renderInvisibleBlocks(
-        StructureBlockBlockEntityRenderState state, BlockPos pos, Vec3i size, OrderedRenderCommandQueue queue, MatrixStack matrices
-    ) {
+    private void renderInvisibleBlocks(StructureBlockBlockEntityRenderState state, BlockPos pos, Vec3i size) {
         if (state.invisibleBlocks != null) {
             BlockPos blockPos = state.pos;
             BlockPos blockPos2 = blockPos.add(pos);
-            queue.submitCustom(matrices, RenderLayer.getLines(), (matricesEntry, vertexConsumer) -> {
-                for (int i = 0; i < size.getX(); i++) {
-                    for (int j = 0; j < size.getY(); j++) {
-                        for (int k = 0; k < size.getZ(); k++) {
-                            int l = k * size.getX() * size.getY() + j * size.getX() + i;
-                            StructureBlockBlockEntityRenderState.InvisibleRenderType invisibleRenderType = state.invisibleBlocks[l];
-                            if (invisibleRenderType != null) {
-                                float f = invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.AIR ? 0.05F : 0.0F;
-                                double d = blockPos2.getX() + i - blockPos.getX() + 0.45F - f;
-                                double e = blockPos2.getY() + j - blockPos.getY() + 0.45F - f;
-                                double g = blockPos2.getZ() + k - blockPos.getZ() + 0.45F - f;
-                                double h = blockPos2.getX() + i - blockPos.getX() + 0.55F + f;
-                                double m = blockPos2.getY() + j - blockPos.getY() + 0.55F + f;
-                                double n = blockPos2.getZ() + k - blockPos.getZ() + 0.55F + f;
-                                if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.AIR) {
-                                    VertexRendering.drawBox(matricesEntry, vertexConsumer, d, e, g, h, m, n, 0.5F, 0.5F, 1.0F, 1.0F, 0.5F, 0.5F, 1.0F);
-                                } else if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.STRUCUTRE_VOID) {
-                                    VertexRendering.drawBox(matricesEntry, vertexConsumer, d, e, g, h, m, n, 1.0F, 0.75F, 0.75F, 1.0F, 1.0F, 0.75F, 0.75F);
-                                } else if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.BARRIER) {
-                                    VertexRendering.drawBox(matricesEntry, vertexConsumer, d, e, g, h, m, n, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
-                                } else if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.LIGHT) {
-                                    VertexRendering.drawBox(matricesEntry, vertexConsumer, d, e, g, h, m, n, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F);
-                                }
+
+            for (int i = 0; i < size.getX(); i++) {
+                for (int j = 0; j < size.getY(); j++) {
+                    for (int k = 0; k < size.getZ(); k++) {
+                        int l = k * size.getX() * size.getY() + j * size.getX() + i;
+                        StructureBlockBlockEntityRenderState.InvisibleRenderType invisibleRenderType = state.invisibleBlocks[l];
+                        if (invisibleRenderType != null) {
+                            float f = invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.AIR ? 0.05F : 0.0F;
+                            double d = blockPos2.getX() + i + 0.45F - f;
+                            double e = blockPos2.getY() + j + 0.45F - f;
+                            double g = blockPos2.getZ() + k + 0.45F - f;
+                            double h = blockPos2.getX() + i + 0.55F + f;
+                            double m = blockPos2.getY() + j + 0.55F + f;
+                            double n = blockPos2.getZ() + k + 0.55F + f;
+                            Box box = new Box(d, e, g, h, m, n);
+                            if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.AIR) {
+                                GizmoDrawing.box(box, DrawStyle.stroked(ColorHelper.fromFloats(1.0F, 0.5F, 0.5F, 1.0F)));
+                            } else if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.STRUCTURE_VOID) {
+                                GizmoDrawing.box(box, DrawStyle.stroked(ColorHelper.fromFloats(1.0F, 1.0F, 0.75F, 0.75F)));
+                            } else if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.BARRIER) {
+                                GizmoDrawing.box(box, DrawStyle.stroked(-65536));
+                            } else if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.LIGHT) {
+                                GizmoDrawing.box(box, DrawStyle.stroked(-256));
                             }
                         }
                     }
                 }
-            });
+            }
         }
     }
 
-    private void renderStructureVoids(StructureBlockBlockEntityRenderState state, BlockPos pos, Vec3i size, VertexConsumer vertexConsumer, Matrix4f matrix4f) {
+    private void renderStructureVoids(StructureBlockBlockEntityRenderState state, BlockPos pos, Vec3i size) {
         if (state.field_62682 != null) {
-            BlockPos blockPos = state.pos;
             VoxelSet voxelSet = new BitSetVoxelSet(size.getX(), size.getY(), size.getZ());
 
             for (int i = 0; i < size.getX(); i++) {
@@ -178,15 +161,15 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
                 }
             }
 
-            voxelSet.forEachDirection((direction, x, y, z) -> {
+            voxelSet.forEachDirection((direction, ix, jx, kx) -> {
                 float f = 0.48F;
-                float g = x + pos.getX() - blockPos.getX() + 0.5F - 0.48F;
-                float h = y + pos.getY() - blockPos.getY() + 0.5F - 0.48F;
-                float ix = z + pos.getZ() - blockPos.getZ() + 0.5F - 0.48F;
-                float jx = x + pos.getX() - blockPos.getX() + 0.5F + 0.48F;
-                float kx = y + pos.getY() - blockPos.getY() + 0.5F + 0.48F;
-                float lx = z + pos.getZ() - blockPos.getZ() + 0.5F + 0.48F;
-                VertexRendering.drawSide(matrix4f, vertexConsumer, direction, g, h, ix, jx, kx, lx, 0.75F, 0.75F, 1.0F, 0.2F);
+                float g = ix + pos.getX() + 0.5F - 0.48F;
+                float h = jx + pos.getY() + 0.5F - 0.48F;
+                float lx = kx + pos.getZ() + 0.5F - 0.48F;
+                float m = ix + pos.getX() + 0.5F + 0.48F;
+                float n = jx + pos.getY() + 0.5F + 0.48F;
+                float o = kx + pos.getZ() + 0.5F + 0.48F;
+                GizmoDrawing.face(new Vec3d(g, h, lx), new Vec3d(m, n, o), direction, DrawStyle.filled(field_63584));
             });
         }
     }

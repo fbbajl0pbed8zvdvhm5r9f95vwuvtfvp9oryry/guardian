@@ -37,10 +37,6 @@ public class EntityRenderState {
     public Vec3d nameLabelPos;
     @Nullable
     public List<EntityRenderState.LeashData> leashDatas;
-    @Nullable
-    public EntityHitboxAndView hitbox;
-    @Nullable
-    public EntityDebugInfo debugInfo;
     public float shadowRadius;
     public final List<EntityRenderState.ShadowPiece> shadowPieces = new ArrayList<>();
 

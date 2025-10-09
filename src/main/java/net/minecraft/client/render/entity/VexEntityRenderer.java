@@ -35,7 +35,7 @@ public class VexEntityRenderer extends MobEntityRenderer<VexEntity, VexEntityRen
 
     public void updateRenderState(VexEntity vexEntity, VexEntityRenderState vexEntityRenderState, float f) {
         super.updateRenderState(vexEntity, vexEntityRenderState, f);
-        ArmedEntityRenderState.updateRenderState(vexEntity, vexEntityRenderState, this.itemModelResolver);
+        ArmedEntityRenderState.updateRenderState(vexEntity, vexEntityRenderState, this.itemModelResolver, f);
         vexEntityRenderState.charging = vexEntity.isCharging();
     }
 }

@@ -63,7 +63,7 @@ public class DefaultMinecartController extends MinecartController {
             if (bl) {
                 this.moveOnRail(serverWorld);
                 if (blockState.isOf(Blocks.ACTIVATOR_RAIL)) {
-                    this.minecart.onActivatorRail(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockState.get(PoweredRailBlock.POWERED));
+                    this.minecart.onActivatorRail(serverWorld, blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockState.get(PoweredRailBlock.POWERED));
                 }
             } else {
                 this.minecart.moveOffRail(serverWorld);

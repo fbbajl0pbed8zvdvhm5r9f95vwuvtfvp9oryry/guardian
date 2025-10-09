@@ -11,7 +11,6 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.datafixers.util.Pair;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -91,17 +90,24 @@ public class PostEffectPass implements AutoCloseable {
                 RenderSystem.backupProjectionMatrix();
                 RenderSystem.setProjectionMatrix(slice, ProjectionType.ORTHOGRAPHIC);
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                List<Pair<String, GpuTextureView>> list = this.samplers
+                SamplerCache samplerCache = RenderSystem.getSamplerCache();
+                List<PostEffectPass.class_12154> list = this.samplers
                     .stream()
-                    .map(samplerxx -> Pair.of(samplerxx.samplerName(), samplerxx.getTexture(handles)))
+                    .map(
+                        samplerxx -> new PostEffectPass.class_12154(
+                            samplerxx.samplerName(),
+                            samplerxx.getTexture(handles),
+                            samplerCache.get(samplerxx.bilinear() ? FilterMode.LINEAR : FilterMode.NEAREST)
+                        )
+                    )
                     .toList();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.samplerInfoBuffer.getBlocking(), false, true)) {
                     Std140Builder std140Builder = Std140Builder.intoBuffer(mappedView.data());
                     std140Builder.putVec2(framebuffer.textureWidth, framebuffer.textureHeight);
 
-                    for (Pair<String, GpuTextureView> pair : list) {
-                        std140Builder.putVec2(pair.getSecond().getWidth(0), pair.getSecond().getHeight(0));
+                    for (PostEffectPass.class_12154 record : list) {
+                        std140Builder.putVec2(record.view.getWidth(0), record.view.getHeight(0));
                     }
                 }
 
@@ -120,8 +126,8 @@ public class PostEffectPass implements AutoCloseable {
                         renderPass.setUniform(entry.getKey(), entry.getValue());
                     }
 
-                    for (Pair<String, GpuTextureView> pair2 : list) {
-                        renderPass.bindSampler(pair2.getFirst() + "Sampler", pair2.getSecond());
+                    for (PostEffectPass.class_12154 record2 : list) {
+                        renderPass.bindTexture(record2.samplerName() + "Sampler", record2.view(), record2.sampler());
                     }
 
                     renderPass.draw(0, 3);
@@ -156,6 +162,8 @@ public class PostEffectPass implements AutoCloseable {
         GpuTextureView getTexture(Map<Identifier, Handle<Framebuffer>> internalTargets);
 
         String samplerName();
+
+        boolean bilinear();
     }
 
     @Environment(EnvType.CLIENT)
@@ -175,17 +183,9 @@ public class PostEffectPass implements AutoCloseable {
         }
 
         @Override
-        public void postRender(Map<Identifier, Handle<Framebuffer>> internalTargets) {
-            if (this.bilinear) {
-                this.getTarget(internalTargets).get().setFilter(FilterMode.NEAREST);
-            }
-        }
-
-        @Override
         public GpuTextureView getTexture(Map<Identifier, Handle<Framebuffer>> internalTargets) {
             Handle<Framebuffer> handle = this.getTarget(internalTargets);
             Framebuffer framebuffer = handle.get();
-            framebuffer.setFilter(this.bilinear ? FilterMode.LINEAR : FilterMode.NEAREST);
             GpuTextureView gpuTextureView = this.depthBuffer ? framebuffer.getDepthAttachmentView() : framebuffer.getColorAttachmentView();
             if (gpuTextureView == null) {
                 throw new IllegalStateException("Missing " + (this.depthBuffer ? "depth" : "color") + "texture for target " + this.targetId);
@@ -196,7 +196,7 @@ public class PostEffectPass implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    public record TextureSampler(String samplerName, AbstractTexture texture, int width, int height) implements PostEffectPass.Sampler {
+    public record TextureSampler(String samplerName, AbstractTexture texture, int width, int height, boolean bilinear) implements PostEffectPass.Sampler {
         @Override
         public void preRender(FramePass pass, Map<Identifier, Handle<Framebuffer>> internalTargets) {
         }
@@ -205,6 +205,10 @@ public class PostEffectPass implements AutoCloseable {
         public GpuTextureView getTexture(Map<Identifier, Handle<Framebuffer>> internalTargets) {
             return this.texture.getGlTextureView();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record class_12154(String samplerName, GpuTextureView view, GpuSampler sampler) {
     }
 }
 

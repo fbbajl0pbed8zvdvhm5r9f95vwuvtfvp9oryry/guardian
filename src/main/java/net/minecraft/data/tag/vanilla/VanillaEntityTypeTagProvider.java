@@ -25,11 +25,16 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.ZOMBIFIED_PIGLIN,
                 EntityType.ZOGLIN,
                 EntityType.DROWNED,
-                EntityType.HUSK
+                EntityType.HUSK,
+                EntityType.ZOMBIE_NAUTILUS
             );
         this.builder(EntityTypeTags.RAIDERS)
             .add(EntityType.EVOKER, EntityType.PILLAGER, EntityType.RAVAGER, EntityType.VINDICATOR, EntityType.ILLUSIONER, EntityType.WITCH);
         this.builder(EntityTypeTags.UNDEAD).addTag(EntityTypeTags.SKELETONS).addTag(EntityTypeTags.ZOMBIES).add(EntityType.WITHER).add(EntityType.PHANTOM);
+        this.builder(EntityTypeTags.BURN_IN_DAYLIGHT)
+            .addTag(EntityTypeTags.SKELETONS)
+            .add(EntityType.ZOMBIE, EntityType.ZOMBIE_HORSE, EntityType.ZOMBIE_VILLAGER, EntityType.DROWNED, EntityType.ZOMBIE_NAUTILUS)
+            .add(EntityType.PHANTOM);
         this.builder(EntityTypeTags.BEEHIVE_INHABITORS).add(EntityType.BEE);
         this.builder(EntityTypeTags.ARROWS).add(EntityType.ARROW, EntityType.SPECTRAL_ARROW);
         this.builder(EntityTypeTags.IMPACT_PROJECTILES)
@@ -70,7 +75,8 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.TROPICAL_FISH,
                 EntityType.TADPOLE,
                 EntityType.ARMOR_STAND,
-                EntityType.COPPER_GOLEM
+                EntityType.COPPER_GOLEM,
+                EntityType.NAUTILUS
             );
         this.builder(EntityTypeTags.FROG_FOOD).add(EntityType.SLIME, EntityType.MAGMA_CUBE);
         this.builder(EntityTypeTags.FALL_DAMAGE_IMMUNE)
@@ -124,7 +130,9 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
             .add(EntityType.DOLPHIN)
             .add(EntityType.SQUID)
             .add(EntityType.GLOW_SQUID)
-            .add(EntityType.TADPOLE);
+            .add(EntityType.TADPOLE)
+            .add(EntityType.NAUTILUS)
+            .add(EntityType.ZOMBIE_NAUTILUS);
         this.builder(EntityTypeTags.ARTHROPOD)
             .add(EntityType.BEE)
             .add(EntityType.ENDERMITE)
@@ -146,7 +154,9 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
             .add(EntityType.DOLPHIN)
             .add(EntityType.SQUID)
             .add(EntityType.GLOW_SQUID)
-            .add(EntityType.TADPOLE);
+            .add(EntityType.TADPOLE)
+            .add(EntityType.NAUTILUS)
+            .add(EntityType.ZOMBIE_NAUTILUS);
         this.builder(EntityTypeTags.SENSITIVE_TO_IMPALING).addTag(EntityTypeTags.AQUATIC);
         this.builder(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS).addTag(EntityTypeTags.ARTHROPOD);
         this.builder(EntityTypeTags.SENSITIVE_TO_SMITE).addTag(EntityTypeTags.UNDEAD);
@@ -189,10 +199,13 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.MULE,
                 EntityType.PIG,
                 EntityType.STRIDER,
-                EntityType.CAMEL
+                EntityType.CAMEL,
+                EntityType.NAUTILUS,
+                EntityType.ZOMBIE_NAUTILUS
             );
         this.builder(EntityTypeTags.CAN_EQUIP_HARNESS).add(EntityType.HAPPY_GHAST);
-        this.builder(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE);
+        this.builder(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE).add(EntityType.ZOMBIE_HORSE);
+        this.builder(EntityTypeTags.CAN_WEAR_NAUTILUS_ARMOR).add(EntityType.NAUTILUS, EntityType.ZOMBIE_NAUTILUS);
         this.builder(EntityTypeTags.FOLLOWABLE_FRIENDLY_MOBS)
             .add(
                 EntityType.ARMADILLO,
@@ -235,6 +248,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
             .add(EntityType.CREAKING);
         this.builder(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT).add(EntityType.COPPER_GOLEM);
         this.builder(EntityTypeTags.CANDIDATE_FOR_IRON_GOLEM_GIFT).add(EntityType.VILLAGER).addTag(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT);
+        this.builder(EntityTypeTags.NAUTILUS_HOSTILES).add(EntityType.PUFFERFISH);
     }
 }
 

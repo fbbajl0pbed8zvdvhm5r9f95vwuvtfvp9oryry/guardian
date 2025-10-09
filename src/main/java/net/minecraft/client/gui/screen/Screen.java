@@ -64,13 +64,12 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     protected final Text title;
     private final List<Element> children = Lists.newArrayList();
     private final List<Selectable> selectables = Lists.newArrayList();
-    @Nullable
-    protected MinecraftClient client;
+    protected final MinecraftClient client;
     private boolean screenInitialized;
     public int width;
     public int height;
     private final List<Drawable> drawables = Lists.newArrayList();
-    protected TextRenderer textRenderer;
+    protected final TextRenderer textRenderer;
     private static final long SCREEN_INIT_NARRATION_DELAY = TimeUnit.SECONDS.toMillis(2L);
     private static final long NARRATOR_MODE_CHANGE_DELAY = SCREEN_INIT_NARRATION_DELAY;
     private static final long MOUSE_MOVE_NARRATION_DELAY = 750L;
@@ -83,14 +82,21 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     protected CyclingButtonWidget<NarratorMode> narratorToggleButton;
     @Nullable
     private Selectable selected;
-    protected final Executor executor = runnable -> this.client.execute(() -> {
-        if (this.client.currentScreen == this) {
-            runnable.run();
-        }
-    });
+    protected final Executor executor;
 
     protected Screen(Text title) {
-        this.title = title;
+        this(MinecraftClient.getInstance(), MinecraftClient.getInstance().textRenderer, title);
+    }
+
+    protected Screen(MinecraftClient minecraftClient, TextRenderer textRenderer, Text text) {
+        this.client = minecraftClient;
+        this.textRenderer = textRenderer;
+        this.title = text;
+        this.executor = runnable -> minecraftClient.execute(() -> {
+            if (minecraftClient.currentScreen == this) {
+                runnable.run();
+            }
+        });
     }
 
     public Text getTitle() {
@@ -351,11 +357,9 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         player.networkHandler.runClickEventCommand(CommandManager.stripLeadingSlash(command), screenAfterRun);
     }
 
-    public final void init(MinecraftClient client, int width, int height) {
-        this.client = client;
-        this.textRenderer = client.textRenderer;
-        this.width = width;
-        this.height = height;
+    public final void init(int i, int j) {
+        this.width = i;
+        this.height = j;
         if (!this.screenInitialized) {
             this.init();
             this.setInitialFocus();
@@ -365,7 +369,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
         this.screenInitialized = true;
         this.narrateScreenIfNarrationEnabled(false);
-        if (client.getNavigationType().isKeyboard()) {
+        if (this.client.getNavigationType().isKeyboard()) {
             this.setElementNarrationStartTime(Long.MAX_VALUE);
         } else {
             this.setElementNarrationDelay(SCREEN_INIT_NARRATION_DELAY);
@@ -486,9 +490,9 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.clearAndInit();
     }
 
-    public void resize(MinecraftClient client, int width, int height) {
-        this.width = width;
-        this.height = height;
+    public void resize(int i, int j) {
+        this.width = i;
+        this.height = j;
         this.refreshWidgetPositions();
     }
 

@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.multiplayer;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -47,9 +46,8 @@ public class AddServerScreen extends Screen {
         this.addressField.setChangedListener(address -> this.updateAddButton());
         this.addSelectableChild(this.addressField);
         this.addDrawableChild(
-            CyclingButtonWidget.builder(ServerInfo.ResourcePackPolicy::getName)
+            CyclingButtonWidget.builder(ServerInfo.ResourcePackPolicy::getName, this.server.getResourcePackPolicy())
                 .values(ServerInfo.ResourcePackPolicy.values())
-                .initially(this.server.getResourcePackPolicy())
                 .build(
                     this.width / 2 - 100,
                     this.height / 4 + 72,
@@ -76,10 +74,10 @@ public class AddServerScreen extends Screen {
     }
 
     @Override
-    public void resize(MinecraftClient client, int width, int height) {
+    public void resize(int i, int j) {
         String string = this.addressField.getText();
         String string2 = this.serverNameField.getText();
-        this.init(client, width, height);
+        this.init(i, j);
         this.addressField.setText(string);
         this.serverNameField.setText(string2);
     }

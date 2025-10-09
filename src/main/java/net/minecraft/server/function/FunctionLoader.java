@@ -15,6 +15,7 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -58,7 +59,7 @@ public class FunctionLoader implements ResourceReloader {
         (id, required) -> this.get(id), RegistryKeys.getTagPath(FUNCTION_REGISTRY_KEY)
     );
     private volatile Map<Identifier, List<CommandFunction<ServerCommandSource>>> tags = Map.of();
-    private final int level;
+    private final PermissionPredicate permissions;
     private final CommandDispatcher<ServerCommandSource> commandDispatcher;
 
     public Optional<CommandFunction<ServerCommandSource>> get(Identifier id) {
@@ -77,8 +78,8 @@ public class FunctionLoader implements ResourceReloader {
         return this.tags.keySet();
     }
 
-    public FunctionLoader(int level, CommandDispatcher<ServerCommandSource> commandDispatcher) {
-        this.level = level;
+    public FunctionLoader(PermissionPredicate permissions, CommandDispatcher<ServerCommandSource> commandDispatcher) {
+        this.permissions = permissions;
         this.commandDispatcher = commandDispatcher;
     }
 
@@ -97,7 +98,7 @@ public class FunctionLoader implements ResourceReloader {
                 functions -> {
                     Map<Identifier, CompletableFuture<CommandFunction<ServerCommandSource>>> map = Maps.newHashMap();
                     ServerCommandSource serverCommandSource = new ServerCommandSource(
-                        CommandOutput.DUMMY, Vec3d.ZERO, Vec2f.ZERO, null, this.level, "", ScreenTexts.EMPTY, null, null
+                        CommandOutput.DUMMY, Vec3d.ZERO, Vec2f.ZERO, null, this.permissions, "", ScreenTexts.EMPTY, null, null
                     );
 
                     for (Entry<Identifier, Resource> entry : functions.entrySet()) {

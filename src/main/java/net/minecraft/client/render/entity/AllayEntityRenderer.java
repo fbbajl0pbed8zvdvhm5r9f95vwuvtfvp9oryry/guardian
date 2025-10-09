@@ -30,7 +30,7 @@ public class AllayEntityRenderer extends MobEntityRenderer<AllayEntity, AllayEnt
 
     public void updateRenderState(AllayEntity allayEntity, AllayEntityRenderState allayEntityRenderState, float f) {
         super.updateRenderState(allayEntity, allayEntityRenderState, f);
-        ArmedEntityRenderState.updateRenderState(allayEntity, allayEntityRenderState, this.itemModelResolver);
+        ArmedEntityRenderState.updateRenderState(allayEntity, allayEntityRenderState, this.itemModelResolver, f);
         allayEntityRenderState.dancing = allayEntity.isDancing();
         allayEntityRenderState.spinning = allayEntity.isSpinning();
         allayEntityRenderState.spinningAnimationTicks = allayEntity.getSpinningAnimationTicks(f);

@@ -18,7 +18,7 @@ public class ResettingWorldTemplateTask extends ResettingWorldTask {
 
     @Override
     protected void resetWorld(RealmsClient client, long worldId) throws RealmsServiceException {
-        client.resetWorldWithTemplate(worldId, this.template.id);
+        client.resetWorldWithTemplate(worldId, this.template.id());
     }
 }
 

@@ -212,7 +212,7 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
             } else {
                 return IllusionerEntity.this.getTarget().getId() == this.targetId
                     ? false
-                    : IllusionerEntity.this.getEntityWorld().getLocalDifficulty(IllusionerEntity.this.getBlockPos()).isHarderThan(Difficulty.NORMAL.ordinal());
+                    : getServerWorld(IllusionerEntity.this).getLocalDifficulty(IllusionerEntity.this.getBlockPos()).isHarderThan(Difficulty.NORMAL.ordinal());
             }
         }
 

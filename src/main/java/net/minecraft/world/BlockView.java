@@ -211,7 +211,7 @@ public interface BlockView extends HeightLimitView {
         } else {
             LongSet longSet = new LongOpenHashSet();
 
-            for (BlockPos blockPos2 : BlockPos.method_73159(box.offset(vec3d.multiply(-1.0)), vec3d)) {
+            for (BlockPos blockPos2 : BlockPos.iterateCollisionOrder(box.offset(vec3d.multiply(-1.0)), vec3d)) {
                 if (!visitor.visit(blockPos2, 0)) {
                     return false;
                 }
@@ -224,7 +224,7 @@ public interface BlockView extends HeightLimitView {
                 return false;
             }
 
-            for (BlockPos blockPos3 : BlockPos.method_73159(box, vec3d)) {
+            for (BlockPos blockPos3 : BlockPos.iterateCollisionOrder(box, vec3d)) {
                 if (longSet.add(blockPos3.asLong()) && !visitor.visit(blockPos3, i + 1)) {
                     return false;
                 }
@@ -285,7 +285,7 @@ public interface BlockView extends HeightLimitView {
                 int y = MathHelper.floor(v - f * vec3i.getZ());
                 int z = s;
 
-                for (BlockPos blockPos : BlockPos.method_73158(i, j, k, w, x, y, delta)) {
+                for (BlockPos blockPos : BlockPos.iterateCollisionOrder(i, j, k, w, x, y, delta)) {
                     if (visited.add(blockPos.asLong()) && !visitor.visit(blockPos, z)) {
                         return -1;
                     }

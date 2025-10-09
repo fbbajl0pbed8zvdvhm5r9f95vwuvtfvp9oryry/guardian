@@ -29,8 +29,8 @@ public class ZombieSiegeManager implements SpecialSpawner {
     @Override
     public void spawn(ServerWorld world, boolean spawnMonsters) {
         if (!world.isDay() && spawnMonsters) {
-            float f = world.getSkyAngle(0.0F);
-            if (f == 0.5) {
+            long l = world.getTimeOfDay() % 24000L;
+            if (l == 18000L) {
                 this.state = world.random.nextInt(10) == 0 ? ZombieSiegeManager.State.SIEGE_TONIGHT : ZombieSiegeManager.State.SIEGE_DONE;
             }
 

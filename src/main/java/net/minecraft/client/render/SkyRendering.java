@@ -9,23 +9,26 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.render.state.SkyRenderState;
 import net.minecraft.client.texture.AbstractTexture;
+import net.minecraft.client.texture.AtlasManager;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.util.Atlases;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.MoonPhase;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -34,9 +37,8 @@ import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class SkyRendering implements AutoCloseable {
-    private static final Identifier SUN_TEXTURE = Identifier.ofVanilla("textures/environment/sun.png");
-    private static final Identifier END_FLASH_TEXTURE = Identifier.ofVanilla("textures/environment/end_flash.png");
-    private static final Identifier MOON_PHASES_TEXTURE = Identifier.ofVanilla("textures/environment/moon_phases.png");
+    private static final Identifier field_63578 = Identifier.ofVanilla("sun");
+    private static final Identifier field_63579 = Identifier.ofVanilla("end_flash");
     private static final Identifier END_SKY_TEXTURE = Identifier.ofVanilla("textures/environment/end_sky.png");
     private static final float field_53144 = 512.0F;
     private static final int field_57932 = 10;
@@ -49,8 +51,8 @@ public class SkyRendering implements AutoCloseable {
     private static final int field_57934 = 6;
     private static final float field_62955 = 100.0F;
     private static final float field_62956 = 60.0F;
+    private final SpriteAtlasTexture field_63580;
     private final GpuBuffer starVertexBuffer;
-    private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
     private final GpuBuffer topSkyVertexBuffer;
     private final GpuBuffer bottomSkyVertexBuffer;
     private final GpuBuffer endSkyVertexBuffer;
@@ -59,22 +61,17 @@ public class SkyRendering implements AutoCloseable {
     private final GpuBuffer sunRiseVertexBuffer;
     private final GpuBuffer endFlashVertexBuffer;
     private final RenderSystem.ShapeIndexBuffer indexBuffer2 = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-    @Nullable
-    private AbstractTexture sunTexture;
-    @Nullable
-    private AbstractTexture moonPhasesTexture;
-    @Nullable
-    private AbstractTexture endSkyTexture;
-    @Nullable
-    private AbstractTexture endFlashTexture;
+    private final AbstractTexture endSkyTexture;
     private int starIndexCount;
 
-    public SkyRendering() {
+    public SkyRendering(TextureManager textureManager, AtlasManager atlasManager) {
+        this.field_63580 = atlasManager.getAtlasTexture(Atlases.CELESTIALS);
         this.starVertexBuffer = this.createStars();
         this.endSkyVertexBuffer = createEndSky();
-        this.endFlashVertexBuffer = this.createEndFlash();
-        this.sunVertexBuffer = this.createSun();
-        this.moonPhaseVertexBuffer = this.createMoonPhases();
+        this.endSkyTexture = this.bindTexture(textureManager, END_SKY_TEXTURE);
+        this.endFlashVertexBuffer = createEndFlash(this.field_63580);
+        this.sunVertexBuffer = createSun(this.field_63580);
+        this.moonPhaseVertexBuffer = createMoonPhases(this.field_63580);
         this.sunRiseVertexBuffer = this.createSunRise();
 
         try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(10 * VertexFormats.POSITION.getVertexSize())) {
@@ -95,18 +92,8 @@ public class SkyRendering implements AutoCloseable {
         }
     }
 
-    protected void method_74924() {
-        this.endSkyTexture = this.bindTexture(END_SKY_TEXTURE);
-        this.endFlashTexture = this.bindTexture(END_FLASH_TEXTURE);
-        this.sunTexture = this.bindTexture(SUN_TEXTURE);
-        this.moonPhasesTexture = this.bindTexture(MOON_PHASES_TEXTURE);
-    }
-
-    private AbstractTexture bindTexture(Identifier identifier) {
-        TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
-        AbstractTexture abstractTexture = textureManager.getTexture(identifier);
-        abstractTexture.setUseMipmaps(false);
-        return abstractTexture;
+    private AbstractTexture bindTexture(TextureManager textureManager, Identifier identifier) {
+        return textureManager.getTexture(identifier);
     }
 
     private GpuBuffer createSunRise() {
@@ -132,40 +119,43 @@ public class SkyRendering implements AutoCloseable {
         }
     }
 
-    private GpuBuffer createSun() {
-        try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(4 * VertexFormats.POSITION_TEXTURE.getVertexSize())) {
-            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-            Matrix4f matrix4f = new Matrix4f();
-            bufferBuilder.vertex(matrix4f, -1.0F, 0.0F, -1.0F).texture(0.0F, 0.0F);
-            bufferBuilder.vertex(matrix4f, 1.0F, 0.0F, -1.0F).texture(1.0F, 0.0F);
-            bufferBuilder.vertex(matrix4f, 1.0F, 0.0F, 1.0F).texture(1.0F, 1.0F);
-            bufferBuilder.vertex(matrix4f, -1.0F, 0.0F, 1.0F).texture(0.0F, 1.0F);
+    private static GpuBuffer createSun(SpriteAtlasTexture spriteAtlasTexture) {
+        return method_75418("Sun quad", spriteAtlasTexture.getSprite(field_63578));
+    }
+
+    private static GpuBuffer createEndFlash(SpriteAtlasTexture spriteAtlasTexture) {
+        return method_75418("End flash quad", spriteAtlasTexture.getSprite(field_63579));
+    }
+
+    private static GpuBuffer method_75418(String string, Sprite sprite) {
+        VertexFormat vertexFormat = VertexFormats.POSITION_TEXTURE;
+
+        try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(4 * vertexFormat.getVertexSize())) {
+            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, vertexFormat);
+            bufferBuilder.vertex(-1.0F, 0.0F, -1.0F).texture(sprite.getMinU(), sprite.getMinV());
+            bufferBuilder.vertex(1.0F, 0.0F, -1.0F).texture(sprite.getMaxU(), sprite.getMinV());
+            bufferBuilder.vertex(1.0F, 0.0F, 1.0F).texture(sprite.getMaxU(), sprite.getMaxV());
+            bufferBuilder.vertex(-1.0F, 0.0F, 1.0F).texture(sprite.getMinU(), sprite.getMaxV());
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                return RenderSystem.getDevice().createBuffer(() -> "Sun quad", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, builtBuffer.getBuffer());
+                return RenderSystem.getDevice().createBuffer(() -> string, GpuBuffer.USAGE_VERTEX, builtBuffer.getBuffer());
             }
         }
     }
 
-    private GpuBuffer createMoonPhases() {
-        int i = 8;
-        int j = VertexFormats.POSITION_TEXTURE.getVertexSize();
+    private static GpuBuffer createMoonPhases(SpriteAtlasTexture spriteAtlasTexture) {
+        MoonPhase[] moonPhases = MoonPhase.values();
+        VertexFormat vertexFormat = VertexFormats.POSITION_TEXTURE;
 
-        try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(32 * j)) {
-            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-            Matrix4f matrix4f = new Matrix4f();
+        try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(moonPhases.length * 4 * vertexFormat.getVertexSize())) {
+            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, vertexFormat);
 
-            for (int k = 0; k < 8; k++) {
-                int l = k % 4;
-                int m = k / 4 % 2;
-                float f = l / 4.0F;
-                float g = m / 2.0F;
-                float h = (l + 1) / 4.0F;
-                float n = (m + 1) / 2.0F;
-                bufferBuilder.vertex(matrix4f, -1.0F, 0.0F, 1.0F).texture(h, n);
-                bufferBuilder.vertex(matrix4f, 1.0F, 0.0F, 1.0F).texture(f, n);
-                bufferBuilder.vertex(matrix4f, 1.0F, 0.0F, -1.0F).texture(f, g);
-                bufferBuilder.vertex(matrix4f, -1.0F, 0.0F, -1.0F).texture(h, g);
+            for (MoonPhase moonPhase : moonPhases) {
+                Sprite sprite = spriteAtlasTexture.getSprite(Identifier.ofVanilla("moon/" + moonPhase.asString()));
+                bufferBuilder.vertex(-1.0F, 0.0F, 1.0F).texture(sprite.getMaxU(), sprite.getMaxV());
+                bufferBuilder.vertex(1.0F, 0.0F, 1.0F).texture(sprite.getMinU(), sprite.getMaxV());
+                bufferBuilder.vertex(1.0F, 0.0F, -1.0F).texture(sprite.getMinU(), sprite.getMinV());
+                bufferBuilder.vertex(-1.0F, 0.0F, -1.0F).texture(sprite.getMaxU(), sprite.getMinV());
             }
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
@@ -251,24 +241,9 @@ public class SkyRendering implements AutoCloseable {
         }
     }
 
-    private GpuBuffer createEndFlash() {
-        try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(4 * VertexFormats.POSITION_TEXTURE.getVertexSize())) {
-            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-            Matrix4f matrix4f = new Matrix4f();
-            bufferBuilder.vertex(matrix4f, -1.0F, 0.0F, -1.0F).texture(0.0F, 0.0F);
-            bufferBuilder.vertex(matrix4f, 1.0F, 0.0F, -1.0F).texture(1.0F, 0.0F);
-            bufferBuilder.vertex(matrix4f, 1.0F, 0.0F, 1.0F).texture(1.0F, 1.0F);
-            bufferBuilder.vertex(matrix4f, -1.0F, 0.0F, 1.0F).texture(0.0F, 1.0F);
-
-            try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                return RenderSystem.getDevice().createBuffer(() -> "End flash quad", GpuBuffer.USAGE_VERTEX, builtBuffer.getBuffer());
-            }
-        }
-    }
-
     public void renderTopSky(float red, float green, float blue) {
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-            .write(RenderSystem.getModelViewMatrix(), new Vector4f(red, green, blue, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
+            .write(RenderSystem.getModelViewMatrix(), new Vector4f(red, green, blue, 1.0F), new Vector3f(), new Matrix4f());
         GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
         GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
 
@@ -283,7 +258,7 @@ public class SkyRendering implements AutoCloseable {
         }
     }
 
-    public void updateRenderState(ClientWorld world, float f, Vec3d pos, SkyRenderState state) {
+    public void updateRenderState(ClientWorld world, float f, Camera camera, SkyRenderState state) {
         DimensionEffects dimensionEffects = world.getDimensionEffects();
         state.skyType = dimensionEffects.getSkyType();
         if (state.skyType != DimensionEffects.SkyType.NONE) {
@@ -301,7 +276,7 @@ public class SkyRendering implements AutoCloseable {
                 state.starBrightness = world.getStarBrightness(f) * state.rainGradient;
                 state.sunriseAndSunsetColor = dimensionEffects.getSkyColor(state.time);
                 state.moonPhase = world.getMoonPhase();
-                state.skyColor = world.getSkyColor(pos, f);
+                state.skyColor = world.getSkyColor(camera, f);
                 state.shouldRenderSkyDark = this.isSkyDark(f, world);
                 state.isSunTransition = dimensionEffects.isSunRisingOrSetting(state.time);
             }
@@ -317,7 +292,7 @@ public class SkyRendering implements AutoCloseable {
         matrix4fStack.pushMatrix();
         matrix4fStack.translate(0.0F, 12.0F, 0.0F);
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-            .write(matrix4fStack, new Vector4f(0.0F, 0.0F, 0.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
+            .write(matrix4fStack, new Vector4f(0.0F, 0.0F, 0.0F, 1.0F), new Vector3f(), new Matrix4f());
         GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
         GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
 
@@ -334,12 +309,12 @@ public class SkyRendering implements AutoCloseable {
         matrix4fStack.popMatrix();
     }
 
-    public void renderCelestialBodies(MatrixStack matrices, float f, int i, float g, float h) {
+    public void renderCelestialBodies(MatrixStack matrices, float f, MoonPhase moonPhase, float g, float h) {
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(f * 360.0F));
         this.renderSun(g, matrices);
-        this.renderMoon(i, g, matrices);
+        this.renderMoon(moonPhase, g, matrices);
         if (h > 0.0F) {
             this.renderStars(h, matrices);
         }
@@ -348,63 +323,58 @@ public class SkyRendering implements AutoCloseable {
     }
 
     private void renderSun(float alpha, MatrixStack matrices) {
-        if (this.sunTexture != null) {
-            Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
-            matrix4fStack.pushMatrix();
-            matrix4fStack.mul(matrices.peek().getPositionMatrix());
-            matrix4fStack.translate(0.0F, 100.0F, 0.0F);
-            matrix4fStack.scale(30.0F, 1.0F, 30.0F);
-            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                .write(matrix4fStack, new Vector4f(1.0F, 1.0F, 1.0F, alpha), new Vector3f(), new Matrix4f(), 0.0F);
-            GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
-            GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
-            GpuBuffer gpuBuffer = this.indexBuffer2.getIndexBuffer(6);
+        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
+        matrix4fStack.pushMatrix();
+        matrix4fStack.mul(matrices.peek().getPositionMatrix());
+        matrix4fStack.translate(0.0F, 100.0F, 0.0F);
+        matrix4fStack.scale(30.0F, 1.0F, 30.0F);
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+            .write(matrix4fStack, new Vector4f(1.0F, 1.0F, 1.0F, alpha), new Vector3f(), new Matrix4f());
+        GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
+        GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
+        GpuBuffer gpuBuffer = this.indexBuffer2.getIndexBuffer(6);
 
-            try (RenderPass renderPass = RenderSystem.getDevice()
-                    .createCommandEncoder()
-                    .createRenderPass(() -> "Sky sun", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
-                renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_CELESTIAL);
-                RenderSystem.bindDefaultUniforms(renderPass);
-                renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-                renderPass.bindSampler("Sampler0", this.sunTexture.getGlTextureView());
-                renderPass.setVertexBuffer(0, this.sunVertexBuffer);
-                renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
-                renderPass.drawIndexed(0, 0, 6, 1);
-            }
-
-            matrix4fStack.popMatrix();
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(() -> "Sky sun", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
+            renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_CELESTIAL);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.bindTexture("Sampler0", this.field_63580.getGlTextureView(), this.field_63580.method_75484());
+            renderPass.setVertexBuffer(0, this.sunVertexBuffer);
+            renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
+            renderPass.drawIndexed(0, 0, 6, 1);
         }
+
+        matrix4fStack.popMatrix();
     }
 
-    private void renderMoon(int phase, float alpha, MatrixStack matrixStack) {
-        if (this.moonPhasesTexture != null) {
-            int i = phase & 7;
-            int j = i * 4;
-            Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
-            matrix4fStack.pushMatrix();
-            matrix4fStack.mul(matrixStack.peek().getPositionMatrix());
-            matrix4fStack.translate(0.0F, -100.0F, 0.0F);
-            matrix4fStack.scale(20.0F, 1.0F, 20.0F);
-            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                .write(matrix4fStack, new Vector4f(1.0F, 1.0F, 1.0F, alpha), new Vector3f(), new Matrix4f(), 0.0F);
-            GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
-            GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
-            GpuBuffer gpuBuffer = this.indexBuffer2.getIndexBuffer(6);
+    private void renderMoon(MoonPhase moonPhase, float alpha, MatrixStack matrixStack) {
+        int i = moonPhase.getIndex() * 4;
+        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
+        matrix4fStack.pushMatrix();
+        matrix4fStack.mul(matrixStack.peek().getPositionMatrix());
+        matrix4fStack.translate(0.0F, -100.0F, 0.0F);
+        matrix4fStack.scale(20.0F, 1.0F, 20.0F);
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+            .write(matrix4fStack, new Vector4f(1.0F, 1.0F, 1.0F, alpha), new Vector3f(), new Matrix4f());
+        GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
+        GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
+        GpuBuffer gpuBuffer = this.indexBuffer2.getIndexBuffer(6);
 
-            try (RenderPass renderPass = RenderSystem.getDevice()
-                    .createCommandEncoder()
-                    .createRenderPass(() -> "Sky moon", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
-                renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_CELESTIAL);
-                RenderSystem.bindDefaultUniforms(renderPass);
-                renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-                renderPass.bindSampler("Sampler0", this.moonPhasesTexture.getGlTextureView());
-                renderPass.setVertexBuffer(0, this.moonPhaseVertexBuffer);
-                renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
-                renderPass.drawIndexed(j, 0, 6, 1);
-            }
-
-            matrix4fStack.popMatrix();
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(() -> "Sky moon", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
+            renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_CELESTIAL);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.bindTexture("Sampler0", this.field_63580.getGlTextureView(), this.field_63580.method_75484());
+            renderPass.setVertexBuffer(0, this.moonPhaseVertexBuffer);
+            renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
+            renderPass.drawIndexed(i, 0, 6, 1);
         }
+
+        matrix4fStack.popMatrix();
     }
 
     private void renderStars(float brightness, MatrixStack matrices) {
@@ -414,9 +384,9 @@ public class SkyRendering implements AutoCloseable {
         RenderPipeline renderPipeline = RenderPipelines.POSITION_STARS;
         GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
         GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
-        GpuBuffer gpuBuffer = this.indexBuffer.getIndexBuffer(this.starIndexCount);
+        GpuBuffer gpuBuffer = this.indexBuffer2.getIndexBuffer(this.starIndexCount);
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-            .write(matrix4fStack, new Vector4f(brightness, brightness, brightness, brightness), new Vector3f(), new Matrix4f(), 0.0F);
+            .write(matrix4fStack, new Vector4f(brightness, brightness, brightness, brightness), new Vector3f(), new Matrix4f());
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -425,7 +395,7 @@ public class SkyRendering implements AutoCloseable {
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
             renderPass.setVertexBuffer(0, this.starVertexBuffer);
-            renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
+            renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
             renderPass.drawIndexed(0, 0, this.starIndexCount, 1);
         }
 
@@ -446,8 +416,7 @@ public class SkyRendering implements AutoCloseable {
             matrix4fStack.pushMatrix();
             matrix4fStack.mul(matrices.peek().getPositionMatrix());
             matrix4fStack.scale(1.0F, 1.0F, g);
-            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                .write(matrix4fStack, new Vector4f(h, j, k, g), new Vector3f(), new Matrix4f(), 0.0F);
+            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(matrix4fStack, new Vector4f(h, j, k, g), new Vector3f(), new Matrix4f());
             GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
             GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
 
@@ -467,57 +436,52 @@ public class SkyRendering implements AutoCloseable {
     }
 
     public void renderEndSky() {
-        if (this.endSkyTexture != null) {
-            RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-            GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(36);
-            GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
-            GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
-            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                .write(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
+        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+        GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(36);
+        GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
+        GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+            .write(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
 
-            try (RenderPass renderPass = RenderSystem.getDevice()
-                    .createCommandEncoder()
-                    .createRenderPass(() -> "End sky", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
-                renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_END_SKY);
-                RenderSystem.bindDefaultUniforms(renderPass);
-                renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-                renderPass.bindSampler("Sampler0", this.endSkyTexture.getGlTextureView());
-                renderPass.setVertexBuffer(0, this.endSkyVertexBuffer);
-                renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
-                renderPass.drawIndexed(0, 0, 36, 1);
-            }
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(() -> "End sky", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
+            renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_END_SKY);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.bindTexture("Sampler0", this.endSkyTexture.getGlTextureView(), this.endSkyTexture.method_75484());
+            renderPass.setVertexBuffer(0, this.endSkyVertexBuffer);
+            renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
+            renderPass.drawIndexed(0, 0, 36, 1);
         }
     }
 
     public void drawEndLightFlash(MatrixStack matrixStack, float f, float skyFactor, float pitch) {
-        if (this.endFlashTexture != null) {
-            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - pitch));
-            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F - skyFactor));
-            Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
-            matrix4fStack.pushMatrix();
-            matrix4fStack.mul(matrixStack.peek().getPositionMatrix());
-            matrix4fStack.translate(0.0F, 100.0F, 0.0F);
-            matrix4fStack.scale(60.0F, 1.0F, 60.0F);
-            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                .write(matrix4fStack, new Vector4f(f, f, f, f), new Vector3f(), new Matrix4f(), 0.0F);
-            GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
-            GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
-            GpuBuffer gpuBuffer = this.indexBuffer2.getIndexBuffer(6);
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - pitch));
+        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F - skyFactor));
+        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
+        matrix4fStack.pushMatrix();
+        matrix4fStack.mul(matrixStack.peek().getPositionMatrix());
+        matrix4fStack.translate(0.0F, 100.0F, 0.0F);
+        matrix4fStack.scale(60.0F, 1.0F, 60.0F);
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(matrix4fStack, new Vector4f(f, f, f, f), new Vector3f(), new Matrix4f());
+        GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
+        GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
+        GpuBuffer gpuBuffer = this.indexBuffer2.getIndexBuffer(6);
 
-            try (RenderPass renderPass = RenderSystem.getDevice()
-                    .createCommandEncoder()
-                    .createRenderPass(() -> "End flash", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
-                renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_CELESTIAL);
-                RenderSystem.bindDefaultUniforms(renderPass);
-                renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-                renderPass.bindSampler("Sampler0", this.endFlashTexture.getGlTextureView());
-                renderPass.setVertexBuffer(0, this.endFlashVertexBuffer);
-                renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
-                renderPass.drawIndexed(0, 0, 6, 1);
-            }
-
-            matrix4fStack.popMatrix();
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(() -> "End flash", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
+            renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_CELESTIAL);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.bindTexture("Sampler0", this.field_63580.getGlTextureView(), this.field_63580.method_75484());
+            renderPass.setVertexBuffer(0, this.endFlashVertexBuffer);
+            renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
+            renderPass.drawIndexed(0, 0, 6, 1);
         }
+
+        matrix4fStack.popMatrix();
     }
 
     @Override

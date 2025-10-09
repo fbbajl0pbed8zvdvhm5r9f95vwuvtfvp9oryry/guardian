@@ -58,7 +58,7 @@ import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Easing;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
@@ -139,10 +139,10 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     private static final int HYDRATION_BY_POTION = 1800;
     private static final int MAX_REGENERATION_BUFF_DURATION = 2400;
     private static final boolean DEFAULT_FROM_BUCKET = false;
-    public final InterpolatedFlipFlop playingDeadFf = new InterpolatedFlipFlop(10, MathHelper::easeInOutSine);
-    public final InterpolatedFlipFlop inWaterFf = new InterpolatedFlipFlop(10, MathHelper::easeInOutSine);
-    public final InterpolatedFlipFlop onGroundFf = new InterpolatedFlipFlop(10, MathHelper::easeInOutSine);
-    public final InterpolatedFlipFlop isMovingFf = new InterpolatedFlipFlop(10, MathHelper::easeInOutSine);
+    public final InterpolatedFlipFlop playingDeadFf = new InterpolatedFlipFlop(10, Easing::inOutSine);
+    public final InterpolatedFlipFlop inWaterFf = new InterpolatedFlipFlop(10, Easing::inOutSine);
+    public final InterpolatedFlipFlop onGroundFf = new InterpolatedFlipFlop(10, Easing::inOutSine);
+    public final InterpolatedFlipFlop isMovingFf = new InterpolatedFlipFlop(10, Easing::inOutSine);
     private static final int BUFF_DURATION = 100;
 
     public AxolotlEntity(EntityType<? extends AxolotlEntity> entityType, World world) {

@@ -18,14 +18,14 @@ public abstract class IllagerEntityRenderer<T extends IllagerEntity, S extends I
 
     public void updateRenderState(T illagerEntity, S illagerEntityRenderState, float f) {
         super.updateRenderState(illagerEntity, illagerEntityRenderState, f);
-        ArmedEntityRenderState.updateRenderState(illagerEntity, illagerEntityRenderState, this.itemModelResolver);
+        ArmedEntityRenderState.updateRenderState(illagerEntity, illagerEntityRenderState, this.itemModelResolver, f);
         illagerEntityRenderState.hasVehicle = illagerEntity.hasVehicle();
         illagerEntityRenderState.illagerMainArm = illagerEntity.getMainArm();
         illagerEntityRenderState.illagerState = illagerEntity.getState();
         illagerEntityRenderState.crossbowPullTime = illagerEntityRenderState.illagerState == IllagerEntity.State.CROSSBOW_CHARGE
             ? CrossbowItem.getPullTime(illagerEntity.getActiveItem(), illagerEntity)
             : 0;
-        illagerEntityRenderState.itemUseTime = illagerEntity.getItemUseTime();
+        illagerEntityRenderState.itemUseTime = illagerEntity.getItemUseTime(f);
         illagerEntityRenderState.handSwingProgress = illagerEntity.getHandSwingProgress(f);
         illagerEntityRenderState.attacking = illagerEntity.isAttacking();
     }

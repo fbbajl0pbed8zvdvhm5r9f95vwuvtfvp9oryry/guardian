@@ -34,9 +34,9 @@ public class RealmsNewsUpdater {
 
     private RealmsPersistence.RealmsPersistenceData checkLinkUpdated(RealmsNews news) {
         RealmsPersistence.RealmsPersistenceData realmsPersistenceData = this.persistence.load();
-        if (news.newsLink != null && !news.newsLink.equals(realmsPersistenceData.newsLink)) {
+        if (news.newsLink() != null && !news.newsLink().equals(realmsPersistenceData.newsLink)) {
             RealmsPersistence.RealmsPersistenceData realmsPersistenceData2 = new RealmsPersistence.RealmsPersistenceData();
-            realmsPersistenceData2.newsLink = news.newsLink;
+            realmsPersistenceData2.newsLink = news.newsLink();
             realmsPersistenceData2.hasUnreadNews = true;
             this.persistence.save(realmsPersistenceData2);
             return realmsPersistenceData2;

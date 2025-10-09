@@ -22,6 +22,7 @@ public class VanillaEnchantmentTagProvider extends EnchantmentTagProvider {
             Enchantments.CHANNELING,
             Enchantments.WIND_BURST,
             Enchantments.FROST_WALKER,
+            Enchantments.LUNGE,
             Enchantments.SHARPNESS,
             Enchantments.SMITE,
             Enchantments.BANE_OF_ARTHROPODS,
@@ -68,6 +69,7 @@ public class VanillaEnchantmentTagProvider extends EnchantmentTagProvider {
             .add(Enchantments.SHARPNESS, Enchantments.SMITE, Enchantments.BANE_OF_ARTHROPODS, Enchantments.IMPALING, Enchantments.DENSITY, Enchantments.BREACH);
         this.builder(EnchantmentTags.MINING_EXCLUSIVE_SET).add(Enchantments.FORTUNE, Enchantments.SILK_TOUCH);
         this.builder(EnchantmentTags.RIPTIDE_EXCLUSIVE_SET).add(Enchantments.LOYALTY, Enchantments.CHANNELING);
+        this.builder(EnchantmentTags.LUNGE_EXCLUSIVE_SET).add(Enchantments.MENDING);
         this.builder(EnchantmentTags.TREASURE)
             .add(
                 Enchantments.BINDING_CURSE,
@@ -114,7 +116,8 @@ public class VanillaEnchantmentTagProvider extends EnchantmentTagProvider {
                 Enchantments.QUICK_CHARGE,
                 Enchantments.PIERCING,
                 Enchantments.DENSITY,
-                Enchantments.BREACH
+                Enchantments.BREACH,
+                Enchantments.LUNGE
             );
         this.builder(EnchantmentTags.DOUBLE_TRADE_PRICE).addTag(EnchantmentTags.TREASURE);
         this.builder(EnchantmentTags.IN_ENCHANTING_TABLE).addTag(EnchantmentTags.NON_TREASURE);

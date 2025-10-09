@@ -17,7 +17,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.command.CommandSource;
-import net.minecraft.command.PermissionLevelSource;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.network.packet.c2s.play.RequestCommandCompletionsC2SPacket;
 import net.minecraft.network.packet.s2c.play.ChatSuggestionsS2CPacket;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -33,19 +33,19 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class ClientCommandSource implements PermissionLevelSource, CommandSource {
+public class ClientCommandSource implements CommandSource {
     private final ClientPlayNetworkHandler networkHandler;
     private final MinecraftClient client;
     private int completionId = -1;
     @Nullable
     private CompletableFuture<Suggestions> pendingCommandCompletion;
     private final Set<String> chatSuggestions = new HashSet<>();
-    private final boolean elevatedPermissions;
+    private final PermissionPredicate field_63568;
 
-    public ClientCommandSource(ClientPlayNetworkHandler networkHandler, MinecraftClient client, boolean elevatedPermissions) {
+    public ClientCommandSource(ClientPlayNetworkHandler networkHandler, MinecraftClient client, PermissionPredicate permissionPredicate) {
         this.networkHandler = networkHandler;
         this.client = client;
-        this.elevatedPermissions = elevatedPermissions;
+        this.field_63568 = permissionPredicate;
     }
 
     @Override
@@ -88,13 +88,8 @@ public class ClientCommandSource implements PermissionLevelSource, CommandSource
     }
 
     @Override
-    public boolean hasPermissionLevel(int level) {
-        return this.elevatedPermissions || level == 0;
-    }
-
-    @Override
-    public boolean hasElevatedPermissions() {
-        return this.elevatedPermissions;
+    public PermissionPredicate getPermissions() {
+        return this.field_63568;
     }
 
     @Override
@@ -184,10 +179,6 @@ public class ClientCommandSource implements PermissionLevelSource, CommandSource
                 this.chatSuggestions.clear();
                 this.chatSuggestions.addAll(suggestions);
         }
-    }
-
-    public boolean isTrusted() {
-        return this.elevatedPermissions;
     }
 }
 

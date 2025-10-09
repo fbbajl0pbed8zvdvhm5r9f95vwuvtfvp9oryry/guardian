@@ -1,15 +1,16 @@
 package net.minecraft.entity.mob;
 
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.ChargeKineticWeaponGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.UniversalAngerGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
@@ -50,9 +51,9 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
     private static final UniformIntProvider ANGRY_SOUND_DELAY_RANGE = TimeHelper.betweenSeconds(0, 1);
     private int angrySoundDelay;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
-    private int angerTime;
+    private long angerEndTime;
     @Nullable
-    private UUID angryAt;
+    private LazyEntityReference<LivingEntity> angryAt;
     private static final int field_30524 = 10;
     private static final UniformIntProvider ANGER_PASSING_COOLDOWN_RANGE = TimeHelper.betweenSeconds(4, 6);
     private int angerPassingCooldown;
@@ -63,12 +64,8 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
     }
 
     @Override
-    public void setAngryAt(@Nullable UUID angryAt) {
-        this.angryAt = angryAt;
-    }
-
-    @Override
     protected void initCustomGoals() {
+        this.goalSelector.add(1, new ChargeKineticWeaponGoal<>(this, 1.0, 1.0, 10.0F, 2.0F));
         this.goalSelector.add(2, new ZombieAttackGoal(this, 1.0, false));
         this.goalSelector.add(7, new WanderAroundFarGoal(this, 1.0));
         this.targetSelector.add(1, new RevengeGoal(this).setGroupRevenge());
@@ -163,7 +160,7 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
 
     @Override
     public void chooseRandomAngerTime() {
-        this.setAngerTime(ANGER_TIME_RANGE.get(this.random));
+        this.setAngerDuration(ANGER_TIME_RANGE.get(this.random));
     }
 
     public static boolean canSpawn(EntityType<ZombifiedPiglinEntity> type, WorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
@@ -188,13 +185,18 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
     }
 
     @Override
-    public void setAngerTime(int angerTime) {
-        this.angerTime = angerTime;
+    public void setAngerEndTime(long angerEndTime) {
+        this.angerEndTime = angerEndTime;
     }
 
     @Override
-    public int getAngerTime() {
-        return this.angerTime;
+    public long getAngerEndTime() {
+        return this.angerEndTime;
+    }
+
+    @Override
+    public void setAngryAt(@Nullable LazyEntityReference<LivingEntity> angryAt) {
+        this.angryAt = angryAt;
     }
 
     @Override
@@ -214,7 +216,7 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
 
     @Override
     protected void initEquipment(Random random, LocalDifficulty localDifficulty) {
-        this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+        this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(random.nextInt(20) == 0 ? Items.GOLDEN_SPEAR : Items.GOLDEN_SWORD));
     }
 
     @Override
@@ -224,7 +226,7 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
 
     @Nullable
     @Override
-    public UUID getAngryAt() {
+    public LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 

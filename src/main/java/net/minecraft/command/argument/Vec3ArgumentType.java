@@ -45,7 +45,7 @@ public class Vec3ArgumentType implements ArgumentType<PosArgument> {
 
     public PosArgument parse(StringReader stringReader) throws CommandSyntaxException {
         return stringReader.canRead() && stringReader.peek() == '^'
-            ? LookingPosArgument.parse(stringReader)
+            ? LocalPosArgument.parse(stringReader)
             : DefaultPosArgument.parse(stringReader, this.centerIntegers);
     }
 

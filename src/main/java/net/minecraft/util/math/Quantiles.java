@@ -18,6 +18,10 @@ public class Quantiles {
         return values.length == 0 ? Map.of() : reverseMap(QUANTILE_POINTS.compute(values));
     }
 
+    public static Map<Integer, Double> create(int[] values) {
+        return values.length == 0 ? Map.of() : reverseMap(QUANTILE_POINTS.compute(values));
+    }
+
     public static Map<Integer, Double> create(double[] values) {
         return values.length == 0 ? Map.of() : reverseMap(QUANTILE_POINTS.compute(values));
     }

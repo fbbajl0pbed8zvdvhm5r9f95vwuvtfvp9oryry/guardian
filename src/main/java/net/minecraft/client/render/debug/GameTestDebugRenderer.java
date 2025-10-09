@@ -4,12 +4,12 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Colors;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ColorHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.world.debug.gizmo.TextGizmo;
 
 @Environment(EnvType.CLIENT)
 public class GameTestDebugRenderer {
@@ -19,46 +19,28 @@ public class GameTestDebugRenderer {
 
     public void addMarker(BlockPos absolutePos, BlockPos relativePos) {
         String string = relativePos.toShortString();
-        this.markers.put(absolutePos, new GameTestDebugRenderer.Marker(-2147418368, string, Util.getMeasuringTimeMs() + 10000L));
+        this.markers.put(absolutePos, new GameTestDebugRenderer.Marker(1610678016, string, Util.getMeasuringTimeMs() + 10000L));
     }
 
     public void clear() {
         this.markers.clear();
     }
 
-    public void renderMarkers(MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
+    public void method_75439() {
         long l = Util.getMeasuringTimeMs();
         this.markers.entrySet().removeIf(entry -> l > entry.getValue().removalTime);
-        this.markers.forEach((pos, marker) -> this.renderMarker(matrices, vertexConsumers, pos, marker));
+        this.markers.forEach((blockPos, marker) -> this.method_75438(blockPos, marker));
     }
 
-    private void renderMarker(MatrixStack matrices, VertexConsumerProvider vertexConsumers, BlockPos pos, GameTestDebugRenderer.Marker marker) {
-        DebugRenderer.drawBox(matrices, vertexConsumers, pos, 0.02F, marker.getRed(), marker.getGreen(), marker.getBlue(), marker.getAlpha() * 0.75F);
+    private void method_75438(BlockPos blockPos, GameTestDebugRenderer.Marker marker) {
+        GizmoDrawing.box(blockPos, 0.02F, DrawStyle.filled(marker.color()));
         if (!marker.message.isEmpty()) {
-            double d = pos.getX() + 0.5;
-            double e = pos.getY() + 1.2;
-            double f = pos.getZ() + 0.5;
-            DebugRenderer.drawString(matrices, vertexConsumers, marker.message, d, e, f, Colors.WHITE, 0.01F, true, 0.0F, true);
+            GizmoDrawing.text(marker.message, Vec3d.add(blockPos, 0.5, 1.2, 0.5), TextGizmo.Style.left().scaled(0.16F)).ignoreOcclusion();
         }
     }
 
     @Environment(EnvType.CLIENT)
     record Marker(int color, String message, long removalTime) {
-        public float getRed() {
-            return ColorHelper.getRedFloat(this.color);
-        }
-
-        public float getGreen() {
-            return ColorHelper.getGreenFloat(this.color);
-        }
-
-        public float getBlue() {
-            return ColorHelper.getBlueFloat(this.color);
-        }
-
-        public float getAlpha() {
-            return ColorHelper.getAlphaFloat(this.color);
-        }
     }
 }
 

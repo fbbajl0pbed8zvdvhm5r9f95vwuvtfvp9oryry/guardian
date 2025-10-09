@@ -218,7 +218,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    protected void prepare(BlockState state, WorldAccess world, BlockPos pos, int flags, int maxUpdateDepth) {
+    protected void prepare(BlockState state, WorldAccess world, BlockPos pos, @Block.SetBlockStateFlag int flags, int maxUpdateDepth) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (Direction direction : Direction.Type.HORIZONTAL) {

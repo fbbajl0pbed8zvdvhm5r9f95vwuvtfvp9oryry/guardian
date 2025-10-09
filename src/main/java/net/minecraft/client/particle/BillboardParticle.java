@@ -55,7 +55,7 @@ public abstract class BillboardParticle extends Particle {
     }
 
     protected void render(BillboardParticleSubmittable submittable, Camera camera, Quaternionf rotation, float tickProgress) {
-        Vec3d vec3d = camera.getPos();
+        Vec3d vec3d = camera.getCameraPos();
         float f = (float)(MathHelper.lerp(tickProgress, this.lastX, this.x) - vec3d.getX());
         float g = (float)(MathHelper.lerp(tickProgress, this.lastY, this.y) - vec3d.getY());
         float h = (float)(MathHelper.lerp(tickProgress, this.lastZ, this.z) - vec3d.getZ());

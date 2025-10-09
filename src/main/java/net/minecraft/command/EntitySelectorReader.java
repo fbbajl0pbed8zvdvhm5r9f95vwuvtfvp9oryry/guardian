@@ -18,6 +18,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.command.permission.PermissionSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.predicate.NumberRange;
@@ -119,7 +120,12 @@ public class EntitySelectorReader {
     }
 
     public static <S> boolean shouldAllowAtSelectors(S source) {
-        return source instanceof PermissionLevelSource permissionLevelSource && permissionLevelSource.hasElevatedPermissions();
+        return source instanceof PermissionSource permissionSource && permissionSource.getPermissions().hasPermission(DefaultPermissions.ENTITY_SELECTORS);
+    }
+
+    @Deprecated
+    public static boolean canUseSelectors(PermissionSource source) {
+        return source.getPermissions().hasPermission(DefaultPermissions.ENTITY_SELECTORS);
     }
 
     public EntitySelector build() {

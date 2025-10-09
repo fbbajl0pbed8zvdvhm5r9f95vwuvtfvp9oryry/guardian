@@ -35,7 +35,7 @@ public class ChainRestrictedNeighborUpdater implements NeighborUpdater {
 
     @Override
     public void replaceWithStateForNeighborUpdate(
-        Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, int flags, int maxUpdateDepth
+        Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, @Block.SetBlockStateFlag int flags, int maxUpdateDepth
     ) {
         this.enqueue(
             pos,
@@ -178,8 +178,9 @@ public class ChainRestrictedNeighborUpdater implements NeighborUpdater {
         }
     }
 
-    record StateReplacementEntry(Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, int updateFlags, int updateLimit)
-        implements ChainRestrictedNeighborUpdater.Entry {
+    record StateReplacementEntry(
+        Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, @Block.SetBlockStateFlag int updateFlags, int updateLimit
+    ) implements ChainRestrictedNeighborUpdater.Entry {
         @Override
         public boolean update(World world) {
             NeighborUpdater.replaceWithStateForNeighborUpdate(

@@ -22,10 +22,8 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gl.DynamicUniforms;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -39,6 +37,8 @@ import net.minecraft.client.gui.hud.debug.chart.PingChart;
 import net.minecraft.client.gui.hud.debug.chart.RenderingChart;
 import net.minecraft.client.gui.hud.debug.chart.TickChart;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
+import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
@@ -69,7 +69,7 @@ import org.joml.Vector4f;
 @Environment(EnvType.CLIENT)
 public class DebugHud {
     private static final float DEBUG_CROSSHAIR_SCALE = 0.01F;
-    private static final int field_57920 = 18;
+    private static final int field_57920 = 36;
     private static final int TEXT_COLOR = -2039584;
     private static final int field_32188 = 2;
     private static final int field_32189 = 2;
@@ -109,14 +109,20 @@ public class DebugHud {
         this.packetSizeChart = new PacketSizeChart(this.textRenderer, this.packetSizeLog);
         this.pieChart = new PieChart(this.textRenderer);
 
-        try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(VertexFormats.POSITION_COLOR_NORMAL.getVertexSize() * 12)) {
-            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.POSITION_COLOR_NORMAL);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
-            bufferBuilder.vertex(1.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
-            bufferBuilder.vertex(0.0F, 1.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 1.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
+        try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(VertexFormats.POSITION_COLOR_NORMAL_LINE_WIDTH.getVertexSize() * 12 * 2)) {
+            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.POSITION_COLOR_NORMAL_LINE_WIDTH);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(1.0F, 0.0F, 0.0F).method_75298(4.0F);
+            bufferBuilder.vertex(1.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(1.0F, 0.0F, 0.0F).method_75298(4.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 1.0F, 0.0F).method_75298(4.0F);
+            bufferBuilder.vertex(0.0F, 1.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 1.0F, 0.0F).method_75298(4.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 0.0F, 1.0F).method_75298(4.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 1.0F).color(Colors.BLACK).normal(0.0F, 0.0F, 1.0F).method_75298(4.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F).method_75298(2.0F);
+            bufferBuilder.vertex(1.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F).method_75298(2.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F).method_75298(2.0F);
+            bufferBuilder.vertex(0.0F, 1.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F).method_75298(2.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F).method_75298(2.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 1.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F).method_75298(2.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 this.debugCrosshairBuffer = RenderSystem.getDevice()
@@ -131,7 +137,8 @@ public class DebugHud {
     }
 
     public void render(DrawContext context) {
-        if (this.client.isFinishedLoading() && (!this.client.options.hudHidden || this.client.currentScreen != null)) {
+        GameOptions gameOptions = this.client.options;
+        if (this.client.isFinishedLoading() && (!gameOptions.hudHidden || this.client.currentScreen != null)) {
             Collection<Identifier> collection = this.client.debugHudEntryList.getVisibleEntries();
             if (!collection.isEmpty()) {
                 context.createNewRootLayer();
@@ -227,22 +234,30 @@ public class DebugHud {
                 if (this.client.debugHudEntryList.isF3Enabled()) {
                     list.add("");
                     boolean bl = this.client.getServer() != null;
+                    KeyBinding keyBinding = gameOptions.debugModifierKey;
+                    String string = keyBinding.getBoundKeyLocalizedText().getString();
+                    String string2 = "[" + (keyBinding.isUnbound() ? "" : string + "+");
+                    String string3 = string2 + gameOptions.debugProfilingChartKey.getBoundKeyLocalizedText().getString() + "]";
+                    String string4 = string2 + gameOptions.debugFpsChartsKey.getBoundKeyLocalizedText().getString() + "]";
+                    String string5 = string2 + gameOptions.debugNetworkChartsKey.getBoundKeyLocalizedText().getString() + "]";
                     list.add(
-                        "Debug charts: [F3+1] Profiler "
+                        "Debug charts: "
+                            + string3
+                            + " Profiler "
                             + (this.renderingChartVisible ? "visible" : "hidden")
-                            + "; [F3+2] "
+                            + "; "
+                            + string4
+                            + " "
                             + (bl ? "FPS + TPS " : "FPS ")
                             + (this.renderingAndTickChartsVisible ? "visible" : "hidden")
-                            + "; [F3+3] "
+                            + "; "
+                            + string5
+                            + " "
                             + (!this.client.isInSingleplayer() ? "Bandwidth + Ping" : "Ping")
                             + (this.packetSizeAndPingChartsVisible ? " visible" : " hidden")
                     );
-                    boolean bl2 = this.client.currentScreen == null || this.client.inGameHud.getChatHud().isChatFocused();
-                    if (this.client.world != null && bl2 && this.client.getChatRestriction().allowsChat(this.client.isInSingleplayer())) {
-                        list.add("To edit: press F3 + F6. For help: press F3 + Q");
-                    } else {
-                        list.add("To edit: press F3 + F6");
-                    }
+                    String string6 = string2 + gameOptions.debugOptionsKey.getBoundKeyLocalizedText().getString() + "]";
+                    list.add("To edit: press " + string6);
                 }
 
                 this.drawText(context, list, true);
@@ -273,9 +288,9 @@ public class DebugHud {
                     this.pieChart.setBottomMargin(this.pingChart.getHeight());
                 }
 
-                if (SharedConstants.CHUNKS) {
+                if (this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.VISUALIZE_CHUNKS_ON_SERVER)) {
                     IntegratedServer integratedServer = this.client.getServer();
-                    if (integratedServer != null) {
+                    if (integratedServer != null && this.client.player != null) {
                         ChunkLoadMap chunkLoadMap = integratedServer.createChunkLoadMap(16 + ChunkLevels.FULL_GENERATION_REQUIRED_LEVEL);
                         chunkLoadMap.initSpawnPos(this.client.player.getEntityWorld().getRegistryKey(), this.client.player.getChunkPos());
                         LevelLoadingScreen.drawChunkMap(context, context.getScaledWindowWidth() / 2, context.getScaledWindowHeight() / 2, 4, 1, chunkLoadMap);
@@ -454,12 +469,9 @@ public class DebugHud {
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
         GpuTextureView gpuTextureView = framebuffer.getColorAttachmentView();
         GpuTextureView gpuTextureView2 = framebuffer.getDepthAttachmentView();
-        GpuBuffer gpuBuffer = this.debugCrosshairIndexBuffer.getIndexBuffer(18);
-        GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms()
-            .writeAll(
-                new DynamicUniforms.UniformValue(new Matrix4f(matrix4fStack), new Vector4f(0.0F, 0.0F, 0.0F, 1.0F), new Vector3f(), new Matrix4f(), 4.0F),
-                new DynamicUniforms.UniformValue(new Matrix4f(matrix4fStack), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 2.0F)
-            );
+        GpuBuffer gpuBuffer = this.debugCrosshairIndexBuffer.getIndexBuffer(36);
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+            .write(matrix4fStack, new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -468,10 +480,8 @@ public class DebugHud {
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.debugCrosshairBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.debugCrosshairIndexBuffer.getIndexType());
-            renderPass.setUniform("DynamicTransforms", gpuBufferSlices[0]);
-            renderPass.drawIndexed(0, 0, 18, 1);
-            renderPass.setUniform("DynamicTransforms", gpuBufferSlices[1]);
-            renderPass.drawIndexed(0, 0, 18, 1);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+            renderPass.drawIndexed(0, 0, 36, 1);
         }
 
         matrix4fStack.popMatrix();

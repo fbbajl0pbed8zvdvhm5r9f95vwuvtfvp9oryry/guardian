@@ -100,6 +100,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 new LoadingTab(this.getTextRenderer(), RealmsSettingsTab.TITLE_TEXT, text)
             )
             .build();
+        this.tabNavigation.setTabActive(3, false);
         this.addDrawableChild(this.tabNavigation);
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
         this.playButton = directionalLayoutWidget.add(ButtonWidget.builder(PLAY_BUTTON_TEXT, button -> {

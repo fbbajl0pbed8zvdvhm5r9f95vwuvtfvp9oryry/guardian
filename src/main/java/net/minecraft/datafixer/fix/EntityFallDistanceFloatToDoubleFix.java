@@ -8,18 +8,18 @@ import com.mojang.datafixers.DSL.TypeReference;
 import com.mojang.datafixers.schemas.Schema;
 
 public class EntityFallDistanceFloatToDoubleFix extends DataFix {
-    private TypeReference field_55934;
+    private final TypeReference typeReference;
 
     public EntityFallDistanceFloatToDoubleFix(Schema outputSchema, TypeReference typeReference) {
         super(outputSchema, false);
-        this.field_55934 = typeReference;
+        this.typeReference = typeReference;
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            "EntityFallDistanceFloatToDoubleFixFor" + this.field_55934.typeName(),
-            this.getOutputSchema().getType(this.field_55934),
+            "EntityFallDistanceFloatToDoubleFixFor" + this.typeReference.typeName(),
+            this.getOutputSchema().getType(this.typeReference),
             EntityFallDistanceFloatToDoubleFix::fixFallDistance
         );
     }

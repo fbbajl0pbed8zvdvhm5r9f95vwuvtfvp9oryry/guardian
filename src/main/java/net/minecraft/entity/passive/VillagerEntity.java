@@ -176,13 +176,13 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     );
     public static final Map<MemoryModuleType<GlobalPos>, BiPredicate<VillagerEntity, RegistryEntry<PointOfInterestType>>> POINTS_OF_INTEREST = ImmutableMap.of(
         MemoryModuleType.HOME,
-        (villager, registryEntry) -> registryEntry.matchesKey(PointOfInterestTypes.HOME),
+        (villager, poi) -> poi.matchesKey(PointOfInterestTypes.HOME),
         MemoryModuleType.JOB_SITE,
-        (villager, registryEntry) -> villager.getVillagerData().profession().value().heldWorkstation().test(registryEntry),
+        (villager, poi) -> villager.getVillagerData().profession().value().heldWorkstation().test(poi),
         MemoryModuleType.POTENTIAL_JOB_SITE,
-        (villager, registryEntry) -> VillagerProfession.IS_ACQUIRABLE_JOB_SITE.test(registryEntry),
+        (villager, poi) -> VillagerProfession.IS_ACQUIRABLE_JOB_SITE.test(poi),
         MemoryModuleType.MEETING_POINT,
-        (villager, registryEntry) -> registryEntry.matchesKey(PointOfInterestTypes.MEETING)
+        (villager, poi) -> poi.matchesKey(PointOfInterestTypes.MEETING)
     );
 
     public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world) {
@@ -288,7 +288,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             this.levelUpTimer--;
             if (this.levelUpTimer <= 0) {
                 if (this.levelingUp) {
-                    this.levelUp();
+                    this.levelUp(world);
                     this.levelingUp = false;
                 }
 
@@ -448,17 +448,12 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         return this.restocksToday == 0 || this.restocksToday < 2 && this.getEntityWorld().getTime() > this.lastRestockTime + 2400L;
     }
 
-    public boolean shouldRestock() {
+    public boolean shouldRestock(ServerWorld world) {
         long l = this.lastRestockTime + 12000L;
         long m = this.getEntityWorld().getTime();
         boolean bl = m > l;
-        long n = this.getEntityWorld().getTimeOfDay();
-        if (this.lastRestockCheckTime > 0L) {
-            long o = this.lastRestockCheckTime / 24000L;
-            long p = n / 24000L;
-            bl |= p > o;
-        }
-
+        long n = world.getDay();
+        bl |= this.lastRestockCheckTime > 0L && n > this.lastRestockCheckTime;
         this.lastRestockCheckTime = n;
         if (bl) {
             this.lastRestockTime = m;
@@ -728,9 +723,9 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         return VillagerData.canLevelUp(i) && this.experience >= VillagerData.getUpperLevelExperience(i);
     }
 
-    private void levelUp() {
+    private void levelUp(ServerWorld world) {
         this.setVillagerData(this.getVillagerData().withLevel(this.getVillagerData().level() + 1));
-        this.fillRecipes();
+        this.fillRecipes(world);
     }
 
     @Override
@@ -838,7 +833,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     }
 
     @Override
-    protected void fillRecipes() {
+    protected void fillRecipes(ServerWorld world) {
         VillagerData villagerData = this.getVillagerData();
         RegistryKey<VillagerProfession> registryKey = villagerData.profession().getKey().orElse(null);
         if (registryKey != null) {
@@ -854,9 +849,9 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
                 TradeOffers.Factory[] factorys = int2ObjectMap2.get(villagerData.level());
                 if (factorys != null) {
                     TradeOfferList tradeOfferList = this.getOffers();
-                    this.fillRecipesFromPool(tradeOfferList, factorys, 2);
+                    this.fillRecipesFromPool(world, tradeOfferList, factorys, 2);
                     if (SharedConstants.UNLOCK_ALL_TRADES && villagerData.level() < int2ObjectMap2.size()) {
-                        this.levelUp();
+                        this.levelUp(world);
                     }
                 }
             }
