@@ -224,7 +224,7 @@ public class Tadpole extends AbstractFish {
     private void ageUp() {
         if (this.level() instanceof ServerLevel serverLevel) {
             this.convertTo(EntityType.FROG, ConversionParams.single(this, false, false), frog -> {
-                frog.finalizeSpawn(serverLevel, this.level().getCurrentDifficultyAt(frog.blockPosition()), EntitySpawnReason.CONVERSION, null);
+                frog.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(frog.blockPosition()), EntitySpawnReason.CONVERSION, null);
                 frog.setPersistenceRequired();
                 frog.fudgePositionAfterSizeChange(this.getDimensions(this.getPose()));
                 this.playSound(SoundEvents.TADPOLE_GROW_UP, 0.15F, 1.0F);

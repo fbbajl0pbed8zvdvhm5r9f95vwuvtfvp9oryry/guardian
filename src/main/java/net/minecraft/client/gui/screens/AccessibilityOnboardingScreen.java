@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.text2speech.Narrator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -29,14 +28,13 @@ public class AccessibilityOnboardingScreen extends Screen {
     private static final int PADDING = 4;
     private static final int TITLE_PADDING = 16;
     private static final float FADE_OUT_TIME = 1000.0F;
+    private static final int TEXT_WIDGET_WIDTH = 374;
     private final LogoRenderer logoRenderer;
     private final Options options;
     private final boolean narratorAvailable;
     private boolean hasNarrated;
     private float timer;
     private final Runnable onClose;
-    @Nullable
-    private FocusableTextWidget textWidget;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, this.initTitleYPos(), 33);
     private float fadeInStart;
     private boolean fadingIn = true;
@@ -54,7 +52,7 @@ public class AccessibilityOnboardingScreen extends Screen {
     public void init() {
         LinearLayout linearLayout = this.layout.addToContents(LinearLayout.vertical());
         linearLayout.defaultCellSetting().alignHorizontallyCenter().padding(4);
-        this.textWidget = linearLayout.addChild(new FocusableTextWidget(this.width, this.title, this.font), layoutSettings -> layoutSettings.padding(8));
+        linearLayout.addChild(FocusableTextWidget.builder(this.title, this.font).maxWidth(374).build(), layoutSettings -> layoutSettings.padding(8));
         if (this.options.narrator().createButton(this.options) instanceof CycleButton cycleButton) {
             this.narratorButton = cycleButton;
             this.narratorButton.active = this.narratorAvailable;
@@ -76,10 +74,6 @@ public class AccessibilityOnboardingScreen extends Screen {
 
     @Override
     protected void repositionElements() {
-        if (this.textWidget != null) {
-            this.textWidget.containWithin(this.width);
-        }
-
         this.layout.arrangeElements();
     }
 

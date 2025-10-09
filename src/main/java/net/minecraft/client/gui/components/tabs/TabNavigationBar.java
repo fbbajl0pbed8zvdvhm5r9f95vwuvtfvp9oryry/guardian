@@ -204,7 +204,7 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     @Override
     public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.hasControlDown()) {
+        if (keyEvent.hasControlDownWithQuirk()) {
             int i = this.getNextTabIndex(keyEvent);
             if (i != -1) {
                 this.selectTab(Mth.clamp(i, 0, this.tabs.size() - 1), true);

@@ -26,7 +26,7 @@ public class DebugConfigCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register(
             Commands.literal("debugconfig")
-                .requires(Commands.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.literal("config")
                         .then(

@@ -96,32 +96,6 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     abstract SoundEvent getStepSound();
 
     @Override
-    public void aiStep() {
-        boolean bl = this.isSunBurnTick();
-        if (bl) {
-            ItemStack itemStack = this.getItemBySlot(EquipmentSlot.HEAD);
-            if (!itemStack.isEmpty()) {
-                if (itemStack.isDamageableItem()) {
-                    Item item = itemStack.getItem();
-                    itemStack.setDamageValue(itemStack.getDamageValue() + this.random.nextInt(2));
-                    if (itemStack.getDamageValue() >= itemStack.getMaxDamage()) {
-                        this.onEquippedItemBroken(item, EquipmentSlot.HEAD);
-                        this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-                    }
-                }
-
-                bl = false;
-            }
-
-            if (bl) {
-                this.igniteForSeconds(8.0F);
-            }
-        }
-
-        super.aiStep();
-    }
-
-    @Override
     public void rideTick() {
         super.rideTick();
         if (this.getControlledVehicle() instanceof PathfinderMob pathfinderMob) {

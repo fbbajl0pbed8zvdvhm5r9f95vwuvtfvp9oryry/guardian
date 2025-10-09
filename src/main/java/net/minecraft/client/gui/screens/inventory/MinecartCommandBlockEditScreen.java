@@ -8,15 +8,15 @@ import net.minecraft.world.level.BaseCommandBlock;
 
 @Environment(EnvType.CLIENT)
 public class MinecartCommandBlockEditScreen extends AbstractCommandBlockEditScreen {
-    private final BaseCommandBlock commandBlock;
+    private final MinecartCommandBlock minecart;
 
-    public MinecartCommandBlockEditScreen(BaseCommandBlock baseCommandBlock) {
-        this.commandBlock = baseCommandBlock;
+    public MinecartCommandBlockEditScreen(MinecartCommandBlock minecartCommandBlock) {
+        this.minecart = minecartCommandBlock;
     }
 
     @Override
     public BaseCommandBlock getCommandBlock() {
-        return this.commandBlock;
+        return this.minecart.getCommandBlock();
     }
 
     @Override
@@ -31,16 +31,10 @@ public class MinecartCommandBlockEditScreen extends AbstractCommandBlockEditScre
     }
 
     @Override
-    protected void populateAndSendPacket(BaseCommandBlock baseCommandBlock) {
-        if (baseCommandBlock instanceof MinecartCommandBlock.MinecartCommandBase minecartCommandBase) {
-            this.minecraft
-                .getConnection()
-                .send(
-                    new ServerboundSetCommandMinecartPacket(
-                        minecartCommandBase.getMinecart().getId(), this.commandEdit.getValue(), baseCommandBlock.isTrackOutput()
-                    )
-                );
-        }
+    protected void populateAndSendPacket() {
+        this.minecraft
+            .getConnection()
+            .send(new ServerboundSetCommandMinecartPacket(this.minecart.getId(), this.commandEdit.getValue(), this.minecart.getCommandBlock().isTrackOutput()));
     }
 }
 

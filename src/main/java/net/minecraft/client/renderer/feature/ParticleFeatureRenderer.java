@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import java.nio.ByteBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -89,7 +90,9 @@ public class ParticleFeatureRenderer implements AutoCloseable {
     private void prepareRenderPass(RenderPass renderPass) {
         renderPass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
         renderPass.setUniform("Fog", RenderSystem.getShaderFog());
-        renderPass.bindSampler("Sampler2", Minecraft.getInstance().gameRenderer.lightTexture().getTextureView());
+        renderPass.bindTexture(
+            "Sampler2", Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+        );
     }
 
     @Override

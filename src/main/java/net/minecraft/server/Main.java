@@ -241,8 +241,8 @@ public class Main {
             };
             thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
             Runtime.getRuntime().addShutdownHook(thread);
-        } catch (Exception exception4) {
-            LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", exception4);
+        } catch (Throwable throwable) {
+            LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", throwable);
         }
     }
 
@@ -302,7 +302,7 @@ public class Main {
         }
 
         WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, worldDataConfiguration2, bl, bl2);
-        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerProperties.functionPermissionLevel);
+        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerProperties.functionPermissions);
     }
 
     private static void forceUpgrade(

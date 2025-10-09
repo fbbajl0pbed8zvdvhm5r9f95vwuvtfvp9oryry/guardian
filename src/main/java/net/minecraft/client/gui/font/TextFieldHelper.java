@@ -79,7 +79,7 @@ public class TextFieldHelper {
             return true;
         }
 
-        TextFieldHelper.CursorStep cursorStep = keyEvent.hasControlDown() ? TextFieldHelper.CursorStep.WORD : TextFieldHelper.CursorStep.CHARACTER;
+        TextFieldHelper.CursorStep cursorStep = keyEvent.hasControlDownWithQuirk() ? TextFieldHelper.CursorStep.WORD : TextFieldHelper.CursorStep.CHARACTER;
         if (keyEvent.key() == 259) {
             this.removeFromCursor(-1, cursorStep);
             return true;

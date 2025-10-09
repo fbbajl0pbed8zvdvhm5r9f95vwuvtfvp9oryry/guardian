@@ -7,7 +7,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.FogType;
 
@@ -21,8 +20,8 @@ public class PowderedSnowFogEnvironment extends FogEnvironment {
     }
 
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
-        if (entity.isSpectator()) {
+    public void setupFog(FogData fogData, Camera camera, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+        if (camera.entity().isSpectator()) {
             fogData.environmentalStart = -8.0F;
             fogData.environmentalEnd = f * 0.5F;
         } else {

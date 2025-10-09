@@ -12,7 +12,7 @@ public class TimeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("time")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("set")
                         .then(Commands.literal("day").executes(commandContext -> setTime(commandContext.getSource(), 1000)))
@@ -49,7 +49,7 @@ public class TimeCommand {
                             Commands.literal("day")
                                 .executes(
                                     commandContext -> queryTime(
-                                        commandContext.getSource(), (int)(commandContext.getSource().getLevel().getDayTime() / 24000L % 2147483647L)
+                                        commandContext.getSource(), (int)(commandContext.getSource().getLevel().getDayCount() % 2147483647L)
                                     )
                                 )
                         )

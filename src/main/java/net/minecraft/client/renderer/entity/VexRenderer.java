@@ -35,7 +35,7 @@ public class VexRenderer extends MobRenderer<Vex, VexRenderState, VexModel> {
 
     public void extractRenderState(Vex vex, VexRenderState vexRenderState, float f) {
         super.extractRenderState(vex, vexRenderState, f);
-        ArmedEntityRenderState.extractArmedEntityRenderState(vex, vexRenderState, this.itemModelResolver);
+        ArmedEntityRenderState.extractArmedEntityRenderState(vex, vexRenderState, this.itemModelResolver, f);
         vexRenderState.isCharging = vex.isCharging();
     }
 }

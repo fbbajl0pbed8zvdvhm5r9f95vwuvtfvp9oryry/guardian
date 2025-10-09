@@ -99,7 +99,7 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
     }
 
     private static boolean isLocatorBarEnabledFor(ServerPlayer serverPlayer) {
-        return serverPlayer.level().getServer().getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
+        return serverPlayer.level().getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
     }
 
     private void createConnection(ServerPlayer serverPlayer, WaypointTransmitter waypointTransmitter) {

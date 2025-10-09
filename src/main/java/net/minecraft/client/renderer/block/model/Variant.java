@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.block.model;
 
+import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quadrant;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -73,7 +74,7 @@ public record Variant(ResourceLocation modelLocation, Variant.SimpleModelState m
         public static final Variant.SimpleModelState DEFAULT = new Variant.SimpleModelState(Quadrant.R0, Quadrant.R0, false);
 
         public ModelState asModelState() {
-            BlockModelRotation blockModelRotation = BlockModelRotation.by(this.x, this.y);
+            BlockModelRotation blockModelRotation = BlockModelRotation.get(OctahedralGroup.fromXYAngles(this.x, this.y));
             return this.uvLock ? blockModelRotation.withUvLock() : blockModelRotation;
         }
 

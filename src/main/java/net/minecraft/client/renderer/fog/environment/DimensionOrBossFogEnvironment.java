@@ -3,17 +3,17 @@ package net.minecraft.client.renderer.fog.environment;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.FogType;
 
 @Environment(EnvType.CLIENT)
 public class DimensionOrBossFogEnvironment extends AirBasedFogEnvironment {
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+    public void setupFog(FogData fogData, Camera camera, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
         fogData.environmentalStart = f * 0.05F;
         fogData.environmentalEnd = Math.min(f, 192.0F) * 0.5F;
         fogData.skyEnd = fogData.environmentalEnd;

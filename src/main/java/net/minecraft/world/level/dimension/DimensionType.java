@@ -20,6 +20,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.block.Block;
 
 public record DimensionType(
@@ -71,7 +72,7 @@ public record DimensionType(
         )
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<DimensionType>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.DIMENSION_TYPE);
-    public static final int MOON_PHASES = 8;
+    private static final MoonPhase[] MOON_PHASES = MoonPhase.values();
     public static final float[] MOON_BRIGHTNESS_PER_PHASE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     public static final Codec<Holder<DimensionType>> CODEC = RegistryFileCodec.create(Registries.DIMENSION_TYPE, DIRECT_CODEC);
 
@@ -125,8 +126,9 @@ public record DimensionType(
         return (float)(d * 2.0 + e) / 3.0F;
     }
 
-    public int moonPhase(long l) {
-        return (int)(l / 24000L % 8L + 8L) % 8;
+    public MoonPhase moonPhase(long l) {
+        int i = (int)(l / 24000L % MOON_PHASES.length + MOON_PHASES.length) % MOON_PHASES.length;
+        return MOON_PHASES[i];
     }
 
     public boolean piglinSafe() {

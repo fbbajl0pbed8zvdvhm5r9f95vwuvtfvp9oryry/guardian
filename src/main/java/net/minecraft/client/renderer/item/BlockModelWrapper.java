@@ -127,7 +127,7 @@ public class BlockModelWrapper implements ItemModel {
             ModelBaker modelBaker = bakingContext.blockModelBaker();
             ResolvedModel resolvedModel = modelBaker.getModel(this.model);
             TextureSlots textureSlots = resolvedModel.getTopTextureSlots();
-            List<BakedQuad> list = resolvedModel.bakeTopGeometry(textureSlots, modelBaker, BlockModelRotation.X0_Y0).getAll();
+            List<BakedQuad> list = resolvedModel.bakeTopGeometry(textureSlots, modelBaker, BlockModelRotation.IDENTITY).getAll();
             ModelRenderProperties modelRenderProperties = ModelRenderProperties.fromResolvedModel(modelBaker, resolvedModel, textureSlots);
             return new BlockModelWrapper(this.tints, list, modelRenderProperties);
         }

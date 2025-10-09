@@ -863,8 +863,7 @@ public class Fox extends Animal {
 
         @Override
         protected void breed() {
-            ServerLevel serverLevel = this.level;
-            Fox fox = (Fox)this.animal.getBreedOffspring(serverLevel, this.partner);
+            Fox fox = (Fox)this.animal.getBreedOffspring(this.level, this.partner);
             if (fox != null) {
                 ServerPlayer serverPlayer = this.animal.getLoveCause();
                 ServerPlayer serverPlayer2 = this.partner.getLoveCause();
@@ -890,9 +889,9 @@ public class Fox extends Animal {
                 this.partner.resetLove();
                 fox.setAge(-24000);
                 fox.snapTo(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
-                serverLevel.addFreshEntityWithPassengers(fox);
+                this.level.addFreshEntityWithPassengers(fox);
                 this.level.broadcastEntityEvent(this.animal, (byte)18);
-                if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+                if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
                     this.level
                         .addFreshEntity(
                             new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), this.animal.getRandom().nextInt(7) + 1)

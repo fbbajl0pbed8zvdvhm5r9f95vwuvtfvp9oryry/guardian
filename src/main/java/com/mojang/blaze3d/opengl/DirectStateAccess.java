@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.GraphicsWorkarounds;
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import java.nio.ByteBuffer;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -25,20 +26,20 @@ public abstract class DirectStateAccess {
 
     abstract int createBuffer();
 
-    abstract void bufferData(int i, long l, int j);
+    abstract void bufferData(int i, long l, @GpuBuffer.Usage int j);
 
-    abstract void bufferData(int i, ByteBuffer byteBuffer, int j);
+    abstract void bufferData(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j);
 
-    abstract void bufferSubData(int i, int j, ByteBuffer byteBuffer, int k);
+    abstract void bufferSubData(int i, int j, ByteBuffer byteBuffer, @GpuBuffer.Usage int k);
 
-    abstract void bufferStorage(int i, long l, int j);
+    abstract void bufferStorage(int i, long l, @GpuBuffer.Usage int j);
 
-    abstract void bufferStorage(int i, ByteBuffer byteBuffer, int j);
+    abstract void bufferStorage(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j);
 
     @Nullable
-    abstract ByteBuffer mapBufferRange(int i, int j, int k, int l, int m);
+    abstract ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m);
 
-    abstract void unmapBuffer(int i, int j);
+    abstract void unmapBuffer(int i, @GpuBuffer.Usage int j);
 
     abstract int createFrameBufferObject();
 
@@ -46,7 +47,7 @@ public abstract class DirectStateAccess {
 
     abstract void blitFrameBuffers(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t);
 
-    abstract void flushMappedBufferRange(int i, int j, int k, int l);
+    abstract void flushMappedBufferRange(int i, int j, int k, @GpuBuffer.Usage int l);
 
     abstract void copyBufferSubData(int i, int j, int k, int l, int m);
 
@@ -59,33 +60,33 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferData(int i, long l, int j) {
+        void bufferData(int i, long l, @GpuBuffer.Usage int j) {
             ARBDirectStateAccess.glNamedBufferData(i, l, GlConst.bufferUsageToGlEnum(j));
         }
 
         @Override
-        void bufferData(int i, ByteBuffer byteBuffer, int j) {
+        void bufferData(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j) {
             ARBDirectStateAccess.glNamedBufferData(i, byteBuffer, GlConst.bufferUsageToGlEnum(j));
         }
 
         @Override
-        void bufferSubData(int i, int j, ByteBuffer byteBuffer, int k) {
+        void bufferSubData(int i, int j, ByteBuffer byteBuffer, @GpuBuffer.Usage int k) {
             ARBDirectStateAccess.glNamedBufferSubData(i, j, byteBuffer);
         }
 
         @Override
-        void bufferStorage(int i, long l, int j) {
+        void bufferStorage(int i, long l, @GpuBuffer.Usage int j) {
             ARBDirectStateAccess.glNamedBufferStorage(i, l, GlConst.bufferUsageToGlFlag(j));
         }
 
         @Override
-        void bufferStorage(int i, ByteBuffer byteBuffer, int j) {
+        void bufferStorage(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j) {
             ARBDirectStateAccess.glNamedBufferStorage(i, byteBuffer, GlConst.bufferUsageToGlFlag(j));
         }
 
         @Nullable
         @Override
-        ByteBuffer mapBufferRange(int i, int j, int k, int l, int m) {
+        ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
             return ARBDirectStateAccess.glMapNamedBufferRange(i, j, k, l);
         }
 
@@ -100,7 +101,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void bindFrameBufferTextures(int i, int j, int k, int l, int m) {
+        public void bindFrameBufferTextures(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
             ARBDirectStateAccess.glNamedFramebufferTexture(i, 36064, j, l);
             ARBDirectStateAccess.glNamedFramebufferTexture(i, 36096, k, l);
             if (m != 0) {
@@ -114,7 +115,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void flushMappedBufferRange(int i, int j, int k, int l) {
+        void flushMappedBufferRange(int i, int j, int k, @GpuBuffer.Usage int l) {
             ARBDirectStateAccess.glFlushMappedNamedBufferRange(i, j, k);
         }
 
@@ -126,7 +127,7 @@ public abstract class DirectStateAccess {
 
     @Environment(EnvType.CLIENT)
     static class Emulated extends DirectStateAccess {
-        private int selectBufferBindTarget(int i) {
+        private int selectBufferBindTarget(@GpuBuffer.Usage int i) {
             if ((i & 32) != 0) {
                 return 34962;
             } else if ((i & 64) != 0) {
@@ -142,7 +143,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferData(int i, long l, int j) {
+        void bufferData(int i, long l, @GpuBuffer.Usage int j) {
             int k = this.selectBufferBindTarget(j);
             GlStateManager._glBindBuffer(k, i);
             GlStateManager._glBufferData(k, l, GlConst.bufferUsageToGlEnum(j));
@@ -150,7 +151,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferData(int i, ByteBuffer byteBuffer, int j) {
+        void bufferData(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j) {
             int k = this.selectBufferBindTarget(j);
             GlStateManager._glBindBuffer(k, i);
             GlStateManager._glBufferData(k, byteBuffer, GlConst.bufferUsageToGlEnum(j));
@@ -158,7 +159,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferSubData(int i, int j, ByteBuffer byteBuffer, int k) {
+        void bufferSubData(int i, int j, ByteBuffer byteBuffer, @GpuBuffer.Usage int k) {
             int l = this.selectBufferBindTarget(k);
             GlStateManager._glBindBuffer(l, i);
             GlStateManager._glBufferSubData(l, j, byteBuffer);
@@ -166,7 +167,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferStorage(int i, long l, int j) {
+        void bufferStorage(int i, long l, @GpuBuffer.Usage int j) {
             int k = this.selectBufferBindTarget(j);
             GlStateManager._glBindBuffer(k, i);
             ARBBufferStorage.glBufferStorage(k, l, GlConst.bufferUsageToGlFlag(j));
@@ -174,7 +175,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferStorage(int i, ByteBuffer byteBuffer, int j) {
+        void bufferStorage(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j) {
             int k = this.selectBufferBindTarget(j);
             GlStateManager._glBindBuffer(k, i);
             ARBBufferStorage.glBufferStorage(k, byteBuffer, GlConst.bufferUsageToGlFlag(j));
@@ -183,7 +184,7 @@ public abstract class DirectStateAccess {
 
         @Nullable
         @Override
-        ByteBuffer mapBufferRange(int i, int j, int k, int l, int m) {
+        ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
             int n = this.selectBufferBindTarget(m);
             GlStateManager._glBindBuffer(n, i);
             ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(n, j, k, l);
@@ -192,7 +193,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void unmapBuffer(int i, int j) {
+        void unmapBuffer(int i, @GpuBuffer.Usage int j) {
             int k = this.selectBufferBindTarget(j);
             GlStateManager._glBindBuffer(k, i);
             GlStateManager._glUnmapBuffer(k);
@@ -200,7 +201,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void flushMappedBufferRange(int i, int j, int k, int l) {
+        void flushMappedBufferRange(int i, int j, int k, @GpuBuffer.Usage int l) {
             int m = this.selectBufferBindTarget(l);
             GlStateManager._glBindBuffer(m, i);
             GL30.glFlushMappedBufferRange(m, j, k);

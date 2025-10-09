@@ -30,7 +30,7 @@ public class AllayRenderer extends MobRenderer<Allay, AllayRenderState, AllayMod
 
     public void extractRenderState(Allay allay, AllayRenderState allayRenderState, float f) {
         super.extractRenderState(allay, allayRenderState, f);
-        ArmedEntityRenderState.extractArmedEntityRenderState(allay, allayRenderState, this.itemModelResolver);
+        ArmedEntityRenderState.extractArmedEntityRenderState(allay, allayRenderState, this.itemModelResolver, f);
         allayRenderState.isDancing = allay.isDancing();
         allayRenderState.isSpinning = allay.isSpinning();
         allayRenderState.spinningProgress = allay.getSpinningProgress(f);

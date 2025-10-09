@@ -30,7 +30,6 @@ import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
@@ -43,7 +42,9 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundChangeGameModePacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.server.commands.VersionCommand;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.ProblemReporter;
@@ -69,7 +70,7 @@ public class KeyboardHandler {
     private long debugCrashKeyTime = -1L;
     private long debugCrashKeyReportedTime = -1L;
     private long debugCrashKeyReportedCount = -1L;
-    private boolean handledDebugKey;
+    private boolean usedDebugKeyAsModifier;
 
     public KeyboardHandler(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -160,8 +161,8 @@ public class KeyboardHandler {
         this.showDebugChat(decorateDebugComponent(ChatFormatting.YELLOW, component));
     }
 
-    private void debugFeedbackTranslated(String string) {
-        this.debugFeedbackComponent(Component.translatable(string));
+    private void debugFeedbackTranslated(String string, Object... objects) {
+        this.debugFeedbackComponent(Component.translatable(string, objects));
     }
 
     private void debugFeedbackFormatted(String string, Object... objects) {
@@ -188,159 +189,158 @@ public class KeyboardHandler {
             }
         }
 
-        switch (keyEvent.key()) {
-            case 49:
-                this.minecraft.getDebugOverlay().toggleProfilerChart();
-                return true;
-            case 50:
-                this.minecraft.getDebugOverlay().toggleFpsCharts();
-                return true;
-            case 51:
-                this.minecraft.getDebugOverlay().toggleNetworkCharts();
-                return true;
-            case 65:
-                this.minecraft.levelRenderer.allChanged();
-                this.debugFeedbackTranslated("debug.reload_chunks.message");
-                return true;
-            case 66:
-                if (this.minecraft.player != null && !this.minecraft.player.isReducedDebugInfo()) {
-                    boolean bl = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
-                    this.debugFeedbackTranslated(bl ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
-                    return true;
-                }
-
-                return false;
-            case 67:
-                if (this.minecraft.player != null && !this.minecraft.player.isReducedDebugInfo()) {
-                    ClientPacketListener clientPacketListener = this.minecraft.player.connection;
-                    if (clientPacketListener == null) {
-                        return false;
-                    }
-
-                    this.debugFeedbackTranslated("debug.copy_location.message");
-                    this.setClipboard(
-                        String.format(
-                            Locale.ROOT,
-                            "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
-                            this.minecraft.player.level().dimension().location(),
-                            this.minecraft.player.getX(),
-                            this.minecraft.player.getY(),
-                            this.minecraft.player.getZ(),
-                            this.minecraft.player.getYRot(),
-                            this.minecraft.player.getXRot()
-                        )
-                    );
-                    return true;
-                }
-
-                return false;
-            case 68:
-                if (this.minecraft.gui != null) {
-                    this.minecraft.gui.getChat().clearMessages(false);
-                }
-
-                return true;
-            case 71:
-                if (this.minecraft.player != null && !this.minecraft.player.isReducedDebugInfo()) {
-                    boolean bl2 = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_BORDERS);
-                    this.debugFeedbackTranslated(bl2 ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
-                    return true;
-                }
-
-                return false;
-            case 72:
-                this.minecraft.options.advancedItemTooltips = !this.minecraft.options.advancedItemTooltips;
-                this.debugFeedbackTranslated(this.minecraft.options.advancedItemTooltips ? "debug.advanced_tooltips.on" : "debug.advanced_tooltips.off");
-                this.minecraft.options.save();
-                return true;
-            case 73:
-                if (this.minecraft.player != null && !this.minecraft.player.isReducedDebugInfo()) {
-                    this.copyRecreateCommand(this.minecraft.player.hasPermissions(2), !keyEvent.hasShiftDown());
-                }
-
-                return true;
-            case 76:
-                if (this.minecraft.debugClientMetricsStart(this::debugFeedbackComponent)) {
-                    this.debugFeedbackComponent(Component.translatable("debug.profiling.start", 10));
-                }
-
-                return true;
-            case 78:
-                if (this.minecraft.player == null || !this.minecraft.player.hasPermissions(2)) {
-                    this.debugFeedbackTranslated("debug.creative_spectator.error");
-                } else if (!this.minecraft.player.isSpectator()) {
-                    this.minecraft.player.connection.send(new ServerboundChangeGameModePacket(GameType.SPECTATOR));
-                } else {
-                    GameType gameType = MoreObjects.firstNonNull(this.minecraft.gameMode.getPreviousPlayerMode(), GameType.CREATIVE);
-                    this.minecraft.player.connection.send(new ServerboundChangeGameModePacket(gameType));
-                }
-
-                return true;
-            case 80:
-                this.minecraft.options.pauseOnLostFocus = !this.minecraft.options.pauseOnLostFocus;
-                this.minecraft.options.save();
-                this.debugFeedbackTranslated(this.minecraft.options.pauseOnLostFocus ? "debug.pause_focus.on" : "debug.pause_focus.off");
-                return true;
-            case 81:
-                this.debugFeedbackTranslated("debug.help.message");
-                this.showDebugChat(Component.translatable("debug.reload_chunks.help"));
-                this.showDebugChat(Component.translatable("debug.show_hitboxes.help"));
-                this.showDebugChat(Component.translatable("debug.copy_location.help"));
-                this.showDebugChat(Component.translatable("debug.clear_chat.help"));
-                this.showDebugChat(Component.translatable("debug.chunk_boundaries.help"));
-                this.showDebugChat(Component.translatable("debug.advanced_tooltips.help"));
-                this.showDebugChat(Component.translatable("debug.inspect.help"));
-                this.showDebugChat(Component.translatable("debug.profiling.help"));
-                this.showDebugChat(Component.translatable("debug.creative_spectator.help"));
-                this.showDebugChat(Component.translatable("debug.pause_focus.help"));
-                this.showDebugChat(Component.translatable("debug.help.help"));
-                this.showDebugChat(Component.translatable("debug.dump_dynamic_textures.help"));
-                this.showDebugChat(Component.translatable("debug.reload_resourcepacks.help"));
-                this.showDebugChat(Component.translatable("debug.version.help"));
-                this.showDebugChat(Component.translatable("debug.pause.help"));
-                this.showDebugChat(Component.translatable("debug.gamemodes.help"));
-                this.showDebugChat(Component.translatable("debug.options.help"));
-                return true;
-            case 83:
-                Path path = this.minecraft.gameDirectory.toPath().toAbsolutePath();
-                Path path2 = TextureUtil.getDebugTexturePath(path);
-                this.minecraft.getTextureManager().dumpAllSheets(path2);
-                Component component = Component.literal(path.relativize(path2).toString())
-                    .withStyle(ChatFormatting.UNDERLINE)
-                    .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(path2)));
-                this.debugFeedbackComponent(Component.translatable("debug.dump_dynamic_textures", component));
-                return true;
-            case 84:
-                this.debugFeedbackTranslated("debug.reload_resourcepacks.message");
-                this.minecraft.reloadResourcePacks();
-                return true;
-            case 86:
-                this.debugFeedbackTranslated("debug.version.header");
-                VersionCommand.dumpVersion(this::showDebugChat);
-                return true;
-            case 293:
-                if (!this.minecraft.canSwitchGameMode() || !this.minecraft.player.hasPermissions(2)) {
-                    this.debugFeedbackTranslated("debug.gamemodes.error");
-                } else if (!(this.minecraft.screen instanceof WinScreen)) {
-                    this.minecraft.setScreen(new GameModeSwitcherScreen());
-                }
-
-                return true;
-            case 295:
-                if (this.minecraft.screen instanceof DebugOptionsScreen) {
-                    this.minecraft.screen.onClose();
-                } else if (this.minecraft.canInterruptScreen()) {
-                    if (this.minecraft.screen != null) {
-                        this.minecraft.screen.onClose();
-                    }
-
-                    this.minecraft.setScreen(new DebugOptionsScreen());
-                }
-
-                return true;
-            default:
-                return false;
+        Options options = this.minecraft.options;
+        boolean bl = false;
+        if (options.keyDebugReloadChunk.matches(keyEvent)) {
+            this.minecraft.levelRenderer.allChanged();
+            this.debugFeedbackTranslated("debug.reload_chunks.message");
+            bl = true;
         }
+
+        if (options.keyDebugShowHitboxes.matches(keyEvent) && this.minecraft.player != null && !this.minecraft.player.isReducedDebugInfo()) {
+            boolean bl2 = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
+            this.debugFeedbackTranslated(bl2 ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
+            bl = true;
+        }
+
+        if (options.keyDebugClearChat.matches(keyEvent)) {
+            this.minecraft.gui.getChat().clearMessages(false);
+            bl = true;
+        }
+
+        if (options.keyDebugShowChunkBorders.matches(keyEvent) && this.minecraft.player != null && !this.minecraft.player.isReducedDebugInfo()) {
+            boolean bl3 = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_BORDERS);
+            this.debugFeedbackTranslated(bl3 ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
+            bl = true;
+        }
+
+        if (options.keyDebugShowAdvancedTooltips.matches(keyEvent)) {
+            options.advancedItemTooltips = !options.advancedItemTooltips;
+            this.debugFeedbackTranslated(options.advancedItemTooltips ? "debug.advanced_tooltips.on" : "debug.advanced_tooltips.off");
+            options.save();
+            bl = true;
+        }
+
+        if (options.keyDebugCopyRecreateCommand.matches(keyEvent)) {
+            if (this.minecraft.player != null && !this.minecraft.player.isReducedDebugInfo()) {
+                this.copyRecreateCommand(this.minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER), !keyEvent.hasShiftDown());
+            }
+
+            bl = true;
+        }
+
+        if (options.keyDebugSpectate.matches(keyEvent)) {
+            if (this.minecraft.player == null || !GameModeCommand.PERMISSION_CHECK.check(this.minecraft.player.permissions())) {
+                this.debugFeedbackTranslated("debug.creative_spectator.error");
+            } else if (!this.minecraft.player.isSpectator()) {
+                this.minecraft.player.connection.send(new ServerboundChangeGameModePacket(GameType.SPECTATOR));
+            } else {
+                GameType gameType = MoreObjects.firstNonNull(this.minecraft.gameMode.getPreviousPlayerMode(), GameType.CREATIVE);
+                this.minecraft.player.connection.send(new ServerboundChangeGameModePacket(gameType));
+            }
+
+            bl = true;
+        }
+
+        if (options.keyDebugSwitchGameMode.matches(keyEvent)) {
+            if (!this.minecraft.canSwitchGameMode() || !GameModeCommand.PERMISSION_CHECK.check(this.minecraft.player.permissions())) {
+                this.debugFeedbackTranslated("debug.gamemodes.error");
+            } else if (!(this.minecraft.screen instanceof WinScreen)) {
+                this.minecraft.setScreen(new GameModeSwitcherScreen());
+            }
+
+            bl = true;
+        }
+
+        if (options.keyDebugDebugOptions.matches(keyEvent)) {
+            if (this.minecraft.screen instanceof DebugOptionsScreen) {
+                this.minecraft.screen.onClose();
+            } else if (this.minecraft.canInterruptScreen()) {
+                if (this.minecraft.screen != null) {
+                    this.minecraft.screen.onClose();
+                }
+
+                this.minecraft.setScreen(new DebugOptionsScreen());
+            }
+
+            bl = true;
+        }
+
+        if (options.keyDebugFocusPause.matches(keyEvent)) {
+            options.pauseOnLostFocus = !options.pauseOnLostFocus;
+            options.save();
+            this.debugFeedbackTranslated(options.pauseOnLostFocus ? "debug.pause_focus.on" : "debug.pause_focus.off");
+            bl = true;
+        }
+
+        if (options.keyDebugDumpDynamicTextures.matches(keyEvent)) {
+            Path path = this.minecraft.gameDirectory.toPath().toAbsolutePath();
+            Path path2 = TextureUtil.getDebugTexturePath(path);
+            this.minecraft.getTextureManager().dumpAllSheets(path2);
+            Component component = Component.literal(path.relativize(path2).toString())
+                .withStyle(ChatFormatting.UNDERLINE)
+                .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(path2)));
+            this.debugFeedbackComponent(Component.translatable("debug.dump_dynamic_textures", component));
+            bl = true;
+        }
+
+        if (options.keyDebugReloadResourcePacks.matches(keyEvent)) {
+            this.debugFeedbackTranslated("debug.reload_resourcepacks.message");
+            this.minecraft.reloadResourcePacks();
+            bl = true;
+        }
+
+        if (options.keyDebugProfiling.matches(keyEvent)) {
+            if (this.minecraft.debugClientMetricsStart(this::debugFeedbackComponent)) {
+                this.debugFeedbackComponent(
+                    Component.translatable(
+                        "debug.profiling.start", 10, options.keyDebugModifier.getTranslatedKeyMessage(), options.keyDebugProfiling.getTranslatedKeyMessage()
+                    )
+                );
+            }
+
+            bl = true;
+        }
+
+        if (options.keyDebugCopyLocation.matches(keyEvent) && this.minecraft.player != null && !this.minecraft.player.isReducedDebugInfo()) {
+            this.debugFeedbackTranslated("debug.copy_location.message");
+            this.setClipboard(
+                String.format(
+                    Locale.ROOT,
+                    "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
+                    this.minecraft.player.level().dimension().location(),
+                    this.minecraft.player.getX(),
+                    this.minecraft.player.getY(),
+                    this.minecraft.player.getZ(),
+                    this.minecraft.player.getYRot(),
+                    this.minecraft.player.getXRot()
+                )
+            );
+            bl = true;
+        }
+
+        if (options.keyDebugDumpVersion.matches(keyEvent)) {
+            this.debugFeedbackTranslated("debug.version.header");
+            VersionCommand.dumpVersion(this::showDebugChat);
+            bl = true;
+        }
+
+        if (options.keyDebugPofilingChart.matches(keyEvent)) {
+            this.minecraft.getDebugOverlay().toggleProfilerChart();
+            bl = true;
+        }
+
+        if (options.keyDebugFpsCharts.matches(keyEvent)) {
+            this.minecraft.getDebugOverlay().toggleFpsCharts();
+            bl = true;
+        }
+
+        if (options.keyDebugNetworkCharts.matches(keyEvent)) {
+            this.minecraft.getDebugOverlay().toggleNetworkCharts();
+            bl = true;
+        }
+
+        return bl;
     }
 
     private void copyRecreateCommand(boolean bl, boolean bl2) {
@@ -418,17 +418,20 @@ public class KeyboardHandler {
         this.setClipboard(string2);
     }
 
-    private void keyPress(long l, int i, KeyEvent keyEvent) {
+    private void keyPress(long l, @KeyEvent.Action int i, KeyEvent keyEvent) {
         Window window = this.minecraft.getWindow();
         if (l == window.handle()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();
-            boolean bl = InputConstants.isKeyDown(window, 292);
+            Options options = this.minecraft.options;
+            boolean bl = options.keyDebugModifier.key.getValue() == options.keyDebugOverlay.key.getValue();
+            boolean bl2 = options.keyDebugModifier.isDown();
+            boolean bl3 = !options.keyDebugCrash.isUnbound() && InputConstants.isKeyDown(this.minecraft.getWindow(), options.keyDebugCrash.key.getValue());
             if (this.debugCrashKeyTime > 0L) {
-                if (!InputConstants.isKeyDown(window, 67) || !bl) {
+                if (!bl3 || !bl2) {
                     this.debugCrashKeyTime = -1L;
                 }
-            } else if (InputConstants.isKeyDown(window, 67) && bl) {
-                this.handledDebugKey = true;
+            } else if (bl3 && bl2) {
+                this.usedDebugKeyAsModifier = bl;
                 this.debugCrashKeyTime = Util.getMillis();
                 this.debugCrashKeyReportedTime = Util.getMillis();
                 this.debugCrashKeyReportedCount = 0L;
@@ -453,20 +456,20 @@ public class KeyboardHandler {
             }
 
             if (i == 1 && (!(this.minecraft.screen instanceof KeyBindsScreen) || ((KeyBindsScreen)screen).lastKeySelection <= Util.getMillis() - 20L)) {
-                if (this.minecraft.options.keyFullscreen.matches(keyEvent)) {
+                if (options.keyFullscreen.matches(keyEvent)) {
                     window.toggleFullScreen();
-                    boolean bl2 = window.isFullscreen();
-                    this.minecraft.options.fullscreen().set(bl2);
-                    this.minecraft.options.save();
+                    boolean bl4 = window.isFullscreen();
+                    options.fullscreen().set(bl4);
+                    options.save();
                     if (this.minecraft.screen instanceof VideoSettingsScreen videoSettingsScreen) {
-                        videoSettingsScreen.updateFullscreenButton(bl2);
+                        videoSettingsScreen.updateFullscreenButton(bl4);
                     }
 
                     return;
                 }
 
-                if (this.minecraft.options.keyScreenshot.matches(keyEvent)) {
-                    if (keyEvent.hasControlDown() && SharedConstants.DEBUG_PANORAMA_SCREENSHOT) {
+                if (options.keyScreenshot.matches(keyEvent)) {
+                    if (keyEvent.hasControlDownWithQuirk() && SharedConstants.DEBUG_PANORAMA_SCREENSHOT) {
                         this.showDebugChat(this.minecraft.grabPanoramixScreenshot(this.minecraft.gameDirectory));
                     } else {
                         Screenshot.grab(
@@ -481,21 +484,20 @@ public class KeyboardHandler {
             }
 
             if (i != 0) {
-                boolean bl3 = screen == null || !(screen.getFocused() instanceof EditBox) || !((EditBox)screen.getFocused()).canConsumeInput();
-                if (bl3) {
-                    if (keyEvent.hasControlDown()
-                        && keyEvent.key() == 66
-                        && this.minecraft.getNarrator().isActive()
-                        && this.minecraft.options.narratorHotkey().get()) {
-                        boolean bl4 = this.minecraft.options.narrator().get() == NarratorStatus.OFF;
-                        this.minecraft.options.narrator().set(NarratorStatus.byId(this.minecraft.options.narrator().get().getId() + 1));
-                        this.minecraft.options.save();
+                boolean bl5 = screen == null || !(screen.getFocused() instanceof EditBox) || !((EditBox)screen.getFocused()).canConsumeInput();
+                if (bl5) {
+                    if (keyEvent.hasControlDownWithQuirk() && keyEvent.key() == 66 && this.minecraft.getNarrator().isActive() && options.narratorHotkey().get()
+                        )
+                     {
+                        boolean bl6 = options.narrator().get() == NarratorStatus.OFF;
+                        options.narrator().set(NarratorStatus.byId(options.narrator().get().getId() + 1));
+                        options.save();
                         if (screen != null) {
-                            screen.updateNarratorStatus(bl4);
+                            screen.updateNarratorStatus(bl6);
                         }
                     }
 
-                    LocalPlayer var17 = this.minecraft.player;
+                    LocalPlayer var20 = this.minecraft.player;
                 }
             }
 
@@ -528,42 +530,48 @@ public class KeyboardHandler {
             }
 
             InputConstants.Key key2 = InputConstants.getKey(keyEvent);
-            boolean bl5 = this.minecraft.screen == null;
-            boolean bl6 = bl5
+            boolean bl7 = this.minecraft.screen == null;
+            boolean bl8 = bl7
                 || this.minecraft.screen instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu()
                 || this.minecraft.screen instanceof GameModeSwitcherScreen;
+            if (bl && options.keyDebugModifier.matches(keyEvent) && i == 0) {
+                if (this.usedDebugKeyAsModifier) {
+                    this.usedDebugKeyAsModifier = false;
+                } else {
+                    this.minecraft.debugEntries.toggleDebugOverlay();
+                }
+            } else if (!bl && options.keyDebugOverlay.matches(keyEvent) && i == 1) {
+                this.minecraft.debugEntries.toggleDebugOverlay();
+            }
+
             if (i == 0) {
                 KeyMapping.set(key2, false);
-                if (keyEvent.key() == 292) {
-                    if (this.handledDebugKey) {
-                        this.handledDebugKey = false;
-                    } else {
-                        this.minecraft.debugEntries.toggleF3Visible();
-                    }
-                }
             } else {
-                boolean bl7 = false;
-                if (bl6 && keyEvent.isEscape()) {
-                    this.minecraft.pauseGame(bl);
-                    bl7 = bl;
-                } else if (bl) {
-                    bl7 = this.handleDebugKeys(keyEvent);
-                } else if (bl6 && keyEvent.key() == 290) {
-                    this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
-                } else if (bl6 && keyEvent.key() == 293) {
+                boolean bl9 = false;
+                if (bl8 && keyEvent.isEscape()) {
+                    this.minecraft.pauseGame(bl2);
+                    bl9 = bl2;
+                } else if (bl2) {
+                    bl9 = this.handleDebugKeys(keyEvent);
+                } else if (bl8 && options.keyToggleGui.matches(keyEvent)) {
+                    options.hideGui = !options.hideGui;
+                } else if (bl8 && options.keyToggleSpectatorShaderEffects.matches(keyEvent)) {
                     this.minecraft.gameRenderer.togglePostEffect();
                 }
 
-                this.handledDebugKey |= bl7;
-                if (this.minecraft.getDebugOverlay().showProfilerChart() && !bl) {
+                if (bl) {
+                    this.usedDebugKeyAsModifier |= bl9;
+                }
+
+                if (this.minecraft.getDebugOverlay().showProfilerChart() && !bl2) {
                     int j = keyEvent.getDigit();
                     if (j != -1) {
                         this.minecraft.getDebugOverlay().getProfilerPieChart().profilerPieChartKeyPress(j);
                     }
                 }
 
-                if (bl5) {
-                    if (bl7) {
+                if (bl7 || key2 == options.keyDebugModifier.key) {
+                    if (bl9) {
                         KeyMapping.set(key2, false);
                     } else {
                         KeyMapping.set(key2, true);
@@ -635,7 +643,11 @@ public class KeyboardHandler {
 
             if (n >= 1000L) {
                 if (this.debugCrashKeyReportedCount == 0L) {
-                    this.debugFeedbackTranslated("debug.crash.message");
+                    this.debugFeedbackTranslated(
+                        "debug.crash.message",
+                        this.minecraft.options.keyDebugModifier.getTranslatedKeyMessage().getString(),
+                        this.minecraft.options.keyDebugCrash.getTranslatedKeyMessage().getString()
+                    );
                 } else {
                     this.debugWarningComponent(Component.translatable("debug.crash.warning", Mth.ceil((float)m / 1000.0F)));
                 }

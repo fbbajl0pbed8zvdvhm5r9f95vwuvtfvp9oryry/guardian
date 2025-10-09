@@ -179,10 +179,6 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
             }
 
-            if (entityRenderState.hitboxesRenderState != null) {
-                submitNodeCollector.submitHitbox(poseStack, entityRenderState, entityRenderState.hitboxesRenderState);
-            }
-
             poseStack.popPose();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering entity in world");
@@ -204,7 +200,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     public double distanceToSqr(Entity entity) {
-        return this.camera.getPosition().distanceToSqr(entity.position());
+        return this.camera.position().distanceToSqr(entity.position());
     }
 
     public ItemInHandRenderer getItemInHandRenderer() {

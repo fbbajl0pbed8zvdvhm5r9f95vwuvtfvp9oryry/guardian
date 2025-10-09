@@ -316,7 +316,7 @@ public class MapItemSavedData extends SavedData {
 
     private byte calculateRotation(@Nullable LevelAccessor levelAccessor, double d) {
         if (this.dimension == Level.NETHER && levelAccessor != null) {
-            int i = (int)(levelAccessor.getLevelData().getDayTime() / 10L);
+            int i = (int)(levelAccessor.getGameTime() / 10L);
             return (byte)(i * i * 34187121 + i * 121 >> 15 & 15);
         } else {
             double e = d < 0.0 ? d - 8.0 : d + 8.0;

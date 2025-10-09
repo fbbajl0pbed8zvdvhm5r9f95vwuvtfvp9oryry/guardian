@@ -8,12 +8,14 @@ import net.minecraft.network.chat.ComponentUtils;
 
 public class SeedCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, boolean bl) {
-        commandDispatcher.register(Commands.literal("seed").requires(Commands.hasPermission(bl ? 2 : 0)).executes(commandContext -> {
-            long l = commandContext.getSource().getLevel().getSeed();
-            Component component = ComponentUtils.copyOnClickText(String.valueOf(l));
-            commandContext.getSource().sendSuccess(() -> Component.translatable("commands.seed.success", component), false);
-            return (int)l;
-        }));
+        commandDispatcher.register(
+            Commands.literal("seed").requires(Commands.hasPermission(bl ? Commands.LEVEL_GAMEMASTERS : Commands.LEVEL_ALL)).executes(commandContext -> {
+                long l = commandContext.getSource().getLevel().getSeed();
+                Component component = ComponentUtils.copyOnClickText(String.valueOf(l));
+                commandContext.getSource().sendSuccess(() -> Component.translatable("commands.seed.success", component), false);
+                return (int)l;
+            })
+        );
     }
 }
 

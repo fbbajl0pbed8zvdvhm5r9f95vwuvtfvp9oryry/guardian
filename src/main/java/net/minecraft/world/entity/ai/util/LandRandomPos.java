@@ -26,25 +26,30 @@ public class LandRandomPos {
     public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
         Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
         boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
-        return getPosInDirection(pathfinderMob, i, j, vec32, bl);
+        return getPosInDirection(pathfinderMob, 0.0, i, j, vec32, bl);
     }
 
     @Nullable
     public static Vec3 getPosAway(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
-        Vec3 vec32 = pathfinderMob.position().subtract(vec3);
-        boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
-        return getPosInDirection(pathfinderMob, i, j, vec32, bl);
+        return getPosAway(pathfinderMob, 0.0, i, j, vec3);
     }
 
     @Nullable
-    private static Vec3 getPosInDirection(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, boolean bl) {
+    public static Vec3 getPosAway(PathfinderMob pathfinderMob, double d, double e, int i, Vec3 vec3) {
+        Vec3 vec32 = pathfinderMob.position().subtract(vec3);
+        boolean bl = GoalUtils.mobRestricted(pathfinderMob, e);
+        return getPosInDirection(pathfinderMob, d, e, i, vec32, bl);
+    }
+
+    @Nullable
+    private static Vec3 getPosInDirection(PathfinderMob pathfinderMob, double d, double e, int i, Vec3 vec3, boolean bl) {
         return RandomPos.generateRandomPos(pathfinderMob, () -> {
-            BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), i, j, 0, vec3.x, vec3.z, (float) (Math.PI / 2));
+            BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), d, e, i, 0, vec3.x, vec3.z, (float) (Math.PI / 2));
             if (blockPos == null) {
                 return null;
             }
 
-            BlockPos blockPos2 = generateRandomPosTowardDirection(pathfinderMob, i, bl, blockPos);
+            BlockPos blockPos2 = generateRandomPosTowardDirection(pathfinderMob, e, bl, blockPos);
             return blockPos2 == null ? null : movePosUpOutOfSolid(pathfinderMob, blockPos2);
         });
     }
@@ -56,8 +61,8 @@ public class LandRandomPos {
     }
 
     @Nullable
-    public static BlockPos generateRandomPosTowardDirection(PathfinderMob pathfinderMob, int i, boolean bl, BlockPos blockPos) {
-        BlockPos blockPos2 = RandomPos.generateRandomPosTowardDirection(pathfinderMob, i, pathfinderMob.getRandom(), blockPos);
+    public static BlockPos generateRandomPosTowardDirection(PathfinderMob pathfinderMob, double d, boolean bl, BlockPos blockPos) {
+        BlockPos blockPos2 = RandomPos.generateRandomPosTowardDirection(pathfinderMob, d, pathfinderMob.getRandom(), blockPos);
         return !GoalUtils.isOutsideLimits(blockPos2, pathfinderMob)
                 && !GoalUtils.isRestricted(bl, pathfinderMob, blockPos2)
                 && !GoalUtils.isNotStable(pathfinderMob.getNavigation(), blockPos2)

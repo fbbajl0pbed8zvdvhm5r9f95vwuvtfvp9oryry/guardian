@@ -133,8 +133,12 @@ public class TurtleEggBlock extends Block {
     }
 
     private boolean shouldUpdateHatchLevel(Level level) {
-        float f = level.getTimeOfDay(1.0F);
-        return f < 0.69 && f > 0.65 ? true : level.random.nextInt(500) == 0;
+        return isVeryEarlyMorning(level) || level.random.nextInt(500) == 0;
+    }
+
+    private static boolean isVeryEarlyMorning(Level level) {
+        long l = level.getDayTime() % 24000L;
+        return l > 21061L && l < 21905L;
     }
 
     @Override

@@ -171,7 +171,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
                                 r = this.font.width(string.substring(stringView3.beginIndex(), stringView2.endIndex()));
                             }
 
-                            guiGraphics.textHighlight(p + q, n, p + r, n + 9);
+                            guiGraphics.textHighlight(p + q, n, p + r, n + 9, true);
                         }
 
                         n += 9;

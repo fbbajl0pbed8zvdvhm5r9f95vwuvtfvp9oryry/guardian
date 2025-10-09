@@ -179,13 +179,11 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     @Override
     public void containerTick() {
         super.containerTick();
-        if (this.minecraft != null) {
-            LocalPlayer localPlayer = this.minecraft.player;
-            if (localPlayer != null) {
-                this.tryRefreshInvalidatedTabs(localPlayer.connection.enabledFeatures(), this.hasPermissions(localPlayer), localPlayer.level().registryAccess());
-                if (!localPlayer.hasInfiniteMaterials()) {
-                    this.minecraft.setScreen(new InventoryScreen(localPlayer));
-                }
+        LocalPlayer localPlayer = this.minecraft.player;
+        if (localPlayer != null) {
+            this.tryRefreshInvalidatedTabs(localPlayer.connection.enabledFeatures(), this.hasPermissions(localPlayer), localPlayer.level().registryAccess());
+            if (!localPlayer.hasInfiniteMaterials()) {
+                this.minecraft.setScreen(new InventoryScreen(localPlayer));
             }
         }
     }
@@ -334,6 +332,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             this.searchBox.setBordered(false);
             this.searchBox.setVisible(false);
             this.searchBox.setTextColor(-1);
+            this.searchBox.setInvertHighlightedTextColor(false);
             this.addWidget(this.searchBox);
             CreativeModeTab creativeModeTab = selectedTab;
             selectedTab = CreativeModeTabs.getDefaultTab();
@@ -350,10 +349,10 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     }
 
     @Override
-    public void resize(Minecraft minecraft, int i, int j) {
+    public void resize(int i, int j) {
         int k = this.menu.getRowIndexForScroll(this.scrollOffs);
         String string = this.searchBox.getValue();
-        this.init(minecraft, i, j);
+        this.init(i, j);
         this.searchBox.setValue(string);
         if (!this.searchBox.getValue().isEmpty()) {
             this.refreshSearchResults();
@@ -669,9 +668,8 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.effects.renderEffects(guiGraphics, i, j);
+        this.effects.render(guiGraphics, i, j);
         super.render(guiGraphics, i, j, f);
-        this.effects.renderTooltip(guiGraphics, i, j);
 
         for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
             if (this.checkTabHovering(guiGraphics, creativeModeTab, i, j)) {

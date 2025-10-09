@@ -38,7 +38,7 @@ public class WorkAtPoi extends Behavior<Villager> {
         brain.getMemory(MemoryModuleType.JOB_SITE).ifPresent(globalPos -> brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(globalPos.pos())));
         villager.playWorkSound();
         this.useWorkstation(serverLevel, villager);
-        if (villager.shouldRestock()) {
+        if (villager.shouldRestock(serverLevel)) {
             villager.restock();
         }
     }

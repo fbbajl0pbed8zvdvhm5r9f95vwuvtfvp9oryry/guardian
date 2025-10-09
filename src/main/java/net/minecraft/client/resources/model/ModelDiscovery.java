@@ -236,7 +236,7 @@ public class ModelDiscovery {
 
         @Override
         public QuadCollection bakeTopGeometry(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState) {
-            return modelState == BlockModelRotation.X0_Y0
+            return modelState == BlockModelRotation.IDENTITY
                 ? this.bakeDefaultState(textureSlots, modelBaker, modelState)
                 : this.modelBakeCache.computeIfAbsent(modelState, modelStatex -> {
                     UnbakedGeometry unbakedGeometry = this.getTopGeometry();

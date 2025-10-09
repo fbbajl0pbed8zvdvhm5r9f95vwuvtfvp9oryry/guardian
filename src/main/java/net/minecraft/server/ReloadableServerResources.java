@@ -12,6 +12,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleReloadInstance;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.Unit;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -33,14 +34,14 @@ public class ReloadableServerResources {
         FeatureFlagSet featureFlagSet,
         Commands.CommandSelection commandSelection,
         List<Registry.PendingTags<?>> list,
-        int i
+        PermissionSet permissionSet
     ) {
         this.fullRegistryHolder = new ReloadableServerRegistries.Holder(layeredRegistryAccess.compositeAccess());
         this.postponedTags = list;
         this.recipes = new RecipeManager(provider);
         this.commands = new Commands(commandSelection, CommandBuildContext.simple(provider, featureFlagSet));
         this.advancements = new ServerAdvancementManager(provider);
-        this.functionLibrary = new ServerFunctionLibrary(i, this.commands.getDispatcher());
+        this.functionLibrary = new ServerFunctionLibrary(permissionSet, this.commands.getDispatcher());
     }
 
     public ServerFunctionLibrary getFunctionLibrary() {
@@ -73,7 +74,7 @@ public class ReloadableServerResources {
         List<Registry.PendingTags<?>> list,
         FeatureFlagSet featureFlagSet,
         Commands.CommandSelection commandSelection,
-        int i,
+        PermissionSet permissionSet,
         Executor executor,
         Executor executor2
     ) {
@@ -81,7 +82,7 @@ public class ReloadableServerResources {
             .thenCompose(
                 loadResult -> {
                     ReloadableServerResources reloadableServerResources = new ReloadableServerResources(
-                        loadResult.layers(), loadResult.lookupWithUpdatedTags(), featureFlagSet, commandSelection, list, i
+                        loadResult.layers(), loadResult.lookupWithUpdatedTags(), featureFlagSet, commandSelection, list, permissionSet
                     );
                     return SimpleReloadInstance.create(
                             resourceManager, reloadableServerResources.listeners(), executor, executor2, DATA_RELOAD_INITIAL_TASK, LOGGER.isDebugEnabled()

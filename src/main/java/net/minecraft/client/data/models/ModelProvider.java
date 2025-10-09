@@ -99,8 +99,8 @@ public class ModelProvider implements DataProvider {
         private final Map<Item, Item> copies = new HashMap<>();
 
         @Override
-        public void accept(Item item, ItemModel.Unbaked unbaked) {
-            this.register(item, new ClientItem(unbaked, ClientItem.Properties.DEFAULT));
+        public void accept(Item item, ItemModel.Unbaked unbaked, ClientItem.Properties properties) {
+            this.register(item, new ClientItem(unbaked, properties));
         }
 
         private void register(Item item, ClientItem clientItem) {

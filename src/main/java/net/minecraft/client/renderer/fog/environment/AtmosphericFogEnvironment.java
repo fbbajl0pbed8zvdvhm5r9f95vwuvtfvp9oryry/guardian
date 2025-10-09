@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.fog.environment;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -22,7 +23,8 @@ public class AtmosphericFogEnvironment extends AirBasedFogEnvironment {
     private float rainFogMultiplier;
 
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+    public void setupFog(FogData fogData, Camera camera, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+        BlockPos blockPos = camera.blockPosition();
         Biome biome = clientLevel.getBiome(blockPos).value();
         float g = deltaTracker.getGameTimeDeltaTicks();
         boolean bl = biome.hasPrecipitation();

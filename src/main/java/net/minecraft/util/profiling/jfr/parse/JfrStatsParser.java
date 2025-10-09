@@ -1,13 +1,13 @@
 package net.minecraft.util.profiling.jfr.parse;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +22,7 @@ import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
 import net.minecraft.util.profiling.jfr.stats.ChunkIdentification;
 import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
 import net.minecraft.util.profiling.jfr.stats.FileIOStat;
+import net.minecraft.util.profiling.jfr.stats.FpsStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
 import net.minecraft.util.profiling.jfr.stats.IoSummary;
 import net.minecraft.util.profiling.jfr.stats.PacketIdentification;
@@ -32,20 +33,21 @@ import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 public class JfrStatsParser {
     private Instant recordingStarted = Instant.EPOCH;
     private Instant recordingEnded = Instant.EPOCH;
-    private final List<ChunkGenStat> chunkGenStats = Lists.newArrayList();
-    private final List<StructureGenStat> structureGenStats = Lists.newArrayList();
-    private final List<CpuLoadStat> cpuLoadStat = Lists.newArrayList();
-    private final Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> receivedPackets = Maps.newHashMap();
-    private final Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> sentPackets = Maps.newHashMap();
-    private final Map<ChunkIdentification, JfrStatsParser.MutableCountAndSize> readChunks = Maps.newHashMap();
-    private final Map<ChunkIdentification, JfrStatsParser.MutableCountAndSize> writtenChunks = Maps.newHashMap();
-    private final List<FileIOStat> fileWrites = Lists.newArrayList();
-    private final List<FileIOStat> fileReads = Lists.newArrayList();
+    private final List<ChunkGenStat> chunkGenStats = new ArrayList<>();
+    private final List<StructureGenStat> structureGenStats = new ArrayList<>();
+    private final List<CpuLoadStat> cpuLoadStat = new ArrayList<>();
+    private final Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> receivedPackets = new HashMap<>();
+    private final Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> sentPackets = new HashMap<>();
+    private final Map<ChunkIdentification, JfrStatsParser.MutableCountAndSize> readChunks = new HashMap<>();
+    private final Map<ChunkIdentification, JfrStatsParser.MutableCountAndSize> writtenChunks = new HashMap<>();
+    private final List<FileIOStat> fileWrites = new ArrayList<>();
+    private final List<FileIOStat> fileReads = new ArrayList<>();
     private int garbageCollections;
     private Duration gcTotalDuration = Duration.ZERO;
-    private final List<GcHeapStat> gcHeapStats = Lists.newArrayList();
-    private final List<ThreadAllocationStat> threadAllocationStats = Lists.newArrayList();
-    private final List<TickTimeStat> tickTimes = Lists.newArrayList();
+    private final List<GcHeapStat> gcHeapStats = new ArrayList<>();
+    private final List<ThreadAllocationStat> threadAllocationStats = new ArrayList<>();
+    private final List<FpsStat> fps = new ArrayList<>();
+    private final List<TickTimeStat> serverTickTimes = new ArrayList<>();
     @Nullable
     private Duration worldCreationDuration = null;
 
@@ -87,7 +89,8 @@ public class JfrStatsParser {
             this.recordingEnded,
             duration,
             this.worldCreationDuration,
-            this.tickTimes,
+            this.fps,
+            this.serverTickTimes,
             this.cpuLoadStat,
             GcHeapStat.summary(duration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections),
             ThreadAllocationStat.summary(this.threadAllocationStats),
@@ -122,8 +125,11 @@ public class JfrStatsParser {
                 case "minecraft.LoadWorld":
                     this.worldCreationDuration = recordedEvent.getDuration();
                     break;
+                case "minecraft.ClientFps":
+                    this.fps.add(FpsStat.from(recordedEvent, "fps"));
+                    break;
                 case "minecraft.ServerTickTime":
-                    this.tickTimes.add(TickTimeStat.from(recordedEvent));
+                    this.serverTickTimes.add(TickTimeStat.from(recordedEvent));
                     break;
                 case "minecraft.PacketReceived":
                     this.incrementPacket(recordedEvent, recordedEvent.getInt("bytes"), this.receivedPackets);

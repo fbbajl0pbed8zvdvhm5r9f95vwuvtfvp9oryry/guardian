@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.inventory;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
@@ -42,6 +41,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         this.name.setCanLoseFocus(false);
         this.name.setTextColor(-1);
         this.name.setTextColorUneditable(-1);
+        this.name.setInvertHighlightedTextColor(false);
         this.name.setBordered(false);
         this.name.setMaxLength(50);
         this.name.setResponder(this::onNameChanged);
@@ -62,9 +62,9 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int i, int j) {
+    public void resize(int i, int j) {
         String string = this.name.getValue();
-        this.init(minecraft, i, j);
+        this.init(i, j);
         this.name.setValue(string);
     }
 

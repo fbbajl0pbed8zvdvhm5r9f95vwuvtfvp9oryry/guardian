@@ -28,7 +28,7 @@ public class Stat<T> extends ObjectiveCriteria {
         return locationToKey(BuiltInRegistries.STAT_TYPE.getKey(statType)) + ":" + locationToKey(statType.getRegistry().getKey(object));
     }
 
-    private static <T> String locationToKey(@Nullable ResourceLocation resourceLocation) {
+    private static String locationToKey(@Nullable ResourceLocation resourceLocation) {
         return resourceLocation.toString().replace(':', '.');
     }
 

@@ -2,16 +2,15 @@ package net.minecraft.client.renderer.fog.environment;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 @Environment(EnvType.CLIENT)
@@ -22,8 +21,8 @@ public class DarknessFogEnvironment extends MobEffectFogEnvironment {
     }
 
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
-        if (entity instanceof LivingEntity livingEntity) {
+    public void setupFog(FogData fogData, Camera camera, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+        if (camera.entity() instanceof LivingEntity livingEntity) {
             MobEffectInstance mobEffectInstance = livingEntity.getEffect(this.getMobEffect());
             if (mobEffectInstance != null) {
                 float g = Mth.lerp(mobEffectInstance.getBlendFactor(livingEntity, deltaTracker.getGameTimeDeltaPartialTick(false)), f, 15.0F);

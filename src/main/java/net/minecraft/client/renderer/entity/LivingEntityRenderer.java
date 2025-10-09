@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
@@ -15,7 +14,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.HitboxRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.CameraRenderState;
@@ -324,23 +322,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.deathTime = livingEntity.deathTime > 0 ? livingEntity.deathTime + f : 0.0F;
         Minecraft minecraft = Minecraft.getInstance();
         livingEntityRenderState.isInvisibleToPlayer = livingEntityRenderState.isInvisible && livingEntity.isInvisibleTo(minecraft.player);
-    }
-
-    protected void extractAdditionalHitboxes(T livingEntity, Builder<HitboxRenderState> builder, float f) {
-        AABB aABB = livingEntity.getBoundingBox();
-        float g = 0.01F;
-        HitboxRenderState hitboxRenderState = new HitboxRenderState(
-            aABB.minX - livingEntity.getX(),
-            livingEntity.getEyeHeight() - 0.01F,
-            aABB.minZ - livingEntity.getZ(),
-            aABB.maxX - livingEntity.getX(),
-            livingEntity.getEyeHeight() + 0.01F,
-            aABB.maxZ - livingEntity.getZ(),
-            1.0F,
-            0.0F,
-            0.0F
-        );
-        builder.add(hitboxRenderState);
     }
 
     private static float solveBodyRot(LivingEntity livingEntity, float f, float g) {

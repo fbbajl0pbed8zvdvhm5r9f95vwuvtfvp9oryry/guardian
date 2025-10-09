@@ -490,7 +490,7 @@ public class SoundEngine {
 
     public void updateSource(Camera camera) {
         if (this.loaded && camera.isInitialized()) {
-            ListenerTransform listenerTransform = new ListenerTransform(camera.getPosition(), new Vec3(camera.getLookVector()), new Vec3(camera.getUpVector()));
+            ListenerTransform listenerTransform = new ListenerTransform(camera.position(), new Vec3(camera.forwardVector()), new Vec3(camera.upVector()));
             this.executor.execute(() -> this.listener.setTransform(listenerTransform));
         }
     }

@@ -596,6 +596,10 @@ public class Mth {
         return f * f;
     }
 
+    public static float cube(float f) {
+        return f * f * f;
+    }
+
     public static double square(double d) {
         return d * d;
     }
@@ -715,10 +719,6 @@ public class Mth {
 
     public static int mulAndTruncate(Fraction fraction, int i) {
         return fraction.getNumerator() * i / fraction.getDenominator();
-    }
-
-    public static float easeInOutSine(float f) {
-        return -(cos((float) Math.PI * f) - 1.0F) / 2.0F;
     }
 
     static {

@@ -35,7 +35,7 @@ public class PerfCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("perf")
-                .requires(Commands.hasPermission(4))
+                .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
                 .then(Commands.literal("start").executes(commandContext -> startProfilingDedicatedServer(commandContext.getSource())))
                 .then(Commands.literal("stop").executes(commandContext -> stopProfilingDedicatedServer(commandContext.getSource())))
         );

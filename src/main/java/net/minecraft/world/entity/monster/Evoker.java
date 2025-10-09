@@ -243,7 +243,7 @@ public class Evoker extends SpellcasterIllager {
                 Vex vex = EntityType.VEX.create(Evoker.this.level(), EntitySpawnReason.MOB_SUMMONED);
                 if (vex != null) {
                     vex.snapTo(blockPos, 0.0F, 0.0F);
-                    vex.finalizeSpawn(serverLevel, Evoker.this.level().getCurrentDifficultyAt(blockPos), EntitySpawnReason.MOB_SUMMONED, null);
+                    vex.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(blockPos), EntitySpawnReason.MOB_SUMMONED, null);
                     vex.setOwner(Evoker.this);
                     vex.setBoundOrigin(blockPos);
                     vex.setLimitedLife(20 * (30 + Evoker.this.random.nextInt(90)));

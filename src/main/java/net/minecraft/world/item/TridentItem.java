@@ -54,7 +54,7 @@ public class TridentItem extends Item implements ProjectileItem {
 
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
-        return ItemUseAnimation.SPEAR;
+        return ItemUseAnimation.TRIDENT;
     }
 
     @Override

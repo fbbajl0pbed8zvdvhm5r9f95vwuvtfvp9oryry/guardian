@@ -55,7 +55,7 @@ public class StopSoundCommand {
             );
         }
 
-        commandDispatcher.register(Commands.literal("stopsound").requires(Commands.hasPermission(2)).then(requiredArgumentBuilder));
+        commandDispatcher.register(Commands.literal("stopsound").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(requiredArgumentBuilder));
     }
 
     private static int stopSound(

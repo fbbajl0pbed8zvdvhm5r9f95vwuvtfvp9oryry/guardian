@@ -154,6 +154,7 @@ public class EntityRenderers {
         register(EntityType.MINECART, context -> new MinecartRenderer(context, ModelLayers.MINECART));
         register(EntityType.MOOSHROOM, MushroomCowRenderer::new);
         register(EntityType.MULE, context -> new DonkeyRenderer<>(context, DonkeyRenderer.Type.MULE));
+        register(EntityType.NAUTILUS, context -> new NautilusRenderer<>(context, NautilusRenderer.Type.NAUTILUS));
         register(EntityType.OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_BOAT));
         register(EntityType.OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_CHEST_BOAT));
         register(EntityType.OCELOT, OcelotRenderer::new);
@@ -228,6 +229,7 @@ public class EntityRenderers {
         register(EntityType.ZOGLIN, ZoglinRenderer::new);
         register(EntityType.ZOMBIE, ZombieRenderer::new);
         register(EntityType.ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context, UndeadHorseRenderer.Type.ZOMBIE));
+        register(EntityType.ZOMBIE_NAUTILUS, context -> new NautilusRenderer<>(context, NautilusRenderer.Type.ZOMBIE_NAUTILUS));
         register(EntityType.ZOMBIE_VILLAGER, ZombieVillagerRenderer::new);
         register(
             EntityType.ZOMBIFIED_PIGLIN,

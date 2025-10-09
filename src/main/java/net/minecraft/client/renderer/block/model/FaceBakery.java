@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -24,7 +23,6 @@ public class FaceBakery {
     public static final int VERTEX_COUNT = 4;
     private static final int COLOR_INDEX = 3;
     public static final int UV_INDEX = 4;
-    private static final Vector3fc NO_RESCALE = new Vector3f(1.0F, 1.0F, 1.0F);
     private static final Vector3fc BLOCK_MIDDLE = new Vector3f(0.5F, 0.5F, 0.5F);
 
     @VisibleForTesting
@@ -131,8 +129,14 @@ public class FaceBakery {
     ) {
         FaceInfo.VertexInfo vertexInfo = faceInfo.getVertexInfo(i);
         Vector3f vector3f = new Vector3f(fs[vertexInfo.xFace], fs[vertexInfo.yFace], fs[vertexInfo.zFace]);
-        applyElementRotation(vector3f, blockElementRotation);
-        applyModelRotation(vector3f, transformation);
+        if (blockElementRotation != null) {
+            rotateVertexBy(vector3f, blockElementRotation.origin(), blockElementRotation.transform());
+        }
+
+        if (transformation != Transformation.identity()) {
+            rotateVertexBy(vector3f, BLOCK_MIDDLE, transformation.getMatrix());
+        }
+
         float f = BlockElementFace.getU(uVs, quadrant, i);
         float g = BlockElementFace.getV(uVs, quadrant, i);
         float j;
@@ -167,40 +171,9 @@ public class FaceBakery {
         is[j + 4 + 1] = Float.floatToRawIntBits(textureAtlasSprite.getV(g));
     }
 
-    private static void applyElementRotation(Vector3f vector3f, @Nullable BlockElementRotation blockElementRotation) {
-        if (blockElementRotation != null) {
-            Vector3fc vector3fc = blockElementRotation.axis().getPositive().getUnitVec3f();
-            Matrix4fc matrix4fc = new Matrix4f().rotation(blockElementRotation.angle() * (float) (Math.PI / 180.0), vector3fc);
-            Vector3fc vector3fc2 = blockElementRotation.rescale() ? computeRescale(blockElementRotation) : NO_RESCALE;
-            rotateVertexBy(vector3f, blockElementRotation.origin(), matrix4fc, vector3fc2);
-        }
-    }
-
-    private static Vector3fc computeRescale(BlockElementRotation blockElementRotation) {
-        if (blockElementRotation.angle() == 0.0F) {
-            return NO_RESCALE;
-        }
-
-        float f = Math.abs(blockElementRotation.angle());
-        float g = 1.0F / Mth.cos(f * (float) (Math.PI / 180.0));
-
-        return switch (blockElementRotation.axis()) {
-            case X -> new Vector3f(1.0F, g, g);
-            case Y -> new Vector3f(g, 1.0F, g);
-            case Z -> new Vector3f(g, g, 1.0F);
-        };
-    }
-
-    private static void applyModelRotation(Vector3f vector3f, Transformation transformation) {
-        if (transformation != Transformation.identity()) {
-            rotateVertexBy(vector3f, BLOCK_MIDDLE, transformation.getMatrix(), NO_RESCALE);
-        }
-    }
-
-    private static void rotateVertexBy(Vector3f vector3f, Vector3fc vector3fc, Matrix4fc matrix4fc, Vector3fc vector3fc2) {
+    private static void rotateVertexBy(Vector3f vector3f, Vector3fc vector3fc, Matrix4fc matrix4fc) {
         vector3f.sub(vector3fc);
         matrix4fc.transformPosition(vector3f);
-        vector3f.mul(vector3fc2);
         vector3f.add(vector3fc);
     }
 

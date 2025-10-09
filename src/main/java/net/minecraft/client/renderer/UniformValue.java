@@ -9,10 +9,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import org.joml.Matrix4fc;
-import org.joml.Vector2f;
-import org.joml.Vector3f;
-import org.joml.Vector3i;
-import org.joml.Vector4f;
+import org.joml.Vector2fc;
+import org.joml.Vector3fc;
+import org.joml.Vector3ic;
+import org.joml.Vector4fc;
 
 @Environment(EnvType.CLIENT)
 public interface UniformValue {
@@ -45,7 +45,7 @@ public interface UniformValue {
     }
 
     @Environment(EnvType.CLIENT)
-    record IVec3Uniform(Vector3i value) implements UniformValue {
+    record IVec3Uniform(Vector3ic value) implements UniformValue {
         public static final Codec<UniformValue.IVec3Uniform> CODEC = ExtraCodecs.VECTOR3I
             .xmap(UniformValue.IVec3Uniform::new, UniformValue.IVec3Uniform::value);
 
@@ -132,7 +132,7 @@ public interface UniformValue {
     }
 
     @Environment(EnvType.CLIENT)
-    record Vec2Uniform(Vector2f value) implements UniformValue {
+    record Vec2Uniform(Vector2fc value) implements UniformValue {
         public static final Codec<UniformValue.Vec2Uniform> CODEC = ExtraCodecs.VECTOR2F.xmap(UniformValue.Vec2Uniform::new, UniformValue.Vec2Uniform::value);
 
         @Override
@@ -152,7 +152,7 @@ public interface UniformValue {
     }
 
     @Environment(EnvType.CLIENT)
-    record Vec3Uniform(Vector3f value) implements UniformValue {
+    record Vec3Uniform(Vector3fc value) implements UniformValue {
         public static final Codec<UniformValue.Vec3Uniform> CODEC = ExtraCodecs.VECTOR3F.xmap(UniformValue.Vec3Uniform::new, UniformValue.Vec3Uniform::value);
 
         @Override
@@ -172,7 +172,7 @@ public interface UniformValue {
     }
 
     @Environment(EnvType.CLIENT)
-    record Vec4Uniform(Vector4f value) implements UniformValue {
+    record Vec4Uniform(Vector4fc value) implements UniformValue {
         public static final Codec<UniformValue.Vec4Uniform> CODEC = ExtraCodecs.VECTOR4F.xmap(UniformValue.Vec4Uniform::new, UniformValue.Vec4Uniform::value);
 
         @Override

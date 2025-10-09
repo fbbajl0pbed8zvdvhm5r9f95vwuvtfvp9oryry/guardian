@@ -41,7 +41,7 @@ public class CompassAngleState extends NeedleDirectionHelper {
     }
 
     @Override
-    protected float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, @Nullable ItemOwner itemOwner) {
+    protected float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, ItemOwner itemOwner) {
         GlobalPos globalPos = this.compassTarget.get(clientLevel, itemStack, itemOwner);
         long l = clientLevel.getGameTime();
         return !isValidCompassTargetPos(itemOwner, globalPos)
@@ -75,9 +75,8 @@ public class CompassAngleState extends NeedleDirectionHelper {
         return Mth.positiveModulo(h, 1.0F);
     }
 
-    private static boolean isValidCompassTargetPos(@Nullable ItemOwner itemOwner, @Nullable GlobalPos globalPos) {
+    private static boolean isValidCompassTargetPos(ItemOwner itemOwner, @Nullable GlobalPos globalPos) {
         return globalPos != null
-            && itemOwner != null
             && globalPos.dimension() == itemOwner.level().dimension()
             && !(globalPos.pos().distToCenterSqr(itemOwner.position()) < 1.0E-5F);
     }

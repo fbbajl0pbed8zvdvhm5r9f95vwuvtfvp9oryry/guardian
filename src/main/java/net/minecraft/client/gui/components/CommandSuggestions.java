@@ -3,6 +3,7 @@ package net.minecraft.client.gui.components;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.ParseResults;
@@ -499,6 +500,10 @@ public class CommandSuggestions {
                 if (message != null) {
                     guiGraphics.setTooltipForNextFrame(CommandSuggestions.this.font, ComponentUtils.fromMessage(message), i, j);
                 }
+            }
+
+            if (this.rect.contains(i, j)) {
+                guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
             }
         }
 

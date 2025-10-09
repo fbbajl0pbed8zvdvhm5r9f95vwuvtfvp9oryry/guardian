@@ -123,7 +123,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private int villagerXp = 0;
     private long lastRestockGameTime = 0L;
     private int numberOfRestocksToday = 0;
-    private long lastRestockCheckDayTime;
+    private long lastRestockCheckDay;
     private boolean assignProfessionWhenSpawned = false;
     private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
         MemoryModuleType.HOME,
@@ -282,7 +282,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             this.updateMerchantTimer--;
             if (this.updateMerchantTimer <= 0) {
                 if (this.increaseProfessionLevelOnUpdate) {
-                    this.increaseMerchantCareer();
+                    this.increaseMerchantCareer(serverLevel);
                     this.increaseProfessionLevelOnUpdate = false;
                 }
 
@@ -434,18 +434,13 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return this.numberOfRestocksToday == 0 || this.numberOfRestocksToday < 2 && this.level().getGameTime() > this.lastRestockGameTime + 2400L;
     }
 
-    public boolean shouldRestock() {
+    public boolean shouldRestock(ServerLevel serverLevel) {
         long l = this.lastRestockGameTime + 12000L;
         long m = this.level().getGameTime();
         boolean bl = m > l;
-        long n = this.level().getDayTime();
-        if (this.lastRestockCheckDayTime > 0L) {
-            long o = this.lastRestockCheckDayTime / 24000L;
-            long p = n / 24000L;
-            bl |= p > o;
-        }
-
-        this.lastRestockCheckDayTime = n;
+        long n = serverLevel.getDayCount();
+        bl |= this.lastRestockCheckDay > 0L && n > this.lastRestockCheckDay;
+        this.lastRestockCheckDay = n;
         if (bl) {
             this.lastRestockGameTime = m;
             this.resetNumberOfRestocks();
@@ -713,9 +708,9 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return VillagerData.canLevelUp(i) && this.villagerXp >= VillagerData.getMaxXpPerLevel(i);
     }
 
-    private void increaseMerchantCareer() {
+    private void increaseMerchantCareer(ServerLevel serverLevel) {
         this.setVillagerData(this.getVillagerData().withLevel(this.getVillagerData().level() + 1));
-        this.updateTrades();
+        this.updateTrades(serverLevel);
     }
 
     @Override
@@ -830,7 +825,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     @Override
-    protected void updateTrades() {
+    protected void updateTrades(ServerLevel serverLevel) {
         VillagerData villagerData = this.getVillagerData();
         ResourceKey<VillagerProfession> resourceKey = villagerData.profession().unwrapKey().orElse(null);
         if (resourceKey != null) {
@@ -846,9 +841,9 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                 VillagerTrades.ItemListing[] itemListings = int2ObjectMap2.get(villagerData.level());
                 if (itemListings != null) {
                     MerchantOffers merchantOffers = this.getOffers();
-                    this.addOffersFromItemListings(merchantOffers, itemListings, 2);
+                    this.addOffersFromItemListings(serverLevel, merchantOffers, itemListings, 2);
                     if (SharedConstants.DEBUG_UNLOCK_ALL_TRADES && villagerData.level() < int2ObjectMap2.size()) {
-                        this.increaseMerchantCareer();
+                        this.increaseMerchantCareer(serverLevel);
                     }
                 }
             }

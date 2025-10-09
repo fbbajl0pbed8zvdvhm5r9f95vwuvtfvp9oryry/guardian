@@ -22,6 +22,7 @@ import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.FilteredText;
+import net.minecraft.server.permissions.Permissions;
 
 public class MessageArgument implements SignedArgument<MessageArgument.Message> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Hello world!", "foo", "@e", "Hello @p :)");
@@ -91,7 +92,7 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
 
     public record Message(String text, MessageArgument.Part[] parts) {
         Component resolveComponent(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-            return this.toComponent(commandSourceStack, EntitySelectorParser.allowSelectors(commandSourceStack));
+            return this.toComponent(commandSourceStack, commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS));
         }
 
         public Component toComponent(CommandSourceStack commandSourceStack, boolean bl) throws CommandSyntaxException {

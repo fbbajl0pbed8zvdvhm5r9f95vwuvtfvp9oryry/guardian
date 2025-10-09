@@ -7,6 +7,10 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -93,9 +97,13 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static final int UPDATE_SKIP_SHAPE_UPDATE_ON_WIRE = 128;
     public static final int UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS = 256;
     public static final int UPDATE_SKIP_ON_PLACE = 512;
+    @Block.UpdateFlags
     public static final int UPDATE_NONE = 260;
+    @Block.UpdateFlags
     public static final int UPDATE_ALL = 3;
+    @Block.UpdateFlags
     public static final int UPDATE_ALL_IMMEDIATE = 11;
+    @Block.UpdateFlags
     public static final int UPDATE_SKIP_ALL_SIDEEFFECTS = 816;
     public static final float INDESTRUCTIBLE = -1.0F;
     public static final float INSTANT = 0.0F;
@@ -210,11 +218,13 @@ public class Block extends BlockBehaviour implements ItemLike {
         return blockState2;
     }
 
-    public static void updateOrDestroy(BlockState blockState, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, int i) {
+    public static void updateOrDestroy(BlockState blockState, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, @Block.UpdateFlags int i) {
         updateOrDestroy(blockState, blockState2, levelAccessor, blockPos, i, 512);
     }
 
-    public static void updateOrDestroy(BlockState blockState, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, int i, int j) {
+    public static void updateOrDestroy(
+        BlockState blockState, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, @Block.UpdateFlags int i, int j
+    ) {
         if (blockState2 != blockState) {
             if (blockState2.isAir()) {
                 if (!levelAccessor.isClientSide()) {
@@ -603,6 +613,11 @@ public class Block extends BlockBehaviour implements ItemLike {
         public int hashCode() {
             return System.identityHashCode(this.first) * 31 + System.identityHashCode(this.second);
         }
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    public @interface UpdateFlags {
     }
 }
 

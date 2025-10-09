@@ -351,6 +351,7 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
     static final class PureMemory<E extends LivingEntity, F extends K1, Value> extends BehaviorBuilder<E, MemoryAccessor<F, Value>> {
         PureMemory(final MemoryCondition<F, Value> memoryCondition) {
             super(new BehaviorBuilder.TriggerWithResult<E, MemoryAccessor<F, Value>>() {
+                @Nullable
                 public MemoryAccessor<F, Value> tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
                     Brain<?> brain = livingEntity.getBrain();
                     Optional<Value> optional = brain.getMemoryInternal(memoryCondition.memory());

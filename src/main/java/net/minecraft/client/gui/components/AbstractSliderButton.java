@@ -26,10 +26,10 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     private static final ResourceLocation SLIDER_HANDLE_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider_handle_highlighted");
     protected static final int TEXT_MARGIN = 2;
     public static final int DEFAULT_HEIGHT = 20;
-    private static final int HANDLE_WIDTH = 8;
+    protected static final int HANDLE_WIDTH = 8;
     private static final int HANDLE_HALF_WIDTH = 4;
     protected double value;
-    private boolean canChangeValue;
+    protected boolean canChangeValue;
     private boolean dragging;
 
     public AbstractSliderButton(int i, int j, int k, int l, Component component, double d) {
@@ -131,7 +131,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         this.setValue((mouseButtonEvent.x() - (this.getX() + 4)) / (this.width - 8));
     }
 
-    private void setValue(double d) {
+    protected void setValue(double d) {
         double e = this.value;
         this.value = Mth.clamp(d, 0.0, 1.0);
         if (e != this.value) {

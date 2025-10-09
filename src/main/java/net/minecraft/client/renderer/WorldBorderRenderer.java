@@ -133,7 +133,6 @@ public class WorldBorderRenderer {
 
             TextureManager textureManager = Minecraft.getInstance().getTextureManager();
             AbstractTexture abstractTexture = textureManager.getTexture(FORCEFIELD_LOCATION);
-            abstractTexture.setUseMipmaps(false);
             RenderPipeline renderPipeline = RenderPipelines.WORLD_BORDER;
             RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
             RenderTarget renderTarget2 = Minecraft.getInstance().levelRenderer.getWeatherTarget();
@@ -153,8 +152,7 @@ public class WorldBorderRenderer {
                     RenderSystem.getModelViewMatrix(),
                     new Vector4f(i, j, k, (float)worldBorderRenderState.alpha),
                     new Vector3f((float)(this.lastMinX - f), (float)(-vec3.y), (float)(this.lastMinZ - g)),
-                    new Matrix4f().translation(l, l, 0.0F),
-                    0.0F
+                    new Matrix4f().translation(l, l, 0.0F)
                 );
 
             try (RenderPass renderPass = RenderSystem.getDevice()
@@ -164,7 +162,7 @@ public class WorldBorderRenderer {
                 RenderSystem.bindDefaultUniforms(renderPass);
                 renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                 renderPass.setIndexBuffer(gpuBuffer, this.indices.type());
-                renderPass.bindSampler("Sampler0", abstractTexture.getTextureView());
+                renderPass.bindTexture("Sampler0", abstractTexture.getTextureView(), abstractTexture.getSampler());
                 renderPass.setVertexBuffer(0, this.worldBorderBuffer);
                 ArrayList<RenderPass.Draw<WorldBorderRenderer>> arrayList = new ArrayList<>();
 

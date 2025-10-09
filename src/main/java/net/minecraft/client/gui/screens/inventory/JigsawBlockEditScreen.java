@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -127,9 +126,8 @@ public class JigsawBlockEditScreen extends Screen {
         this.addWidget(this.placementPriorityEdit);
         this.joint = this.jigsawEntity.getJoint();
         this.jointButton = this.addRenderableWidget(
-            CycleButton.builder(JigsawBlockEntity.JointType::getTranslatedName)
+            CycleButton.builder(JigsawBlockEntity.JointType::getTranslatedName, this.joint)
                 .withValues(JigsawBlockEntity.JointType.values())
-                .withInitialValue(this.joint)
                 .displayOnlyValue()
                 .create(this.width / 2 + 54, 160, 100, 20, JOINT_LABEL, (cycleButton, jointType) -> this.joint = jointType)
         );
@@ -196,7 +194,7 @@ public class JigsawBlockEditScreen extends Screen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int i, int j) {
+    public void resize(int i, int j) {
         String string = this.nameEdit.getValue();
         String string2 = this.targetEdit.getValue();
         String string3 = this.poolEdit.getValue();
@@ -205,7 +203,7 @@ public class JigsawBlockEditScreen extends Screen {
         String string6 = this.placementPriorityEdit.getValue();
         int k = this.levels;
         JigsawBlockEntity.JointType jointType = this.joint;
-        this.init(minecraft, i, j);
+        this.init(i, j);
         this.nameEdit.setValue(string);
         this.targetEdit.setValue(string2);
         this.poolEdit.setValue(string3);

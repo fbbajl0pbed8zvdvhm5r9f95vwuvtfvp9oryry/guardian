@@ -1,7 +1,5 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
@@ -15,10 +13,9 @@ public class GlTexture extends GpuTexture {
     protected final int id;
     private final Int2IntMap fboCache = new Int2IntOpenHashMap();
     protected boolean closed;
-    protected boolean modesDirty = true;
     private int views;
 
-    protected GlTexture(int i, String string, TextureFormat textureFormat, int j, int k, int l, int m, int n) {
+    protected GlTexture(@GpuTexture.Usage int i, String string, TextureFormat textureFormat, int j, int k, int l, int m, int n) {
         super(i, string, textureFormat, j, k, l, m);
         this.id = n;
     }
@@ -55,50 +52,8 @@ public class GlTexture extends GpuTexture {
         });
     }
 
-    public void flushModeChanges(int i) {
-        if (this.modesDirty) {
-            GlStateManager._texParameter(i, 10242, GlConst.toGl(this.addressModeU));
-            GlStateManager._texParameter(i, 10243, GlConst.toGl(this.addressModeV));
-            switch (this.minFilter) {
-                case NEAREST:
-                    GlStateManager._texParameter(i, 10241, this.useMipmaps ? 9986 : 9728);
-                    break;
-                case LINEAR:
-                    GlStateManager._texParameter(i, 10241, this.useMipmaps ? 9987 : 9729);
-            }
-
-            switch (this.magFilter) {
-                case NEAREST:
-                    GlStateManager._texParameter(i, 10240, 9728);
-                    break;
-                case LINEAR:
-                    GlStateManager._texParameter(i, 10240, 9729);
-            }
-
-            this.modesDirty = false;
-        }
-    }
-
     public int glId() {
         return this.id;
-    }
-
-    @Override
-    public void setAddressMode(AddressMode addressMode, AddressMode addressMode2) {
-        super.setAddressMode(addressMode, addressMode2);
-        this.modesDirty = true;
-    }
-
-    @Override
-    public void setTextureFilter(FilterMode filterMode, FilterMode filterMode2, boolean bl) {
-        super.setTextureFilter(filterMode, filterMode2, bl);
-        this.modesDirty = true;
-    }
-
-    @Override
-    public void setUseMipmaps(boolean bl) {
-        super.setUseMipmaps(bl);
-        this.modesDirty = true;
     }
 
     public void addViews() {

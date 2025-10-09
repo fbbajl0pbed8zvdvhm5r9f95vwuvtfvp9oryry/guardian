@@ -4,9 +4,9 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
@@ -48,6 +48,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.state.MapRenderState;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -94,7 +95,6 @@ public class GuiGraphics {
     private CursorType pendingCursor = CursorType.DEFAULT;
     @Nullable
     private Runnable deferredTooltip;
-    private final List<GuiGraphics.OutlineBox> deferredOutlines = new ArrayList<>();
 
     private GuiGraphics(Minecraft minecraft, Matrix3x2fStack matrix3x2fStack, GuiRenderState guiRenderState) {
         this.minecraft = minecraft;
@@ -207,8 +207,11 @@ public class GuiGraphics {
             );
     }
 
-    public void textHighlight(int i, int j, int k, int l) {
-        this.fill(RenderPipelines.GUI_INVERT, i, j, k, l, -1);
+    public void textHighlight(int i, int j, int k, int l, boolean bl) {
+        if (bl) {
+            this.fill(RenderPipelines.GUI_INVERT, i, j, k, l, -1);
+        }
+
         this.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
     }
 
@@ -275,8 +278,11 @@ public class GuiGraphics {
         this.drawString(font, component, i, j, l, true);
     }
 
-    public void submitOutline(int i, int j, int k, int l, int m) {
-        this.deferredOutlines.add(new GuiGraphics.OutlineBox(i, j, k, l, m));
+    public void renderOutline(int i, int j, int k, int l, int m) {
+        this.fill(i, j, i + k, j + 1, m);
+        this.fill(i, j + l - 1, i + k, j + l, m);
+        this.fill(i, j + 1, i + 1, j + l - 1, m);
+        this.fill(i + k - 1, j + 1, i + k, j + l - 1, m);
     }
 
     public void blitSprite(RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l) {
@@ -554,10 +560,12 @@ public class GuiGraphics {
     ) {
         if (k > 0 && l > 0) {
             if (o > 0 && p > 0) {
-                GpuTextureView gpuTextureView = this.minecraft.getTextureManager().getTexture(textureAtlasSprite.atlasLocation()).getTextureView();
+                AbstractTexture abstractTexture = this.minecraft.getTextureManager().getTexture(textureAtlasSprite.atlasLocation());
+                GpuTextureView gpuTextureView = abstractTexture.getTextureView();
                 this.submitTiledBlit(
                     renderPipeline,
                     gpuTextureView,
+                    abstractTexture.getSampler(),
                     o,
                     p,
                     i,
@@ -601,27 +609,65 @@ public class GuiGraphics {
     private void innerBlit(
         RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l, float f, float g, float h, float m, int n
     ) {
-        GpuTextureView gpuTextureView = this.minecraft.getTextureManager().getTexture(resourceLocation).getTextureView();
-        this.submitBlit(renderPipeline, gpuTextureView, i, k, j, l, f, g, h, m, n);
+        AbstractTexture abstractTexture = this.minecraft.getTextureManager().getTexture(resourceLocation);
+        this.submitBlit(renderPipeline, abstractTexture.getTextureView(), abstractTexture.getSampler(), i, k, j, l, f, g, h, m, n);
     }
 
-    private void submitBlit(RenderPipeline renderPipeline, GpuTextureView gpuTextureView, int i, int j, int k, int l, float f, float g, float h, float m, int n) {
+    private void submitBlit(
+        RenderPipeline renderPipeline,
+        GpuTextureView gpuTextureView,
+        GpuSampler gpuSampler,
+        int i,
+        int j,
+        int k,
+        int l,
+        float f,
+        float g,
+        float h,
+        float m,
+        int n
+    ) {
         this.guiRenderState
             .submitGuiElement(
                 new BlitRenderState(
-                    renderPipeline, TextureSetup.singleTexture(gpuTextureView), new Matrix3x2f(this.pose), i, j, k, l, f, g, h, m, n, this.scissorStack.peek()
+                    renderPipeline,
+                    TextureSetup.singleTexture(gpuTextureView, gpuSampler),
+                    new Matrix3x2f(this.pose),
+                    i,
+                    j,
+                    k,
+                    l,
+                    f,
+                    g,
+                    h,
+                    m,
+                    n,
+                    this.scissorStack.peek()
                 )
             );
     }
 
     private void submitTiledBlit(
-        RenderPipeline renderPipeline, GpuTextureView gpuTextureView, int i, int j, int k, int l, int m, int n, float f, float g, float h, float o, int p
+        RenderPipeline renderPipeline,
+        GpuTextureView gpuTextureView,
+        GpuSampler gpuSampler,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        int n,
+        float f,
+        float g,
+        float h,
+        float o,
+        int p
     ) {
         this.guiRenderState
             .submitGuiElement(
                 new TiledBlitRenderState(
                     renderPipeline,
-                    TextureSetup.singleTexture(gpuTextureView),
+                    TextureSetup.singleTexture(gpuTextureView, gpuSampler),
                     new Matrix3x2f(this.pose),
                     i,
                     j,
@@ -831,16 +877,6 @@ public class GuiGraphics {
     }
 
     public void renderDeferredElements() {
-        if (!this.deferredOutlines.isEmpty()) {
-            this.nextStratum();
-
-            for (GuiGraphics.OutlineBox outlineBox : this.deferredOutlines) {
-                outlineBox.render(this);
-            }
-
-            this.deferredOutlines.clear();
-        }
-
         if (this.deferredTooltip != null) {
             this.nextStratum();
             this.deferredTooltip.run();
@@ -904,8 +940,10 @@ public class GuiGraphics {
     public void submitMapRenderState(MapRenderState mapRenderState) {
         Minecraft minecraft = Minecraft.getInstance();
         TextureManager textureManager = minecraft.getTextureManager();
-        GpuTextureView gpuTextureView = textureManager.getTexture(mapRenderState.texture).getTextureView();
-        this.submitBlit(RenderPipelines.GUI_TEXTURED, gpuTextureView, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
+        AbstractTexture abstractTexture = textureManager.getTexture(mapRenderState.texture);
+        this.submitBlit(
+            RenderPipelines.GUI_TEXTURED, abstractTexture.getTextureView(), abstractTexture.getSampler(), 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1
+        );
 
         for (MapRenderState.MapDecorationRenderState mapDecorationRenderState : mapRenderState.decorations) {
             if (mapDecorationRenderState.renderOnFrame) {
@@ -916,10 +954,11 @@ public class GuiGraphics {
                 this.pose.translate(-0.125F, 0.125F);
                 TextureAtlasSprite textureAtlasSprite = mapDecorationRenderState.atlasSprite;
                 if (textureAtlasSprite != null) {
-                    GpuTextureView gpuTextureView2 = textureManager.getTexture(textureAtlasSprite.atlasLocation()).getTextureView();
+                    AbstractTexture abstractTexture2 = textureManager.getTexture(textureAtlasSprite.atlasLocation());
                     this.submitBlit(
                         RenderPipelines.GUI_TEXTURED,
-                        gpuTextureView2,
+                        abstractTexture2.getTextureView(),
+                        abstractTexture2.getSampler(),
                         -1,
                         -1,
                         1,
@@ -1006,16 +1045,6 @@ public class GuiGraphics {
 
     public TextureAtlasSprite getSprite(Material material) {
         return this.materials.get(material);
-    }
-
-    @Environment(EnvType.CLIENT)
-    record OutlineBox(int x, int y, int width, int height, int color) {
-        public void render(GuiGraphics guiGraphics) {
-            guiGraphics.fill(this.x, this.y, this.x + this.width, this.y + 1, this.color);
-            guiGraphics.fill(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.color);
-            guiGraphics.fill(this.x, this.y + 1, this.x + 1, this.y + this.height - 1, this.color);
-            guiGraphics.fill(this.x + this.width - 1, this.y + 1, this.x + this.width, this.y + this.height - 1, this.color);
-        }
     }
 
     @Environment(EnvType.CLIENT)

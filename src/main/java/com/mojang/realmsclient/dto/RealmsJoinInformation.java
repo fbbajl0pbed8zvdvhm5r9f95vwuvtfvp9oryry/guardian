@@ -27,7 +27,7 @@ public record RealmsJoinInformation(
                 return realmsJoinInformation;
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsServerAddress: {}", exception.getMessage());
+            LOGGER.error("Could not parse RealmsServerAddress", exception);
             return EMPTY;
         }
     }

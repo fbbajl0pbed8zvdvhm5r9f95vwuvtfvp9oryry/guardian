@@ -43,6 +43,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MoveThroughVillageGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RemoveBlockGoal;
+import net.minecraft.world.entity.ai.goal.SpearUseGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -53,7 +54,6 @@ import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -111,7 +111,8 @@ public class Zombie extends Monster {
     }
 
     protected void addBehaviourGoals() {
-        this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
+        this.goalSelector.addGoal(2, new SpearUseGoal<>(this, 1.0, 1.0, 10.0F, 2.0F));
+        this.goalSelector.addGoal(3, new ZombieAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(6, new MoveThroughVillageGoal(this, 1.0, true, 4, this::canBreakDoors));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers(ZombifiedPiglin.class));
@@ -204,11 +205,11 @@ public class Zombie extends Monster {
 
     @Override
     public void tick() {
-        if (!this.level().isClientSide() && this.isAlive() && !this.isNoAi()) {
+        if (this.level() instanceof ServerLevel serverLevel && this.isAlive() && !this.isNoAi()) {
             if (this.isUnderWaterConverting()) {
                 this.conversionTime--;
                 if (this.conversionTime < 0) {
-                    this.doUnderWaterConversion();
+                    this.doUnderWaterConversion(serverLevel);
                 }
             } else if (this.convertsInWater()) {
                 if (this.isEyeInFluid(FluidTags.WATER)) {
@@ -225,51 +226,23 @@ public class Zombie extends Monster {
         super.tick();
     }
 
-    @Override
-    public void aiStep() {
-        if (this.isAlive()) {
-            boolean bl = this.isSunSensitive() && this.isSunBurnTick();
-            if (bl) {
-                ItemStack itemStack = this.getItemBySlot(EquipmentSlot.HEAD);
-                if (!itemStack.isEmpty()) {
-                    if (itemStack.isDamageableItem()) {
-                        Item item = itemStack.getItem();
-                        itemStack.setDamageValue(itemStack.getDamageValue() + this.random.nextInt(2));
-                        if (itemStack.getDamageValue() >= itemStack.getMaxDamage()) {
-                            this.onEquippedItemBroken(item, EquipmentSlot.HEAD);
-                            this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-                        }
-                    }
-
-                    bl = false;
-                }
-
-                if (bl) {
-                    this.igniteForSeconds(8.0F);
-                }
-            }
-        }
-
-        super.aiStep();
-    }
-
     private void startUnderWaterConversion(int i) {
         this.conversionTime = i;
         this.getEntityData().set(DATA_DROWNED_CONVERSION_ID, true);
     }
 
-    protected void doUnderWaterConversion() {
-        this.convertToZombieType(EntityType.DROWNED);
+    protected void doUnderWaterConversion(ServerLevel serverLevel) {
+        this.convertToZombieType(serverLevel, EntityType.DROWNED);
         if (!this.isSilent()) {
-            this.level().levelEvent(null, 1040, this.blockPosition(), 0);
+            serverLevel.levelEvent(null, 1040, this.blockPosition(), 0);
         }
     }
 
-    protected void convertToZombieType(EntityType<? extends Zombie> entityType) {
+    protected void convertToZombieType(ServerLevel serverLevel, EntityType<? extends Zombie> entityType) {
         this.convertTo(
             entityType,
             ConversionParams.single(this, true, true),
-            zombie -> zombie.handleAttributes(zombie.level().getCurrentDifficultyAt(zombie.blockPosition()).getSpecialMultiplier())
+            zombie -> zombie.handleAttributes(serverLevel.getCurrentDifficultyAt(zombie.blockPosition()).getSpecialMultiplier())
         );
     }
 
@@ -361,7 +334,7 @@ public class Zombie extends Monster {
     public boolean doHurtTarget(ServerLevel serverLevel, Entity entity) {
         boolean bl = super.doHurtTarget(serverLevel, entity);
         if (bl) {
-            float f = this.level().getCurrentDifficultyAt(this.blockPosition()).getEffectiveDifficulty();
+            float f = serverLevel.getCurrentDifficultyAt(this.blockPosition()).getEffectiveDifficulty();
             if (this.getMainHandItem().isEmpty() && this.isOnFire() && this.random.nextFloat() < f * 0.3F) {
                 entity.igniteForSeconds(2 * (int)f);
             }
@@ -407,9 +380,11 @@ public class Zombie extends Monster {
     protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
         super.populateDefaultEquipmentSlots(randomSource, difficultyInstance);
         if (randomSource.nextFloat() < (this.level().getDifficulty() == Difficulty.HARD ? 0.05F : 0.01F)) {
-            int i = randomSource.nextInt(3);
+            int i = randomSource.nextInt(6);
             if (i == 0) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+            } else if (i == 1) {
+                this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
             } else {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SHOVEL));
             }

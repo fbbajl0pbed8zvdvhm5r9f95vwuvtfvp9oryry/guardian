@@ -158,6 +158,10 @@ public class GameTestHelper {
     }
 
     public <E extends Entity> E spawn(EntityType<E> entityType, Vec3 vec3) {
+        return this.spawn(entityType, vec3, null);
+    }
+
+    public <E extends Entity> E spawn(EntityType<E> entityType, Vec3 vec3, @Nullable EntitySpawnReason entitySpawnReason) {
         ServerLevel serverLevel = this.getLevel();
         E entity = entityType.create(serverLevel, EntitySpawnReason.STRUCTURE);
         if (entity == null) {
@@ -173,8 +177,16 @@ public class GameTestHelper {
         entity.snapTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
         entity.setYBodyRot(f);
         entity.setYHeadRot(f);
-        serverLevel.addFreshEntity(entity);
+        if (entitySpawnReason != null && entity instanceof Mob mob2) {
+            mob2.finalizeSpawn(this.getLevel(), this.getLevel().getCurrentDifficultyAt(mob2.blockPosition()), entitySpawnReason, null);
+        }
+
+        serverLevel.addFreshEntityWithPassengers(entity);
         return entity;
+    }
+
+    public <E extends Mob> E spawn(EntityType<E> entityType, int i, int j, int k, EntitySpawnReason entitySpawnReason) {
+        return this.spawn(entityType, new Vec3(i, j, k), entitySpawnReason);
     }
 
     public void hurt(Entity entity, DamageSource damageSource, float f) {
@@ -392,14 +404,6 @@ public class GameTestHelper {
         }
 
         this.getLevel().setBlock(this.absolutePos(blockPos), blockState2, 3);
-    }
-
-    public void setNight() {
-        this.setDayTime(13000);
-    }
-
-    public void setDayTime(int i) {
-        this.getLevel().setDayTime(i);
     }
 
     public void assertBlockPresent(Block block, int i, int j, int k) {
@@ -961,6 +965,10 @@ public class GameTestHelper {
         }
     }
 
+    public void assertTrue(boolean bl, String string) {
+        this.assertTrue(bl, Component.literal(string));
+    }
+
     public <N> void assertValueEqual(N object, N object2, Component component) {
         if (!object.equals(object2)) {
             throw this.assertionException("test.error.value_not_equal", component, object, object2);
@@ -969,6 +977,10 @@ public class GameTestHelper {
 
     public void assertFalse(boolean bl, Component component) {
         this.assertTrue(!bl, component);
+    }
+
+    public void assertFalse(boolean bl, String string) {
+        this.assertFalse(bl, Component.literal(string));
     }
 
     public long getTick() {

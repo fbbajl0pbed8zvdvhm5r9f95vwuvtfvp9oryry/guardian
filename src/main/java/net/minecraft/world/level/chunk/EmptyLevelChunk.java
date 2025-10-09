@@ -7,6 +7,7 @@ import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +29,7 @@ public class EmptyLevelChunk extends LevelChunk {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, int i) {
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
         return null;
     }
 

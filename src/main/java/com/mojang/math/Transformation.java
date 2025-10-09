@@ -11,7 +11,9 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 public final class Transformation {
     private final Matrix4fc matrix;
@@ -29,13 +31,13 @@ public final class Transformation {
     );
     private boolean decomposed;
     @Nullable
-    private Vector3f translation;
+    private Vector3fc translation;
     @Nullable
-    private Quaternionf leftRotation;
+    private Quaternionfc leftRotation;
     @Nullable
-    private Vector3f scale;
+    private Vector3fc scale;
     @Nullable
-    private Quaternionf rightRotation;
+    private Quaternionfc rightRotation;
     private static final Transformation IDENTITY = Util.make(() -> {
         Transformation transformation = new Transformation(new Matrix4f());
         transformation.translation = new Vector3f();
@@ -54,12 +56,14 @@ public final class Transformation {
         }
     }
 
-    public Transformation(@Nullable Vector3f vector3f, @Nullable Quaternionf quaternionf, @Nullable Vector3f vector3f2, @Nullable Quaternionf quaternionf2) {
-        this.matrix = compose(vector3f, quaternionf, vector3f2, quaternionf2);
-        this.translation = vector3f != null ? vector3f : new Vector3f();
-        this.leftRotation = quaternionf != null ? quaternionf : new Quaternionf();
-        this.scale = vector3f2 != null ? vector3f2 : new Vector3f(1.0F, 1.0F, 1.0F);
-        this.rightRotation = quaternionf2 != null ? quaternionf2 : new Quaternionf();
+    public Transformation(
+        @Nullable Vector3fc vector3fc, @Nullable Quaternionfc quaternionfc, @Nullable Vector3fc vector3fc2, @Nullable Quaternionfc quaternionfc2
+    ) {
+        this.matrix = compose(vector3fc, quaternionfc, vector3fc2, quaternionfc2);
+        this.translation = vector3fc != null ? vector3fc : new Vector3f();
+        this.leftRotation = quaternionfc != null ? quaternionfc : new Quaternionf();
+        this.scale = vector3fc2 != null ? vector3fc2 : new Vector3f(1.0F, 1.0F, 1.0F);
+        this.rightRotation = quaternionfc2 != null ? quaternionfc2 : new Quaternionf();
         this.decomposed = true;
     }
 
@@ -96,23 +100,23 @@ public final class Transformation {
     }
 
     private static Matrix4f compose(
-        @Nullable Vector3f vector3f, @Nullable Quaternionf quaternionf, @Nullable Vector3f vector3f2, @Nullable Quaternionf quaternionf2
+        @Nullable Vector3fc vector3fc, @Nullable Quaternionfc quaternionfc, @Nullable Vector3fc vector3fc2, @Nullable Quaternionfc quaternionfc2
     ) {
         Matrix4f matrix4f = new Matrix4f();
-        if (vector3f != null) {
-            matrix4f.translation(vector3f);
+        if (vector3fc != null) {
+            matrix4f.translation(vector3fc);
         }
 
-        if (quaternionf != null) {
-            matrix4f.rotate(quaternionf);
+        if (quaternionfc != null) {
+            matrix4f.rotate(quaternionfc);
         }
 
-        if (vector3f2 != null) {
-            matrix4f.scale(vector3f2);
+        if (vector3fc2 != null) {
+            matrix4f.scale(vector3fc2);
         }
 
-        if (quaternionf2 != null) {
-            matrix4f.rotate(quaternionf2);
+        if (quaternionfc2 != null) {
+            matrix4f.rotate(quaternionfc2);
         }
 
         return matrix4f;
@@ -126,24 +130,24 @@ public final class Transformation {
         return new Matrix4f(this.matrix);
     }
 
-    public Vector3f getTranslation() {
+    public Vector3fc getTranslation() {
         this.ensureDecomposed();
-        return new Vector3f(this.translation);
+        return this.translation;
     }
 
-    public Quaternionf getLeftRotation() {
+    public Quaternionfc getLeftRotation() {
         this.ensureDecomposed();
-        return new Quaternionf(this.leftRotation);
+        return this.leftRotation;
     }
 
-    public Vector3f getScale() {
+    public Vector3fc getScale() {
         this.ensureDecomposed();
-        return new Vector3f(this.scale);
+        return this.scale;
     }
 
-    public Quaternionf getRightRotation() {
+    public Quaternionfc getRightRotation() {
         this.ensureDecomposed();
-        return new Quaternionf(this.rightRotation);
+        return this.rightRotation;
     }
 
     @Override
@@ -164,15 +168,12 @@ public final class Transformation {
     }
 
     public Transformation slerp(Transformation transformation, float f) {
-        Vector3f vector3f = this.getTranslation();
-        Quaternionf quaternionf = this.getLeftRotation();
-        Vector3f vector3f2 = this.getScale();
-        Quaternionf quaternionf2 = this.getRightRotation();
-        vector3f.lerp(transformation.getTranslation(), f);
-        quaternionf.slerp(transformation.getLeftRotation(), f);
-        vector3f2.lerp(transformation.getScale(), f);
-        quaternionf2.slerp(transformation.getRightRotation(), f);
-        return new Transformation(vector3f, quaternionf, vector3f2, quaternionf2);
+        return new Transformation(
+            this.getTranslation().lerp(transformation.getTranslation(), f, new Vector3f()),
+            this.getLeftRotation().slerp(transformation.getLeftRotation(), f, new Quaternionf()),
+            this.getScale().lerp(transformation.getScale(), f, new Vector3f()),
+            this.getRightRotation().slerp(transformation.getRightRotation(), f, new Quaternionf())
+        );
     }
 }
 

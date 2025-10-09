@@ -19,6 +19,7 @@ import net.minecraft.util.EncoderCache;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Unit;
 import net.minecraft.world.LockCode;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.entity.animal.ChickenVariant;
@@ -63,19 +64,23 @@ import net.minecraft.world.item.component.InstrumentComponent;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.KineticWeapon;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.world.item.component.MapItemColor;
 import net.minecraft.world.item.component.MapPostProcessing;
 import net.minecraft.world.item.component.OminousBottleAmplifier;
+import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.component.ProvidesTrimMaterial;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.component.SeededContainerLoot;
 import net.minecraft.world.item.component.SuspiciousStewEffects;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.component.UseCooldown;
+import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.component.WritableBookContent;
@@ -102,13 +107,24 @@ public class DataComponents {
         "max_damage", builder -> builder.persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT)
     );
     public static final DataComponentType<Integer> DAMAGE = register(
-        "damage", builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT)
+        "damage", builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).ignoreSwapAnimation().networkSynchronized(ByteBufCodecs.VAR_INT)
     );
     public static final DataComponentType<Unit> UNBREAKABLE = register(
         "unbreakable", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC)
     );
+    public static final DataComponentType<UseEffects> USE_EFFECTS = register(
+        "use_effects", builder -> builder.persistent(UseEffects.CODEC).networkSynchronized(UseEffects.STREAM_CODEC)
+    );
     public static final DataComponentType<Component> CUSTOM_NAME = register(
         "custom_name", builder -> builder.persistent(ComponentSerialization.CODEC).networkSynchronized(ComponentSerialization.STREAM_CODEC).cacheEncoding()
+    );
+    public static final DataComponentType<Float> MINIMUM_ATTACK_CHARGE = register(
+        "minimum_attack_charge", builder -> builder.persistent(ExtraCodecs.floatRange(0.0F, 1.0F)).networkSynchronized(ByteBufCodecs.FLOAT)
+    );
+    public static final DataComponentType<EitherHolder<DamageType>> DAMAGE_TYPE = register(
+        "damage_type",
+        builder -> builder.persistent(EitherHolder.codec(Registries.DAMAGE_TYPE, DamageType.CODEC))
+            .networkSynchronized(EitherHolder.streamCodec(Registries.DAMAGE_TYPE, DamageType.STREAM_CODEC))
     );
     public static final DataComponentType<Component> ITEM_NAME = register(
         "item_name", builder -> builder.persistent(ComponentSerialization.CODEC).networkSynchronized(ComponentSerialization.STREAM_CODEC).cacheEncoding()
@@ -188,6 +204,15 @@ public class DataComponents {
     );
     public static final DataComponentType<BlocksAttacks> BLOCKS_ATTACKS = register(
         "blocks_attacks", builder -> builder.persistent(BlocksAttacks.CODEC).networkSynchronized(BlocksAttacks.STREAM_CODEC).cacheEncoding()
+    );
+    public static final DataComponentType<PiercingWeapon> PIERCING_WEAPON = register(
+        "piercing_weapon", builder -> builder.persistent(PiercingWeapon.CODEC).networkSynchronized(PiercingWeapon.STREAM_CODEC).cacheEncoding()
+    );
+    public static final DataComponentType<KineticWeapon> KINETIC_WEAPON = register(
+        "kinetic_weapon", builder -> builder.persistent(KineticWeapon.CODEC).networkSynchronized(KineticWeapon.STREAM_CODEC).cacheEncoding()
+    );
+    public static final DataComponentType<SwingAnimation> SWING_ANIMATION = register(
+        "swing_animation", builder -> builder.persistent(SwingAnimation.CODEC).networkSynchronized(SwingAnimation.STREAM_CODEC)
     );
     public static final DataComponentType<ItemEnchantments> STORED_ENCHANTMENTS = register(
         "stored_enchantments", builder -> builder.persistent(ItemEnchantments.CODEC).networkSynchronized(ItemEnchantments.STREAM_CODEC).cacheEncoding()
@@ -386,10 +411,12 @@ public class DataComponents {
         .set(LORE, ItemLore.EMPTY)
         .set(ENCHANTMENTS, ItemEnchantments.EMPTY)
         .set(REPAIR_COST, 0)
+        .set(USE_EFFECTS, UseEffects.DEFAULT)
         .set(ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
         .set(RARITY, Rarity.COMMON)
         .set(BREAK_SOUND, SoundEvents.ITEM_BREAK)
         .set(TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT)
+        .set(SWING_ANIMATION, SwingAnimation.DEFAULT)
         .build();
 
     public static DataComponentType<?> bootstrap(Registry<DataComponentType<?>> registry) {

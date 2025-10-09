@@ -18,14 +18,13 @@ public class GenericMessageScreen extends Screen {
 
     @Override
     protected void init() {
-        this.textWidget = this.addRenderableWidget(new FocusableTextWidget(this.width, this.title, this.font, 12));
+        this.textWidget = this.addRenderableWidget(FocusableTextWidget.builder(this.title, this.font, 12).textWidth(this.font.width(this.title)).build());
         this.repositionElements();
     }
 
     @Override
     protected void repositionElements() {
         if (this.textWidget != null) {
-            this.textWidget.containWithin(this.width);
             this.textWidget.setPosition(this.width / 2 - this.textWidget.getWidth() / 2, this.height / 2 - 9 / 2);
         }
     }

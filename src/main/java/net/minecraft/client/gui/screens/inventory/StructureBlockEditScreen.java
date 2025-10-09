@@ -6,7 +6,6 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -120,10 +119,11 @@ public class StructureBlockEditScreen extends Screen {
             }
         }).bounds(this.width / 2 + 4 + 100, 185, 50, 20).build());
         this.addRenderableWidget(
-            CycleButton.<StructureMode>builder(structureMode -> Component.translatable("structure_block.mode." + structureMode.getSerializedName()))
+            CycleButton.<StructureMode>builder(
+                    structureMode -> Component.translatable("structure_block.mode." + structureMode.getSerializedName()), this.initialMode
+                )
                 .withValues(DEFAULT_MODES, ALL_MODES)
                 .displayOnlyValue()
-                .withInitialValue(this.initialMode)
                 .create(this.width / 2 - 4 - 150, 185, 50, 20, Component.literal("MODE"), (cycleButton, structureMode) -> {
                     this.structure.setMode(structureMode);
                     this.updateMode(structureMode);
@@ -146,10 +146,9 @@ public class StructureBlockEditScreen extends Screen {
                 .create(this.width / 2 + 4 + 100, 120, 50, 20, STRICT_LABEL, (cycleButton, boolean_) -> this.structure.setStrict(boolean_))
         );
         this.mirrorButton = this.addRenderableWidget(
-            CycleButton.builder(Mirror::symbol)
+            CycleButton.builder(Mirror::symbol, this.initialMirror)
                 .withValues(Mirror.values())
                 .displayOnlyValue()
-                .withInitialValue(this.initialMirror)
                 .create(this.width / 2 - 20, 185, 40, 20, Component.literal("MIRROR"), (cycleButton, mirror) -> this.structure.setMirror(mirror))
         );
         this.toggleAirButton = this.addRenderableWidget(
@@ -237,7 +236,7 @@ public class StructureBlockEditScreen extends Screen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int i, int j) {
+    public void resize(int i, int j) {
         String string = this.nameEdit.getValue();
         String string2 = this.posXEdit.getValue();
         String string3 = this.posYEdit.getValue();
@@ -248,7 +247,7 @@ public class StructureBlockEditScreen extends Screen {
         String string8 = this.integrityEdit.getValue();
         String string9 = this.seedEdit.getValue();
         String string10 = this.dataEdit.getValue();
-        this.init(minecraft, i, j);
+        this.init(i, j);
         this.nameEdit.setValue(string);
         this.posXEdit.setValue(string2);
         this.posYEdit.setValue(string3);

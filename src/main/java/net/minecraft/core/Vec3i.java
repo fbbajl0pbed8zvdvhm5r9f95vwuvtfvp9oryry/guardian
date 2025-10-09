@@ -10,6 +10,7 @@ import net.minecraft.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
+import org.joml.Vector3i;
 
 @Immutable
 public class Vec3i implements Comparable<Vec3i> {
@@ -111,6 +112,10 @@ public class Vec3i implements Comparable<Vec3i> {
         } else {
             return i == 0 ? ZERO : new Vec3i(this.getX() * i, this.getY() * i, this.getZ() * i);
         }
+    }
+
+    public Vec3i multiply(int i, int j, int k) {
+        return new Vec3i(this.getX() * i, this.getY() * j, this.getZ() * k);
     }
 
     public Vec3i above() {
@@ -236,6 +241,10 @@ public class Vec3i implements Comparable<Vec3i> {
 
     public int get(Direction.Axis axis) {
         return axis.choose(this.x, this.y, this.z);
+    }
+
+    public Vector3i toMutable() {
+        return new Vector3i(this.x, this.y, this.z);
     }
 
     @Override

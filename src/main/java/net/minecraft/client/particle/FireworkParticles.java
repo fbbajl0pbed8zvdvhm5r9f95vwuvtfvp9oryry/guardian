@@ -273,7 +273,7 @@ public class FireworkParticles {
 
         private boolean isFarAwayFromCamera() {
             Minecraft minecraft = Minecraft.getInstance();
-            return minecraft.gameRenderer.getMainCamera().getPosition().distanceToSqr(this.x, this.y, this.z) >= 256.0;
+            return minecraft.gameRenderer.getMainCamera().position().distanceToSqr(this.x, this.y, this.z) >= 256.0;
         }
 
         private void createParticle(double d, double e, double f, double g, double h, double i, IntList intList, IntList intList2, boolean bl, boolean bl2) {

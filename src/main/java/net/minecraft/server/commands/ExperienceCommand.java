@@ -25,7 +25,7 @@ public class ExperienceCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(
             Commands.literal("experience")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("add")
                         .then(
@@ -127,7 +127,7 @@ public class ExperienceCommand {
                         )
                 )
         );
-        commandDispatcher.register(Commands.literal("xp").requires(Commands.hasPermission(2)).redirect(literalCommandNode));
+        commandDispatcher.register(Commands.literal("xp").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).redirect(literalCommandNode));
     }
 
     private static int queryExperience(CommandSourceStack commandSourceStack, ServerPlayer serverPlayer, ExperienceCommand.Type type) {

@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.phys.Vec3;
@@ -28,7 +29,7 @@ public record RunFunction(ResourceLocation function) implements EnchantmentEntit
         Optional<CommandFunction<CommandSourceStack>> optional = serverFunctionManager.get(this.function);
         if (optional.isPresent()) {
             CommandSourceStack commandSourceStack = minecraftServer.createCommandSourceStack()
-                .withPermission(2)
+                .withPermission(LevelBasedPermissionSet.GAMEMASTER)
                 .withSuppressedOutput()
                 .withEntity(entity)
                 .withLevel(serverLevel)

@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -441,6 +442,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     public void aiStep() {
         super.aiStep();
+        if (this.getType().is(EntityTypeTags.BURN_IN_DAYLIGHT)) {
+            this.burnUndead();
+        }
+
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("looting");
         if (this.level() instanceof ServerLevel serverLevel
@@ -462,6 +467,42 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         }
 
         profilerFiller.pop();
+    }
+
+    protected EquipmentSlot sunProtectionSlot() {
+        return EquipmentSlot.HEAD;
+    }
+
+    private void burnUndead() {
+        if (this.isAlive() && this.isSunBurnTick()) {
+            EquipmentSlot equipmentSlot = this.sunProtectionSlot();
+            ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.isDamageableItem()) {
+                    Item item = itemStack.getItem();
+                    itemStack.setDamageValue(itemStack.getDamageValue() + this.random.nextInt(2));
+                    if (itemStack.getDamageValue() >= itemStack.getMaxDamage()) {
+                        this.onEquippedItemBroken(item, equipmentSlot);
+                        this.setItemSlot(equipmentSlot, ItemStack.EMPTY);
+                    }
+                }
+            } else {
+                this.igniteForSeconds(8.0F);
+            }
+        }
+    }
+
+    private boolean isSunBurnTick() {
+        if (this.level().isBrightOutside() && !this.level().isClientSide()) {
+            float f = this.getLightLevelDependentMagicValue();
+            BlockPos blockPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
+            boolean bl = this.isInWaterOrRain() || this.isInPowderSnow || this.wasInPowderSnow;
+            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.level().canSeeSky(blockPos)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected Vec3i getPickupReach() {
@@ -1307,19 +1348,15 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     public boolean doHurtTarget(ServerLevel serverLevel, Entity entity) {
         float f = (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
         ItemStack itemStack = this.getWeaponItem();
-        DamageSource damageSource = Optional.ofNullable(itemStack.getItem().getDamageSource(this)).orElse(this.damageSources().mobAttack(this));
+        DamageSource damageSource = itemStack.getDamageSource(this, () -> this.damageSources().mobAttack(this));
         f = EnchantmentHelper.modifyDamage(serverLevel, itemStack, entity, damageSource, f);
         f += itemStack.getItem().getAttackDamageBonus(entity, f, damageSource);
+        Vec3 vec3 = entity.getDeltaMovement();
         boolean bl = entity.hurtServer(serverLevel, damageSource, f);
         if (bl) {
-            float g = this.getKnockback(entity, damageSource);
-            if (g > 0.0F && entity instanceof LivingEntity livingEntity) {
-                livingEntity.knockback(g * 0.5F, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)));
-                this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
-            }
-
-            if (entity instanceof LivingEntity livingEntity2) {
-                itemStack.hurtEnemy(livingEntity2, this);
+            this.causeExtraKnockback(entity, this.getKnockback(entity, damageSource), vec3);
+            if (entity instanceof LivingEntity livingEntity) {
+                itemStack.hurtEnemy(livingEntity, this);
             }
 
             EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
@@ -1327,23 +1364,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             this.playAttackSound();
         }
 
+        this.lungeForwardMaybe();
         return bl;
-    }
-
-    protected void playAttackSound() {
-    }
-
-    protected boolean isSunBurnTick() {
-        if (this.level().isBrightOutside() && !this.level().isClientSide()) {
-            float f = this.getLightLevelDependentMagicValue();
-            BlockPos blockPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
-            boolean bl = this.isInWaterOrRain() || this.isInPowderSnow || this.wasInPowderSnow;
-            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.level().canSeeSky(blockPos)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     @Override

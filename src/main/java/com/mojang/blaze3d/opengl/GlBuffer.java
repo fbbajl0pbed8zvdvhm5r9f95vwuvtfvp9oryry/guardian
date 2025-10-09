@@ -20,7 +20,9 @@ public class GlBuffer extends GpuBuffer {
     @Nullable
     protected ByteBuffer persistentBuffer;
 
-    protected GlBuffer(@Nullable Supplier<String> supplier, DirectStateAccess directStateAccess, int i, int j, int k, @Nullable ByteBuffer byteBuffer) {
+    protected GlBuffer(
+        @Nullable Supplier<String> supplier, DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, int j, int k, @Nullable ByteBuffer byteBuffer
+    ) {
         super(i, j);
         this.label = supplier;
         this.dsa = directStateAccess;

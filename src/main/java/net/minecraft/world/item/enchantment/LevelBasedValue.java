@@ -25,6 +25,7 @@ public interface LevelBasedValue {
         Registry.register(registry, "fraction", LevelBasedValue.Fraction.CODEC);
         Registry.register(registry, "levels_squared", LevelBasedValue.LevelsSquared.CODEC);
         Registry.register(registry, "linear", LevelBasedValue.Linear.CODEC);
+        Registry.register(registry, "exponent", LevelBasedValue.Exponent.CODEC);
         return Registry.register(registry, "lookup", LevelBasedValue.Lookup.CODEC);
     }
 
@@ -88,6 +89,26 @@ public interface LevelBasedValue {
         @Override
         public MapCodec<LevelBasedValue.Constant> codec() {
             return TYPED_CODEC;
+        }
+    }
+
+    record Exponent(LevelBasedValue base, LevelBasedValue power) implements LevelBasedValue {
+        public static final MapCodec<LevelBasedValue.Exponent> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    LevelBasedValue.CODEC.fieldOf("base").forGetter(LevelBasedValue.Exponent::base),
+                    LevelBasedValue.CODEC.fieldOf("power").forGetter(LevelBasedValue.Exponent::power)
+                )
+                .apply(instance, LevelBasedValue.Exponent::new)
+        );
+
+        @Override
+        public float calculate(int i) {
+            return (float)Math.pow(this.base.calculate(i), this.power.calculate(i));
+        }
+
+        @Override
+        public MapCodec<LevelBasedValue.Exponent> codec() {
+            return CODEC;
         }
     }
 

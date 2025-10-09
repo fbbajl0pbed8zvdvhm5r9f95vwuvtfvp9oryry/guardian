@@ -106,7 +106,7 @@ public class RealmsWorldUpload {
                 }
 
                 if (uploadInfo != null) {
-                    if (!uploadInfo.isWorldClosed()) {
+                    if (!uploadInfo.worldClosed()) {
                         throw new RealmsUploadWorldNotClosedException();
                     }
 

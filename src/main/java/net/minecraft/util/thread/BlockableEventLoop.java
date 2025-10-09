@@ -91,10 +91,11 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
 
     @Override
     public void execute(Runnable runnable) {
+        R runnable2 = this.wrapRunnable(runnable);
         if (this.scheduleExecutables()) {
-            this.schedule(this.wrapRunnable(runnable));
+            this.schedule(runnable2);
         } else {
-            runnable.run();
+            this.doRunTask(runnable2);
         }
     }
 
@@ -153,9 +154,7 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
             runnable.run();
         } catch (Exception exception) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Error executing task on {}", this.name(), exception);
-            if (isNonRecoverable(exception)) {
-                throw exception;
-            }
+            throw exception;
         }
     }
 

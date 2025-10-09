@@ -14,57 +14,45 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 public class RandomSequences extends SavedData {
-    public static final SavedDataType<RandomSequences> TYPE = new SavedDataType<>(
-        "random_sequences",
-        context -> new RandomSequences(context.worldSeed()),
-        context -> codec(context.worldSeed()),
-        DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+    public static final Codec<RandomSequences> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                Codec.INT.fieldOf("salt").forGetter(RandomSequences::salt),
+                Codec.BOOL.optionalFieldOf("include_world_seed", true).forGetter(RandomSequences::includeWorldSeed),
+                Codec.BOOL.optionalFieldOf("include_sequence_id", true).forGetter(RandomSequences::includeSequenceId),
+                Codec.unboundedMap(ResourceLocation.CODEC, RandomSequence.CODEC).fieldOf("sequences").forGetter(randomSequences -> randomSequences.sequences)
+            )
+            .apply(instance, RandomSequences::new)
     );
-    private final long worldSeed;
+    public static final SavedDataType<RandomSequences> TYPE = new SavedDataType<>(
+        "random_sequences", RandomSequences::new, CODEC, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+    );
     private int salt;
     private boolean includeWorldSeed = true;
     private boolean includeSequenceId = true;
     private final Map<ResourceLocation, RandomSequence> sequences = new Object2ObjectOpenHashMap<>();
 
-    public RandomSequences(long l) {
-        this.worldSeed = l;
+    public RandomSequences() {
     }
 
-    private RandomSequences(long l, int i, boolean bl, boolean bl2, Map<ResourceLocation, RandomSequence> map) {
-        this.worldSeed = l;
+    private RandomSequences(int i, boolean bl, boolean bl2, Map<ResourceLocation, RandomSequence> map) {
         this.salt = i;
         this.includeWorldSeed = bl;
         this.includeSequenceId = bl2;
         this.sequences.putAll(map);
     }
 
-    public static Codec<RandomSequences> codec(long l) {
-        return RecordCodecBuilder.create(
-            instance -> instance.group(
-                    RecordCodecBuilder.point(l),
-                    Codec.INT.fieldOf("salt").forGetter(randomSequences -> randomSequences.salt),
-                    Codec.BOOL.optionalFieldOf("include_world_seed", true).forGetter(randomSequences -> randomSequences.includeWorldSeed),
-                    Codec.BOOL.optionalFieldOf("include_sequence_id", true).forGetter(randomSequences -> randomSequences.includeSequenceId),
-                    Codec.unboundedMap(ResourceLocation.CODEC, RandomSequence.CODEC)
-                        .fieldOf("sequences")
-                        .forGetter(randomSequences -> randomSequences.sequences)
-                )
-                .apply(instance, RandomSequences::new)
-        );
-    }
-
-    public RandomSource get(ResourceLocation resourceLocation) {
-        RandomSource randomSource = this.sequences.computeIfAbsent(resourceLocation, this::createSequence).random();
+    public RandomSource get(ResourceLocation resourceLocation, long l) {
+        RandomSource randomSource = this.sequences.computeIfAbsent(resourceLocation, resourceLocationx -> this.createSequence(resourceLocationx, l)).random();
         return new RandomSequences.DirtyMarkingRandomSource(randomSource);
     }
 
-    private RandomSequence createSequence(ResourceLocation resourceLocation) {
-        return this.createSequence(resourceLocation, this.salt, this.includeWorldSeed, this.includeSequenceId);
+    private RandomSequence createSequence(ResourceLocation resourceLocation, long l) {
+        return this.createSequence(resourceLocation, l, this.salt, this.includeWorldSeed, this.includeSequenceId);
     }
 
-    private RandomSequence createSequence(ResourceLocation resourceLocation, int i, boolean bl, boolean bl2) {
-        long l = (bl ? this.worldSeed : 0L) ^ i;
-        return new RandomSequence(l, bl2 ? Optional.of(resourceLocation) : Optional.empty());
+    private RandomSequence createSequence(ResourceLocation resourceLocation, long l, int i, boolean bl, boolean bl2) {
+        long m = (bl ? l : 0L) ^ i;
+        return new RandomSequence(m, bl2 ? Optional.of(resourceLocation) : Optional.empty());
     }
 
     public void forAllSequences(BiConsumer<ResourceLocation, RandomSequence> biConsumer) {
@@ -83,12 +71,24 @@ public class RandomSequences extends SavedData {
         return i;
     }
 
-    public void reset(ResourceLocation resourceLocation) {
-        this.sequences.put(resourceLocation, this.createSequence(resourceLocation));
+    public void reset(ResourceLocation resourceLocation, long l) {
+        this.sequences.put(resourceLocation, this.createSequence(resourceLocation, l));
     }
 
-    public void reset(ResourceLocation resourceLocation, int i, boolean bl, boolean bl2) {
-        this.sequences.put(resourceLocation, this.createSequence(resourceLocation, i, bl, bl2));
+    public void reset(ResourceLocation resourceLocation, long l, int i, boolean bl, boolean bl2) {
+        this.sequences.put(resourceLocation, this.createSequence(resourceLocation, l, i, bl, bl2));
+    }
+
+    private int salt() {
+        return this.salt;
+    }
+
+    private boolean includeWorldSeed() {
+        return this.includeWorldSeed;
+    }
+
+    private boolean includeSequenceId() {
+        return this.includeSequenceId;
     }
 
     class DirtyMarkingRandomSource implements RandomSource {

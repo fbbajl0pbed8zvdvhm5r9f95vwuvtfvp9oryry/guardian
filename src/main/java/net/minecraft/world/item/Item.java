@@ -42,11 +42,15 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureElement;
@@ -57,17 +61,21 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
-import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.KineticWeapon;
+import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.component.ProvidesTrimMaterial;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.component.UseCooldown;
+import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.component.UseRemainder;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantable;
 import net.minecraft.world.item.enchantment.Repairable;
@@ -181,10 +189,14 @@ public class Item implements FeatureElement, ItemLike {
             Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
             if (equippable != null && equippable.swappable()) {
                 return equippable.swapWithEquipmentSlot(itemStack, player);
+            } else if (itemStack.has(DataComponents.BLOCKS_ATTACKS)) {
+                player.startUsingItem(interactionHand);
+                return InteractionResult.CONSUME;
             } else {
-                BlocksAttacks blocksAttacks = itemStack.get(DataComponents.BLOCKS_ATTACKS);
-                if (blocksAttacks != null) {
+                KineticWeapon kineticWeapon = itemStack.get(DataComponents.KINETIC_WEAPON);
+                if (kineticWeapon != null) {
                     player.startUsingItem(interactionHand);
+                    kineticWeapon.makeSound(player);
                     return InteractionResult.CONSUME;
                 } else {
                     return InteractionResult.PASS;
@@ -224,8 +236,9 @@ public class Item implements FeatureElement, ItemLike {
         return 0.0F;
     }
 
+    @Deprecated
     @Nullable
-    public DamageSource getDamageSource(LivingEntity livingEntity) {
+    public DamageSource getItemDamageSource(LivingEntity livingEntity) {
         return null;
     }
 
@@ -280,20 +293,20 @@ public class Item implements FeatureElement, ItemLike {
         Consumable consumable = itemStack.get(DataComponents.CONSUMABLE);
         if (consumable != null) {
             return consumable.animation();
+        } else if (itemStack.has(DataComponents.BLOCKS_ATTACKS)) {
+            return ItemUseAnimation.BLOCK;
+        } else {
+            return itemStack.has(DataComponents.KINETIC_WEAPON) ? ItemUseAnimation.SPEAR : ItemUseAnimation.NONE;
         }
-
-        BlocksAttacks blocksAttacks = itemStack.get(DataComponents.BLOCKS_ATTACKS);
-        return blocksAttacks != null ? ItemUseAnimation.BLOCK : ItemUseAnimation.NONE;
     }
 
     public int getUseDuration(ItemStack itemStack, LivingEntity livingEntity) {
         Consumable consumable = itemStack.get(DataComponents.CONSUMABLE);
         if (consumable != null) {
             return consumable.consumeTicks();
+        } else {
+            return !itemStack.has(DataComponents.BLOCKS_ATTACKS) && !itemStack.has(DataComponents.KINETIC_WEAPON) ? 0 : 72000;
         }
-
-        BlocksAttacks blocksAttacks = itemStack.get(DataComponents.BLOCKS_ATTACKS);
-        return blocksAttacks != null ? 72000 : 0;
     }
 
     public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i) {
@@ -364,7 +377,7 @@ public class Item implements FeatureElement, ItemLike {
         @Nullable
         private ResourceKey<Item> id;
         private DependantName<Item, String> descriptionId = ITEM_DESCRIPTION_ID;
-        private DependantName<Item, ResourceLocation> model = ResourceKey::location;
+        private final DependantName<Item, ResourceLocation> model = ResourceKey::location;
 
         public Item.Properties food(FoodProperties foodProperties) {
             return this.food(foodProperties, Consumables.DEFAULT_FOOD);
@@ -455,6 +468,59 @@ public class Item implements FeatureElement, ItemLike {
             return toolMaterial.applySwordProperties(this, f, g);
         }
 
+        public Item.Properties spear(ToolMaterial toolMaterial, float f, float g, float h, float i, float j, float k, float l, float m, float n) {
+            return this.durability(toolMaterial.durability())
+                .repairable(toolMaterial.repairItems())
+                .enchantable(toolMaterial.enchantmentValue())
+                .component(DataComponents.DAMAGE_TYPE, new EitherHolder<>(DamageTypes.SPEAR))
+                .component(
+                    DataComponents.KINETIC_WEAPON,
+                    new KineticWeapon(
+                        2.0F,
+                        4.5F,
+                        0.25F,
+                        (int)(h * 20.0F),
+                        KineticWeapon.Condition.ofAttackerSpeed((int)(i * 20.0F), j),
+                        KineticWeapon.Condition.ofAttackerSpeed((int)(k * 20.0F), l),
+                        KineticWeapon.Condition.ofRelativeSpeed((int)(m * 20.0F), n),
+                        0.38F,
+                        g,
+                        Optional.of(toolMaterial == ToolMaterial.WOOD ? SoundEvents.SPEAR_WOOD_USE : SoundEvents.SPEAR_USE),
+                        Optional.of(toolMaterial == ToolMaterial.WOOD ? SoundEvents.SPEAR_WOOD_HIT : SoundEvents.SPEAR_HIT)
+                    )
+                )
+                .component(
+                    DataComponents.PIERCING_WEAPON,
+                    new PiercingWeapon(
+                        2.0F,
+                        4.5F,
+                        0.25F,
+                        true,
+                        false,
+                        Optional.of(toolMaterial == ToolMaterial.WOOD ? SoundEvents.SPEAR_WOOD_ATTACK : SoundEvents.SPEAR_ATTACK),
+                        Optional.of(toolMaterial == ToolMaterial.WOOD ? SoundEvents.SPEAR_WOOD_HIT : SoundEvents.SPEAR_HIT)
+                    )
+                )
+                .component(DataComponents.MINIMUM_ATTACK_CHARGE, 1.0F)
+                .component(DataComponents.SWING_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, (int)(f * 20.0F)))
+                .attributes(
+                    ItemAttributeModifiers.builder()
+                        .add(
+                            Attributes.ATTACK_DAMAGE,
+                            new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 0.0F + toolMaterial.attackDamageBonus(), AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.HAND
+                        )
+                        .add(
+                            Attributes.ATTACK_SPEED,
+                            new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, 1.0F / f - 4.0, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.MAINHAND
+                        )
+                        .build()
+                )
+                .component(DataComponents.USE_EFFECTS, new UseEffects(true, 1.0F))
+                .component(DataComponents.WEAPON, new Weapon(1));
+        }
+
         public Item.Properties spawnEgg(EntityType<?> entityType) {
             return this.component(DataComponents.ENTITY_DATA, TypedEntityData.of(entityType, new CompoundTag()));
         }
@@ -500,6 +566,24 @@ public class Item implements FeatureElement, ItemLike {
                         .setDamageOnHurt(false)
                         .setCanBeSheared(true)
                         .setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
+                        .build()
+                )
+                .stacksTo(1);
+        }
+
+        public Item.Properties nautilusArmor(ArmorMaterial armorMaterial) {
+            HolderGetter<EntityType<?>> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
+            return this.attributes(armorMaterial.createAttributes(ArmorType.BODY))
+                .component(
+                    DataComponents.EQUIPPABLE,
+                    Equippable.builder(EquipmentSlot.BODY)
+                        .setEquipSound(SoundEvents.ARMOR_EQUIP_NAUTILUS)
+                        .setAsset(armorMaterial.assetId())
+                        .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_WEAR_NAUTILUS_ARMOR))
+                        .setDamageOnHurt(false)
+                        .setEquipOnInteract(true)
+                        .setCanBeSheared(true)
+                        .setShearingSound(SoundEvents.ARMOR_UNEQUIP_NAUTILUS)
                         .build()
                 )
                 .stacksTo(1);

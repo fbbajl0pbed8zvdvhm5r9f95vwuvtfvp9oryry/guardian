@@ -13,6 +13,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 public class Vec3 implements Position {
     public static final Codec<Vec3> CODEC = Codec.DOUBLE
@@ -71,8 +72,8 @@ public class Vec3 implements Position {
         this.z = f;
     }
 
-    public Vec3(Vector3f vector3f) {
-        this(vector3f.x(), vector3f.y(), vector3f.z());
+    public Vec3(Vector3fc vector3fc) {
+        this(vector3fc.x(), vector3fc.y(), vector3fc.z());
     }
 
     public Vec3(Vec3i vec3i) {
@@ -176,6 +177,10 @@ public class Vec3 implements Position {
         return this.add((randomSource.nextFloat() - 0.5F) * f, (randomSource.nextFloat() - 0.5F) * f, (randomSource.nextFloat() - 0.5F) * f);
     }
 
+    public Vec3 offsetRandomXZ(RandomSource randomSource, float f) {
+        return this.add((randomSource.nextFloat() - 0.5F) * f, 0.0, (randomSource.nextFloat() - 0.5F) * f);
+    }
+
     public double length() {
         return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
     }
@@ -267,6 +272,12 @@ public class Vec3 implements Position {
         return new Vec3(i * j, k, h * j);
     }
 
+    public Vec2 rotation() {
+        float f = (float)Math.atan2(-this.x, this.z) * (180.0F / (float)Math.PI);
+        float g = (float)Math.asin(-this.y / Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z)) * (180.0F / (float)Math.PI);
+        return new Vec2(g, f);
+    }
+
     public Vec3 align(EnumSet<Direction.Axis> enumSet) {
         double d = enumSet.contains(Direction.Axis.X) ? Mth.floor(this.x) : this.x;
         double e = enumSet.contains(Direction.Axis.Y) ? Mth.floor(this.y) : this.y;
@@ -311,6 +322,26 @@ public class Vec3 implements Position {
 
     public Vec3 projectedOn(Vec3 vec3) {
         return vec3.lengthSqr() == 0.0 ? vec3 : vec3.scale(this.dot(vec3)).scale(1.0 / vec3.lengthSqr());
+    }
+
+    public static Vec3 applyLocalCoordinatesToRotation(Vec2 vec2, Vec3 vec3) {
+        float f = Mth.cos((vec2.y + 90.0F) * (float) (Math.PI / 180.0));
+        float g = Mth.sin((vec2.y + 90.0F) * (float) (Math.PI / 180.0));
+        float h = Mth.cos(-vec2.x * (float) (Math.PI / 180.0));
+        float i = Mth.sin(-vec2.x * (float) (Math.PI / 180.0));
+        float j = Mth.cos((-vec2.x + 90.0F) * (float) (Math.PI / 180.0));
+        float k = Mth.sin((-vec2.x + 90.0F) * (float) (Math.PI / 180.0));
+        Vec3 vec32 = new Vec3(f * h, i, g * h);
+        Vec3 vec33 = new Vec3(f * j, k, g * j);
+        Vec3 vec34 = vec32.cross(vec33).scale(-1.0);
+        double d = vec32.x * vec3.z + vec33.x * vec3.y + vec34.x * vec3.x;
+        double e = vec32.y * vec3.z + vec33.y * vec3.y + vec34.y * vec3.x;
+        double l = vec32.z * vec3.z + vec33.z * vec3.y + vec34.z * vec3.x;
+        return new Vec3(d, e, l);
+    }
+
+    public Vec3 addLocalCoordinates(Vec3 vec3) {
+        return applyLocalCoordinatesToRotation(this.rotation(), vec3);
     }
 }
 

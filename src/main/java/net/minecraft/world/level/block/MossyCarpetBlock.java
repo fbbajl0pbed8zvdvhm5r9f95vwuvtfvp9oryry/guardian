@@ -62,11 +62,6 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         this.shapes = this.makeShapes();
     }
 
-    @Override
-    protected VoxelShape getOcclusionShape(BlockState blockState) {
-        return Shapes.empty();
-    }
-
     public Function<BlockState, VoxelShape> makeShapes() {
         Map<Direction, VoxelShape> map = Shapes.rotateHorizontal(Block.boxZ(16.0, 0.0, 10.0, 0.0, 1.0));
         Map<Direction, VoxelShape> map2 = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
@@ -169,7 +164,7 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         return getUpdatedState(this.defaultBlockState(), blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos(), true);
     }
 
-    public static void placeAt(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, int i) {
+    public static void placeAt(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, @Block.UpdateFlags int i) {
         BlockState blockState = Blocks.PALE_MOSS_CARPET.defaultBlockState();
         BlockState blockState2 = getUpdatedState(blockState, levelAccessor, blockPos, true);
         levelAccessor.setBlock(blockPos, blockState2, i);

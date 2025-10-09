@@ -6,43 +6,33 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class RealmsSlotUpdateDto implements ReflectionBasedSerialization {
-    @SerializedName("slotId")
-    public final int slotId;
-    @SerializedName("spawnProtection")
-    private final int spawnProtection;
-    @SerializedName("forceGameMode")
-    private final boolean forceGameMode;
-    @SerializedName("difficulty")
-    private final int difficulty;
-    @SerializedName("gameMode")
-    private final int gameMode;
-    @SerializedName("slotName")
-    private final String slotName;
-    @SerializedName("version")
-    private final String version;
-    @SerializedName("compatibility")
-    private final RealmsServer.Compatibility compatibility;
-    @SerializedName("worldTemplateId")
-    private final long templateId;
-    @Nullable
-    @SerializedName("worldTemplateImage")
-    private final String templateImage;
-    @SerializedName("hardcore")
-    private final boolean hardcore;
-
+public record RealmsSlotUpdateDto(
+    @SerializedName("slotId") int slotId,
+    @SerializedName("spawnProtection") int spawnProtection,
+    @SerializedName("forceGameMode") boolean forceGameMode,
+    @SerializedName("difficulty") int difficulty,
+    @SerializedName("gameMode") int gameMode,
+    @SerializedName("slotName") String slotName,
+    @SerializedName("version") String version,
+    @SerializedName("compatibility") RealmsServer.Compatibility compatibility,
+    @SerializedName("worldTemplateId") long templateId,
+    @Nullable @SerializedName("worldTemplateImage") String templateImage,
+    @SerializedName("hardcore") boolean hardcore
+) implements ReflectionBasedSerialization {
     public RealmsSlotUpdateDto(int i, RealmsWorldOptions realmsWorldOptions, boolean bl) {
-        this.slotId = i;
-        this.spawnProtection = realmsWorldOptions.spawnProtection;
-        this.forceGameMode = realmsWorldOptions.forceGameMode;
-        this.difficulty = realmsWorldOptions.difficulty;
-        this.gameMode = realmsWorldOptions.gameMode;
-        this.slotName = realmsWorldOptions.getSlotName(i);
-        this.version = realmsWorldOptions.version;
-        this.compatibility = realmsWorldOptions.compatibility;
-        this.templateId = realmsWorldOptions.templateId;
-        this.templateImage = realmsWorldOptions.templateImage;
-        this.hardcore = bl;
+        this(
+            i,
+            realmsWorldOptions.spawnProtection,
+            realmsWorldOptions.forceGameMode,
+            realmsWorldOptions.difficulty,
+            realmsWorldOptions.gameMode,
+            realmsWorldOptions.getSlotName(i),
+            realmsWorldOptions.version,
+            realmsWorldOptions.compatibility,
+            realmsWorldOptions.templateId,
+            realmsWorldOptions.templateImage,
+            bl
+        );
     }
 }
 

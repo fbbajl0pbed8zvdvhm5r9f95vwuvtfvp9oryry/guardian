@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
@@ -83,7 +84,7 @@ public class TracyFrameCapture implements AutoCloseable {
                     .createCommandEncoder()
                     .createRenderPass(() -> "Tracy blit", this.frameBufferView, OptionalInt.empty())) {
                 renderPass.setPipeline(RenderPipelines.TRACY_BLIT);
-                renderPass.bindSampler("InSampler", renderTarget.getColorTextureView());
+                renderPass.bindTexture("InSampler", renderTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                 renderPass.draw(0, 3);
             }
 

@@ -20,7 +20,7 @@ public class DefaultRandomPos {
         Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
         boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
         return RandomPos.generateRandomPos(pathfinderMob, () -> {
-            BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), i, j, 0, vec32.x, vec32.z, d);
+            BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), 0.0, i, j, 0, vec32.x, vec32.z, d);
             return blockPos == null ? null : generateRandomPosTowardDirection(pathfinderMob, i, bl, blockPos);
         });
     }
@@ -29,10 +29,15 @@ public class DefaultRandomPos {
     public static Vec3 getPosAway(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
         Vec3 vec32 = pathfinderMob.position().subtract(vec3);
         boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
-        return RandomPos.generateRandomPos(pathfinderMob, () -> {
-            BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), i, j, 0, vec32.x, vec32.z, (float) (Math.PI / 2));
-            return blockPos == null ? null : generateRandomPosTowardDirection(pathfinderMob, i, bl, blockPos);
-        });
+        return RandomPos.generateRandomPos(
+            pathfinderMob,
+            () -> {
+                BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(
+                    pathfinderMob.getRandom(), 0.0, i, j, 0, vec32.x, vec32.z, (float) (Math.PI / 2)
+                );
+                return blockPos == null ? null : generateRandomPosTowardDirection(pathfinderMob, i, bl, blockPos);
+            }
+        );
     }
 
     @Nullable

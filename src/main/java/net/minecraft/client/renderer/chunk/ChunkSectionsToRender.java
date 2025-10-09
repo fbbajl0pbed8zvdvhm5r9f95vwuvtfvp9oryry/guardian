@@ -5,6 +5,9 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.EnumMap;
 import java.util.List;
@@ -28,6 +31,8 @@ public record ChunkSectionsToRender(
         Minecraft minecraft = Minecraft.getInstance();
         boolean bl = SharedConstants.DEBUG_HOTKEYS && minecraft.wireframe;
         RenderTarget renderTarget = chunkSectionLayerGroup.outputTarget();
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache()
+            .getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -39,7 +44,9 @@ public record ChunkSectionsToRender(
                     OptionalDouble.empty()
                 )) {
             RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.bindSampler("Sampler2", minecraft.gameRenderer.lightTexture().getTextureView());
+            renderPass.bindTexture(
+                "Sampler2", minecraft.gameRenderer.lightTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+            );
 
             for (ChunkSectionLayer chunkSectionLayer : chunkSectionLayers) {
                 List<RenderPass.Draw<GpuBufferSlice[]>> list = this.drawsPerLayer.get(chunkSectionLayer);
@@ -49,7 +56,7 @@ public record ChunkSectionsToRender(
                     }
 
                     renderPass.setPipeline(bl ? RenderPipelines.WIREFRAME : chunkSectionLayer.pipeline());
-                    renderPass.bindSampler("Sampler0", chunkSectionLayer.textureView());
+                    renderPass.bindTexture("Sampler0", chunkSectionLayer.texture().getTextureView(), gpuSampler);
                     renderPass.drawMultipleIndexed(list, gpuBuffer, indexType, List.of("DynamicTransforms"), this.dynamicTransforms);
                 }
             }

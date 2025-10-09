@@ -133,7 +133,7 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     @Override
-    public void activateMinecart(int i, int j, int k, boolean bl) {
+    public void activateMinecart(ServerLevel serverLevel, int i, int j, int k, boolean bl) {
         if (bl && this.fuse < 0) {
             this.primeFuse(null);
         }

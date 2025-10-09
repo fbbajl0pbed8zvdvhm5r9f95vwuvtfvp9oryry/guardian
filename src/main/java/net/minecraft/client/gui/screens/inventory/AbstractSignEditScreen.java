@@ -70,10 +70,7 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     private boolean isValid() {
-        return this.minecraft != null
-            && this.minecraft.player != null
-            && !this.sign.isRemoved()
-            && !this.sign.playerIsTooFarAwayToEdit(this.minecraft.player.getUUID());
+        return this.minecraft.player != null && !this.sign.isRemoved() && !this.sign.playerIsTooFarAwayToEdit(this.minecraft.player.getUUID());
     }
 
     @Override
@@ -192,7 +189,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.font.width(string2.substring(0, v)) - this.font.width(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
-                    guiGraphics.textHighlight(y, m, z, m + this.sign.getTextLineHeight());
+                    guiGraphics.textHighlight(y, m, z, m + this.sign.getTextLineHeight(), true);
                 }
             }
         }

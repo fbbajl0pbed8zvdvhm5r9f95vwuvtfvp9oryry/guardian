@@ -29,6 +29,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.jsonrpc.security.SecurityConfig;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StrictJsonParser;
@@ -85,8 +87,15 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean hardcore = this.get("hardcore", false);
     public final boolean useNativeTransport = this.get("use-native-transport", true);
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> spawnProtection = this.getMutable("spawn-protection", 16);
-    public final Settings<DedicatedServerProperties>.MutableValue<Integer> opPermissionLevel = this.getMutable("op-permission-level", 4);
-    public final int functionPermissionLevel = this.get("function-permission-level", 2);
+    public final Settings<DedicatedServerProperties>.MutableValue<LevelBasedPermissionSet> opPermissions = this.getMutable(
+        "op-permission-level", DedicatedServerProperties::deserializePermission, DedicatedServerProperties::serializePermission, LevelBasedPermissionSet.OWNER
+    );
+    public final LevelBasedPermissionSet functionPermissions = this.get(
+        "function-permission-level",
+        DedicatedServerProperties::deserializePermission,
+        DedicatedServerProperties::serializePermission,
+        LevelBasedPermissionSet.GAMEMASTER
+    );
     public final long maxTickTime = this.get("max-tick-time", (long)TimeUnit.MINUTES.toMillis(1L));
     public final int maxChainedNeighborUpdates = this.get("max-chained-neighbor-updates", 1000000);
     public final int rateLimitPacketsPerSecond = this.get("rate-limit", 0);
@@ -217,6 +226,20 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         List<String> list = COMMA_SPLITTER.splitToList(string);
         List<String> list2 = COMMA_SPLITTER.splitToList(string2);
         return new DataPackConfig(list, list2);
+    }
+
+    @Nullable
+    public static LevelBasedPermissionSet deserializePermission(String string) {
+        try {
+            PermissionLevel permissionLevel = PermissionLevel.byId(Integer.parseInt(string));
+            return LevelBasedPermissionSet.forLevel(permissionLevel);
+        } catch (NumberFormatException numberFormatException) {
+            return null;
+        }
+    }
+
+    public static String serializePermission(LevelBasedPermissionSet levelBasedPermissionSet) {
+        return Integer.toString(levelBasedPermissionSet.level().id());
     }
 
     public WorldDimensions createDimensions(HolderLookup.Provider provider) {

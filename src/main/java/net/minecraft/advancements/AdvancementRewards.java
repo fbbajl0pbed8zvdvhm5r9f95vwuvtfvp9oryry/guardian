@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -82,7 +83,8 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
             .ifPresent(
                 commandFunction -> minecraftServer.getFunctions()
                     .execute(
-                        (CommandFunction<CommandSourceStack>)commandFunction, serverPlayer.createCommandSourceStack().withSuppressedOutput().withPermission(2)
+                        (CommandFunction<CommandSourceStack>)commandFunction,
+                        serverPlayer.createCommandSourceStack().withSuppressedOutput().withPermission(LevelBasedPermissionSet.GAMEMASTER)
                     )
             );
     }

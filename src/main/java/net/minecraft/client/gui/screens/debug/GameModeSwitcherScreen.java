@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.debug;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,8 +15,10 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ServerboundChangeGameModePacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -35,9 +36,6 @@ public class GameModeSwitcherScreen extends Screen {
     private static final int SLOT_AREA_PADDED = 31;
     private static final int HELP_TIPS_OFFSET_Y = 5;
     private static final int ALL_SLOTS_WIDTH = GameModeSwitcherScreen.GameModeIcon.values().length * 31 - 5;
-    private static final Component SELECT_KEY = Component.translatable(
-        "debug.gamemodes.select_next", Component.translatable("debug.gamemodes.press_f4").withStyle(ChatFormatting.AQUA)
-    );
     private final GameModeSwitcherScreen.GameModeIcon previousHovered;
     private GameModeSwitcherScreen.GameModeIcon currentlyHovered;
     private int firstMouseX;
@@ -75,23 +73,24 @@ public class GameModeSwitcherScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        if (!this.checkToClose()) {
-            guiGraphics.drawCenteredString(this.font, this.currentlyHovered.name, this.width / 2, this.height / 2 - 31 - 20, -1);
-            guiGraphics.drawCenteredString(this.font, SELECT_KEY, this.width / 2, this.height / 2 + 5, -1);
-            if (!this.setFirstMousePos) {
-                this.firstMouseX = i;
-                this.firstMouseY = j;
-                this.setFirstMousePos = true;
-            }
+        guiGraphics.drawCenteredString(this.font, this.currentlyHovered.name, this.width / 2, this.height / 2 - 31 - 20, -1);
+        MutableComponent mutableComponent = Component.translatable(
+            "debug.gamemodes.select_next", this.minecraft.options.keyDebugSwitchGameMode.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.AQUA)
+        );
+        guiGraphics.drawCenteredString(this.font, mutableComponent, this.width / 2, this.height / 2 + 5, -1);
+        if (!this.setFirstMousePos) {
+            this.firstMouseX = i;
+            this.firstMouseY = j;
+            this.setFirstMousePos = true;
+        }
 
-            boolean bl = this.firstMouseX == i && this.firstMouseY == j;
+        boolean bl = this.firstMouseX == i && this.firstMouseY == j;
 
-            for (GameModeSwitcherScreen.GameModeSlot gameModeSlot : this.slots) {
-                gameModeSlot.render(guiGraphics, i, j, f);
-                gameModeSlot.setSelected(this.currentlyHovered == gameModeSlot.icon);
-                if (!bl && gameModeSlot.isHoveredOrFocused()) {
-                    this.currentlyHovered = gameModeSlot.icon;
-                }
+        for (GameModeSwitcherScreen.GameModeSlot gameModeSlot : this.slots) {
+            gameModeSlot.render(guiGraphics, i, j, f);
+            gameModeSlot.setSelected(this.currentlyHovered == gameModeSlot.icon);
+            if (!bl && gameModeSlot.isHoveredOrFocused()) {
+                this.currentlyHovered = gameModeSlot.icon;
             }
         }
     }
@@ -110,30 +109,31 @@ public class GameModeSwitcherScreen extends Screen {
     private static void switchToHoveredGameMode(Minecraft minecraft, GameModeSwitcherScreen.GameModeIcon gameModeIcon) {
         if (minecraft.canSwitchGameMode()) {
             GameModeSwitcherScreen.GameModeIcon gameModeIcon2 = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
-            if (minecraft.player.hasPermissions(2) && gameModeIcon != gameModeIcon2) {
+            if (gameModeIcon != gameModeIcon2 && GameModeCommand.PERMISSION_CHECK.check(minecraft.player.permissions())) {
                 minecraft.player.connection.send(new ServerboundChangeGameModePacket(gameModeIcon.mode));
             }
         }
     }
 
-    private boolean checkToClose() {
-        if (!InputConstants.isKeyDown(this.minecraft.getWindow(), 292)) {
-            this.switchToHoveredGameMode();
-            this.minecraft.setScreen(null);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     @Override
     public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.key() == 293) {
+        if (this.minecraft.options.keyDebugSwitchGameMode.matches(keyEvent)) {
             this.setFirstMousePos = false;
             this.currentlyHovered = this.currentlyHovered.getNext();
             return true;
         } else {
             return super.keyPressed(keyEvent);
+        }
+    }
+
+    @Override
+    public boolean keyReleased(KeyEvent keyEvent) {
+        if (this.minecraft.options.keyDebugModifier.matches(keyEvent)) {
+            this.switchToHoveredGameMode();
+            this.minecraft.setScreen(null);
+            return true;
+        } else {
+            return super.keyReleased(keyEvent);
         }
     }
 

@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -59,6 +60,7 @@ public class RealmsPersistence {
 
     @Environment(EnvType.CLIENT)
     public static class RealmsPersistenceData implements ReflectionBasedSerialization {
+        @Nullable
         @SerializedName("newsLink")
         public String newsLink;
         @SerializedName("hasUnreadNews")

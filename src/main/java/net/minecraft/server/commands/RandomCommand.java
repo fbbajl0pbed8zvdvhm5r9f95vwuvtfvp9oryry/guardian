@@ -21,6 +21,7 @@ import net.minecraft.commands.arguments.RangeArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomSequences;
@@ -40,7 +41,7 @@ public class RandomCommand {
                 .then(drawRandomValueTree("roll", true))
                 .then(
                     Commands.literal("reset")
-                        .requires(Commands.hasPermission(2))
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(
                             Commands.literal("*")
                                 .executes(commandContext -> resetAllSequences(commandContext.getSource()))
@@ -130,7 +131,7 @@ public class RandomCommand {
                     .then(
                         Commands.argument("sequence", ResourceLocationArgument.id())
                             .suggests(RandomCommand::suggestRandomSequence)
-                            .requires(Commands.hasPermission(2))
+                            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                             .executes(
                                 commandContext -> randomSample(
                                     commandContext.getSource(),
@@ -183,13 +184,15 @@ public class RandomCommand {
     }
 
     private static int resetSequence(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) throws CommandSyntaxException {
-        commandSourceStack.getLevel().getRandomSequences().reset(resourceLocation);
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        serverLevel.getRandomSequences().reset(resourceLocation, serverLevel.getSeed());
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.random.reset.success", Component.translationArg(resourceLocation)), false);
         return 1;
     }
 
     private static int resetSequence(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, int i, boolean bl, boolean bl2) throws CommandSyntaxException {
-        commandSourceStack.getLevel().getRandomSequences().reset(resourceLocation, i, bl, bl2);
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        serverLevel.getRandomSequences().reset(resourceLocation, serverLevel.getSeed(), i, bl, bl2);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.random.reset.success", Component.translationArg(resourceLocation)), false);
         return 1;
     }

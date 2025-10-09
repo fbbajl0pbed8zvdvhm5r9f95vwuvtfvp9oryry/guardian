@@ -171,8 +171,8 @@ public class MaceItem extends Item {
 
     @Nullable
     @Override
-    public DamageSource getDamageSource(LivingEntity livingEntity) {
-        return canSmashAttack(livingEntity) ? livingEntity.damageSources().mace(livingEntity) : super.getDamageSource(livingEntity);
+    public DamageSource getItemDamageSource(LivingEntity livingEntity) {
+        return canSmashAttack(livingEntity) ? livingEntity.damageSources().mace(livingEntity) : super.getItemDamageSource(livingEntity);
     }
 }
 

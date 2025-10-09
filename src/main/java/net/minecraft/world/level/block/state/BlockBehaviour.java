@@ -130,7 +130,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         return RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec()).apply(instance, function));
     }
 
-    protected void updateIndirectNeighbourShapes(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, int i, int j) {
+    protected void updateIndirectNeighbourShapes(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, @Block.UpdateFlags int i, int j) {
     }
 
     protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
@@ -723,11 +723,11 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.getBlock().neighborChanged(this.asState(), level, blockPos, block, orientation, bl);
         }
 
-        public final void updateNeighbourShapes(LevelAccessor levelAccessor, BlockPos blockPos, int i) {
+        public final void updateNeighbourShapes(LevelAccessor levelAccessor, BlockPos blockPos, @Block.UpdateFlags int i) {
             this.updateNeighbourShapes(levelAccessor, blockPos, i, 512);
         }
 
-        public final void updateNeighbourShapes(LevelAccessor levelAccessor, BlockPos blockPos, int i, int j) {
+        public final void updateNeighbourShapes(LevelAccessor levelAccessor, BlockPos blockPos, @Block.UpdateFlags int i, int j) {
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
             for (Direction direction : BlockBehaviour.UPDATE_SHAPE_ORDER) {
@@ -736,11 +736,11 @@ public abstract class BlockBehaviour implements FeatureElement {
             }
         }
 
-        public final void updateIndirectNeighbourShapes(LevelAccessor levelAccessor, BlockPos blockPos, int i) {
+        public final void updateIndirectNeighbourShapes(LevelAccessor levelAccessor, BlockPos blockPos, @Block.UpdateFlags int i) {
             this.updateIndirectNeighbourShapes(levelAccessor, blockPos, i, 512);
         }
 
-        public void updateIndirectNeighbourShapes(LevelAccessor levelAccessor, BlockPos blockPos, int i, int j) {
+        public void updateIndirectNeighbourShapes(LevelAccessor levelAccessor, BlockPos blockPos, @Block.UpdateFlags int i, int j) {
             this.getBlock().updateIndirectNeighbourShapes(this.asState(), levelAccessor, blockPos, i, j);
         }
 

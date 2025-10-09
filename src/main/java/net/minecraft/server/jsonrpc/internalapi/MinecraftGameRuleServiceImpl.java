@@ -8,14 +8,15 @@ import net.minecraft.server.jsonrpc.JsonRpcLogger;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.server.jsonrpc.methods.GameRulesService;
 import net.minecraft.server.jsonrpc.methods.InvalidParameterJsonRpcException;
-import net.minecraft.world.flag.FeatureFlagSet;
 
 public class MinecraftGameRuleServiceImpl implements MinecraftGameRuleService {
     private final DedicatedServer server;
+    private final net.minecraft.world.level.GameRules gameRules;
     private final JsonRpcLogger jsonrpcLogger;
 
     public MinecraftGameRuleServiceImpl(DedicatedServer dedicatedServer, JsonRpcLogger jsonRpcLogger) {
         this.server = dedicatedServer;
+        this.gameRules = dedicatedServer.getWorldData().getGameRules();
         this.jsonrpcLogger = jsonRpcLogger;
     }
 
@@ -41,7 +42,7 @@ public class MinecraftGameRuleServiceImpl implements MinecraftGameRuleService {
 
     @Override
     public <T extends net.minecraft.world.level.GameRules.Value<T>> T getRule(net.minecraft.world.level.GameRules.Key<T> key) {
-        return this.server.getGameRules().getRule(key);
+        return this.gameRules.getRule(key);
     }
 
     @Override
@@ -59,8 +60,7 @@ public class MinecraftGameRuleServiceImpl implements MinecraftGameRuleService {
 
     @Override
     public Stream<Entry<net.minecraft.world.level.GameRules.Key<?>, net.minecraft.world.level.GameRules.Type<?>>> getAvailableGameRules() {
-        FeatureFlagSet featureFlagSet = this.server.getWorldData().getLevelSettings().getDataConfiguration().enabledFeatures();
-        return net.minecraft.world.level.GameRules.availableRules(featureFlagSet);
+        return net.minecraft.world.level.GameRules.availableRules(this.server.getWorldData().enabledFeatures());
     }
 
     private Optional<net.minecraft.world.level.GameRules.Key<?>> getRuleKey(String string) {
@@ -71,7 +71,7 @@ public class MinecraftGameRuleServiceImpl implements MinecraftGameRuleService {
     private net.minecraft.world.level.GameRules.Value<?> getRuleValue(String string) {
         net.minecraft.world.level.GameRules.Key<?> key = this.getRuleKey(string)
             .orElseThrow(() -> new InvalidParameterJsonRpcException("Game rule '" + string + "' does not exist"));
-        return this.server.getGameRules().getRule((net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.Value<?>>)key);
+        return this.gameRules.getRule((net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.Value<?>>)key);
     }
 }
 

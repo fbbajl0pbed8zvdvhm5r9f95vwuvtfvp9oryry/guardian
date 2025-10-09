@@ -46,7 +46,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.AdvancementCommands;
 import net.minecraft.server.commands.AttributeCommand;
 import net.minecraft.server.commands.BanIpCommands;
@@ -93,7 +92,6 @@ import net.minecraft.server.commands.PardonCommand;
 import net.minecraft.server.commands.PardonIpCommand;
 import net.minecraft.server.commands.ParticleCommand;
 import net.minecraft.server.commands.PerfCommand;
-import net.minecraft.server.commands.PermissionCheck;
 import net.minecraft.server.commands.PlaceCommand;
 import net.minecraft.server.commands.PlaySoundCommand;
 import net.minecraft.server.commands.PublishCommand;
@@ -121,6 +119,7 @@ import net.minecraft.server.commands.SpectateCommand;
 import net.minecraft.server.commands.SpreadPlayersCommand;
 import net.minecraft.server.commands.StopCommand;
 import net.minecraft.server.commands.StopSoundCommand;
+import net.minecraft.server.commands.StopwatchCommand;
 import net.minecraft.server.commands.SummonCommand;
 import net.minecraft.server.commands.TagCommand;
 import net.minecraft.server.commands.TeamCommand;
@@ -140,6 +139,10 @@ import net.minecraft.server.commands.WhitelistCommand;
 import net.minecraft.server.commands.WorldBorderCommand;
 import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSetSupplier;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
@@ -152,11 +155,11 @@ public class Commands {
     public static final String COMMAND_PREFIX = "/";
     private static final ThreadLocal<ExecutionContext<CommandSourceStack>> CURRENT_EXECUTION_CONTEXT = new ThreadLocal<>();
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final int LEVEL_ALL = 0;
-    public static final int LEVEL_MODERATORS = 1;
-    public static final int LEVEL_GAMEMASTERS = 2;
-    public static final int LEVEL_ADMINS = 3;
-    public static final int LEVEL_OWNERS = 4;
+    public static final PermissionCheck LEVEL_ALL = PermissionCheck.AlwaysPass.INSTANCE;
+    public static final PermissionCheck LEVEL_MODERATORS = new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR);
+    public static final PermissionCheck LEVEL_GAMEMASTERS = new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
+    public static final PermissionCheck LEVEL_ADMINS = new PermissionCheck.Require(Permissions.COMMANDS_ADMIN);
+    public static final PermissionCheck LEVEL_OWNERS = new PermissionCheck.Require(Permissions.COMMANDS_OWNER);
     private static final ClientboundCommandsPacket.NodeInspector<CommandSourceStack> COMMAND_NODE_INSPECTOR = new ClientboundCommandsPacket.NodeInspector<CommandSourceStack>() {
         @Nullable
         @Override
@@ -172,7 +175,9 @@ public class Commands {
 
         @Override
         public boolean isRestricted(CommandNode<CommandSourceStack> commandNode) {
-            return commandNode.getRequirement() instanceof PermissionCheck<?> permissionCheck && permissionCheck.requiredLevel() > 0;
+            return commandNode.getRequirement() instanceof PermissionProviderCheck(PermissionCheck permissionCheck)
+                ? permissionCheck != PermissionCheck.AlwaysPass.INSTANCE
+                : true;
         }
     };
     private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
@@ -231,6 +236,7 @@ public class Commands {
         SpectateCommand.register(this.dispatcher);
         SpreadPlayersCommand.register(this.dispatcher);
         StopSoundCommand.register(this.dispatcher);
+        StopwatchCommand.register(this.dispatcher);
         SummonCommand.register(this.dispatcher, commandBuildContext);
         TagCommand.register(this.dispatcher);
         TeamCommand.register(this.dispatcher, commandBuildContext);
@@ -382,12 +388,12 @@ public class Commands {
     }
 
     public static void executeCommandInContext(CommandSourceStack commandSourceStack, Consumer<ExecutionContext<CommandSourceStack>> consumer) {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
         ExecutionContext<CommandSourceStack> executionContext = CURRENT_EXECUTION_CONTEXT.get();
         boolean bl = executionContext == null;
         if (bl) {
-            int i = Math.max(1, minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
-            int j = minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_FORK_COUNT);
+            GameRules gameRules = commandSourceStack.getLevel().getGameRules();
+            int i = Math.max(1, gameRules.getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
+            int j = gameRules.getInt(GameRules.RULE_MAX_COMMAND_FORK_COUNT);
 
             try (ExecutionContext<CommandSourceStack> executionContext2 = new ExecutionContext<>(i, j, Profiler.get())) {
                 CURRENT_EXECUTION_CONTEXT.set(executionContext2);
@@ -534,8 +540,8 @@ public class Commands {
         }
     }
 
-    public static <T extends PermissionSource> PermissionCheck<T> hasPermission(int i) {
-        return new PermissionSource.Check<>(i);
+    public static <T extends PermissionSetSupplier> PermissionProviderCheck<T> hasPermission(PermissionCheck permissionCheck) {
+        return new PermissionProviderCheck<>(permissionCheck);
     }
 
     public enum CommandSelection {

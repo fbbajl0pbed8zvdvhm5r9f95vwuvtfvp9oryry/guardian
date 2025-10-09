@@ -34,6 +34,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -80,6 +82,7 @@ import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
+import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickAction;
@@ -97,7 +100,6 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.trading.MerchantOffers;
-import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -273,6 +275,7 @@ public abstract class Player extends Avatar implements ContainerUser {
         }
 
         this.attackStrengthTicker++;
+        this.itemSwapTicker++;
         ItemStack itemStack = this.getMainHandItem();
         if (!ItemStack.matches(this.lastItemInMainHand, itemStack)) {
             if (!ItemStack.isSameItem(this.lastItemInMainHand, itemStack)) {
@@ -798,7 +801,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     public void openTextEdit(SignBlockEntity signBlockEntity, boolean bl) {
     }
 
-    public void openMinecartCommandBlock(BaseCommandBlock baseCommandBlock) {
+    public void openMinecartCommandBlock(MinecartCommandBlock minecartCommandBlock) {
     }
 
     public void openCommandBlock(CommandBlockEntity commandBlockEntity) {
@@ -951,184 +954,208 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     public void attack(Entity entity) {
-        if (entity.isAttackable()) {
-            if (!entity.skipAttackInteraction(this)) {
-                float f = this.isAutoSpinAttack() ? this.autoSpinAttackDmg : (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
-                ItemStack itemStack = this.getWeaponItem();
-                DamageSource damageSource = Optional.ofNullable(itemStack.getItem().getDamageSource(this)).orElse(this.damageSources().playerAttack(this));
-                float g = this.getEnchantedDamage(entity, f, damageSource) - f;
-                float h = this.getAttackStrengthScale(0.5F);
-                f *= 0.2F + h * h * 0.8F;
-                g *= h;
-                this.resetAttackStrengthTicker();
-                if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE)
-                    && entity instanceof Projectile projectile
-                    && projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this, EntityReference.of(this), true)) {
-                    this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, this.getSoundSource());
+        if (!this.cannotAttack(entity)) {
+            float f = this.isAutoSpinAttack() ? this.autoSpinAttackDmg : (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            ItemStack itemStack = this.getWeaponItem();
+            DamageSource damageSource = this.createAttackSource(itemStack);
+            float g = this.getEnchantedDamage(entity, f, damageSource) - f;
+            float h = this.getAttackStrengthScale(0.5F);
+            f *= 0.2F + h * h * 0.8F;
+            g *= h;
+            this.onAttack();
+            if (!this.deflectProjectile(entity)) {
+                if (f > 0.0F || g > 0.0F) {
+                    boolean bl = h > 0.9F;
+                    boolean bl2;
+                    if (this.isSprinting() && bl) {
+                        this.makeSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK);
+                        bl2 = true;
+                    } else {
+                        bl2 = false;
+                    }
+
+                    f += itemStack.getItem().getAttackDamageBonus(entity, f, damageSource);
+                    boolean bl4 = bl && this.canCriticalAttack(entity);
+                    if (bl4) {
+                        f *= 1.5F;
+                    }
+
+                    float i = f + g;
+                    boolean bl5 = this.isSweepAttack(bl, bl4, bl2);
+                    float j = 0.0F;
+                    if (entity instanceof LivingEntity livingEntity) {
+                        j = livingEntity.getHealth();
+                    }
+
+                    Vec3 vec3 = entity.getDeltaMovement();
+                    boolean bl6 = entity.hurtOrSimulate(damageSource, i);
+                    if (bl6) {
+                        this.causeExtraKnockback(entity, this.getKnockback(entity, damageSource) + (bl2 ? 0.5F : 0.0F), vec3);
+                        if (bl5) {
+                            this.doSweepAttack(entity, f, damageSource, h);
+                        }
+
+                        this.attackVisualEffects(entity, bl4, bl5, bl, g);
+                        this.setLastHurtMob(entity);
+                        this.itemAttackInteraction(entity, itemStack, damageSource);
+                        this.damageStatsAndHearts(entity, j);
+                        this.causeFoodExhaustion(0.1F);
+                    } else {
+                        this.makeSound(SoundEvents.PLAYER_ATTACK_NODAMAGE);
+                    }
+                }
+
+                this.lungeForwardMaybe();
+            }
+        }
+    }
+
+    private DamageSource createAttackSource(ItemStack itemStack) {
+        return itemStack.getDamageSource(this, () -> this.damageSources().playerAttack(this));
+    }
+
+    private boolean cannotAttack(Entity entity) {
+        return !entity.isAttackable() ? true : entity.skipAttackInteraction(this);
+    }
+
+    private boolean deflectProjectile(Entity entity) {
+        if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE)
+            && entity instanceof Projectile projectile
+            && projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this, EntityReference.of(this), true)) {
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, this.getSoundSource());
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private boolean canCriticalAttack(Entity entity) {
+        return this.fallDistance > 0.0
+            && !this.onGround()
+            && !this.onClimbable()
+            && !this.isInWater()
+            && !this.isMobilityRestricted()
+            && !this.isPassenger()
+            && entity instanceof LivingEntity
+            && !this.isSprinting();
+    }
+
+    private boolean isSweepAttack(boolean bl, boolean bl2, boolean bl3) {
+        if (bl && !bl2 && !bl3 && this.onGround()) {
+            double d = this.getKnownMovement().horizontalDistanceSqr();
+            double e = this.getSpeed() * 2.5;
+            if (d < Mth.square(e)) {
+                return this.getItemInHand(InteractionHand.MAIN_HAND).is(ItemTags.SWORDS);
+            }
+        }
+
+        return false;
+    }
+
+    private void attackVisualEffects(Entity entity, boolean bl, boolean bl2, boolean bl3, float f) {
+        if (bl) {
+            this.makeSound(SoundEvents.PLAYER_ATTACK_CRIT);
+            this.crit(entity);
+        }
+
+        if (!bl && !bl2) {
+            this.makeSound(bl3 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK);
+        }
+
+        if (f > 0.0F) {
+            this.magicCrit(entity);
+        }
+    }
+
+    private void damageStatsAndHearts(Entity entity, float f) {
+        if (entity instanceof LivingEntity) {
+            float g = f - ((LivingEntity)entity).getHealth();
+            this.awardStat(Stats.DAMAGE_DEALT, Math.round(g * 10.0F));
+            if (this.level() instanceof ServerLevel && g > 2.0F) {
+                int i = (int)(g * 0.5);
+                ((ServerLevel)this.level())
+                    .sendParticles(ParticleTypes.DAMAGE_INDICATOR, entity.getX(), entity.getY(0.5), entity.getZ(), i, 0.1, 0.0, 0.1, 0.2);
+            }
+        }
+    }
+
+    private void itemAttackInteraction(Entity entity, ItemStack itemStack, DamageSource damageSource) {
+        Entity entity2 = entity;
+        if (entity instanceof EnderDragonPart) {
+            entity2 = ((EnderDragonPart)entity).parentMob;
+        }
+
+        boolean bl = false;
+        if (this.level() instanceof ServerLevel serverLevel) {
+            if (entity2 instanceof LivingEntity livingEntity) {
+                bl = itemStack.hurtEnemy(livingEntity, this);
+            }
+
+            EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
+        }
+
+        if (!this.level().isClientSide() && !itemStack.isEmpty() && entity2 instanceof LivingEntity) {
+            if (bl) {
+                itemStack.postHurtEnemy((LivingEntity)entity2, this);
+            }
+
+            if (itemStack.isEmpty()) {
+                if (itemStack == this.getMainHandItem()) {
+                    this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 } else {
-                    if (f > 0.0F || g > 0.0F) {
-                        boolean bl = h > 0.9F;
-                        boolean bl2;
-                        if (this.isSprinting() && bl) {
-                            this.level()
-                                .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, this.getSoundSource(), 1.0F, 1.0F);
-                            bl2 = true;
-                        } else {
-                            bl2 = false;
-                        }
+                    this.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                }
+            }
+        }
+    }
 
-                        f += itemStack.getItem().getAttackDamageBonus(entity, f, damageSource);
-                        boolean bl4 = bl
-                            && this.fallDistance > 0.0
-                            && !this.onGround()
-                            && !this.onClimbable()
-                            && !this.isInWater()
-                            && !this.isMobilityRestricted()
-                            && !this.isPassenger()
-                            && entity instanceof LivingEntity
-                            && !this.isSprinting();
-                        if (bl4) {
-                            f *= 1.5F;
-                        }
+    @Override
+    public void causeExtraKnockback(Entity entity, float f, Vec3 vec3) {
+        if (f > 0.0F) {
+            if (entity instanceof LivingEntity livingEntity) {
+                livingEntity.knockback(f, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)));
+            } else {
+                entity.push(-Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * f, 0.1, Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * f);
+            }
 
-                        float i = f + g;
-                        boolean bl5 = false;
-                        if (bl && !bl4 && !bl2 && this.onGround()) {
-                            double d = this.getKnownMovement().horizontalDistanceSqr();
-                            double e = this.getSpeed() * 2.5;
-                            if (d < Mth.square(e) && this.getItemInHand(InteractionHand.MAIN_HAND).is(ItemTags.SWORDS)) {
-                                bl5 = true;
-                            }
-                        }
+            this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
+            this.setSprinting(false);
+        }
 
-                        float j = 0.0F;
-                        if (entity instanceof LivingEntity livingEntity) {
-                            j = livingEntity.getHealth();
-                        }
+        if (entity instanceof ServerPlayer && entity.hurtMarked) {
+            ((ServerPlayer)entity).connection.send(new ClientboundSetEntityMotionPacket(entity));
+            entity.hurtMarked = false;
+            entity.setDeltaMovement(vec3);
+        }
+    }
 
-                        Vec3 vec3 = entity.getDeltaMovement();
-                        boolean bl6 = entity.hurtOrSimulate(damageSource, i);
-                        if (bl6) {
-                            float k = this.getKnockback(entity, damageSource) + (bl2 ? 1.0F : 0.0F);
-                            if (k > 0.0F) {
-                                if (entity instanceof LivingEntity livingEntity2) {
-                                    livingEntity2.knockback(
-                                        k * 0.5F, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0))
-                                    );
-                                } else {
-                                    entity.push(
-                                        -Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * k * 0.5F,
-                                        0.1,
-                                        Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * k * 0.5F
-                                    );
-                                }
+    @Override
+    public float getVoicePitch() {
+        return 1.0F;
+    }
 
-                                this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
-                                this.setSprinting(false);
-                            }
+    private void doSweepAttack(Entity entity, float f, DamageSource damageSource, float g) {
+        this.makeSound(SoundEvents.PLAYER_ATTACK_SWEEP);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            float var12 = 1.0F + (float)this.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO) * f;
 
-                            if (bl5) {
-                                float l = 1.0F + (float)this.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO) * f;
-
-                                for (LivingEntity livingEntity3 : this.level()
-                                    .getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(1.0, 0.25, 1.0))) {
-                                    if (livingEntity3 != this
-                                        && livingEntity3 != entity
-                                        && !this.isAlliedTo(livingEntity3)
-                                        && !(livingEntity3 instanceof ArmorStand armorStand && armorStand.isMarker())
-                                        && this.distanceToSqr(livingEntity3) < 9.0) {
-                                        float m = this.getEnchantedDamage(livingEntity3, l, damageSource) * h;
-                                        if (this.level() instanceof ServerLevel serverLevel && livingEntity3.hurtServer(serverLevel, damageSource, m)) {
-                                            livingEntity3.knockback(
-                                                0.4F, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0))
-                                            );
-                                            EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity3, damageSource);
-                                        }
-                                    }
-                                }
-
-                                this.level()
-                                    .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, this.getSoundSource(), 1.0F, 1.0F);
-                                this.sweepAttack();
-                            }
-
-                            if (entity instanceof ServerPlayer && entity.hurtMarked) {
-                                ((ServerPlayer)entity).connection.send(new ClientboundSetEntityMotionPacket(entity));
-                                entity.hurtMarked = false;
-                                entity.setDeltaMovement(vec3);
-                            }
-
-                            if (bl4) {
-                                this.level()
-                                    .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, this.getSoundSource(), 1.0F, 1.0F);
-                                this.crit(entity);
-                            }
-
-                            if (!bl4 && !bl5) {
-                                if (bl) {
-                                    this.level()
-                                        .playSound(
-                                            null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, this.getSoundSource(), 1.0F, 1.0F
-                                        );
-                                } else {
-                                    this.level()
-                                        .playSound(
-                                            null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, this.getSoundSource(), 1.0F, 1.0F
-                                        );
-                                }
-                            }
-
-                            if (g > 0.0F) {
-                                this.magicCrit(entity);
-                            }
-
-                            this.setLastHurtMob(entity);
-                            Entity entity2 = entity;
-                            if (entity instanceof EnderDragonPart) {
-                                entity2 = ((EnderDragonPart)entity).parentMob;
-                            }
-
-                            boolean bl7 = false;
-                            if (this.level() instanceof ServerLevel serverLevel2) {
-                                if (entity2 instanceof LivingEntity livingEntity4) {
-                                    bl7 = itemStack.hurtEnemy(livingEntity4, this);
-                                }
-
-                                EnchantmentHelper.doPostAttackEffects(serverLevel2, entity, damageSource);
-                            }
-
-                            if (!this.level().isClientSide() && !itemStack.isEmpty() && entity2 instanceof LivingEntity) {
-                                if (bl7) {
-                                    itemStack.postHurtEnemy((LivingEntity)entity2, this);
-                                }
-
-                                if (itemStack.isEmpty()) {
-                                    if (itemStack == this.getMainHandItem()) {
-                                        this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                                    } else {
-                                        this.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-                                    }
-                                }
-                            }
-
-                            if (entity instanceof LivingEntity) {
-                                float n = j - ((LivingEntity)entity).getHealth();
-                                this.awardStat(Stats.DAMAGE_DEALT, Math.round(n * 10.0F));
-                                if (this.level() instanceof ServerLevel && n > 2.0F) {
-                                    int o = (int)(n * 0.5);
-                                    ((ServerLevel)this.level())
-                                        .sendParticles(ParticleTypes.DAMAGE_INDICATOR, entity.getX(), entity.getY(0.5), entity.getZ(), o, 0.1, 0.0, 0.1, 0.2);
-                                }
-                            }
-
-                            this.causeFoodExhaustion(0.1F);
-                        } else {
-                            this.level()
-                                .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, this.getSoundSource(), 1.0F, 1.0F);
-                        }
+            for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(1.0, 0.25, 1.0))) {
+                if (livingEntity != this
+                    && livingEntity != entity
+                    && !this.isAlliedTo(livingEntity)
+                    && !(livingEntity instanceof ArmorStand armorStand && armorStand.isMarker())
+                    && this.distanceToSqr(livingEntity) < 9.0) {
+                    float i = this.getEnchantedDamage(livingEntity, var12, damageSource) * g;
+                    if (livingEntity.hurtServer(serverLevel, damageSource, i)) {
+                        livingEntity.knockback(0.4F, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)));
+                        EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource);
                     }
                 }
             }
+
+            double d = -Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
+            double e = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
+            serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, this.getX() + d, this.getY(0.5), this.getZ() + e, 0, d, 0.0, e, 0.0);
         }
     }
 
@@ -1144,15 +1171,50 @@ public abstract class Player extends Avatar implements ContainerUser {
     public void crit(Entity entity) {
     }
 
-    public void magicCrit(Entity entity) {
+    @Override
+    public boolean stabAttack(EquipmentSlot equipmentSlot, Entity entity, float f, boolean bl, boolean bl2, boolean bl3) {
+        if (this.cannotAttack(entity)) {
+            return false;
+        }
+
+        ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+        DamageSource damageSource = this.createAttackSource(itemStack);
+        float g = this.getEnchantedDamage(entity, f, damageSource) - f;
+        if (bl2 && this.deflectProjectile(entity)) {
+            return true;
+        }
+
+        float h = bl ? f + g : 0.0F;
+        float i = 0.0F;
+        if (entity instanceof LivingEntity livingEntity) {
+            i = livingEntity.getHealth();
+        }
+
+        Vec3 vec3 = entity.getDeltaMovement();
+        boolean bl4 = bl && entity.hurtOrSimulate(damageSource, h);
+        if (bl2) {
+            this.causeExtraKnockback(entity, 0.4F + this.getKnockback(entity, damageSource), vec3);
+        }
+
+        boolean bl5 = false;
+        if (bl3 && entity.isPassenger()) {
+            bl5 = true;
+            entity.stopRiding();
+        }
+
+        if (!bl4 && !bl2 && !bl5) {
+            return false;
+        }
+
+        this.attackVisualEffects(entity, false, false, true, g);
+        this.setLastHurtMob(entity);
+        this.itemAttackInteraction(entity, itemStack, damageSource);
+        this.damageStatsAndHearts(entity, i);
+        this.causeFoodExhaustion(0.1F);
+        return true;
     }
 
-    public void sweepAttack() {
-        double d = -Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
-        double e = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
-        if (this.level() instanceof ServerLevel) {
-            ((ServerLevel)this.level()).sendParticles(ParticleTypes.SWEEP_ATTACK, this.getX() + d, this.getY(0.5), this.getZ() + e, 0, d, 0.0, e, 0.0);
-        }
+    public void magicCrit(Entity entity) {
     }
 
     public void respawn() {
@@ -1724,11 +1786,32 @@ public abstract class Player extends Avatar implements ContainerUser {
         return (float)(1.0 / this.getAttributeValue(Attributes.ATTACK_SPEED) * 20.0);
     }
 
+    public boolean cannotAttackWithItem(ItemStack itemStack, int i) {
+        float f = itemStack.getOrDefault(DataComponents.MINIMUM_ATTACK_CHARGE, 0.0F);
+        float g = (this.attackStrengthTicker + i) / this.getCurrentItemAttackStrengthDelay();
+        return f > 0.0F && g < f;
+    }
+
     public float getAttackStrengthScale(float f) {
         return Mth.clamp((this.attackStrengthTicker + f) / this.getCurrentItemAttackStrengthDelay(), 0.0F, 1.0F);
     }
 
+    public float getItemSwapScale(float f) {
+        return Mth.clamp((this.itemSwapTicker + f) / this.getCurrentItemAttackStrengthDelay(), 0.0F, 1.0F);
+    }
+
     public void resetAttackStrengthTicker() {
+        this.attackStrengthTicker = 0;
+        this.itemSwapTicker = 0;
+    }
+
+    @Override
+    public void onAttack() {
+        this.resetOnlyAttackStrengthTicker();
+        super.onAttack();
+    }
+
+    public void resetOnlyAttackStrengthTicker() {
         this.attackStrengthTicker = 0;
     }
 
@@ -1747,15 +1830,11 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     public boolean canUseGameMasterBlocks() {
-        return this.abilities.instabuild && this.getPermissionLevel() >= 2;
+        return this.abilities.instabuild && this.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     }
 
-    public int getPermissionLevel() {
-        return 0;
-    }
-
-    public boolean hasPermissions(int i) {
-        return this.getPermissionLevel() >= i;
+    public PermissionSet permissions() {
+        return PermissionSet.NO_PERMISSIONS;
     }
 
     @Override
@@ -1959,7 +2038,7 @@ public abstract class Player extends Avatar implements ContainerUser {
             .add("id", this.getId())
             .add("pos", this.position())
             .add("mode", this.gameMode())
-            .add("permission", this.getPermissionLevel())
+            .add("permission", this.permissions())
             .toString();
     }
 

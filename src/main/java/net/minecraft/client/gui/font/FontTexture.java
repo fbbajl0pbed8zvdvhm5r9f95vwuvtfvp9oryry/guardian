@@ -29,7 +29,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
         this.root = new FontTexture.Node(0, 0, 256, 256);
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.texture = gpuDevice.createTexture(supplier, 7, bl ? TextureFormat.RGBA8 : TextureFormat.RED8, 256, 256, 1, 1);
-        this.texture.setTextureFilter(FilterMode.NEAREST, false);
+        this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
         this.textureView = gpuDevice.createTextureView(this.texture);
         this.renderTypes = glyphRenderTypes;
     }

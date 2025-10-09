@@ -22,7 +22,7 @@ public class SetSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("spawnpoint")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(
                     commandContext -> setSpawn(
                         commandContext.getSource(),

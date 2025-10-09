@@ -48,8 +48,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Mth;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import org.joml.Quaternionfc;
+import org.joml.Vector3fc;
 
 public interface ByteBufCodecs {
     int MAX_INITIAL_COLLECTION_SIZE = 65536;
@@ -179,22 +179,22 @@ public interface ByteBufCodecs {
             FriendlyByteBuf.writeNbt(byteBuf, optional.orElse(null));
         }
     };
-    StreamCodec<ByteBuf, Vector3f> VECTOR3F = new StreamCodec<ByteBuf, Vector3f>() {
-        public Vector3f decode(ByteBuf byteBuf) {
+    StreamCodec<ByteBuf, Vector3fc> VECTOR3F = new StreamCodec<ByteBuf, Vector3fc>() {
+        public Vector3fc decode(ByteBuf byteBuf) {
             return FriendlyByteBuf.readVector3f(byteBuf);
         }
 
-        public void encode(ByteBuf byteBuf, Vector3f vector3f) {
-            FriendlyByteBuf.writeVector3f(byteBuf, vector3f);
+        public void encode(ByteBuf byteBuf, Vector3fc vector3fc) {
+            FriendlyByteBuf.writeVector3f(byteBuf, vector3fc);
         }
     };
-    StreamCodec<ByteBuf, Quaternionf> QUATERNIONF = new StreamCodec<ByteBuf, Quaternionf>() {
-        public Quaternionf decode(ByteBuf byteBuf) {
+    StreamCodec<ByteBuf, Quaternionfc> QUATERNIONF = new StreamCodec<ByteBuf, Quaternionfc>() {
+        public Quaternionfc decode(ByteBuf byteBuf) {
             return FriendlyByteBuf.readQuaternion(byteBuf);
         }
 
-        public void encode(ByteBuf byteBuf, Quaternionf quaternionf) {
-            FriendlyByteBuf.writeQuaternion(byteBuf, quaternionf);
+        public void encode(ByteBuf byteBuf, Quaternionfc quaternionfc) {
+            FriendlyByteBuf.writeQuaternion(byteBuf, quaternionfc);
         }
     };
     StreamCodec<ByteBuf, Integer> CONTAINER_ID = new StreamCodec<ByteBuf, Integer>() {

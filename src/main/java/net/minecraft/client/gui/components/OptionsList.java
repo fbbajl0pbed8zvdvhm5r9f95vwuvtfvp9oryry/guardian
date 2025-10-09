@@ -15,9 +15,10 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
-public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry> {
+public class OptionsList extends ContainerObjectSelectionList<OptionsList.AbstractEntry> {
     private static final int BIG_BUTTON_WIDTH = 310;
     private static final int DEFAULT_ITEM_HEIGHT = 25;
     private final OptionsSubScreen screen;
@@ -49,6 +50,12 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
         this.addEntry(OptionsList.Entry.small(abstractWidget, abstractWidget2, this.screen));
     }
 
+    public void addHeader(Component component) {
+        int i = 9;
+        int j = this.children().isEmpty() ? 0 : i * 2;
+        this.addEntry(new OptionsList.HeaderEntry(this.screen, component, j), j + i + 4);
+    }
+
     @Override
     public int getRowWidth() {
         return 310;
@@ -56,8 +63,8 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
 
     @Nullable
     public AbstractWidget findOption(OptionInstance<?> optionInstance) {
-        for (OptionsList.Entry entry : this.children()) {
-            if (entry instanceof OptionsList.OptionEntry optionEntry) {
+        for (OptionsList.AbstractEntry abstractEntry : this.children()) {
+            if (abstractEntry instanceof OptionsList.OptionEntry optionEntry) {
                 AbstractWidget abstractWidget = optionEntry.options.get(optionInstance);
                 if (abstractWidget != null) {
                     return abstractWidget;
@@ -69,8 +76,8 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
     }
 
     public void applyUnsavedChanges() {
-        for (OptionsList.Entry entry : this.children()) {
-            if (entry instanceof OptionsList.OptionEntry optionEntry) {
+        for (OptionsList.AbstractEntry abstractEntry : this.children()) {
+            if (abstractEntry instanceof OptionsList.OptionEntry optionEntry) {
                 for (AbstractWidget abstractWidget : optionEntry.options.values()) {
                     if (abstractWidget instanceof OptionInstance.OptionInstanceSliderButton<?> optionInstanceSliderButton) {
                         optionInstanceSliderButton.applyUnsavedValue();
@@ -80,8 +87,23 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
         }
     }
 
+    public void resetOption(OptionInstance<?> optionInstance) {
+        for (OptionsList.AbstractEntry abstractEntry : this.children()) {
+            if (abstractEntry instanceof OptionsList.OptionEntry optionEntry) {
+                AbstractWidget abstractWidget = optionEntry.options.get(optionInstance);
+                if (abstractWidget instanceof ResettableOptionWidget resettableOptionWidget) {
+                    resettableOptionWidget.resetValue();
+                }
+            }
+        }
+    }
+
     @Environment(EnvType.CLIENT)
-    protected static class Entry extends ContainerObjectSelectionList.Entry<OptionsList.Entry> {
+    protected abstract static class AbstractEntry extends ContainerObjectSelectionList.Entry<OptionsList.AbstractEntry> {
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class Entry extends OptionsList.AbstractEntry {
         private final List<AbstractWidget> children;
         private final Screen screen;
         private static final int X_OFFSET = 160;
@@ -121,6 +143,35 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
         @Override
         public List<? extends NarratableEntry> narratables() {
             return this.children;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class HeaderEntry extends OptionsList.AbstractEntry {
+        private final Screen screen;
+        private final int paddingTop;
+        private final StringWidget widget;
+
+        protected HeaderEntry(Screen screen, Component component, int i) {
+            this.screen = screen;
+            this.paddingTop = i;
+            this.widget = new StringWidget(component, screen.getFont());
+        }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
+            return List.of(this.widget);
+        }
+
+        @Override
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            this.widget.setPosition(this.screen.width / 2 - 155, this.getContentY() + this.paddingTop);
+            this.widget.render(guiGraphics, i, j, f);
+        }
+
+        @Override
+        public List<? extends GuiEventListener> children() {
+            return List.of(this.widget);
         }
     }
 

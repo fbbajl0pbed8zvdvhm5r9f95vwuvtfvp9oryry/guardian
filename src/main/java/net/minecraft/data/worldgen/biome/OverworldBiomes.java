@@ -103,7 +103,7 @@ public class OverworldBiomes {
             BiomeDefaultFeatures.commonSpawns(builder);
         } else {
             BiomeDefaultFeatures.caveSpawns(builder);
-            BiomeDefaultFeatures.monsters(builder, 100, 25, 100, false);
+            BiomeDefaultFeatures.monsters(builder, 100, 25, 0, 100, false);
         }
 
         BiomeGenerationSettings.Builder builder2 = new BiomeGenerationSettings.Builder(holderGetter, holderGetter2);
@@ -242,7 +242,7 @@ public class OverworldBiomes {
         globalOverworldGeneration(builder2);
         if (bl2) {
             builder.creatureGenerationProbability(0.07F);
-            BiomeDefaultFeatures.snowySpawns(builder);
+            BiomeDefaultFeatures.snowySpawns(builder, !bl3);
             if (bl3) {
                 builder2.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, MiscOverworldPlacements.ICE_SPIKE);
                 builder2.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, MiscOverworldPlacements.ICE_PATCH);
@@ -311,7 +311,7 @@ public class OverworldBiomes {
         builder2.addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.HORSE, 2, 6))
             .addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 1))
             .addSpawn(MobCategory.CREATURE, 10, new MobSpawnSettings.SpawnerData(EntityType.ARMADILLO, 2, 3));
-        BiomeDefaultFeatures.commonSpawns(builder2);
+        BiomeDefaultFeatures.commonSpawnWithZombieHorse(builder2);
         if (bl2) {
             builder2.addSpawn(MobCategory.CREATURE, 8, new MobSpawnSettings.SpawnerData(EntityType.LLAMA, 4, 4));
             builder2.addSpawn(MobCategory.CREATURE, 8, new MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 8));
@@ -387,6 +387,7 @@ public class OverworldBiomes {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
         BiomeDefaultFeatures.oceanSpawns(builder, 3, 4, 15);
         builder.addSpawn(MobCategory.WATER_AMBIENT, 15, new MobSpawnSettings.SpawnerData(EntityType.SALMON, 1, 5));
+        builder.addSpawn(MobCategory.WATER_CREATURE, 2, new MobSpawnSettings.SpawnerData(EntityType.NAUTILUS, 1, 1));
         BiomeGenerationSettings.Builder builder2 = baseOceanGeneration(holderGetter, holderGetter2);
         builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, bl ? AquaticPlacements.SEAGRASS_DEEP_COLD : AquaticPlacements.SEAGRASS_COLD);
         BiomeDefaultFeatures.addColdOceanExtraVegetation(builder2);
@@ -396,7 +397,8 @@ public class OverworldBiomes {
     public static Biome ocean(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2, boolean bl) {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
         BiomeDefaultFeatures.oceanSpawns(builder, 1, 4, 10);
-        builder.addSpawn(MobCategory.WATER_CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.DOLPHIN, 1, 2));
+        builder.addSpawn(MobCategory.WATER_CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.DOLPHIN, 1, 2))
+            .addSpawn(MobCategory.WATER_CREATURE, 5, new MobSpawnSettings.SpawnerData(EntityType.NAUTILUS, 1, 1));
         BiomeGenerationSettings.Builder builder2 = baseOceanGeneration(holderGetter, holderGetter2);
         builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, bl ? AquaticPlacements.SEAGRASS_DEEP : AquaticPlacements.SEAGRASS_NORMAL);
         BiomeDefaultFeatures.addColdOceanExtraVegetation(builder2);
@@ -413,7 +415,8 @@ public class OverworldBiomes {
 
         builder.addSpawn(MobCategory.WATER_AMBIENT, 5, new MobSpawnSettings.SpawnerData(EntityType.PUFFERFISH, 1, 3))
             .addSpawn(MobCategory.WATER_AMBIENT, 25, new MobSpawnSettings.SpawnerData(EntityType.TROPICAL_FISH, 8, 8))
-            .addSpawn(MobCategory.WATER_CREATURE, 2, new MobSpawnSettings.SpawnerData(EntityType.DOLPHIN, 1, 2));
+            .addSpawn(MobCategory.WATER_CREATURE, 2, new MobSpawnSettings.SpawnerData(EntityType.DOLPHIN, 1, 2))
+            .addSpawn(MobCategory.WATER_CREATURE, 5, new MobSpawnSettings.SpawnerData(EntityType.NAUTILUS, 1, 1));
         BiomeGenerationSettings.Builder builder2 = baseOceanGeneration(holderGetter, holderGetter2);
         builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, bl ? AquaticPlacements.SEAGRASS_DEEP_WARM : AquaticPlacements.SEAGRASS_WARM);
         BiomeDefaultFeatures.addLukeWarmKelp(builder2);
@@ -422,7 +425,8 @@ public class OverworldBiomes {
 
     public static Biome warmOcean(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder()
-            .addSpawn(MobCategory.WATER_AMBIENT, 15, new MobSpawnSettings.SpawnerData(EntityType.PUFFERFISH, 1, 3));
+            .addSpawn(MobCategory.WATER_AMBIENT, 15, new MobSpawnSettings.SpawnerData(EntityType.PUFFERFISH, 1, 3))
+            .addSpawn(MobCategory.WATER_CREATURE, 5, new MobSpawnSettings.SpawnerData(EntityType.NAUTILUS, 1, 1));
         BiomeDefaultFeatures.warmOceanSpawns(builder, 10, 4);
         BiomeGenerationSettings.Builder builder2 = baseOceanGeneration(holderGetter, holderGetter2)
             .addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, AquaticPlacements.WARM_OCEAN_VEGETATION)
@@ -435,7 +439,8 @@ public class OverworldBiomes {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.WATER_CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.SQUID, 1, 4))
             .addSpawn(MobCategory.WATER_AMBIENT, 15, new MobSpawnSettings.SpawnerData(EntityType.SALMON, 1, 5))
-            .addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.POLAR_BEAR, 1, 2));
+            .addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.POLAR_BEAR, 1, 2))
+            .addSpawn(MobCategory.WATER_CREATURE, 2, new MobSpawnSettings.SpawnerData(EntityType.NAUTILUS, 1, 1));
         BiomeDefaultFeatures.commonSpawns(builder);
         builder.addSpawn(MobCategory.MONSTER, 5, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 1, 1));
         float f = bl ? 0.5F : 0.0F;

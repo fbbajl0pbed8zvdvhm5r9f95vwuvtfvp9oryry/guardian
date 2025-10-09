@@ -37,12 +37,12 @@ public class DrownedModel extends ZombieModel<ZombieRenderState> {
     @Override
     public void setupAnim(ZombieRenderState zombieRenderState) {
         super.setupAnim(zombieRenderState);
-        if (zombieRenderState.leftArmPose == HumanoidModel.ArmPose.THROW_SPEAR) {
+        if (zombieRenderState.leftArmPose == HumanoidModel.ArmPose.THROW_TRIDENT) {
             this.leftArm.xRot = this.leftArm.xRot * 0.5F - (float) Math.PI;
             this.leftArm.yRot = 0.0F;
         }
 
-        if (zombieRenderState.rightArmPose == HumanoidModel.ArmPose.THROW_SPEAR) {
+        if (zombieRenderState.rightArmPose == HumanoidModel.ArmPose.THROW_TRIDENT) {
             this.rightArm.xRot = this.rightArm.xRot * 0.5F - (float) Math.PI;
             this.rightArm.yRot = 0.0F;
         }

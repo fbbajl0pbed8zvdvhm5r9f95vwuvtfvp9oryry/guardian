@@ -117,8 +117,8 @@ public class IllagerModel<S extends IllagerRenderState> extends EntityModel<S> i
 
         AbstractIllager.IllagerArmPose illagerArmPose = illagerRenderState.armPose;
         if (illagerArmPose == AbstractIllager.IllagerArmPose.ATTACKING) {
-            if (illagerRenderState.getMainHandItem().isEmpty()) {
-                AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, true, illagerRenderState.attackAnim, illagerRenderState.ageInTicks);
+            if (illagerRenderState.getMainHandItemState().isEmpty()) {
+                AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, true, illagerRenderState);
             } else {
                 AnimationUtils.swingWeaponDown(
                     this.rightArm, this.leftArm, illagerRenderState.mainArm, illagerRenderState.attackAnim, illagerRenderState.ageInTicks

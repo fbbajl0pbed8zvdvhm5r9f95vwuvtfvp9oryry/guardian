@@ -3,7 +3,6 @@ package net.minecraft.commands.arguments.coordinates;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -12,21 +11,8 @@ public record LocalCoordinates(double left, double up, double forwards) implemen
 
     @Override
     public Vec3 getPosition(CommandSourceStack commandSourceStack) {
-        Vec2 vec2 = commandSourceStack.getRotation();
         Vec3 vec3 = commandSourceStack.getAnchor().apply(commandSourceStack);
-        float f = Mth.cos((vec2.y + 90.0F) * (float) (Math.PI / 180.0));
-        float g = Mth.sin((vec2.y + 90.0F) * (float) (Math.PI / 180.0));
-        float h = Mth.cos(-vec2.x * (float) (Math.PI / 180.0));
-        float i = Mth.sin(-vec2.x * (float) (Math.PI / 180.0));
-        float j = Mth.cos((-vec2.x + 90.0F) * (float) (Math.PI / 180.0));
-        float k = Mth.sin((-vec2.x + 90.0F) * (float) (Math.PI / 180.0));
-        Vec3 vec32 = new Vec3(f * h, i, g * h);
-        Vec3 vec33 = new Vec3(f * j, k, g * j);
-        Vec3 vec34 = vec32.cross(vec33).scale(-1.0);
-        double d = vec32.x * this.forwards + vec33.x * this.up + vec34.x * this.left;
-        double e = vec32.y * this.forwards + vec33.y * this.up + vec34.y * this.left;
-        double l = vec32.z * this.forwards + vec33.z * this.up + vec34.z * this.left;
-        return new Vec3(vec3.x + d, vec3.y + e, vec3.z + l);
+        return Vec3.applyLocalCoordinatesToRotation(commandSourceStack.getRotation(), new Vec3(this.left, this.up, this.forwards)).add(vec3.x, vec3.y, vec3.z);
     }
 
     @Override

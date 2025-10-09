@@ -59,11 +59,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.Zone;
+import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.TickRateManager;
@@ -188,7 +188,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.globallyRenderedBlockEntities;
     }
 
-    public void setServerVerifiedBlockState(BlockPos blockPos, BlockState blockState, int i) {
+    public void setServerVerifiedBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
         if (!this.blockStatePredictionHandler.updateKnownServerState(blockPos, blockState)) {
             super.setBlock(blockPos, blockState, i, 512);
         }
@@ -210,7 +210,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public boolean setBlock(BlockPos blockPos, BlockState blockState, int i, int j) {
+    public boolean setBlock(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i, int j) {
         if (this.blockStatePredictionHandler.isPredicting()) {
             BlockState blockState2 = this.getBlockState(blockPos);
             boolean bl = super.setBlock(blockPos, blockState, i, j);
@@ -314,6 +314,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         try (Zone zone = Profiler.get().zone("blocks")) {
             this.chunkSource.tick(booleanSupplier, true);
         }
+
+        JvmProfiler.INSTANCE.onClientTick(this.minecraft.getFps());
     }
 
     private void tickTime() {
@@ -493,7 +495,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
                     ambientParticleSettings -> {
                         if (ambientParticleSettings.canSpawn(this.random)) {
                             this.addParticle(
-                                ambientParticleSettings.getOptions(),
+                                ambientParticleSettings.options(),
                                 mutableBlockPos.getX() + this.random.nextDouble(),
                                 mutableBlockPos.getY() + this.random.nextDouble(),
                                 mutableBlockPos.getZ() + this.random.nextDouble(),
@@ -594,7 +596,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     private void playSound(double d, double e, double f, SoundEvent soundEvent, SoundSource soundSource, float g, float h, boolean bl, long l) {
-        double i = this.minecraft.gameRenderer.getMainCamera().getPosition().distanceToSqr(d, e, f);
+        double i = this.minecraft.gameRenderer.getMainCamera().position().distanceToSqr(d, e, f);
         SimpleSoundInstance simpleSoundInstance = new SimpleSoundInstance(soundEvent, soundSource, g, h, RandomSource.create(l), d, e, f);
         if (bl && i > 100.0) {
             double j = Math.sqrt(i) / 40.0;
@@ -733,7 +735,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             ParticleStatus particleStatus = this.calculateParticleLevel(bl2);
             if (bl) {
                 this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
-            } else if (!(camera.getPosition().distanceToSqr(d, e, f) > 1024.0)) {
+            } else if (!(camera.position().distanceToSqr(d, e, f) > 1024.0)) {
                 if (particleStatus != ParticleStatus.MINIMAL) {
                     this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
                 }
@@ -788,16 +790,13 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return h * 0.8F + 0.2F;
     }
 
-    public int getSkyColor(Vec3 vec3, float f) {
+    public int getSkyColor(Camera camera, float f) {
         float g = this.getTimeOfDay(f);
-        Vec3 vec32 = vec3.subtract(2.0, 2.0, 2.0).scale(0.25);
-        Vec3 vec33 = CubicSampler.gaussianSampleVec3(
-            vec32, (ix, jx, k) -> Vec3.fromRGB24(this.getBiomeManager().getNoiseBiomeAtQuart(ix, jx, k).value().getSkyColor())
-        );
+        Vec3 vec3 = camera.cubicBiomeSampler().sampleVec3(holder -> Vec3.fromRGB24(holder.value().getSkyColor()));
         float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = Mth.clamp(h, 0.0F, 1.0F);
-        vec33 = vec33.scale(h);
-        int i = ARGB.color(vec33);
+        vec3 = vec3.scale(h);
+        int i = ARGB.color(vec3);
         float j = this.getRainLevel(f);
         if (j > 0.0F) {
             float k = 0.6F;
@@ -842,7 +841,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             i = ARGB.lerp(l * 0.95F, i, m);
         }
 
-        return i;
+        return ARGB.color(0.8F, i);
     }
 
     public float getStarBrightness(float f) {

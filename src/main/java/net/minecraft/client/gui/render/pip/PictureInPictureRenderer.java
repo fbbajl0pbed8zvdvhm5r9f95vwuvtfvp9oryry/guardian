@@ -64,7 +64,7 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         guiRenderState.submitBlitToCurrentLayer(
             new BlitRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                TextureSetup.singleTexture(this.textureView),
+                TextureSetup.singleTexture(this.textureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
                 pictureInPictureRenderState.pose(),
                 pictureInPictureRenderState.x0(),
                 pictureInPictureRenderState.y0(),
@@ -96,7 +96,6 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (this.texture == null) {
             this.texture = gpuDevice.createTexture(() -> "UI " + this.getTextureLabel() + " texture", 12, TextureFormat.RGBA8, i, j, 1, 1);
-            this.texture.setTextureFilter(FilterMode.NEAREST, false);
             this.textureView = gpuDevice.createTextureView(this.texture);
             this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getTextureLabel() + " depth texture", 8, TextureFormat.DEPTH32, i, j, 1, 1);
             this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);

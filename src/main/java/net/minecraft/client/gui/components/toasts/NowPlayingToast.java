@@ -38,7 +38,8 @@ public class NowPlayingToast implements Toast {
         this.minecraft = Minecraft.getInstance();
     }
 
-    public static void renderToast(GuiGraphics guiGraphics, Font font) {
+    public static void renderToast(Minecraft minecraft, GuiGraphics guiGraphics, Font font) {
+        currentSong = minecraft.getMusicManager().getCurrentMusicTranslationKey();
         if (currentSong != null) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, NOW_PLAYING_BACKGROUND_SPRITE, 0, 0, getWidth(currentSong, font), 30);
             int i = 7;
@@ -48,7 +49,6 @@ public class NowPlayingToast implements Toast {
     }
 
     public static void tickMusicNotes() {
-        currentSong = Minecraft.getInstance().getMusicManager().getCurrentMusicTranslationKey();
         if (currentSong != null) {
             long l = System.currentTimeMillis();
             if (l > lastMusicNoteColorChange + 25L) {
@@ -79,7 +79,7 @@ public class NowPlayingToast implements Toast {
 
     @Override
     public void render(GuiGraphics guiGraphics, Font font, long l) {
-        renderToast(guiGraphics, font);
+        renderToast(this.minecraft, guiGraphics, font);
     }
 
     @Override

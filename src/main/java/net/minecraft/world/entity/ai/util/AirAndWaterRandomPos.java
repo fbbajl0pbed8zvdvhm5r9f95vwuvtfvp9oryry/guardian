@@ -14,7 +14,7 @@ public class AirAndWaterRandomPos {
 
     @Nullable
     public static BlockPos generateRandomPos(PathfinderMob pathfinderMob, int i, int j, int k, double d, double e, double f, boolean bl) {
-        BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), i, j, k, d, e, f);
+        BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), 0.0, i, j, k, d, e, f);
         if (blockPos == null) {
             return null;
         } else {

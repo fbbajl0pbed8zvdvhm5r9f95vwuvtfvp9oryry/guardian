@@ -16,6 +16,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.ByIdMap;
@@ -33,7 +34,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.slf4j.Logger;
 
 public abstract class Display extends Entity {
@@ -48,10 +51,10 @@ public abstract class Display extends Entity {
     private static final EntityDataAccessor<Integer> DATA_POS_ROT_INTERPOLATION_DURATION_ID = SynchedEntityData.defineId(
         Display.class, EntityDataSerializers.INT
     );
-    private static final EntityDataAccessor<Vector3f> DATA_TRANSLATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
-    private static final EntityDataAccessor<Vector3f> DATA_SCALE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
-    private static final EntityDataAccessor<Quaternionf> DATA_LEFT_ROTATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.QUATERNION);
-    private static final EntityDataAccessor<Quaternionf> DATA_RIGHT_ROTATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.QUATERNION);
+    private static final EntityDataAccessor<Vector3fc> DATA_TRANSLATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3fc> DATA_SCALE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Quaternionfc> DATA_LEFT_ROTATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.QUATERNION);
+    private static final EntityDataAccessor<Quaternionfc> DATA_RIGHT_ROTATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.QUATERNION);
     private static final EntityDataAccessor<Byte> DATA_BILLBOARD_RENDER_CONSTRAINTS_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> DATA_BRIGHTNESS_OVERRIDE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_VIEW_RANGE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.FLOAT);
@@ -139,11 +142,11 @@ public abstract class Display extends Entity {
     }
 
     private static Transformation createTransformation(SynchedEntityData synchedEntityData) {
-        Vector3f vector3f = synchedEntityData.get(DATA_TRANSLATION_ID);
-        Quaternionf quaternionf = synchedEntityData.get(DATA_LEFT_ROTATION_ID);
-        Vector3f vector3f2 = synchedEntityData.get(DATA_SCALE_ID);
-        Quaternionf quaternionf2 = synchedEntityData.get(DATA_RIGHT_ROTATION_ID);
-        return new Transformation(vector3f, quaternionf, vector3f2, quaternionf2);
+        Vector3fc vector3fc = synchedEntityData.get(DATA_TRANSLATION_ID);
+        Quaternionfc quaternionfc = synchedEntityData.get(DATA_LEFT_ROTATION_ID);
+        Vector3fc vector3fc2 = synchedEntityData.get(DATA_SCALE_ID);
+        Quaternionfc quaternionfc2 = synchedEntityData.get(DATA_RIGHT_ROTATION_ID);
+        return new Transformation(vector3fc, quaternionfc, vector3fc2, quaternionfc2);
     }
 
     @Override
@@ -781,7 +784,8 @@ public abstract class Display extends Entity {
             if (optional2.isPresent()) {
                 try {
                     if (this.level() instanceof ServerLevel serverLevel) {
-                        CommandSourceStack commandSourceStack = this.createCommandSourceStackForNameResolution(serverLevel).withPermission(2);
+                        CommandSourceStack commandSourceStack = this.createCommandSourceStackForNameResolution(serverLevel)
+                            .withPermission(LevelBasedPermissionSet.GAMEMASTER);
                         Component component = ComponentUtils.updateForEntity(commandSourceStack, optional2.get(), this, 0);
                         this.setText(component);
                     } else {

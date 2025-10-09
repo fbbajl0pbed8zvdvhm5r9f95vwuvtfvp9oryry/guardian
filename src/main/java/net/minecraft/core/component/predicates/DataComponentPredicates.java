@@ -29,7 +29,7 @@ public class DataComponentPredicates {
     public static final DataComponentPredicate.Type<JukeboxPlayablePredicate> JUKEBOX_PLAYABLE = register("jukebox_playable", JukeboxPlayablePredicate.CODEC);
 
     private static <T extends DataComponentPredicate> DataComponentPredicate.Type<T> register(String string, Codec<T> codec) {
-        return Registry.register(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, string, new DataComponentPredicate.Type<>(codec));
+        return Registry.register(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, string, new DataComponentPredicate.ConcreteType<>(codec));
     }
 
     public static DataComponentPredicate.Type<?> bootstrap(Registry<DataComponentPredicate.Type<?>> registry) {

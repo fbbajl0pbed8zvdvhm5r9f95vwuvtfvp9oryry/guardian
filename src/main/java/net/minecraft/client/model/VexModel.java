@@ -78,7 +78,7 @@ public class VexModel extends EntityModel<VexRenderState> implements ArmedModel<
         this.leftArm.zRot = -((float) (Math.PI / 5) + f);
         if (vexRenderState.isCharging) {
             this.body.xRot = 0.0F;
-            this.setArmsCharging(!vexRenderState.rightHandItem.isEmpty(), !vexRenderState.leftHandItem.isEmpty(), f);
+            this.setArmsCharging(!vexRenderState.rightHandItemState.isEmpty(), !vexRenderState.leftHandItemState.isEmpty(), f);
         } else {
             this.body.xRot = (float) (Math.PI / 20);
         }

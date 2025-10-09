@@ -1,20 +1,23 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class RaidDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int MAX_RENDER_DIST = 160;
-    private static final float TEXT_SCALE = 0.04F;
+    private static final float TEXT_SCALE = 0.64F;
     private final Minecraft minecraft;
 
     public RaidDebugRenderer(Minecraft minecraft) {
@@ -22,29 +25,24 @@ public class RaidDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
-        BlockPos blockPos = this.getCamera().getBlockPosition();
+    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
+        BlockPos blockPos = this.getCamera().blockPosition();
         debugValueAccess.forEachChunk(DebugSubscriptions.RAIDS, (chunkPos, list) -> {
             for (BlockPos blockPos2 : list) {
                 if (blockPos.closerThan(blockPos2, 160.0)) {
-                    highlightRaidCenter(poseStack, multiBufferSource, blockPos2);
+                    highlightRaidCenter(blockPos2);
                 }
             }
         });
     }
 
-    private static void highlightRaidCenter(PoseStack poseStack, MultiBufferSource multiBufferSource, BlockPos blockPos) {
-        DebugRenderer.renderFilledUnitCube(poseStack, multiBufferSource, blockPos, 1.0F, 0.0F, 0.0F, 0.15F);
-        renderTextOverBlock(poseStack, multiBufferSource, "Raid center", blockPos, -65536);
+    private static void highlightRaidCenter(BlockPos blockPos) {
+        Gizmos.cuboid(blockPos, GizmoStyle.fill(ARGB.colorFromFloat(0.15F, 1.0F, 0.0F, 0.0F)));
+        renderTextOverBlock("Raid center", blockPos, -65536);
     }
 
-    private static void renderTextOverBlock(PoseStack poseStack, MultiBufferSource multiBufferSource, String string, BlockPos blockPos, int i) {
-        double d = blockPos.getX() + 0.5;
-        double e = blockPos.getY() + 1.3;
-        double f = blockPos.getZ() + 0.5;
-        DebugRenderer.renderFloatingText(poseStack, multiBufferSource, string, d, e, f, i, 0.04F, true, 0.0F, true);
+    private static void renderTextOverBlock(String string, BlockPos blockPos, int i) {
+        Gizmos.billboardText(string, Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.3, 0.5), TextGizmo.Style.forColor(i).withScale(0.64F)).setAlwaysOnTop();
     }
 
     private Camera getCamera() {

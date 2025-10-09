@@ -44,10 +44,9 @@ public class TestBlockEditScreen extends Screen {
         this.setInitialFocus(this.messageEdit);
         this.updateMode(this.mode);
         this.addRenderableWidget(
-            CycleButton.builder(TestBlockMode::getDisplayName)
+            CycleButton.builder(TestBlockMode::getDisplayName, this.mode)
                 .withValues(MODES)
                 .displayOnlyValue()
-                .withInitialValue(this.mode)
                 .create(this.width / 2 - 4 - 150, 185, 50, 20, TITLE, (cycleButton, testBlockMode) -> this.updateMode(testBlockMode))
         );
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 4 - 150, 210, 150, 20).build());

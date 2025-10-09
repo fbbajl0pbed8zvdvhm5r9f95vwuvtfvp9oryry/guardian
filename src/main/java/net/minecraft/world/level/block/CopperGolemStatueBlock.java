@@ -38,7 +38,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -95,11 +94,6 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return SHAPE;
-    }
-
-    @Override
-    protected VoxelShape getOcclusionShape(BlockState blockState) {
-        return Shapes.empty();
     }
 
     public WeatheringCopper.WeatherState getWeatheringState() {

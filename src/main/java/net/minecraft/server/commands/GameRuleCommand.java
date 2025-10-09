@@ -11,7 +11,8 @@ import net.minecraft.world.level.GameRules;
 
 public class GameRuleCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        final LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("gamerule").requires(Commands.hasPermission(2));
+        final LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("gamerule")
+            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
         new GameRules(commandBuildContext.enabledFeatures())
             .visitGameRuleTypes(
                 new GameRules.GameRuleTypeVisitor() {
@@ -30,7 +31,7 @@ public class GameRuleCommand {
 
     static <T extends GameRules.Value<T>> int setRule(CommandContext<CommandSourceStack> commandContext, GameRules.Key<T> key) {
         CommandSourceStack commandSourceStack = commandContext.getSource();
-        T value = commandSourceStack.getServer().getGameRules().getRule(key);
+        T value = commandSourceStack.getLevel().getGameRules().getRule(key);
         value.setFromArgument(commandContext, "value");
         commandSourceStack.getServer().onGameRuleChanged(key.getId(), value);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.gamerule.set", key.getId(), value.toString()), true);
@@ -38,7 +39,7 @@ public class GameRuleCommand {
     }
 
     static <T extends GameRules.Value<T>> int queryRule(CommandSourceStack commandSourceStack, GameRules.Key<T> key) {
-        T value = commandSourceStack.getServer().getGameRules().getRule(key);
+        T value = commandSourceStack.getLevel().getGameRules().getRule(key);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.gamerule.query", key.getId(), value.toString()), false);
         return value.getCommandResult();
     }

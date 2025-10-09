@@ -161,7 +161,8 @@ public class AtlasProvider implements DataProvider {
             this.storeAtlas(cachedOutput, AtlasIds.PARTICLES, noPrefixMapper("particle")),
             this.storeAtlas(cachedOutput, AtlasIds.SHIELD_PATTERNS, shieldPatterns()),
             this.storeAtlas(cachedOutput, AtlasIds.SHULKER_BOXES, simpleMapper(Sheets.SHULKER_MAPPER)),
-            this.storeAtlas(cachedOutput, AtlasIds.SIGNS, simpleMapper(Sheets.SIGN_MAPPER))
+            this.storeAtlas(cachedOutput, AtlasIds.SIGNS, simpleMapper(Sheets.SIGN_MAPPER)),
+            this.storeAtlas(cachedOutput, AtlasIds.CELESTIALS, noPrefixMapper("environment/celestial"))
         );
     }
 

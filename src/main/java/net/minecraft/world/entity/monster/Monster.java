@@ -101,7 +101,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     public static boolean checkMonsterSpawnRules(
-        EntityType<? extends Monster> entityType,
+        EntityType<? extends Mob> entityType,
         ServerLevelAccessor serverLevelAccessor,
         EntitySpawnReason entitySpawnReason,
         BlockPos blockPos,

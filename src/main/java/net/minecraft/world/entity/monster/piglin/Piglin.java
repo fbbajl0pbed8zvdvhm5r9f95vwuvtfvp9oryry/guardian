@@ -318,7 +318,9 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     private ItemStack createSpawnWeapon() {
-        return this.random.nextFloat() < 0.5 ? new ItemStack(Items.CROSSBOW) : new ItemStack(Items.GOLDEN_SWORD);
+        return this.random.nextFloat() < 0.5
+            ? new ItemStack(Items.CROSSBOW)
+            : new ItemStack(this.random.nextInt(10) == 0 ? Items.GOLDEN_SPEAR : Items.GOLDEN_SWORD);
     }
 
     @Nullable

@@ -81,7 +81,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private void checkDownloadSize() {
         if (!this.finished && !this.checked) {
             this.checked = true;
-            if (this.getContentLength(this.worldDownload.downloadLink) >= 5368709120L) {
+            if (this.getContentLength(this.worldDownload.downloadLink()) >= 5368709120L) {
                 Component component = Component.translatable("mco.download.confirmation.oversized", Unit.humanReadable(5368709120L));
                 this.minecraft.setScreen(RealmsPopups.warningAcknowledgePopupScreen(this, component, popupScreen -> {
                     this.minecraft.setScreen(this);
@@ -214,7 +214,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
 
                     this.status = Component.translatable("mco.download.downloading", this.worldName);
                     FileDownload fileDownload = new FileDownload();
-                    fileDownload.contentLength(this.worldDownload.downloadLink);
+                    fileDownload.contentLength(this.worldDownload.downloadLink());
                     fileDownload.download(this.worldDownload, this.worldName, this.downloadStatus, this.minecraft.getLevelSource());
 
                     while (!fileDownload.isFinished()) {

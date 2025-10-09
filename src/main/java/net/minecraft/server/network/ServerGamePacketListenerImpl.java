@@ -144,6 +144,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.FutureChain;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
@@ -154,6 +155,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
@@ -179,6 +181,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -220,6 +223,7 @@ public class ServerGamePacketListenerImpl
     private static final int NO_BLOCK_UPDATES_TO_ACK = -1;
     private static final int TRACKED_MESSAGE_DISCONNECT_THRESHOLD = 4096;
     private static final int MAXIMUM_FLYING_TICKS = 80;
+    private static final int ATTACK_INDICATOR_TOLERANCE_TICKS = 5;
     private static final Component CHAT_VALIDATION_FAILED = Component.translatable("multiplayer.disconnect.chat_validation_failed");
     private static final Component INVALID_COMMAND_SIGNATURE = Component.translatable("chat.disabled.invalid_command_signature").withStyle(ChatFormatting.RED);
     private static final int MAX_COMMAND_SUGGESTIONS = 1000;
@@ -350,6 +354,11 @@ public class ServerGamePacketListenerImpl
 
         double e = 0.08 / d;
         return Mth.ceil(80.0 * Math.max(e, 1.0));
+    }
+
+    public void resetFlyingTicks() {
+        this.aboveGroundTickCount = 0;
+        this.aboveGroundVehicleTickCount = 0;
     }
 
     public void resetPosition() {
@@ -607,17 +616,15 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleSetCommandBlock(ServerboundSetCommandBlockPacket serverboundSetCommandBlockPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundSetCommandBlockPacket, this, this.player.level());
-        if (!this.server.isCommandBlockEnabled()) {
-            this.player.sendSystemMessage(Component.translatable("advMode.notEnabled"));
-        } else if (!this.player.canUseGameMasterBlocks()) {
+        if (!this.player.canUseGameMasterBlocks()) {
             this.player.sendSystemMessage(Component.translatable("advMode.notAllowed"));
         } else {
             BaseCommandBlock baseCommandBlock = null;
             CommandBlockEntity commandBlockEntity = null;
             BlockPos blockPos = serverboundSetCommandBlockPacket.getPos();
             BlockEntity blockEntity = this.player.level().getBlockEntity(blockPos);
-            if (blockEntity instanceof CommandBlockEntity) {
-                commandBlockEntity = (CommandBlockEntity)blockEntity;
+            if (blockEntity instanceof CommandBlockEntity commandBlockEntity2) {
+                commandBlockEntity = commandBlockEntity2;
                 baseCommandBlock = commandBlockEntity.getCommandBlock();
             }
 
@@ -652,9 +659,17 @@ public class ServerGamePacketListenerImpl
                     commandBlockEntity.onModeSwitch();
                 }
 
-                baseCommandBlock.onUpdated();
+                if (this.player.level().isCommandBlockEnabled()) {
+                    baseCommandBlock.onUpdated(this.player.level());
+                }
+
                 if (!StringUtil.isNullOrEmpty(string)) {
-                    this.player.sendSystemMessage(Component.translatable("advMode.setCommand.success", string));
+                    this.player
+                        .sendSystemMessage(
+                            Component.translatable(
+                                this.player.level().isCommandBlockEnabled() ? "advMode.setCommand.success" : "advMode.setCommand.disabled", string
+                            )
+                        );
                 }
             }
         }
@@ -663,21 +678,26 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleSetCommandMinecart(ServerboundSetCommandMinecartPacket serverboundSetCommandMinecartPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundSetCommandMinecartPacket, this, this.player.level());
-        if (!this.server.isCommandBlockEnabled()) {
-            this.player.sendSystemMessage(Component.translatable("advMode.notEnabled"));
-        } else if (!this.player.canUseGameMasterBlocks()) {
+        if (!this.player.canUseGameMasterBlocks()) {
             this.player.sendSystemMessage(Component.translatable("advMode.notAllowed"));
         } else {
             BaseCommandBlock baseCommandBlock = serverboundSetCommandMinecartPacket.getCommandBlock(this.player.level());
             if (baseCommandBlock != null) {
-                baseCommandBlock.setCommand(serverboundSetCommandMinecartPacket.getCommand());
+                String string = serverboundSetCommandMinecartPacket.getCommand();
+                baseCommandBlock.setCommand(string);
                 baseCommandBlock.setTrackOutput(serverboundSetCommandMinecartPacket.isTrackOutput());
                 if (!serverboundSetCommandMinecartPacket.isTrackOutput()) {
                     baseCommandBlock.setLastOutput(null);
                 }
 
-                baseCommandBlock.onUpdated();
-                this.player.sendSystemMessage(Component.translatable("advMode.setCommand.success", serverboundSetCommandMinecartPacket.getCommand()));
+                boolean bl = this.player.level().isCommandBlockEnabled();
+                if (bl) {
+                    baseCommandBlock.onUpdated(this.player.level());
+                }
+
+                if (!StringUtil.isNullOrEmpty(string)) {
+                    this.player.sendSystemMessage(Component.translatable(bl ? "advMode.setCommand.success" : "advMode.setCommand.disabled", string));
+                }
             }
         }
     }
@@ -979,7 +999,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleEntityTagQuery(ServerboundEntityTagQueryPacket serverboundEntityTagQueryPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundEntityTagQueryPacket, this, this.player.level());
-        if (this.player.hasPermissions(2)) {
+        if (this.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             Entity entity = this.player.level().getEntity(serverboundEntityTagQueryPacket.getEntityId());
             if (entity != null) {
                 try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
@@ -1005,7 +1025,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleBlockEntityTagQuery(ServerboundBlockEntityTagQueryPacket serverboundBlockEntityTagQueryPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundBlockEntityTagQueryPacket, this, this.player.level());
-        if (this.player.hasPermissions(2)) {
+        if (this.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             BlockEntity blockEntity = this.player.level().getBlockEntity(serverboundBlockEntityTagQueryPacket.getPos());
             CompoundTag compoundTag = blockEntity != null ? blockEntity.saveWithoutMetadata(this.player.registryAccess()) : null;
             this.send(new ClientboundTagQueryPacket(serverboundBlockEntityTagQueryPacket.getTransactionId(), compoundTag));
@@ -1237,11 +1257,27 @@ public class ServerGamePacketListenerImpl
             this.player.resetLastActionTime();
             ServerboundPlayerActionPacket.Action action = serverboundPlayerActionPacket.getAction();
             switch (action) {
+                case STAB:
+                    if (this.player.isSpectator()) {
+                        return;
+                    } else {
+                        ItemStack itemStack = this.player.getItemInHand(InteractionHand.MAIN_HAND);
+                        if (this.player.cannotAttackWithItem(itemStack, 5)) {
+                            return;
+                        }
+
+                        PiercingWeapon piercingWeapon = itemStack.get(DataComponents.PIERCING_WEAPON);
+                        if (piercingWeapon != null) {
+                            piercingWeapon.attack(this.player, EquipmentSlot.MAINHAND);
+                        }
+
+                        return;
+                    }
                 case SWAP_ITEM_WITH_OFFHAND:
                     if (!this.player.isSpectator()) {
-                        ItemStack itemStack = this.player.getItemInHand(InteractionHand.OFF_HAND);
+                        ItemStack itemStack2 = this.player.getItemInHand(InteractionHand.OFF_HAND);
                         this.player.setItemInHand(InteractionHand.OFF_HAND, this.player.getItemInHand(InteractionHand.MAIN_HAND));
-                        this.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
+                        this.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack2);
                         this.player.stopUsingItem();
                     }
 
@@ -1798,7 +1834,9 @@ public class ServerGamePacketListenerImpl
                                     && !(entity instanceof AbstractArrow abstractArrow && !abstractArrow.isAttackable())) {
                                     ItemStack itemStack = ServerGamePacketListenerImpl.this.player.getItemInHand(InteractionHand.MAIN_HAND);
                                     if (itemStack.isItemEnabled(serverLevel.enabledFeatures())) {
-                                        ServerGamePacketListenerImpl.this.player.attack(entity);
+                                        if (!ServerGamePacketListenerImpl.this.player.cannotAttackWithItem(itemStack, 5)) {
+                                            ServerGamePacketListenerImpl.this.player.attack(entity);
+                                        }
                                     }
                                 } else {
                                     ServerGamePacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.invalid_entity_attacked"));
@@ -2004,7 +2042,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleChangeDifficulty(ServerboundChangeDifficultyPacket serverboundChangeDifficultyPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundChangeDifficultyPacket, this, this.player.level());
-        if (!this.player.hasPermissions(2) && !this.isSingleplayerOwner()) {
+        if (!this.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) && !this.isSingleplayerOwner()) {
             LOGGER.warn(
                 "Player {} tried to change difficulty to {} without required permissions",
                 this.player.getGameProfile().name(),
@@ -2018,7 +2056,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleChangeGameMode(ServerboundChangeGameModePacket serverboundChangeGameModePacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundChangeGameModePacket, this, this.player.level());
-        if (!this.player.hasPermissions(2)) {
+        if (!GameModeCommand.PERMISSION_CHECK.check(this.player.permissions())) {
             LOGGER.warn(
                 "Player {} tried to change game mode to {} without required permissions",
                 this.player.getGameProfile().name(),
@@ -2032,7 +2070,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleLockDifficulty(ServerboundLockDifficultyPacket serverboundLockDifficultyPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundLockDifficultyPacket, this, this.player.level());
-        if (this.player.hasPermissions(2) || this.isSingleplayerOwner()) {
+        if (this.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) || this.isSingleplayerOwner()) {
             this.server.setDifficultyLocked(serverboundLockDifficultyPacket.isLocked());
         }
     }

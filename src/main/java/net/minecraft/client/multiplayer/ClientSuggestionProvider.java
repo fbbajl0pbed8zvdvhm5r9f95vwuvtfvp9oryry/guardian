@@ -16,7 +16,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.PermissionSource;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -25,6 +24,7 @@ import net.minecraft.network.protocol.game.ClientboundCustomChatCompletionsPacke
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -33,19 +33,19 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class ClientSuggestionProvider implements PermissionSource, SharedSuggestionProvider {
+public class ClientSuggestionProvider implements SharedSuggestionProvider {
     private final ClientPacketListener connection;
     private final Minecraft minecraft;
     private int pendingSuggestionsId = -1;
     @Nullable
     private CompletableFuture<Suggestions> pendingSuggestionsFuture;
     private final Set<String> customCompletionSuggestions = new HashSet<>();
-    private final boolean allowsRestrictedCommands;
+    private final PermissionSet permissions;
 
-    public ClientSuggestionProvider(ClientPacketListener clientPacketListener, Minecraft minecraft, boolean bl) {
+    public ClientSuggestionProvider(ClientPacketListener clientPacketListener, Minecraft minecraft, PermissionSet permissionSet) {
         this.connection = clientPacketListener;
         this.minecraft = minecraft;
-        this.allowsRestrictedCommands = bl;
+        this.permissions = permissionSet;
     }
 
     @Override
@@ -88,13 +88,8 @@ public class ClientSuggestionProvider implements PermissionSource, SharedSuggest
     }
 
     @Override
-    public boolean hasPermission(int i) {
-        return this.allowsRestrictedCommands || i == 0;
-    }
-
-    @Override
-    public boolean allowsSelectors() {
-        return this.allowsRestrictedCommands;
+    public PermissionSet permissions() {
+        return this.permissions;
     }
 
     @Override
@@ -189,10 +184,6 @@ public class ClientSuggestionProvider implements PermissionSource, SharedSuggest
                 this.customCompletionSuggestions.clear();
                 this.customCompletionSuggestions.addAll(list);
         }
-    }
-
-    public boolean allowsRestrictedCommands() {
-        return this.allowsRestrictedCommands;
     }
 }
 

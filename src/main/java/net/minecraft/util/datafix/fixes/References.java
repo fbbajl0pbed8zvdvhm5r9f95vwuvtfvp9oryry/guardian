@@ -18,11 +18,13 @@ public class References {
     public static final TypeReference SAVED_DATA_RAIDS = reference("saved_data/raids");
     public static final TypeReference SAVED_DATA_RANDOM_SEQUENCES = reference("saved_data/random_sequences");
     public static final TypeReference SAVED_DATA_SCOREBOARD = reference("saved_data/scoreboard");
+    public static final TypeReference SAVED_DATA_STOPWATCHES = reference("saved_data/stopwatches");
     public static final TypeReference SAVED_DATA_STRUCTURE_FEATURE_INDICES = reference("saved_data/structure_feature_indices");
     public static final TypeReference SAVED_DATA_WORLD_BORDER = reference("saved_data/world_border");
     public static final TypeReference ADVANCEMENTS = reference("advancements");
     public static final TypeReference POI_CHUNK = reference("poi_chunk");
     public static final TypeReference ENTITY_CHUNK = reference("entity_chunk");
+    public static final TypeReference DEBUG_PROFILE = reference("debug_profile");
     public static final TypeReference BLOCK_ENTITY = reference("block_entity");
     public static final TypeReference ITEM_STACK = reference("item_stack");
     public static final TypeReference BLOCK_STATE = reference("block_state");

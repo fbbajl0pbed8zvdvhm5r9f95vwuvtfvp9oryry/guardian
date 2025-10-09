@@ -37,10 +37,10 @@ public abstract class AbstractSkeletonRenderer<T extends AbstractSkeleton, S ext
         return skeletonRenderState.isShaking;
     }
 
-    protected HumanoidModel.ArmPose getArmPose(AbstractSkeleton abstractSkeleton, HumanoidArm humanoidArm) {
+    protected HumanoidModel.ArmPose getArmPose(T abstractSkeleton, HumanoidArm humanoidArm) {
         return abstractSkeleton.getMainArm() == humanoidArm && abstractSkeleton.isAggressive() && abstractSkeleton.getMainHandItem().is(Items.BOW)
             ? HumanoidModel.ArmPose.BOW_AND_ARROW
-            : HumanoidModel.ArmPose.EMPTY;
+            : super.getArmPose(abstractSkeleton, humanoidArm);
     }
 }
 

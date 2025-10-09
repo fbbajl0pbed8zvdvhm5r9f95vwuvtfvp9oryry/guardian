@@ -76,6 +76,7 @@ public class FuelValues {
             .add(ItemTags.HANGING_SIGNS, i * 4)
             .add(Items.WOODEN_SHOVEL, i)
             .add(Items.WOODEN_SWORD, i)
+            .add(Items.WOODEN_SPEAR, i)
             .add(Items.WOODEN_HOE, i)
             .add(Items.WOODEN_AXE, i)
             .add(Items.WOODEN_PICKAXE, i)

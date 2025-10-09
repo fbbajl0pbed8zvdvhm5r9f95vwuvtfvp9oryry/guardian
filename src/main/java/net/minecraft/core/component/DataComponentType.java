@@ -45,6 +45,8 @@ public interface DataComponentType<T> {
         return this.codec() == null;
     }
 
+    boolean ignoreSwapAnimation();
+
     StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec();
 
     class Builder<T> {
@@ -53,6 +55,7 @@ public interface DataComponentType<T> {
         @Nullable
         private StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
         private boolean cacheEncoding;
+        private boolean ignoreSwapAnimation;
 
         public DataComponentType.Builder<T> persistent(Codec<T> codec) {
             this.codec = codec;
@@ -74,17 +77,29 @@ public interface DataComponentType<T> {
                 this.streamCodec, () -> ByteBufCodecs.fromCodecWithRegistries(Objects.requireNonNull(this.codec, "Missing Codec for component"))
             );
             Codec<T> codec = this.cacheEncoding && this.codec != null ? DataComponents.ENCODER_CACHE.wrap(this.codec) : this.codec;
-            return new DataComponentType.Builder.SimpleType<>(codec, streamCodec);
+            return new DataComponentType.Builder.SimpleType<>(codec, streamCodec, this.ignoreSwapAnimation);
+        }
+
+        public DataComponentType.Builder<T> ignoreSwapAnimation() {
+            this.ignoreSwapAnimation = true;
+            return this;
         }
 
         static class SimpleType<T> implements DataComponentType<T> {
             @Nullable
             private final Codec<T> codec;
             private final StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
+            private final boolean ignoreSwapAnimation;
 
-            SimpleType(@Nullable Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
+            SimpleType(@Nullable Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, boolean bl) {
                 this.codec = codec;
                 this.streamCodec = streamCodec;
+                this.ignoreSwapAnimation = bl;
+            }
+
+            @Override
+            public boolean ignoreSwapAnimation() {
+                return this.ignoreSwapAnimation;
             }
 
             @Nullable

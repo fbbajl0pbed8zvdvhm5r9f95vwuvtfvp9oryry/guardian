@@ -35,8 +35,8 @@ public class RealmsDataFetcher {
                 () -> {
                     com.mojang.realmsclient.dto.RealmsServerList realmsServerList = realmsClient.listRealms();
                     return RealmsMainScreen.isSnapshot()
-                        ? new RealmsDataFetcher.ServerListData(realmsServerList.servers, realmsClient.listSnapshotEligibleRealms())
-                        : new RealmsDataFetcher.ServerListData(realmsServerList.servers, List.of());
+                        ? new RealmsDataFetcher.ServerListData(realmsServerList.servers(), realmsClient.listSnapshotEligibleRealms())
+                        : new RealmsDataFetcher.ServerListData(realmsServerList.servers(), List.of());
                 },
                 Duration.ofSeconds(60L),
                 RepeatedDelayStrategy.CONSTANT

@@ -19,10 +19,11 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.commands.PermissionSource;
 import net.minecraft.commands.arguments.selector.options.EntitySelectorOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSetSupplier;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ToFloatFunction;
 import net.minecraft.world.entity.Entity;
@@ -125,7 +126,13 @@ public class EntitySelectorParser {
     }
 
     public static <S> boolean allowSelectors(S object) {
-        return object instanceof PermissionSource permissionSource && permissionSource.allowsSelectors();
+        return object instanceof PermissionSetSupplier permissionSetSupplier
+            && permissionSetSupplier.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS);
+    }
+
+    @Deprecated
+    public static boolean allowSelectors(PermissionSetSupplier permissionSetSupplier) {
+        return permissionSetSupplier.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS);
     }
 
     public EntitySelector getSelector() {

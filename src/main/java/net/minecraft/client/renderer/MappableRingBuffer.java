@@ -16,7 +16,7 @@ public class MappableRingBuffer implements AutoCloseable {
     private final int size;
     private int current = 0;
 
-    public MappableRingBuffer(Supplier<String> supplier, int i, int j) {
+    public MappableRingBuffer(Supplier<String> supplier, @GpuBuffer.Usage int i, int j) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if ((i & 1) == 0 && (i & 2) == 0) {
             throw new IllegalArgumentException("MappableRingBuffer requires at least one of USAGE_MAP_READ or USAGE_MAP_WRITE");

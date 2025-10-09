@@ -63,6 +63,7 @@ import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -517,7 +518,7 @@ public class CreateWorldScreen extends Screen {
 
     private static WorldLoader.InitConfig createDefaultLoadConfig(PackRepository packRepository, WorldDataConfiguration worldDataConfiguration) {
         WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, worldDataConfiguration, false, true);
-        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, 2);
+        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, LevelBasedPermissionSet.GAMEMASTER);
     }
 
     private void removeTempDataPackDir() {
@@ -650,7 +651,9 @@ public class CreateWorldScreen extends Screen {
                 rowHelper.newCellSettings().alignHorizontallyCenter()
             );
             CycleButton<WorldCreationUiState.SelectedGameMode> cycleButton = rowHelper.addChild(
-                CycleButton.<WorldCreationUiState.SelectedGameMode>builder(selectedGameMode -> selectedGameMode.displayName)
+                CycleButton.<WorldCreationUiState.SelectedGameMode>builder(
+                        selectedGameMode -> selectedGameMode.displayName, CreateWorldScreen.this.uiState.getGameMode()
+                    )
                     .withValues(
                         WorldCreationUiState.SelectedGameMode.SURVIVAL,
                         WorldCreationUiState.SelectedGameMode.HARDCORE,
@@ -672,7 +675,7 @@ public class CreateWorldScreen extends Screen {
                 cycleButton.setTooltip(Tooltip.create(worldCreationUiState.getGameMode().getInfo()));
             });
             CycleButton<Difficulty> cycleButton2 = rowHelper.addChild(
-                CycleButton.builder(Difficulty::getDisplayName)
+                CycleButton.builder(Difficulty::getDisplayName, CreateWorldScreen.this.uiState.getDifficulty())
                     .withValues(Difficulty.values())
                     .create(
                         0,
@@ -690,7 +693,7 @@ public class CreateWorldScreen extends Screen {
                 cycleButton2.setTooltip(Tooltip.create(CreateWorldScreen.this.uiState.getDifficulty().getInfo()));
             });
             CycleButton<Boolean> cycleButton3 = rowHelper.addChild(
-                CycleButton.onOffBuilder()
+                CycleButton.onOffBuilder(CreateWorldScreen.this.uiState.isAllowCommands())
                     .withTooltip(boolean_ -> Tooltip.create(CreateWorldScreen.ALLOW_COMMANDS_INFO))
                     .create(0, 0, 210, 20, ALLOW_COMMANDS, (cycleButtonx, boolean_) -> CreateWorldScreen.this.uiState.setAllowCommands(boolean_))
             );
@@ -770,7 +773,7 @@ public class CreateWorldScreen extends Screen {
             super(TITLE);
             GridLayout.RowHelper rowHelper = this.layout.columnSpacing(10).rowSpacing(8).createRowHelper(2);
             CycleButton<WorldCreationUiState.WorldTypeEntry> cycleButton = rowHelper.addChild(
-                CycleButton.builder(WorldCreationUiState.WorldTypeEntry::describePreset)
+                CycleButton.builder(WorldCreationUiState.WorldTypeEntry::describePreset, CreateWorldScreen.this.uiState.getWorldType())
                     .withValues(this.createWorldTypeValueSupplier())
                     .withCustomNarration(CreateWorldScreen.WorldTab::createTypeButtonNarration)
                     .create(

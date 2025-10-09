@@ -50,14 +50,15 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
         float f = (float)fishingHookRenderState.lineOriginOffset.x;
         float g = (float)fishingHookRenderState.lineOriginOffset.y;
         float h = (float)fishingHookRenderState.lineOriginOffset.z;
+        float i = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
         submitNodeCollector.submitCustomGeometry(poseStack, RenderType.lines(), (pose, vertexConsumer) -> {
-            int i = 16;
+            int j = 16;
 
-            for (int j = 0; j < 16; j++) {
-                float k = fraction(j, 16);
-                float l = fraction(j + 1, 16);
-                stringVertex(f, g, h, vertexConsumer, pose, k, l);
-                stringVertex(f, g, h, vertexConsumer, pose, l, k);
+            for (int k = 0; k < 16; k++) {
+                float l = fraction(k, 16);
+                float m = fraction(k + 1, 16);
+                stringVertex(f, g, h, vertexConsumer, pose, l, m, i);
+                stringVertex(f, g, h, vertexConsumer, pose, m, l, i);
             }
         });
         poseStack.popPose();
@@ -99,18 +100,18 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    private static void stringVertex(float f, float g, float h, VertexConsumer vertexConsumer, PoseStack.Pose pose, float i, float j) {
-        float k = f * i;
-        float l = g * (i * i + i) * 0.5F + 0.25F;
-        float m = h * i;
-        float n = f * j - k;
-        float o = g * (j * j + j) * 0.5F + 0.25F - l;
-        float p = h * j - m;
-        float q = Mth.sqrt(n * n + o * o + p * p);
-        n /= q;
-        o /= q;
-        p /= q;
-        vertexConsumer.addVertex(pose, k, l, m).setColor(-16777216).setNormal(pose, n, o, p);
+    private static void stringVertex(float f, float g, float h, VertexConsumer vertexConsumer, PoseStack.Pose pose, float i, float j, float k) {
+        float l = f * i;
+        float m = g * (i * i + i) * 0.5F + 0.25F;
+        float n = h * i;
+        float o = f * j - l;
+        float p = g * (j * j + j) * 0.5F + 0.25F - m;
+        float q = h * j - n;
+        float r = Mth.sqrt(o * o + p * p + q * q);
+        o /= r;
+        p /= r;
+        q /= r;
+        vertexConsumer.addVertex(pose, l, m, n).setColor(-16777216).setNormal(pose, o, p, q).setLineWidth(k);
     }
 
     public FishingHookRenderState createRenderState() {

@@ -3,6 +3,7 @@ package net.minecraft.data.loot.packs;
 import net.minecraft.advancements.critereon.DamageSourcePredicate;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.EntityTypePredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.RaiderPredicate;
 import net.minecraft.advancements.critereon.SlimePredicate;
@@ -558,6 +559,18 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         )
                 )
         );
+        this.add(
+            EntityType.NAUTILUS,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.NAUTILUS_SHELL).setWeight(1))
+                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                        .add(EmptyLootItem.emptyItem().setWeight(19))
+                        .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                )
+        );
         this.add(EntityType.OCELOT, LootTable.lootTable());
         this.add(
             EntityType.PANDA,
@@ -1075,6 +1088,23 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                 .withPool(
                     LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            LootItem.lootTableItem(Items.RED_MUSHROOM)
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 1.0F)))
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
+                                .when(
+                                    LootItemEntityPropertyCondition.hasProperties(
+                                        LootContext.EntityTarget.THIS,
+                                        EntityPredicate.Builder.entity()
+                                            .vehicle(EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(holderGetter, EntityType.ZOMBIE_HORSE)))
+                                            .build()
+                                    )
+                                )
+                        )
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
                         .add(LootItem.lootTableItem(Items.IRON_INGOT))
                         .add(LootItem.lootTableItem(Items.CARROT))
                         .add(LootItem.lootTableItem(Items.POTATO).apply(SmeltItemFunction.smelted().when(this.shouldSmeltLoot())))
@@ -1103,9 +1133,20 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(
                             LootItem.lootTableItem(Items.ROTTEN_FLESH)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 2.0F)))
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F)))
                                 .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
                         )
+                )
+        );
+        this.add(
+            EntityType.ZOMBIE_NAUTILUS,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.ROTTEN_FLESH))
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 3.0F)))
+                        .when(LootItemKilledByPlayerCondition.killedByPlayer())
                 )
         );
         this.add(

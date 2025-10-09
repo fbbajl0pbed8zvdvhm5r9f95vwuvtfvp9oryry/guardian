@@ -49,6 +49,11 @@ public class OutlineBufferSource implements MultiBufferSource {
         }
 
         @Override
+        public VertexConsumer setColor(int i) {
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv(float f, float g) {
             this.delegate.setUv(f, g);
             return this;
@@ -66,6 +71,11 @@ public class OutlineBufferSource implements MultiBufferSource {
 
         @Override
         public VertexConsumer setNormal(float f, float g, float h) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float f) {
             return this;
         }
     }

@@ -32,7 +32,7 @@ public abstract class NeedleDirectionHelper {
         return clientLevel == null ? 0.0F : this.calculate(itemStack, clientLevel, i, itemOwner);
     }
 
-    protected abstract float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, @Nullable ItemOwner itemOwner);
+    protected abstract float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, ItemOwner itemOwner);
 
     protected boolean wobble() {
         return this.wobble;

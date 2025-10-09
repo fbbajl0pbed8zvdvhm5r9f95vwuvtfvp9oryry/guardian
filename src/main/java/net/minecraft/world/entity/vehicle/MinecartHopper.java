@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.vehicle;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -44,7 +45,7 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     }
 
     @Override
-    public void activateMinecart(int i, int j, int k, boolean bl) {
+    public void activateMinecart(ServerLevel serverLevel, int i, int j, int k, boolean bl) {
         boolean bl2 = !bl;
         if (bl2 != this.isEnabled()) {
             this.setEnabled(bl2);

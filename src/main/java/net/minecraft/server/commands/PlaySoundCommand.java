@@ -50,7 +50,7 @@ public class PlaySoundCommand {
             requiredArgumentBuilder.then(source(soundSource));
         }
 
-        commandDispatcher.register(Commands.literal("playsound").requires(Commands.hasPermission(2)).then(requiredArgumentBuilder));
+        commandDispatcher.register(Commands.literal("playsound").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(requiredArgumentBuilder));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> source(SoundSource soundSource) {

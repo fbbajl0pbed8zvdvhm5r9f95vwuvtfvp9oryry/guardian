@@ -1,6 +1,7 @@
 package net.minecraft.commands.synchronization;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -9,12 +10,14 @@ import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.commands.PermissionCheck;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import org.slf4j.Logger;
 
 public class ArgumentUtils {
@@ -92,8 +95,11 @@ public class ArgumentUtils {
             jsonObject.addProperty("executable", true);
         }
 
-        if (commandNode.getRequirement() instanceof PermissionCheck<?> permissionCheck) {
-            jsonObject.addProperty("required_level", permissionCheck.requiredLevel());
+        if (commandNode.getRequirement() instanceof PermissionProviderCheck<?> permissionProviderCheck) {
+            JsonElement jsonElement = PermissionCheck.CODEC
+                .encodeStart(JsonOps.INSTANCE, permissionProviderCheck.test())
+                .getOrThrow(stringx -> new IllegalStateException("Failed to serialize requirement: " + stringx));
+            jsonObject.add("permissions", jsonElement);
         }
 
         if (commandNode.getRedirect() != null) {

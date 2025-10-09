@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -43,7 +44,7 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         (resourceLocation, bl) -> this.getFunction(resourceLocation), Registries.tagsDirPath(TYPE_KEY)
     );
     private volatile Map<ResourceLocation, List<CommandFunction<CommandSourceStack>>> tags = Map.of();
-    private final int functionCompilationLevel;
+    private final PermissionSet functionCompilationPermissions;
     private final CommandDispatcher<CommandSourceStack> dispatcher;
 
     public Optional<CommandFunction<CommandSourceStack>> getFunction(ResourceLocation resourceLocation) {
@@ -62,8 +63,8 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         return this.tags.keySet();
     }
 
-    public ServerFunctionLibrary(int i, CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        this.functionCompilationLevel = i;
+    public ServerFunctionLibrary(PermissionSet permissionSet, CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        this.functionCompilationPermissions = permissionSet;
         this.dispatcher = commandDispatcher;
     }
 
@@ -82,7 +83,7 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
                 map -> {
                     Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map2 = Maps.newHashMap();
                     CommandSourceStack commandSourceStack = new CommandSourceStack(
-                        CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationLevel, "", CommonComponents.EMPTY, null, null
+                        CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationPermissions, "", CommonComponents.EMPTY, null, null
                     );
 
                     for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {

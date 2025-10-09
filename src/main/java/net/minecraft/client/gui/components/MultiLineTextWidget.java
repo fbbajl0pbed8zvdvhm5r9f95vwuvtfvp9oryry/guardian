@@ -76,12 +76,12 @@ public class MultiLineTextWidget extends AbstractStringWidget {
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
         MultiLineLabel multiLineLabel = this.cache.getValue(this.getFreshCacheKey());
-        int k = this.getX();
-        int l = this.getY();
+        int k = this.getTextX();
+        int l = this.getTextY();
         int m = 9;
         int n = this.getColor();
         if (this.centered) {
-            int o = k + this.getWidth() / 2;
+            int o = this.getX() + this.getWidth() / 2;
             multiLineLabel.render(guiGraphics, MultiLineLabel.Align.CENTER, o, l, m, true, n);
         } else {
             multiLineLabel.render(guiGraphics, MultiLineLabel.Align.LEFT, k, l, m, true, n);
@@ -93,11 +93,19 @@ public class MultiLineTextWidget extends AbstractStringWidget {
         }
     }
 
+    protected int getTextX() {
+        return this.getX();
+    }
+
+    protected int getTextY() {
+        return this.getY();
+    }
+
     @Nullable
     private Style getComponentStyleAt(double d, double e) {
         MultiLineLabel multiLineLabel = this.cache.getValue(this.getFreshCacheKey());
-        int i = this.getX();
-        int j = this.getY();
+        int i = this.getTextX();
+        int j = this.getTextY();
         int k = 9;
         if (this.centered) {
             int l = i + this.getWidth() / 2;

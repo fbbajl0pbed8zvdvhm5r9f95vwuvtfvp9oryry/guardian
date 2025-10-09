@@ -38,7 +38,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.random.WeightedList;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
@@ -93,7 +92,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final int LONG_PARTICLE_CLIP_RANGE = 512;
     public static final int SHORT_PARTICLE_CLIP_RANGE = 32;
     public static final int MAX_BRIGHTNESS = 15;
-    public static final int TICKS_PER_DAY = 24000;
     public static final int MAX_ENTITY_SPAWN_Y = 20000000;
     public static final int MIN_ENTITY_SPAWN_Y = -20000000;
     private static final WeightedList<ExplosionParticleInfo> DEFAULT_EXPLOSION_BLOCK_PARTICLES = WeightedList.<ExplosionParticleInfo>builder()
@@ -197,12 +195,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     @Override
-    public boolean setBlock(BlockPos blockPos, BlockState blockState, int i) {
+    public boolean setBlock(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
         return this.setBlock(blockPos, blockState, i, 512);
     }
 
     @Override
-    public boolean setBlock(BlockPos blockPos, BlockState blockState, int i, int j) {
+    public boolean setBlock(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i, int j) {
         if (this.isOutsideBuildHeight(blockPos)) {
             return false;
         }
@@ -309,7 +307,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     @Override
-    public void neighborShapeChanged(Direction direction, BlockPos blockPos, BlockPos blockPos2, BlockState blockState, int i, int j) {
+    public void neighborShapeChanged(Direction direction, BlockPos blockPos, BlockPos blockPos2, BlockState blockState, @Block.UpdateFlags int i, int j) {
         this.neighborUpdater.shapeUpdate(direction, blockState, blockPos, blockPos2, i, j);
     }
 
@@ -799,10 +797,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void onBlockEntityAdded(BlockEntity blockEntity) {
     }
 
-    public long getGameTime() {
-        return this.levelData.getGameTime();
-    }
-
     public long getDayTime() {
         return this.levelData.getDayTime();
     }
@@ -928,18 +922,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
             }
         }
-    }
-
-    @Override
-    public DifficultyInstance getCurrentDifficultyAt(BlockPos blockPos) {
-        long l = 0L;
-        float f = 0.0F;
-        if (this.hasChunkAt(blockPos)) {
-            f = this.getMoonBrightness();
-            l = this.getChunkAt(blockPos).getInhabitedTime();
-        }
-
-        return new DifficultyInstance(this.getDifficulty(), this.getDayTime(), l, f);
     }
 
     @Override

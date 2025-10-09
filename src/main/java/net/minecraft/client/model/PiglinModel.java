@@ -55,12 +55,12 @@ public class PiglinModel extends AbstractPiglinModel<PiglinRenderState> {
         }
     }
 
-    protected void setupAttackAnimation(PiglinRenderState piglinRenderState, float f) {
-        float g = piglinRenderState.attackTime;
-        if (g > 0.0F && piglinRenderState.armPose == PiglinArmPose.ATTACKING_WITH_MELEE_WEAPON) {
-            AnimationUtils.swingWeaponDown(this.rightArm, this.leftArm, piglinRenderState.mainArm, g, piglinRenderState.ageInTicks);
+    protected void setupAttackAnimation(PiglinRenderState piglinRenderState) {
+        float f = piglinRenderState.attackTime;
+        if (f > 0.0F && piglinRenderState.armPose == PiglinArmPose.ATTACKING_WITH_MELEE_WEAPON) {
+            AnimationUtils.swingWeaponDown(this.rightArm, this.leftArm, piglinRenderState.mainArm, f, piglinRenderState.ageInTicks);
         } else {
-            super.setupAttackAnimation(piglinRenderState, f);
+            super.setupAttackAnimation(piglinRenderState);
         }
     }
 

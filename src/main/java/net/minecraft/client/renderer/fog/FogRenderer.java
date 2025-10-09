@@ -88,7 +88,7 @@ public class FogRenderer implements AutoCloseable {
 
     private Vector4f computeFogColor(Camera camera, float f, ClientLevel clientLevel, int i, float g, boolean bl) {
         FogType fogType = this.getFogType(camera, bl);
-        Entity entity = camera.getEntity();
+        Entity entity = camera.entity();
         FogEnvironment fogEnvironment = null;
         FogEnvironment fogEnvironment2 = null;
 
@@ -101,8 +101,6 @@ public class FogRenderer implements AutoCloseable {
                 if (fogEnvironment2 == null && fogEnvironment3.modifiesDarkness()) {
                     fogEnvironment2 = fogEnvironment3;
                 }
-            } else {
-                fogEnvironment3.onNotApplicable();
             }
         }
 
@@ -110,9 +108,9 @@ public class FogRenderer implements AutoCloseable {
             throw new IllegalStateException("No color source environment found");
         }
 
-        int j = fogEnvironment.getBaseColor(clientLevel, camera, i, g);
+        int j = fogEnvironment.getBaseColor(clientLevel, camera, i, f);
         float h = clientLevel.getLevelData().voidDarknessOnsetRange();
-        float k = Mth.clamp((h + clientLevel.getMinY() - (float)camera.getPosition().y) / h, 0.0F, 1.0F);
+        float k = Mth.clamp((h + clientLevel.getMinY() - (float)camera.position().y) / h, 0.0F, 1.0F);
         if (fogEnvironment2 != null) {
             LivingEntity livingEntity = (LivingEntity)entity;
             k = fogEnvironment2.getModifiedDarkness(livingEntity, k, f);
@@ -168,12 +166,12 @@ public class FogRenderer implements AutoCloseable {
         Vector4f vector4f = this.computeFogColor(camera, g, clientLevel, i, f, bl);
         float h = i * 16;
         FogType fogType = this.getFogType(camera, bl);
-        Entity entity = camera.getEntity();
+        Entity entity = camera.entity();
         FogData fogData = new FogData();
 
         for (FogEnvironment fogEnvironment : FOG_ENVIRONMENTS) {
             if (fogEnvironment.isApplicable(fogType, entity)) {
-                fogEnvironment.setupFog(fogData, entity, camera.getBlockPosition(), clientLevel, h, deltaTracker);
+                fogEnvironment.setupFog(fogData, camera, clientLevel, h, deltaTracker);
                 break;
             }
         }

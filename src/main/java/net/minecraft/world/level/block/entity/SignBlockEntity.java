@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.FilteredText;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -216,7 +217,15 @@ public class SignBlockEntity extends BlockEntity {
         String string = player == null ? "Sign" : player.getPlainTextName();
         Component component = player == null ? Component.literal("Sign") : player.getDisplayName();
         return new CommandSourceStack(
-            CommandSource.NULL, Vec3.atCenterOf(blockPos), Vec2.ZERO, serverLevel, 2, string, component, serverLevel.getServer(), player
+            CommandSource.NULL,
+            Vec3.atCenterOf(blockPos),
+            Vec2.ZERO,
+            serverLevel,
+            LevelBasedPermissionSet.GAMEMASTER,
+            string,
+            component,
+            serverLevel.getServer(),
+            player
         );
     }
 

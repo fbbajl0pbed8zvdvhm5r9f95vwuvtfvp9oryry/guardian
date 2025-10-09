@@ -565,14 +565,18 @@ public class Cat extends TamableAnimal {
         @Override
         public void stop() {
             this.cat.setLying(false);
-            float f = this.cat.level().getTimeOfDay(1.0F);
-            if (this.ownerPlayer.getSleepTimer() >= 100 && f > 0.77 && f < 0.8 && this.cat.level().getRandom().nextFloat() < 0.7) {
+            if (this.ownerPlayer.getSleepTimer() >= 100 && this.isMorning() && this.cat.level().getRandom().nextFloat() < 0.7) {
                 this.giveMorningGift();
             }
 
             this.onBedTicks = 0;
             this.cat.setRelaxStateOne(false);
             this.cat.getNavigation().stop();
+        }
+
+        private boolean isMorning() {
+            long l = this.cat.level().getDayTime() % 24000L;
+            return l >= 23667L || l < 362L;
         }
 
         private void giveMorningGift() {

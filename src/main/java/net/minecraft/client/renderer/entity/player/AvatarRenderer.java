@@ -29,7 +29,9 @@ import net.minecraft.client.renderer.entity.layers.WingsLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
@@ -41,6 +43,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwingAnimationType;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
@@ -108,8 +112,8 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
                 return HumanoidModel.ArmPose.BOW_AND_ARROW;
             }
 
-            if (itemUseAnimation == ItemUseAnimation.SPEAR) {
-                return HumanoidModel.ArmPose.THROW_SPEAR;
+            if (itemUseAnimation == ItemUseAnimation.TRIDENT) {
+                return HumanoidModel.ArmPose.THROW_TRIDENT;
             }
 
             if (itemUseAnimation == ItemUseAnimation.CROSSBOW) {
@@ -127,9 +131,18 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
             if (itemUseAnimation == ItemUseAnimation.BRUSH) {
                 return HumanoidModel.ArmPose.BRUSH;
             }
+
+            if (itemUseAnimation == ItemUseAnimation.SPEAR) {
+                return HumanoidModel.ArmPose.SPEAR;
+            }
         }
 
-        return HumanoidModel.ArmPose.ITEM;
+        SwingAnimation swingAnimation = itemStack.get(DataComponents.SWING_ANIMATION);
+        if (swingAnimation != null && swingAnimation.type() == SwingAnimationType.STAB && avatar.swinging) {
+            return HumanoidModel.ArmPose.SPEAR;
+        } else {
+            return itemStack.is(ItemTags.SPEARS) ? HumanoidModel.ArmPose.SPEAR : HumanoidModel.ArmPose.ITEM;
+        }
     }
 
     public ResourceLocation getTextureLocation(AvatarRenderState avatarRenderState) {

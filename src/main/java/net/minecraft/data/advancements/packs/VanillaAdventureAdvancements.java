@@ -151,7 +151,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         EntityType.ZOGLIN,
         EntityType.ZOMBIE_VILLAGER,
         EntityType.ZOMBIE,
-        EntityType.ZOMBIFIED_PIGLIN
+        EntityType.ZOMBIE_HORSE,
+        EntityType.ZOMBIFIED_PIGLIN,
+        EntityType.ZOMBIE_NAUTILUS
     );
 
     private static Criterion<LightningStrikeTrigger.TriggerInstance> fireCountAndBystander(MinMaxBounds.Ints ints, Optional<EntityPredicate> optional) {

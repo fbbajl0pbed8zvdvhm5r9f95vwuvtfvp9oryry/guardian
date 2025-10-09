@@ -24,6 +24,9 @@ public class OutgoingRpcMethods {
     public static final Holder.Reference<OutgoingRpcMethod.ParmeterlessNotification> SERVER_SAVE_COMPLETED = OutgoingRpcMethod.notification()
         .description("Server save completed")
         .register("server/saved");
+    public static final Holder.Reference<OutgoingRpcMethod.ParmeterlessNotification> SERVER_ACTIVITY_OCCURRED = OutgoingRpcMethod.notification()
+        .description("Server activity occurred. Rate limited to 1 notification per 30 seconds")
+        .register("server/activity");
     public static final Holder.Reference<OutgoingRpcMethod.Notification<PlayerDto>> PLAYER_JOINED = OutgoingRpcMethod.notification(PlayerDto.CODEC.codec())
         .param(new ParamInfo("player", Schema.PLAYER_SCHEMA.asRef()))
         .description("Player joined")

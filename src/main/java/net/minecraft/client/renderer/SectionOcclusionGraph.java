@@ -120,7 +120,7 @@ public class SectionOcclusionGraph {
     }
 
     public void update(boolean bl, Camera camera, Frustum frustum, List<SectionRenderDispatcher.RenderSection> list, LongOpenHashSet longOpenHashSet) {
-        Vec3 vec3 = camera.getPosition();
+        Vec3 vec3 = camera.position();
         if (this.needsFullUpdate && (this.fullUpdateTask == null || this.fullUpdateTask.isDone())) {
             this.scheduleFullUpdate(bl, camera, vec3, longOpenHashSet);
         }
@@ -195,7 +195,7 @@ public class SectionOcclusionGraph {
     }
 
     private void initializeQueueForFullUpdate(Camera camera, Queue<SectionOcclusionGraph.Node> queue) {
-        BlockPos blockPos = camera.getBlockPosition();
+        BlockPos blockPos = camera.blockPosition();
         long l = SectionPos.asLong(blockPos);
         int i = SectionPos.y(l);
         SectionRenderDispatcher.RenderSection renderSection = this.viewArea.getRenderSection(l);

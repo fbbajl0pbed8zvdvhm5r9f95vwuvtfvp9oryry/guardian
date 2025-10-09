@@ -122,7 +122,7 @@ public class BufferBuilder implements VertexConsumer {
                 throw new IllegalStateException("Missing elements in vertex: " + string);
             }
 
-            if (this.mode == VertexFormat.Mode.LINES || this.mode == VertexFormat.Mode.LINE_STRIP) {
+            if (this.mode == VertexFormat.Mode.LINES) {
                 long l = this.buffer.reserve(this.vertexSize);
                 MemoryUtil.memCopy(l - this.vertexSize, l, this.vertexSize);
                 this.vertices++;
@@ -235,6 +235,16 @@ public class BufferBuilder implements VertexConsumer {
             MemoryUtil.memPutByte(l, normalIntValue(f));
             MemoryUtil.memPutByte(l + 1L, normalIntValue(g));
             MemoryUtil.memPutByte(l + 2L, normalIntValue(h));
+        }
+
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setLineWidth(float f) {
+        long l = this.beginElement(VertexFormatElement.LINE_WIDTH);
+        if (l != -1L) {
+            MemoryUtil.memPutFloat(l, f);
         }
 
         return this;

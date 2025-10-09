@@ -8,6 +8,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -100,16 +101,16 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
 
     @Override
     public MerchantOffers getOffers() {
-        if (this.level().isClientSide()) {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            if (this.offers == null) {
+                this.offers = new MerchantOffers();
+                this.updateTrades(serverLevel);
+            }
+
+            return this.offers;
+        } else {
             throw new IllegalStateException("Cannot load Villager offers on the client");
         }
-
-        if (this.offers == null) {
-            this.offers = new MerchantOffers();
-            this.updateTrades();
-        }
-
-        return this.offers;
     }
 
     @Override
@@ -220,14 +221,14 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         return j >= 0 && j < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, j) : super.getSlot(i);
     }
 
-    protected abstract void updateTrades();
+    protected abstract void updateTrades(ServerLevel serverLevel);
 
-    protected void addOffersFromItemListings(MerchantOffers merchantOffers, VillagerTrades.ItemListing[] itemListings, int i) {
+    protected void addOffersFromItemListings(ServerLevel serverLevel, MerchantOffers merchantOffers, VillagerTrades.ItemListing[] itemListings, int i) {
         ArrayList<VillagerTrades.ItemListing> arrayList = Lists.newArrayList(itemListings);
         int j = 0;
 
         while (j < i && !arrayList.isEmpty()) {
-            MerchantOffer merchantOffer = arrayList.remove(this.random.nextInt(arrayList.size())).getOffer(this, this.random);
+            MerchantOffer merchantOffer = arrayList.remove(this.random.nextInt(arrayList.size())).getOffer(serverLevel, this, this.random);
             if (merchantOffer != null) {
                 merchantOffers.add(merchantOffer);
                 j++;

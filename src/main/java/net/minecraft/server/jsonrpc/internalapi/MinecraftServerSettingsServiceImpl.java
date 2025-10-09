@@ -3,6 +3,7 @@ package net.minecraft.server.jsonrpc.internalapi;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.jsonrpc.JsonRpcLogger;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 
@@ -210,15 +211,16 @@ public class MinecraftServerSettingsServiceImpl implements MinecraftServerSettin
     }
 
     @Override
-    public int getOperatorUserPermissionLevel() {
-        return this.server.operatorUserPermissionLevel();
+    public LevelBasedPermissionSet getOperatorUserPermissions() {
+        return this.server.operatorUserPermissions();
     }
 
     @Override
-    public int setOperatorUserPermissionLevel(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update operator user permission level from {} to {}", this.getOperatorUserPermissionLevel(), i);
-        this.server.setOperatorUserPermissionLevel(i);
-        return this.getOperatorUserPermissionLevel();
+    public LevelBasedPermissionSet setOperatorUserPermissions(LevelBasedPermissionSet levelBasedPermissionSet, ClientInfo clientInfo) {
+        this.jsonrpcLogger
+            .log(clientInfo, "Update operator user permission level from {} to {}", this.getOperatorUserPermissions(), levelBasedPermissionSet.level());
+        this.server.setOperatorUserPermissions(levelBasedPermissionSet);
+        return this.getOperatorUserPermissions();
     }
 
     @Override

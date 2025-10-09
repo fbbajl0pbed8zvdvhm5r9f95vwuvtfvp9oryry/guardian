@@ -63,7 +63,7 @@ public class OldMinecartBehavior extends MinecartBehavior {
             if (bl) {
                 this.moveAlongTrack(serverLevel);
                 if (blockState.is(Blocks.ACTIVATOR_RAIL)) {
-                    this.minecart.activateMinecart(var11.getX(), var11.getY(), var11.getZ(), blockState.getValue(PoweredRailBlock.POWERED));
+                    this.minecart.activateMinecart(serverLevel, var11.getX(), var11.getY(), var11.getZ(), blockState.getValue(PoweredRailBlock.POWERED));
                 }
             } else {
                 this.minecart.comeOffTrack(serverLevel);

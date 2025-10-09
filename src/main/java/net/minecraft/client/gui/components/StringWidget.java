@@ -77,7 +77,7 @@ public class StringWidget extends AbstractStringWidget {
         if (bl) {
             switch (this.textOverflow) {
                 case CLAMPED:
-                    guiGraphics.drawString(font, this.clipText(component, k), m, n, this.getColor());
+                    guiGraphics.drawString(font, clipText(component, this.getFont(), k), m, n, this.getColor());
                     break;
                 case SCROLLING:
                     this.renderScrollingString(guiGraphics, font, 2, this.getColor());
@@ -87,8 +87,7 @@ public class StringWidget extends AbstractStringWidget {
         }
     }
 
-    private FormattedCharSequence clipText(Component component, int i) {
-        Font font = this.getFont();
+    public static FormattedCharSequence clipText(Component component, Font font, int i) {
         FormattedText formattedText = font.substrByWidth(component, i - font.width(CommonComponents.ELLIPSIS));
         return Language.getInstance().getVisualOrder(FormattedText.composite(formattedText, CommonComponents.ELLIPSIS));
     }

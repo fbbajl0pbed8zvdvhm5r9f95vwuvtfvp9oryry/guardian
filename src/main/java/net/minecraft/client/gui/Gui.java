@@ -263,7 +263,7 @@ public class Gui {
     }
 
     private void renderCameraOverlays(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        if (Minecraft.useFancyGraphics()) {
+        if (this.minecraft.options.vignette().get()) {
             this.renderVignette(guiGraphics, this.minecraft.getCameraEntity());
         }
 

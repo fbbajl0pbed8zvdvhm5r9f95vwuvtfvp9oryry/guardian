@@ -32,6 +32,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Unit;
 import net.minecraft.util.parsing.packrat.commands.ParserBasedArgument;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -75,6 +76,11 @@ public class ItemPredicateArgument extends ParserBasedArgument<ItemPredicateArgu
                 ItemPredicateArgument.PredicateWrapper::id, predicateWrapper -> (ItemPredicateArgument.PredicateWrapper)predicateWrapper
             )
         );
+
+    private static ItemPredicateArgument.PredicateWrapper createComponentExistencePredicate(Holder.Reference<DataComponentType<?>> reference) {
+        Predicate<ItemStack> predicate = itemStack -> itemStack.has(reference.value());
+        return new ItemPredicateArgument.PredicateWrapper(reference.key().location(), Unit.CODEC.map(unit -> predicate));
+    }
 
     public ItemPredicateArgument(CommandBuildContext commandBuildContext) {
         super(ComponentPredicateParser.createGrammar(new ItemPredicateArgument.Context(commandBuildContext)).mapResult(list -> Util.allOf(list)::test));
@@ -176,6 +182,11 @@ public class ItemPredicateArgument extends ParserBasedArgument<ItemPredicateArgu
                 : this.predicates
                     .get(ResourceKey.create(Registries.DATA_COMPONENT_PREDICATE_TYPE, resourceLocation))
                     .map(ItemPredicateArgument.PredicateWrapper::new)
+                    .or(
+                        () -> this.components
+                            .get(ResourceKey.create(Registries.DATA_COMPONENT_TYPE, resourceLocation))
+                            .map(ItemPredicateArgument::createComponentExistencePredicate)
+                    )
                     .orElseThrow(() -> ItemPredicateArgument.ERROR_UNKNOWN_PREDICATE.createWithContext(immutableStringReader, resourceLocation));
         }
 

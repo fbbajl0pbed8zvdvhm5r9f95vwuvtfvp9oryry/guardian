@@ -95,8 +95,7 @@ public class PostChain implements AutoCloseable {
             switch (input2) {
                 case PostChainConfig.TextureInput(String string2, ResourceLocation resourceLocation2, int i, int j, boolean bl):
                     AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation2.withPath(string -> "textures/effect/" + string + ".png"));
-                    abstractTexture.setFilter(bl, false);
-                    list.add(new PostPass.TextureInput(string2, abstractTexture, i, j));
+                    list.add(new PostPass.TextureInput(string2, abstractTexture, i, j, bl));
                     break;
                 case PostChainConfig.TargetInput(String string3, ResourceLocation resourceLocation3, boolean bl2, boolean bl3):
                     list.add(new PostPass.TargetInput(string3, resourceLocation3, bl2, bl3));

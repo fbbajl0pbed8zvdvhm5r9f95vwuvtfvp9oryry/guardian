@@ -3,8 +3,6 @@ package com.mojang.blaze3d.pipeline;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.GpuOutOfMemoryException;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.util.List;
@@ -27,10 +25,6 @@ public class MainTarget extends RenderTarget {
     private void createFrameBuffer(int i, int j) {
         MainTarget.Dimension dimension = this.allocateAttachments(i, j);
         if (this.colorTexture != null && this.depthTexture != null) {
-            this.colorTexture.setTextureFilter(FilterMode.NEAREST, false);
-            this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            this.colorTexture.setTextureFilter(FilterMode.NEAREST, false);
-            this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             this.width = dimension.width;
             this.height = dimension.height;
         } else {

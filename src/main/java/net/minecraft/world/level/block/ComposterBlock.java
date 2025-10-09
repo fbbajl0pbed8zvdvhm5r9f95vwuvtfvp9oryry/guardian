@@ -293,7 +293,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
 
     public static BlockState extractProduce(Entity entity, BlockState blockState, Level level, BlockPos blockPos) {
         if (!level.isClientSide()) {
-            Vec3 vec3 = Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.01, 0.5).offsetRandom(level.random, 0.7F);
+            Vec3 vec3 = Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.01, 0.5).offsetRandomXZ(level.random, 0.7F);
             ItemEntity itemEntity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), new ItemStack(Items.BONE_MEAL));
             itemEntity.setDefaultPickUpDelay();
             level.addFreshEntity(itemEntity);

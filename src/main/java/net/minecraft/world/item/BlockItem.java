@@ -6,6 +6,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -174,7 +175,7 @@ public class BlockItem extends Item {
 
     @Override
     public boolean shouldPrintOpWarning(ItemStack itemStack, @Nullable Player player) {
-        if (player != null && player.getPermissionLevel() >= 2) {
+        if (player != null && player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             TypedEntityData<BlockEntityType<?>> typedEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
             if (typedEntityData != null) {
                 return typedEntityData.type().onlyOpCanSetNbt();

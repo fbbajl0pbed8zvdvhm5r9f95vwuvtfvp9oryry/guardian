@@ -53,22 +53,20 @@ public class CubeMapTexture extends ReloadableTexture {
                 }
             }
 
-            var15 = new TextureContents(nativeImage, new TextureMetadataSection(true, false));
+            var15 = new TextureContents(nativeImage, new TextureMetadataSection(true, false, false));
         }
 
         return var15;
     }
 
     @Override
-    protected void doLoad(NativeImage nativeImage, boolean bl, boolean bl2) {
+    protected void doLoad(NativeImage nativeImage) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         int i = nativeImage.getWidth();
         int j = nativeImage.getHeight() / 6;
         this.close();
         this.texture = gpuDevice.createTexture(this.resourceId()::toString, 21, TextureFormat.RGBA8, i, j, 6, 1);
         this.textureView = gpuDevice.createTextureView(this.texture);
-        this.setFilter(bl, false);
-        this.setClamp(bl2);
 
         for (int k = 0; k < 6; k++) {
             gpuDevice.createCommandEncoder().writeToTexture(this.texture, nativeImage, 0, k, 0, 0, i, j, 0, j * k);

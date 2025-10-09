@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -21,7 +22,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.Vec3;
 
 public class MinecartCommandBlock extends AbstractMinecart {
     static final EntityDataAccessor<String> DATA_ID_COMMAND_NAME = SynchedEntityData.defineId(MinecartCommandBlock.class, EntityDataSerializers.STRING);
@@ -75,16 +75,24 @@ public class MinecartCommandBlock extends AbstractMinecart {
     }
 
     @Override
-    public void activateMinecart(int i, int j, int k, boolean bl) {
+    public void activateMinecart(ServerLevel serverLevel, int i, int j, int k, boolean bl) {
         if (bl && this.tickCount - this.lastActivated >= 4) {
-            this.getCommandBlock().performCommand(this.level());
+            this.getCommandBlock().performCommand(serverLevel);
             this.lastActivated = this.tickCount;
         }
     }
 
     @Override
     public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        return this.commandBlock.usedBy(player);
+        if (!player.canUseGameMasterBlocks()) {
+            return InteractionResult.PASS;
+        }
+
+        if (player.level().isClientSide()) {
+            player.openMinecartCommandBlock(this);
+        }
+
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -100,38 +108,24 @@ public class MinecartCommandBlock extends AbstractMinecart {
         }
     }
 
-    public class MinecartCommandBase extends BaseCommandBlock {
+    class MinecartCommandBase extends BaseCommandBlock {
         @Override
-        public ServerLevel getLevel() {
-            return (ServerLevel)MinecartCommandBlock.this.level();
-        }
-
-        @Override
-        public void onUpdated() {
+        public void onUpdated(ServerLevel serverLevel) {
             MinecartCommandBlock.this.getEntityData().set(MinecartCommandBlock.DATA_ID_COMMAND_NAME, this.getCommand());
             MinecartCommandBlock.this.getEntityData().set(MinecartCommandBlock.DATA_ID_LAST_OUTPUT, this.getLastOutput());
         }
 
         @Override
-        public Vec3 getPosition() {
-            return MinecartCommandBlock.this.position();
-        }
-
-        public MinecartCommandBlock getMinecart() {
-            return MinecartCommandBlock.this;
-        }
-
-        @Override
-        public CommandSourceStack createCommandSourceStack(CommandSource commandSource) {
+        public CommandSourceStack createCommandSourceStack(ServerLevel serverLevel, CommandSource commandSource) {
             return new CommandSourceStack(
                 commandSource,
                 MinecartCommandBlock.this.position(),
                 MinecartCommandBlock.this.getRotationVector(),
-                this.getLevel(),
-                2,
+                serverLevel,
+                LevelBasedPermissionSet.GAMEMASTER,
                 this.getName().getString(),
                 MinecartCommandBlock.this.getDisplayName(),
-                this.getLevel().getServer(),
+                serverLevel.getServer(),
                 MinecartCommandBlock.this
             );
         }

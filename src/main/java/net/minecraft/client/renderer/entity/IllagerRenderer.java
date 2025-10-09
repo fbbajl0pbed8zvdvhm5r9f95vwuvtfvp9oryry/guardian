@@ -18,14 +18,14 @@ public abstract class IllagerRenderer<T extends AbstractIllager, S extends Illag
 
     public void extractRenderState(T abstractIllager, S illagerRenderState, float f) {
         super.extractRenderState(abstractIllager, illagerRenderState, f);
-        ArmedEntityRenderState.extractArmedEntityRenderState(abstractIllager, illagerRenderState, this.itemModelResolver);
+        ArmedEntityRenderState.extractArmedEntityRenderState(abstractIllager, illagerRenderState, this.itemModelResolver, f);
         illagerRenderState.isRiding = abstractIllager.isPassenger();
         illagerRenderState.mainArm = abstractIllager.getMainArm();
         illagerRenderState.armPose = abstractIllager.getArmPose();
         illagerRenderState.maxCrossbowChargeDuration = illagerRenderState.armPose == AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE
             ? CrossbowItem.getChargeDuration(abstractIllager.getUseItem(), abstractIllager)
             : 0;
-        illagerRenderState.ticksUsingItem = abstractIllager.getTicksUsingItem();
+        illagerRenderState.ticksUsingItem = abstractIllager.getTicksUsingItem(f);
         illagerRenderState.attackAnim = abstractIllager.getAttackAnim(f);
         illagerRenderState.isAggressive = abstractIllager.isAggressive();
     }
