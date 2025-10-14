@@ -14,6 +14,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.attribute.EnvironmentAttributeAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.ColorResolver;
 import net.minecraft.world.biome.source.BiomeAccess;
@@ -256,5 +257,7 @@ public interface WorldView extends BlockRenderView, CollisionView, RedstoneView,
         Registry<T> registry = this.getRegistryManager().getOrThrow(registryRef);
         return registry.withFeatureFilter(this.getEnabledFeatures());
     }
+
+    EnvironmentAttributeAccess getEnvironmentAttributes();
 }
 

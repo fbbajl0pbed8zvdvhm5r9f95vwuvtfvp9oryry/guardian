@@ -26,7 +26,9 @@ import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -152,15 +154,16 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         PendingInvitationSelectionListEntry(final PendingInvite pendingInvite) {
             this.pendingInvite = pendingInvite;
             int i = RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.getRowWidth() - 32 - 32 - 42;
-            this.worldNameText = new TextWidget(Text.literal(pendingInvite.worldName()), RealmsPendingInvitesScreen.this.textRenderer)
-                .setMaxWidth(i)
-                .setTextColor(-1);
-            this.worldOwnerNameText = new TextWidget(Text.literal(pendingInvite.worldOwnerName()), RealmsPendingInvitesScreen.this.textRenderer)
-                .setMaxWidth(i)
-                .setTextColor(-6250336);
-            this.dateText = new TextWidget(RealmsUtil.convertToAgePresentation(pendingInvite.date()), RealmsPendingInvitesScreen.this.textRenderer)
-                .setMaxWidth(i)
-                .setTextColor(-6250336);
+            this.worldNameText = new TextWidget(Text.literal(pendingInvite.worldName()), RealmsPendingInvitesScreen.this.textRenderer).setMaxWidth(i);
+            this.worldOwnerNameText = new TextWidget(
+                    Text.literal(pendingInvite.worldOwnerName()).withColor(Colors.LIGHT_GRAY), RealmsPendingInvitesScreen.this.textRenderer
+                )
+                .setMaxWidth(i);
+            this.dateText = new TextWidget(
+                    Texts.withStyle(RealmsUtil.convertToAgePresentation(pendingInvite.date()), Style.EMPTY.withColor(Colors.LIGHT_GRAY)),
+                    RealmsPendingInvitesScreen.this.textRenderer
+                )
+                .setMaxWidth(i);
             ButtonWidget.NarrationSupplier narrationSupplier = this.getNarration(pendingInvite);
             this.acceptButton = TextIconButtonWidget.builder(ACCEPT_TEXT, button -> this.handle(true), false)
                 .texture(ACCEPT_TEXTURE, 18, 18)

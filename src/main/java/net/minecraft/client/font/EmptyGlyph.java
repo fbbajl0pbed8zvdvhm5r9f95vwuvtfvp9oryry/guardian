@@ -28,7 +28,7 @@ public class EmptyGlyph implements Glyph {
 
             @Nullable
             @Override
-            public TextDrawable create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+            public TextDrawable.DrawnGlyphRect create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
                 return null;
             }
         };

@@ -20,7 +20,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.LazyRegistryEntryReference;
 import net.minecraft.stat.Stats;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
@@ -44,9 +43,8 @@ public record JukeboxPlayableComponent(LazyRegistryEntryReference<JukeboxSong> s
         RegistryWrapper.WrapperLookup wrapperLookup = context.getRegistryLookup();
         if (wrapperLookup != null) {
             this.song.resolveEntry(wrapperLookup).ifPresent(entry -> {
-                MutableText mutableText = entry.value().description().copy();
-                Texts.setStyleIfAbsent(mutableText, Style.EMPTY.withColor(Formatting.GRAY));
-                textConsumer.accept(mutableText);
+                Text text = Texts.withStyle(entry.value().description(), Style.EMPTY.withColor(Formatting.GRAY));
+                textConsumer.accept(text);
             });
         }
     }

@@ -40,7 +40,7 @@ public final class ProjectileUtil {
         Vec3d vec3d2 = entity.getEyePos();
         Vec3d vec3d3 = vec3d2.add(vec3d.multiply(minReach));
         Vec3d vec3d4 = vec3d2.add(vec3d.multiply(maxReach));
-        return collectPiercingCollisions(vec3d3, entity, hitPredicate, vec3d4, hitboxMargin, RaycastContext.ShapeType.COLLIDER)
+        return collectPiercingCollisions(entity, vec3d2, vec3d3, hitPredicate, vec3d4, hitboxMargin, RaycastContext.ShapeType.COLLIDER)
             .map(hitResult -> List.of(), hitResults -> hitResults);
     }
 
@@ -78,18 +78,21 @@ public final class ProjectileUtil {
     }
 
     private static Either<BlockHitResult, Collection<EntityHitResult>> collectPiercingCollisions(
-        Vec3d from, Entity entity, Predicate<Entity> hitPredicate, Vec3d to, float hitboxMargin, RaycastContext.ShapeType shapeType
+        Entity entity, Vec3d pos, Vec3d minReach, Predicate<Entity> hitPredicate, Vec3d maxReach, float hitboxMargin, RaycastContext.ShapeType shapeType
     ) {
         World world = entity.getEntityWorld();
         BlockHitResult blockHitResult = world.getCollisionsIncludingWorldBorder(
-            new RaycastContext(from, to, shapeType, RaycastContext.FluidHandling.NONE, entity)
+            new RaycastContext(pos, maxReach, shapeType, RaycastContext.FluidHandling.NONE, entity)
         );
         if (blockHitResult.getType() != HitResult.Type.MISS) {
-            to = blockHitResult.getPos();
+            maxReach = blockHitResult.getPos();
+            if (pos.squaredDistanceTo(maxReach) < pos.squaredDistanceTo(minReach)) {
+                return Either.left(blockHitResult);
+            }
         }
 
-        Box box = Box.of(from, hitboxMargin, hitboxMargin, hitboxMargin).stretch(to.subtract(from)).expand(1.0);
-        Collection<EntityHitResult> collection = collectPiercingCollisions(world, entity, from, to, box, hitPredicate, hitboxMargin);
+        Box box = Box.of(minReach, hitboxMargin, hitboxMargin, hitboxMargin).stretch(maxReach.subtract(minReach)).expand(1.0);
+        Collection<EntityHitResult> collection = collectPiercingCollisions(world, entity, minReach, maxReach, box, hitPredicate, hitboxMargin);
         return !collection.isEmpty() ? Either.right(collection) : Either.left(blockHitResult);
     }
 

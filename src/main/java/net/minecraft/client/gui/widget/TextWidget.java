@@ -2,8 +2,8 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
@@ -12,6 +12,7 @@ import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
 public class TextWidget extends AbstractTextWidget {
+    private static final int field_63885 = 2;
     private int maxWidth = 0;
     private int cachedWidth = 0;
     private boolean cachedWidthDirty = true;
@@ -28,11 +29,6 @@ public class TextWidget extends AbstractTextWidget {
     public TextWidget(int x, int y, int width, int height, Text message, TextRenderer textRenderer) {
         super(x, y, width, height, message, textRenderer);
         this.active = false;
-    }
-
-    public TextWidget setTextColor(int textColor) {
-        super.setTextColor(textColor);
-        return this;
     }
 
     @Override
@@ -66,7 +62,7 @@ public class TextWidget extends AbstractTextWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+    public void draw(TextConsumer textConsumer) {
         Text text = this.getMessage();
         TextRenderer textRenderer = this.getTextRenderer();
         int i = this.maxWidth > 0 ? this.maxWidth : this.getWidth();
@@ -77,13 +73,13 @@ public class TextWidget extends AbstractTextWidget {
         if (bl) {
             switch (this.textOverflow) {
                 case CLAMPED:
-                    context.drawTextWithShadow(textRenderer, trim(text, this.getTextRenderer(), i), k, l, this.getTextColor());
+                    textConsumer.text(k, l, trim(text, textRenderer, i));
                     break;
                 case SCROLLING:
-                    this.drawScrollableText(context, textRenderer, 2, this.getTextColor());
+                    this.drawTextWithMargin(textConsumer, text, 2);
             }
         } else {
-            context.drawTextWithShadow(textRenderer, text.asOrderedText(), k, l, this.getTextColor());
+            textConsumer.text(k, l, text.asOrderedText());
         }
     }
 

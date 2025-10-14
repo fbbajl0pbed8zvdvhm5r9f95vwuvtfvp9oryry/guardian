@@ -289,7 +289,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    class WidgetButtonPage extends ButtonWidget {
+    class WidgetButtonPage extends ButtonWidget.Text {
         final int index;
 
         public WidgetButtonPage(final int x, final int y, final int index, final ButtonWidget.PressAction onPress) {

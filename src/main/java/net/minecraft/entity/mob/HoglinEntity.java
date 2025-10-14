@@ -47,6 +47,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 
 public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
     private static final TrackedData<Boolean> BABY = DataTracker.registerData(HoglinEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -307,7 +308,9 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
     }
 
     public boolean canConvert() {
-        return !this.getEntityWorld().getDimension().piglinSafe() && !this.isImmuneToZombification() && !this.isAiDisabled();
+        return !this.isImmuneToZombification()
+            && !this.isAiDisabled()
+            && this.getEntityWorld().getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.PIGLINS_ZOMBIFY_GAMEPLAY, this.getEntityPos());
     }
 
     private void setCannotBeHunted(boolean cannotBeHunted) {

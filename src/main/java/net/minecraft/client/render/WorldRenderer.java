@@ -19,7 +19,6 @@ import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
 import javax.annotation.Nullable;
@@ -73,7 +72,6 @@ import net.minecraft.entity.player.BlockBreakingInfo;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.server.integrated.IntegratedServer;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.Debug;
@@ -91,6 +89,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockRenderView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.debug.gizmo.GizmoCollectorImpl;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.tick.TickManager;
@@ -544,11 +543,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.renderParticles(frameGraphBuilder, fogBuffer);
         CloudRenderMode cloudRenderMode = this.client.options.getCloudRenderModeValue();
         if (cloudRenderMode != CloudRenderMode.OFF) {
-            Optional<Integer> optional = this.world.getDimension().cloudHeight();
-            if (optional.isPresent()) {
-                float g = (float)this.world.getTime() + f;
+            float g = camera.method_75756().get(EnvironmentAttributes.CLOUD_OPACITY_VISUAL, f);
+            if (g > 0.0F) {
+                float h = (float)this.world.getTime() + f;
                 int k = this.world.getCloudsColor(f);
-                this.renderClouds(frameGraphBuilder, cloudRenderMode, this.worldRenderState.cameraRenderState.pos, g, k, optional.get().intValue() + 0.33F);
+                float l = camera.method_75756().get(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, f);
+                this.renderClouds(frameGraphBuilder, cloudRenderMode, this.worldRenderState.cameraRenderState.pos, h, ColorHelper.withAlpha(g, k), l);
             }
         }
 
@@ -760,18 +760,21 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             GizmoDrawerImpl gizmoDrawerImpl = new GizmoDrawerImpl();
             GizmoDrawerImpl gizmoDrawerImpl2 = new GizmoDrawerImpl();
             boolean bl = false;
-            this.gizmoCollector.addGizmos(this.client.getGizmos());
+            this.gizmoCollector.method_75856(this.client.getGizmos());
             IntegratedServer integratedServer = this.client.getServer();
             if (integratedServer != null) {
-                this.gizmoCollector.addGizmos(integratedServer.method_75491());
+                this.gizmoCollector.method_75856(integratedServer.method_75491());
             }
 
+            long l = Util.getMeasuringTimeMs();
+
             for (GizmoCollectorImpl.VisibilityConfigurableGizmo visibilityConfigurableGizmo : this.gizmoCollector.extractGizmos()) {
+                float f = visibilityConfigurableGizmo.method_75857(l);
                 if (visibilityConfigurableGizmo.ignoresOcclusion()) {
                     bl = true;
-                    visibilityConfigurableGizmo.getGizmo().draw(gizmoDrawerImpl2);
+                    visibilityConfigurableGizmo.getGizmo().draw(gizmoDrawerImpl2, f);
                 } else {
-                    visibilityConfigurableGizmo.getGizmo().draw(gizmoDrawerImpl);
+                    visibilityConfigurableGizmo.getGizmo().draw(gizmoDrawerImpl, f);
                 }
             }
 
@@ -989,7 +992,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 VertexConsumer vertexConsumer2 = immediate.getBuffer(RenderLayer.getLines());
-                int i = outlineRenderState.highContrast() ? Colors.CYAN : ColorHelper.withAlpha(102, Colors.BLACK);
+                int i = outlineRenderState.highContrast() ? -11010079 : ColorHelper.toAlpha(102);
                 this.drawBlockOutline(matrices, vertexConsumer2, vec3d.x, vec3d.y, vec3d.z, outlineRenderState, i, this.client.getWindow().method_75291());
                 immediate.drawCurrentLayer();
             }

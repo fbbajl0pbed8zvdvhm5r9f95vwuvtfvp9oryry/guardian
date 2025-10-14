@@ -1,0 +1,97 @@
+package net.minecraft.world.attribute;
+
+import com.mojang.serialization.Codec;
+import java.util.Map;
+import net.minecraft.util.StringIdentifiable;
+
+public interface EnvironmentAttributeModifier<Subject, Argument> {
+    Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Boolean, ?>> BOOLEAN_MODIFIERS = Map.of(
+        EnvironmentAttributeModifier.Type.AND,
+        BooleanModifier.AND,
+        EnvironmentAttributeModifier.Type.NAND,
+        BooleanModifier.NAND,
+        EnvironmentAttributeModifier.Type.OR,
+        BooleanModifier.OR,
+        EnvironmentAttributeModifier.Type.NOR,
+        BooleanModifier.NOR,
+        EnvironmentAttributeModifier.Type.XOR,
+        BooleanModifier.XOR,
+        EnvironmentAttributeModifier.Type.XNOR,
+        BooleanModifier.XNOR
+    );
+    Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Float, ?>> FLOAT_MODIFIERS = Map.of(
+        EnvironmentAttributeModifier.Type.ALPHA_BLEND,
+        FloatModifier.ALPHA_BLEND,
+        EnvironmentAttributeModifier.Type.ADD,
+        FloatModifier.ADD,
+        EnvironmentAttributeModifier.Type.SUBTRACT,
+        FloatModifier.SUBTRACT,
+        EnvironmentAttributeModifier.Type.MULTIPLY,
+        FloatModifier.MULTIPLY,
+        EnvironmentAttributeModifier.Type.MINIMUM,
+        FloatModifier.MINIMUM,
+        EnvironmentAttributeModifier.Type.MAXIMUM,
+        FloatModifier.MAXIMUM
+    );
+    Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Integer, ?>> COLOR_MODIFIERS = Map.of(
+        EnvironmentAttributeModifier.Type.ALPHA_BLEND,
+        ColorModifier.ALPHA_BLEND,
+        EnvironmentAttributeModifier.Type.ADD,
+        ColorModifier.ADD,
+        EnvironmentAttributeModifier.Type.SUBTRACT,
+        ColorModifier.SUBTRACT,
+        EnvironmentAttributeModifier.Type.MULTIPLY,
+        ColorModifier.MULTIPLY
+    );
+
+    static <Value> EnvironmentAttributeModifier<Value, Value> override() {
+        return EnvironmentAttributeModifier.OverrideModifier.INSTANCE;
+    }
+
+    Subject apply(Subject value, Argument argument);
+
+    Codec<Argument> argumentCodec(EnvironmentAttribute<Subject> attribute);
+
+    record OverrideModifier<Value>() implements EnvironmentAttributeModifier<Value, Value> {
+        static final EnvironmentAttributeModifier.OverrideModifier<?> INSTANCE = new EnvironmentAttributeModifier.OverrideModifier();
+
+        @Override
+        public Value apply(Value value, Value argument) {
+            return argument;
+        }
+
+        @Override
+        public Codec<Value> argumentCodec(EnvironmentAttribute<Value> attribute) {
+            return attribute.getCodec();
+        }
+    }
+
+    enum Type implements StringIdentifiable {
+        OVERRIDE("override"),
+        ALPHA_BLEND("alpha_blend"),
+        ADD("add"),
+        SUBTRACT("subtract"),
+        MULTIPLY("multiply"),
+        MINIMUM("minimum"),
+        MAXIMUM("maximum"),
+        AND("and"),
+        NAND("nand"),
+        OR("or"),
+        NOR("nor"),
+        XOR("xor"),
+        XNOR("xnor");
+
+        public static final Codec<EnvironmentAttributeModifier.Type> CODEC = StringIdentifiable.createCodec(EnvironmentAttributeModifier.Type::values);
+        private final String name;
+
+        Type(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+    }
+}
+

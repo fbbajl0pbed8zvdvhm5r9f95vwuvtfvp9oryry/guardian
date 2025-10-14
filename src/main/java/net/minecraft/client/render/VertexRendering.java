@@ -12,19 +12,11 @@ public class VertexRendering {
         MatrixStack matrices, VertexConsumer vertexConsumers, VoxelShape shape, double offsetX, double offsetY, double offsetZ, int color, float f
     ) {
         MatrixStack.Entry entry = matrices.peek();
-        shape.forEachEdge(
-            (h, j, k, l, m, n) -> {
-                Vector3f vector3f = new Vector3f((float)(l - h), (float)(m - j), (float)(n - k)).normalize();
-                vertexConsumers.vertex(entry, (float)(h + offsetX), (float)(j + offsetY), (float)(k + offsetZ))
-                    .color(color)
-                    .normal(entry, vector3f)
-                    .method_75298(f);
-                vertexConsumers.vertex(entry, (float)(l + offsetX), (float)(m + offsetY), (float)(n + offsetZ))
-                    .color(color)
-                    .normal(entry, vector3f)
-                    .method_75298(f);
-            }
-        );
+        shape.forEachEdge((h, j, k, l, m, n) -> {
+            Vector3f vector3f = new Vector3f((float)(l - h), (float)(m - j), (float)(n - k)).normalize();
+            vertexConsumers.vertex(entry, (float)(h + offsetX), (float)(j + offsetY), (float)(k + offsetZ)).color(color).normal(entry, vector3f).lineWidth(f);
+            vertexConsumers.vertex(entry, (float)(l + offsetX), (float)(m + offsetY), (float)(n + offsetZ)).color(color).normal(entry, vector3f).lineWidth(f);
+        });
     }
 }
 

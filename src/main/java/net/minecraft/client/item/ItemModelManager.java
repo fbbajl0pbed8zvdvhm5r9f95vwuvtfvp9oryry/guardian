@@ -72,8 +72,8 @@ public class ItemModelManager {
         return identifier == null ? true : this.propertiesGetter.apply(identifier).handAnimationOnSwap();
     }
 
-    public float method_75483(ItemStack itemStack) {
-        Identifier identifier = itemStack.get(DataComponentTypes.ITEM_MODEL);
+    public float getSwapAnimationScale(ItemStack stack) {
+        Identifier identifier = stack.get(DataComponentTypes.ITEM_MODEL);
         return identifier == null ? 1.0F : this.propertiesGetter.apply(identifier).swapAnimationScale();
     }
 }

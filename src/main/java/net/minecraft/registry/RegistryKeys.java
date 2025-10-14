@@ -96,6 +96,8 @@ import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.village.VillagerType;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList;
@@ -166,6 +168,8 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<MapCodec<? extends EnchantmentValueEffect>>> ENCHANTMENT_VALUE_EFFECT_TYPE = of("enchantment_value_effect_type");
     public static final RegistryKey<Registry<MapCodec<? extends EntitySubPredicate>>> ENTITY_SUB_PREDICATE_TYPE = of("entity_sub_predicate_type");
     public static final RegistryKey<Registry<EntityType<?>>> ENTITY_TYPE = of("entity_type");
+    public static final RegistryKey<Registry<EnvironmentAttribute<?>>> ENVIRONMENT_ATTRIBUTE = of("environment_attribute");
+    public static final RegistryKey<Registry<EnvironmentAttributeType<?>>> ATTRIBUTE_TYPE = of("attribute_type");
     public static final RegistryKey<Registry<FeatureSizeType<?>>> FEATURE_SIZE_TYPE = of("worldgen/feature_size_type");
     public static final RegistryKey<Registry<Feature<?>>> FEATURE = of("worldgen/feature");
     public static final RegistryKey<Registry<FloatProviderType<?>>> FLOAT_PROVIDER_TYPE = of("float_provider_type");
@@ -225,7 +229,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<TrunkPlacerType<?>>> TRUNK_PLACER_TYPE = of("worldgen/trunk_placer_type");
     public static final RegistryKey<Registry<VillagerProfession>> VILLAGER_PROFESSION = of("villager_profession");
     public static final RegistryKey<Registry<VillagerType>> VILLAGER_TYPE = of("villager_type");
-    public static final RegistryKey<Registry<IncomingRpcMethod>> INCOMING_RPC_METHODS = of("incoming_rpc_methods");
+    public static final RegistryKey<Registry<IncomingRpcMethod<?, ?>>> INCOMING_RPC_METHODS = of("incoming_rpc_methods");
     public static final RegistryKey<Registry<OutgoingRpcMethod<?, ?>>> OUTGOING_RPC_METHODS = of("outgoing_rpc_methods");
     public static final RegistryKey<Registry<MapCodec<? extends Permission>>> PERMISSION_TYPE = of("permission_type");
     public static final RegistryKey<Registry<MapCodec<? extends PermissionCheck>>> PERMISSION_CHECK_TYPE = of("permission_check_type");

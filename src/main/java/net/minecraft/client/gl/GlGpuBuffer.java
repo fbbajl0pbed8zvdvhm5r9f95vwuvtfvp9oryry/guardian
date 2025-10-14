@@ -24,7 +24,7 @@ public class GlGpuBuffer extends GpuBuffer {
     protected GlGpuBuffer(
         @Nullable Supplier<String> debugLabelSupplier,
         BufferManager bufferManager,
-        @GpuBuffer.class_12113 int usage,
+        @GpuBuffer.Usage int usage,
         int size,
         int id,
         @Nullable ByteBuffer backingBuffer

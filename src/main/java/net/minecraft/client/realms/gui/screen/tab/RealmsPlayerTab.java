@@ -88,10 +88,10 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
 
         public HeaderEntry() {
             Text text = Text.translatable("mco.configure.world.invited.number", "").formatted(Formatting.UNDERLINE);
-            this.textWidget = NarratedMultilineTextWidget.method_75352(text, RealmsPlayerTab.this.textRenderer)
-                .method_75362(false)
-                .method_75361(NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS)
-                .method_75359();
+            this.textWidget = NarratedMultilineTextWidget.builder(text, RealmsPlayerTab.this.textRenderer)
+                .alwaysShowBorders(false)
+                .backgroundRendering(NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS)
+                .build();
         }
 
         @Override
@@ -112,7 +112,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
         }
 
         int method_75301(int i) {
-            return i + this.textWidget.method_75356() * 2;
+            return i + this.textWidget.getMArgin() * 2;
         }
 
         @Override

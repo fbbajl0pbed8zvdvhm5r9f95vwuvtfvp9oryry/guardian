@@ -2604,7 +2604,8 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.GOLDEN_CHESTPLATE,
                     Items.GOLDEN_LEGGINGS,
                     Items.GOLDEN_BOOTS,
-                    Items.GOLDEN_HORSE_ARMOR
+                    Items.GOLDEN_HORSE_ARMOR,
+                    Items.GOLDEN_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.GOLD_NUGGET,
@@ -2622,6 +2623,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_golden_leggings", this.conditionsFromItem(Items.GOLDEN_LEGGINGS))
             .criterion("has_golden_boots", this.conditionsFromItem(Items.GOLDEN_BOOTS))
             .criterion("has_golden_horse_armor", this.conditionsFromItem(Items.GOLDEN_HORSE_ARMOR))
+            .criterion("has_golden_nautilus_armor", this.conditionsFromItem(Items.GOLDEN_NAUTILUS_ARMOR))
             .offerTo(this.exporter, getBlastingItemPath(Items.GOLD_NUGGET));
         CookingRecipeJsonBuilder.createBlasting(
                 Ingredient.ofItems(
@@ -2635,7 +2637,8 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.COPPER_CHESTPLATE,
                     Items.COPPER_LEGGINGS,
                     Items.COPPER_BOOTS,
-                    Items.COPPER_HORSE_ARMOR
+                    Items.COPPER_HORSE_ARMOR,
+                    Items.COPPER_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.COPPER_NUGGET,
@@ -2653,6 +2656,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_copper_leggings", this.conditionsFromItem(Items.COPPER_LEGGINGS))
             .criterion("has_copper_boots", this.conditionsFromItem(Items.COPPER_BOOTS))
             .criterion("has_copper_horse_armor", this.conditionsFromItem(Items.COPPER_HORSE_ARMOR))
+            .criterion("has_copper_nautilus_armor", this.conditionsFromItem(Items.COPPER_NAUTILUS_ARMOR))
             .offerTo(this.exporter, getBlastingItemPath(Items.COPPER_NUGGET));
         CookingRecipeJsonBuilder.createBlasting(
                 Ingredient.ofItems(
@@ -2667,6 +2671,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
                     Items.IRON_LEGGINGS,
                     Items.IRON_BOOTS,
                     Items.IRON_HORSE_ARMOR,
+                    Items.IRON_NAUTILUS_ARMOR,
                     Items.CHAINMAIL_HELMET,
                     Items.CHAINMAIL_CHESTPLATE,
                     Items.CHAINMAIL_LEGGINGS,
@@ -2692,6 +2697,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .criterion("has_chainmail_chestplate", this.conditionsFromItem(Items.CHAINMAIL_CHESTPLATE))
             .criterion("has_chainmail_leggings", this.conditionsFromItem(Items.CHAINMAIL_LEGGINGS))
             .criterion("has_chainmail_boots", this.conditionsFromItem(Items.CHAINMAIL_BOOTS))
+            .criterion("has_iron_nautilus_armor", this.conditionsFromItem(Items.IRON_NAUTILUS_ARMOR))
             .offerTo(this.exporter, getBlastingItemPath(Items.IRON_NUGGET));
         CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItem(Blocks.ANCIENT_DEBRIS), RecipeCategory.MISC, Items.NETHERITE_SCRAP, 2.0F, 100)
             .criterion("has_ancient_debris", this.conditionsFromItem(Blocks.ANCIENT_DEBRIS))

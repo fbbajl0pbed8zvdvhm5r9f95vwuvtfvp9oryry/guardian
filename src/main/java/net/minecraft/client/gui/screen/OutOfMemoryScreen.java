@@ -23,7 +23,7 @@ public class OutOfMemoryScreen extends Screen {
     @Override
     protected void init() {
         this.layout.addHeader(TITLE, this.textRenderer);
-        this.layout.addBody(NarratedMultilineTextWidget.method_75352(MESSAGE, this.textRenderer).method_75360(300).method_75359());
+        this.layout.addBody(NarratedMultilineTextWidget.builder(MESSAGE, this.textRenderer).width(300).build());
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
         directionalLayoutWidget.add(ButtonWidget.builder(ScreenTexts.TO_TITLE, button -> this.client.setScreen(new TitleScreen())).build());
         directionalLayoutWidget.add(ButtonWidget.builder(Text.translatable("menu.quit"), button -> this.client.scheduleStop()).build());

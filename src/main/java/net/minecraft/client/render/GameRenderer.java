@@ -22,6 +22,10 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.EmptyGlyphRect;
+import net.minecraft.client.font.GlyphRect;
+import net.minecraft.client.font.TextDrawable;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlobalSettings;
 import net.minecraft.client.gl.PostEffectProcessor;
@@ -38,6 +42,7 @@ import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.PlayerSkinGuiElementRenderer;
 import net.minecraft.client.gui.render.ProfilerChartGuiElementRenderer;
 import net.minecraft.client.gui.render.SignGuiElementRenderer;
+import net.minecraft.client.gui.render.state.ColoredQuadGuiElementRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.screen.DebugOptionsScreen;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -53,6 +58,7 @@ import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.render.state.WorldRenderState;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.Pool;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.client.util.math.MatrixStack;
@@ -72,6 +78,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.resource.ResourceFactory;
 import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.text.Style;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
@@ -82,6 +89,7 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -91,6 +99,7 @@ import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.waypoint.TrackedWaypoint;
 import org.apache.commons.io.IOUtils;
 import org.joml.Matrix4f;
@@ -139,7 +148,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private final Pool pool = new Pool(3);
     private final FogRenderer fogRenderer = new FogRenderer();
     private final GuiRenderer guiRenderer;
-    private final GuiRenderState guiState;
+    final GuiRenderState guiState;
     private final WorldRenderState worldRenderState = new WorldRenderState();
     private final OrderedRenderCommandQueueImpl orderedRenderCommandQueue;
     private final RenderDispatcher entityRenderDispatcher;
@@ -559,7 +568,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
             this.guiState.clear();
             profiler.push("guiExtraction");
-            DrawContext drawContext = new DrawContext(this.client, this.guiState);
+            DrawContext drawContext = new DrawContext(this.client, this.guiState, i, j);
             if (bl && tick && this.client.world != null) {
                 this.client.inGameHud.render(drawContext, tickCounter);
             }
@@ -615,6 +624,10 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             }
 
             this.client.inGameHud.renderDeferredSubtitles();
+            if (SharedConstants.ACTIVE_TEXT_AREAS) {
+                this.renderActiveTextAreas();
+            }
+
             profiler.swap("guiRendering");
             this.guiRenderer.render(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
             this.guiRenderer.incrementFrame();
@@ -624,6 +637,53 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             this.entityRenderDispatcher.endLayeredCustoms();
             this.pool.decrementLifespan();
         }
+    }
+
+    private void renderActiveTextAreas() {
+        this.guiState.createNewRootLayer();
+        this.guiState
+            .forEachTextElement(
+                text -> text.prepare()
+                    .draw(
+                        new TextRenderer.GlyphDrawer() {
+                            private int index;
+
+                            @Override
+                            public void drawGlyph(TextDrawable.DrawnGlyphRect glyph) {
+                                this.addGlyph(glyph, false);
+                            }
+
+                            @Override
+                            public void drawEmptyGlyphRect(EmptyGlyphRect rect) {
+                                this.addGlyph(rect, true);
+                            }
+
+                            private void addGlyph(GlyphRect glyph, boolean empty) {
+                                int i = (empty ? 128 : 255) - (this.index++ & 1) * 64;
+                                Style style = glyph.style();
+                                int j = style.getClickEvent() != null ? i : 0;
+                                int k = style.getHoverEvent() != null ? i : 0;
+                                int l = j != 0 && k != 0 ? 0 : i;
+                                int m = ColorHelper.getArgb(128, j, k, l);
+                                GameRenderer.this.guiState
+                                    .addSimpleElement(
+                                        new ColoredQuadGuiElementRenderState(
+                                            RenderPipelines.GUI,
+                                            TextureSetup.empty(),
+                                            text.matrix,
+                                            (int)glyph.getLeft(),
+                                            (int)glyph.getTop(),
+                                            (int)glyph.getRight(),
+                                            (int)glyph.getBottom(),
+                                            m,
+                                            m,
+                                            text.clipBounds
+                                        )
+                                    );
+                            }
+                        }
+                    )
+            );
     }
 
     private void updateWorldIcon() {
@@ -744,8 +804,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         Quaternionf quaternionf = this.camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         profiler.swap("fog");
-        boolean bl2 = this.client.world.getDimensionEffects().useThickFog(this.camera.getBlockPos().getX(), this.camera.getBlockPos().getZ())
-            || this.client.inGameHud.getBossBarHud().shouldThickenFog();
+        boolean bl2 = this.camera.method_75756().get(EnvironmentAttributes.EXTRA_FOG_VISUAL, f) || this.client.inGameHud.getBossBarHud().shouldThickenFog();
         Vector4f vector4f = this.fogRenderer
             .applyFog(this.camera, this.client.options.getClampedViewDistance(), bl2, renderTickCounter, this.getSkyDarkness(f), this.client.world);
         GpuBufferSlice gpuBufferSlice = this.fogRenderer.getFogBuffer(FogRenderer.FogType.WORLD);

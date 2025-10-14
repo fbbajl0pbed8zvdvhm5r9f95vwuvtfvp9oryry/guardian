@@ -448,8 +448,7 @@ public class HappyGhastEntity extends AnimalEntity {
 
     private void tickRegeneration() {
         if (this.getEntityWorld() instanceof ServerWorld serverWorld && this.isAlive() && this.deathTime == 0 && this.getMaxHealth() != this.getHealth()) {
-            boolean bl = serverWorld.getDimension().natural()
-                && (this.isAtCloudHeight() || serverWorld.getPrecipitation(this.getBlockPos()) != Biome.Precipitation.NONE);
+            boolean bl = this.isAtCloudHeight() || serverWorld.getPrecipitation(this.getBlockPos()) != Biome.Precipitation.NONE;
             if (this.age % (bl ? 20 : 600) == 0) {
                 this.heal(1.0F);
             }

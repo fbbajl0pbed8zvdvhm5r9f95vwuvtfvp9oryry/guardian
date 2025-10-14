@@ -15,7 +15,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.LazyRegistryEntryReference;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
@@ -42,12 +41,10 @@ public record InstrumentComponent(LazyRegistryEntryReference<Instrument> instrum
     public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
         RegistryWrapper.WrapperLookup wrapperLookup = context.getRegistryLookup();
         if (wrapperLookup != null) {
-            Optional<RegistryEntry<Instrument>> optional = this.getInstrument(wrapperLookup);
-            if (optional.isPresent()) {
-                MutableText mutableText = optional.get().value().description().copy();
-                Texts.setStyleIfAbsent(mutableText, Style.EMPTY.withColor(Formatting.GRAY));
-                textConsumer.accept(mutableText);
-            }
+            this.getInstrument(wrapperLookup).ifPresent(instrument -> {
+                Text text = Texts.withStyle(instrument.value().description(), Style.EMPTY.withColor(Formatting.GRAY));
+                textConsumer.accept(text);
+            });
         }
     }
 

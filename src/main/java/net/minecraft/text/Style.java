@@ -24,6 +24,7 @@ public final class Style {
      * An empty style.
      */
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
+    public static final int field_63933 = 0;
     @Nullable
     final TextColor color;
     @Nullable
@@ -269,6 +270,10 @@ public final class Style {
                 this.shadowColor,
                 shadowColor
             );
+    }
+
+    public Style withoutShadow() {
+        return this.withShadowColor(0);
     }
 
     /**

@@ -91,7 +91,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addHeader(DirectionalLayoutWidget.vertical().spacing(4));
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(new TextWidget(this.title, this.textRenderer));
-        this.field_62460.forEach(text -> directionalLayoutWidget.add(new TextWidget(text, this.textRenderer).setTextColor(-4539718)));
+        this.field_62460.forEach(text -> directionalLayoutWidget.add(new TextWidget(text, this.textRenderer)));
         this.templateList = this.layout.addBody(new RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList(this.templateList.getValues()));
         DirectionalLayoutWidget directionalLayoutWidget2 = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
         directionalLayoutWidget2.getMainPositioner().alignHorizontalCenter();

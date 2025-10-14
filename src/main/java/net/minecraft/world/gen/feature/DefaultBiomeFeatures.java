@@ -445,6 +445,13 @@ public class DefaultBiomeFeatures {
         addMonsters(builder, 90, 5, 5, 100, false);
     }
 
+    public static void addSwampMobs(SpawnSettings.Builder builder, int skeletonWeight) {
+        addCaveAndMonsters(builder, skeletonWeight);
+        builder.spawn(SpawnGroup.MONSTER, 1, new SpawnSettings.SpawnEntry(EntityType.SLIME, 1, 1));
+        builder.spawn(SpawnGroup.MONSTER, 30, new SpawnSettings.SpawnEntry(EntityType.BOGGED, 4, 4));
+        builder.spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntityType.FROG, 2, 5));
+    }
+
     public static void addOceanMobs(SpawnSettings.Builder builder, int squidWeight, int squidMaxGroupSize, int codWeight) {
         builder.spawn(SpawnGroup.WATER_CREATURE, squidWeight, new SpawnSettings.SpawnEntry(EntityType.SQUID, 1, squidMaxGroupSize));
         builder.spawn(SpawnGroup.WATER_AMBIENT, codWeight, new SpawnSettings.SpawnEntry(EntityType.COD, 3, 6));

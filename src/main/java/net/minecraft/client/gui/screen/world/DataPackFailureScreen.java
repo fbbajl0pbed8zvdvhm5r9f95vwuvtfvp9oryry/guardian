@@ -2,7 +2,9 @@ package net.minecraft.client.gui.screen.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -38,7 +40,8 @@ public class DataPackFailureScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        this.wrappedText.draw(context, MultilineText.Alignment.CENTER, this.width / 2, 70, 9, true, -1);
+        TextConsumer textConsumer = context.getTextConsumer();
+        this.wrappedText.draw(Alignment.CENTER, this.width / 2, 70, 9, textConsumer);
     }
 
     @Override

@@ -117,7 +117,7 @@ public class BillboardParticleSubmittable implements OrderedRenderCommandQueue.L
             if (translucent == entry.getKey().translucent()) {
                 renderPass.setPipeline(entry.getKey().pipeline());
                 AbstractTexture abstractTexture = manager.getTexture(entry.getKey().textureAtlasLocation());
-                renderPass.bindTexture("Sampler0", abstractTexture.getGlTextureView(), abstractTexture.method_75484());
+                renderPass.bindTexture("Sampler0", abstractTexture.getGlTextureView(), abstractTexture.getSampler());
                 renderPass.drawIndexed(entry.getValue().vertexOffset, 0, entry.getValue().indexCount, 1);
             }
         }

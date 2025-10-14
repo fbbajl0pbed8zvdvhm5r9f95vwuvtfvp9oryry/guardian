@@ -71,7 +71,7 @@ public interface Angerable {
             && livingEntity instanceof MobEntity) {
             this.stopAnger();
         } else {
-            if (livingEntity != null && lazyEntityReference != null && !lazyEntityReference.uuidEquals(livingEntity)) {
+            if (livingEntity != null && (lazyEntityReference == null || !lazyEntityReference.uuidEquals(livingEntity))) {
                 this.setAngryAt(LazyEntityReference.of(livingEntity));
                 this.chooseRandomAngerTime();
             }

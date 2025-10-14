@@ -5,28 +5,35 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Optional;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.Alignment;
+import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.network.message.MessageHandler;
-import net.minecraft.client.util.ChatMessages;
 import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.network.message.MessageSignatureData;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.HoverEvent;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.Nullables;
 import net.minecraft.util.collection.ArrayListDeque;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 import org.slf4j.Logger;
 
 /**
@@ -39,13 +46,17 @@ import org.slf4j.Logger;
 public class ChatHud {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_MESSAGES = 100;
-    private static final int MISSING_MESSAGE_INDEX = -1;
     private static final int field_39772 = 4;
-    private static final int field_39773 = 4;
     private static final int OFFSET_FROM_BOTTOM = 40;
+    private static final int field_63864 = 210;
     private static final int REMOVAL_QUEUE_TICKS = 60;
     private static final Text DELETED_MARKER_TEXT = Text.translatable("chat.deleted_marker").formatted(Formatting.GRAY, Formatting.ITALIC);
-    private final MinecraftClient client;
+    public static final int field_63862 = 8;
+    public static final Identifier EXPAND_CHAT_QUEUE_ID = Identifier.ofVanilla("internal/expand_chat_queue");
+    private static final Style CHAT_QUEUE_STYLE = Style.EMPTY
+        .withClickEvent(new ClickEvent.Custom(EXPAND_CHAT_QUEUE_ID, Optional.empty()))
+        .withHoverEvent(new HoverEvent.ShowText(Text.translatable("chat.queue.tooltip")));
+    final MinecraftClient client;
     private final ArrayListDeque<String> messageHistory = new ArrayListDeque<>(100);
     private final List<ChatHudLine> messages = Lists.newArrayList();
     private final List<ChatHudLine.Visible> visibleMessages = Lists.newArrayList();
@@ -68,21 +79,21 @@ public class ChatHud {
         }
     }
 
-    private int forEachVisibleLine(int visibleLineCount, int currentTick, boolean focused, int windowHeight, ChatHud.LineConsumer consumer) {
-        int i = this.getLineHeight();
+    /**
+     * {@return the number of lines accepted by {@code lineConsumer}}
+     */
+    private int forEachVisibleLine(ChatHud.OpacityRule opacityRule, ChatHud.LineConsumer lineConsumer) {
+        int i = this.getVisibleLineCount();
         int j = 0;
 
-        for (int k = Math.min(this.visibleMessages.size() - this.scrolledLines, visibleLineCount) - 1; k >= 0; k--) {
+        for (int k = Math.min(this.visibleMessages.size() - this.scrolledLines, i) - 1; k >= 0; k--) {
             int l = k + this.scrolledLines;
             ChatHudLine.Visible visible = this.visibleMessages.get(l);
             if (visible != null) {
-                int m = currentTick - visible.addedTime();
-                float f = focused ? 1.0F : (float)getMessageOpacityMultiplier(m);
+                float f = opacityRule.calculate(visible);
                 if (f > 1.0E-5F) {
                     j++;
-                    int n = windowHeight - k * i;
-                    int o = n - i;
-                    consumer.accept(0, o, n, visible, k, f);
+                    lineConsumer.accept(visible, k, f);
                 }
             }
         }
@@ -90,93 +101,103 @@ public class ChatHud {
         return j;
     }
 
-    public void render(DrawContext context, int currentTick, int mouseX, int mouseY, boolean focused) {
+    public void render(DrawContext context, TextRenderer textRenderer, int currentTick, int mouseX, int mouseY, boolean expanded) {
+        context.getMatrices().pushMatrix();
+        this.render(new ChatHud.Drawer(context, textRenderer, mouseX, mouseY), context.getScaledWindowHeight(), currentTick, expanded);
+        context.getMatrices().popMatrix();
+    }
+
+    public void render(TextConsumer textConsumer, int windowHeight, int currentTick, boolean expanded) {
+        this.render(new ChatHud.Forwarder(textConsumer), windowHeight, currentTick, expanded);
+    }
+
+    private void render(final ChatHud.Backend drawer, int windowHeight, int currentTick, boolean expanded) {
         if (!this.isChatHidden()) {
-            int i = this.getVisibleLineCount();
-            int j = this.visibleMessages.size();
-            if (j > 0) {
+            int i = this.visibleMessages.size();
+            if (i > 0) {
                 Profiler profiler = Profilers.get();
                 profiler.push("chat");
                 float f = (float)this.getChatScale();
-                int k = MathHelper.ceil(this.getWidth() / f);
-                int l = context.getScaledWindowHeight();
-                context.getMatrices().pushMatrix();
-                context.getMatrices().scale(f, f);
-                context.getMatrices().translate(4.0F, 0.0F);
-                int m = MathHelper.floor((l - 40) / f);
-                int n = this.getMessageIndex(this.toChatLineX(mouseX), this.toChatLineY(mouseY));
-                float g = this.client.options.getChatOpacity().getValue().floatValue() * 0.9F + 0.1F;
+                int j = MathHelper.ceil(this.getWidth() / f);
+                final int k = MathHelper.floor((windowHeight - 40) / f);
+                final float g = this.client.options.getChatOpacity().getValue().floatValue() * 0.9F + 0.1F;
                 float h = this.client.options.getTextBackgroundOpacity().getValue().floatValue();
+                final int l = 9;
+                int m = 8;
                 double d = this.client.options.getChatLineSpacing().getValue();
-                int o = (int)Math.round(-8.0 * (d + 1.0) + 4.0 * d);
-                this.forEachVisibleLine(i, currentTick, focused, m, (x1, y1, y2, line, messageIndex, backgroundOpacity) -> {
-                    context.fill(x1 - 4, y1, x1 + k + 4 + 4, y2, ColorHelper.withAlpha(backgroundOpacity * h, Colors.BLACK));
-                    MessageIndicator messageIndicator = line.indicator();
-                    if (messageIndicator != null) {
-                        int lx = ColorHelper.withAlpha(backgroundOpacity * g, messageIndicator.indicatorColor());
-                        context.fill(x1 - 4, y1, x1 - 2, y2, lx);
-                        if (messageIndex == n && messageIndicator.icon() != null) {
-                            int mx = this.getIndicatorX(line);
-                            int nx = y2 + o + 9;
-                            this.drawIndicatorIcon(context, mx, nx, messageIndicator.icon());
+                final int n = (int)(l * (d + 1.0));
+                final int o = (int)Math.round(8.0 * (d + 1.0) - 4.0 * d);
+                long p = this.client.getMessageHandler().getUnprocessedMessageCount();
+                ChatHud.OpacityRule opacityRule = expanded ? ChatHud.OpacityRule.CONSTANT : ChatHud.OpacityRule.timeBased(currentTick);
+                drawer.updatePose(pose -> {
+                    pose.scale(f, f);
+                    pose.translate(4.0F, 0.0F);
+                });
+                this.forEachVisibleLine(opacityRule, (line, yx, opacity) -> {
+                    int lx = k - yx * n;
+                    int mx = lx - n;
+                    drawer.fill(-4, mx, j + 4 + 4, lx, ColorHelper.toAlpha(opacity * h));
+                });
+                if (p > 0L) {
+                    drawer.fill(-2, k, j + 4, k + l, ColorHelper.toAlpha(h));
+                }
+
+                int q = this.forEachVisibleLine(opacityRule, new ChatHud.LineConsumer() {
+                    boolean field_63866;
+
+                    @Override
+                    public void accept(ChatHudLine.Visible line, int y1, float opacity) {
+                        int ix = k - y1 * n;
+                        int jx = ix - n;
+                        int kx = ix - o;
+                        boolean bl = drawer.text(kx, opacity * g, line.content());
+                        this.field_63866 |= bl;
+                        boolean bl2;
+                        if (line.endOfEntry()) {
+                            bl2 = this.field_63866;
+                            this.field_63866 = false;
+                        } else {
+                            bl2 = false;
+                        }
+
+                        MessageIndicator messageIndicator = line.indicator();
+                        if (messageIndicator != null) {
+                            drawer.indicator(-4, jx, -2, ix, opacity * g, messageIndicator);
+                            if (messageIndicator.icon() != null) {
+                                int lx = line.getWidth(ChatHud.this.client.textRenderer);
+                                int mx = kx + l;
+                                drawer.indicatorIcon(lx, mx, bl2, messageIndicator, messageIndicator.icon());
+                            }
                         }
                     }
                 });
-                int p = this.forEachVisibleLine(i, currentTick, focused, m, (x1, y1, y2, line, messageIndex, backgroundOpacity) -> {
-                    int jx = y2 + o;
-                    context.drawTextWithShadow(this.client.textRenderer, line.content(), x1, jx, ColorHelper.withAlpha(backgroundOpacity * g, Colors.WHITE));
-                });
-                long q = this.client.getMessageHandler().getUnprocessedMessageCount();
-                if (q > 0L) {
-                    int r = (int)(128.0F * g);
-                    int s = (int)(255.0F * h);
-                    context.getMatrices().pushMatrix();
-                    context.getMatrices().translate(0.0F, m);
-                    context.fill(-2, 0, k + 4, 9, s << 24);
-                    context.drawTextWithShadow(this.client.textRenderer, Text.translatable("chat.queue", q), 0, 1, ColorHelper.withAlpha(r, Colors.WHITE));
-                    context.getMatrices().popMatrix();
+                if (p > 0L) {
+                    int r = k + l;
+                    Text text = Text.translatable("chat.queue", p).setStyle(CHAT_QUEUE_STYLE);
+                    drawer.text(r - 8, 0.5F * g, text.asOrderedText());
                 }
 
-                if (focused) {
-                    int t = this.getLineHeight();
-                    int u = j * t;
-                    int v = p * t;
-                    int w = this.scrolledLines * v / j - m;
-                    int x = v * v / u;
-                    if (u != v) {
-                        int y = w > 0 ? 170 : 96;
-                        int z = this.hasUnreadNewMessages ? 13382451 : 3355562;
-                        int ab = k + 4;
-                        context.fill(ab, -w, ab + 2, -w - x, ColorHelper.withAlpha(y, z));
-                        context.fill(ab + 2, -w, ab + 1, -w - x, ColorHelper.withAlpha(y, 13421772));
+                if (expanded) {
+                    int s = i * n;
+                    int t = q * n;
+                    int u = this.scrolledLines * t / i - k;
+                    int v = t * t / s;
+                    if (s != t) {
+                        int w = u > 0 ? 170 : 96;
+                        int x = this.hasUnreadNewMessages ? 13382451 : 3355562;
+                        int y = j + 4;
+                        drawer.fill(y, -u, y + 2, -u - v, ColorHelper.withAlpha(w, x));
+                        drawer.fill(y + 2, -u, y + 1, -u - v, ColorHelper.withAlpha(w, 13421772));
                     }
                 }
 
-                context.getMatrices().popMatrix();
                 profiler.pop();
             }
         }
     }
 
-    private void drawIndicatorIcon(DrawContext context, int x, int y, MessageIndicator.Icon icon) {
-        int i = y - icon.height - 1;
-        icon.draw(context, x, i);
-    }
-
-    private int getIndicatorX(ChatHudLine.Visible line) {
-        return this.client.textRenderer.getWidth(line.content()) + 4;
-    }
-
     private boolean isChatHidden() {
         return this.client.options.getChatVisibility().getValue() == ChatVisibility.HIDDEN;
-    }
-
-    private static double getMessageOpacityMultiplier(int age) {
-        double d = age / 200.0;
-        d = 1.0 - d;
-        d *= 10.0;
-        d = MathHelper.clamp(d, 0.0, 1.0);
-        return d * d;
     }
 
     public void clear(boolean clearHistory) {
@@ -213,12 +234,7 @@ public class ChatHud {
 
     private void addVisibleMessage(ChatHudLine message) {
         int i = MathHelper.floor(this.getWidth() / this.getChatScale());
-        MessageIndicator.Icon icon = message.getIcon();
-        if (icon != null) {
-            i -= icon.width + 4 + 2;
-        }
-
-        List<OrderedText> list = ChatMessages.breakRenderedChatMessageLines(message.content(), i, this.client.textRenderer);
+        List<OrderedText> list = message.breakLines(this.client.textRenderer, i);
         boolean bl = this.isChatFocused();
 
         for (int j = 0; j < list.size(); j++) {
@@ -229,19 +245,19 @@ public class ChatHud {
             }
 
             boolean bl2 = j == list.size() - 1;
-            this.visibleMessages.add(0, new ChatHudLine.Visible(message.creationTick(), orderedText, message.indicator(), bl2));
+            this.visibleMessages.addFirst(new ChatHudLine.Visible(message.creationTick(), orderedText, message.indicator(), bl2));
         }
 
         while (this.visibleMessages.size() > 100) {
-            this.visibleMessages.remove(this.visibleMessages.size() - 1);
+            this.visibleMessages.removeLast();
         }
     }
 
     private void addMessage(ChatHudLine message) {
-        this.messages.add(0, message);
+        this.messages.addFirst(message);
 
         while (this.messages.size() > 100) {
-            this.messages.remove(this.messages.size() - 1);
+            this.messages.removeLast();
         }
     }
 
@@ -332,139 +348,19 @@ public class ChatHud {
         }
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY) {
-        if (this.isChatFocused() && !this.client.options.hudHidden && !this.isChatHidden()) {
-            MessageHandler messageHandler = this.client.getMessageHandler();
-            if (messageHandler.getUnprocessedMessageCount() == 0L) {
-                return false;
-            } else {
-                double d = mouseX - 2.0;
-                double e = this.client.getWindow().getScaledHeight() - mouseY - 40.0;
-                if (d <= MathHelper.floor(this.getWidth() / this.getChatScale()) && e < 0.0 && e > MathHelper.floor(-9.0 * this.getChatScale())) {
-                    messageHandler.process();
-                    return true;
-                } else {
-                    return false;
-                }
-            }
-        } else {
-            return false;
-        }
-    }
-
-    @Nullable
-    public Style getTextStyleAt(double x, double y) {
-        double d = this.toChatLineX(x);
-        double e = this.toChatLineY(y);
-        int i = this.getMessageLineIndex(d, e);
-        if (i >= 0 && i < this.visibleMessages.size()) {
-            ChatHudLine.Visible visible = this.visibleMessages.get(i);
-            return this.client.textRenderer.getTextHandler().getStyleAt(visible.content(), MathHelper.floor(d));
-        } else {
-            return null;
-        }
-    }
-
-    @Nullable
-    public MessageIndicator getIndicatorAt(double mouseX, double mouseY) {
-        double d = this.toChatLineX(mouseX);
-        double e = this.toChatLineY(mouseY);
-        int i = this.getMessageIndex(d, e);
-        if (i >= 0 && i < this.visibleMessages.size()) {
-            ChatHudLine.Visible visible = this.visibleMessages.get(i);
-            MessageIndicator messageIndicator = visible.indicator();
-            if (messageIndicator != null && this.isXInsideIndicatorIcon(d, visible, messageIndicator)) {
-                return messageIndicator;
-            }
-        }
-
-        return null;
-    }
-
-    private boolean isXInsideIndicatorIcon(double x, ChatHudLine.Visible line, MessageIndicator indicator) {
-        if (x < 0.0) {
-            return true;
-        }
-
-        MessageIndicator.Icon icon = indicator.icon();
-        if (icon == null) {
-            return false;
-        }
-
-        int i = this.getIndicatorX(line);
-        int j = i + icon.width;
-        return x >= i && x <= j;
-    }
-
-    private double toChatLineX(double x) {
-        return x / this.getChatScale() - 4.0;
-    }
-
-    private double toChatLineY(double y) {
-        double d = this.client.getWindow().getScaledHeight() - y - 40.0;
-        return d / (this.getChatScale() * this.getLineHeight());
-    }
-
-    /**
-     * @return The index of an {@linkplain ChatHudLine.Visible#endOfEntry end-of-entry} line
-     * in {@link #visibleMessages} at the given mouse position.
-     * 
-     * @apiNote <b>This method is NOT intended to be used with {@link #messages}, and it WILL
-     * return an inaccurate index for any mouse position above multiline messages.</b> This
-     * is because after a multiline message, {@link #messages} and {@link #visibleMessages}
-     * are no longer 1:1, as the long message is visually represented with multiple
-     * {@link ChatHudLine.Visible} instances.
-     */
-    private int getMessageIndex(double chatLineX, double chatLineY) {
-        int i = this.getMessageLineIndex(chatLineX, chatLineY);
-        if (i == -1) {
-            return -1;
-        }
-
-        while (i >= 0) {
-            if (this.visibleMessages.get(i).endOfEntry()) {
-                return i;
-            }
-
-            i--;
-        }
-
-        return i;
-    }
-
-    private int getMessageLineIndex(double chatLineX, double chatLineY) {
-        if (this.isChatFocused() && !this.isChatHidden()) {
-            if (!(chatLineX < -4.0) && !(chatLineX > MathHelper.floor(this.getWidth() / this.getChatScale()))) {
-                int i = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
-                if (chatLineY >= 0.0 && chatLineY < i) {
-                    int j = MathHelper.floor(chatLineY + this.scrolledLines);
-                    if (j >= 0 && j < this.visibleMessages.size()) {
-                        return j;
-                    }
-                }
-
-                return -1;
-            } else {
-                return -1;
-            }
-        } else {
-            return -1;
-        }
-    }
-
     public boolean isChatFocused() {
         return this.client.currentScreen instanceof ChatScreen;
     }
 
-    public int getWidth() {
+    private int getWidth() {
         return getWidth(this.client.options.getChatWidth().getValue());
     }
 
-    public int getHeight() {
+    private int getHeight() {
         return getHeight(this.isChatFocused() ? this.client.options.getChatHeightFocused().getValue() : this.client.options.getChatHeightUnfocused().getValue());
     }
 
-    public double getChatScale() {
+    private double getChatScale() {
         return this.client.options.getChatScale().getValue();
     }
 
@@ -544,6 +440,19 @@ public class ChatHud {
     }
 
     @Environment(EnvType.CLIENT)
+    public interface Backend {
+        void updatePose(Consumer<Matrix3x2f> consumer);
+
+        void fill(int x1, int y1, int x2, int y2, int color);
+
+        boolean text(int y, float opacity, OrderedText text);
+
+        void indicator(int x1, int y1, int x2, int y2, float opacity, MessageIndicator indicator);
+
+        void indicatorIcon(int left, int bottom, boolean forceDraw, MessageIndicator indicator, MessageIndicator.Icon icon);
+    }
+
+    @Environment(EnvType.CLIENT)
     public enum ChatMethod {
         MESSAGE("") {
             @Override
@@ -598,10 +507,148 @@ public class ChatHud {
     public record Draft(String text, ChatHud.ChatMethod chatMethod) {
     }
 
+    @Environment(EnvType.CLIENT)
+    static class Drawer implements ChatHud.Backend, Consumer<Style> {
+        private final DrawContext context;
+        private final TextRenderer textRenderer;
+        private final TextConsumer drawer;
+        private TextConsumer.Transformation transformation;
+        private final int mouseX;
+        private final int mouseY;
+        private final Vector2f untransformedOffset = new Vector2f();
+        @Nullable
+        private Style style;
+
+        public Drawer(DrawContext context, TextRenderer textRenderer, int mouseX, int mouseY) {
+            this.context = context;
+            this.textRenderer = textRenderer;
+            this.drawer = context.getTextConsumer(DrawContext.HoverType.TOOLTIP_AND_CURSOR, this);
+            this.mouseX = mouseX;
+            this.mouseY = mouseY;
+            this.transformation = this.drawer.getTransformation();
+            this.calculateUntransformedOffset();
+        }
+
+        private void calculateUntransformedOffset() {
+            this.context.getMatrices().invert(new Matrix3x2f()).transformPosition(this.mouseX, this.mouseY, this.untransformedOffset);
+        }
+
+        @Override
+        public void updatePose(Consumer<Matrix3x2f> consumer) {
+            consumer.accept(this.context.getMatrices());
+            this.transformation = this.transformation.withPose(new Matrix3x2f(this.context.getMatrices()));
+            this.calculateUntransformedOffset();
+        }
+
+        @Override
+        public void fill(int x1, int y1, int x2, int y2, int color) {
+            this.context.fill(x1, y1, x2, y2, color);
+        }
+
+        public void accept(Style style) {
+            this.style = style;
+        }
+
+        @Override
+        public boolean text(int y, float opacity, OrderedText text) {
+            this.style = null;
+            this.drawer.text(Alignment.LEFT, 0, y, this.transformation.withOpacity(opacity), text);
+            return this.style != null;
+        }
+
+        private boolean isWithinBounds(int left, int top, int right, int bottom) {
+            return TextConsumer.isWithinBounds(this.untransformedOffset.x, this.untransformedOffset.y, left, top, right, bottom);
+        }
+
+        @Override
+        public void indicator(int x1, int y1, int x2, int y2, float opacity, MessageIndicator indicator) {
+            int i = ColorHelper.withAlpha(opacity, indicator.indicatorColor());
+            this.context.fill(x1, y1, x2, y2, i);
+            if (this.isWithinBounds(x1, y1, x2, y2)) {
+                this.indicatorTooltip(indicator);
+            }
+        }
+
+        @Override
+        public void indicatorIcon(int left, int bottom, boolean forceDraw, MessageIndicator indicator, MessageIndicator.Icon icon) {
+            int i = bottom - icon.height - 1;
+            int j = left + icon.width;
+            boolean bl = this.isWithinBounds(left, i, j, bottom);
+            if (bl) {
+                this.indicatorTooltip(indicator);
+            }
+
+            if (forceDraw || bl) {
+                icon.draw(this.context, left, i);
+            }
+        }
+
+        private void indicatorTooltip(MessageIndicator indicator) {
+            if (indicator.text() != null) {
+                this.context.drawOrderedTooltip(this.textRenderer, this.textRenderer.wrapLines(indicator.text(), 210), this.mouseX, this.mouseY);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Forwarder implements ChatHud.Backend {
+        private final TextConsumer drawer;
+
+        public Forwarder(TextConsumer drawer) {
+            this.drawer = drawer;
+        }
+
+        @Override
+        public void updatePose(Consumer<Matrix3x2f> consumer) {
+            TextConsumer.Transformation transformation = this.drawer.getTransformation();
+            Matrix3x2f matrix3x2f = new Matrix3x2f(transformation.pose());
+            consumer.accept(matrix3x2f);
+            this.drawer.setTransformation(transformation.withPose(matrix3x2f));
+        }
+
+        @Override
+        public void fill(int x1, int y1, int x2, int y2, int color) {
+        }
+
+        @Override
+        public boolean text(int y, float opacity, OrderedText text) {
+            this.drawer.text(Alignment.LEFT, 0, y, text);
+            return false;
+        }
+
+        @Override
+        public void indicator(int x1, int y1, int x2, int y2, float opacity, MessageIndicator indicator) {
+        }
+
+        @Override
+        public void indicatorIcon(int left, int bottom, boolean forceDraw, MessageIndicator indicator, MessageIndicator.Icon icon) {
+        }
+    }
+
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface LineConsumer {
-        void accept(int x1, int y1, int y2, ChatHudLine.Visible line, int messageIndex, float backgroundOpacity);
+        void accept(ChatHudLine.Visible line, int y1, float opacity);
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    interface OpacityRule {
+        ChatHud.OpacityRule CONSTANT = visible -> 1.0F;
+
+        static ChatHud.OpacityRule timeBased(int currentTick) {
+            return line -> {
+                int j = currentTick - line.addedTime();
+                double d = j / 200.0;
+                d = 1.0 - d;
+                d *= 10.0;
+                d = MathHelper.clamp(d, 0.0, 1.0);
+                d *= d;
+                return (float)d;
+            };
+        }
+
+        float calculate(ChatHudLine.Visible line);
     }
 
     @Environment(EnvType.CLIENT)

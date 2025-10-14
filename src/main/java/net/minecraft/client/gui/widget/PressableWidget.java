@@ -3,7 +3,7 @@ package net.minecraft.client.gui.widget;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -12,7 +12,6 @@ import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.input.AbstractInput;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 
@@ -21,7 +20,7 @@ import net.minecraft.util.math.ColorHelper;
  * also pressed when enter or space keys are pressed when it is selected.
  */
 @Environment(EnvType.CLIENT)
-public abstract class PressableWidget extends ClickableWidget {
+public abstract class PressableWidget extends ClickableWidget.InactivityIndicatingWidget {
     protected static final int field_43050 = 2;
     private static final ButtonTextures TEXTURES = new ButtonTextures(
         Identifier.ofVanilla("widget/button"), Identifier.ofVanilla("widget/button_disabled"), Identifier.ofVanilla("widget/button_highlighted")
@@ -34,8 +33,18 @@ public abstract class PressableWidget extends ClickableWidget {
     public abstract void onPress(AbstractInput input);
 
     @Override
-    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        MinecraftClient minecraftClient = MinecraftClient.getInstance();
+    protected final void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.drawIcon(context, mouseX, mouseY, deltaTicks);
+        this.setCursor(context);
+    }
+
+    protected abstract void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks);
+
+    protected void drawLabel(TextConsumer drawer) {
+        this.drawTextWithMargin(drawer, this.getMessage(), 2);
+    }
+
+    protected final void drawButton(DrawContext context) {
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED,
             TEXTURES.get(this.active, this.isSelected()),
@@ -45,15 +54,12 @@ public abstract class PressableWidget extends ClickableWidget {
             this.getHeight(),
             ColorHelper.getWhite(this.alpha)
         );
-        int i = ColorHelper.withAlpha(this.alpha, this.active ? Colors.WHITE : Colors.LIGHT_GRAY);
-        this.drawMessage(context, minecraftClient.textRenderer, i);
+    }
+
+    private void setCursor(DrawContext context) {
         if (this.isHovered()) {
             context.setCursor(this.isInteractable() ? StandardCursors.POINTING_HAND : StandardCursors.NOT_ALLOWED);
         }
-    }
-
-    public void drawMessage(DrawContext context, TextRenderer textRenderer, int color) {
-        this.drawScrollableText(context, textRenderer, 2, color);
     }
 
     @Override

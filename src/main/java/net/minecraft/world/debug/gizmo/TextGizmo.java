@@ -1,12 +1,20 @@
 package net.minecraft.world.debug.gizmo;
 
 import java.util.OptionalDouble;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Vec3d;
 
 public record TextGizmo(Vec3d pos, String text, TextGizmo.Style style) implements Gizmo {
     @Override
-    public void draw(GizmoDrawer consumer) {
-        consumer.addText(this.pos, this.text, this.style);
+    public void draw(GizmoDrawer consumer, float f) {
+        TextGizmo.Style style;
+        if (f < 1.0F) {
+            style = new TextGizmo.Style(ColorHelper.scaleAlpha(this.style.color, f), this.style.scale, this.style.adjustLeft);
+        } else {
+            style = this.style;
+        }
+
+        consumer.addText(this.pos, this.text, style);
     }
 
     public record Style(int color, float scale, OptionalDouble adjustLeft) {

@@ -63,7 +63,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     public void upload(SpriteLoader.StitchResult stitchResult) {
         this.createTexture(stitchResult.width(), stitchResult.height(), stitchResult.mipLevel());
         this.clear();
-        this.field_63613 = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
+        this.sampler = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
         this.sprites = Map.copyOf(stitchResult.sprites());
         this.missingSprite = this.sprites.get(MissingSprite.getMissingSpriteId());
         if (this.missingSprite == null) {

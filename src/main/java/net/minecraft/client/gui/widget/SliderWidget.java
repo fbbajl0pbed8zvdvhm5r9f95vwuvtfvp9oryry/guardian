@@ -14,13 +14,12 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class SliderWidget extends ClickableWidget {
+public abstract class SliderWidget extends ClickableWidget.InactivityIndicatingWidget {
     private static final Identifier TEXTURE = Identifier.ofVanilla("widget/slider");
     private static final Identifier HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("widget/slider_highlighted");
     private static final Identifier HANDLE_TEXTURE = Identifier.ofVanilla("widget/slider_handle");
@@ -31,7 +30,7 @@ public abstract class SliderWidget extends ClickableWidget {
     private static final int field_41789 = 4;
     protected double value;
     protected boolean sliderFocused;
-    private boolean field_62464;
+    private boolean dragging;
 
     public SliderWidget(int x, int y, int width, int height, Text text, double value) {
         super(x, y, width, height, text);
@@ -69,7 +68,6 @@ public abstract class SliderWidget extends ClickableWidget {
 
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        MinecraftClient minecraftClient = MinecraftClient.getInstance();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ColorHelper.getWhite(this.alpha)
         );
@@ -82,16 +80,15 @@ public abstract class SliderWidget extends ClickableWidget {
             this.getHeight(),
             ColorHelper.getWhite(this.alpha)
         );
-        int i = ColorHelper.withAlpha(this.alpha, this.active ? Colors.WHITE : Colors.LIGHT_GRAY);
-        this.drawScrollableText(context, minecraftClient.textRenderer, 2, i);
+        this.drawTextWithMargin(context.getHoverListener(this, DrawContext.HoverType.NONE), this.getMessage(), 2);
         if (this.isHovered()) {
-            context.setCursor(this.field_62464 ? StandardCursors.RESIZE_EW : StandardCursors.POINTING_HAND);
+            context.setCursor(this.dragging ? StandardCursors.RESIZE_EW : StandardCursors.POINTING_HAND);
         }
     }
 
     @Override
     public void onClick(Click click, boolean doubled) {
-        this.field_62464 = this.active;
+        this.dragging = this.active;
         this.setValueFromMouse(click);
     }
 
@@ -165,7 +162,7 @@ public abstract class SliderWidget extends ClickableWidget {
 
     @Override
     public void onRelease(Click click) {
-        this.field_62464 = false;
+        this.dragging = false;
         super.playDownSound(MinecraftClient.getInstance().getSoundManager());
     }
 

@@ -92,19 +92,13 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuSampler createSampler(AddressMode addressMode, AddressMode addressMode2, FilterMode filterMode, FilterMode filterMode2) {
-        return new GlSampler(addressMode, addressMode2, filterMode, filterMode2);
+    public GpuSampler createSampler(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode) {
+        return new GlSampler(addressModeU, addressModeV, minFilterMode, magFilterMode);
     }
 
     @Override
     public GpuTexture createTexture(
-        @Nullable Supplier<String> labelGetter,
-        @GpuTexture.class_12115 int usage,
-        TextureFormat format,
-        int width,
-        int height,
-        int depthOrLayers,
-        int mipLevels
+        @Nullable Supplier<String> labelGetter, @GpuTexture.Usage int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
     ) {
         return this.createTexture(
             this.debugLabelManager.isUsable() && labelGetter != null ? labelGetter.get() : null, usage, format, width, height, depthOrLayers, mipLevels
@@ -113,7 +107,7 @@ public class GlBackend implements GpuDevice {
 
     @Override
     public GpuTexture createTexture(
-        @Nullable String label, @GpuTexture.class_12115 int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
+        @Nullable String label, @GpuTexture.Usage int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
     ) {
         if (mipLevels < 1) {
             throw new IllegalArgumentException("mipLevels must be at least 1");
@@ -216,7 +210,7 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.class_12113 int usage, int size) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.Usage int usage, int size) {
         if (size <= 0) {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
         }
@@ -237,7 +231,7 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.class_12113 int usage, ByteBuffer data) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.Usage int usage, ByteBuffer data) {
         if (!data.hasRemaining()) {
             throw new IllegalArgumentException("Buffer source must not be empty");
         }

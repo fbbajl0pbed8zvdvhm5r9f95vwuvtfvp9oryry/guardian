@@ -378,7 +378,7 @@ public final class SimpleOption<T> {
         default Function<SimpleOption<T>, ClickableWidget> getWidgetCreator(
             SimpleOption.TooltipFactory<T> tooltipFactory, GameOptions gameOptions, int x, int y, int width, Consumer<T> changeCallback
         ) {
-            return option -> CyclingButtonWidget.method_75345(option.textGetter, option::getValue)
+            return option -> CyclingButtonWidget.builder(option.textGetter, option::getValue)
                 .values(this.getValues())
                 .tooltip(tooltipFactory)
                 .build(x, y, width, 20, option.text, (button, value) -> {

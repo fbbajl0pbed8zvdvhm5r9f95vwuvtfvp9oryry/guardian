@@ -16,7 +16,7 @@ public abstract class AbstractTexture implements AutoCloseable {
     protected GpuTexture glTexture;
     @Nullable
     protected GpuTextureView glTextureView;
-    protected GpuSampler field_63613 = RenderSystem.getSamplerCache().get(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR);
+    protected GpuSampler sampler = RenderSystem.getSamplerCache().get(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR);
 
     @Override
     public void close() {
@@ -47,8 +47,8 @@ public abstract class AbstractTexture implements AutoCloseable {
         }
     }
 
-    public GpuSampler method_75484() {
-        return this.field_63613;
+    public GpuSampler getSampler() {
+        return this.sampler;
     }
 }
 

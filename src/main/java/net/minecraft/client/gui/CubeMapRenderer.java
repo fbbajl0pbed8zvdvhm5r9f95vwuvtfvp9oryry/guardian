@@ -70,7 +70,7 @@ public class CubeMapRenderer implements AutoCloseable {
             renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
             AbstractTexture abstractTexture = client.getTextureManager().getTexture(this.id);
-            renderPass.bindTexture("Sampler0", abstractTexture.getGlTextureView(), abstractTexture.method_75484());
+            renderPass.bindTexture("Sampler0", abstractTexture.getGlTextureView(), abstractTexture.getSampler());
             renderPass.drawIndexed(0, 0, 36, 1);
         }
     }

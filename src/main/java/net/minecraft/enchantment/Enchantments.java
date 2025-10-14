@@ -1039,7 +1039,6 @@ public class Enchantments {
                         AttributeModifierSlot.HAND
                     )
                 )
-                .exclusiveSet(registryEntryLookup2.getOrThrow(EnchantmentTags.LUNGE_EXCLUSIVE_SET))
                 .addEffect(
                     EnchantmentEffectComponentTypes.POST_PIERCING_ATTACK,
                     AllOfEnchantmentEffects.allOf(

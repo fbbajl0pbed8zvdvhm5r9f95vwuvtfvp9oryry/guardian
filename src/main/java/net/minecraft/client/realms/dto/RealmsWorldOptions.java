@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.CheckedGson;
 import net.minecraft.client.realms.RealmsSerializable;
+import net.minecraft.client.realms.util.DontSerialize;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.StringHelper;
 import net.minecraft.world.Difficulty;
@@ -33,6 +34,7 @@ public class RealmsWorldOptions extends ValueObject implements RealmsSerializabl
     @Nullable
     @SerializedName("worldTemplateImage")
     public String templateImage = null;
+    @DontSerialize
     public boolean empty;
 
     private RealmsWorldOptions() {

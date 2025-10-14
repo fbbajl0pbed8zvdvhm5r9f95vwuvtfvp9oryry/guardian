@@ -57,6 +57,7 @@ import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.passive.AbstractNautilusEntity;
 import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.player.PlayerAbilities;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
@@ -115,7 +116,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private final ClientRecipeBook recipeBook;
     private final Cooldown itemDropCooldown = new Cooldown(20, 1280);
     private final List<ClientPlayerTickable> tickables = Lists.newArrayList();
-    private PermissionPredicate field_63569 = PermissionPredicate.NONE;
+    private PermissionPredicate permissions = PermissionPredicate.NONE;
     private double lastXClient;
     private double lastYClient;
     private double lastZClient;
@@ -171,7 +172,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         this.lastSprinting = lastSprinting;
         this.tickables.add(new AmbientSoundPlayer(this, client.getSoundManager()));
         this.tickables.add(new BubbleColumnSoundPlayer(this));
-        this.tickables.add(new BiomeEffectSoundPlayer(this, client.getSoundManager(), world.getBiomeAccess()));
+        this.tickables.add(new BiomeEffectSoundPlayer(this, client.getSoundManager()));
     }
 
     @Override
@@ -184,11 +185,29 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             return false;
         }
 
-        if (entity instanceof AbstractMinecartEntity) {
-            this.client.getSoundManager().play(new MinecartInsideSoundInstance(this, (AbstractMinecartEntity)entity, true));
-            this.client.getSoundManager().play(new MinecartInsideSoundInstance(this, (AbstractMinecartEntity)entity, false));
-        } else if (entity instanceof HappyGhastEntity) {
-            this.client.getSoundManager().play(new HappyGhastRidingSoundInstance(this, (HappyGhastEntity)entity));
+        if (entity instanceof AbstractMinecartEntity abstractMinecartEntity) {
+            this.client
+                .getSoundManager()
+                .play(new MinecartInsideSoundInstance(this, abstractMinecartEntity, true, SoundEvents.ENTITY_MINECART_INSIDE_UNDERWATER, 0.0F, 0.75F, 1.0F));
+            this.client
+                .getSoundManager()
+                .play(new MinecartInsideSoundInstance(this, abstractMinecartEntity, false, SoundEvents.ENTITY_MINECART_INSIDE, 0.0F, 0.75F, 1.0F));
+        } else if (entity instanceof HappyGhastEntity happyGhastEntity) {
+            this.client
+                .getSoundManager()
+                .play(
+                    new HappyGhastRidingSoundInstance(
+                        this, happyGhastEntity, false, SoundEvents.ENTITY_HAPPY_GHAST_RIDING, happyGhastEntity.getSoundCategory(), 0.0F, 1.0F, 5.0F
+                    )
+                );
+        } else if (entity instanceof AbstractNautilusEntity abstractNautilusEntity) {
+            this.client
+                .getSoundManager()
+                .play(
+                    new HappyGhastRidingSoundInstance(
+                        this, abstractNautilusEntity, true, SoundEvents.ENTITY_NAUTILUS_RIDING, abstractNautilusEntity.getSoundCategory(), 0.0F, 1.0F, 5.0F
+                    )
+                );
         }
 
         return true;
@@ -316,7 +335,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         this.networkHandler.sendPacket(new HandSwingC2SPacket(hand));
     }
 
-    @Override
     public void requestRespawn() {
         this.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.PERFORM_RESPAWN));
         KeyBinding.untoggleStickyKeys();
@@ -406,11 +424,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public PermissionPredicate getPermissions() {
-        return this.field_63569;
+        return this.permissions;
     }
 
-    public void method_75411(PermissionPredicate permissionPredicate) {
-        this.field_63569 = permissionPredicate;
+    public void setPermissions(PermissionPredicate permissions) {
+        this.permissions = permissions;
     }
 
     @Override
@@ -455,7 +473,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     public void setExperience(float progress, int total, int level) {
         if (progress != this.experienceProgress) {
-            this.method_75408(progress);
+            this.updateExperienceBarDisplayStartTime(progress);
         }
 
         this.experienceProgress = progress;
@@ -463,7 +481,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         this.experienceLevel = level;
     }
 
-    private void method_75408(float f) {
+    private void updateExperienceBarDisplayStartTime(float f) {
         if (this.experienceBarDisplayStartTime == Integer.MIN_VALUE) {
             this.experienceBarDisplayStartTime = -2147483647;
         } else {
@@ -475,19 +493,19 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     public void handleStatus(byte status) {
         switch (status) {
             case 24:
-                this.method_75411(PermissionPredicate.NONE);
+                this.setPermissions(PermissionPredicate.NONE);
                 break;
             case 25:
-                this.method_75411(LeveledPermissionPredicate.MODERATORS);
+                this.setPermissions(LeveledPermissionPredicate.MODERATORS);
                 break;
             case 26:
-                this.method_75411(LeveledPermissionPredicate.GAMEMASTERS);
+                this.setPermissions(LeveledPermissionPredicate.GAMEMASTERS);
                 break;
             case 27:
-                this.method_75411(LeveledPermissionPredicate.ADMINS);
+                this.setPermissions(LeveledPermissionPredicate.ADMINS);
                 break;
             case 28:
-                this.method_75411(LeveledPermissionPredicate.OWNERS);
+                this.setPermissions(LeveledPermissionPredicate.OWNERS);
                 break;
             default:
                 super.handleStatus(status);
@@ -535,11 +553,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         return this.usingItem;
     }
 
-    private boolean method_75409() {
+    private boolean isBlockedFromSprinting() {
         return this.isUsingItem() && !this.activeItemStack.getOrDefault(DataComponentTypes.USE_EFFECTS, UseEffectsComponent.DEFAULT).canSprint();
     }
 
-    private float method_75410() {
+    private float getActiveItemSpeedMultiplier() {
         return this.activeItemStack.getOrDefault(DataComponentTypes.USE_EFFECTS, UseEffectsComponent.DEFAULT).speedMultiplier();
     }
 
@@ -685,7 +703,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
         Vec2f vec2f = input.multiply(0.98F);
         if (this.isUsingItem() && !this.hasVehicle()) {
-            vec2f = vec2f.multiply(this.method_75410());
+            vec2f = vec2f.multiply(this.getActiveItemSpeedMultiplier());
         }
 
         if (this.shouldSlowDown()) {
@@ -773,7 +791,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             this.pushOutOfBlocks(this.getX() + this.getWidth() * 0.35, this.getZ() + this.getWidth() * 0.35);
         }
 
-        if (bl2 || this.method_75409() && !this.hasVehicle() || this.input.playerInput.backward()) {
+        if (bl2 || this.isBlockedFromSprinting() && !this.hasVehicle() || this.input.playerInput.backward()) {
             this.ticksLeftToDoubleTapSprint = 0;
         }
 
@@ -1122,7 +1140,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         return !this.isSprinting()
             && this.input.hasForwardMovement()
             && this.canSprint(this.getAbilities().flying)
-            && !this.method_75409()
+            && !this.isBlockedFromSprinting()
             && (!this.isGliding() || this.isSubmergedInWater())
             && (!this.shouldSlowDown() || this.isSubmergedInWater());
     }

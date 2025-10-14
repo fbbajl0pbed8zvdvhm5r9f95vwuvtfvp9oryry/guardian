@@ -56,13 +56,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     public static final float field_30460 = 0.03F;
     private static final float field_63376 = 0.5F;
-    private static final Logger LOGGER = LoggerFactory.getLogger(DrownedEntity.class);
     boolean targetingUnderwater;
 
     public DrownedEntity(EntityType<? extends DrownedEntity> entityType, World world) {

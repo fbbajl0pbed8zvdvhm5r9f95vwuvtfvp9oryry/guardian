@@ -28,7 +28,7 @@ public record LoreComponent(List<Text> lines, List<Text> styledLines) implements
         .xmap(LoreComponent::new, LoreComponent::lines);
 
     public LoreComponent(List<Text> lines) {
-        this(lines, Lists.transform(lines, style -> Texts.setStyleIfAbsent(style.copy(), STYLE)));
+        this(lines, Lists.transform(lines, style -> Texts.withStyle(style, STYLE)));
     }
 
     public LoreComponent {

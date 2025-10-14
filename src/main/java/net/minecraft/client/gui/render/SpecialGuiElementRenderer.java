@@ -62,7 +62,7 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         state.addSimpleElementToCurrentLayer(
             new TexturedQuadGuiElementRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                TextureSetup.withoutGlTexture(this.textureView, RenderSystem.getSamplerCache().getRepeated(FilterMode.NEAREST)),
+                TextureSetup.of(this.textureView, RenderSystem.getSamplerCache().getRepeated(FilterMode.NEAREST)),
                 element.pose(),
                 element.x1(),
                 element.y1(),

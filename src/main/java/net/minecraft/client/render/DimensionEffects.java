@@ -47,8 +47,6 @@ public abstract class DimensionEffects {
      */
     public abstract Vec3d adjustFogColor(Vec3d color, float sunHeight);
 
-    public abstract boolean useThickFog(int camX, int camY);
-
     public DimensionEffects.SkyType getSkyType() {
         return this.skyType;
     }
@@ -69,12 +67,7 @@ public abstract class DimensionEffects {
 
         @Override
         public Vec3d adjustFogColor(Vec3d color, float sunHeight) {
-            return color.multiply(0.15F);
-        }
-
-        @Override
-        public boolean useThickFog(int camX, int camY) {
-            return false;
+            return color;
         }
     }
 
@@ -87,11 +80,6 @@ public abstract class DimensionEffects {
         @Override
         public Vec3d adjustFogColor(Vec3d color, float sunHeight) {
             return color;
-        }
-
-        @Override
-        public boolean useThickFog(int camX, int camY) {
-            return true;
         }
     }
 
@@ -120,11 +108,6 @@ public abstract class DimensionEffects {
         @Override
         public Vec3d adjustFogColor(Vec3d color, float sunHeight) {
             return color.multiply(sunHeight * 0.94F + 0.06F, sunHeight * 0.94F + 0.06F, sunHeight * 0.91F + 0.09F);
-        }
-
-        @Override
-        public boolean useThickFog(int camX, int camY) {
-            return false;
         }
     }
 

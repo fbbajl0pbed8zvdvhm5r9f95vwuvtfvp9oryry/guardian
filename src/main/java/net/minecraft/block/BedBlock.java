@@ -42,6 +42,8 @@ import net.minecraft.world.CollisionView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.tick.ScheduledTickView;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -89,7 +91,9 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             }
         }
 
-        if (!isBedWorking(world)) {
+        BedRule bedRule = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.BED_RULE_GAMEPLAY, pos);
+        if (bedRule.explodes()) {
+            bedRule.errorMessage().ifPresent(message -> player.sendMessage(message, true));
             world.removeBlock(pos, false);
             BlockPos blockPos = pos.offset(state.get(FACING).getOpposite());
             if (world.getBlockState(blockPos).isOf(this)) {
@@ -107,22 +111,12 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             return ActionResult.SUCCESS_SERVER;
         } else {
             player.trySleep(pos).ifLeft(reason -> {
-                if (reason.getMessage() != null) {
-                    player.sendMessage(reason.getMessage(), true);
+                if (reason.message() != null) {
+                    player.sendMessage(reason.message(), true);
                 }
             });
             return ActionResult.SUCCESS_SERVER;
         }
-    }
-
-    /**
-     * {@return whether the world's {@linkplain net.minecraft.world.dimension.DimensionType dimension type}
-     * allows beds to be respawned at and slept in without exploding}
-     * 
-     * @see net.minecraft.world.dimension.DimensionType#bedWorks
-     */
-    public static boolean isBedWorking(World world) {
-        return world.getDimension().bedWorks();
     }
 
     /**

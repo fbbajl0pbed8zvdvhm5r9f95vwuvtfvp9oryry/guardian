@@ -96,9 +96,9 @@ public class VertexConsumers {
         }
 
         @Override
-        public VertexConsumer method_75298(float f) {
-            this.first.method_75298(f);
-            this.second.method_75298(f);
+        public VertexConsumer lineWidth(float width) {
+            this.first.lineWidth(width);
+            this.second.lineWidth(width);
             return this;
         }
 
@@ -172,8 +172,8 @@ public class VertexConsumers {
         }
 
         @Override
-        public VertexConsumer method_75298(float f) {
-            this.delegate(vertexConsumer -> vertexConsumer.method_75298(f));
+        public VertexConsumer lineWidth(float width) {
+            this.delegate(vertexConsumer -> vertexConsumer.lineWidth(width));
             return this;
         }
 

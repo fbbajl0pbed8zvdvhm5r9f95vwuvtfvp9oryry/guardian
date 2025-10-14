@@ -71,11 +71,11 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     private final Duration worldLoadTime;
     @Nullable
     private String minigameName;
-    private final ClientChunkLoadProgress field_61722;
+    private final ClientChunkLoadProgress clientChunkLoadProgress;
     private final Map<Identifier, byte[]> serverCookies;
     private final boolean hasCookies;
-    private final Map<UUID, PlayerListEntry> field_62024;
-    private final boolean field_62025;
+    private final Map<UUID, PlayerListEntry> playersByUuid;
+    private final boolean seenInsecureChatWarning;
     private final AtomicReference<ClientLoginNetworkHandler.State> state = new AtomicReference<>(ClientLoginNetworkHandler.State.CONNECTING);
 
     public ClientLoginNetworkHandler(
@@ -96,10 +96,10 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
         this.statusConsumer = statusConsumer;
         this.newWorld = newWorld;
         this.worldLoadTime = worldLoadTime;
-        this.field_61722 = clientChunkLoadProgress;
+        this.clientChunkLoadProgress = clientChunkLoadProgress;
         this.serverCookies = cookieStorage != null ? new HashMap<>(cookieStorage.cookies()) : new HashMap<>();
-        this.field_62024 = cookieStorage != null ? cookieStorage.seenPlayers() : Map.of();
-        this.field_62025 = cookieStorage != null ? cookieStorage.seenInsecureChatWarning() : false;
+        this.playersByUuid = cookieStorage != null ? cookieStorage.seenPlayers() : Map.of();
+        this.seenInsecureChatWarning = cookieStorage != null ? cookieStorage.seenInsecureChatWarning() : false;
         this.hasCookies = cookieStorage != null;
     }
 
@@ -190,7 +190,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
                     this.client,
                     this.connection,
                     new ClientConnectionState(
-                        this.field_61722,
+                        this.clientChunkLoadProgress,
                         gameProfile,
                         this.client.getTelemetryManager().createWorldSession(this.newWorld, this.worldLoadTime, this.minigameName),
                         ClientDynamicRegistryType.createCombinedDynamicRegistries().getCombinedRegistryManager(),
@@ -202,7 +202,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
                         null,
                         Map.of(),
                         ServerLinks.EMPTY,
-                        this.field_62024,
+                        this.playersByUuid,
                         false
                     )
                 )

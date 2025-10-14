@@ -1298,7 +1298,6 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(1.52F)
             .passengerAttachments(1.31875F)
             .maxTrackingRange(10)
-            .notAllowedInPeaceful()
     );
     public static final EntityType<ZombieNautilusEntity> ZOMBIE_NAUTILUS = register(
         "zombie_nautilus",
@@ -1307,7 +1306,6 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(1.1375F)
             .eyeHeight(0.2751F)
             .maxTrackingRange(10)
-            .notAllowedInPeaceful()
     );
     public static final EntityType<ZombieVillagerEntity> ZOMBIE_VILLAGER = register(
         "zombie_villager",

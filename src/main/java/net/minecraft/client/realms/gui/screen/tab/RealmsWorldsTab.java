@@ -23,6 +23,7 @@ import net.minecraft.client.realms.gui.screen.RealmsSlotOptionsScreen;
 import net.minecraft.client.realms.task.SwitchMinigameTask;
 import net.minecraft.client.realms.task.SwitchSlotTask;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
 class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
@@ -168,7 +169,10 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
             this::switchMinigame,
             RealmsServer.WorldType.MINIGAME,
             null,
-            List.of(Text.translatable("mco.minigame.world.info.line1"), Text.translatable("mco.minigame.world.info.line2"))
+            List.of(
+                Text.translatable("mco.minigame.world.info.line1").withColor(Colors.ALTERNATE_WHITE),
+                Text.translatable("mco.minigame.world.info.line2").withColor(Colors.ALTERNATE_WHITE)
+            )
         );
         this.client.setScreen(realmsSelectWorldTemplateScreen);
     }

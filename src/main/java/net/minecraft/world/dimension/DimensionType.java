@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
-import java.util.Optional;
 import java.util.OptionalLong;
 import net.minecraft.block.Block;
 import net.minecraft.network.RegistryByteBuf;
@@ -22,24 +21,22 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.world.MoonPhase;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributeMap;
 
 public record DimensionType(
     OptionalLong fixedTime,
     boolean hasSkyLight,
     boolean hasCeiling,
-    boolean ultrawarm,
     boolean natural,
     double coordinateScale,
-    boolean bedWorks,
-    boolean respawnAnchorWorks,
     int minY,
     int height,
     int logicalHeight,
     TagKey<Block> infiniburn,
     Identifier effects,
     float ambientLight,
-    Optional<Integer> cloudHeight,
-    DimensionType.MonsterSettings monsterSettings
+    DimensionType.MonsterSettings monsterSettings,
+    EnvironmentAttributeMap attributes
 ) {
     public static final int SIZE_BITS_Y = BlockPos.SIZE_BITS_Y;
     public static final int field_33411 = 16;
@@ -48,29 +45,8 @@ public record DimensionType(
     public static final int MIN_HEIGHT = MAX_COLUMN_HEIGHT - MAX_HEIGHT + 1;
     public static final int field_35478 = MAX_COLUMN_HEIGHT << 4;
     public static final int field_35479 = MIN_HEIGHT << 4;
-    public static final Codec<DimensionType> CODEC = Codecs.exceptionCatching(
-        RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Codecs.optionalLong(Codec.LONG.lenientOptionalFieldOf("fixed_time")).forGetter(DimensionType::fixedTime),
-                    Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight),
-                    Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling),
-                    Codec.BOOL.fieldOf("ultrawarm").forGetter(DimensionType::ultrawarm),
-                    Codec.BOOL.fieldOf("natural").forGetter(DimensionType::natural),
-                    Codec.doubleRange(1.0E-5F, 3.0E7).fieldOf("coordinate_scale").forGetter(DimensionType::coordinateScale),
-                    Codec.BOOL.fieldOf("bed_works").forGetter(DimensionType::bedWorks),
-                    Codec.BOOL.fieldOf("respawn_anchor_works").forGetter(DimensionType::respawnAnchorWorks),
-                    Codec.intRange(MIN_HEIGHT, MAX_COLUMN_HEIGHT).fieldOf("min_y").forGetter(DimensionType::minY),
-                    Codec.intRange(16, MAX_HEIGHT).fieldOf("height").forGetter(DimensionType::height),
-                    Codec.intRange(0, MAX_HEIGHT).fieldOf("logical_height").forGetter(DimensionType::logicalHeight),
-                    TagKey.codec(RegistryKeys.BLOCK).fieldOf("infiniburn").forGetter(DimensionType::infiniburn),
-                    Identifier.CODEC.fieldOf("effects").orElse(DimensionTypes.OVERWORLD_ID).forGetter(DimensionType::effects),
-                    Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight),
-                    Codec.intRange(MIN_HEIGHT, MAX_COLUMN_HEIGHT).optionalFieldOf("cloud_height").forGetter(DimensionType::cloudHeight),
-                    DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings)
-                )
-                .apply(instance, DimensionType::new)
-        )
-    );
+    public static final Codec<DimensionType> CODEC = createDimensionCodec(EnvironmentAttributeMap.CODEC);
+    public static final Codec<DimensionType> NETWORK_CODEC = createDimensionCodec(EnvironmentAttributeMap.NETWORK_CODEC);
     public static final PacketCodec<RegistryByteBuf, RegistryEntry<DimensionType>> PACKET_CODEC = PacketCodecs.registryEntry(RegistryKeys.DIMENSION_TYPE);
     private static final MoonPhase[] MOON_PHASES = MoonPhase.values();
     public static final float[] MOON_SIZES = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
@@ -96,6 +72,29 @@ public record DimensionType(
         if (minY % 16 != 0) {
             throw new IllegalStateException("min_y has to be a multiple of 16");
         }
+    }
+
+    private static Codec<DimensionType> createDimensionCodec(Codec<EnvironmentAttributeMap> attributesCodec) {
+        return Codecs.exceptionCatching(
+            RecordCodecBuilder.create(
+                instance -> instance.group(
+                        Codecs.optionalLong(Codec.LONG.lenientOptionalFieldOf("fixed_time")).forGetter(DimensionType::fixedTime),
+                        Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight),
+                        Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling),
+                        Codec.BOOL.fieldOf("natural").forGetter(DimensionType::natural),
+                        Codec.doubleRange(1.0E-5F, 3.0E7).fieldOf("coordinate_scale").forGetter(DimensionType::coordinateScale),
+                        Codec.intRange(MIN_HEIGHT, MAX_COLUMN_HEIGHT).fieldOf("min_y").forGetter(DimensionType::minY),
+                        Codec.intRange(16, MAX_HEIGHT).fieldOf("height").forGetter(DimensionType::height),
+                        Codec.intRange(0, MAX_HEIGHT).fieldOf("logical_height").forGetter(DimensionType::logicalHeight),
+                        TagKey.codec(RegistryKeys.BLOCK).fieldOf("infiniburn").forGetter(DimensionType::infiniburn),
+                        Identifier.CODEC.fieldOf("effects").orElse(DimensionTypes.OVERWORLD_ID).forGetter(DimensionType::effects),
+                        Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight),
+                        DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings),
+                        attributesCodec.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(DimensionType::attributes)
+                    )
+                    .apply(instance, DimensionType::new)
+            )
+        );
     }
 
     public static double getCoordinateScaleFactor(DimensionType fromDimension, DimensionType toDimension) {
@@ -138,14 +137,6 @@ public record DimensionType(
         return MOON_PHASES[i];
     }
 
-    public boolean piglinSafe() {
-        return this.monsterSettings.piglinSafe();
-    }
-
-    public boolean hasRaids() {
-        return this.monsterSettings.hasRaids();
-    }
-
     public IntProvider monsterSpawnLightTest() {
         return this.monsterSettings.monsterSpawnLightTest();
     }
@@ -154,11 +145,9 @@ public record DimensionType(
         return this.monsterSettings.monsterSpawnBlockLightLimit();
     }
 
-    public record MonsterSettings(boolean piglinSafe, boolean hasRaids, IntProvider monsterSpawnLightTest, int monsterSpawnBlockLightLimit) {
+    public record MonsterSettings(IntProvider monsterSpawnLightTest, int monsterSpawnBlockLightLimit) {
         public static final MapCodec<DimensionType.MonsterSettings> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    Codec.BOOL.fieldOf("piglin_safe").forGetter(DimensionType.MonsterSettings::piglinSafe),
-                    Codec.BOOL.fieldOf("has_raids").forGetter(DimensionType.MonsterSettings::hasRaids),
                     IntProvider.createValidatingCodec(0, 15)
                         .fieldOf("monster_spawn_light_level")
                         .forGetter(DimensionType.MonsterSettings::monsterSpawnLightTest),

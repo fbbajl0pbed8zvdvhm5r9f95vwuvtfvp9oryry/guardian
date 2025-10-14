@@ -16,10 +16,15 @@ public record RemoveBinomialEnchantmentEffect(EnchantmentLevelBasedValue chance)
     public float apply(int level, Random random, float inputValue) {
         float f = this.chance.getValue(level);
         int i = 0;
-
-        for (int j = 0; j < inputValue; j++) {
-            if (random.nextFloat() < f) {
-                i++;
+        if (!(inputValue <= 128.0F) && !(inputValue * f < 9.0F) && !(inputValue * (1.0F - f) < 9.0F)) {
+            double d = Math.floor(inputValue * f);
+            double e = Math.sqrt(inputValue * f * (1.0F - f));
+            i = (int)Math.round(d + random.nextGaussian() * e);
+        } else {
+            for (int j = 0; j < inputValue; j++) {
+                if (random.nextFloat() < f) {
+                    i++;
+                }
             }
         }
 

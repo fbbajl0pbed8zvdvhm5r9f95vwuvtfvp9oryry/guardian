@@ -2,7 +2,9 @@ package net.minecraft.client.gui.screen.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -46,7 +48,7 @@ public class BackupPromptScreen extends Screen {
         super.init();
         this.wrappedText = MultilineText.create(this.textRenderer, this.subtitle, this.width - 50);
         int i = (this.wrappedText.getLineCount() + 1) * 9;
-        this.eraseCacheCheckbox = CheckboxWidget.builder(Text.translatable("selectWorld.backupEraseCache"), this.textRenderer)
+        this.eraseCacheCheckbox = CheckboxWidget.builder(Text.translatable("selectWorld.backupEraseCache").withColor(Colors.LIGHTER_GRAY), this.textRenderer)
             .pos(this.width / 2 - 155 + 80, 76 + i)
             .build();
         if (this.showEraseCacheCheckbox) {
@@ -71,8 +73,9 @@ public class BackupPromptScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
+        TextConsumer textConsumer = context.getTextConsumer();
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 50, Colors.WHITE);
-        this.wrappedText.draw(context, MultilineText.Alignment.CENTER, this.width / 2, 70, 9, true, -1);
+        this.wrappedText.draw(Alignment.CENTER, this.width / 2, 70, 9, textConsumer);
     }
 
     @Override

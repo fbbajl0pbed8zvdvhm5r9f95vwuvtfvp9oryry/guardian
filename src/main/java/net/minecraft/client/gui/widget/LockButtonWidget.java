@@ -6,7 +6,6 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -14,14 +13,16 @@ public class LockButtonWidget extends ButtonWidget {
     private boolean locked;
 
     public LockButtonWidget(int x, int y, ButtonWidget.PressAction action) {
-        super(x, y, 20, 20, Text.translatable("narrator.button.difficulty_lock"), action, DEFAULT_NARRATION_SUPPLIER);
+        super(x, y, 20, 20, net.minecraft.text.Text.translatable("narrator.button.difficulty_lock"), action, DEFAULT_NARRATION_SUPPLIER);
     }
 
     @Override
     protected MutableText getNarrationMessage() {
         return ScreenTexts.joinSentences(
             super.getNarrationMessage(),
-            this.isLocked() ? Text.translatable("narrator.button.difficulty_lock.locked") : Text.translatable("narrator.button.difficulty_lock.unlocked")
+            this.isLocked()
+                ? net.minecraft.text.Text.translatable("narrator.button.difficulty_lock.locked")
+                : net.minecraft.text.Text.translatable("narrator.button.difficulty_lock.unlocked")
         );
     }
 
@@ -34,7 +35,7 @@ public class LockButtonWidget extends ButtonWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+    public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         LockButtonWidget.Icon icon;
         if (!this.active) {
             icon = this.locked ? LockButtonWidget.Icon.LOCKED_DISABLED : LockButtonWidget.Icon.UNLOCKED_DISABLED;

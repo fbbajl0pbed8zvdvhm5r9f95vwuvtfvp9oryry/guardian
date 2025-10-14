@@ -33,7 +33,6 @@ import net.minecraft.client.toast.SystemToast;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -306,7 +305,7 @@ public class TitleScreen extends Screen {
             string = string + I18n.translate("menu.modded");
         }
 
-        context.drawTextWithShadow(this.textRenderer, string, 2, this.height - 10, ColorHelper.withAlpha(f, Colors.WHITE));
+        context.drawTextWithShadow(this.textRenderer, string, 2, this.height - 10, ColorHelper.getWhite(f));
         if (this.isRealmsNotificationsGuiDisplayed() && f >= 1.0F) {
             this.realmsNotificationGui.render(context, mouseX, mouseY, deltaTicks);
         }

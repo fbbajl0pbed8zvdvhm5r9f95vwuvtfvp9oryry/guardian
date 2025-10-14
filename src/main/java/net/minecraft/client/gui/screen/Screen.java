@@ -42,7 +42,6 @@ import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.text.ClickEvent;
-import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -264,24 +263,6 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     protected void insertText(String text, boolean override) {
     }
 
-    public boolean handleTextClick(Style style) {
-        ClickEvent clickEvent = style.getClickEvent();
-        if (this.client.isShiftPressed()) {
-            if (style.getInsertion() != null) {
-                this.insertText(style.getInsertion(), false);
-            }
-        } else if (clickEvent != null) {
-            this.handleClickEvent(this.client, clickEvent);
-            return true;
-        }
-
-        return false;
-    }
-
-    protected void handleClickEvent(MinecraftClient client, ClickEvent clickEvent) {
-        handleClickEvent(clickEvent, client, this);
-    }
-
     protected static void handleClickEvent(ClickEvent clickEvent, MinecraftClient client, @Nullable Screen screenAfterRun) {
         ClientPlayerEntity clientPlayerEntity = Objects.requireNonNull(client.player, "Player not available");
         switch (clickEvent) {
@@ -357,9 +338,9 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         player.networkHandler.runClickEventCommand(CommandManager.stripLeadingSlash(command), screenAfterRun);
     }
 
-    public final void init(int i, int j) {
-        this.width = i;
-        this.height = j;
+    public final void init(int width, int height) {
+        this.width = width;
+        this.height = height;
         if (!this.screenInitialized) {
             this.init();
             this.setInitialFocus();
@@ -490,9 +471,9 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.clearAndInit();
     }
 
-    public void resize(int i, int j) {
-        this.width = i;
-        this.height = j;
+    public void resize(int width, int height) {
+        this.width = width;
+        this.height = height;
         this.refreshWidgetPositions();
     }
 

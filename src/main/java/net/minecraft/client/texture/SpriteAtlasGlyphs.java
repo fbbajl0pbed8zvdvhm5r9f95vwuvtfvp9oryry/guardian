@@ -8,9 +8,9 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.BakedGlyph;
+import net.minecraft.client.font.DrawnSpriteGlyph;
 import net.minecraft.client.font.GlyphMetrics;
 import net.minecraft.client.font.GlyphProvider;
-import net.minecraft.client.font.SpriteGlyph;
 import net.minecraft.client.font.TextDrawable;
 import net.minecraft.client.font.TextRenderLayerSet;
 import net.minecraft.client.font.TextRenderer;
@@ -22,8 +22,6 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class SpriteAtlasGlyphs {
-    private static final float field_62130 = 8.0F;
-    private static final float field_62131 = 8.0F;
     static final GlyphMetrics EMPTY_SPRITE_METRICS = GlyphMetrics.empty(8.0F);
     final SpriteAtlasTexture atlasTexture;
     final TextRenderLayerSet renderLayerSet;
@@ -55,8 +53,8 @@ public class SpriteAtlasGlyphs {
                 }
 
                 @Override
-                public TextDrawable create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
-                    return new SpriteAtlasGlyphs.Glyph(
+                public TextDrawable.DrawnGlyphRect create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+                    return new SpriteAtlasGlyphs.AtlasGlyph(
                         SpriteAtlasGlyphs.this.renderLayerSet,
                         SpriteAtlasGlyphs.this.atlasTexture.getGlTextureView(),
                         sprite,
@@ -64,7 +62,8 @@ public class SpriteAtlasGlyphs {
                         y,
                         color,
                         shadowColor,
-                        shadowOffset
+                        shadowOffset,
+                        style
                     );
                 }
             }
@@ -72,8 +71,17 @@ public class SpriteAtlasGlyphs {
     }
 
     @Environment(EnvType.CLIENT)
-    record Glyph(TextRenderLayerSet renderTypes, GpuTextureView textureView, Sprite sprite, float x, float y, int color, int shadowColor, float shadowOffset)
-        implements SpriteGlyph {
+    record AtlasGlyph(
+        TextRenderLayerSet renderTypes,
+        GpuTextureView textureView,
+        Sprite sprite,
+        float x,
+        float y,
+        int color,
+        int shadowColor,
+        float shadowOffset,
+        Style style
+    ) implements DrawnSpriteGlyph {
         @Override
         public void draw(Matrix4f matrix, VertexConsumer vertexConsumer, int light, float x, float y, float z, int color) {
             float f = x + this.getEffectiveMinX();
@@ -94,26 +102,6 @@ public class SpriteAtlasGlyphs {
         @Override
         public RenderPipeline getPipeline() {
             return this.renderTypes.guiPipeline();
-        }
-
-        @Override
-        public float getEffectiveMinX() {
-            return 0.0F;
-        }
-
-        @Override
-        public float getEffectiveMaxX() {
-            return 8.0F;
-        }
-
-        @Override
-        public float getEffectiveMinY() {
-            return -1.0F;
-        }
-
-        @Override
-        public float getEffectiveMaxY() {
-            return 7.0F;
         }
     }
 }

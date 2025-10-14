@@ -1,135 +1,206 @@
 package net.minecraft.server.dedicated.management.schema;
 
+import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.Map.Entry;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.command.permission.PermissionLevel;
+import net.minecraft.server.dedicated.management.RpcDiscover;
+import net.minecraft.server.dedicated.management.RpcKickReason;
+import net.minecraft.server.dedicated.management.RpcPlayer;
 import net.minecraft.server.dedicated.management.UriUtil;
 import net.minecraft.server.dedicated.management.dispatch.GameRuleRpcDispatcher;
+import net.minecraft.server.dedicated.management.dispatch.IpBansRpcDispatcher;
+import net.minecraft.server.dedicated.management.dispatch.OperatorsRpcDispatcher;
+import net.minecraft.server.dedicated.management.dispatch.PlayerBansRpcDispatcher;
+import net.minecraft.server.dedicated.management.dispatch.PlayersRpcDispatcher;
+import net.minecraft.server.dedicated.management.dispatch.ServerRpcDispatcher;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.Uuids;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 
-public record RpcSchema(
-    Optional<URI> reference, Optional<String> type, Optional<RpcSchema> items, Optional<Map<String, RpcSchema>> properties, Optional<List<String>> enumValues
+public record RpcSchema<T>(
+    Optional<URI> reference, List<String> type, Optional<RpcSchema<?>> items, Map<String, RpcSchema<?>> properties, List<String> enumValues, Codec<T> codec
 ) {
-    public static final Codec<RpcSchema> CODEC = Codec.recursive(
-        "Schema",
-        codec -> RecordCodecBuilder.create(
-            instance -> instance.group(
-                    UriUtil.URI_CODEC.optionalFieldOf("$ref").forGetter(RpcSchema::reference),
-                    Codec.STRING.optionalFieldOf("type").forGetter(RpcSchema::type),
-                    codec.optionalFieldOf("items").forGetter(RpcSchema::items),
-                    Codec.unboundedMap(Codec.STRING, codec).optionalFieldOf("properties").forGetter(RpcSchema::properties),
-                    Codec.STRING.listOf().optionalFieldOf("enum").forGetter(RpcSchema::enumValues)
-                )
-                .apply(instance, RpcSchema::new)
+    public static final Codec<? extends RpcSchema<?>> CODEC = Codec.recursive(
+            "Schema",
+            codec -> RecordCodecBuilder.create(
+                instance -> instance.group(
+                        (App<Mu<? extends RpcSchema<?>>, Optional<URI>>)UriUtil.URI_CODEC.optionalFieldOf("$ref").forGetter(RpcSchema::reference),
+                        (App<Mu<? extends RpcSchema<?>>, List<String>>)Codecs.listOrSingle(Codec.STRING)
+                            .optionalFieldOf("type", List.of())
+                            .forGetter(RpcSchema::type),
+                        (App<Mu<? extends RpcSchema<?>>, Optional<? extends RpcSchema<?>>>)codec.optionalFieldOf("items").forGetter(RpcSchema::items),
+                        (App<Mu<? extends RpcSchema<?>>, Map<String, ? extends RpcSchema<?>>>)Codec.unboundedMap(Codec.STRING, codec)
+                            .optionalFieldOf("properties", Map.of())
+                            .forGetter(RpcSchema::properties),
+                        (App<Mu<? extends RpcSchema<?>>, List<String>>)Codec.STRING
+                            .listOf()
+                            .optionalFieldOf("enum", List.of())
+                            .forGetter(RpcSchema::enumValues)
+                    )
+                    .apply(instance, (ref, type, items, properties, enumValues) -> null)
+            )
         )
+        .validate(schema -> schema == null ? DataResult.error(() -> "Should not deserialize schema") : DataResult.success(schema));
+    private static final List<RpcSchemaEntry<?>> REGISTERED_SCHEMAS = new ArrayList<>();
+    public static final RpcSchema<Boolean> BOOLEAN = ofLiteral("boolean", Codec.BOOL);
+    public static final RpcSchema<Integer> INTEGER = ofLiteral("integer", Codec.INT);
+    public static final RpcSchema<Float> NUMBER = ofLiteral("number", Codec.FLOAT);
+    public static final RpcSchema<String> STRING = ofLiteral("string", Codec.STRING);
+    public static final RpcSchema<UUID> PLAYER_ID = ofLiteral("string", Uuids.INT_STREAM_CODEC);
+    public static final RpcSchema<RpcDiscover.Document> DOCUMENT = ofLiteral("string", RpcDiscover.Document.CODEC.codec());
+    public static final RpcSchemaEntry<Difficulty> DIFFICULTY = registerEntry("difficulty", ofEnum(Difficulty::values, Difficulty.CODEC));
+    public static final RpcSchemaEntry<GameMode> GAME_MODE = registerEntry("game_type", ofEnum(GameMode::values, GameMode.CODEC));
+    public static final RpcSchema<PermissionLevel> PERMISSION_LEVEL = ofLiteral("integer", PermissionLevel.NUMERIC_CODEC);
+    public static final RpcSchemaEntry<RpcPlayer> PLAYER = registerEntry(
+        "player", ofObject(RpcPlayer.CODEC.codec()).withProperty("id", PLAYER_ID).withProperty("name", STRING)
     );
-    private static final List<RpcSchemaEntry> REGISTERED_SCHEMAS = new ArrayList<>();
-    public static final RpcSchema BOOLEAN = ofLiteral("boolean");
-    public static final RpcSchema INTEGER = ofLiteral("integer");
-    public static final RpcSchema NUMBER = ofLiteral("number");
-    public static final RpcSchema STRING = ofLiteral("string");
-    public static final RpcSchema PLAYER_ID = STRING;
-    public static final RpcSchemaEntry DIFFICULTY = registerEntry("difficulty", ofEnum(Difficulty::values));
-    public static final RpcSchemaEntry GAME_MODE = registerEntry("game_type", ofEnum(GameMode::values));
-    public static final RpcSchemaEntry PLAYER = registerEntry("player", ofObject().withProperty("id", PLAYER_ID).withProperty("name", STRING));
-    public static final RpcSchemaEntry VERSION = registerEntry("version", ofObject().withProperty("name", STRING).withProperty("protocol", INTEGER));
-    public static final RpcSchemaEntry SERVER_STATE = registerEntry(
-        "server_state", ofObject().withProperty("started", BOOLEAN).withProperty("players", PLAYER.ref().asArray()).withProperty("version", VERSION.ref())
+    public static final RpcSchemaEntry<RpcDiscover.Info> VERSION = registerEntry(
+        "version", ofObject(RpcDiscover.Info.CODEC.codec()).withProperty("name", STRING).withProperty("protocol", INTEGER)
     );
-    public static final RpcSchema GAME_RULE_TYPE = ofEnum(GameRuleRpcDispatcher.GameRuleType::values);
-    public static final RpcSchemaEntry TYPED_GAME_RULE = registerEntry(
-        "typed_game_rule", ofObject().withProperty("key", STRING).withProperty("value", STRING).withProperty("type", GAME_RULE_TYPE)
+    public static final RpcSchemaEntry<ServerRpcDispatcher.RpcStatus> SERVER_STATE = registerEntry(
+        "server_state",
+        ofObject(ServerRpcDispatcher.RpcStatus.CODEC)
+            .withProperty("started", BOOLEAN)
+            .withProperty("players", PLAYER.ref().asArray())
+            .withProperty("version", VERSION.ref())
     );
-    public static final RpcSchemaEntry UNTYPED_GAME_RULE = registerEntry(
-        "untyped_game_rule", ofObject().withProperty("key", STRING).withProperty("value", STRING)
+    public static final RpcSchema<GameRuleRpcDispatcher.GameRuleType> GAME_RULE_TYPE = ofEnum(GameRuleRpcDispatcher.GameRuleType::values);
+    public static final RpcSchemaEntry<GameRuleRpcDispatcher.TypedRule> TYPED_GAME_RULE = registerEntry(
+        "typed_game_rule",
+        ofObject(GameRuleRpcDispatcher.TypedRule.CODEC.codec()).withProperty("key", STRING).withProperty("value", STRING).withProperty("type", GAME_RULE_TYPE)
     );
-    public static final RpcSchemaEntry MESSAGE = registerEntry(
-        "message", ofObject().withProperty("literal", STRING).withProperty("translatable", STRING).withProperty("translatableParams", STRING.asArray())
+    public static final RpcSchemaEntry<GameRuleRpcDispatcher.UntypedRule> UNTYPED_GAME_RULE = registerEntry(
+        "untyped_game_rule", ofObject(GameRuleRpcDispatcher.UntypedRule.CODEC.codec()).withProperty("key", STRING).withProperty("value", STRING)
     );
-    public static final RpcSchemaEntry SYSTEM_MESSAGE = registerEntry(
+    public static final RpcSchemaEntry<RpcKickReason> MESSAGE = registerEntry(
+        "message",
+        ofObject(RpcKickReason.CODEC).withProperty("literal", STRING).withProperty("translatable", STRING).withProperty("translatableParams", STRING.asArray())
+    );
+    public static final RpcSchemaEntry<ServerRpcDispatcher.RpcSystemMessage> SYSTEM_MESSAGE = registerEntry(
         "system_message",
-        ofObject().withProperty("message", MESSAGE.ref()).withProperty("overlay", BOOLEAN).withProperty("receivingPlayers", PLAYER.ref().asArray())
+        ofObject(ServerRpcDispatcher.RpcSystemMessage.CODEC)
+            .withProperty("message", MESSAGE.ref())
+            .withProperty("overlay", BOOLEAN)
+            .withProperty("receivingPlayers", PLAYER.ref().asArray())
     );
-    public static final RpcSchemaEntry KICK_PLAYER = registerEntry(
-        "kick_player", ofObject().withProperty("message", MESSAGE.ref()).withProperty("player", PLAYER.ref())
+    public static final RpcSchemaEntry<PlayersRpcDispatcher.RpcEntry> KICK_PLAYER = registerEntry(
+        "kick_player", ofObject(PlayersRpcDispatcher.RpcEntry.CODEC.codec()).withProperty("message", MESSAGE.ref()).withProperty("player", PLAYER.ref())
     );
-    public static final RpcSchemaEntry OPERATOR = registerEntry(
-        "operator", ofObject().withProperty("player", PLAYER.ref()).withProperty("bypassesPlayerLimit", BOOLEAN).withProperty("permissionLevel", INTEGER)
+    public static final RpcSchemaEntry<OperatorsRpcDispatcher.RpcEntry> OPERATOR = registerEntry(
+        "operator",
+        ofObject(OperatorsRpcDispatcher.RpcEntry.CODEC.codec())
+            .withProperty("player", PLAYER.ref())
+            .withProperty("bypassesPlayerLimit", BOOLEAN)
+            .withProperty("permissionLevel", INTEGER)
     );
-    public static final RpcSchemaEntry INCOMING_IP_BAN = registerEntry(
+    public static final RpcSchemaEntry<IpBansRpcDispatcher.IncomingRpcIpBanData> INCOMING_IP_BAN = registerEntry(
         "incoming_ip_ban",
-        ofObject()
+        ofObject(IpBansRpcDispatcher.IncomingRpcIpBanData.CODEC.codec())
             .withProperty("player", PLAYER.ref())
             .withProperty("ip", STRING)
             .withProperty("reason", STRING)
             .withProperty("source", STRING)
             .withProperty("expires", STRING)
     );
-    public static final RpcSchemaEntry IP_BAN = registerEntry(
-        "ip_ban", ofObject().withProperty("ip", STRING).withProperty("reason", STRING).withProperty("source", STRING).withProperty("expires", STRING)
+    public static final RpcSchemaEntry<IpBansRpcDispatcher.IpBanData> IP_BAN = registerEntry(
+        "ip_ban",
+        ofObject(IpBansRpcDispatcher.IpBanData.CODEC.codec())
+            .withProperty("ip", STRING)
+            .withProperty("reason", STRING)
+            .withProperty("source", STRING)
+            .withProperty("expires", STRING)
     );
-    public static final RpcSchemaEntry USER_BAN = registerEntry(
+    public static final RpcSchemaEntry<PlayerBansRpcDispatcher.RpcEntry> USER_BAN = registerEntry(
         "user_ban",
-        ofObject().withProperty("player", PLAYER.ref()).withProperty("reason", STRING).withProperty("source", STRING).withProperty("expires", STRING)
+        ofObject(PlayerBansRpcDispatcher.RpcEntry.CODEC.codec())
+            .withProperty("player", PLAYER.ref())
+            .withProperty("reason", STRING)
+            .withProperty("source", STRING)
+            .withProperty("expires", STRING)
     );
 
-    private static RpcSchemaEntry registerEntry(String reference, RpcSchema schema) {
-        RpcSchemaEntry rpcSchemaEntry = new RpcSchemaEntry(reference, UriUtil.createSchemasUri(reference), schema);
+    public static <T> Codec<RpcSchema<T>> getCodec() {
+        return (Codec<RpcSchema<T>>)CODEC;
+    }
+
+    public RpcSchema<T> copy() {
+        return new RpcSchema<>(
+            this.reference,
+            this.type,
+            this.items.map(RpcSchema::copy),
+            this.properties.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> entry.getValue().copy())),
+            this.enumValues,
+            this.codec
+        );
+    }
+
+    private static <T> RpcSchemaEntry<T> registerEntry(String reference, RpcSchema<T> schema) {
+        RpcSchemaEntry<T> rpcSchemaEntry = new RpcSchemaEntry<>(reference, UriUtil.createSchemasUri(reference), schema);
         REGISTERED_SCHEMAS.add(rpcSchemaEntry);
         return rpcSchemaEntry;
     }
 
-    public static List<RpcSchemaEntry> getRegisteredSchemas() {
+    public static List<RpcSchemaEntry<?>> getRegisteredSchemas() {
         return REGISTERED_SCHEMAS;
     }
 
-    public static RpcSchema ofReference(URI reference) {
-        return new RpcSchema(Optional.of(reference), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+    public static <T> RpcSchema<T> ofReference(URI reference, Codec<T> codec) {
+        return new RpcSchema<>(Optional.of(reference), List.of(), Optional.empty(), Map.of(), List.of(), codec);
     }
 
-    public static RpcSchema ofLiteral(String literal) {
-        return new RpcSchema(Optional.empty(), Optional.of(literal), Optional.empty(), Optional.empty(), Optional.empty());
+    public static <T> RpcSchema<T> ofLiteral(String literal, Codec<T> codec) {
+        return new RpcSchema<>(Optional.empty(), List.of(literal), Optional.empty(), Map.of(), List.of(), codec);
     }
 
-    public static <E extends Enum<E> & StringIdentifiable> RpcSchema ofEnum(Supplier<E[]> values) {
+    public static <E extends Enum<E> & StringIdentifiable> RpcSchema<E> ofEnum(Supplier<E[]> enumValues) {
+        return ofEnum(enumValues, StringIdentifiable.createCodec(enumValues));
+    }
+
+    public static <E extends Enum<E> & StringIdentifiable> RpcSchema<E> ofEnum(Supplier<E[]> values, Codec<E> codec) {
         List<String> list = Stream.<Enum>of((Enum[])values.get()).map(value -> ((StringIdentifiable)value).asString()).toList();
-        return ofList(list);
+        return ofList(list, codec);
     }
 
-    public static RpcSchema ofList(List<String> values) {
-        return new RpcSchema(Optional.empty(), Optional.of("string"), Optional.empty(), Optional.empty(), Optional.of(values));
+    public static <T> RpcSchema<T> ofList(List<String> values, Codec<T> codec) {
+        return new RpcSchema<>(Optional.empty(), List.of("string"), Optional.empty(), Map.of(), values, codec);
     }
 
-    public static RpcSchema ofArray(RpcSchema itemSchema) {
-        return new RpcSchema(Optional.empty(), Optional.of("array"), Optional.of(itemSchema), Optional.empty(), Optional.empty());
+    public static <T> RpcSchema<List<T>> ofArray(RpcSchema<?> itemSchema, Codec<T> codec) {
+        return new RpcSchema<>(Optional.empty(), List.of("array"), Optional.of(itemSchema), Map.of(), List.of(), codec.listOf());
     }
 
-    public static RpcSchema ofObject() {
-        return new RpcSchema(Optional.empty(), Optional.of("object"), Optional.empty(), Optional.empty(), Optional.empty());
+    public static <T> RpcSchema<T> ofObject(Codec<T> codec) {
+        return new RpcSchema<>(Optional.empty(), List.of("object"), Optional.empty(), Map.of(), List.of(), codec);
     }
 
-    public static RpcSchema ofObjectWithProperties(Map<String, RpcSchema> itemSchemaMap) {
-        return new RpcSchema(Optional.empty(), Optional.of("object"), Optional.empty(), Optional.of(itemSchemaMap), Optional.empty());
+    private static <T> RpcSchema<T> ofObjectWithProperties(Map<String, RpcSchema<?>> itemSchemaMap, Codec<T> codec) {
+        return new RpcSchema<>(Optional.empty(), List.of("object"), Optional.empty(), itemSchemaMap, List.of(), codec);
     }
 
-    public RpcSchema withProperty(String reference, RpcSchema schema) {
-        HashMap<String, RpcSchema> hashMap = new HashMap<>();
-        this.properties.ifPresent(hashMap::putAll);
+    public RpcSchema<T> withProperty(String reference, RpcSchema<?> schema) {
+        HashMap<String, RpcSchema<?>> hashMap = new HashMap<>(this.properties);
         hashMap.put(reference, schema);
-        return ofObjectWithProperties(hashMap);
+        return ofObjectWithProperties(hashMap, this.codec);
     }
 
-    public RpcSchema asArray() {
-        return ofArray(this);
+    public RpcSchema<List<T>> asArray() {
+        return ofArray(this, this.codec);
     }
 }
 

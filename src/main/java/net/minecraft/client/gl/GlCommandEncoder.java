@@ -9,6 +9,7 @@ import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.GpuQuery;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -36,6 +37,8 @@ import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL32;
+import org.lwjgl.opengl.GL32C;
+import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GL33C;
 import org.slf4j.Logger;
 
@@ -50,6 +53,8 @@ public class GlCommandEncoder implements CommandEncoder {
     private boolean renderPassOpen;
     @Nullable
     private ShaderProgram currentProgram;
+    @Nullable
+    private GlTimerQuery timerQuery;
 
     protected GlCommandEncoder(GlBackend backend) {
         this.backend = backend;
@@ -1003,12 +1008,12 @@ public class GlCommandEncoder implements CommandEncoder {
             for (Entry<String, GlUniform> entry : pass.pipeline.program().getUniforms().entrySet()) {
                 if (entry.getValue() instanceof GlUniform.Sampler) {
                     String string = entry.getKey();
-                    RenderPassImpl.class_12133 record = pass.samplerUniforms.get(string);
-                    if (record == null) {
+                    RenderPassImpl.SamplerUniform samplerUniform = pass.samplerUniforms.get(string);
+                    if (samplerUniform == null) {
                         throw new IllegalStateException("Missing sampler " + string);
                     }
 
-                    GlTextureView glTextureView = record.view();
+                    GlTextureView glTextureView = samplerUniform.view();
                     if (glTextureView.isClosed()) {
                         throw new IllegalStateException("Texture view " + string + " (" + glTextureView.texture().getLabel() + ") has been closed!");
                     }
@@ -1019,7 +1024,7 @@ public class GlCommandEncoder implements CommandEncoder {
                         );
                     }
 
-                    if (record.sampler().isClosed()) {
+                    if (samplerUniform.sampler().isClosed()) {
                         throw new IllegalStateException("Sampler for " + string + " (" + glTextureView.texture().getLabel() + ") has been closed!");
                     }
                 }
@@ -1066,12 +1071,12 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
                     break;
                 case GlUniform.Sampler(int m, int n):
-                    RenderPassImpl.class_12133 record2 = pass.samplerUniforms.get(string2);
-                    if (record2 == null) {
+                    RenderPassImpl.SamplerUniform samplerUniform2 = pass.samplerUniforms.get(string2);
+                    if (samplerUniform2 == null) {
                         break;
                     }
 
-                    GlTextureView glTextureView2 = record2.view();
+                    GlTextureView glTextureView2 = samplerUniform2.view();
                     if (bl || bl2) {
                         GlStateManager._glUniform1i(m, n);
                     }
@@ -1087,7 +1092,7 @@ public class GlCommandEncoder implements CommandEncoder {
                         GlStateManager._bindTexture(glTexture.glId);
                     }
 
-                    GL33C.glBindSampler(n, record2.sampler().getSamplerId());
+                    GL33C.glBindSampler(n, samplerUniform2.sampler().getSamplerId());
                     GlStateManager._texParameter(o, 33084, glTextureView2.baseMipLevel());
                     GlStateManager._texParameter(o, GL12.GL_TEXTURE_MAX_LEVEL, glTextureView2.baseMipLevel() + glTextureView2.mipLevels() - 1);
                     break;
@@ -1165,6 +1170,30 @@ public class GlCommandEncoder implements CommandEncoder {
 
     protected GlBackend getBackend() {
         return this.backend;
+    }
+
+    @Override
+    public GpuQuery timerQueryBegin() {
+        RenderSystem.assertOnRenderThread();
+        if (this.timerQuery != null) {
+            throw new IllegalStateException("A GL_TIME_ELAPSED query is already active");
+        }
+
+        int i = GL32C.glGenQueries();
+        GL32C.glBeginQuery(GL33.GL_TIME_ELAPSED, i);
+        this.timerQuery = new GlTimerQuery(i);
+        return this.timerQuery;
+    }
+
+    @Override
+    public void timerQueryEnd(GpuQuery gpuQuery) {
+        RenderSystem.assertOnRenderThread();
+        if (gpuQuery != this.timerQuery) {
+            throw new IllegalStateException("Mismatched or duplicate GpuQuery when ending timerQuery");
+        }
+
+        GL32C.glEndQuery(GL33.GL_TIME_ELAPSED);
+        this.timerQuery = null;
     }
 }
 

@@ -17,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 
 public abstract class AbstractPiglinEntity extends HostileEntity {
     protected static final TrackedData<Boolean> IMMUNE_TO_ZOMBIFICATION = DataTracker.registerData(
@@ -94,7 +95,9 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
     }
 
     public boolean shouldZombify() {
-        return !this.getEntityWorld().getDimension().piglinSafe() && !this.isImmuneToZombification() && !this.isAiDisabled();
+        return !this.isImmuneToZombification()
+            && !this.isAiDisabled()
+            && this.getEntityWorld().getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.PIGLINS_ZOMBIFY_GAMEPLAY, this.getEntityPos());
     }
 
     protected void zombify(ServerWorld world) {

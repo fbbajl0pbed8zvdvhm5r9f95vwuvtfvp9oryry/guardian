@@ -6,6 +6,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public class NavigationConditions {
     public static boolean hasMobNavigation(MobEntity entity) {
@@ -22,6 +23,10 @@ public class NavigationConditions {
     }
 
     public static boolean isPositionTargetOutOfWalkRange(boolean posTargetInRange, PathAwareEntity entity, BlockPos pos) {
+        return posTargetInRange && !entity.isInPositionTargetRange(pos);
+    }
+
+    public static boolean isPositionTargetOutOfWalkRange(boolean posTargetInRange, PathAwareEntity entity, Vec3d pos) {
         return posTargetInRange && !entity.isInPositionTargetRange(pos);
     }
 

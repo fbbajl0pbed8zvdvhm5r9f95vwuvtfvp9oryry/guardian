@@ -231,7 +231,7 @@ public class ReferencedModelsCollector {
 
         @Override
         public BakedGeometry bakeGeometry(ModelTextures textures, Baker baker, ModelBakeSettings settings) {
-            return settings == ModelRotation.field_63619
+            return settings == ModelRotation.IDENTITY
                 ? this.getBakedGeometry(textures, baker, settings)
                 : this.bakeCache.computeIfAbsent(settings, settings1 -> {
                     Geometry geometry = this.getGeometry();

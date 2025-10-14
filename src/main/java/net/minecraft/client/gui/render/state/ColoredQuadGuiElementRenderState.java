@@ -7,13 +7,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.TextureSetup;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 
 @Environment(EnvType.CLIENT)
 public record ColoredQuadGuiElementRenderState(
     RenderPipeline pipeline,
     TextureSetup textureSetup,
-    Matrix3x2f pose,
+    Matrix3x2fc pose,
     int x0,
     int y0,
     int x1,
@@ -26,7 +26,7 @@ public record ColoredQuadGuiElementRenderState(
     public ColoredQuadGuiElementRenderState(
         RenderPipeline pipeline,
         TextureSetup textureSetup,
-        Matrix3x2f pose,
+        Matrix3x2fc pose,
         int x0,
         int y0,
         int x1,
@@ -47,7 +47,7 @@ public record ColoredQuadGuiElementRenderState(
     }
 
     @Nullable
-    private static ScreenRect createBounds(int x0, int y0, int x1, int y1, Matrix3x2f pose, @Nullable ScreenRect scissorArea) {
+    private static ScreenRect createBounds(int x0, int y0, int x1, int y1, Matrix3x2fc pose, @Nullable ScreenRect scissorArea) {
         ScreenRect screenRect = new ScreenRect(x0, y0, x1 - x0, y1 - y0).transformEachVertex(pose);
         return scissorArea != null ? scissorArea.intersection(screenRect) : screenRect;
     }

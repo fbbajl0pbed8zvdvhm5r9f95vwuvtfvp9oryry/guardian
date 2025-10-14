@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.FuzzyTargeting;
+import net.minecraft.entity.ai.NavigationConditions;
 import net.minecraft.entity.ai.NoPenaltySolidTargeting;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
@@ -64,7 +65,10 @@ public class StrollTask {
                 vec3d2 = entity.getEntityPos().add(entity.getEntityPos().relativize(vec3d).normalize().multiply(is[0], is[1], is[0]));
             }
 
-            if (vec3d2 == null || entity.getEntityWorld().getFluidState(BlockPos.ofFloored(vec3d2)).isEmpty()) {
+            boolean bl = NavigationConditions.isPositionTargetInRange(entity, is[0]);
+            if (vec3d2 == null
+                || entity.getEntityWorld().getFluidState(BlockPos.ofFloored(vec3d2)).isEmpty()
+                || NavigationConditions.isPositionTargetOutOfWalkRange(bl, entity, vec3d2)) {
                 return vec3d;
             }
 

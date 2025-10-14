@@ -21,11 +21,11 @@ public abstract class GpuTexture implements AutoCloseable {
     private final int height;
     private final int depthOrLayers;
     private final int mipLevels;
-    @GpuTexture.class_12115
+    @GpuTexture.Usage
     private final int usage;
     private final String label;
 
-    public GpuTexture(@GpuTexture.class_12115 int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels) {
+    public GpuTexture(@GpuTexture.Usage int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels) {
         this.usage = usage;
         this.label = label;
         this.format = format;
@@ -55,7 +55,7 @@ public abstract class GpuTexture implements AutoCloseable {
         return this.format;
     }
 
-    @GpuTexture.class_12115
+    @GpuTexture.Usage
     public int usage() {
         return this.usage;
     }
@@ -72,7 +72,7 @@ public abstract class GpuTexture implements AutoCloseable {
     @Retention(RetentionPolicy.CLASS)
     @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
     @Environment(EnvType.CLIENT)
-    public @interface class_12115 {
+    public @interface Usage {
     }
 }
 

@@ -12,6 +12,7 @@ import net.minecraft.client.realms.RealmsSerializable;
 @Environment(EnvType.CLIENT)
 public class SentInvite implements RealmsSerializable {
     @Nullable
+    @SerializedName("name")
     public String profileName;
     @Nullable
     @SerializedName("uuid")

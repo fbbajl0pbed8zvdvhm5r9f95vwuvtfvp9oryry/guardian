@@ -159,7 +159,7 @@ public class LevelLoadingScreen extends Screen {
                 AbstractTexture abstractTexture = textureManager.getTexture(AbstractEndPortalBlockEntityRenderer.SKY_TEXTURE);
                 AbstractTexture abstractTexture2 = textureManager.getTexture(AbstractEndPortalBlockEntityRenderer.PORTAL_TEXTURE);
                 TextureSetup textureSetup = TextureSetup.of(
-                    abstractTexture.getGlTextureView(), abstractTexture.method_75484(), abstractTexture2.getGlTextureView(), abstractTexture2.method_75484()
+                    abstractTexture.getGlTextureView(), abstractTexture.getSampler(), abstractTexture2.getGlTextureView(), abstractTexture2.getSampler()
                 );
                 context.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
                 break;

@@ -17,9 +17,7 @@ public class GlTexture extends GpuTexture {
     protected boolean closed;
     private int refCount;
 
-    protected GlTexture(
-        @GpuTexture.class_12115 int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels, int glId
-    ) {
+    protected GlTexture(@GpuTexture.Usage int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels, int glId) {
         super(usage, label, format, width, height, depthOrLayers, mipLevels);
         this.glId = glId;
     }

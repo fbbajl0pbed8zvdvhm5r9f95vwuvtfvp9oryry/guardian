@@ -60,6 +60,7 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
     private static final double field_63334 = 0.9;
     private static final float field_63335 = 0.011F;
     private static final float field_63336 = 0.0325F;
+    private static final float field_63807 = 0.02F;
     private static final TrackedData<Boolean> DASHING = DataTracker.registerData(AbstractNautilusEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final int field_63338 = 40;
     private static final int field_63339 = 5;
@@ -83,7 +84,7 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
 
     @Override
     public boolean isBreedingItem(ItemStack stack) {
-        return this.isTamed() ? stack.isIn(ItemTags.NAUTILUS_FOOD) : stack.isIn(ItemTags.NAUTILUS_TAMING_ITEMS);
+        return !this.isTamed() && !this.isBaby() ? stack.isIn(ItemTags.NAUTILUS_TAMING_ITEMS) : stack.isIn(ItemTags.NAUTILUS_FOOD);
     }
 
     @Override
@@ -231,7 +232,9 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
 
     @Override
     protected float getSaddledSpeed(PlayerEntity controllingPlayer) {
-        return this.isTouchingWater() ? 0.0325F * (float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) : 0.0F;
+        return this.isTouchingWater()
+            ? 0.0325F * (float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)
+            : 0.02F * (float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
     }
 
     protected void putPlayerOnBack(PlayerEntity player) {
@@ -436,6 +439,11 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
     @Override
     public boolean cannotDespawn() {
         return super.cannotDespawn() || this.isTamed();
+    }
+
+    @Override
+    public boolean canImmediatelyDespawn(double distanceSquared) {
+        return true;
     }
 
     @Override

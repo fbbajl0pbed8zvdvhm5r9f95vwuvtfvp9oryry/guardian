@@ -17,13 +17,8 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryElementCodec;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.sound.BiomeAdditionsSound;
-import net.minecraft.sound.BiomeMoodSound;
-import net.minecraft.sound.MusicSound;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
-import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.OctaveSimplexNoiseSampler;
@@ -31,11 +26,17 @@ import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.ChunkRandom;
 import net.minecraft.world.LightType;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeMap;
+import net.minecraft.world.attribute.EnvironmentAttributeModifier;
 
 public final class Biome {
     public static final Codec<Biome> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Biome.Weather.CODEC.forGetter(biome -> biome.weather),
+                EnvironmentAttributeMap.POSITIONAL_CODEC
+                    .optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY)
+                    .forGetter(biome -> biome.environmentAttributes),
                 BiomeEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.effects),
                 GenerationSettings.CODEC.forGetter(biome -> biome.generationSettings),
                 SpawnSettings.CODEC.forGetter(biome -> biome.spawnSettings)
@@ -44,9 +45,13 @@ public final class Biome {
     );
     public static final Codec<Biome> NETWORK_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Biome.Weather.CODEC.forGetter(biome -> biome.weather), BiomeEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.effects)
+                Biome.Weather.CODEC.forGetter(biome -> biome.weather),
+                EnvironmentAttributeMap.NETWORK_CODEC
+                    .optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY)
+                    .forGetter(biome -> biome.environmentAttributes),
+                BiomeEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.effects)
             )
-            .apply(instance, (weather, effects) -> new Biome(weather, effects, GenerationSettings.INSTANCE, SpawnSettings.INSTANCE))
+            .apply(instance, (weather, attributes, effects) -> new Biome(weather, attributes, effects, GenerationSettings.INSTANCE, SpawnSettings.INSTANCE))
     );
     public static final Codec<RegistryEntry<Biome>> REGISTRY_CODEC = RegistryElementCodec.of(RegistryKeys.BIOME, CODEC);
     public static final Codec<RegistryEntryList<Biome>> REGISTRY_ENTRY_LIST_CODEC = RegistryCodecs.entryList(RegistryKeys.BIOME, CODEC);
@@ -62,6 +67,7 @@ public final class Biome {
     private final Biome.Weather weather;
     private final GenerationSettings generationSettings;
     private final SpawnSettings spawnSettings;
+    private final EnvironmentAttributeMap environmentAttributes;
     private final BiomeEffects effects;
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> Util.make(() -> {
         Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
@@ -73,15 +79,12 @@ public final class Biome {
         return long2FloatLinkedOpenHashMap;
     }));
 
-    Biome(Biome.Weather weather, BiomeEffects effects, GenerationSettings generationSettings, SpawnSettings spawnSettings) {
+    Biome(Biome.Weather weather, EnvironmentAttributeMap effects, BiomeEffects biomeEffects, GenerationSettings generationSettings, SpawnSettings spawnSettings) {
         this.weather = weather;
         this.generationSettings = generationSettings;
         this.spawnSettings = spawnSettings;
-        this.effects = effects;
-    }
-
-    public int getSkyColor() {
-        return this.effects.getSkyColor();
+        this.environmentAttributes = effects;
+        this.effects = biomeEffects;
     }
 
     public SpawnSettings getSpawnSettings() {
@@ -187,10 +190,6 @@ public final class Biome {
         return this.generationSettings;
     }
 
-    public int getFogColor() {
-        return this.effects.getFogColor();
-    }
-
     public int getGrassColorAt(double x, double z) {
         int i = this.getGrassColor();
         return this.effects.getGrassColorModifier().getModifiedGrassColor(x, z, i);
@@ -231,40 +230,16 @@ public final class Biome {
         return this.weather.temperature;
     }
 
+    public EnvironmentAttributeMap getEnvironmentAttributes() {
+        return this.environmentAttributes;
+    }
+
     public BiomeEffects getEffects() {
         return this.effects;
     }
 
     public int getWaterColor() {
         return this.effects.getWaterColor();
-    }
-
-    public int getWaterFogColor() {
-        return this.effects.getWaterFogColor();
-    }
-
-    public Optional<BiomeParticleConfig> getParticleConfig() {
-        return this.effects.getParticleConfig();
-    }
-
-    public Optional<RegistryEntry<SoundEvent>> getLoopSound() {
-        return this.effects.getLoopSound();
-    }
-
-    public Optional<BiomeMoodSound> getMoodSound() {
-        return this.effects.getMoodSound();
-    }
-
-    public Optional<BiomeAdditionsSound> getAdditionsSound() {
-        return this.effects.getAdditionsSound();
-    }
-
-    public Optional<Pool<MusicSound>> getMusic() {
-        return this.effects.getMusic();
-    }
-
-    public float getMusicVolume() {
-        return this.effects.getMusicVolume();
     }
 
     public static class Builder {
@@ -274,6 +249,7 @@ public final class Biome {
         private Biome.TemperatureModifier temperatureModifier = Biome.TemperatureModifier.NONE;
         @Nullable
         private Float downfall;
+        private final EnvironmentAttributeMap.Builder environmentAttributeBuilder = EnvironmentAttributeMap.builder();
         @Nullable
         private BiomeEffects specialEffects;
         @Nullable
@@ -293,6 +269,27 @@ public final class Biome {
 
         public Biome.Builder downfall(float downfall) {
             this.downfall = downfall;
+            return this;
+        }
+
+        public Biome.Builder addEnvironmentAttributes(EnvironmentAttributeMap map) {
+            this.environmentAttributeBuilder.addAll(map);
+            return this;
+        }
+
+        public Biome.Builder addEnvironmentAttributes(EnvironmentAttributeMap.Builder builder) {
+            return this.addEnvironmentAttributes(builder.build());
+        }
+
+        public <Value> Biome.Builder setEnvironmentAttribute(EnvironmentAttribute<Value> attribute, Value value) {
+            this.environmentAttributeBuilder.with(attribute, value);
+            return this;
+        }
+
+        public <Value, Parameter> Biome.Builder setEnvironmentAttributeModifier(
+            EnvironmentAttribute<Value> attribute, EnvironmentAttributeModifier<Value, Parameter> modifier, Parameter value
+        ) {
+            this.environmentAttributeBuilder.with(attribute, modifier, value);
             return this;
         }
 
@@ -324,6 +321,7 @@ public final class Biome {
                 && this.generationSettings != null) {
                 return new Biome(
                     new Biome.Weather(this.precipitation, this.temperature, this.temperatureModifier, this.downfall),
+                    this.environmentAttributeBuilder.build(),
                     this.specialEffects,
                     this.generationSettings,
                     this.spawnSettings

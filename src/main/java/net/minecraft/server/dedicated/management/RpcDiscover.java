@@ -12,8 +12,8 @@ import net.minecraft.server.dedicated.management.schema.RpcSchema;
 import net.minecraft.server.dedicated.management.schema.RpcSchemaEntry;
 
 public class RpcDiscover {
-    public static RpcDiscover.Document handleRpcDiscover(List<RpcSchemaEntry> entries) {
-        List<RpcMethodInfo.Entry> list = new ArrayList<>(Registries.INCOMING_RPC_METHOD.size() + Registries.OUTGOING_RPC_METHOD.size());
+    public static RpcDiscover.Document handleRpcDiscover(List<RpcSchemaEntry<?>> entries) {
+        List<RpcMethodInfo.Entry<?, ?>> list = new ArrayList<>(Registries.INCOMING_RPC_METHOD.size() + Registries.OUTGOING_RPC_METHOD.size());
         Registries.INCOMING_RPC_METHOD.streamEntries().forEach(entry -> {
             if (entry.value().attributes().discoverable()) {
                 list.add(entry.value().info().toEntry(entry.registryKey().getValue()));
@@ -24,24 +24,30 @@ public class RpcDiscover {
                 list.add(entry.value().info().toEntry(entry.registryKey().getValue()));
             }
         });
-        Map<String, RpcSchema> map = new HashMap<>();
+        Map<String, RpcSchema<?>> map = new HashMap<>();
 
-        for (RpcSchemaEntry rpcSchemaEntry : entries) {
-            map.put(rpcSchemaEntry.name(), rpcSchemaEntry.schema());
+        for (RpcSchemaEntry<?> rpcSchemaEntry : entries) {
+            map.put(rpcSchemaEntry.name(), rpcSchemaEntry.schema().copy());
         }
 
         RpcDiscover.Info info = new RpcDiscover.Info("Minecraft Server JSON-RPC", "1.1.0");
         return new RpcDiscover.Document("1.3.2", info, list, new RpcDiscover.Components(map));
     }
 
-    public record Components(Map<String, RpcSchema> schemas) {
-        public static final MapCodec<RpcDiscover.Components> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Codec.unboundedMap(Codec.STRING, RpcSchema.CODEC).fieldOf("schemas").forGetter(RpcDiscover.Components::schemas))
-                .apply(instance, RpcDiscover.Components::new)
-        );
+    public record Components(Map<String, RpcSchema<?>> schemas) {
+        public static final MapCodec<RpcDiscover.Components> CODEC = createCodec();
+
+        private static MapCodec<RpcDiscover.Components> createCodec() {
+            return RecordCodecBuilder.mapCodec(
+                instance -> instance.group(Codec.unboundedMap(Codec.STRING, RpcSchema.CODEC).fieldOf("schemas").forGetter(RpcDiscover.Components::schemas))
+                    .apply(instance, RpcDiscover.Components::new)
+            );
+        }
     }
 
-    public record Document(String jsonRpcProtocolVersion, RpcDiscover.Info discoverInfo, List<RpcMethodInfo.Entry> methods, RpcDiscover.Components components) {
+    public record Document(
+        String jsonRpcProtocolVersion, RpcDiscover.Info discoverInfo, List<RpcMethodInfo.Entry<?, ?>> methods, RpcDiscover.Components components
+    ) {
         public static final MapCodec<RpcDiscover.Document> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Codec.STRING.fieldOf("openrpc").forGetter(RpcDiscover.Document::jsonRpcProtocolVersion),

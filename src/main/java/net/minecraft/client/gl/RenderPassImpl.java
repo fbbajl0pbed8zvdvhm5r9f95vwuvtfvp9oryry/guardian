@@ -32,7 +32,7 @@ public class RenderPassImpl implements RenderPass {
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
     private final ScissorState scissorState = new ScissorState();
     protected final HashMap<String, GpuBufferSlice> simpleUniforms = new HashMap<>();
-    protected final HashMap<String, RenderPassImpl.class_12133> samplerUniforms = new HashMap<>();
+    protected final HashMap<String, RenderPassImpl.SamplerUniform> samplerUniforms = new HashMap<>();
     protected final Set<String> setSimpleUniforms = new HashSet<>();
     protected int debugGroupPushCount;
 
@@ -84,7 +84,7 @@ public class RenderPassImpl implements RenderPass {
         if (gpuSampler == null) {
             this.samplerUniforms.remove(string);
         } else {
-            this.samplerUniforms.put(string, new RenderPassImpl.class_12133((GlTextureView)gpuTextureView, (GlSampler)gpuSampler));
+            this.samplerUniforms.put(string, new RenderPassImpl.SamplerUniform((GlTextureView)gpuTextureView, (GlSampler)gpuSampler));
         }
 
         this.setSimpleUniforms.add(string);
@@ -198,7 +198,7 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Environment(EnvType.CLIENT)
-    protected record class_12133(GlTextureView view, GlSampler sampler) {
+    protected record SamplerUniform(GlTextureView view, GlSampler sampler) {
     }
 }
 

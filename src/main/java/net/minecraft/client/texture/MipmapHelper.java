@@ -3,30 +3,24 @@ package net.minecraft.client.texture;
 import com.mojang.blaze3d.platform.TextureUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class MipmapHelper {
     private static final float field_63614 = 0.3F;
     private static final int MIN_ALPHA = 96;
-    private static final float[] COLOR_FRACTIONS = Util.make(new float[256], list -> {
-        for (int i = 0; i < list.length; i++) {
-            list[i] = (float)Math.pow(i / 255.0F, 2.2);
-        }
-    });
 
     private MipmapHelper() {
     }
 
-    public static NativeImage[] getMipmapLevelsImages(NativeImage[] originals, int mipmap, boolean bl) {
+    public static NativeImage[] getMipmapLevelsImages(NativeImage[] originals, int mipmap, boolean darkenedCutoutMipmap) {
         if (mipmap + 1 <= originals.length) {
             return originals;
         }
 
         NativeImage[] nativeImages = new NativeImage[mipmap + 1];
-        boolean bl2 = hasAlpha(originals[0]);
-        if (originals.length == 1 && bl2 && !bl) {
+        boolean bl = hasAlpha(originals[0]);
+        if (originals.length == 1 && bl && !darkenedCutoutMipmap) {
             TextureUtil.solidify(originals[0]);
         }
 
@@ -48,14 +42,14 @@ public class MipmapHelper {
                         int p = nativeImage.getColorArgb(l * 2 + 0, m * 2 + 1);
                         int q = nativeImage.getColorArgb(l * 2 + 1, m * 2 + 1);
                         int r;
-                        if (bl2) {
-                            if (bl) {
-                                r = method_75486(n, o, p, q);
+                        if (bl) {
+                            if (darkenedCutoutMipmap) {
+                                r = blendDarkenedCutout(n, o, p, q);
                             } else {
                                 r = blend(n, o, p, q);
                             }
                         } else {
-                            r = method_75488(n, o, p, q);
+                            r = ColorHelper.interpolate(n, o, p, q);
                         }
 
                         nativeImage2.setColorArgb(l, m, r);
@@ -81,60 +75,57 @@ public class MipmapHelper {
         return false;
     }
 
-    private static int method_75486(int i, int j, int k, int l) {
+    private static int blendDarkenedCutout(int nw, int ne, int sw, int se) {
         float f = 0.0F;
         float g = 0.0F;
         float h = 0.0F;
-        float m = 0.0F;
-        if (i >> 24 != 0) {
-            f += getColorFraction(i >> 24);
-            g += getColorFraction(i >> 16);
-            h += getColorFraction(i >> 8);
-            m += getColorFraction(i >> 0);
+        float i = 0.0F;
+        if (ColorHelper.getAlpha(nw) != 0) {
+            f += ColorHelper.srgbToLinear(ColorHelper.getAlpha(nw));
+            g += ColorHelper.srgbToLinear(ColorHelper.getRed(nw));
+            h += ColorHelper.srgbToLinear(ColorHelper.getGreen(nw));
+            i += ColorHelper.srgbToLinear(ColorHelper.getBlue(nw));
         }
 
-        if (j >> 24 != 0) {
-            f += getColorFraction(j >> 24);
-            g += getColorFraction(j >> 16);
-            h += getColorFraction(j >> 8);
-            m += getColorFraction(j >> 0);
+        if (ColorHelper.getAlpha(ne) != 0) {
+            f += ColorHelper.srgbToLinear(ColorHelper.getAlpha(ne));
+            g += ColorHelper.srgbToLinear(ColorHelper.getRed(ne));
+            h += ColorHelper.srgbToLinear(ColorHelper.getGreen(ne));
+            i += ColorHelper.srgbToLinear(ColorHelper.getBlue(ne));
         }
 
-        if (k >> 24 != 0) {
-            f += getColorFraction(k >> 24);
-            g += getColorFraction(k >> 16);
-            h += getColorFraction(k >> 8);
-            m += getColorFraction(k >> 0);
+        if (ColorHelper.getAlpha(sw) != 0) {
+            f += ColorHelper.srgbToLinear(ColorHelper.getAlpha(sw));
+            g += ColorHelper.srgbToLinear(ColorHelper.getRed(sw));
+            h += ColorHelper.srgbToLinear(ColorHelper.getGreen(sw));
+            i += ColorHelper.srgbToLinear(ColorHelper.getBlue(sw));
         }
 
-        if (l >> 24 != 0) {
-            f += getColorFraction(l >> 24);
-            g += getColorFraction(l >> 16);
-            h += getColorFraction(l >> 8);
-            m += getColorFraction(l >> 0);
+        if (ColorHelper.getAlpha(se) != 0) {
+            f += ColorHelper.srgbToLinear(ColorHelper.getAlpha(se));
+            g += ColorHelper.srgbToLinear(ColorHelper.getRed(se));
+            h += ColorHelper.srgbToLinear(ColorHelper.getGreen(se));
+            i += ColorHelper.srgbToLinear(ColorHelper.getBlue(se));
         }
 
         f /= 4.0F;
         g /= 4.0F;
         h /= 4.0F;
-        m /= 4.0F;
-        int n = (int)(Math.pow(f, 0.45454545454545453) * 255.0);
-        int o = (int)(Math.pow(g, 0.45454545454545453) * 255.0);
-        int p = (int)(Math.pow(h, 0.45454545454545453) * 255.0);
-        int q = (int)(Math.pow(m, 0.45454545454545453) * 255.0);
-        if (n < 96) {
-            n = 0;
+        i /= 4.0F;
+        int j = ColorHelper.linearToSrgb(f);
+        if (j < 96) {
+            j = 0;
         }
 
-        return ColorHelper.getArgb(n, o, p, q);
+        return ColorHelper.getArgb(j, ColorHelper.linearToSrgb(g), ColorHelper.linearToSrgb(h), ColorHelper.linearToSrgb(i));
     }
 
     private static int blend(int one, int two, int three, int four) {
         float[] fs = new float[7];
-        method_75487(one, fs);
-        method_75487(two, fs);
-        method_75487(three, fs);
-        method_75487(four, fs);
+        tallyChannels(one, fs);
+        tallyChannels(two, fs);
+        tallyChannels(three, fs);
+        tallyChannels(four, fs);
         float f = fs[0];
         float g = fs[1] / f;
         float h = fs[2] / f;
@@ -150,46 +141,21 @@ public class MipmapHelper {
             j = 1.0F;
         }
 
-        return ColorHelper.fromFloats(j, method_75485(g), method_75485(h), method_75485(i));
+        return ColorHelper.withAlpha(j, ColorHelper.getArgb(ColorHelper.linearToSrgb(g), ColorHelper.linearToSrgb(h), ColorHelper.linearToSrgb(i)));
     }
 
-    private static void method_75487(int i, float[] fs) {
-        float f = ColorHelper.getAlphaFloat(i);
-        fs[0] += f;
-        float g = getColorFraction(ColorHelper.getRed(i));
-        fs[1] += g * f;
-        fs[4] += g;
-        float h = getColorFraction(ColorHelper.getGreen(i));
-        fs[2] += h * f;
-        fs[5] += h;
-        float j = getColorFraction(ColorHelper.getBlue(i));
-        fs[3] += j * f;
-        fs[6] += j;
-    }
-
-    private static int method_75488(int i, int j, int k, int l) {
-        int m = getColorComponent(i, j, k, l, 24);
-        int n = getColorComponent(i, j, k, l, 16);
-        int o = getColorComponent(i, j, k, l, 8);
-        int p = getColorComponent(i, j, k, l, 0);
-        return ColorHelper.getArgb(m, n, o, p);
-    }
-
-    private static int getColorComponent(int one, int two, int three, int four, int bits) {
-        float f = getColorFraction(one >> bits);
-        float g = getColorFraction(two >> bits);
-        float h = getColorFraction(three >> bits);
-        float i = getColorFraction(four >> bits);
-        float j = (float)Math.pow((f + g + h + i) * 0.25, 0.45454545454545453);
-        return (int)(j * 255.0);
-    }
-
-    private static float getColorFraction(int value) {
-        return COLOR_FRACTIONS[value & 0xFF];
-    }
-
-    private static float method_75485(float f) {
-        return (float)Math.pow(f, 0.45454545454545453);
+    private static void tallyChannels(int color, float[] values) {
+        float f = ColorHelper.getAlphaFloat(color);
+        values[0] += f;
+        float g = ColorHelper.srgbToLinear(ColorHelper.getRed(color));
+        values[1] += g * f;
+        values[4] += g;
+        float h = ColorHelper.srgbToLinear(ColorHelper.getGreen(color));
+        values[2] += h * f;
+        values[5] += h;
+        float i = ColorHelper.srgbToLinear(ColorHelper.getBlue(color));
+        values[3] += i * f;
+        values[6] += i;
     }
 }
 

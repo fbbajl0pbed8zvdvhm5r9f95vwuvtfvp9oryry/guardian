@@ -16,6 +16,7 @@ import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
@@ -34,6 +35,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.CollisionView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
@@ -89,21 +91,20 @@ public class RespawnAnchorBlock extends Block {
             return ActionResult.PASS;
         }
 
-        if (!isNether(world)) {
-            if (!world.isClient()) {
-                this.explode(state, world, pos);
+        if (world instanceof ServerWorld serverWorld) {
+            if (!isUsable(serverWorld, pos)) {
+                this.explode(state, serverWorld, pos);
+                return ActionResult.SUCCESS_SERVER;
             }
 
-            return ActionResult.SUCCESS;
-        } else {
             if (player instanceof ServerPlayerEntity serverPlayerEntity) {
                 ServerPlayerEntity.Respawn respawn = serverPlayerEntity.getRespawn();
                 ServerPlayerEntity.Respawn respawn2 = new ServerPlayerEntity.Respawn(
-                    WorldProperties.SpawnPoint.create(world.getRegistryKey(), pos, 0.0F, 0.0F), false
+                    WorldProperties.SpawnPoint.create(serverWorld.getRegistryKey(), pos, 0.0F, 0.0F), false
                 );
                 if (respawn == null || !respawn.posEquals(respawn2)) {
                     serverPlayerEntity.setSpawnPoint(respawn2, true);
-                    world.playSound(
+                    serverWorld.playSound(
                         null,
                         pos.getX() + 0.5,
                         pos.getY() + 0.5,
@@ -117,6 +118,8 @@ public class RespawnAnchorBlock extends Block {
                 }
             }
 
+            return ActionResult.CONSUME;
+        } else {
             return ActionResult.CONSUME;
         }
     }
@@ -148,7 +151,7 @@ public class RespawnAnchorBlock extends Block {
         return !fluidState2.isIn(FluidTags.WATER);
     }
 
-    private void explode(BlockState state, World world, final BlockPos explodedPos) {
+    private void explode(BlockState state, ServerWorld world, final BlockPos explodedPos) {
         world.removeBlock(explodedPos, false);
         boolean bl = Direction.Type.HORIZONTAL.stream().map(explodedPos::offset).anyMatch(pos -> hasStillWater(pos, world));
         final boolean bl2 = bl || world.getFluidState(explodedPos.up()).isIn(FluidTags.WATER);
@@ -164,8 +167,8 @@ public class RespawnAnchorBlock extends Block {
         world.createExplosion(null, world.getDamageSources().badRespawnPoint(vec3d), explosionBehavior, vec3d, 5.0F, true, World.ExplosionSourceType.BLOCK);
     }
 
-    public static boolean isNether(World world) {
-        return world.getDimension().respawnAnchorWorks();
+    public static boolean isUsable(ServerWorld world, BlockPos pos) {
+        return world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS_GAMEPLAY, pos);
     }
 
     public static void charge(@Nullable Entity charger, World world, BlockPos pos, BlockState state) {

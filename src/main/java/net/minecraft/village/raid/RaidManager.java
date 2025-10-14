@@ -24,6 +24,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.DimensionTypes;
 import net.minecraft.world.poi.PointOfInterest;
@@ -120,8 +121,7 @@ public class RaidManager extends PersistentState {
             return null;
         }
 
-        DimensionType dimensionType = serverWorld.getDimension();
-        if (!dimensionType.hasRaids()) {
+        if (!serverWorld.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.CAN_START_RAID_GAMEPLAY, pos)) {
             return null;
         }
 

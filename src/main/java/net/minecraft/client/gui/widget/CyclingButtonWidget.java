@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Updatable;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
@@ -23,7 +24,7 @@ import net.minecraft.util.math.MathHelper;
 public class CyclingButtonWidget<T> extends PressableWidget implements Updatable {
     public static final BooleanSupplier HAS_ALT_DOWN = () -> MinecraftClient.getInstance().isAltPressed();
     private static final List<Boolean> BOOLEAN_VALUES = ImmutableList.of(Boolean.TRUE, Boolean.FALSE);
-    private final Supplier<T> field_63504;
+    private final Supplier<T> valueSupplier;
     private final Text optionText;
     private int index;
     private T value;
@@ -43,7 +44,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
         Text optionText,
         int index,
         T value,
-        Supplier<T> supplier,
+        Supplier<T> valueSupplier,
         CyclingButtonWidget.Values<T> values,
         Function<T, Text> valueToText,
         Function<CyclingButtonWidget<T>, MutableText> narrationMessageFactory,
@@ -54,7 +55,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
         super(x, y, width, height, message);
         this.optionText = optionText;
         this.index = index;
-        this.field_63504 = supplier;
+        this.valueSupplier = valueSupplier;
         this.value = value;
         this.values = values;
         this.valueToText = valueToText;
@@ -63,6 +64,12 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
         this.optionTextOmitted = optionTextOmitted;
         this.tooltipFactory = tooltipFactory;
         this.refreshTooltip();
+    }
+
+    @Override
+    protected void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.drawButton(context);
+        this.drawLabel(context.getHoverListener(this, DrawContext.HoverType.NONE));
     }
 
     private void refreshTooltip() {
@@ -114,7 +121,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
 
     @Override
     public void update() {
-        this.setValue(this.field_63504.get());
+        this.setValue(this.valueSupplier.get());
     }
 
     private void internalSetValue(T value) {
@@ -166,15 +173,15 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
         return getNarrationMessage(this.optionTextOmitted ? this.composeGenericOptionText(this.value) : this.getMessage());
     }
 
-    public static <T> CyclingButtonWidget.Builder<T> method_75345(Function<T, Text> function, Supplier<T> supplier) {
-        return new CyclingButtonWidget.Builder<>(function, supplier);
+    public static <T> CyclingButtonWidget.Builder<T> builder(Function<T, Text> valueToText, Supplier<T> valueSupplier) {
+        return new CyclingButtonWidget.Builder<>(valueToText, valueSupplier);
     }
 
     /**
      * Creates a new builder for a cycling button widget.
      */
-    public static <T> CyclingButtonWidget.Builder<T> builder(Function<T, Text> valueToText, T object) {
-        return new CyclingButtonWidget.Builder<>(valueToText, () -> object);
+    public static <T> CyclingButtonWidget.Builder<T> builder(Function<T, Text> valueToText, T value) {
+        return new CyclingButtonWidget.Builder<>(valueToText, () -> value);
     }
 
     /**
@@ -183,8 +190,8 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
      * {@code on} for {@code true} and {@code off} for {@code false}.
      * Its current initial value is {@code true}.
      */
-    public static CyclingButtonWidget.Builder<Boolean> onOffBuilder(Text on, Text off, boolean bl) {
-        return new CyclingButtonWidget.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? on : off, () -> bl).values(BOOLEAN_VALUES);
+    public static CyclingButtonWidget.Builder<Boolean> onOffBuilder(Text on, Text off, boolean defaultValue) {
+        return new CyclingButtonWidget.Builder<>(value -> value == Boolean.TRUE ? on : off, () -> defaultValue).values(BOOLEAN_VALUES);
     }
 
     /**
@@ -194,9 +201,8 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
      * {@link net.minecraft.screen.ScreenTexts#OFF} for {@code false}.
      * Its current initial value is {@code true}.
      */
-    public static CyclingButtonWidget.Builder<Boolean> onOffBuilder(boolean bl) {
-        return new CyclingButtonWidget.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? ScreenTexts.ON : ScreenTexts.OFF, () -> bl::getAsBoolean)
-            .values(BOOLEAN_VALUES);
+    public static CyclingButtonWidget.Builder<Boolean> onOffBuilder(boolean defaultValue) {
+        return new CyclingButtonWidget.Builder<>(value -> value == Boolean.TRUE ? ScreenTexts.ON : ScreenTexts.OFF, () -> defaultValue).values(BOOLEAN_VALUES);
     }
 
     /**
@@ -210,7 +216,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
      */
     @Environment(EnvType.CLIENT)
     public static class Builder<T> {
-        private final Supplier<T> field_63505;
+        private final Supplier<T> valueSupplier;
         private final Function<T, Text> valueToText;
         private SimpleOption.TooltipFactory<T> tooltipFactory = value -> null;
         private Function<CyclingButtonWidget<T>, MutableText> narrationMessageFactory = CyclingButtonWidget::getGenericNarrationMessage;
@@ -222,9 +228,9 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
          * 
          * @see CyclingButtonWidget#builder(Function)
          */
-        public Builder(Function<T, Text> valueToText, Supplier<T> supplier) {
+        public Builder(Function<T, Text> valueToText, Supplier<T> valueSupplier) {
             this.valueToText = valueToText;
-            this.field_63505 = supplier;
+            this.valueSupplier = valueSupplier;
         }
 
         /**
@@ -325,7 +331,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
                 throw new IllegalStateException("No values for cycle button");
             }
 
-            T object = this.field_63505.get();
+            T object = this.valueSupplier.get();
             int i = list.indexOf(object);
             Text text = this.valueToText.apply(object);
             Text text2 = this.optionTextOmitted ? text : ScreenTexts.composeGenericOptionText(optionText, text);
@@ -338,7 +344,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
                 optionText,
                 i,
                 object,
-                this.field_63505,
+                this.valueSupplier,
                 this.values,
                 this.valueToText,
                 this.narrationMessageFactory,

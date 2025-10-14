@@ -63,7 +63,7 @@ import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.mutable.MutableBoolean;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -294,21 +294,21 @@ public class GuiRenderer implements AutoCloseable {
 
     private void prepareTextElements() {
         this.state.forEachTextElement(state -> {
-            final Matrix3x2f matrix3x2f = state.matrix;
+            final Matrix3x2fc matrix3x2fc = state.matrix;
             final ScreenRect screenRect = state.clipBounds;
             state.prepare().draw(new TextRenderer.GlyphDrawer() {
                 @Override
-                public void drawGlyph(TextDrawable glyph) {
+                public void drawGlyph(TextDrawable.DrawnGlyphRect glyph) {
                     this.draw(glyph);
                 }
 
                 @Override
-                public void drawRectangle(TextDrawable bakedGlyph) {
-                    this.draw(bakedGlyph);
+                public void drawRectangle(TextDrawable rect) {
+                    this.draw(rect);
                 }
 
                 private void draw(TextDrawable drawable) {
-                    GuiRenderer.this.state.addPreparedTextElement(new GlyphGuiElementRenderState(matrix3x2f, drawable, screenRect));
+                    GuiRenderer.this.state.addPreparedTextElement(new GlyphGuiElementRenderState(matrix3x2fc, drawable, screenRect));
                 }
             });
         });
@@ -437,7 +437,7 @@ public class GuiRenderer implements AutoCloseable {
             .addSimpleElementToCurrentLayer(
                 new TexturedQuadGuiElementRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                    TextureSetup.withoutGlTexture(this.itemAtlasTextureView, RenderSystem.getSamplerCache().getRepeated(FilterMode.NEAREST)),
+                    TextureSetup.of(this.itemAtlasTextureView, RenderSystem.getSamplerCache().getRepeated(FilterMode.NEAREST)),
                     state.pose(),
                     state.x(),
                     state.y(),

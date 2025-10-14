@@ -21,16 +21,9 @@ public record BannerResultGuiElementRenderState(
     @Nullable ScreenRect bounds
 ) implements SpecialGuiElementRenderState {
     public BannerResultGuiElementRenderState(
-        BannerFlagBlockModel bannerFlagBlockModel,
-        DyeColor color,
-        BannerPatternsComponent bannerPatterns,
-        int x1,
-        int y1,
-        int x2,
-        int y2,
-        @Nullable ScreenRect scissorArea
+        BannerFlagBlockModel model, DyeColor color, BannerPatternsComponent bannerPatterns, int x1, int y1, int x2, int y2, @Nullable ScreenRect scissorArea
     ) {
-        this(bannerFlagBlockModel, color, bannerPatterns, x1, y1, x2, y2, scissorArea, SpecialGuiElementRenderState.createBounds(x1, y1, x2, y2, scissorArea));
+        this(model, color, bannerPatterns, x1, y1, x2, y2, scissorArea, SpecialGuiElementRenderState.createBounds(x1, y1, x2, y2, scissorArea));
     }
 
     @Override

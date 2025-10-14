@@ -177,7 +177,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             String string2 = this.getProperties().managementServerHost;
             HostAndPort hostAndPort = HostAndPort.fromParts(string2, i);
             BearerToken bearerToken = new BearerToken(string);
-            BearerAuthenticationHandler bearerAuthenticationHandler = new BearerAuthenticationHandler(bearerToken);
+            String string3 = this.getProperties().managementServerAllowedOrigin;
+            BearerAuthenticationHandler bearerAuthenticationHandler = new BearerAuthenticationHandler(bearerToken, string3);
             LOGGER.info("Starting json RPC server on {}", hostAndPort);
             this.managementServer = new ManagementServer(hostAndPort, bearerAuthenticationHandler);
             ManagementHandlerDispatcher managementHandlerDispatcher = ManagementHandlerDispatcher.create(this);
@@ -272,8 +273,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         LOGGER.info("Preparing level \"{}\"", this.getLevelName());
         this.loadWorld();
         long m = Util.getMeasuringTimeNano() - l;
-        String string3 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\"", string3);
+        String string4 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
+        LOGGER.info("Done ({})! For help, type \"help\"", string4);
         if (serverPropertiesHandler.announcePlayerAchievements != null) {
             this.saveProperties.getGameRules().get(GameRules.ANNOUNCE_ADVANCEMENTS).set(serverPropertiesHandler.announcePlayerAchievements, this);
         }

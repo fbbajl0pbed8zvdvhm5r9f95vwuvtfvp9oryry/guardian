@@ -105,9 +105,9 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
+    public void resize(int width, int height) {
         String string = this.consoleCommandTextField.getText();
-        this.init(i, j);
+        this.init(width, height);
         this.consoleCommandTextField.setText(string);
         this.commandSuggestor.refresh();
     }

@@ -7,8 +7,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.ColorHelper;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -104,7 +105,7 @@ public interface VertexConsumer {
      */
     VertexConsumer normal(float x, float y, float z);
 
-    VertexConsumer method_75298(float f);
+    VertexConsumer lineWidth(float width);
 
     /**
      * Specifies the
@@ -245,8 +246,8 @@ public interface VertexConsumer {
         }
     }
 
-    default VertexConsumer vertex(Vector3f vec) {
-        return this.vertex(vec.x(), vec.y(), vec.z());
+    default VertexConsumer vertex(Vector3fc vector3fc) {
+        return this.vertex(vector3fc.x(), vector3fc.y(), vector3fc.z());
     }
 
     default VertexConsumer vertex(MatrixStack.Entry matrix, Vector3f vec) {
@@ -265,18 +266,14 @@ public interface VertexConsumer {
      * accepting a position element.
      * 
      * @return this consumer, for chaining
-     * 
-     * @param matrix the matrix that will be applied to the vertex position, typically {@link
-     * net.minecraft.client.util.math.MatrixStack.Entry#getPositionMatrix
-     * MatrixStack.Entry#getPositionMatrix}
      */
-    default VertexConsumer vertex(Matrix4f matrix, float x, float y, float z) {
-        Vector3f vector3f = matrix.transformPosition(x, y, z, new Vector3f());
+    default VertexConsumer vertex(Matrix4fc matrix4fc, float x, float y, float z) {
+        Vector3f vector3f = matrix4fc.transformPosition(x, y, z, new Vector3f());
         return this.vertex(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
-    default VertexConsumer vertex(Matrix3x2f matrix, float x, float y) {
-        Vector2f vector2f = matrix.transformPosition(x, y, new Vector2f());
+    default VertexConsumer vertex(Matrix3x2fc matrix3x2fc, float x, float y) {
+        Vector2f vector2f = matrix3x2fc.transformPosition(x, y, new Vector2f());
         return this.vertex(vector2f.x(), vector2f.y(), 0.0F);
     }
 

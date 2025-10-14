@@ -327,7 +327,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
         this.builder(BlockTags.CAN_GLIDE_THROUGH)
             .add(Blocks.VINE)
             .add(Blocks.TWISTING_VINES, Blocks.TWISTING_VINES_PLANT)
-            .add(Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT);
+            .add(Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT)
+            .addTag(BlockTags.CAVE_VINES);
         this.builder(BlockTags.INFINIBURN_OVERWORLD).add(Blocks.NETHERRACK, Blocks.MAGMA_BLOCK);
         this.builder(BlockTags.INFINIBURN_NETHER).addTag(BlockTags.INFINIBURN_OVERWORLD);
         this.builder(BlockTags.INFINIBURN_END).addTag(BlockTags.INFINIBURN_OVERWORLD).add(Blocks.BEDROCK);

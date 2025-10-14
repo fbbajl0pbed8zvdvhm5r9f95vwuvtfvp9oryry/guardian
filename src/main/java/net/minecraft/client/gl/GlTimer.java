@@ -1,45 +1,49 @@
 package net.minecraft.client.gl;
 
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.GpuQuery;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.OptionalLong;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.lwjgl.opengl.ARBTimerQuery;
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL32C;
-import org.lwjgl.opengl.GL33;
 
 @Environment(EnvType.CLIENT)
 public class GlTimer {
-    private int queryId;
+    @Nullable
+    private CommandEncoder encoder;
+    @Nullable
+    private GpuQuery query;
 
     public static GlTimer getInstance() {
         return GlTimer.InstanceHolder.INSTANCE;
     }
 
     public boolean isRunning() {
-        return this.queryId != 0;
+        return this.query != null;
     }
 
     public void beginProfile() {
         RenderSystem.assertOnRenderThread();
-        if (this.queryId != 0) {
+        if (this.query != null) {
             throw new IllegalStateException("Current profile not ended");
         }
 
-        this.queryId = GL32C.glGenQueries();
-        GL32C.glBeginQuery(GL33.GL_TIME_ELAPSED, this.queryId);
+        this.encoder = RenderSystem.getDevice().createCommandEncoder();
+        this.query = this.encoder.timerQueryBegin();
     }
 
     public GlTimer.Query endProfile() {
         RenderSystem.assertOnRenderThread();
-        if (this.queryId == 0) {
+        if (this.query != null && this.encoder != null) {
+            this.encoder.timerQueryEnd(this.query);
+            GlTimer.Query query = new GlTimer.Query(this.query);
+            this.query = null;
+            this.encoder = null;
+            return query;
+        } else {
             throw new IllegalStateException("endProfile called before beginProfile");
         }
-
-        GL32C.glEndQuery(GL33.GL_TIME_ELAPSED);
-        GlTimer.Query query = new GlTimer.Query(this.queryId);
-        this.queryId = 0;
-        return query;
     }
 
     @Environment(EnvType.CLIENT)
@@ -58,18 +62,18 @@ public class GlTimer {
     public static class Query {
         private static final long MISSING = 0L;
         private static final long CLOSED = -1L;
-        private final int queryId;
-        private long result;
+        private final GpuQuery query;
+        private long result = 0L;
 
-        Query(int queryId) {
-            this.queryId = queryId;
+        Query(GpuQuery query) {
+            this.query = query;
         }
 
         public void close() {
             RenderSystem.assertOnRenderThread();
             if (this.result == 0L) {
                 this.result = -1L;
-                GL32C.glDeleteQueries(this.queryId);
+                this.query.close();
             }
         }
 
@@ -77,20 +81,26 @@ public class GlTimer {
             RenderSystem.assertOnRenderThread();
             if (this.result != 0L) {
                 return true;
-            } else if (1 == GL32C.glGetQueryObjecti(this.queryId, GL15.GL_QUERY_RESULT_AVAILABLE)) {
-                this.result = ARBTimerQuery.glGetQueryObjecti64(this.queryId, GL15.GL_QUERY_RESULT);
-                GL32C.glDeleteQueries(this.queryId);
-                return true;
             } else {
-                return false;
+                OptionalLong optionalLong = this.query.getValue();
+                if (optionalLong.isPresent()) {
+                    this.result = optionalLong.getAsLong();
+                    this.query.close();
+                    return true;
+                } else {
+                    return false;
+                }
             }
         }
 
         public long queryResult() {
             RenderSystem.assertOnRenderThread();
             if (this.result == 0L) {
-                this.result = ARBTimerQuery.glGetQueryObjecti64(this.queryId, GL15.GL_QUERY_RESULT);
-                GL32C.glDeleteQueries(this.queryId);
+                OptionalLong optionalLong = this.query.getValue();
+                if (optionalLong.isPresent()) {
+                    this.result = optionalLong.getAsLong();
+                    this.query.close();
+                }
             }
 
             return this.result;

@@ -515,12 +515,12 @@ public class ClientPlayerInteractionManager {
         player.stopUsingItem();
     }
 
-    public void method_75407(PiercingWeaponComponent piercingWeaponComponent) {
+    public void attackWithPiercingWeapon(PiercingWeaponComponent piercingWeaponComponent) {
         this.syncSelectedSlot();
+        this.networkHandler.sendPacket(new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.STAB, BlockPos.ORIGIN, Direction.DOWN));
         this.client.player.beforePlayerAttack();
         this.client.player.onAttack();
         piercingWeaponComponent.playSound(this.client.player);
-        this.networkHandler.sendPacket(new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.STAB, BlockPos.ORIGIN, Direction.DOWN));
     }
 
     public boolean hasExperienceBar() {

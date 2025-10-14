@@ -7,12 +7,15 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.WoodType;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.Alignment;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.gl.RenderPipelines;
@@ -35,6 +38,7 @@ import net.minecraft.client.gui.tooltip.HoveredTooltipPositioner;
 import net.minecraft.client.gui.tooltip.TooltipBackgroundRenderer;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.client.gui.tooltip.TooltipPositioner;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.MapRenderState;
@@ -87,27 +91,35 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class DrawContext {
     private static final int BACKGROUND_MARGIN = 2;
-    private final MinecraftClient client;
+    final MinecraftClient client;
     private final Matrix3x2fStack matrices;
     private final DrawContext.ScissorStack scissorStack = new DrawContext.ScissorStack();
     private final SpriteHolder spriteHolder;
     private final SpriteAtlasTexture spriteAtlasTexture;
-    private final GuiRenderState state;
+    final GuiRenderState state;
     private Cursor cursor = Cursor.DEFAULT;
+    final int mouseX;
+    final int mouseY;
     @Nullable
     private Runnable tooltipDrawer;
+    @Nullable
+    Style hoverStyle;
+    @Nullable
+    Style clickStyle;
 
-    private DrawContext(MinecraftClient client, Matrix3x2fStack matrices, GuiRenderState state) {
+    private DrawContext(MinecraftClient client, Matrix3x2fStack matrices, GuiRenderState state, int mouseX, int mouseY) {
         this.client = client;
         this.matrices = matrices;
+        this.mouseX = mouseX;
+        this.mouseY = mouseY;
         AtlasManager atlasManager = client.getAtlasManager();
         this.spriteHolder = atlasManager;
         this.spriteAtlasTexture = atlasManager.getAtlasTexture(Atlases.GUI);
         this.state = state;
     }
 
-    public DrawContext(MinecraftClient client, GuiRenderState state) {
-        this(client, new Matrix3x2fStack(16), state);
+    public DrawContext(MinecraftClient client, GuiRenderState state, int mouseX, int mouseY) {
+        this(client, new Matrix3x2fStack(16), state, mouseX, mouseY);
     }
 
     public void setCursor(Cursor cursor) {
@@ -208,8 +220,8 @@ public class DrawContext {
             );
     }
 
-    public void drawSelection(int x1, int y1, int x2, int y2, boolean bl) {
-        if (bl) {
+    public void drawSelection(int x1, int y1, int x2, int y2, boolean invert) {
+        if (invert) {
             this.fill(RenderPipelines.GUI_INVERT, x1, y1, x2, y2, Colors.WHITE);
         }
 
@@ -246,7 +258,11 @@ public class DrawContext {
     public void drawText(TextRenderer textRenderer, OrderedText text, int x, int y, int color, boolean shadow) {
         if (ColorHelper.getAlpha(color) != 0) {
             this.state
-                .addText(new TextGuiElementRenderState(textRenderer, text, new Matrix3x2f(this.matrices), x, y, color, 0, shadow, this.scissorStack.peekLast()));
+                .addText(
+                    new TextGuiElementRenderState(
+                        textRenderer, text, new Matrix3x2f(this.matrices), x, y, color, 0, shadow, false, this.scissorStack.peekLast()
+                    )
+                );
         }
     }
 
@@ -279,11 +295,11 @@ public class DrawContext {
         this.drawText(textRenderer, text, x, y, color, true);
     }
 
-    public void drawStrokedRectangle(int i, int y, int j, int k, int l) {
-        this.fill(i, y, i + j, y + 1, l);
-        this.fill(i, y + k - 1, i + j, y + k, l);
-        this.fill(i, y + 1, i + 1, y + k - 1, l);
-        this.fill(i + j - 1, y + 1, i + j, y + k - 1, l);
+    public void drawStrokedRectangle(int x, int y, int width, int height, int color) {
+        this.fill(x, y, x + width, y + 1, color);
+        this.fill(x, y + height - 1, x + width, y + height, color);
+        this.fill(x, y + 1, x + 1, y + height - 1, color);
+        this.fill(x + width - 1, y + 1, x + width, y + height - 1, color);
     }
 
     public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
@@ -291,7 +307,7 @@ public class DrawContext {
     }
 
     public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, float alpha) {
-        this.drawGuiTexture(pipeline, sprite, x, y, width, height, ColorHelper.withAlpha(alpha, Colors.WHITE));
+        this.drawGuiTexture(pipeline, sprite, x, y, width, height, ColorHelper.getWhite(alpha));
     }
 
     private static Scaling getScaling(Sprite sprite) {
@@ -558,7 +574,7 @@ public class DrawContext {
                 this.drawTiledTexturedQuad(
                     pipeline,
                     gpuTextureView,
-                    abstractTexture.method_75484(),
+                    abstractTexture.getSampler(),
                     tileWidth,
                     tileHeight,
                     x,
@@ -665,27 +681,27 @@ public class DrawContext {
 
     private void drawTexturedQuad(RenderPipeline pipeline, Identifier sprite, int x1, int x2, int y1, int y2, float u1, float u2, float v1, float v2, int color) {
         AbstractTexture abstractTexture = this.client.getTextureManager().getTexture(sprite);
-        this.drawTexturedQuad(pipeline, abstractTexture.getGlTextureView(), abstractTexture.method_75484(), x1, y1, x2, y2, u1, u2, v1, v2, color);
+        this.drawTexturedQuad(pipeline, abstractTexture.getGlTextureView(), abstractTexture.getSampler(), x1, y1, x2, y2, u1, u2, v1, v2, color);
     }
 
     private void drawTexturedQuad(
-        RenderPipeline pipeline, GpuTextureView texture, GpuSampler gpuSampler, int i, int j, int k, int l, float f, float g, float h, float m, int n
+        RenderPipeline pipeline, GpuTextureView texture, GpuSampler sampler, int x1, int y1, int x2, int y2, float u1, float v1, float u2, float v2, int color
     ) {
         this.state
             .addSimpleElement(
                 new TexturedQuadGuiElementRenderState(
                     pipeline,
-                    TextureSetup.withoutGlTexture(texture, gpuSampler),
+                    TextureSetup.of(texture, sampler),
                     new Matrix3x2f(this.matrices),
-                    i,
-                    j,
-                    k,
-                    l,
-                    f,
-                    g,
-                    h,
-                    m,
-                    n,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    u1,
+                    v1,
+                    u2,
+                    v2,
+                    color,
                     this.scissorStack.peekLast()
                 )
             );
@@ -694,36 +710,36 @@ public class DrawContext {
     private void drawTiledTexturedQuad(
         RenderPipeline pipeline,
         GpuTextureView texture,
-        GpuSampler gpuSampler,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        int n,
-        float f,
-        float g,
-        float h,
-        float o,
-        int p
+        GpuSampler sampler,
+        int tileWidth,
+        int tileHeight,
+        int x0,
+        int y0,
+        int x1,
+        int y1,
+        float u0,
+        float v0,
+        float u1,
+        float v1,
+        int color
     ) {
         this.state
             .addSimpleElement(
                 new TiledTexturedQuadGuiElementRenderState(
                     pipeline,
-                    TextureSetup.withoutGlTexture(texture, gpuSampler),
+                    TextureSetup.of(texture, sampler),
                     new Matrix3x2f(this.matrices),
-                    i,
-                    j,
-                    k,
-                    l,
-                    m,
-                    n,
-                    f,
-                    g,
-                    h,
-                    o,
-                    p,
+                    tileWidth,
+                    tileHeight,
+                    x0,
+                    y0,
+                    x1,
+                    y1,
+                    u0,
+                    v0,
+                    u1,
+                    v1,
+                    color,
                     this.scissorStack.peekLast()
                 )
             );
@@ -892,6 +908,14 @@ public class DrawContext {
     }
 
     public void drawDeferredElements() {
+        if (this.hoverStyle != null) {
+            this.drawHoverEvent(this.client.textRenderer, this.hoverStyle, this.mouseX, this.mouseY);
+        }
+
+        if (this.clickStyle != null && this.clickStyle.getClickEvent() != null) {
+            this.setCursor(StandardCursors.POINTING_HAND);
+        }
+
         if (this.tooltipDrawer != null) {
             this.createNewRootLayer();
             this.tooltipDrawer.run();
@@ -927,24 +951,20 @@ public class DrawContext {
         }
     }
 
-    public void drawHoverEvent(TextRenderer textRenderer, @Nullable Style style, int x, int y) {
+    public void drawHoverEvent(TextRenderer textRenderer, @Nullable Style style, int mouseX, int mouseY) {
         if (style != null) {
-            if (style.getClickEvent() != null) {
-                this.setCursor(StandardCursors.POINTING_HAND);
-            }
-
             if (style.getHoverEvent() != null) {
                 switch (style.getHoverEvent()) {
                     case HoverEvent.ShowItem(ItemStack itemStack):
-                        this.drawItemTooltip(textRenderer, itemStack, x, y);
+                        this.drawItemTooltip(textRenderer, itemStack, mouseX, mouseY);
                         break;
                     case HoverEvent.ShowEntity(HoverEvent.EntityContent entityContent):
                         if (this.client.options.advancedItemTooltips) {
-                            this.drawTooltip(textRenderer, entityContent.asTooltip(), x, y);
+                            this.drawTooltip(textRenderer, entityContent.asTooltip(), mouseX, mouseY);
                         }
                         break;
                     case HoverEvent.ShowText(Text text):
-                        this.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(text, Math.max(this.getScaledWindowWidth() / 2, 200)), x, y);
+                        this.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(text, Math.max(this.getScaledWindowWidth() / 2, 200)), mouseX, mouseY);
                         break;
                     default:
                 }
@@ -957,7 +977,7 @@ public class DrawContext {
         TextureManager textureManager = minecraftClient.getTextureManager();
         AbstractTexture abstractTexture = textureManager.getTexture(mapState.texture);
         this.drawTexturedQuad(
-            RenderPipelines.GUI_TEXTURED, abstractTexture.getGlTextureView(), abstractTexture.method_75484(), 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1
+            RenderPipelines.GUI_TEXTURED, abstractTexture.getGlTextureView(), abstractTexture.getSampler(), 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1
         );
 
         for (MapRenderState.Decoration decoration : mapState.decorations) {
@@ -973,7 +993,7 @@ public class DrawContext {
                     this.drawTexturedQuad(
                         RenderPipelines.GUI_TEXTURED,
                         abstractTexture2.getGlTextureView(),
-                        abstractTexture2.method_75484(),
+                        abstractTexture2.getSampler(),
                         -1,
                         -1,
                         1,
@@ -1004,6 +1024,7 @@ public class DrawContext {
                                 0,
                                 -1,
                                 Integer.MIN_VALUE,
+                                false,
                                 false,
                                 this.scissorStack.peekLast()
                             )
@@ -1065,6 +1086,45 @@ public class DrawContext {
         return this.spriteHolder.getSprite(id);
     }
 
+    public TextConsumer getHoverListener(ClickableWidget widget, DrawContext.HoverType hoverType) {
+        return new DrawContext.TextConsumerImpl(this.getTransformationForCurrentState(widget.getAlpha()), hoverType, null);
+    }
+
+    public TextConsumer getTextConsumer() {
+        return this.getTextConsumer(DrawContext.HoverType.TOOLTIP_ONLY);
+    }
+
+    public TextConsumer getTextConsumer(DrawContext.HoverType hoverType) {
+        return this.getTextConsumer(hoverType, null);
+    }
+
+    public TextConsumer getTextConsumer(DrawContext.HoverType hoverType, @Nullable Consumer<Style> styleCallback) {
+        return new DrawContext.TextConsumerImpl(this.getTransformationForCurrentState(1.0F), hoverType, styleCallback);
+    }
+
+    private TextConsumer.Transformation getTransformationForCurrentState(float opacity) {
+        return new TextConsumer.Transformation(new Matrix3x2f(this.matrices), opacity, this.scissorStack.peekLast());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum HoverType {
+        NONE(false, false),
+        TOOLTIP_ONLY(true, false),
+        TOOLTIP_AND_CURSOR(true, true);
+
+        public final boolean tooltip;
+        public final boolean cursor;
+
+        HoverType(final boolean tooltip, final boolean cursor) {
+            this.tooltip = tooltip;
+            this.cursor = cursor;
+        }
+
+        public static DrawContext.HoverType fromTooltip(boolean tooltip) {
+            return tooltip ? TOOLTIP_ONLY : NONE;
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     static class ScissorStack {
         private final Deque<ScreenRect> stack = new ArrayDeque<>();
@@ -1098,6 +1158,76 @@ public class DrawContext {
 
         public boolean contains(int x, int y) {
             return this.stack.isEmpty() ? true : this.stack.peek().contains(x, y);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class TextConsumerImpl implements TextConsumer, Consumer<Style> {
+        private TextConsumer.Transformation transformation;
+        private final DrawContext.HoverType hoverType;
+        @Nullable
+        private final Consumer<Style> styleCallback;
+
+        TextConsumerImpl(final TextConsumer.Transformation transformation, final DrawContext.HoverType hoverType, @Nullable final Consumer<Style> styleCallback) {
+            this.transformation = transformation;
+            this.hoverType = hoverType;
+            this.styleCallback = styleCallback;
+        }
+
+        @Override
+        public TextConsumer.Transformation getTransformation() {
+            return this.transformation;
+        }
+
+        @Override
+        public void setTransformation(TextConsumer.Transformation transformation) {
+            this.transformation = transformation;
+        }
+
+        public void accept(Style style) {
+            if (this.hoverType.tooltip && style.getHoverEvent() != null) {
+                DrawContext.this.hoverStyle = style;
+            }
+
+            if (this.hoverType.cursor && style.getClickEvent() != null) {
+                DrawContext.this.clickStyle = style;
+            }
+
+            if (this.styleCallback != null) {
+                this.styleCallback.accept(style);
+            }
+        }
+
+        @Override
+        public void text(Alignment alignment, int x, int y, TextConsumer.Transformation transformation, OrderedText text) {
+            boolean bl = this.hoverType.cursor || this.hoverType.tooltip || this.styleCallback != null;
+            int i = alignment.getAdjustedX(x, DrawContext.this.client.textRenderer, text);
+            TextGuiElementRenderState textGuiElementRenderState = new TextGuiElementRenderState(
+                DrawContext.this.client.textRenderer,
+                text,
+                transformation.pose(),
+                i,
+                y,
+                ColorHelper.getWhite(transformation.opacity()),
+                0,
+                true,
+                bl,
+                transformation.scissor()
+            );
+            if (ColorHelper.channelFromFloat(transformation.opacity()) != 0) {
+                DrawContext.this.state.addText(textGuiElementRenderState);
+            }
+
+            if (bl) {
+                TextConsumer.handleHover(textGuiElementRenderState, DrawContext.this.mouseX, DrawContext.this.mouseY, this);
+            }
+        }
+
+        @Override
+        public void marqueedText(Text text, int x, int left, int right, int top, int bottom, TextConsumer.Transformation transformation) {
+            int i = DrawContext.this.client.textRenderer.getWidth(text);
+            int j = 9;
+            this.marqueedText(text, x, left, right, top, bottom, i, j, transformation);
         }
     }
 }

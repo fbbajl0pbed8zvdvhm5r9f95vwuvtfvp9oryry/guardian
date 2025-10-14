@@ -116,9 +116,9 @@ public class TextureUtil {
         return getDebugTexturePath(Path.of("."));
     }
 
-    public static void solidify(NativeImage nativeImage) {
-        int i = nativeImage.getWidth();
-        int j = nativeImage.getHeight();
+    public static void solidify(NativeImage image) {
+        int i = image.getWidth();
+        int j = image.getHeight();
         int[] is = new int[i * j];
         int[] js = new int[i * j];
         Arrays.fill(js, Integer.MAX_VALUE);
@@ -126,7 +126,7 @@ public class TextureUtil {
 
         for (int k = 0; k < i; k++) {
             for (int l = 0; l < j; l++) {
-                int m = nativeImage.getColorArgb(k, l);
+                int m = image.getColorArgb(k, l);
                 if (ColorHelper.getAlpha(m) != 0) {
                     int n = pack(k, l, i);
                     js[n] = 0;
@@ -155,26 +155,26 @@ public class TextureUtil {
 
         for (int u = 0; u < i; u++) {
             for (int v = 0; v < j; v++) {
-                int w = nativeImage.getColorArgb(u, v);
+                int w = image.getColorArgb(u, v);
                 if (ColorHelper.getAlpha(w) == 0) {
-                    nativeImage.setColorArgb(u, v, ColorHelper.withAlpha(0, is[pack(u, v, i)]));
+                    image.setColorArgb(u, v, ColorHelper.withAlpha(0, is[pack(u, v, i)]));
                 } else {
-                    nativeImage.setColorArgb(u, v, w);
+                    image.setColorArgb(u, v, w);
                 }
             }
         }
     }
 
-    private static int pack(int i, int j, int k) {
-        return i + j * k;
+    private static int pack(int x, int y, int width) {
+        return x + y * width;
     }
 
-    private static int x(int i, int j) {
-        return i % j;
+    private static int x(int packed, int width) {
+        return packed % width;
     }
 
-    private static int y(int i, int j) {
-        return i / j;
+    private static int y(int packed, int width) {
+        return packed / width;
     }
 }
 

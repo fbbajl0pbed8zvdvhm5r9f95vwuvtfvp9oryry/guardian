@@ -25,6 +25,7 @@ public record KineticWeaponComponent(
     float minReach,
     float maxReach,
     float hitboxMargin,
+    int contactCooldownTicks,
     int delayTicks,
     Optional<KineticWeaponComponent.Condition> dismountConditions,
     Optional<KineticWeaponComponent.Condition> knockbackConditions,
@@ -39,6 +40,7 @@ public record KineticWeaponComponent(
                 Codecs.NON_NEGATIVE_FLOAT.optionalFieldOf("min_reach", 0.0F).forGetter(KineticWeaponComponent::minReach),
                 Codecs.NON_NEGATIVE_FLOAT.optionalFieldOf("max_reach", 3.0F).forGetter(KineticWeaponComponent::maxReach),
                 Codecs.NON_NEGATIVE_FLOAT.optionalFieldOf("hitbox_margin", 0.3F).forGetter(KineticWeaponComponent::hitboxMargin),
+                Codecs.NON_NEGATIVE_INT.optionalFieldOf("contact_cooldown_ticks", 10).forGetter(KineticWeaponComponent::contactCooldownTicks),
                 Codecs.NON_NEGATIVE_INT.optionalFieldOf("delay_ticks", 0).forGetter(KineticWeaponComponent::delayTicks),
                 KineticWeaponComponent.Condition.CODEC.optionalFieldOf("dismount_conditions").forGetter(KineticWeaponComponent::dismountConditions),
                 KineticWeaponComponent.Condition.CODEC.optionalFieldOf("knockback_conditions").forGetter(KineticWeaponComponent::knockbackConditions),
@@ -57,6 +59,8 @@ public record KineticWeaponComponent(
         KineticWeaponComponent::maxReach,
         PacketCodecs.FLOAT,
         KineticWeaponComponent::hitboxMargin,
+        PacketCodecs.VAR_INT,
+        KineticWeaponComponent::contactCooldownTicks,
         PacketCodecs.VAR_INT,
         KineticWeaponComponent::delayTicks,
         KineticWeaponComponent.Condition.PACKET_CODEC.collect(PacketCodecs::optional),
@@ -119,13 +123,18 @@ public record KineticWeaponComponent(
                 user, g * this.minReach, g * this.maxReach, this.hitboxMargin, target -> PiercingWeaponComponent.canHit(user, target)
             )) {
                 Entity entity = entityHitResult.getEntity();
-                double e = vec3d.dotProduct(getAmplifiedMovement(entity));
-                double h = Math.max(0.0, d - e);
-                boolean bl2 = this.dismountConditions.isPresent() && this.dismountConditions.get().isSatisfied(i, d, h, f);
-                boolean bl3 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().isSatisfied(i, d, h, f);
-                boolean bl4 = this.damageConditions.isPresent() && this.damageConditions.get().isSatisfied(i, d, h, f);
+                boolean bl2 = user.isInPiercingCooldown(entity, this.contactCooldownTicks);
                 user.startPiercingCooldown(entity);
-                bl |= user.pierce(slot, entity, MathHelper.floor(h * this.damageMultiplier), bl4, bl3, bl2);
+                if (!bl2) {
+                    double e = vec3d.dotProduct(getAmplifiedMovement(entity));
+                    double h = Math.max(0.0, d - e);
+                    boolean bl3 = this.dismountConditions.isPresent() && this.dismountConditions.get().isSatisfied(i, d, h, f);
+                    boolean bl4 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().isSatisfied(i, d, h, f);
+                    boolean bl5 = this.damageConditions.isPresent() && this.damageConditions.get().isSatisfied(i, d, h, f);
+                    if (bl3 || bl4 || bl5) {
+                        bl |= user.pierce(slot, entity, MathHelper.floor(h * this.damageMultiplier), bl5, bl4, bl3);
+                    }
+                }
             }
 
             if (bl) {

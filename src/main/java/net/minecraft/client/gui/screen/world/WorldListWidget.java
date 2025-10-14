@@ -52,7 +52,9 @@ import net.minecraft.nbt.NbtCrashException;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -445,15 +447,15 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 string = string + " (" + WorldListWidget.DATE_FORMAT.format(Instant.ofEpochMilli(l)) + ")";
             }
 
-            Text text2 = Text.literal(string);
-            this.nameWidget = new TextWidget(text2, this.client.textRenderer).setTextColor(-8355712);
+            Text text2 = Text.literal(string).withColor(Colors.GRAY);
+            this.nameWidget = new TextWidget(text2, this.client.textRenderer);
             this.nameWidget.setMaxWidth(i);
             if (this.client.textRenderer.getWidth(string) > i) {
                 this.nameWidget.setTooltip(Tooltip.of(text2));
             }
 
-            Text text3 = summary.getDetails();
-            this.detailsWidget = new TextWidget(text3, this.client.textRenderer).setTextColor(-8355712);
+            Text text3 = Texts.withStyle(summary.getDetails(), Style.EMPTY.withColor(Colors.GRAY));
+            this.detailsWidget = new TextWidget(text3, this.client.textRenderer);
             this.detailsWidget.setMaxWidth(i);
             if (this.client.textRenderer.getWidth(text3) > i) {
                 this.detailsWidget.setTooltip(Tooltip.of(text3));

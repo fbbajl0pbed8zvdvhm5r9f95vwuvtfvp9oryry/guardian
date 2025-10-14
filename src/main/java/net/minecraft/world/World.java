@@ -64,6 +64,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profilers;
+import net.minecraft.world.attribute.WorldEnvironmentAttributeAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.block.ChainRestrictedNeighborUpdater;
@@ -122,6 +123,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
     private final DynamicRegistryManager registryManager;
     private final DamageSources damageSources;
     private final PalettesFactory palettesFactory;
+    private final WorldEnvironmentAttributeAccess environmentAttributes;
     private long tickOrder;
 
     protected World(
@@ -136,7 +138,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
     ) {
         this.properties = properties;
         this.dimensionEntry = dimensionEntry;
-        DimensionType dimensionType = dimensionEntry.value();
         this.registryKey = registryRef;
         this.isClient = isClient;
         this.thread = Thread.currentThread();
@@ -146,6 +147,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         this.registryManager = registryManager;
         this.palettesFactory = PalettesFactory.fromRegistryManager(registryManager);
         this.damageSources = new DamageSources(registryManager);
+        this.environmentAttributes = new WorldEnvironmentAttributeAccess(dimensionEntry, registryManager, this.biomeAccess);
     }
 
     @Override
@@ -1165,10 +1167,10 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     public abstract RecipeManager getRecipeManager();
 
-    public BlockPos getRandomPosInChunk(int x, int y, int z, int i) {
+    public BlockPos getRandomPosInChunk(int x, int y, int z, int yMask) {
         this.lcgBlockSeed = this.lcgBlockSeed * 3 + 1013904223;
-        int j = this.lcgBlockSeed >> 2;
-        return new BlockPos(x + (j & 15), y + (j >> 16 & i), z + (j >> 8 & 15));
+        int i = this.lcgBlockSeed >> 2;
+        return new BlockPos(x + (i & 15), y + (i >> 16 & yMask), z + (i >> 8 & 15));
     }
 
     public boolean isSavingDisabled() {
@@ -1207,6 +1209,10 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     public DamageSources getDamageSources() {
         return this.damageSources;
+    }
+
+    public WorldEnvironmentAttributeAccess getEnvironmentAttributes() {
+        return this.environmentAttributes;
     }
 
     public abstract BrewingRecipeRegistry getBrewingRecipeRegistry();

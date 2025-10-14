@@ -6,18 +6,19 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.text.OrderedText;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 
 @Environment(EnvType.CLIENT)
 public final class TextGuiElementRenderState implements GuiElementRenderState {
     public final TextRenderer textRenderer;
     public final OrderedText orderedText;
-    public final Matrix3x2f matrix;
+    public final Matrix3x2fc matrix;
     public final int x;
     public final int y;
     public final int color;
     public final int backgroundColor;
     public final boolean shadow;
+    final boolean trackEmpty;
     @Nullable
     public final ScreenRect clipBounds;
     @Nullable
@@ -28,12 +29,13 @@ public final class TextGuiElementRenderState implements GuiElementRenderState {
     public TextGuiElementRenderState(
         TextRenderer textRenderer,
         OrderedText orderedText,
-        Matrix3x2f matrix,
+        Matrix3x2fc matrix,
         int x,
         int y,
         int color,
         int backgroundColor,
         boolean shadow,
+        boolean trackEmpty,
         @Nullable ScreenRect clipBounds
     ) {
         this.textRenderer = textRenderer;
@@ -44,12 +46,13 @@ public final class TextGuiElementRenderState implements GuiElementRenderState {
         this.color = color;
         this.backgroundColor = backgroundColor;
         this.shadow = shadow;
+        this.trackEmpty = trackEmpty;
         this.clipBounds = clipBounds;
     }
 
     public TextRenderer.GlyphDrawable prepare() {
         if (this.preparation == null) {
-            this.preparation = this.textRenderer.prepare(this.orderedText, this.x, this.y, this.color, this.shadow, this.backgroundColor);
+            this.preparation = this.textRenderer.prepare(this.orderedText, this.x, this.y, this.color, this.shadow, this.trackEmpty, this.backgroundColor);
             ScreenRect screenRect = this.preparation.getScreenRect();
             if (screenRect != null) {
                 screenRect = screenRect.transformEachVertex(this.matrix);

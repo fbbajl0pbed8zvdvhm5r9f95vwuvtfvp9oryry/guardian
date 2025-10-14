@@ -216,7 +216,7 @@ public class IntegratedServer extends MinecraftServer {
             this.forcedGameMode = gameMode;
             this.getPlayerManager().setCheatsAllowed(cheatsAllowed);
             PermissionPredicate permissionPredicate = this.getPermissionLevel(this.client.player.getPlayerConfigEntry());
-            this.client.player.method_75411(permissionPredicate);
+            this.client.player.setPermissions(permissionPredicate);
 
             for (ServerPlayerEntity serverPlayerEntity : this.getPlayerManager().getPlayerList()) {
                 this.getCommandManager().sendCommandTree(serverPlayerEntity);

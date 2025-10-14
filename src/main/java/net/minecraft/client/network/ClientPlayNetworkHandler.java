@@ -347,9 +347,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private static final Text CONFIRM_SUGGEST_COMMAND_TEXT = Text.translatable("multiplayer.confirm_command.suggest_command");
     private static final int ACKNOWLEDGMENT_BATCH_SIZE = 64;
     public static final int field_54852 = 64;
-    private static final Permission field_63565 = Permission.Atom.ofVanilla("client/commands/restricted");
-    static final PermissionCheck field_63566 = new PermissionCheck.Require(field_63565);
-    private static final PermissionPredicate field_63567 = permission -> permission.equals(field_63565);
+    private static final Permission RESTRICTED_PERMISSION = Permission.Atom.ofVanilla("client/commands/restricted");
+    static final PermissionCheck RESTRICTED_PERMISSION_CHECK = new PermissionCheck.Require(RESTRICTED_PERMISSION);
+    private static final PermissionPredicate RESTRICTED_PERMISSION_PREDICATE = permission -> permission.equals(RESTRICTED_PERMISSION);
     private static final CommandTreeS2CPacket.NodeFactory<ClientCommandSource> COMMAND_NODE_FACTORY = new CommandTreeS2CPacket.NodeFactory<ClientCommandSource>() {
         @Override
         public ArgumentBuilder<ClientCommandSource, ?> literal(String name) {
@@ -373,7 +373,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             }
 
             if (requireTrusted) {
-                arg.requires(CommandManager.requirePermissionLevel(ClientPlayNetworkHandler.field_63566));
+                arg.requires(CommandManager.requirePermissionLevel(ClientPlayNetworkHandler.RESTRICTED_PERMISSION_CHECK));
             }
 
             return arg;
@@ -440,7 +440,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             ClientPlayerEntity clientPlayerEntity = client.player;
             return clientPlayerEntity != null && clientPlayerEntity.getPermissions().hasPermission(permission);
         };
-        this.commandSource = new ClientCommandSource(this, client, permissionPredicate.or(field_63567));
+        this.commandSource = new ClientCommandSource(this, client, permissionPredicate.or(RESTRICTED_PERMISSION_PREDICATE));
         this.restrictedCommandSource = new ClientCommandSource(this, client, PermissionPredicate.NONE);
         this.pingMeasurer = new PingMeasurer(this, client.getDebugHud().getPingLog());
         this.debugSubscriptionManager = new ClientDebugSubscriptionManager(this, client.getDebugHud());
@@ -1840,7 +1840,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         Entity entity = this.world.getEntityById(packet.playerId());
         if (entity == this.client.player) {
             if (this.client.player.showsDeathScreen()) {
-                this.client.setScreen(new DeathScreen(packet.message(), this.world.getLevelProperties().isHardcore()));
+                this.client.setScreen(new DeathScreen(packet.message(), this.world.getLevelProperties().isHardcore(), this.client.player));
             } else {
                 this.client.player.requestRespawn();
             }

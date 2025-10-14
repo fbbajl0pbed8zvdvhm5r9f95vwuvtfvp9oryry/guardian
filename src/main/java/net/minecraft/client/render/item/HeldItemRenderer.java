@@ -347,14 +347,14 @@ public class HeldItemRenderer {
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((player.getYaw(tickProgress) - i) * 0.1F));
         if (handRenderType.renderMainHand) {
             float j = hand == Hand.MAIN_HAND ? f : 0.0F;
-            float k = this.itemModelManager.method_75483(this.mainHand)
+            float k = this.itemModelManager.getSwapAnimationScale(this.mainHand)
                 * (1.0F - MathHelper.lerp(tickProgress, this.lastEquipProgressMainHand, this.equipProgressMainHand));
             this.renderFirstPersonItem(player, tickProgress, g, Hand.MAIN_HAND, j, this.mainHand, k, matrices, orderedRenderCommandQueue, light);
         }
 
         if (handRenderType.renderOffHand) {
             float l = hand == Hand.OFF_HAND ? f : 0.0F;
-            float m = this.itemModelManager.method_75483(this.offHand)
+            float m = this.itemModelManager.getSwapAnimationScale(this.offHand)
                 * (1.0F - MathHelper.lerp(tickProgress, this.lastEquipProgressOffHand, this.equipProgressOffHand));
             this.renderFirstPersonItem(player, tickProgress, g, Hand.OFF_HAND, l, this.offHand, m, matrices, orderedRenderCommandQueue, light);
         }

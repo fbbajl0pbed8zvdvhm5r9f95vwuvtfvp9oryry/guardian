@@ -4,7 +4,9 @@ import com.google.common.collect.ImmutableList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.screen.ScreenTexts;
@@ -59,8 +61,9 @@ public class GraphicsWarningScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
+        TextConsumer textConsumer = context.getTextConsumer();
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, this.linesY - 9 * 2, Colors.WHITE);
-        this.lines.draw(context, MultilineText.Alignment.CENTER, this.width / 2, this.linesY, 9, true, -1);
+        this.lines.draw(Alignment.CENTER, this.width / 2, this.linesY, 9, textConsumer);
     }
 
     @Override

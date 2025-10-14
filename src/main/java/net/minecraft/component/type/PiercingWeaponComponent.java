@@ -13,7 +13,6 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Hand;
 import net.minecraft.util.dynamic.Codecs;
@@ -77,18 +76,16 @@ public record PiercingWeaponComponent(
     public static boolean canHit(Entity attacker, Entity target) {
         if (!target.canBeHitByProjectile()) {
             return false;
-        } else if (target instanceof PlayerEntity playerEntity
-            && attacker instanceof PlayerEntity playerEntity2
-            && !playerEntity2.shouldDamagePlayer(playerEntity)) {
-            return false;
         } else {
-            return attacker instanceof LivingEntity livingEntity && livingEntity.isInPiercingCooldown(target)
+            return target instanceof PlayerEntity playerEntity
+                    && attacker instanceof PlayerEntity playerEntity2
+                    && !playerEntity2.shouldDamagePlayer(playerEntity)
                 ? false
                 : !attacker.isConnectedThroughVehicle(target);
         }
     }
 
-    public void stab(ServerPlayerEntity attacker, EquipmentSlot slot) {
+    public void stab(LivingEntity attacker, EquipmentSlot slot) {
         float f = (float)attacker.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
         boolean bl = false;
 

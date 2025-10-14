@@ -28,7 +28,7 @@ public abstract class ReloadableTexture extends AbstractTexture {
         boolean bl2 = textureContents.blur();
         AddressMode addressMode = bl ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT;
         FilterMode filterMode = bl2 ? FilterMode.LINEAR : FilterMode.NEAREST;
-        this.field_63613 = RenderSystem.getSamplerCache().get(addressMode, addressMode, filterMode, filterMode);
+        this.sampler = RenderSystem.getSamplerCache().get(addressMode, addressMode, filterMode, filterMode);
 
         try (NativeImage nativeImage = textureContents.image()) {
             this.load(nativeImage);

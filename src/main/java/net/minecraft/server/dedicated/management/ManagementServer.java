@@ -45,8 +45,8 @@ public class ManagementServer {
         this.eventLoopGroup = new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Management server IO #%d").setDaemon(true).build());
     }
 
-    public ManagementServer(HostAndPort adress, BearerAuthenticationHandler authHandler, NioEventLoopGroup eventLoopGroup) {
-        this.address = adress;
+    public ManagementServer(HostAndPort address, BearerAuthenticationHandler authHandler, NioEventLoopGroup eventLoopGroup) {
+        this.address = address;
         this.authHandler = authHandler;
         this.eventLoopGroup = eventLoopGroup;
     }

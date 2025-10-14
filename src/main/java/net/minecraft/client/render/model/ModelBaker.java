@@ -188,7 +188,7 @@ public class ModelBaker {
             boolean bl = model.getAmbientOcclusion();
             boolean bl2 = model.getGuiLight().isSide();
             ModelTransformation modelTransformation = model.getTransformations();
-            BakedGeometry bakedGeometry = model.bakeGeometry(modelTextures, baker, ModelRotation.field_63619);
+            BakedGeometry bakedGeometry = model.bakeGeometry(modelTextures, baker, ModelRotation.IDENTITY);
             Sprite sprite = model.getParticleTexture(modelTextures, baker);
             BlockStateModel blockStateModel = new SimpleBlockStateModel(new GeometryBakedModel(bakedGeometry, bl, sprite));
             ItemModel itemModel = new MissingItemModel(bakedGeometry.getAllQuads(), new ModelSettings(bl2, sprite, modelTransformation));

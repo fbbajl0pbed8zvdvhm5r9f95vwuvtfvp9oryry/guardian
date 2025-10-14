@@ -535,7 +535,7 @@ public class StatsScreen extends Screen {
                 }
 
                 @Override
-                public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+                public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
                     Identifier identifier = this.textures.get(this.isInteractable(), this.isSelected());
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, this.getX(), this.getY(), this.width, this.height);

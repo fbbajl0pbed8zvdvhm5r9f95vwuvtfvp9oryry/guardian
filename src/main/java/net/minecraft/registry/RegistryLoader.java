@@ -134,7 +134,7 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.COW_VARIANT, CowVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.CHICKEN_VARIANT, ChickenVariant.NETWORK_CODEC, true),
         new RegistryLoader.Entry<>(RegistryKeys.PAINTING_VARIANT, PaintingVariant.CODEC, true),
-        new RegistryLoader.Entry<>(RegistryKeys.DIMENSION_TYPE, DimensionType.CODEC),
+        new RegistryLoader.Entry<>(RegistryKeys.DIMENSION_TYPE, DimensionType.NETWORK_CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.DAMAGE_TYPE, DamageType.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.BANNER_PATTERN, BannerPattern.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.ENCHANTMENT, Enchantment.CODEC),

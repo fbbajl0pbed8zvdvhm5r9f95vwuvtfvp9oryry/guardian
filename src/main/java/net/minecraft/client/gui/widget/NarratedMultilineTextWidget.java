@@ -2,7 +2,6 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_8019$class_12141;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
@@ -16,21 +15,26 @@ import net.minecraft.util.math.ColorHelper;
 public class NarratedMultilineTextWidget extends MultilineTextWidget {
     public static final int DEFAULT_MARGIN = 4;
     private final int margin;
-    private final int field_63507;
+    private final int customWidth;
     private final boolean alwaysShowBorders;
     private final NarratedMultilineTextWidget.BackgroundRendering backgroundRendering;
 
     NarratedMultilineTextWidget(
-        Text text, TextRenderer textRenderer, int i, int j, NarratedMultilineTextWidget.BackgroundRendering backgroundRendering, boolean bl
+        Text text,
+        TextRenderer textRenderer,
+        int margin,
+        int customWidth,
+        NarratedMultilineTextWidget.BackgroundRendering backgroundRendering,
+        boolean alwaysShowBorders
     ) {
         super(text, textRenderer);
         this.active = true;
-        this.margin = i;
-        this.field_63507 = j;
-        this.alwaysShowBorders = bl;
+        this.margin = margin;
+        this.customWidth = customWidth;
+        this.alwaysShowBorders = alwaysShowBorders;
         this.backgroundRendering = backgroundRendering;
-        this.method_75357();
-        this.method_75358();
+        this.updateWidth();
+        this.updateHeight();
         this.setCentered(true);
     }
 
@@ -41,14 +45,14 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
 
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        int i = ColorHelper.withAlpha(this.alpha, this.alwaysShowBorders ? (this.isFocused() ? Colors.WHITE : Colors.LIGHT_GRAY) : Colors.WHITE);
+        int i = this.alwaysShowBorders && !this.isFocused() ? ColorHelper.withAlpha(this.alpha, Colors.LIGHT_GRAY) : ColorHelper.getWhite(this.alpha);
         switch (this.backgroundRendering) {
             case ALWAYS:
-                context.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ColorHelper.withAlpha(this.alpha, Colors.BLACK));
+                context.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ColorHelper.toAlpha(this.alpha));
                 break;
             case ON_FOCUS:
                 if (this.isFocused()) {
-                    context.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ColorHelper.withAlpha(this.alpha, Colors.BLACK));
+                    context.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ColorHelper.toAlpha(this.alpha));
                 }
             case NEVER:
         }
@@ -61,13 +65,13 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
     }
 
     @Override
-    protected int method_75354() {
+    protected int getTextX() {
         return this.getX() + this.margin;
     }
 
     @Override
-    protected int method_75355() {
-        return super.method_75355() + this.margin;
+    protected int getTextY() {
+        return super.getTextY() + this.margin;
     }
 
     @Override
@@ -85,20 +89,20 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
         return this.height;
     }
 
-    public int method_75356() {
+    public int getMArgin() {
         return this.margin;
     }
 
-    public void method_75357() {
-        if (this.field_63507 != -1) {
-            this.setWidth(this.field_63507);
-            this.setMaxWidth(this.field_63507);
+    public void updateWidth() {
+        if (this.customWidth != -1) {
+            this.setWidth(this.customWidth);
+            this.setMaxWidth(this.customWidth);
         } else {
             this.setWidth(this.getTextRenderer().getWidth(this.getMessage()) + this.margin * 2);
         }
     }
 
-    public void method_75358() {
+    public void updateHeight() {
         int i = 9 * this.getTextRenderer().wrapLines(this.getMessage(), super.getWidth()).size();
         this.setHeight(i + this.margin * 2);
     }
@@ -107,26 +111,26 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
     public void setMessage(Text message) {
         this.message = message;
         int i;
-        if (this.field_63507 != -1) {
-            i = this.field_63507;
+        if (this.customWidth != -1) {
+            i = this.customWidth;
         } else {
             i = this.getTextRenderer().getWidth(message) + this.margin * 2;
         }
 
         this.setWidth(i);
-        this.method_75358();
+        this.updateHeight();
     }
 
     @Override
     public void playDownSound(SoundManager soundManager) {
     }
 
-    public static class_8019$class_12141 method_75352(Text text, TextRenderer textRenderer) {
-        return new class_8019$class_12141(text, textRenderer);
+    public static NarratedMultilineTextWidget.Builder builder(Text text, TextRenderer textRenderer) {
+        return new NarratedMultilineTextWidget.Builder(text, textRenderer);
     }
 
-    public static class_8019$class_12141 method_75353(Text text, TextRenderer textRenderer, int i) {
-        return new class_8019$class_12141(text, textRenderer, i);
+    public static NarratedMultilineTextWidget.Builder builder(Text text, TextRenderer textRenderer, int margin) {
+        return new NarratedMultilineTextWidget.Builder(text, textRenderer, margin);
     }
 
     @Environment(EnvType.CLIENT)
@@ -134,6 +138,52 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
         ALWAYS,
         ON_FOCUS,
         NEVER;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Builder {
+        private final Text text;
+        private final TextRenderer textRenderer;
+        private final int margin;
+        private int customWidth = -1;
+        private boolean alwaysShowBorders = true;
+        private NarratedMultilineTextWidget.BackgroundRendering backgroundRendering = NarratedMultilineTextWidget.BackgroundRendering.ALWAYS;
+
+        Builder(Text text, TextRenderer textRenderer) {
+            this(text, textRenderer, 4);
+        }
+
+        Builder(Text text, TextRenderer textRenderer, int margin) {
+            this.text = text;
+            this.textRenderer = textRenderer;
+            this.margin = margin;
+        }
+
+        public NarratedMultilineTextWidget.Builder width(int width) {
+            this.customWidth = width;
+            return this;
+        }
+
+        public NarratedMultilineTextWidget.Builder innerWidth(int width) {
+            this.customWidth = width + this.margin * 2;
+            return this;
+        }
+
+        public NarratedMultilineTextWidget.Builder alwaysShowBorders(boolean alwaysShowBorders) {
+            this.alwaysShowBorders = alwaysShowBorders;
+            return this;
+        }
+
+        public NarratedMultilineTextWidget.Builder backgroundRendering(NarratedMultilineTextWidget.BackgroundRendering backgroundRendering) {
+            this.backgroundRendering = backgroundRendering;
+            return this;
+        }
+
+        public NarratedMultilineTextWidget build() {
+            return new NarratedMultilineTextWidget(
+                this.text, this.textRenderer, this.margin, this.customWidth, this.backgroundRendering, this.alwaysShowBorders
+            );
+        }
     }
 }
 

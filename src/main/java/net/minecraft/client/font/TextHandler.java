@@ -17,7 +17,6 @@ import net.minecraft.text.Style;
 import net.minecraft.text.TextVisitFactory;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
-import org.apache.commons.lang3.mutable.MutableObject;
 
 @Environment(EnvType.CLIENT)
 public class TextHandler {
@@ -113,52 +112,6 @@ public class TextHandler {
             return true;
         });
         return text.substring(mutableInt.intValue());
-    }
-
-    public int getLimitedStringLength(String text, int maxWidth, Style style) {
-        TextHandler.WidthLimitingVisitor widthLimitingVisitor = new TextHandler.WidthLimitingVisitor(maxWidth);
-        TextVisitFactory.visitFormatted(text, style, widthLimitingVisitor);
-        return widthLimitingVisitor.getLength();
-    }
-
-    /**
-     * {@return the style at the {@code x} position in a text}
-     * 
-     * @param x the position in the text
-     */
-    @Nullable
-    public Style getStyleAt(StringVisitable text, int x) {
-        TextHandler.WidthLimitingVisitor widthLimitingVisitor = new TextHandler.WidthLimitingVisitor(x);
-        return text.<Style>visit(
-                (style, textx) -> TextVisitFactory.visitFormatted(textx, style, widthLimitingVisitor) ? Optional.empty() : Optional.of(style), Style.EMPTY
-            )
-            .orElse(null);
-    }
-
-    /**
-     * Gets the style at the {@code x} position in a text.
-     * 
-     * @return a style
-     * 
-     * @param x the position in the text
-     */
-    @Nullable
-    public Style getStyleAt(OrderedText text, int x) {
-        TextHandler.WidthLimitingVisitor widthLimitingVisitor = new TextHandler.WidthLimitingVisitor(x);
-        MutableObject<Style> mutableObject = new MutableObject<>();
-        text.accept((index, style, codePoint) -> {
-            if (!widthLimitingVisitor.accept(index, style, codePoint)) {
-                mutableObject.setValue(style);
-                return false;
-            } else {
-                return true;
-            }
-        });
-        return mutableObject.getValue();
-    }
-
-    public String limitString(String text, int maxWidth, Style style) {
-        return text.substring(0, this.getLimitedStringLength(text, maxWidth, style));
     }
 
     public StringVisitable trimToWidth(StringVisitable text, int width, Style style) {
@@ -265,12 +218,6 @@ public class TextHandler {
     public List<StringVisitable> wrapLines(StringVisitable text, int maxWidth, Style style) {
         List<StringVisitable> list = Lists.newArrayList();
         this.wrapLines(text, maxWidth, style, (textx, lastLineWrapped) -> list.add(textx));
-        return list;
-    }
-
-    public List<StringVisitable> wrapLines(StringVisitable text, int maxWidth, Style style, StringVisitable wrappedLinePrefix) {
-        List<StringVisitable> list = Lists.newArrayList();
-        this.wrapLines(text, maxWidth, style, (textx, lastLineWrapped) -> list.add(lastLineWrapped ? StringVisitable.concat(wrappedLinePrefix, textx) : textx));
         return list;
     }
 

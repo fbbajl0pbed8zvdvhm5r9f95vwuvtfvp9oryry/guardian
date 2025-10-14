@@ -3,12 +3,11 @@ package net.minecraft.client.gui.widget;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.tooltip.Tooltip;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 /**
@@ -25,12 +24,12 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
     TextIconButtonWidget(
         int width,
         int height,
-        Text message,
+        net.minecraft.text.Text message,
         int textureWidth,
         int textureHeight,
         ButtonTextures textures,
         ButtonWidget.PressAction onPress,
-        @Nullable Text tooltip,
+        @Nullable net.minecraft.text.Text tooltip,
         @Nullable ButtonWidget.NarrationSupplier narrationSupplier
     ) {
         super(0, 0, width, height, message, onPress, narrationSupplier == null ? DEFAULT_NARRATION_SUPPLIER : narrationSupplier);
@@ -43,13 +42,19 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         this.texture = textures;
     }
 
-    public static TextIconButtonWidget.Builder builder(Text text, ButtonWidget.PressAction onPress, boolean hideLabel) {
+    protected void drawIcon(DrawContext context, int x, int y) {
+        context.drawGuiTexture(
+            RenderPipelines.GUI_TEXTURED, this.texture.get(this.isInteractable(), this.isSelected()), x, y, this.textureWidth, this.textureHeight, this.alpha
+        );
+    }
+
+    public static TextIconButtonWidget.Builder builder(net.minecraft.text.Text text, ButtonWidget.PressAction onPress, boolean hideLabel) {
         return new TextIconButtonWidget.Builder(text, onPress, hideLabel);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Builder {
-        private final Text text;
+        private final net.minecraft.text.Text text;
         private final ButtonWidget.PressAction onPress;
         private final boolean hideText;
         private int width = 150;
@@ -59,11 +64,11 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         private int textureWidth;
         private int textureHeight;
         @Nullable
-        private Text tooltip;
+        private net.minecraft.text.Text tooltip;
         @Nullable
         private ButtonWidget.NarrationSupplier narrationSupplier;
 
-        public Builder(Text text, ButtonWidget.PressAction onPress, boolean hideText) {
+        public Builder(net.minecraft.text.Text text, ButtonWidget.PressAction onPress, boolean hideText) {
             this.text = text;
             this.onPress = onPress;
             this.hideText = hideText;
@@ -140,35 +145,23 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         protected IconOnly(
             int i,
             int j,
-            Text text,
+            net.minecraft.text.Text text,
             int k,
             int l,
             ButtonTextures buttonTextures,
             ButtonWidget.PressAction pressAction,
-            @Nullable Text text2,
+            @Nullable net.minecraft.text.Text text2,
             @Nullable ButtonWidget.NarrationSupplier narrationSupplier
         ) {
             super(i, j, text, k, l, buttonTextures, pressAction, text2, narrationSupplier);
         }
 
         @Override
-        public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-            super.renderWidget(context, mouseX, mouseY, deltaTicks);
+        public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+            this.drawButton(context);
             int i = this.getX() + this.getWidth() / 2 - this.textureWidth / 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
-            context.drawGuiTexture(
-                RenderPipelines.GUI_TEXTURED,
-                this.texture.get(this.isInteractable(), this.isSelected()),
-                i,
-                j,
-                this.textureWidth,
-                this.textureHeight,
-                this.alpha
-            );
-        }
-
-        @Override
-        public void drawMessage(DrawContext context, TextRenderer textRenderer, int color) {
+            this.drawIcon(context, i, j);
         }
     }
 
@@ -177,39 +170,28 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         protected WithText(
             int i,
             int j,
-            Text text,
+            net.minecraft.text.Text text,
             int k,
             int l,
             ButtonTextures buttonTextures,
             ButtonWidget.PressAction pressAction,
-            @Nullable Text text2,
+            @Nullable net.minecraft.text.Text text2,
             @Nullable ButtonWidget.NarrationSupplier narrationSupplier
         ) {
             super(i, j, text, k, l, buttonTextures, pressAction, text2, narrationSupplier);
         }
 
         @Override
-        public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-            super.renderWidget(context, mouseX, mouseY, deltaTicks);
-            int i = this.getX() + this.getWidth() - this.textureWidth - 2;
-            int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
-            context.drawGuiTexture(
-                RenderPipelines.GUI_TEXTURED,
-                this.texture.get(this.isInteractable(), this.isSelected()),
-                i,
-                j,
-                this.textureWidth,
-                this.textureHeight,
-                this.alpha
-            );
-        }
-
-        @Override
-        public void drawMessage(DrawContext context, TextRenderer textRenderer, int color) {
+        public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+            this.drawButton(context);
             int i = this.getX() + 2;
             int j = this.getX() + this.getWidth() - this.textureWidth - 4;
             int k = this.getX() + this.getWidth() / 2;
-            drawScrollableText(context, textRenderer, this.getMessage(), k, i, this.getY(), j, this.getY() + this.getHeight(), color);
+            TextConsumer textConsumer = context.getHoverListener(this, DrawContext.HoverType.NONE);
+            textConsumer.marqueedText(this.getMessage(), k, i, j, this.getY(), this.getY() + this.getHeight());
+            int l = this.getX() + this.getWidth() - this.textureWidth - 2;
+            int m = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
+            this.drawIcon(context, l, m);
         }
     }
 }

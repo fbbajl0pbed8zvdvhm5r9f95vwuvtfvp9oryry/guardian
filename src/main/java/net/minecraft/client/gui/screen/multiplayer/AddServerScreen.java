@@ -74,10 +74,10 @@ public class AddServerScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
+    public void resize(int width, int height) {
         String string = this.addressField.getText();
         String string2 = this.serverNameField.getText();
-        this.init(i, j);
+        this.init(width, height);
         this.addressField.setText(string);
         this.serverNameField.setText(string2);
     }

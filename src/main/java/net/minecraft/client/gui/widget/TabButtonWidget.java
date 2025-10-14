@@ -3,6 +3,7 @@ package net.minecraft.client.gui.widget;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -17,7 +18,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class TabButtonWidget extends ClickableWidget {
+public class TabButtonWidget extends ClickableWidget.InactivityIndicatingWidget {
     private static final ButtonTextures TAB_BUTTON_TEXTURES = new ButtonTextures(
         Identifier.ofVanilla("widget/tab_selected"),
         Identifier.ofVanilla("widget/tab"),
@@ -50,19 +51,19 @@ public class TabButtonWidget extends ClickableWidget {
             this.drawCurrentTabLine(context, textRenderer, i);
         }
 
-        this.drawMessage(context, textRenderer, i);
+        this.drawMessage(context.getHoverListener(this, DrawContext.HoverType.NONE));
     }
 
     protected void renderBackgroundTexture(DrawContext context, int left, int top, int right, int bottom) {
         Screen.renderBackgroundTexture(context, Screen.MENU_BACKGROUND_TEXTURE, left, top, 0.0F, 0.0F, right - left, bottom - top);
     }
 
-    public void drawMessage(DrawContext context, TextRenderer textRenderer, int color) {
+    private void drawMessage(TextConsumer textConsumer) {
         int i = this.getX() + 1;
         int j = this.getY() + (this.isCurrentTab() ? 0 : 3);
         int k = this.getX() + this.getWidth() - 1;
         int l = this.getY() + this.getHeight();
-        drawScrollableText(context, textRenderer, this.getMessage(), i, j, k, l, color);
+        textConsumer.text(this.getMessage(), i, k, j, l);
     }
 
     private void drawCurrentTabLine(DrawContext context, TextRenderer textRenderer, int color) {

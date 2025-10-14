@@ -13,7 +13,6 @@ public interface EnchantmentTags {
     TagKey<Enchantment> DAMAGE_EXCLUSIVE_SET = of("exclusive_set/damage");
     TagKey<Enchantment> MINING_EXCLUSIVE_SET = of("exclusive_set/mining");
     TagKey<Enchantment> RIPTIDE_EXCLUSIVE_SET = of("exclusive_set/riptide");
-    TagKey<Enchantment> LUNGE_EXCLUSIVE_SET = of("exclusive_set/lunge");
     TagKey<Enchantment> TRADEABLE = of("tradeable");
     TagKey<Enchantment> DOUBLE_TRADE_PRICE = of("double_trade_price");
     TagKey<Enchantment> IN_ENCHANTING_TABLE = of("in_enchanting_table");

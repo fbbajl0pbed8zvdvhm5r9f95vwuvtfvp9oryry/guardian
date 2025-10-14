@@ -119,6 +119,10 @@ import net.minecraft.util.math.floatprovider.FloatProviderType;
 import net.minecraft.util.math.intprovider.IntProviderType;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.village.VillagerType;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeType;
+import net.minecraft.world.attribute.EnvironmentAttributeTypes;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.BiomeSources;
 import net.minecraft.world.chunk.ChunkStatus;
@@ -300,7 +304,9 @@ public class Registries {
         RegistryKeys.RECIPE_BOOK_CATEGORY, RecipeBookCategories::registerAndGetDefault
     );
     public static final Registry<ChunkTicketType> TICKET_TYPE = create(RegistryKeys.TICKET_TYPE, registry -> ChunkTicketType.UNKNOWN);
-    public static final Registry<IncomingRpcMethod> INCOMING_RPC_METHOD = create(RegistryKeys.INCOMING_RPC_METHODS, IncomingRpcMethods::registerAndGetDefault);
+    public static final Registry<IncomingRpcMethod<?, ?>> INCOMING_RPC_METHOD = create(
+        RegistryKeys.INCOMING_RPC_METHODS, IncomingRpcMethods::registerAndGetDefault
+    );
     public static final Registry<OutgoingRpcMethod<?, ?>> OUTGOING_RPC_METHOD = create(
         RegistryKeys.OUTGOING_RPC_METHODS, registry -> OutgoingRpcMethods.SERVER_STARTED
     );
@@ -326,6 +332,12 @@ public class Registries {
     public static final Registry<MapCodec<? extends Permission>> PERMISSION_TYPE = create(RegistryKeys.PERMISSION_TYPE, Permissions::registerAndGetDefault);
     public static final Registry<MapCodec<? extends PermissionCheck>> PERMISSION_CHECK_TYPE = create(
         RegistryKeys.PERMISSION_CHECK_TYPE, PermissionChecks::registerAndGetDefault
+    );
+    public static final Registry<EnvironmentAttribute<?>> ENVIRONMENTAL_ATTRIBUTE = create(
+        RegistryKeys.ENVIRONMENT_ATTRIBUTE, EnvironmentAttributes::registerAndGetDefault
+    );
+    public static final Registry<EnvironmentAttributeType<?>> ATTRIBUTE_TYPE = create(
+        RegistryKeys.ATTRIBUTE_TYPE, EnvironmentAttributeTypes::registerAndGetDefault
     );
     public static final Registry<Consumer<TestContext>> TEST_FUNCTION = create(RegistryKeys.TEST_FUNCTION, BuiltinTestFunctions::registerAndGetDefault);
     public static final Registry<? extends Registry<?>> REGISTRIES = ROOT;

@@ -79,15 +79,14 @@ public class DialogBodyHandlers {
                     itemDialogBody.showTooltip()
                 );
                 directionalLayoutWidget.add(itemStackWidget);
-                NarratedMultilineTextWidget narratedMultilineTextWidget = NarratedMultilineTextWidget.method_75352(
-                        plainMessageDialogBody.contents(), dialogScreen.getTextRenderer()
-                    )
-                    .method_75360(plainMessageDialogBody.width())
-                    .method_75362(false)
-                    .method_75361(NarratedMultilineTextWidget.BackgroundRendering.NEVER)
-                    .method_75359();
-                narratedMultilineTextWidget.setStyleConfig(true, style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style));
-                directionalLayoutWidget.add(narratedMultilineTextWidget);
+                directionalLayoutWidget.add(
+                    NarratedMultilineTextWidget.builder(plainMessageDialogBody.contents(), dialogScreen.getTextRenderer())
+                        .width(plainMessageDialogBody.width())
+                        .alwaysShowBorders(false)
+                        .backgroundRendering(NarratedMultilineTextWidget.BackgroundRendering.NEVER)
+                        .build()
+                        .onClick(style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style))
+                );
                 return directionalLayoutWidget;
             } else {
                 return new ItemStackWidget(
@@ -108,15 +107,13 @@ public class DialogBodyHandlers {
     @Environment(EnvType.CLIENT)
     static class PlainMessageDialogBodyHandler implements DialogBodyHandler<PlainMessageDialogBody> {
         public Widget createWidget(DialogScreen<?> dialogScreen, PlainMessageDialogBody plainMessageDialogBody) {
-            NarratedMultilineTextWidget narratedMultilineTextWidget = NarratedMultilineTextWidget.method_75352(
-                    plainMessageDialogBody.contents(), dialogScreen.getTextRenderer()
-                )
-                .method_75360(plainMessageDialogBody.width())
-                .method_75362(false)
-                .method_75361(NarratedMultilineTextWidget.BackgroundRendering.NEVER)
-                .method_75359();
-            narratedMultilineTextWidget.setStyleConfig(true, style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style)).setCentered(true);
-            return narratedMultilineTextWidget;
+            return NarratedMultilineTextWidget.builder(plainMessageDialogBody.contents(), dialogScreen.getTextRenderer())
+                .width(plainMessageDialogBody.width())
+                .alwaysShowBorders(false)
+                .backgroundRendering(NarratedMultilineTextWidget.BackgroundRendering.NEVER)
+                .build()
+                .setCentered(true)
+                .onClick(style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style));
         }
     }
 }

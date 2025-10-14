@@ -125,6 +125,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_BABY_NAUTILUS_DEATH = register("entity.baby_nautilus.death");
     public static final SoundEvent ENTITY_BABY_NAUTILUS_EAT = register("entity.baby_nautilus.eat");
     public static final SoundEvent ENTITY_BABY_NAUTILUS_HURT = register("entity.baby_nautilus.hurt");
+    public static final SoundEvent ENTITY_NAUTILUS_RIDING = register("entity.nautilus.riding");
     public static final SoundEvent ENTITY_BABY_NAUTILUS_SWIM = register("entity.baby_nautilus.swim");
     public static final SoundEvent BLOCK_BAMBOO_BREAK = register("block.bamboo.break");
     public static final SoundEvent BLOCK_BAMBOO_FALL = register("block.bamboo.fall");

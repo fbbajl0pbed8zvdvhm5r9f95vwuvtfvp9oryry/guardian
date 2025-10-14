@@ -51,9 +51,7 @@ public class AccessibilityOnboardingScreen extends Screen {
     public void init() {
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addBody(DirectionalLayoutWidget.vertical());
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter().margin(4);
-        directionalLayoutWidget.add(
-            NarratedMultilineTextWidget.method_75352(this.title, this.textRenderer).method_75360(374).method_75359(), positioner -> positioner.margin(8)
-        );
+        directionalLayoutWidget.add(NarratedMultilineTextWidget.builder(this.title, this.textRenderer).width(374).build(), positioner -> positioner.margin(8));
         if (this.gameOptions.getNarrator().createWidget(this.gameOptions) instanceof CyclingButtonWidget cyclingButtonWidget) {
             this.narratorToggleButton = cyclingButtonWidget;
             this.narratorToggleButton.active = this.isNarratorUsable;

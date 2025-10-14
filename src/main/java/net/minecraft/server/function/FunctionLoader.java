@@ -24,12 +24,9 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloader;
-import net.minecraft.screen.ScreenTexts;
-import net.minecraft.server.command.CommandOutput;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Vec2f;
-import net.minecraft.util.math.Vec3d;
 import org.slf4j.Logger;
 
 /**
@@ -94,26 +91,22 @@ public class FunctionLoader implements ResourceReloader {
         CompletableFuture<Map<Identifier, CompletableFuture<CommandFunction<ServerCommandSource>>>> completableFuture2 = CompletableFuture.<Map<Identifier, Resource>>supplyAsync(
                 () -> FINDER.findResources(resourceManager), prepareExecutor
             )
-            .thenCompose(
-                functions -> {
-                    Map<Identifier, CompletableFuture<CommandFunction<ServerCommandSource>>> map = Maps.newHashMap();
-                    ServerCommandSource serverCommandSource = new ServerCommandSource(
-                        CommandOutput.DUMMY, Vec3d.ZERO, Vec2f.ZERO, null, this.permissions, "", ScreenTexts.EMPTY, null, null
-                    );
+            .thenCompose(functions -> {
+                Map<Identifier, CompletableFuture<CommandFunction<ServerCommandSource>>> map = Maps.newHashMap();
+                ServerCommandSource serverCommandSource = CommandManager.createSource(this.permissions);
 
-                    for (Entry<Identifier, Resource> entry : functions.entrySet()) {
-                        Identifier identifier = entry.getKey();
-                        Identifier identifier2 = FINDER.toResourceId(identifier);
-                        map.put(identifier2, CompletableFuture.supplyAsync(() -> {
-                            List<String> list = readLines(entry.getValue());
-                            return CommandFunction.create(identifier2, this.commandDispatcher, serverCommandSource, list);
-                        }, prepareExecutor));
-                    }
-
-                    CompletableFuture<?>[] completableFutures = map.values().toArray(new CompletableFuture[0]);
-                    return CompletableFuture.allOf(completableFutures).handle((unused, ex) -> map);
+                for (Entry<Identifier, Resource> entry : functions.entrySet()) {
+                    Identifier identifier = entry.getKey();
+                    Identifier identifier2 = FINDER.toResourceId(identifier);
+                    map.put(identifier2, CompletableFuture.supplyAsync(() -> {
+                        List<String> list = readLines(entry.getValue());
+                        return CommandFunction.create(identifier2, this.commandDispatcher, serverCommandSource, list);
+                    }, prepareExecutor));
                 }
-            );
+
+                CompletableFuture<?>[] completableFutures = map.values().toArray(new CompletableFuture[0]);
+                return CompletableFuture.allOf(completableFutures).handle((unused, ex) -> map);
+            });
         return completableFuture.thenCombine(completableFuture2, Pair::of)
             .thenCompose(reloadSynchronizer::whenPrepared)
             .thenAcceptAsync(

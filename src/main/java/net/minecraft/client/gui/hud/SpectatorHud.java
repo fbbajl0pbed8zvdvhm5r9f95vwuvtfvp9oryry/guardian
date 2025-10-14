@@ -11,7 +11,6 @@ import net.minecraft.client.gui.hud.spectator.SpectatorMenuCloseCallback;
 import net.minecraft.client.gui.hud.spectator.SpectatorMenuCommand;
 import net.minecraft.client.gui.hud.spectator.SpectatorMenuState;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
@@ -82,11 +81,7 @@ public class SpectatorHud implements SpectatorMenuCloseCallback {
             if (height > 0.0F && command.isEnabled()) {
                 Text text = this.client.options.hotbarKeys[slot].getBoundKeyLocalizedText();
                 context.drawTextWithShadow(
-                    this.client.textRenderer,
-                    text,
-                    x + 19 - 2 - this.client.textRenderer.getWidth(text),
-                    (int)y + 6 + 3,
-                    ColorHelper.withAlpha(height, Colors.WHITE)
+                    this.client.textRenderer, text, x + 19 - 2 - this.client.textRenderer.getWidth(text), (int)y + 6 + 3, ColorHelper.getWhite(height)
                 );
             }
         }
@@ -100,7 +95,7 @@ public class SpectatorHud implements SpectatorMenuCloseCallback {
             int i = this.client.textRenderer.getWidth(text);
             int j = (context.getScaledWindowWidth() - i) / 2;
             int k = context.getScaledWindowHeight() - 35;
-            context.drawTextWithBackground(this.client.textRenderer, text, j, k, i, ColorHelper.withAlpha(f, Colors.WHITE));
+            context.drawTextWithBackground(this.client.textRenderer, text, j, k, i, ColorHelper.getWhite(f));
         }
     }
 

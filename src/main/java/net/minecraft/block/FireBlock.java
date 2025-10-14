@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
 import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
@@ -23,6 +22,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.tick.ScheduledTickView;
 
 public class FireBlock extends AbstractFireBlock {
@@ -165,7 +165,7 @@ public class FireBlock extends AbstractFireBlock {
                         }
                     }
 
-                    boolean bl2 = world.getBiome(pos).isIn(BiomeTags.INCREASED_FIRE_BURNOUT);
+                    boolean bl2 = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, pos);
                     int k = bl2 ? -50 : 0;
                     this.trySpreadingFire(world, pos.east(), 300 + k, random, i);
                     this.trySpreadingFire(world, pos.west(), 300 + k, random, i);

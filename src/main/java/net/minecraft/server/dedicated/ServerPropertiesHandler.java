@@ -79,6 +79,7 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
     public final boolean managementServerTlsEnabled = this.parseBoolean("management-server-tls-enabled", true);
     public final String managementServerTlsKeystore = this.getString("management-server-tls-keystore", "");
     public final String managementServerKeystorePassword = this.getString("management-server-tls-keystore-password", "");
+    public final String managementServerAllowedOrigin = this.getString("management-server-allowed-origins", "");
     @Nullable
     public final Boolean announcePlayerAchievements = this.getDeprecatedBoolean("announce-player-achievements");
     public final boolean enableQuery = this.parseBoolean("enable-query", false);

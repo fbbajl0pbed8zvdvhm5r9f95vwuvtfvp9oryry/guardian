@@ -68,9 +68,7 @@ public class AdvancementWidget {
         int j = this.getProgressWidth();
         int k = 29 + i + j;
         this.description = Language.getInstance()
-            .reorder(
-                this.wrapDescription(Texts.setStyleIfAbsent(display.getDescription().copy(), Style.EMPTY.withColor(display.getFrame().getTitleFormat())), k)
-            );
+            .reorder(this.wrapDescription(Texts.withStyle(display.getDescription(), Style.EMPTY.withColor(display.getFrame().getTitleFormat())), k));
 
         for (OrderedText orderedText : this.description) {
             k = Math.max(k, client.textRenderer.getWidth(orderedText));

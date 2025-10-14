@@ -354,11 +354,23 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
 
     @Environment(EnvType.CLIENT)
     public enum WorldType {
-        NORMAL,
-        MINIGAME,
-        ADVENTUREMAP,
-        EXPERIENCE,
-        INSPIRATION;
+        NORMAL("normal"),
+        MINIGAME("minigame"),
+        ADVENTUREMAP("adventureMap"),
+        EXPERIENCE("experience"),
+        INSPIRATION("inspiration"),
+        UNKNOWN("unknown");
+
+        private static final String field_63823 = "mco.backup.entry.worldType.";
+        private final Text field_63824;
+
+        WorldType(final String string) {
+            this.field_63824 = Text.translatable("mco.backup.entry.worldType." + string);
+        }
+
+        public Text method_75753() {
+            return this.field_63824;
+        }
     }
 }
 

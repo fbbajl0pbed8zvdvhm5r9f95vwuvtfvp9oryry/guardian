@@ -29,6 +29,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 
 public abstract class LavaFluid extends FlowableFluid {
     public static final float MIN_HEIGHT_TO_REPLACE = 0.44444445F;
@@ -151,7 +152,7 @@ public abstract class LavaFluid extends FlowableFluid {
 
     @Override
     public int getMaxFlowDistance(WorldView world) {
-        return world.getDimension().ultrawarm() ? 4 : 2;
+        return shouldLavaFlowFaster(world) ? 4 : 2;
     }
 
     @Override
@@ -166,7 +167,7 @@ public abstract class LavaFluid extends FlowableFluid {
 
     @Override
     public int getLevelDecreasePerBlock(WorldView world) {
-        return world.getDimension().ultrawarm() ? 1 : 2;
+        return shouldLavaFlowFaster(world) ? 1 : 2;
     }
 
     @Override
@@ -176,7 +177,7 @@ public abstract class LavaFluid extends FlowableFluid {
 
     @Override
     public int getTickRate(WorldView world) {
-        return world.getDimension().ultrawarm() ? 10 : 30;
+        return shouldLavaFlowFaster(world) ? 10 : 30;
     }
 
     @Override
@@ -233,6 +234,10 @@ public abstract class LavaFluid extends FlowableFluid {
     @Override
     public Optional<SoundEvent> getBucketFillSound() {
         return Optional.of(SoundEvents.ITEM_BUCKET_FILL_LAVA);
+    }
+
+    private static boolean shouldLavaFlowFaster(WorldView world) {
+        return world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.FAST_LAVA_GAMEPLAY);
     }
 
     public static class Flowing extends LavaFluid {

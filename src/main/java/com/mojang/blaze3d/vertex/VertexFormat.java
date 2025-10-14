@@ -107,7 +107,7 @@ public class VertexFormat {
         return this.elementsMask * 31 + Arrays.hashCode(this.offsetsByElement);
     }
 
-    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer gpuBuffer, ByteBuffer data, @GpuBuffer.class_12113 int usage, Supplier<String> labelGetter) {
+    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer gpuBuffer, ByteBuffer data, @GpuBuffer.Usage int usage, Supplier<String> labelGetter) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (GpuDeviceInfo.get(gpuDevice).requiresRecreateOnUploadToBuffer()) {
             if (gpuBuffer != null) {

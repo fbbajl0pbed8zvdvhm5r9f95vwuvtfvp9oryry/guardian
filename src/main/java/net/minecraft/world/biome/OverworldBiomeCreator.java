@@ -1,14 +1,16 @@
 package net.minecraft.world.biome;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.registry.RegistryEntryLookup;
-import net.minecraft.sound.BiomeMoodSound;
-import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.MusicType;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.attribute.BackgroundMusic;
+import net.minecraft.world.attribute.EnvironmentAttributeMap;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.attribute.FloatModifier;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.ConfiguredCarver;
 import net.minecraft.world.gen.carver.ConfiguredCarvers;
@@ -20,71 +22,23 @@ import net.minecraft.world.gen.feature.VegetationPlacedFeatures;
 
 public class OverworldBiomeCreator {
     protected static final int DEFAULT_WATER_COLOR = 4159204;
-    protected static final int DEFAULT_WATER_FOG_COLOR = 329011;
-    private static final int DEFAULT_FOG_COLOR = 12638463;
     private static final int DEFAULT_DRY_FOLIAGE_COLOR = 8082228;
-    @Nullable
-    private static final MusicSound DEFAULT_MUSIC = null;
     public static final int SWAMP_SKELETON_WEIGHT = 70;
 
-    protected static int getSkyColor(float temperature) {
+    public static int getSkyColor(float temperature) {
         float f = temperature;
         f /= 3.0F;
         f = MathHelper.clamp(f, -1.0F, 1.0F);
-        return MathHelper.hsvToRgb(0.62222224F - f * 0.05F, 0.5F + f * 0.1F, 1.0F);
+        return ColorHelper.fullAlpha(MathHelper.hsvToRgb(0.62222224F - f * 0.05F, 0.5F + f * 0.1F, 1.0F));
     }
 
-    private static Biome createBiome(
-        boolean precipitation,
-        float temperature,
-        float downfall,
-        SpawnSettings.Builder spawnSettings,
-        GenerationSettings.LookupBackedBuilder generationSettings,
-        @Nullable MusicSound music
-    ) {
-        return createBiome(precipitation, temperature, downfall, 4159204, 329011, null, null, null, spawnSettings, generationSettings, music);
-    }
-
-    private static Biome createBiome(
-        boolean precipitation,
-        float temperature,
-        float downfall,
-        int waterColor,
-        int waterFogColor,
-        @Nullable Integer grassColor,
-        @Nullable Integer foliageColor,
-        @Nullable Integer dryFoliageColor,
-        SpawnSettings.Builder spawnSettings,
-        GenerationSettings.LookupBackedBuilder generationSettings,
-        @Nullable MusicSound music
-    ) {
-        BiomeEffects.Builder builder = new BiomeEffects.Builder()
-            .waterColor(waterColor)
-            .waterFogColor(waterFogColor)
-            .fogColor(12638463)
-            .skyColor(getSkyColor(temperature))
-            .moodSound(BiomeMoodSound.CAVE)
-            .music(music);
-        if (grassColor != null) {
-            builder.grassColor(grassColor);
-        }
-
-        if (foliageColor != null) {
-            builder.foliageColor(foliageColor);
-        }
-
-        if (dryFoliageColor != null) {
-            builder.dryFoliageColor(dryFoliageColor);
-        }
-
+    private static Biome.Builder biome(float temperature, float downfall) {
         return new Biome.Builder()
-            .precipitation(precipitation)
+            .precipitation(true)
             .temperature(temperature)
             .downfall(downfall)
-            .effects(builder.build())
-            .spawnSettings(spawnSettings.build())
-            .generationSettings(generationSettings.build())
-            .build();
+            .setEnvironmentAttribute(EnvironmentAttributes.SKY_COLOR_VISUAL, getSkyColor(temperature))
+            .effects(new BiomeEffects.Builder().waterColor(4159204).build());
     }
 
     private static void addBasicFeatures(GenerationSettings.LookupBackedBuilder generationSettings) {
@@ -126,17 +80,21 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultMushrooms(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, true);
         DefaultBiomeFeatures.addSweetBerryBushes(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_OLD_GROWTH_TAIGA);
-        return createBiome(true, spruce ? 0.25F : 0.3F, 0.8F, builder, lookupBackedBuilder, musicSound);
+        return biome(spruce ? 0.25F : 0.3F, 0.8F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_OLD_GROWTH_TAIGA))
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createSparseJungle(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addJungleMobs(builder);
         builder.spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.WOLF, 2, 4));
-        return createJungleFeatures(
-            featureLookup, carverLookup, 0.8F, false, true, false, builder, MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_SPARSE_JUNGLE)
-        );
+        return createJungleFeatures(featureLookup, carverLookup, 0.8F, false, true, false)
+            .spawnSettings(builder.build())
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_SPARSE_JUNGLE))
+            .build();
     }
 
     public static Biome createJungle(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -145,9 +103,11 @@ public class OverworldBiomeCreator {
         builder.spawn(SpawnGroup.CREATURE, 40, new SpawnSettings.SpawnEntry(EntityType.PARROT, 1, 2))
             .spawn(SpawnGroup.MONSTER, 2, new SpawnSettings.SpawnEntry(EntityType.OCELOT, 1, 3))
             .spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.PANDA, 1, 2));
-        return createJungleFeatures(
-            featureLookup, carverLookup, 0.9F, false, false, true, builder, MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_JUNGLE)
-        );
+        return createJungleFeatures(featureLookup, carverLookup, 0.9F, false, false, true)
+            .spawnSettings(builder.build())
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_JUNGLE))
+            .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
+            .build();
     }
 
     public static Biome createNormalBambooJungle(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -156,20 +116,20 @@ public class OverworldBiomeCreator {
         builder.spawn(SpawnGroup.CREATURE, 40, new SpawnSettings.SpawnEntry(EntityType.PARROT, 1, 2))
             .spawn(SpawnGroup.CREATURE, 80, new SpawnSettings.SpawnEntry(EntityType.PANDA, 1, 2))
             .spawn(SpawnGroup.MONSTER, 2, new SpawnSettings.SpawnEntry(EntityType.OCELOT, 1, 1));
-        return createJungleFeatures(
-            featureLookup, carverLookup, 0.9F, true, false, true, builder, MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_BAMBOO_JUNGLE)
-        );
+        return createJungleFeatures(featureLookup, carverLookup, 0.9F, true, false, true)
+            .spawnSettings(builder.build())
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_BAMBOO_JUNGLE))
+            .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
+            .build();
     }
 
-    private static Biome createJungleFeatures(
+    private static Biome.Builder createJungleFeatures(
         RegistryEntryLookup<PlacedFeature> featureLookup,
         RegistryEntryLookup<ConfiguredCarver<?>> carverLookup,
         float depth,
         boolean bamboo,
         boolean sparse,
-        boolean unmodified,
-        SpawnSettings.Builder spawnSettings,
-        MusicSound music
+        boolean unmodified
     ) {
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         addBasicFeatures(lookupBackedBuilder);
@@ -200,7 +160,7 @@ public class OverworldBiomeCreator {
             DefaultBiomeFeatures.addMelons(lookupBackedBuilder);
         }
 
-        return createBiome(true, 0.95F, depth, spawnSettings, lookupBackedBuilder, music);
+        return biome(0.95F, depth).generationSettings(lookupBackedBuilder.build());
     }
 
     public static Biome createWindsweptHills(
@@ -227,7 +187,7 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, true);
         DefaultBiomeFeatures.addEmeraldOre(lookupBackedBuilder);
         DefaultBiomeFeatures.addInfestedStone(lookupBackedBuilder);
-        return createBiome(true, 0.2F, 0.3F, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        return biome(0.2F, 0.3F).spawnSettings(builder.build()).generationSettings(lookupBackedBuilder.build()).build();
     }
 
     public static Biome createDesert(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -244,7 +204,13 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultMushrooms(lookupBackedBuilder);
         DefaultBiomeFeatures.addDesertVegetation(lookupBackedBuilder);
         DefaultBiomeFeatures.addDesertFeatures(lookupBackedBuilder);
-        return createBiome(false, 2.0F, 0.0F, builder, lookupBackedBuilder, MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_DESERT));
+        return biome(2.0F, 0.0F)
+            .precipitation(false)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_DESERT))
+            .setEnvironmentAttribute(EnvironmentAttributes.SNOW_GOLEM_MELTS_GAMEPLAY, true)
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createPlains(
@@ -286,8 +252,7 @@ public class OverworldBiomeCreator {
 
         DefaultBiomeFeatures.addDefaultMushrooms(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, true);
-        float f = snowy ? 0.0F : 0.8F;
-        return createBiome(true, f, snowy ? 0.5F : 0.4F, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        return biome(snowy ? 0.0F : 0.8F, snowy ? 0.5F : 0.4F).spawnSettings(builder.build()).generationSettings(lookupBackedBuilder.build()).build();
     }
 
     public static Biome createMushroomFields(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -299,7 +264,11 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
         DefaultBiomeFeatures.addMushroomFieldsFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultVegetationNearWater(lookupBackedBuilder);
-        return createBiome(true, 0.9F, 1.0F, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        return biome(0.9F, 1.0F)
+            .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createSavanna(
@@ -336,7 +305,12 @@ public class OverworldBiomeCreator {
             builder.spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.WOLF, 4, 8));
         }
 
-        return createBiome(false, 2.0F, 0.0F, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        return biome(2.0F, 0.0F)
+            .precipitation(false)
+            .setEnvironmentAttribute(EnvironmentAttributes.SNOW_GOLEM_MELTS_GAMEPLAY, true)
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createBadlands(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup, boolean plateau) {
@@ -362,31 +336,19 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addBadlandsGrass(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultMushrooms(lookupBackedBuilder);
         DefaultBiomeFeatures.addBadlandsVegetation(lookupBackedBuilder);
-        return new Biome.Builder()
+        return biome(2.0F, 0.0F)
             .precipitation(false)
-            .temperature(2.0F)
-            .downfall(0.0F)
-            .effects(
-                new BiomeEffects.Builder()
-                    .waterColor(4159204)
-                    .waterFogColor(329011)
-                    .fogColor(12638463)
-                    .skyColor(getSkyColor(2.0F))
-                    .foliageColor(10387789)
-                    .grassColor(9470285)
-                    .moodSound(BiomeMoodSound.CAVE)
-                    .music(MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_BADLANDS))
-                    .build()
-            )
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_BADLANDS))
+            .setEnvironmentAttribute(EnvironmentAttributes.SNOW_GOLEM_MELTS_GAMEPLAY, true)
+            .effects(new BiomeEffects.Builder().waterColor(4159204).foliageColor(10387789).grassColor(9470285).build())
             .spawnSettings(builder.build())
             .generationSettings(lookupBackedBuilder.build())
             .build();
     }
 
-    private static Biome createOcean(
-        SpawnSettings.Builder spawnSettings, int waterColor, int waterFogColor, GenerationSettings.LookupBackedBuilder generationSettings
-    ) {
-        return createBiome(true, 0.5F, 0.5F, waterColor, waterFogColor, null, null, null, spawnSettings, generationSettings, DEFAULT_MUSIC);
+    private static Biome.Builder createOcean() {
+        return biome(0.5F, 0.5F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, BackgroundMusic.DEFAULT.withUnderwater(MusicType.UNDERWATER));
     }
 
     private static GenerationSettings.LookupBackedBuilder createOceanGenerationSettings(
@@ -414,7 +376,11 @@ public class OverworldBiomeCreator {
             GenerationStep.Feature.VEGETAL_DECORATION, deep ? OceanPlacedFeatures.SEAGRASS_DEEP_COLD : OceanPlacedFeatures.SEAGRASS_COLD
         );
         DefaultBiomeFeatures.addKelp(lookupBackedBuilder);
-        return createOcean(builder, 4020182, 329011, lookupBackedBuilder);
+        return createOcean()
+            .effects(new BiomeEffects.Builder().waterColor(4020182).build())
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createNormalOcean(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup, boolean deep) {
@@ -425,7 +391,7 @@ public class OverworldBiomeCreator {
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = createOceanGenerationSettings(featureLookup, carverLookup);
         lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, deep ? OceanPlacedFeatures.SEAGRASS_DEEP : OceanPlacedFeatures.SEAGRASS_NORMAL);
         DefaultBiomeFeatures.addKelp(lookupBackedBuilder);
-        return createOcean(builder, 4159204, 329011, lookupBackedBuilder);
+        return createOcean().spawnSettings(builder.build()).generationSettings(lookupBackedBuilder.build()).build();
     }
 
     public static Biome createLukewarmOcean(
@@ -447,7 +413,12 @@ public class OverworldBiomeCreator {
             GenerationStep.Feature.VEGETAL_DECORATION, deep ? OceanPlacedFeatures.SEAGRASS_DEEP_WARM : OceanPlacedFeatures.SEAGRASS_WARM
         );
         DefaultBiomeFeatures.addLessKelp(lookupBackedBuilder);
-        return createOcean(builder, 4566514, 267827, lookupBackedBuilder);
+        return createOcean()
+            .setEnvironmentAttribute(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, -16509389)
+            .effects(new BiomeEffects.Builder().waterColor(4566514).build())
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createWarmOcean(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -459,7 +430,12 @@ public class OverworldBiomeCreator {
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, OceanPlacedFeatures.WARM_OCEAN_VEGETATION)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, OceanPlacedFeatures.SEAGRASS_WARM)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, OceanPlacedFeatures.SEA_PICKLE);
-        return createOcean(builder, 4445678, 270131, lookupBackedBuilder);
+        return createOcean()
+            .setEnvironmentAttribute(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, -16507085)
+            .effects(new BiomeEffects.Builder().waterColor(4445678).build())
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createFrozenOcean(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup, boolean deep) {
@@ -482,20 +458,9 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultGrass(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultMushrooms(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, true);
-        return new Biome.Builder()
-            .precipitation(true)
-            .temperature(f)
+        return biome(f, 0.5F)
             .temperatureModifier(Biome.TemperatureModifier.FROZEN)
-            .downfall(0.5F)
-            .effects(
-                new BiomeEffects.Builder()
-                    .waterColor(3750089)
-                    .waterFogColor(329011)
-                    .fogColor(12638463)
-                    .skyColor(getSkyColor(f))
-                    .moodSound(BiomeMoodSound.CAVE)
-                    .build()
-            )
+            .effects(new BiomeEffects.Builder().waterColor(3750089).build())
             .spawnSettings(builder.build())
             .generationSettings(lookupBackedBuilder.build())
             .build();
@@ -510,12 +475,12 @@ public class OverworldBiomeCreator {
     ) {
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         addBasicFeatures(lookupBackedBuilder);
-        MusicSound musicSound;
+        BackgroundMusic backgroundMusic;
         if (flower) {
-            musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_FLOWER_FOREST);
+            backgroundMusic = new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_FLOWER_FOREST);
             lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, VegetationPlacedFeatures.FLOWER_FOREST_FLOWERS);
         } else {
-            musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_FOREST);
+            backgroundMusic = new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_FOREST);
             DefaultBiomeFeatures.addForestFlowers(lookupBackedBuilder);
         }
 
@@ -553,8 +518,11 @@ public class OverworldBiomeCreator {
             builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.WOLF, 4, 4));
         }
 
-        float f = birch ? 0.6F : 0.7F;
-        return createBiome(true, f, birch ? 0.6F : 0.8F, builder, lookupBackedBuilder, musicSound);
+        return biome(birch ? 0.6F : 0.7F, birch ? 0.6F : 0.8F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, backgroundMusic)
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createTaiga(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup, boolean snowy) {
@@ -564,7 +532,6 @@ public class OverworldBiomeCreator {
             .spawn(SpawnGroup.CREATURE, 4, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 3))
             .spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.FOX, 2, 4));
         DefaultBiomeFeatures.addCaveAndMonsters(builder);
-        float f = snowy ? -0.5F : 0.25F;
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         addBasicFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addLargeFerns(lookupBackedBuilder);
@@ -580,7 +547,12 @@ public class OverworldBiomeCreator {
             DefaultBiomeFeatures.addSweetBerryBushes(lookupBackedBuilder);
         }
 
-        return createBiome(true, f, snowy ? 0.4F : 0.8F, snowy ? 4020182 : 4159204, 329011, null, null, null, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        int i = snowy ? 4020182 : 4159204;
+        return biome(snowy ? -0.5F : 0.25F, snowy ? 0.4F : 0.8F)
+            .effects(new BiomeEffects.Builder().waterColor(i).build())
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createDenseForest(
@@ -620,32 +592,25 @@ public class OverworldBiomeCreator {
         }
 
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, true);
-        return new Biome.Builder()
-            .precipitation(true)
-            .temperature(0.7F)
-            .downfall(0.8F)
+        EnvironmentAttributeMap environmentAttributeMap = EnvironmentAttributeMap.builder()
+            .with(EnvironmentAttributes.SKY_COLOR_VISUAL, -4605511)
+            .with(EnvironmentAttributes.FOG_COLOR_VISUAL, -8292496)
+            .with(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, -11179648)
+            .with(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, BackgroundMusic.EMPTY)
+            .with(EnvironmentAttributes.MUSIC_VOLUME_AUDIO, 0.0F)
+            .build();
+        EnvironmentAttributeMap environmentAttributeMap2 = EnvironmentAttributeMap.builder()
+            .with(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_FOREST))
+            .build();
+        return biome(0.7F, 0.8F)
+            .addEnvironmentAttributes(paleGarden ? environmentAttributeMap : environmentAttributeMap2)
             .effects(
                 paleGarden
-                    ? new BiomeEffects.Builder()
-                        .waterColor(7768221)
-                        .waterFogColor(5597568)
-                        .fogColor(8484720)
-                        .skyColor(12171705)
-                        .grassColor(7832178)
-                        .foliageColor(8883574)
-                        .dryFoliageColor(10528412)
-                        .moodSound(BiomeMoodSound.CAVE)
-                        .noMusic()
-                        .build()
+                    ? new BiomeEffects.Builder().waterColor(7768221).grassColor(7832178).foliageColor(8883574).dryFoliageColor(10528412).build()
                     : new BiomeEffects.Builder()
                         .waterColor(4159204)
-                        .waterFogColor(329011)
-                        .fogColor(12638463)
-                        .skyColor(getSkyColor(0.7F))
                         .dryFoliageColor(8082228)
                         .grassColorModifier(BiomeEffects.GrassColorModifier.DARK_FOREST)
-                        .moodSound(BiomeMoodSound.CAVE)
-                        .music(MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_FOREST))
                         .build()
             )
             .spawnSettings(builder.build())
@@ -656,10 +621,7 @@ public class OverworldBiomeCreator {
     public static Biome createSwamp(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         DefaultBiomeFeatures.addFarmAnimals(builder);
-        DefaultBiomeFeatures.addCaveAndMonsters(builder, 70);
-        builder.spawn(SpawnGroup.MONSTER, 1, new SpawnSettings.SpawnEntry(EntityType.SLIME, 1, 1));
-        builder.spawn(SpawnGroup.MONSTER, 30, new SpawnSettings.SpawnEntry(EntityType.BOGGED, 4, 4));
-        builder.spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntityType.FROG, 2, 5));
+        DefaultBiomeFeatures.addSwampMobs(builder, 70);
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         DefaultBiomeFeatures.addFossils(lookupBackedBuilder);
         addBasicFeatures(lookupBackedBuilder);
@@ -669,22 +631,17 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultMushrooms(lookupBackedBuilder);
         DefaultBiomeFeatures.addSwampVegetation(lookupBackedBuilder);
         lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, OceanPlacedFeatures.SEAGRASS_SWAMP);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_SWAMP);
-        return new Biome.Builder()
-            .precipitation(true)
-            .temperature(0.8F)
-            .downfall(0.9F)
+        return biome(0.8F, 0.9F)
+            .setEnvironmentAttribute(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, -14474473)
+            .setEnvironmentAttributeModifier(EnvironmentAttributes.WATER_FOG_RADIUS_VISUAL, FloatModifier.MULTIPLY, 0.85F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_SWAMP))
+            .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
             .effects(
                 new BiomeEffects.Builder()
                     .waterColor(6388580)
-                    .waterFogColor(2302743)
-                    .fogColor(12638463)
-                    .skyColor(getSkyColor(0.8F))
                     .foliageColor(6975545)
                     .dryFoliageColor(8082228)
                     .grassColorModifier(BiomeEffects.GrassColorModifier.SWAMP)
-                    .moodSound(BiomeMoodSound.CAVE)
-                    .music(musicSound)
                     .build()
             )
             .spawnSettings(builder.build())
@@ -694,10 +651,7 @@ public class OverworldBiomeCreator {
 
     public static Biome createMangroveSwamp(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
-        DefaultBiomeFeatures.addCaveAndMonsters(builder, 70);
-        builder.spawn(SpawnGroup.MONSTER, 1, new SpawnSettings.SpawnEntry(EntityType.SLIME, 1, 1));
-        builder.spawn(SpawnGroup.MONSTER, 30, new SpawnSettings.SpawnEntry(EntityType.BOGGED, 4, 4));
-        builder.spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntityType.FROG, 2, 5));
+        DefaultBiomeFeatures.addSwampMobs(builder, 70);
         builder.spawn(SpawnGroup.WATER_AMBIENT, 25, new SpawnSettings.SpawnEntry(EntityType.TROPICAL_FISH, 8, 8));
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         DefaultBiomeFeatures.addFossils(lookupBackedBuilder);
@@ -706,22 +660,18 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addGrassAndClayDisks(lookupBackedBuilder);
         DefaultBiomeFeatures.addMangroveSwampFeatures(lookupBackedBuilder);
         DefaultBiomeFeatures.addMangroveSwampAquaticFeatures(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_SWAMP);
-        return new Biome.Builder()
-            .precipitation(true)
-            .temperature(0.8F)
-            .downfall(0.9F)
+        return biome(0.8F, 0.9F)
+            .setEnvironmentAttribute(EnvironmentAttributes.FOG_COLOR_VISUAL, -4138753)
+            .setEnvironmentAttribute(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, -11699616)
+            .setEnvironmentAttributeModifier(EnvironmentAttributes.WATER_FOG_RADIUS_VISUAL, FloatModifier.MULTIPLY, 0.85F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_SWAMP))
+            .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
             .effects(
                 new BiomeEffects.Builder()
                     .waterColor(3832426)
-                    .waterFogColor(5077600)
-                    .fogColor(12638463)
-                    .skyColor(getSkyColor(0.8F))
                     .foliageColor(9285927)
                     .dryFoliageColor(8082228)
                     .grassColorModifier(BiomeEffects.GrassColorModifier.SWAMP)
-                    .moodSound(BiomeMoodSound.CAVE)
-                    .music(musicSound)
                     .build()
             )
             .spawnSettings(builder.build())
@@ -749,8 +699,12 @@ public class OverworldBiomeCreator {
             lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, OceanPlacedFeatures.SEAGRASS_RIVER);
         }
 
-        float f = frozen ? 0.0F : 0.5F;
-        return createBiome(true, f, 0.5F, frozen ? 3750089 : 4159204, 329011, null, null, null, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        return biome(frozen ? 0.0F : 0.5F, 0.5F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, BackgroundMusic.DEFAULT.withUnderwater(MusicType.UNDERWATER))
+            .effects(new BiomeEffects.Builder().waterColor(frozen ? 3750089 : 4159204).build())
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createBeach(
@@ -780,13 +734,22 @@ public class OverworldBiomeCreator {
             f = 0.8F;
         }
 
-        return createBiome(true, f, bl ? 0.4F : 0.3F, snowy ? 4020182 : 4159204, 329011, null, null, null, builder, lookupBackedBuilder, DEFAULT_MUSIC);
+        int i = snowy ? 4020182 : 4159204;
+        return biome(f, bl ? 0.4F : 0.3F)
+            .effects(new BiomeEffects.Builder().waterColor(i).build())
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createTheVoid(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
         GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         lookupBackedBuilder.feature(GenerationStep.Feature.TOP_LAYER_MODIFICATION, MiscPlacedFeatures.VOID_START_PLATFORM);
-        return createBiome(false, 0.5F, 0.5F, new SpawnSettings.Builder(), lookupBackedBuilder, DEFAULT_MUSIC);
+        return biome(0.5F, 0.5F)
+            .precipitation(false)
+            .spawnSettings(new SpawnSettings.Builder().build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createMeadow(
@@ -810,40 +773,54 @@ public class OverworldBiomeCreator {
 
         DefaultBiomeFeatures.addEmeraldOre(lookupBackedBuilder);
         DefaultBiomeFeatures.addInfestedStone(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(cherryGrove ? SoundEvents.MUSIC_OVERWORLD_CHERRY_GROVE : SoundEvents.MUSIC_OVERWORLD_MEADOW);
-        return cherryGrove
-            ? createBiome(true, 0.5F, 0.8F, 6141935, 6141935, 11983713, 11983713, null, builder, lookupBackedBuilder, musicSound)
-            : createBiome(true, 0.5F, 0.8F, 937679, 329011, null, null, null, builder, lookupBackedBuilder, musicSound);
+        if (cherryGrove) {
+            BiomeEffects.Builder builder2 = new BiomeEffects.Builder().waterColor(6141935).grassColor(11983713).foliageColor(11983713);
+            return biome(0.5F, 0.8F)
+                .setEnvironmentAttribute(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, -10635281)
+                .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_CHERRY_GROVE))
+                .effects(builder2.build())
+                .spawnSettings(builder.build())
+                .generationSettings(lookupBackedBuilder.build())
+                .build();
+        } else {
+            return biome(0.5F, 0.8F)
+                .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_MEADOW))
+                .effects(new BiomeEffects.Builder().waterColor(937679).build())
+                .spawnSettings(builder.build())
+                .generationSettings(lookupBackedBuilder.build())
+                .build();
+        }
+    }
+
+    private static Biome.Builder method_75848(
+        RegistryEntryLookup<PlacedFeature> registryEntryLookup, RegistryEntryLookup<ConfiguredCarver<?>> registryEntryLookup2
+    ) {
+        GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(registryEntryLookup, registryEntryLookup2);
+        SpawnSettings.Builder builder = new SpawnSettings.Builder();
+        builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.GOAT, 1, 3));
+        DefaultBiomeFeatures.addCaveAndMonsters(builder);
+        addBasicFeatures(lookupBackedBuilder);
+        DefaultBiomeFeatures.addFrozenLavaSpring(lookupBackedBuilder);
+        DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
+        DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
+        DefaultBiomeFeatures.addEmeraldOre(lookupBackedBuilder);
+        DefaultBiomeFeatures.addInfestedStone(lookupBackedBuilder);
+        return biome(-0.7F, 0.9F)
+            .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build());
     }
 
     public static Biome createFrozenPeaks(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
-        GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
-        SpawnSettings.Builder builder = new SpawnSettings.Builder();
-        builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.GOAT, 1, 3));
-        DefaultBiomeFeatures.addCaveAndMonsters(builder);
-        addBasicFeatures(lookupBackedBuilder);
-        DefaultBiomeFeatures.addFrozenLavaSpring(lookupBackedBuilder);
-        DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
-        DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
-        DefaultBiomeFeatures.addEmeraldOre(lookupBackedBuilder);
-        DefaultBiomeFeatures.addInfestedStone(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_FROZEN_PEAKS);
-        return createBiome(true, -0.7F, 0.9F, builder, lookupBackedBuilder, musicSound);
+        return method_75848(featureLookup, carverLookup)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_FROZEN_PEAKS))
+            .build();
     }
 
     public static Biome createJaggedPeaks(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
-        GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
-        SpawnSettings.Builder builder = new SpawnSettings.Builder();
-        builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.GOAT, 1, 3));
-        DefaultBiomeFeatures.addCaveAndMonsters(builder);
-        addBasicFeatures(lookupBackedBuilder);
-        DefaultBiomeFeatures.addFrozenLavaSpring(lookupBackedBuilder);
-        DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
-        DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
-        DefaultBiomeFeatures.addEmeraldOre(lookupBackedBuilder);
-        DefaultBiomeFeatures.addInfestedStone(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_JAGGED_PEAKS);
-        return createBiome(true, -0.7F, 0.9F, builder, lookupBackedBuilder, musicSound);
+        return method_75848(featureLookup, carverLookup)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_JAGGED_PEAKS))
+            .build();
     }
 
     public static Biome createStonyPeaks(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -855,8 +832,11 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
         DefaultBiomeFeatures.addEmeraldOre(lookupBackedBuilder);
         DefaultBiomeFeatures.addInfestedStone(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_STONY_PEAKS);
-        return createBiome(true, 1.0F, 0.3F, builder, lookupBackedBuilder, musicSound);
+        return biome(1.0F, 0.3F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_STONY_PEAKS))
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createSnowySlopes(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -872,8 +852,12 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, false);
         DefaultBiomeFeatures.addEmeraldOre(lookupBackedBuilder);
         DefaultBiomeFeatures.addInfestedStone(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_SNOWY_SLOPES);
-        return createBiome(true, -0.3F, 0.9F, builder, lookupBackedBuilder, musicSound);
+        return biome(-0.3F, 0.9F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_SNOWY_SLOPES))
+            .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createGrove(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -891,8 +875,11 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, false);
         DefaultBiomeFeatures.addEmeraldOre(lookupBackedBuilder);
         DefaultBiomeFeatures.addInfestedStone(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_GROVE);
-        return createBiome(true, -0.2F, 0.8F, builder, lookupBackedBuilder, musicSound);
+        return biome(-0.2F, 0.8F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_GROVE))
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createLushCaves(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -907,8 +894,11 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addClayOre(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
         DefaultBiomeFeatures.addLushCavesDecoration(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_LUSH_CAVES);
-        return createBiome(true, 0.5F, 0.5F, builder, lookupBackedBuilder, musicSound);
+        return biome(0.5F, 0.5F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_LUSH_CAVES))
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createDripstoneCaves(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -923,8 +913,11 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultMushrooms(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, false);
         DefaultBiomeFeatures.addDripstone(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_DRIPSTONE_CAVES);
-        return createBiome(true, 0.8F, 0.4F, builder, lookupBackedBuilder, musicSound);
+        return biome(0.8F, 0.4F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_DRIPSTONE_CAVES))
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 
     public static Biome createDeepDark(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
@@ -944,8 +937,11 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultMushrooms(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, false);
         DefaultBiomeFeatures.addSculk(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_DEEP_DARK);
-        return createBiome(true, 0.8F, 0.4F, builder, lookupBackedBuilder, musicSound);
+        return biome(0.8F, 0.4F)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_DEEP_DARK))
+            .spawnSettings(builder.build())
+            .generationSettings(lookupBackedBuilder.build())
+            .build();
     }
 }
 

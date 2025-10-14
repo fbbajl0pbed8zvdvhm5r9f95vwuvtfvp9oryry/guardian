@@ -12,7 +12,7 @@ import org.joml.Matrix4f;
 @Environment(EnvType.CLIENT)
 public class BakedGlyphImpl implements BakedGlyph, EffectGlyph {
     public static final float Z_OFFSET = 0.001F;
-    private final GlyphMetrics glyph;
+    final GlyphMetrics glyph;
     final TextRenderLayerSet textRenderLayers;
     final GpuTextureView textureView;
     private final float minU;
@@ -50,18 +50,18 @@ public class BakedGlyphImpl implements BakedGlyph, EffectGlyph {
         this.maxY = maxY;
     }
 
-    float getEffectiveMinX(BakedGlyphImpl.DrawnGlyph glyph) {
+    float getEffectiveMinX(BakedGlyphImpl.BakedGlyphRect glyph) {
         return glyph.x
             + this.minX
             + (glyph.style.isItalic() ? Math.min(this.getItalicOffsetAtMinY(), this.getItalicOffsetAtMaxY()) : 0.0F)
             - getXExpansion(glyph.style.isBold());
     }
 
-    float getEffectiveMinY(BakedGlyphImpl.DrawnGlyph glyph) {
+    float getEffectiveMinY(BakedGlyphImpl.BakedGlyphRect glyph) {
         return glyph.y + this.minY - getXExpansion(glyph.style.isBold());
     }
 
-    float getEffectiveMaxX(BakedGlyphImpl.DrawnGlyph glyph) {
+    float getEffectiveMaxX(BakedGlyphImpl.BakedGlyphRect glyph) {
         return glyph.x
             + this.maxX
             + (glyph.hasShadow() ? glyph.shadowOffset : 0.0F)
@@ -69,11 +69,11 @@ public class BakedGlyphImpl implements BakedGlyph, EffectGlyph {
             + getXExpansion(glyph.style.isBold());
     }
 
-    float getEffectiveMaxY(BakedGlyphImpl.DrawnGlyph glyph) {
+    float getEffectiveMaxY(BakedGlyphImpl.BakedGlyphRect glyph) {
         return glyph.y + this.maxY + (glyph.hasShadow() ? glyph.shadowOffset : 0.0F) + getXExpansion(glyph.style.isBold());
     }
 
-    void draw(BakedGlyphImpl.DrawnGlyph glyph, Matrix4f matrix, VertexConsumer vertexConsumer, int light, boolean fixedZ) {
+    void draw(BakedGlyphImpl.BakedGlyphRect glyph, Matrix4f matrix, VertexConsumer vertexConsumer, int light, boolean fixedZ) {
         Style style = glyph.style();
         boolean bl = style.isItalic();
         float f = glyph.x();
@@ -163,8 +163,8 @@ public class BakedGlyphImpl implements BakedGlyph, EffectGlyph {
     }
 
     @Override
-    public TextDrawable create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
-        return new BakedGlyphImpl.DrawnGlyph(x, y, color, shadowColor, this, style, boldOffset, shadowOffset);
+    public TextDrawable.DrawnGlyphRect create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+        return new BakedGlyphImpl.BakedGlyphRect(x, y, color, shadowColor, this, style, boldOffset, shadowOffset);
     }
 
     @Override
@@ -173,8 +173,8 @@ public class BakedGlyphImpl implements BakedGlyph, EffectGlyph {
     }
 
     @Environment(EnvType.CLIENT)
-    record DrawnGlyph(float x, float y, int color, int shadowColor, BakedGlyphImpl glyph, Style style, float boldOffset, float shadowOffset)
-        implements TextDrawable {
+    record BakedGlyphRect(float x, float y, int color, int shadowColor, BakedGlyphImpl glyph, Style style, float boldOffset, float shadowOffset)
+        implements TextDrawable.DrawnGlyphRect {
         @Override
         public float getEffectiveMinX() {
             return this.glyph.getEffectiveMinX(this);
@@ -188,6 +188,11 @@ public class BakedGlyphImpl implements BakedGlyph, EffectGlyph {
         @Override
         public float getEffectiveMaxX() {
             return this.glyph.getEffectiveMaxX(this);
+        }
+
+        @Override
+        public float getRight() {
+            return this.x + this.glyph.glyph.getAdvance(this.style.isBold());
         }
 
         @Override

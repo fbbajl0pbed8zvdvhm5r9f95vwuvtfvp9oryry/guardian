@@ -38,7 +38,7 @@ public class TexturedRenderLayers {
     public static final Identifier GUI_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/gui.png");
     public static final Identifier MAP_DECORATIONS_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/map_decorations.png");
     public static final Identifier PAINTINGS_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/paintings.png");
-    public static final Identifier field_63577 = Identifier.ofVanilla("textures/atlas/celestials.png");
+    public static final Identifier CELESTIALS_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/celestials.png");
     private static final RenderLayer SHULKER_BOXES_RENDER_LAYER = RenderLayer.getEntityCutoutNoCull(SHULKER_BOXES_ATLAS_TEXTURE);
     private static final RenderLayer BEDS_RENDER_LAYER = RenderLayer.getEntitySolid(BEDS_ATLAS_TEXTURE);
     private static final RenderLayer BANNER_PATTERNS_RENDER_LAYER = RenderLayer.getEntityNoOutline(BANNER_PATTERNS_ATLAS_TEXTURE);

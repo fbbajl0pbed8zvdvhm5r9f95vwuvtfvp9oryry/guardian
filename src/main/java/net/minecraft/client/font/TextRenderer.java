@@ -39,7 +39,6 @@ public class TextRenderer {
     private static final float field_60693 = 0.01F;
     private static final float field_60694 = -0.01F;
     public static final float FORWARD_SHIFT = 0.03F;
-    public static final int field_55090 = 0;
     /**
      * The font height of the text that is rendered by the text renderer.
      */
@@ -101,7 +100,7 @@ public class TextRenderer {
         int backgroundColor,
         int light
     ) {
-        TextRenderer.GlyphDrawable glyphDrawable = this.prepare(text.asOrderedText(), x, y, color, shadow, backgroundColor);
+        TextRenderer.GlyphDrawable glyphDrawable = this.prepare(text.asOrderedText(), x, y, color, shadow, false, backgroundColor);
         glyphDrawable.draw(TextRenderer.GlyphDrawer.drawing(vertexConsumers, matrix, layerType, light));
     }
 
@@ -120,7 +119,7 @@ public class TextRenderer {
         int backgroundColor,
         int light
     ) {
-        TextRenderer.GlyphDrawable glyphDrawable = this.prepare(text, x, y, color, shadow, backgroundColor);
+        TextRenderer.GlyphDrawable glyphDrawable = this.prepare(text, x, y, color, shadow, false, backgroundColor);
         glyphDrawable.draw(TextRenderer.GlyphDrawer.drawing(vertexConsumers, matrix, layerType, light));
     }
 
@@ -131,7 +130,7 @@ public class TextRenderer {
     public void drawWithOutline(
         OrderedText text, float x, float y, int color, int outlineColor, Matrix4f matrix, VertexConsumerProvider vertexConsumers, int light
     ) {
-        TextRenderer.Drawer drawer = new TextRenderer.Drawer(0.0F, 0.0F, outlineColor, false);
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(0.0F, 0.0F, outlineColor, false, false);
 
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
@@ -153,11 +152,11 @@ public class TextRenderer {
 
         TextRenderer.GlyphDrawer glyphDrawer = TextRenderer.GlyphDrawer.drawing(vertexConsumers, matrix, TextRenderer.TextLayerType.NORMAL, light);
 
-        for (TextDrawable textDrawable : drawer.drawnGlyphs) {
-            glyphDrawer.drawGlyph(textDrawable);
+        for (TextDrawable.DrawnGlyphRect drawnGlyphRect : drawer.drawnGlyphs) {
+            glyphDrawer.drawGlyph(drawnGlyphRect);
         }
 
-        TextRenderer.Drawer drawer2 = new TextRenderer.Drawer(x, y, color, false);
+        TextRenderer.Drawer drawer2 = new TextRenderer.Drawer(x, y, color, false, true);
         text.accept(drawer2);
         drawer2.draw(TextRenderer.GlyphDrawer.drawing(vertexConsumers, matrix, TextRenderer.TextLayerType.POLYGON_OFFSET, light));
     }
@@ -178,13 +177,13 @@ public class TextRenderer {
             string = this.mirror(string);
         }
 
-        TextRenderer.Drawer drawer = new TextRenderer.Drawer(x, y, color, backgroundColor, shadow);
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(x, y, color, backgroundColor, shadow, false);
         TextVisitFactory.visitFormatted(string, Style.EMPTY, drawer);
         return drawer;
     }
 
-    public TextRenderer.GlyphDrawable prepare(OrderedText text, float x, float y, int color, boolean shadow, int backgroundColor) {
-        TextRenderer.Drawer drawer = new TextRenderer.Drawer(x, y, color, backgroundColor, shadow);
+    public TextRenderer.GlyphDrawable prepare(OrderedText text, float x, float y, int color, boolean shadow, boolean trackEmpty, int backgroundColor) {
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(x, y, color, backgroundColor, shadow, trackEmpty);
         text.accept(drawer);
         return drawer;
     }
@@ -244,17 +243,6 @@ public class TextRenderer {
     }
 
     /**
-     * Gets the height of the text when it has been wrapped.
-     * 
-     * @return the height of the wrapped text
-     * @see TextRenderer#wrapLines(StringVisitable, int)
-     * @see #getWrappedLinesHeight(StringVisitable, int)
-     */
-    public int getWrappedLinesHeight(String text, int maxWidth) {
-        return 9 * this.handler.wrapLines(text, maxWidth, Style.EMPTY).size();
-    }
-
-    /**
      * {@return the height of the text, after it has been wrapped, in pixels}
      * @see TextRenderer#wrapLines(StringVisitable, int)
      * @see #getWrappedLinesHeight(String, int)
@@ -292,6 +280,7 @@ public class TextRenderer {
         private final boolean shadow;
         private final int color;
         private final int backgroundColor;
+        private final boolean trackEmpty;
         float x;
         float y;
         private float minX = Float.MAX_VALUE;
@@ -302,20 +291,23 @@ public class TextRenderer {
         private float minBackgroundY = Float.MAX_VALUE;
         private float maxBackgroundX = -Float.MAX_VALUE;
         private float maxBackgroundY = -Float.MAX_VALUE;
-        final List<TextDrawable> drawnGlyphs = new ArrayList<>();
+        final List<TextDrawable.DrawnGlyphRect> drawnGlyphs = new ArrayList<>();
         @Nullable
         private List<TextDrawable> rectangles;
+        @Nullable
+        private List<EmptyGlyphRect> emptyGlyphRects;
 
-        public Drawer(final float x, final float y, final int color, final boolean shadow) {
-            this(x, y, color, 0, shadow);
+        public Drawer(final float x, final float y, final int color, final boolean shadow, final boolean trackEmpty) {
+            this(x, y, color, 0, shadow, trackEmpty);
         }
 
-        public Drawer(final float x, final float y, final int color, final int backgroundColor, final boolean shadow) {
+        public Drawer(final float x, final float y, final int color, final int backgroundColor, final boolean shadow, final boolean trackEmpty) {
             this.x = x;
             this.y = y;
             this.shadow = shadow;
             this.color = color;
             this.backgroundColor = backgroundColor;
+            this.trackEmpty = trackEmpty;
             this.updateBackgroundBounds(x, y, 0.0F);
         }
 
@@ -336,7 +328,7 @@ public class TextRenderer {
             }
         }
 
-        private void addGlyph(TextDrawable glyph) {
+        private void addGlyph(TextDrawable.DrawnGlyphRect glyph) {
             this.drawnGlyphs.add(glyph);
             this.updateTextBounds(glyph.getEffectiveMinX(), glyph.getEffectiveMinY(), glyph.getEffectiveMaxX(), glyph.getEffectiveMaxY());
         }
@@ -348,6 +340,14 @@ public class TextRenderer {
 
             this.rectangles.add(rectangle);
             this.updateTextBounds(rectangle.getEffectiveMinX(), rectangle.getEffectiveMinY(), rectangle.getEffectiveMaxX(), rectangle.getEffectiveMaxY());
+        }
+
+        private void addEmptyGlyphRect(EmptyGlyphRect rect) {
+            if (this.emptyGlyphRects == null) {
+                this.emptyGlyphRects = new ArrayList<>();
+            }
+
+            this.emptyGlyphRects.add(rect);
         }
 
         @Override
@@ -366,9 +366,11 @@ public class TextRenderer {
             float g = index == 0 ? this.x - 1.0F : this.x;
             float h = glyphMetrics.getShadowOffset();
             float k = bl ? glyphMetrics.getBoldOffset() : 0.0F;
-            TextDrawable textDrawable = glyph.create(this.x, this.y, i, j, style, k, h);
-            if (textDrawable != null) {
-                this.addGlyph(textDrawable);
+            TextDrawable.DrawnGlyphRect drawnGlyphRect = glyph.create(this.x, this.y, i, j, style, k, h);
+            if (drawnGlyphRect != null) {
+                this.addGlyph(drawnGlyphRect);
+            } else if (this.trackEmpty) {
+                this.addEmptyGlyphRect(new EmptyGlyphRect(this.x, this.y, f, 7.0F, 9.0F, style));
             }
 
             this.updateBackgroundBounds(this.x, this.y, f);
@@ -394,13 +396,19 @@ public class TextRenderer {
                 );
             }
 
-            for (TextDrawable textDrawable : this.drawnGlyphs) {
-                glyphDrawer.drawGlyph(textDrawable);
+            for (TextDrawable.DrawnGlyphRect drawnGlyphRect : this.drawnGlyphs) {
+                glyphDrawer.drawGlyph(drawnGlyphRect);
             }
 
             if (this.rectangles != null) {
-                for (TextDrawable textDrawable2 : this.rectangles) {
-                    glyphDrawer.drawRectangle(textDrawable2);
+                for (TextDrawable textDrawable : this.rectangles) {
+                    glyphDrawer.drawRectangle(textDrawable);
+                }
+            }
+
+            if (this.emptyGlyphRects != null) {
+                for (EmptyGlyphRect emptyGlyphRect : this.emptyGlyphRects) {
+                    glyphDrawer.drawEmptyGlyphRect(emptyGlyphRect);
                 }
             }
         }
@@ -456,13 +464,13 @@ public class TextRenderer {
         ) {
             return new TextRenderer.GlyphDrawer() {
                 @Override
-                public void drawGlyph(TextDrawable glyph) {
+                public void drawGlyph(TextDrawable.DrawnGlyphRect glyph) {
                     this.draw(glyph);
                 }
 
                 @Override
-                public void drawRectangle(TextDrawable bakedGlyph) {
-                    this.draw(bakedGlyph);
+                public void drawRectangle(TextDrawable rect) {
+                    this.draw(rect);
                 }
 
                 private void draw(TextDrawable glyph) {
@@ -472,9 +480,14 @@ public class TextRenderer {
             };
         }
 
-        void drawGlyph(TextDrawable glyph);
+        default void drawGlyph(TextDrawable.DrawnGlyphRect glyph) {
+        }
 
-        void drawRectangle(TextDrawable bakedGlyph);
+        default void drawRectangle(TextDrawable rect) {
+        }
+
+        default void drawEmptyGlyphRect(EmptyGlyphRect rect) {
+        }
     }
 
     @Environment(EnvType.CLIENT)

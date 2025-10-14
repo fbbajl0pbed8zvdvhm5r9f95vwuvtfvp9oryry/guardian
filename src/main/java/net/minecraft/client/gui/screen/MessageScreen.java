@@ -19,7 +19,7 @@ public class MessageScreen extends Screen {
     @Override
     protected void init() {
         this.textWidget = this.addDrawableChild(
-            NarratedMultilineTextWidget.method_75353(this.title, this.textRenderer, 12).method_75363(this.textRenderer.getWidth(this.title)).method_75359()
+            NarratedMultilineTextWidget.builder(this.title, this.textRenderer, 12).innerWidth(this.textRenderer.getWidth(this.title)).build()
         );
         this.refreshWidgetPositions();
     }

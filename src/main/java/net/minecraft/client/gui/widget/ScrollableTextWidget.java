@@ -19,11 +19,6 @@ public class ScrollableTextWidget extends ScrollableTextFieldWidget {
         this.wrapped = new MultilineTextWidget(message, textRenderer).setMaxWidth(this.getWidth() - this.getPadding());
     }
 
-    public ScrollableTextWidget textColor(int textColor) {
-        this.wrapped.setTextColor(textColor);
-        return this;
-    }
-
     @Override
     public void setWidth(int width) {
         super.setWidth(width);

@@ -1049,7 +1049,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
 
                         this.addAttackParticlesAndSounds(target, bl4, bl5, bl, g);
                         this.onAttacking(target);
-                        this.onTargetDamaged(target, itemStack, damageSource);
+                        this.onTargetDamaged(target, itemStack, damageSource, true);
                         this.handleAttackDamage(target, j);
                         this.addExhaustion(0.1F);
                     } else {
@@ -1131,7 +1131,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         }
     }
 
-    private void onTargetDamaged(Entity target, ItemStack stack, DamageSource damageSource) {
+    private void onTargetDamaged(Entity target, ItemStack stack, DamageSource damageSource, boolean runEnchantmentEffects) {
         Entity entity = target;
         if (target instanceof EnderDragonPart) {
             entity = ((EnderDragonPart)target).owner;
@@ -1143,7 +1143,9 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
                 bl = stack.postHit(livingEntity, this);
             }
 
-            EnchantmentHelper.onTargetDamaged(serverWorld, target, damageSource);
+            if (runEnchantmentEffects) {
+                EnchantmentHelper.onTargetDamaged(serverWorld, target, damageSource, stack);
+            }
         }
 
         if (!this.getEntityWorld().isClient() && !stack.isEmpty() && entity instanceof LivingEntity) {
@@ -1268,16 +1270,13 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
 
         this.addAttackParticlesAndSounds(target, false, false, true, f);
         this.onAttacking(target);
-        this.onTargetDamaged(target, itemStack, damageSource);
+        this.onTargetDamaged(target, itemStack, damageSource, bl);
         this.handleAttackDamage(target, h);
         this.addExhaustion(0.1F);
         return true;
     }
 
     public void addEnchantedHitParticles(Entity target) {
-    }
-
-    public void requestRespawn() {
     }
 
     @Override
@@ -2180,35 +2179,15 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     /**
      * A reason why a player cannot start sleeping.
      */
-    public enum SleepFailureReason {
-        NOT_POSSIBLE_HERE,
-        NOT_POSSIBLE_NOW(Text.translatable("block.minecraft.bed.no_sleep")),
-        TOO_FAR_AWAY(Text.translatable("block.minecraft.bed.too_far_away")),
-        OBSTRUCTED(Text.translatable("block.minecraft.bed.obstructed")),
-        OTHER_PROBLEM,
-        NOT_SAFE(Text.translatable("block.minecraft.bed.not_safe"));
-
-        @Nullable
-        private final Text message;
-
-        SleepFailureReason() {
-            this.message = null;
-        }
-
-        SleepFailureReason(final Text message) {
-            this.message = message;
-        }
-
-        /**
-         * Returns the action bar message that is sent to the player
-         * when sleeping fails with this reason.
-         * 
-         * @return the message, or null if none is sent for this reason
-         */
-        @Nullable
-        public Text getMessage() {
-            return this.message;
-        }
+    public record SleepFailureReason(@Nullable Text message) {
+        public static final PlayerEntity.SleepFailureReason TOO_FAR_AWAY = new PlayerEntity.SleepFailureReason(
+            Text.translatable("block.minecraft.bed.too_far_away")
+        );
+        public static final PlayerEntity.SleepFailureReason OBSTRUCTED = new PlayerEntity.SleepFailureReason(
+            Text.translatable("block.minecraft.bed.obstructed")
+        );
+        public static final PlayerEntity.SleepFailureReason OTHER = new PlayerEntity.SleepFailureReason(null);
+        public static final PlayerEntity.SleepFailureReason NOT_SAFE = new PlayerEntity.SleepFailureReason(Text.translatable("block.minecraft.bed.not_safe"));
     }
 }
 

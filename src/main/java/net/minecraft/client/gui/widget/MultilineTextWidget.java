@@ -1,15 +1,12 @@
 package net.minecraft.client.gui.widget;
 
 import java.util.OptionalInt;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.Click;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.CachedMapper;
 import net.minecraft.util.Util;
@@ -20,9 +17,6 @@ public class MultilineTextWidget extends AbstractTextWidget {
     private OptionalInt maxRows = OptionalInt.empty();
     private final CachedMapper<MultilineTextWidget.CacheKey, MultilineText> cacheKeyToText;
     private boolean centered = false;
-    private boolean allowHoverEvents = false;
-    @Nullable
-    private Consumer<Style> onClick = null;
 
     public MultilineTextWidget(Text message, TextRenderer textRenderer) {
         this(0, 0, message, textRenderer);
@@ -36,11 +30,6 @@ public class MultilineTextWidget extends AbstractTextWidget {
                 : MultilineText.create(textRenderer, cacheKey.message, cacheKey.maxWidth)
         );
         this.active = false;
-    }
-
-    public MultilineTextWidget setTextColor(int i) {
-        super.setTextColor(i);
-        return this;
     }
 
     public MultilineTextWidget setMaxWidth(int maxWidth) {
@@ -58,12 +47,6 @@ public class MultilineTextWidget extends AbstractTextWidget {
         return this;
     }
 
-    public MultilineTextWidget setStyleConfig(boolean allowHoverEvents, @Nullable Consumer<Style> onClick) {
-        this.allowHoverEvents = allowHoverEvents;
-        this.onClick = onClick;
-        return this;
-    }
-
     @Override
     public int getWidth() {
         return this.cacheKeyToText.map(this.getCacheKey()).getMaxWidth();
@@ -75,58 +58,25 @@ public class MultilineTextWidget extends AbstractTextWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+    public void draw(TextConsumer textConsumer) {
         MultilineText multilineText = this.cacheKeyToText.map(this.getCacheKey());
-        int i = this.method_75354();
-        int j = this.method_75355();
+        int i = this.getTextX();
+        int j = this.getTextY();
         int k = 9;
-        int l = this.getTextColor();
         if (this.centered) {
-            int m = this.getX() + this.getWidth() / 2;
-            multilineText.draw(context, MultilineText.Alignment.CENTER, m, j, k, true, l);
+            int l = this.getX() + this.getWidth() / 2;
+            multilineText.draw(Alignment.CENTER, l, j, k, textConsumer);
         } else {
-            multilineText.draw(context, MultilineText.Alignment.LEFT, i, j, k, true, l);
-        }
-
-        if (this.isHovered() && this.allowHoverEvents) {
-            Style style = this.getStyleAt(mouseX, mouseY);
-            context.drawHoverEvent(this.getTextRenderer(), style, mouseX, mouseY);
+            multilineText.draw(Alignment.LEFT, i, j, k, textConsumer);
         }
     }
 
-    protected int method_75354() {
+    protected int getTextX() {
         return this.getX();
     }
 
-    protected int method_75355() {
+    protected int getTextY() {
         return this.getY();
-    }
-
-    @Nullable
-    private Style getStyleAt(double mouseX, double mouseY) {
-        MultilineText multilineText = this.cacheKeyToText.map(this.getCacheKey());
-        int i = this.method_75354();
-        int j = this.method_75355();
-        int k = 9;
-        if (this.centered) {
-            int l = i + this.getWidth() / 2;
-            return multilineText.getStyleAt(MultilineText.Alignment.CENTER, l, j, k, mouseX, mouseY);
-        } else {
-            return multilineText.getStyleAt(MultilineText.Alignment.LEFT, i, j, k, mouseX, mouseY);
-        }
-    }
-
-    @Override
-    public void onClick(Click click, boolean doubled) {
-        if (this.onClick != null) {
-            Style style = this.getStyleAt(click.x(), click.y());
-            if (style != null) {
-                this.onClick.accept(style);
-                return;
-            }
-        }
-
-        super.onClick(click, doubled);
     }
 
     private MultilineTextWidget.CacheKey getCacheKey() {

@@ -2,11 +2,14 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Urls;
@@ -17,6 +20,7 @@ public class DemoScreen extends Screen {
     private static final Identifier DEMO_BG = Identifier.ofVanilla("textures/gui/demo_background.png");
     private static final int DEMO_BG_WIDTH = 256;
     private static final int DEMO_BG_HEIGHT = 256;
+    private static final int field_63895 = -14737633;
     private MultilineText movementText = MultilineText.EMPTY;
     private MultilineText fullWrappedText = MultilineText.EMPTY;
 
@@ -38,18 +42,24 @@ public class DemoScreen extends Screen {
         GameOptions gameOptions = this.client.options;
         this.movementText = MultilineText.create(
             this.textRenderer,
-            Text.translatable(
-                "demo.help.movementShort",
-                gameOptions.forwardKey.getBoundKeyLocalizedText(),
-                gameOptions.leftKey.getBoundKeyLocalizedText(),
-                gameOptions.backKey.getBoundKeyLocalizedText(),
-                gameOptions.rightKey.getBoundKeyLocalizedText()
+            this.method_75827(
+                Text.translatable(
+                    "demo.help.movementShort",
+                    gameOptions.forwardKey.getBoundKeyLocalizedText(),
+                    gameOptions.leftKey.getBoundKeyLocalizedText(),
+                    gameOptions.backKey.getBoundKeyLocalizedText(),
+                    gameOptions.rightKey.getBoundKeyLocalizedText()
+                )
             ),
-            Text.translatable("demo.help.movementMouse"),
-            Text.translatable("demo.help.jump", gameOptions.jumpKey.getBoundKeyLocalizedText()),
-            Text.translatable("demo.help.inventory", gameOptions.inventoryKey.getBoundKeyLocalizedText())
+            this.method_75827(Text.translatable("demo.help.movementMouse")),
+            this.method_75827(Text.translatable("demo.help.jump", gameOptions.jumpKey.getBoundKeyLocalizedText())),
+            this.method_75827(Text.translatable("demo.help.inventory", gameOptions.inventoryKey.getBoundKeyLocalizedText()))
         );
-        this.fullWrappedText = MultilineText.create(this.textRenderer, Text.translatable("demo.help.fullWrapped"), 218);
+        this.fullWrappedText = MultilineText.create(this.textRenderer, Text.translatable("demo.help.fullWrapped").withoutShadow().withColor(-14737633), 218);
+    }
+
+    private Text method_75827(MutableText mutableText) {
+        return mutableText.withoutShadow().withColor(-11579569);
     }
 
     @Override
@@ -65,9 +75,10 @@ public class DemoScreen extends Screen {
         super.render(context, mouseX, mouseY, deltaTicks);
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;
+        TextConsumer textConsumer = context.getTextConsumer();
         context.drawText(this.textRenderer, this.title, i, j, -14737633, false);
-        j = this.movementText.draw(context, MultilineText.Alignment.LEFT, i, j + 12, 12, false, -11579569);
-        this.fullWrappedText.draw(context, MultilineText.Alignment.LEFT, i, j + 20, 9, false, -14737633);
+        j = this.movementText.draw(Alignment.LEFT, i, j + 12, 12, textConsumer);
+        this.fullWrappedText.draw(Alignment.LEFT, i, j + 20, 9, textConsumer);
     }
 }
 

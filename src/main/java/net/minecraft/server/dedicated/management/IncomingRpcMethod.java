@@ -2,7 +2,6 @@ package net.minecraft.server.dedicated.management;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.util.Locale;
 import java.util.function.Function;
@@ -10,129 +9,119 @@ import javax.annotation.Nullable;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.dedicated.management.dispatch.ManagementHandlerDispatcher;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
+import net.minecraft.server.dedicated.management.schema.RpcSchema;
 import net.minecraft.util.Identifier;
 
-public interface IncomingRpcMethod {
-    RpcMethodInfo info();
+public interface IncomingRpcMethod<Params, Result> {
+    RpcMethodInfo<Params, Result> info();
 
     IncomingRpcMethod.Attributes attributes();
 
     JsonElement handle(ManagementHandlerDispatcher dispatcher, @Nullable JsonElement parameters, ManagementConnectionId remote);
 
-    static <Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterless<Result>> createParameterlessBuilder(
-        IncomingRpcMethod.ParameterlessHandler<Result> handler, Codec<Result> resultCodec
-    ) {
-        return new IncomingRpcMethod.Builder<>((methodInfo, attributes) -> {
-            if (methodInfo.params().isPresent()) {
-                throw new MethodDefintionException("Method defined as not having parameters but is describing them");
-            } else if (methodInfo.result().isEmpty()) {
-                throw new MethodDefintionException("Method lacks result");
-            } else {
-                return new IncomingRpcMethod.Parameterless<>(methodInfo, attributes, resultCodec, handler);
-            }
-        });
+    static <Result> IncomingRpcMethod.Builder<Void, Result> createParameterlessBuilder(IncomingRpcMethod.ParameterlessHandler<Result> handler) {
+        return new IncomingRpcMethod.Builder<>(handler);
     }
 
-    static <Params, Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterized<Params, Result>> createParameterizedBuilder(
-        IncomingRpcMethod.ParameterizedHandler<Params, Result> handler, Codec<Params> paramsCodec, Codec<Result> resultCodec
-    ) {
-        return new IncomingRpcMethod.Builder<>((methodInfo, attributes) -> {
-            if (methodInfo.params().isEmpty()) {
-                throw new MethodDefintionException("Method defined as having parameters without describing them");
-            } else if (methodInfo.result().isEmpty()) {
-                throw new MethodDefintionException("Method lacks result");
-            } else {
-                return new IncomingRpcMethod.Parameterized<>(methodInfo, attributes, paramsCodec, resultCodec, handler);
-            }
-        });
+    static <Params, Result> IncomingRpcMethod.Builder<Params, Result> createParameterizedBuilder(IncomingRpcMethod.ParameterizedHandler<Params, Result> handler) {
+        return new IncomingRpcMethod.Builder<>(handler);
     }
 
-    static <Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterless<Result>> createParameterlessBuilder(
-        Function<ManagementHandlerDispatcher, Result> handler, Codec<Result> resultCodec
-    ) {
-        return new IncomingRpcMethod.Builder<>((methodInfo, attributes) -> {
-            if (methodInfo.params().isPresent()) {
-                throw new MethodDefintionException("Method defined as not having parameters but is describing them");
-            } else if (methodInfo.result().isEmpty()) {
-                throw new MethodDefintionException("Method lacks result");
-            } else {
-                return new IncomingRpcMethod.Parameterless<>(methodInfo, attributes, resultCodec, (dispatcher, remote) -> handler.apply(dispatcher));
-            }
-        });
+    static <Result> IncomingRpcMethod.Builder<Void, Result> createParameterlessBuilder(Function<ManagementHandlerDispatcher, Result> handler) {
+        return new IncomingRpcMethod.Builder<>(handler);
     }
 
     record Attributes(boolean runOnMainThread, boolean discoverable) {
     }
 
-    class Builder<T extends IncomingRpcMethod> {
-        private final IncomingRpcMethod.Factory<T> factory;
+    class Builder<Params, Result> {
         private String description = "";
         @Nullable
-        private RpcRequestParameter params;
+        private RpcRequestParameter<Params> params;
         @Nullable
-        private RpcResponseResult result;
+        private RpcResponseResult<Result> result;
         private boolean runOnMainThread = true;
         private boolean discoverable = true;
+        @Nullable
+        private IncomingRpcMethod.ParameterlessHandler<Result> parameterlessHandler;
+        @Nullable
+        private IncomingRpcMethod.ParameterizedHandler<Params, Result> parameterizedHandler;
 
-        public Builder(IncomingRpcMethod.Factory<T> factory) {
-            this.factory = factory;
+        public Builder(IncomingRpcMethod.ParameterlessHandler<Result> parameterlessHandler) {
+            this.parameterlessHandler = parameterlessHandler;
         }
 
-        public IncomingRpcMethod.Builder<T> description(String description) {
+        public Builder(IncomingRpcMethod.ParameterizedHandler<Params, Result> parameterizedHandler) {
+            this.parameterizedHandler = parameterizedHandler;
+        }
+
+        public Builder(Function<ManagementHandlerDispatcher, Result> parameterlessHandler) {
+            this.parameterlessHandler = (dispatcher, remote) -> parameterlessHandler.apply(dispatcher);
+        }
+
+        public IncomingRpcMethod.Builder<Params, Result> description(String description) {
             this.description = description;
             return this;
         }
 
-        public IncomingRpcMethod.Builder<T> result(RpcResponseResult result) {
-            this.result = result;
+        public IncomingRpcMethod.Builder<Params, Result> result(String name, RpcSchema<Result> schema) {
+            this.result = new RpcResponseResult<>(name, schema.copy());
             return this;
         }
 
-        public IncomingRpcMethod.Builder<T> parameter(RpcRequestParameter parameter) {
-            this.params = parameter;
+        public IncomingRpcMethod.Builder<Params, Result> parameter(String name, RpcSchema<Params> schema) {
+            this.params = new RpcRequestParameter<>(name, schema.copy());
             return this;
         }
 
-        public IncomingRpcMethod.Builder<T> noRequireMainThread() {
+        public IncomingRpcMethod.Builder<Params, Result> noRequireMainThread() {
             this.runOnMainThread = false;
             return this;
         }
 
-        public IncomingRpcMethod.Builder<T> notDiscoverable() {
+        public IncomingRpcMethod.Builder<Params, Result> notDiscoverable() {
             this.discoverable = false;
             return this;
         }
 
-        public T build() {
-            RpcMethodInfo rpcMethodInfo = new RpcMethodInfo(this.description, this.params, this.result);
-            return this.factory.create(rpcMethodInfo, new IncomingRpcMethod.Attributes(this.discoverable, this.runOnMainThread));
+        public IncomingRpcMethod<Params, Result> build() {
+            if (this.result == null) {
+                throw new IllegalStateException("No response defined");
+            }
+
+            IncomingRpcMethod.Attributes attributes = new IncomingRpcMethod.Attributes(this.discoverable, this.runOnMainThread);
+            RpcMethodInfo<Params, Result> rpcMethodInfo = new RpcMethodInfo<>(this.description, this.params, this.result);
+            if (this.parameterlessHandler != null) {
+                return new IncomingRpcMethod.Parameterless<>(rpcMethodInfo, attributes, this.parameterlessHandler);
+            }
+
+            if (this.parameterizedHandler != null) {
+                if (this.params == null) {
+                    throw new IllegalStateException("No param schema defined");
+                } else {
+                    return new IncomingRpcMethod.Parameterized<>(rpcMethodInfo, attributes, this.parameterizedHandler);
+                }
+            } else {
+                throw new IllegalStateException("No method defined");
+            }
         }
 
         /**
          * Builds and registers this RPC method under a vanilla identifier.
          * This should only be used by Minecraft to set up vanilla RPC methods.
          */
-        public T buildAndRegisterVanilla(Registry<IncomingRpcMethod> registry, String path) {
+        public IncomingRpcMethod<?, ?> buildAndRegisterVanilla(Registry<IncomingRpcMethod<?, ?>> registry, String path) {
             return this.buildAndRegister(registry, Identifier.ofVanilla(path));
         }
 
-        private T buildAndRegister(Registry<IncomingRpcMethod> registry, Identifier id) {
+        private IncomingRpcMethod<?, ?> buildAndRegister(Registry<IncomingRpcMethod<?, ?>> registry, Identifier id) {
             return Registry.register(registry, id, this.build());
         }
     }
 
-    @FunctionalInterface
-    interface Factory<T extends IncomingRpcMethod> {
-        T create(RpcMethodInfo methodInfo, IncomingRpcMethod.Attributes attributes);
-    }
-
     record Parameterized<Params, Result>(
-        RpcMethodInfo info,
-        IncomingRpcMethod.Attributes attributes,
-        Codec<Params> paramsCodec,
-        Codec<Result> resultCodec,
-        IncomingRpcMethod.ParameterizedHandler<Params, Result> handler
-    ) implements IncomingRpcMethod {
+        RpcMethodInfo<Params, Result> info, IncomingRpcMethod.Attributes attributes, IncomingRpcMethod.ParameterizedHandler<Params, Result> handler
+    ) implements IncomingRpcMethod<Params, Result> {
         @Override
         public JsonElement handle(ManagementHandlerDispatcher dispatcher, @Nullable JsonElement parameters, ManagementConnectionId remote) {
             if (parameters != null && (parameters.isJsonArray() || parameters.isJsonObject())) {
@@ -158,9 +147,13 @@ public interface IncomingRpcMethod {
                     jsonElement2 = jsonArray.get(0);
                 }
 
-                Params object = this.paramsCodec.parse(JsonOps.INSTANCE, jsonElement2).getOrThrow(RpcException::new);
+                Params object = this.info.params().get().schema().codec().parse(JsonOps.INSTANCE, jsonElement2).getOrThrow(RpcException::new);
                 Result object2 = this.handler.apply(dispatcher, object, remote);
-                return this.resultCodec.encodeStart(JsonOps.INSTANCE, object2).getOrThrow(RpcEncodingException::new);
+                if (this.info.result().isEmpty()) {
+                    throw new IllegalStateException("No result codec defined");
+                } else {
+                    return this.info.result().get().schema().codec().encodeStart(JsonOps.INSTANCE, object2).getOrThrow(RpcEncodingException::new);
+                }
             } else {
                 throw new RpcException("Expected params as array or named");
             }
@@ -172,18 +165,22 @@ public interface IncomingRpcMethod {
         Result apply(ManagementHandlerDispatcher dispatcher, Params params, ManagementConnectionId remote);
     }
 
-    record Parameterless<Result>(
-        RpcMethodInfo info, IncomingRpcMethod.Attributes attributes, Codec<Result> resultCodec, IncomingRpcMethod.ParameterlessHandler<Result> handler
-    ) implements IncomingRpcMethod {
+    record Parameterless<Params, Result>(
+        RpcMethodInfo<Params, Result> info, IncomingRpcMethod.Attributes attributes, IncomingRpcMethod.ParameterlessHandler<Result> handler
+    ) implements IncomingRpcMethod<Params, Result> {
         @Override
         public JsonElement handle(ManagementHandlerDispatcher dispatcher, @Nullable JsonElement parameters, ManagementConnectionId remote) {
             if (parameters == null || parameters.isJsonArray() && parameters.getAsJsonArray().isEmpty()) {
                 if (this.info.params().isPresent()) {
-                    throw new IllegalArgumentException("Method defined as not having parameters but is describing them");
+                    throw new IllegalArgumentException("Parameterless method unexpectedly has parameter description");
+                } else {
+                    Result object = this.handler.apply(dispatcher, remote);
+                    if (this.info.result().isEmpty()) {
+                        throw new IllegalStateException("No result codec defined");
+                    } else {
+                        return this.info.result().get().schema().codec().encodeStart(JsonOps.INSTANCE, object).getOrThrow(RpcException::new);
+                    }
                 }
-
-                Result object = this.handler.apply(dispatcher, remote);
-                return this.resultCodec.encodeStart(JsonOps.INSTANCE, object).getOrThrow(RpcException::new);
             } else {
                 throw new RpcException("Expected no params, or an empty array");
             }

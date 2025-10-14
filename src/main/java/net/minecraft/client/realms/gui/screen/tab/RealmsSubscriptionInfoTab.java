@@ -96,7 +96,7 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
         );
         adder.add(EmptyWidget.ofHeight(2));
         this.subscriptionInfoTextWidget = adder.add(
-            NarratedMultilineTextWidget.method_75352(Text.empty(), textRenderer).method_75360(200).method_75359(), Positioner.create().alignHorizontalCenter()
+            NarratedMultilineTextWidget.builder(Text.empty(), textRenderer).width(200).build(), Positioner.create().alignHorizontalCenter()
         );
         this.subscriptionInfoTextWidget.setCentered(false);
         this.update(server);

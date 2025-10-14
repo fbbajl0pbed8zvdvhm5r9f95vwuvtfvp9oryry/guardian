@@ -108,6 +108,7 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsPeriodicCheckers;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.BufferBuilderStorage;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.RenderTickCounter;
@@ -143,7 +144,6 @@ import net.minecraft.client.session.report.ReporterEnvironment;
 import net.minecraft.client.session.telemetry.GameLoadTimeEvent;
 import net.minecraft.client.session.telemetry.TelemetryEventProperty;
 import net.minecraft.client.session.telemetry.TelemetryManager;
-import net.minecraft.client.sound.MusicInstance;
 import net.minecraft.client.sound.MusicTracker;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.client.texture.AtlasManager;
@@ -188,7 +188,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.DialogTags;
 import net.minecraft.resource.DefaultResourcePack;
 import net.minecraft.resource.FileResourcePackProvider;
@@ -227,7 +226,6 @@ import net.minecraft.util.Unit;
 import net.minecraft.util.Urls;
 import net.minecraft.util.Util;
 import net.minecraft.util.ZipCompressor;
-import net.minecraft.util.collection.Pool;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashMemoryReserve;
 import net.minecraft.util.crash.CrashReport;
@@ -253,7 +251,8 @@ import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.util.profiler.TickTimeTracker;
 import net.minecraft.util.thread.ReentrantThreadExecutor;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.world.attribute.BackgroundMusic;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.chunk.ChunkLoadProgress;
 import net.minecraft.world.chunk.LoggingChunkLoadProgress;
 import net.minecraft.world.debug.gizmo.GizmoCollectorImpl;
@@ -1242,7 +1241,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 screen = new TitleScreen();
             } else if (this.player.isDead()) {
                 if (this.player.showsDeathScreen()) {
-                    screen = new DeathScreen(null, this.world.getLevelProperties().isHardcore());
+                    screen = new DeathScreen(null, this.world.getLevelProperties().isHardcore(), this.player);
                 } else {
                     this.player.requestRespawn();
                 }
@@ -1364,7 +1363,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.runTasks();
             profiler.swap("tick");
             if (i > 0) {
-                this.gizmoCollector.clear();
+                this.gizmoCollector.extractGizmos();
             }
 
             for (int j = 0; j < Math.min(10, i); j++) {
@@ -1743,8 +1742,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
             boolean bl = false;
             PiercingWeaponComponent piercingWeaponComponent = itemStack.get(DataComponentTypes.PIERCING_WEAPON);
-            if (piercingWeaponComponent != null) {
-                this.interactionManager.method_75407(piercingWeaponComponent);
+            if (piercingWeaponComponent != null && !this.interactionManager.isFlyingLocked()) {
+                this.interactionManager.attackWithPiercingWeapon(piercingWeaponComponent);
                 this.player.swingHand(Hand.MAIN_HAND);
                 return true;
             }
@@ -2633,34 +2632,36 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.soundManager;
     }
 
-    public MusicInstance getMusicInstance() {
+    @Nullable
+    public MusicSound getMusicInstance() {
         MusicSound musicSound = Nullables.map(this.currentScreen, Screen::getMusic);
         if (musicSound != null) {
-            return new MusicInstance(musicSound);
-        } else if (this.player == null) {
-            return new MusicInstance(MusicType.MENU);
-        } else {
-            World world = this.player.getEntityWorld();
-            if (world.getRegistryKey() == World.END) {
-                return this.inGameHud.getBossBarHud().shouldPlayDragonMusic() ? new MusicInstance(MusicType.DRAGON) : new MusicInstance(MusicType.END);
-            } else {
-                RegistryEntry<Biome> registryEntry = world.getBiome(this.player.getBlockPos());
-                Biome biome = registryEntry.value();
-                float f = biome.getMusicVolume();
-                Optional<Pool<MusicSound>> optional = biome.getMusic();
-                if (optional.isPresent()) {
-                    Optional<MusicSound> optional2 = optional.get().getOrEmpty(world.random);
-                    return new MusicInstance(optional2.orElse(null), f);
-                } else if (!this.musicTracker.isPlayingType(MusicType.UNDERWATER)
-                    && (!this.player.isSubmergedInWater() || !registryEntry.isIn(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
-                    return world.getRegistryKey() != World.NETHER && this.player.getAbilities().creativeMode && this.player.getAbilities().allowFlying
-                        ? new MusicInstance(MusicType.CREATIVE, f)
-                        : new MusicInstance(MusicType.GAME, f);
-                } else {
-                    return new MusicInstance(MusicType.UNDERWATER, f);
-                }
-            }
+            return musicSound;
         }
+
+        Camera camera = this.gameRenderer.getCamera();
+        if (this.player != null && camera != null) {
+            World world = this.player.getEntityWorld();
+            if (world.getRegistryKey() == World.END && this.inGameHud.getBossBarHud().shouldPlayDragonMusic()) {
+                return MusicType.DRAGON;
+            }
+
+            BackgroundMusic backgroundMusic = camera.method_75756().get(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, 1.0F);
+            boolean bl = this.player.getAbilities().creativeMode && this.player.getAbilities().allowFlying;
+            boolean bl2 = this.player.isSubmergedInWater();
+            return backgroundMusic.getCurrent(bl, bl2).orElse(null);
+        } else {
+            return MusicType.MENU;
+        }
+    }
+
+    public float method_75759() {
+        if (this.currentScreen != null && this.currentScreen.getMusic() != null) {
+            return 1.0F;
+        }
+
+        Camera camera = this.gameRenderer.getCamera();
+        return camera != null ? camera.method_75756().get(EnvironmentAttributes.MUSIC_VOLUME_AUDIO, 1.0F) : 1.0F;
     }
 
     public ApiServices getApiServices() {

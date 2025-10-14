@@ -9,6 +9,7 @@ import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.Leashable;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
@@ -26,6 +27,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
@@ -120,9 +122,9 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
         if (spawnReason == SpawnReason.NATURAL) {
             ZombieEntity zombieEntity = EntityType.ZOMBIE.create(this.getEntityWorld(), SpawnReason.JOCKEY);
             if (zombieEntity != null) {
-                zombieEntity.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
                 zombieEntity.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
                 zombieEntity.initialize(world, difficulty, spawnReason, null);
+                zombieEntity.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
                 zombieEntity.startRiding(this, false, false);
             }
         }
@@ -153,6 +155,11 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
     }
 
     @Override
+    public boolean canBeLeashed() {
+        return this.isTame() || !this.isControlledByMob();
+    }
+
+    @Override
     public boolean isBreedingItem(ItemStack stack) {
         return stack.isIn(ItemTags.ZOMBIE_HORSE_FOOD);
     }
@@ -160,6 +167,11 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
     @Override
     protected EquipmentSlot getDaylightProtectionSlot() {
         return EquipmentSlot.BODY;
+    }
+
+    @Override
+    public Vec3d[] getQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, 0.04, 0.41, 0.18, 0.73);
     }
 
     @Override

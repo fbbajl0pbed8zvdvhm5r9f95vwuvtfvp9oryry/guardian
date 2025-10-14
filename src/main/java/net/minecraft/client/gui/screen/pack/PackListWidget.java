@@ -5,7 +5,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
@@ -16,7 +18,9 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.resource.ResourcePackCompatibility;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -73,6 +77,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                 this.setFocused(resourcePackEntry);
             }
         });
+        this.refreshScroll();
     }
 
     @Environment(EnvType.CLIENT)
@@ -147,7 +152,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         }
 
         private static MultilineText createMultilineText(MinecraftClient client, Text text) {
-            return MultilineText.create(client.textRenderer, 157, 2, text);
+            return MultilineText.create(client.textRenderer, 157, 2, Texts.withStyle(text, Style.EMPTY.withColor(Colors.GRAY)));
         }
 
         @Override
@@ -224,8 +229,9 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                 }
             }
 
+            TextConsumer textConsumer = context.getTextConsumer();
             context.drawTextWithShadow(this.client.textRenderer, orderedText, this.getContentX() + 32 + 2, this.getContentY() + 1, -1);
-            multilineText.draw(context, MultilineText.Alignment.LEFT, this.getContentX() + 32 + 2, this.getContentY() + 12, 10, true, -8355712);
+            multilineText.draw(Alignment.LEFT, this.getContentX() + 32 + 2, this.getContentY() + 12, 10, textConsumer);
         }
 
         @Override

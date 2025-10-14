@@ -66,9 +66,9 @@ public class DirectConnectScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
+    public void resize(int width, int height) {
         String string = this.addressField.getText();
-        this.init(i, j);
+        this.init(width, height);
         this.addressField.setText(string);
     }
 

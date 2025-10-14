@@ -304,11 +304,11 @@ public class RealmsMainScreen extends RealmsScreen {
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(IconWidget.create(130, 64, NO_REALMS_TEXTURE, 130, 64));
         directionalLayoutWidget.add(
-            NarratedMultilineTextWidget.method_75352(NO_REALMS_TEXT, this.textRenderer)
-                .method_75360(308)
-                .method_75362(false)
-                .method_75361(NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS)
-                .method_75359()
+            NarratedMultilineTextWidget.builder(NO_REALMS_TEXT, this.textRenderer)
+                .width(308)
+                .alwaysShowBorders(false)
+                .backgroundRendering(NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS)
+                .build()
         );
         return directionalLayoutWidget;
     }
@@ -699,7 +699,7 @@ public class RealmsMainScreen extends RealmsScreen {
             Identifier.ofVanilla("widget/cross_button"), Identifier.ofVanilla("widget/cross_button_highlighted")
         );
 
-        protected CrossButton(ButtonWidget.PressAction onPress, Text tooltip) {
+        protected CrossButton(ButtonWidget.PressAction onPress, net.minecraft.text.Text tooltip) {
             super(0, 0, 14, 14, TEXTURES, onPress);
             this.setTooltip(Tooltip.of(tooltip));
         }
@@ -874,7 +874,9 @@ public class RealmsMainScreen extends RealmsScreen {
         private static final int TEXTURE_SIZE = 14;
         private int notificationCount;
 
-        public NotificationButtonWidget(Text message, Identifier texture, ButtonWidget.PressAction onPress, @Nullable Text tooltip) {
+        public NotificationButtonWidget(
+            net.minecraft.text.Text message, Identifier texture, ButtonWidget.PressAction onPress, @Nullable net.minecraft.text.Text tooltip
+        ) {
             super(20, 20, message, 14, 14, new ButtonTextures(texture), onPress, tooltip, null);
         }
 
@@ -887,8 +889,8 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-            super.renderWidget(context, mouseX, mouseY, deltaTicks);
+        public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+            super.drawIcon(context, mouseX, mouseY, deltaTicks);
             if (this.active && this.notificationCount != 0) {
                 this.render(context);
             }

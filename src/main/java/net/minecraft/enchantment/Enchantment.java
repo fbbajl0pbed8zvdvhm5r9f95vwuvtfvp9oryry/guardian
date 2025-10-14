@@ -177,9 +177,9 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
     public static Text getName(RegistryEntry<Enchantment> enchantment, int level) {
         MutableText mutableText = enchantment.value().description.copy();
         if (enchantment.isIn(EnchantmentTags.CURSE)) {
-            Texts.setStyleIfAbsent(mutableText, Style.EMPTY.withColor(Formatting.RED));
+            mutableText = Texts.setStyleIfAbsent(mutableText, Style.EMPTY.withColor(Formatting.RED));
         } else {
-            Texts.setStyleIfAbsent(mutableText, Style.EMPTY.withColor(Formatting.GRAY));
+            mutableText = Texts.setStyleIfAbsent(mutableText, Style.EMPTY.withColor(Formatting.GRAY));
         }
 
         if (level != 1 || enchantment.value().getMaxLevel() != 1) {

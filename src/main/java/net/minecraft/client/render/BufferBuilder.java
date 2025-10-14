@@ -265,10 +265,10 @@ public class BufferBuilder implements VertexConsumer {
     }
 
     @Override
-    public VertexConsumer method_75298(float f) {
+    public VertexConsumer lineWidth(float width) {
         long l = this.beginElement(VertexFormatElement.LINE_WIDTH);
         if (l != -1L) {
-            MemoryUtil.memPutFloat(l, f);
+            MemoryUtil.memPutFloat(l, width);
         }
 
         return this;

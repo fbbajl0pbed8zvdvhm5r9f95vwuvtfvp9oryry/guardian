@@ -100,6 +100,8 @@ import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.MutableWorldProperties;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
+import net.minecraft.world.attribute.AmbientParticle;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.ColorResolver;
@@ -479,24 +481,19 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         }
 
         if (!blockState.isFullCube(this, pos)) {
-            this.getBiome(pos)
-                .value()
-                .getParticleConfig()
-                .ifPresent(
-                    config -> {
-                        if (config.shouldAddParticle(this.random)) {
-                            this.addParticleClient(
-                                config.options(),
-                                pos.getX() + this.random.nextDouble(),
-                                pos.getY() + this.random.nextDouble(),
-                                pos.getZ() + this.random.nextDouble(),
-                                0.0,
-                                0.0,
-                                0.0
-                            );
-                        }
-                    }
-                );
+            for (AmbientParticle ambientParticle : this.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.AMBIENT_PARTICLES_VISUAL, pos)) {
+                if (ambientParticle.shouldAddParticle(this.random)) {
+                    this.addParticleClient(
+                        ambientParticle.particle(),
+                        pos.getX() + this.random.nextDouble(),
+                        pos.getY() + this.random.nextDouble(),
+                        pos.getZ() + this.random.nextDouble(),
+                        0.0,
+                        0.0,
+                        0.0
+                    );
+                }
+            }
         }
     }
 
@@ -792,11 +789,10 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
 
     public int getSkyColor(Camera camera, float tickProgress) {
         float f = this.getSkyAngle(tickProgress);
-        Vec3d vec3d = camera.method_75304().method_75042(registryEntry -> Vec3d.unpackRgb(registryEntry.value().getSkyColor()));
+        int i = camera.method_75756().get(EnvironmentAttributes.SKY_COLOR_VISUAL, tickProgress);
         float g = MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         g = MathHelper.clamp(g, 0.0F, 1.0F);
-        vec3d = vec3d.multiply(g);
-        int i = ColorHelper.getArgb(vec3d);
+        i = ColorHelper.scaleRgb(i, g);
         float h = this.getRainGradient(tickProgress);
         if (h > 0.0F) {
             float j = 0.6F;

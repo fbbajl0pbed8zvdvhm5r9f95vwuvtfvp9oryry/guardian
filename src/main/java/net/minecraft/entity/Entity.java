@@ -138,6 +138,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.debug.DebugTrackable;
@@ -713,6 +714,9 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         if (this.vehicle != null) {
             this.vehicle.onPassengerLookAround(this);
         }
+    }
+
+    public void beforePacketsSent() {
     }
 
     /**
@@ -1923,18 +1927,18 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     public boolean isAtCloudHeight() {
-        Optional<Integer> optional = this.world.getDimension().cloudHeight();
-        if (optional.isEmpty()) {
+        float f = this.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.CLOUD_OPACITY_VISUAL, this.getEntityPos());
+        if (f < 1.0E-5F) {
             return false;
         }
 
-        int i = optional.get();
-        if (this.getY() + this.getHeight() < i) {
+        float g = this.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, this.getEntityPos());
+        if (this.getY() + this.getHeight() < g) {
             return false;
         }
 
-        int j = i + 4;
-        return this.getY() <= j;
+        float h = g + 4.0F;
+        return this.getY() <= h;
     }
 
     public void updateSwimming() {
@@ -1953,7 +1957,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     protected boolean updateWaterState() {
         this.fluidHeight.clear();
         this.checkWaterState();
-        double d = this.getEntityWorld().getDimension().ultrawarm() ? 0.007 : 0.0023333333333333335;
+        double d = this.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.FAST_LAVA_GAMEPLAY) ? 0.007 : 0.0023333333333333335;
         boolean bl = this.updateMovementInFluid(FluidTags.LAVA, d);
         return this.isTouchingWater() || bl;
     }

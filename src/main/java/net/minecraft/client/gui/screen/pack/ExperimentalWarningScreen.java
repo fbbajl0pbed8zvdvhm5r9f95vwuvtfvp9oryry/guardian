@@ -6,7 +6,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
@@ -123,7 +125,7 @@ public class ExperimentalWarningScreen extends Screen {
                 for (ResourcePackProfile resourcePackProfile : enabledProfiles) {
                     String string = FeatureFlags.printMissingFlags(FeatureFlags.VANILLA_FEATURES, resourcePackProfile.getRequestedFeatures());
                     if (!string.isEmpty()) {
-                        Text text = Texts.setStyleIfAbsent(resourcePackProfile.getDisplayName().copy(), Style.EMPTY.withBold(true));
+                        Text text = Texts.withStyle(resourcePackProfile.getDisplayName(), Style.EMPTY.withBold(true));
                         Text text2 = Text.translatable("selectWorld.experimental.details.entry", string);
                         this.addEntry(
                             DetailsScreen.this.new PackListWidgetEntry(
@@ -154,8 +156,9 @@ public class ExperimentalWarningScreen extends Screen {
 
             @Override
             public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+                TextConsumer textConsumer = context.getTextConsumer();
                 context.drawTextWithShadow(DetailsScreen.this.client.textRenderer, this.displayName, this.getContentX(), this.getContentY(), Colors.WHITE);
-                this.multilineDetails.draw(context, MultilineText.Alignment.LEFT, this.getContentX(), this.getContentY() + 12, 9, true, -1);
+                this.multilineDetails.draw(Alignment.LEFT, this.getContentX(), this.getContentY() + 12, 9, textConsumer);
             }
 
             @Override

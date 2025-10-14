@@ -69,10 +69,10 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         private final NarratedMultilineTextWidget field_62179;
 
         public CategoryEntry(final KeyBinding.Category category) {
-            this.field_62179 = NarratedMultilineTextWidget.method_75352(category.getLabel(), ControlsListWidget.this.client.textRenderer)
-                .method_75362(false)
-                .method_75361(NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS)
-                .method_75359();
+            this.field_62179 = NarratedMultilineTextWidget.builder(category.getLabel(), ControlsListWidget.this.client.textRenderer)
+                .alwaysShowBorders(false)
+                .backgroundRendering(NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS)
+                .build();
         }
 
         @Override

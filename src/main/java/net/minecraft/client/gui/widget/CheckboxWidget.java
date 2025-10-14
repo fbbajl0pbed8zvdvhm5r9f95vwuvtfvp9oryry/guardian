@@ -22,7 +22,6 @@ public class CheckboxWidget extends PressableWidget {
     private static final Identifier SELECTED_TEXTURE = Identifier.ofVanilla("widget/checkbox_selected");
     private static final Identifier HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("widget/checkbox_highlighted");
     private static final Identifier TEXTURE = Identifier.ofVanilla("widget/checkbox");
-    private static final int TEXT_COLOR = -2039584;
     private static final int field_47105 = 4;
     private static final int field_47106 = 8;
     private boolean checked;
@@ -32,7 +31,7 @@ public class CheckboxWidget extends PressableWidget {
     CheckboxWidget(int x, int y, int maxWidth, Text message, TextRenderer textRenderer, boolean checked, CheckboxWidget.Callback callback) {
         super(x, y, 0, 0, message);
         this.width = this.calculateWidth(maxWidth, message, textRenderer);
-        this.textWidget = new MultilineTextWidget(message, textRenderer).setMaxWidth(this.width).setTextColor(-2039584);
+        this.textWidget = new MultilineTextWidget(message, textRenderer).setMaxWidth(this.width);
         this.height = this.calculateHeight(textRenderer);
         this.checked = checked;
         this.callback = callback;
@@ -87,7 +86,7 @@ public class CheckboxWidget extends PressableWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+    public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         TextRenderer textRenderer = minecraftClient.textRenderer;
         Identifier identifier;
@@ -102,7 +101,7 @@ public class CheckboxWidget extends PressableWidget {
         int j = this.getX() + i + 4;
         int k = this.getY() + i / 2 - this.textWidget.getHeight() / 2;
         this.textWidget.setPosition(j, k);
-        this.textWidget.renderWidget(context, mouseX, mouseY, deltaTicks);
+        this.textWidget.draw(context.getHoverListener(this, DrawContext.HoverType.fromTooltip(this.isHovered())));
     }
 
     @Environment(EnvType.CLIENT)

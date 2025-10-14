@@ -22,23 +22,23 @@ public record TextureSetup(
     private static final TextureSetup EMPTY = new TextureSetup(null, null, null, null, null, null);
     private static int shuffleSeed;
 
-    public static TextureSetup withoutGlTexture(GpuTextureView texture, GpuSampler gpuSampler) {
-        return new TextureSetup(texture, null, null, gpuSampler, null, null);
+    public static TextureSetup of(GpuTextureView texture, GpuSampler sampler) {
+        return new TextureSetup(texture, null, null, sampler, null, null);
     }
 
-    public static TextureSetup of(GpuTextureView texture, GpuSampler gpuSampler) {
+    public static TextureSetup withLightmap(GpuTextureView texture, GpuSampler sampler) {
         return new TextureSetup(
             texture,
             null,
             MinecraftClient.getInstance().gameRenderer.getLightmapTextureManager().getGlTextureView(),
-            gpuSampler,
+            sampler,
             null,
             RenderSystem.getSamplerCache().get(FilterMode.LINEAR)
         );
     }
 
-    public static TextureSetup of(GpuTextureView texture0, GpuSampler gpuSampler, GpuTextureView gpuTextureView, GpuSampler gpuSampler2) {
-        return new TextureSetup(texture0, gpuTextureView, null, gpuSampler, gpuSampler2, null);
+    public static TextureSetup of(GpuTextureView texture0, GpuSampler sampler0, GpuTextureView texture1, GpuSampler sampler1) {
+        return new TextureSetup(texture0, texture1, null, sampler0, sampler1, null);
     }
 
     public static TextureSetup empty() {

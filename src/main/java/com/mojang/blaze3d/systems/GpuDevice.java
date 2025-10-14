@@ -25,29 +25,21 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 public interface GpuDevice {
     CommandEncoder createCommandEncoder();
 
-    GpuSampler createSampler(AddressMode addressMode, AddressMode addressMode2, FilterMode filterMode, FilterMode filterMode2);
+    GpuSampler createSampler(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode);
 
     GpuTexture createTexture(
-        @Nullable Supplier<String> labelGetter,
-        @GpuTexture.class_12115 int usage,
-        TextureFormat format,
-        int width,
-        int height,
-        int depthOrLayers,
-        int mipLevels
+        @Nullable Supplier<String> labelGetter, @GpuTexture.Usage int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
     );
 
-    GpuTexture createTexture(
-        @Nullable String label, @GpuTexture.class_12115 int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
-    );
+    GpuTexture createTexture(@Nullable String label, @GpuTexture.Usage int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels);
 
     GpuTextureView createTextureView(GpuTexture texture);
 
     GpuTextureView createTextureView(GpuTexture texture, int baseMipLevel, int mipLevels);
 
-    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.class_12113 int usage, int size);
+    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.Usage int usage, int size);
 
-    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.class_12113 int usage, ByteBuffer data);
+    GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.Usage int usage, ByteBuffer data);
 
     String getImplementationInformation();
 

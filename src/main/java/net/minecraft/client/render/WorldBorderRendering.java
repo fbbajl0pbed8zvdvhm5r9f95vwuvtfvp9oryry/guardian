@@ -164,7 +164,7 @@ public class WorldBorderRendering {
                 RenderSystem.bindDefaultUniforms(renderPass);
                 renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                 renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
-                renderPass.bindTexture("Sampler0", abstractTexture.getGlTextureView(), abstractTexture.method_75484());
+                renderPass.bindTexture("Sampler0", abstractTexture.getGlTextureView(), abstractTexture.getSampler());
                 renderPass.setVertexBuffer(0, this.vertexBuffer);
                 ArrayList<RenderPass.RenderObject<WorldBorderRendering>> arrayList = new ArrayList<>();
 

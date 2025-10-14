@@ -25,5 +25,28 @@ public interface TextDrawable {
     float getEffectiveMaxX();
 
     float getEffectiveMaxY();
+
+    @Environment(EnvType.CLIENT)
+    interface DrawnGlyphRect extends GlyphRect, TextDrawable {
+        @Override
+        default float getLeft() {
+            return this.getEffectiveMinX();
+        }
+
+        @Override
+        default float getTop() {
+            return this.getEffectiveMinY();
+        }
+
+        @Override
+        default float getRight() {
+            return this.getEffectiveMaxX();
+        }
+
+        @Override
+        default float getBottom() {
+            return this.getEffectiveMaxY();
+        }
+    }
 }
 

@@ -28,7 +28,7 @@ public class TelemetryInfoScreen extends Screen {
     private static final Text PRIVACY_STATEMENT_TEXT = Text.translatable("telemetry_info.button.privacy_statement");
     private static final Text GIVE_FEEDBACK_TEXT = Text.translatable("telemetry_info.button.give_feedback");
     private static final Text SHOW_DATA_TEXT = Text.translatable("telemetry_info.button.show_data");
-    private static final Text OPT_IN_DESCRIPTION_TEXT = Text.translatable("telemetry_info.opt_in.description");
+    private static final Text OPT_IN_DESCRIPTION_TEXT = Text.translatable("telemetry_info.opt_in.description").withColor(Colors.LIGHTER_GRAY);
     private static final int MARGIN = 8;
     private static final boolean OPTIONAL_TELEMETRY_ENABLED_BY_API = MinecraftClient.getInstance().isOptionalTelemetryEnabledByApi();
     private final Screen parent;

@@ -70,7 +70,6 @@ import org.joml.Vector4f;
 public class DebugHud {
     private static final float DEBUG_CROSSHAIR_SCALE = 0.01F;
     private static final int field_57920 = 36;
-    private static final int TEXT_COLOR = -2039584;
     private static final int field_32188 = 2;
     private static final int field_32189 = 2;
     private static final int field_32190 = 2;
@@ -111,18 +110,18 @@ public class DebugHud {
 
         try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(VertexFormats.POSITION_COLOR_NORMAL_LINE_WIDTH.getVertexSize() * 12 * 2)) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.POSITION_COLOR_NORMAL_LINE_WIDTH);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(1.0F, 0.0F, 0.0F).method_75298(4.0F);
-            bufferBuilder.vertex(1.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(1.0F, 0.0F, 0.0F).method_75298(4.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 1.0F, 0.0F).method_75298(4.0F);
-            bufferBuilder.vertex(0.0F, 1.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 1.0F, 0.0F).method_75298(4.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 0.0F, 1.0F).method_75298(4.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 1.0F).color(Colors.BLACK).normal(0.0F, 0.0F, 1.0F).method_75298(4.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F).method_75298(2.0F);
-            bufferBuilder.vertex(1.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F).method_75298(2.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F).method_75298(2.0F);
-            bufferBuilder.vertex(0.0F, 1.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F).method_75298(2.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F).method_75298(2.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 1.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F).method_75298(2.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(1.0F, 0.0F, 0.0F).lineWidth(4.0F);
+            bufferBuilder.vertex(1.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(1.0F, 0.0F, 0.0F).lineWidth(4.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 1.0F, 0.0F).lineWidth(4.0F);
+            bufferBuilder.vertex(0.0F, 1.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 1.0F, 0.0F).lineWidth(4.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.BLACK).normal(0.0F, 0.0F, 1.0F).lineWidth(4.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 1.0F).color(Colors.BLACK).normal(0.0F, 0.0F, 1.0F).lineWidth(4.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F).lineWidth(2.0F);
+            bufferBuilder.vertex(1.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F).lineWidth(2.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F).lineWidth(2.0F);
+            bufferBuilder.vertex(0.0F, 1.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F).lineWidth(2.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F).lineWidth(2.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 1.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F).lineWidth(2.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 this.debugCrosshairBuffer = RenderSystem.getDevice()
@@ -325,7 +324,7 @@ public class DebugHud {
                 int o = this.textRenderer.getWidth(string2);
                 int p = left ? 2 : context.getScaledWindowWidth() - 2 - o;
                 int q = 2 + i * n;
-                context.drawText(this.textRenderer, string2, p, q, -2039584, false);
+                context.drawText(this.textRenderer, string2, p, q, Colors.LIGHTER_GRAY, false);
             }
         }
     }

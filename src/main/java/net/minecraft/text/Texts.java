@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.screen.ScreenTexts;
@@ -20,6 +21,7 @@ public class Texts {
     public static final Text GRAY_DEFAULT_SEPARATOR_TEXT = Text.literal(", ").formatted(Formatting.GRAY);
     public static final Text DEFAULT_SEPARATOR_TEXT = Text.literal(", ");
 
+    @CheckReturnValue
     public static MutableText setStyleIfAbsent(MutableText text, Style style) {
         if (style.isEmpty()) {
             return text;
@@ -29,6 +31,20 @@ public class Texts {
                 return text.setStyle(style);
             } else {
                 return style2.equals(style) ? text : text.setStyle(style2.withParent(style));
+            }
+        }
+    }
+
+    @CheckReturnValue
+    public static Text withStyle(Text text, Style style) {
+        if (style.isEmpty()) {
+            return text;
+        } else {
+            Style style2 = text.getStyle();
+            if (style2.isEmpty()) {
+                return text.copy().setStyle(style);
+            } else {
+                return style2.equals(style) ? text : text.copy().setStyle(style2.withParent(style));
             }
         }
     }

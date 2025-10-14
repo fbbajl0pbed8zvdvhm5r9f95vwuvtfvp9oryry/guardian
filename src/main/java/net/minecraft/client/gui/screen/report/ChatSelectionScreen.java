@@ -10,7 +10,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -100,6 +102,7 @@ public class ChatSelectionScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
+        TextConsumer textConsumer = context.getTextConsumer();
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, Colors.WHITE);
         AbuseReportLimits abuseReportLimits = this.reporter.getSender().getLimits();
         int i = this.report.getSelectedMessages().size();
@@ -107,7 +110,7 @@ public class ChatSelectionScreen extends Screen {
         Text text = Text.translatable("gui.chatSelection.selected", i, j);
         context.drawCenteredTextWithShadow(this.textRenderer, text, this.width / 2, 26, Colors.WHITE);
         int k = this.selectionList.getContextMessageY();
-        this.contextMessage.draw(context, MultilineText.Alignment.CENTER, this.width / 2, k, 9, true, -1);
+        this.contextMessage.draw(Alignment.CENTER, this.width / 2, k, 9, textConsumer);
     }
 
     @Override

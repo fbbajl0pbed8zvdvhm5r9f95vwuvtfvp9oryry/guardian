@@ -36,8 +36,8 @@ public class PlayerSkinTextureDownloader {
         this.executor = executor;
     }
 
-    public CompletableFuture<AssetInfo.TextureAsset> downloadAndRegisterTexture(Identifier id, Path path, String string, boolean remap) {
-        AssetInfo.SkinAssetInfo skinAssetInfo = new AssetInfo.SkinAssetInfo(id, string);
+    public CompletableFuture<AssetInfo.TextureAsset> downloadAndRegisterTexture(Identifier id, Path path, String url, boolean remap) {
+        AssetInfo.SkinAssetInfo skinAssetInfo = new AssetInfo.SkinAssetInfo(id, url);
         return CompletableFuture.<NativeImage>supplyAsync(() -> {
             NativeImage nativeImage;
             try {

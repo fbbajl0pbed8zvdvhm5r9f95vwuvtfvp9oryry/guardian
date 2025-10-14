@@ -22,6 +22,7 @@ import net.minecraft.client.session.report.AbuseReport;
 import net.minecraft.client.session.report.AbuseReportContext;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Nullables;
 import net.minecraft.util.TextifiedException;
@@ -40,7 +41,7 @@ public abstract class ReportScreen<B extends AbuseReport.Builder<?>> extends Scr
     private static final Text DESCRIBE_TEXT = Text.translatable("gui.abuseReport.describe");
     protected static final Text MORE_COMMENTS_TEXT = Text.translatable("gui.abuseReport.more_comments");
     private static final Text COMMENTS_TEXT = Text.translatable("gui.abuseReport.comments");
-    private static final Text ATTESTATION_TEXT = Text.translatable("gui.abuseReport.attestation");
+    private static final Text ATTESTATION_TEXT = Text.translatable("gui.abuseReport.attestation").withColor(Colors.LIGHTER_GRAY);
     protected static final int field_52303 = 120;
     protected static final int field_46016 = 20;
     protected static final int field_46017 = 280;

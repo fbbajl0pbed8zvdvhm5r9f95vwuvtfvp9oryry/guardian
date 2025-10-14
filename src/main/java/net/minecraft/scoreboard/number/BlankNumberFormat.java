@@ -23,6 +23,9 @@ public class BlankNumberFormat implements NumberFormat {
         }
     };
 
+    private BlankNumberFormat() {
+    }
+
     @Override
     public MutableText format(int number) {
         return Text.empty();

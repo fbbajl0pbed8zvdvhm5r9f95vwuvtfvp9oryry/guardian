@@ -14,6 +14,9 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class LecternScreen extends BookScreen implements ScreenHandlerProvider<LecternScreenHandler> {
+    private static final int field_63909 = 4;
+    private static final int field_63910 = 98;
+    private static final Text field_63911 = Text.translatable("lectern.take_book");
     private final LecternScreenHandler handler;
     private final ScreenHandlerListener listener = new ScreenHandlerListener() {
         @Override
@@ -58,12 +61,10 @@ public class LecternScreen extends BookScreen implements ScreenHandlerProvider<L
     @Override
     protected void addCloseButton() {
         if (this.client.player.canModifyBlocks()) {
-            this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.close()).dimensions(this.width / 2 - 100, 196, 98, 20).build());
-            this.addDrawableChild(
-                ButtonWidget.builder(Text.translatable("lectern.take_book"), button -> this.sendButtonPressPacket(3))
-                    .dimensions(this.width / 2 + 2, 196, 98, 20)
-                    .build()
-            );
+            int i = this.method_75832();
+            int j = this.width / 2;
+            this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.close()).position(j - 98 - 2, i).width(98).build());
+            this.addDrawableChild(ButtonWidget.builder(field_63911, button -> this.sendButtonPressPacket(3)).position(j + 2, i).width(98).build());
         } else {
             super.addCloseButton();
         }

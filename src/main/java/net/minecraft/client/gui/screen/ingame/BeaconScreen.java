@@ -27,6 +27,7 @@ import net.minecraft.screen.ScreenHandlerListener;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -123,8 +124,8 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
 
     @Override
     protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
-        context.drawCenteredTextWithShadow(this.textRenderer, PRIMARY_POWER_TEXT, 62, 10, -2039584);
-        context.drawCenteredTextWithShadow(this.textRenderer, SECONDARY_POWER_TEXT, 169, 10, -2039584);
+        context.drawCenteredTextWithShadow(this.textRenderer, PRIMARY_POWER_TEXT, 62, 10, Colors.LIGHTER_GRAY);
+        context.drawCenteredTextWithShadow(this.textRenderer, SECONDARY_POWER_TEXT, 169, 10, Colors.LIGHTER_GRAY);
     }
 
     @Override
@@ -158,7 +159,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         }
 
         @Override
-        public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             Identifier identifier;
             if (!this.active) {
                 identifier = BeaconScreen.BUTTON_DISABLED_TEXTURE;

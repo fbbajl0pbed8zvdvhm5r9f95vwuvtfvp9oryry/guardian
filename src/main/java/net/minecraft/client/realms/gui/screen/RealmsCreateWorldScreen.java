@@ -38,12 +38,12 @@ import org.slf4j.Logger;
 public class RealmsCreateWorldScreen extends RealmsScreen {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final Text CREATE_REALM_TITLE = Text.translatable("mco.selectServer.create");
-    private static final Text CREATE_REALM_SUBTITLE = Text.translatable("mco.selectServer.create.subtitle");
+    private static final Text CREATE_REALM_SUBTITLE = Text.translatable("mco.selectServer.create.subtitle").withColor(Colors.LIGHT_GRAY);
     private static final Text CREATE_WORLD_TITLE = Text.translatable("mco.configure.world.switch.slot");
-    private static final Text CREATE_WORLD_SUBTITLE = Text.translatable("mco.configure.world.switch.slot.subtitle");
+    private static final Text CREATE_WORLD_SUBTITLE = Text.translatable("mco.configure.world.switch.slot.subtitle").withColor(Colors.LIGHT_GRAY);
     private static final Text NEW_WORLD_BUTTON_TEXT = Text.translatable("mco.reset.world.generate");
     private static final Text RESET_WORLD_TITLE = Text.translatable("mco.reset.world.title");
-    private static final Text RESET_WORLD_SUBTITLE = Text.translatable("mco.reset.world.warning");
+    private static final Text RESET_WORLD_SUBTITLE = Text.translatable("mco.reset.world.warning").withColor(Colors.RED);
     public static final Text CREATING_TEXT = Text.translatable("mco.create.world.reset.title");
     private static final Text RESETTING_TEXT = Text.translatable("mco.reset.world.resetting.screen.title");
     private static final Text TEMPLATE_TEXT = Text.translatable("mco.reset.world.template");
@@ -53,7 +53,6 @@ public class RealmsCreateWorldScreen extends RealmsScreen {
     private final Screen parent;
     private final RealmsServer serverData;
     private final Text subtitle;
-    private final int subtitleColor;
     private final Text taskTitle;
     private static final Identifier UPLOAD_TEXTURE = Identifier.ofVanilla("textures/gui/realms/upload.png");
     private static final Identifier ADVENTURE_TEXTURE = Identifier.ofVanilla("textures/gui/realms/adventure.png");
@@ -71,10 +70,8 @@ public class RealmsCreateWorldScreen extends RealmsScreen {
     private final Runnable callback;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
 
-    private RealmsCreateWorldScreen(
-        Screen parent, RealmsServer serverData, int slot, Text title, Text subtitle, int subtitleColor, Text taskTitle, Runnable callback
-    ) {
-        this(parent, serverData, slot, title, subtitle, subtitleColor, taskTitle, null, callback);
+    private RealmsCreateWorldScreen(Screen parent, RealmsServer serverData, int slot, Text title, Text subtitle, Text text, Runnable runnable) {
+        this(parent, serverData, slot, title, subtitle, text, null, runnable);
     }
 
     public RealmsCreateWorldScreen(
@@ -83,34 +80,32 @@ public class RealmsCreateWorldScreen extends RealmsScreen {
         int slot,
         Text title,
         Text subtitle,
-        int subtitleColor,
-        Text taskTitle,
-        @Nullable WorldCreationTask creationTask,
-        Runnable callback
+        Text text,
+        @Nullable WorldCreationTask worldCreationTask,
+        Runnable runnable
     ) {
         super(title);
         this.parent = parent;
         this.serverData = serverData;
         this.slot = slot;
         this.subtitle = subtitle;
-        this.subtitleColor = subtitleColor;
-        this.taskTitle = taskTitle;
-        this.creationTask = creationTask;
-        this.callback = callback;
+        this.taskTitle = text;
+        this.creationTask = worldCreationTask;
+        this.callback = runnable;
     }
 
     public static RealmsCreateWorldScreen newRealm(Screen parent, RealmsServer serverData, WorldCreationTask creationTask, Runnable callback) {
         return new RealmsCreateWorldScreen(
-            parent, serverData, serverData.activeSlot, CREATE_REALM_TITLE, CREATE_REALM_SUBTITLE, -6250336, CREATING_TEXT, creationTask, callback
+            parent, serverData, serverData.activeSlot, CREATE_REALM_TITLE, CREATE_REALM_SUBTITLE, CREATING_TEXT, creationTask, callback
         );
     }
 
     public static RealmsCreateWorldScreen newWorld(Screen parent, int slot, RealmsServer serverData, Runnable callback) {
-        return new RealmsCreateWorldScreen(parent, serverData, slot, CREATE_WORLD_TITLE, CREATE_WORLD_SUBTITLE, -6250336, CREATING_TEXT, callback);
+        return new RealmsCreateWorldScreen(parent, serverData, slot, CREATE_WORLD_TITLE, CREATE_WORLD_SUBTITLE, CREATING_TEXT, callback);
     }
 
     public static RealmsCreateWorldScreen resetWorld(Screen parent, RealmsServer serverData, Runnable callback) {
-        return new RealmsCreateWorldScreen(parent, serverData, serverData.activeSlot, RESET_WORLD_TITLE, RESET_WORLD_SUBTITLE, -65536, RESETTING_TEXT, callback);
+        return new RealmsCreateWorldScreen(parent, serverData, serverData.activeSlot, RESET_WORLD_TITLE, RESET_WORLD_SUBTITLE, RESETTING_TEXT, callback);
     }
 
     @Override
@@ -118,7 +113,7 @@ public class RealmsCreateWorldScreen extends RealmsScreen {
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addHeader(DirectionalLayoutWidget.vertical());
         directionalLayoutWidget.getMainPositioner().margin(9 / 3);
         directionalLayoutWidget.add(new TextWidget(this.title, this.textRenderer), Positioner::alignHorizontalCenter);
-        directionalLayoutWidget.add(new TextWidget(this.subtitle, this.textRenderer).setTextColor(this.subtitleColor), Positioner::alignHorizontalCenter);
+        directionalLayoutWidget.add(new TextWidget(this.subtitle, this.textRenderer), Positioner::alignHorizontalCenter);
         (new Thread("Realms-reset-world-fetcher") {
             @Override
             public void run() {
@@ -265,13 +260,13 @@ public class RealmsCreateWorldScreen extends RealmsScreen {
         private static final int TEXTURE_SIZE = 56;
         private final Identifier image;
 
-        FrameButton(final TextRenderer textRenderer, final Text message, final Identifier image, final ButtonWidget.PressAction onPress) {
+        FrameButton(final TextRenderer textRenderer, final net.minecraft.text.Text message, final Identifier image, final ButtonWidget.PressAction onPress) {
             super(0, 0, 60, 60 + 9, message, onPress, DEFAULT_NARRATION_SUPPLIER);
             this.image = image;
         }
 
         @Override
-        public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             boolean bl = this.isSelected();
             int i = Colors.WHITE;
             if (bl) {

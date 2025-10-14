@@ -15,7 +15,6 @@ import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.realms.util.RealmsTextureManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
@@ -27,9 +26,9 @@ public class RealmsWorldSlotButton extends ButtonWidget {
     public static final Identifier PANORAMA_0 = Identifier.ofVanilla("textures/gui/title/background/panorama_0.png");
     public static final Identifier PANORAMA_2 = Identifier.ofVanilla("textures/gui/title/background/panorama_2.png");
     public static final Identifier PANORAMA_3 = Identifier.ofVanilla("textures/gui/title/background/panorama_3.png");
-    private static final Text MINIGAME_TOOLTIP = Text.translatable("mco.configure.world.slot.tooltip.minigame");
-    private static final Text TOOLTIP = Text.translatable("mco.configure.world.slot.tooltip");
-    static final Text MINIGAME_SLOT_NAME = Text.translatable("mco.worldSlot.minigame");
+    private static final net.minecraft.text.Text MINIGAME_TOOLTIP = net.minecraft.text.Text.translatable("mco.configure.world.slot.tooltip.minigame");
+    private static final net.minecraft.text.Text TOOLTIP = net.minecraft.text.Text.translatable("mco.configure.world.slot.tooltip");
+    static final net.minecraft.text.Text MINIGAME_SLOT_NAME = net.minecraft.text.Text.translatable("mco.worldSlot.minigame");
     private static final int MAX_DISPLAYED_SLOT_NAME_LENGTH = 64;
     private static final String ELLIPSIS = "...";
     private final int slotIndex;
@@ -52,7 +51,7 @@ public class RealmsWorldSlotButton extends ButtonWidget {
     }
 
     private void updateTooltip(RealmsWorldSlotButton.State state, @Nullable String minigameName) {
-        Text text = switch (state.action) {
+        net.minecraft.text.Text text = switch (state.action) {
             case SWITCH_SLOT -> state.minigame ? MINIGAME_TOOLTIP : TOOLTIP;
             default -> null;
         };
@@ -60,7 +59,7 @@ public class RealmsWorldSlotButton extends ButtonWidget {
             this.setTooltip(Tooltip.of(text));
         }
 
-        MutableText mutableText = Text.literal(state.slotName);
+        MutableText mutableText = net.minecraft.text.Text.literal(state.slotName);
         if (state.minigame && minigameName != null) {
             mutableText = mutableText.append(ScreenTexts.SPACE).append(minigameName);
         }
@@ -78,7 +77,7 @@ public class RealmsWorldSlotButton extends ButtonWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+    public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int i = this.getX();
         int j = this.getY();
         boolean bl = this.isSelected();

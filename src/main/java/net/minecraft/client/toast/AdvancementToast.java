@@ -77,7 +77,7 @@ public class AdvancementToast implements Toast {
                     int m = this.getHeight() / 2 - list.size() * 9 / 2;
 
                     for (OrderedText orderedText : list) {
-                        context.drawText(textRenderer, orderedText, 30, m, ColorHelper.withAlpha(l, Colors.WHITE), false);
+                        context.drawText(textRenderer, orderedText, 30, m, ColorHelper.whiteWithAlpha(l), false);
                         m += 9;
                     }
                 }

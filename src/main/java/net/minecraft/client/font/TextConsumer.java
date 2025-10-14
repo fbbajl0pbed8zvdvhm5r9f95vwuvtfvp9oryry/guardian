@@ -1,0 +1,196 @@
+package net.minecraft.client.font;
+
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.gui.render.state.TextGuiElementRenderState;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Style;
+import net.minecraft.text.Text;
+import net.minecraft.util.Util;
+import net.minecraft.util.math.ColorHelper;
+import net.minecraft.util.math.MathHelper;
+import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
+import org.joml.Vector2f;
+import org.joml.Vector2fc;
+
+@Environment(EnvType.CLIENT)
+public interface TextConsumer {
+    double MARQUEE_PERIOD_PER_EXCESS_WIDTH = 0.5;
+    double MARQUEE_MIN_PERIOD = 3.0;
+
+    TextConsumer.Transformation getTransformation();
+
+    void setTransformation(TextConsumer.Transformation transformation);
+
+    default void text(int x, int y, OrderedText text) {
+        this.text(Alignment.LEFT, x, y, this.getTransformation(), text);
+    }
+
+    default void text(int x, int y, Text text) {
+        this.text(Alignment.LEFT, x, y, this.getTransformation(), text.asOrderedText());
+    }
+
+    default void text(Alignment alignment, int x, int y, TextConsumer.Transformation transformation, Text text) {
+        this.text(alignment, x, y, transformation, text.asOrderedText());
+    }
+
+    void text(Alignment alignment, int x, int y, TextConsumer.Transformation transformation, OrderedText text);
+
+    default void text(Alignment alignment, int x, int y, Text text) {
+        this.text(alignment, x, y, text.asOrderedText());
+    }
+
+    default void text(Alignment alignment, int x, int y, OrderedText text) {
+        this.text(alignment, x, y, this.getTransformation(), text);
+    }
+
+    void marqueedText(Text text, int x, int left, int right, int top, int bottom, TextConsumer.Transformation transformation);
+
+    default void marqueedText(Text text, int x, int left, int right, int top, int bottom) {
+        this.marqueedText(text, x, left, right, top, bottom, this.getTransformation());
+    }
+
+    default void text(Text text, int left, int right, int top, int bottom) {
+        this.marqueedText(text, (left + right) / 2, left, right, top, bottom);
+    }
+
+    default void marqueedText(Text text, int x, int left, int right, int top, int bottom, int width, int lineHeight, TextConsumer.Transformation transformation) {
+        int i = (top + bottom - lineHeight) / 2 + 1;
+        int j = right - left;
+        if (width > j) {
+            int k = width - j;
+            double d = Util.getMeasuringTimeMs() / 1000.0;
+            double e = Math.max(k * 0.5, 3.0);
+            double f = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * d / e)) / 2.0 + 0.5;
+            double g = MathHelper.lerp(f, 0.0, k);
+            TextConsumer.Transformation transformation2 = transformation.withScissor(left, right, top, bottom);
+            this.text(Alignment.LEFT, left - (int)g, i, transformation2, text.asOrderedText());
+        } else {
+            int l = MathHelper.clamp(x, left + width / 2, right - width / 2);
+            this.text(Alignment.CENTER, l, i, text);
+        }
+    }
+
+    /**
+     * If the cursor is hovering over a piece of text, calls {@code styleCallback} on its style.
+     * 
+     * @param renderState the text to check the cursor against
+     * @param mouseX the X-coordinate of the cursor, in scaled units
+     * @param mouseY the Y-coordinate of the cursor, in scaled units
+     * @param styleCallback a callback to call on the style that the cursor is hovering over
+     */
+    static void handleHover(TextGuiElementRenderState renderState, float mouseX, float mouseY, final Consumer<Style> styleCallback) {
+        ScreenRect screenRect = renderState.bounds();
+        if (screenRect != null && screenRect.contains((int)mouseX, (int)mouseY)) {
+            Vector2fc vector2fc = renderState.matrix.invert(new Matrix3x2f()).transformPosition(new Vector2f(mouseX, mouseY));
+            final float f = vector2fc.x();
+            final float g = vector2fc.y();
+            renderState.prepare().draw(new TextRenderer.GlyphDrawer() {
+                @Override
+                public void drawGlyph(TextDrawable.DrawnGlyphRect glyph) {
+                    this.addGlyphInternal(glyph);
+                }
+
+                @Override
+                public void drawEmptyGlyphRect(EmptyGlyphRect rect) {
+                    this.addGlyphInternal(rect);
+                }
+
+                private void addGlyphInternal(GlyphRect glyph) {
+                    if (TextConsumer.isWithinBounds(f, g, glyph.getLeft(), glyph.getTop(), glyph.getRight(), glyph.getBottom())) {
+                        styleCallback.accept(glyph.style());
+                    }
+                }
+            });
+        }
+    }
+
+    static boolean isWithinBounds(float x, float y, float left, float top, float right, float bottom) {
+        return x >= left && x < right && y >= top && y < bottom;
+    }
+
+    @Environment(EnvType.CLIENT)
+    class ClickHandler implements TextConsumer {
+        private static final TextConsumer.Transformation DEFAULT_TRANSFORMATION = new TextConsumer.Transformation(new Matrix3x2f());
+        private final TextRenderer textRenderer;
+        private final int clickX;
+        private final int clickY;
+        private TextConsumer.Transformation transformation = DEFAULT_TRANSFORMATION;
+        @Nullable
+        private Style style;
+        private final Consumer<Style> setStyleCallback = style -> {
+            if (style.getClickEvent() != null) {
+                this.style = style;
+            }
+        };
+
+        public ClickHandler(TextRenderer textRenderer, int clickX, int clickY) {
+            this.textRenderer = textRenderer;
+            this.clickX = clickX;
+            this.clickY = clickY;
+        }
+
+        @Override
+        public TextConsumer.Transformation getTransformation() {
+            return this.transformation;
+        }
+
+        @Override
+        public void setTransformation(TextConsumer.Transformation transformation) {
+            this.transformation = transformation;
+        }
+
+        @Override
+        public void text(Alignment alignment, int x, int y, TextConsumer.Transformation transformation, OrderedText text) {
+            int i = alignment.getAdjustedX(x, this.textRenderer, text);
+            TextGuiElementRenderState textGuiElementRenderState = new TextGuiElementRenderState(
+                this.textRenderer, text, transformation.pose(), i, y, ColorHelper.getWhite(transformation.opacity()), 0, true, true, transformation.scissor()
+            );
+            TextConsumer.handleHover(textGuiElementRenderState, this.clickX, this.clickY, this.setStyleCallback);
+        }
+
+        @Override
+        public void marqueedText(Text text, int x, int left, int right, int top, int bottom, TextConsumer.Transformation transformation) {
+            int i = this.textRenderer.getWidth(text);
+            int j = 9;
+            this.marqueedText(text, x, left, right, top, bottom, i, j, transformation);
+        }
+
+        @Nullable
+        public Style getStyle() {
+            return this.style;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Transformation(Matrix3x2fc pose, float opacity, @Nullable ScreenRect scissor) {
+        public Transformation(Matrix3x2fc pose) {
+            this(pose, 1.0F, null);
+        }
+
+        public TextConsumer.Transformation withPose(Matrix3x2fc pose) {
+            return new TextConsumer.Transformation(pose, this.opacity, this.scissor);
+        }
+
+        public TextConsumer.Transformation scaled(float scale) {
+            return this.withPose(this.pose.scale(scale, scale, new Matrix3x2f()));
+        }
+
+        public TextConsumer.Transformation withOpacity(float opacity) {
+            return this.opacity == opacity ? this : new TextConsumer.Transformation(this.pose, opacity, this.scissor);
+        }
+
+        public TextConsumer.Transformation withScissor(ScreenRect scissor) {
+            return new TextConsumer.Transformation(this.pose, this.opacity, scissor);
+        }
+
+        public TextConsumer.Transformation withScissor(int left, int right, int top, int bottom) {
+            return this.withScissor(new ScreenRect(left, top, right - left, bottom - top).transform(this.pose));
+        }
+    }
+}
+

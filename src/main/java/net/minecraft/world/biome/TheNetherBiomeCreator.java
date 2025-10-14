@@ -1,13 +1,18 @@
 package net.minecraft.world.biome;
 
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.sound.BiomeAdditionsSound;
 import net.minecraft.sound.BiomeMoodSound;
-import net.minecraft.sound.MusicType;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.world.attribute.AmbientParticle;
+import net.minecraft.world.attribute.AmbientSounds;
+import net.minecraft.world.attribute.BackgroundMusic;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.ConfiguredCarver;
 import net.minecraft.world.gen.carver.ConfiguredCarvers;
@@ -20,6 +25,10 @@ import net.minecraft.world.gen.feature.TreePlacedFeatures;
 import net.minecraft.world.gen.feature.VegetationPlacedFeatures;
 
 public class TheNetherBiomeCreator {
+    private static Biome.Builder biome() {
+        return new Biome.Builder().precipitation(false).temperature(2.0F).downfall(0.0F).effects(new BiomeEffects.Builder().waterColor(4159204).build());
+    }
+
     public static Biome createNetherWastes(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
         SpawnSettings spawnSettings = new SpawnSettings.Builder()
             .spawn(SpawnGroup.MONSTER, 50, new SpawnSettings.SpawnEntry(EntityType.GHAST, 4, 4))
@@ -43,21 +52,16 @@ public class TheNetherBiomeCreator {
             .feature(GenerationStep.Feature.UNDERGROUND_DECORATION, OrePlacedFeatures.ORE_MAGMA)
             .feature(GenerationStep.Feature.UNDERGROUND_DECORATION, NetherPlacedFeatures.SPRING_CLOSED);
         DefaultBiomeFeatures.addNetherMineables(lookupBackedBuilder);
-        return new Biome.Builder()
-            .precipitation(false)
-            .temperature(2.0F)
-            .downfall(0.0F)
-            .effects(
-                new BiomeEffects.Builder()
-                    .waterColor(4159204)
-                    .waterFogColor(329011)
-                    .fogColor(3344392)
-                    .skyColor(OverworldBiomeCreator.getSkyColor(2.0F))
-                    .loopSound(SoundEvents.AMBIENT_NETHER_WASTES_LOOP)
-                    .moodSound(new BiomeMoodSound(SoundEvents.AMBIENT_NETHER_WASTES_MOOD, 6000, 8, 2.0))
-                    .additionsSound(new BiomeAdditionsSound(SoundEvents.AMBIENT_NETHER_WASTES_ADDITIONS, 0.0111))
-                    .music(MusicType.createIngameMusic(SoundEvents.MUSIC_NETHER_NETHER_WASTES))
-                    .build()
+        return biome()
+            .setEnvironmentAttribute(EnvironmentAttributes.FOG_COLOR_VISUAL, -13432824)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_NETHER_NETHER_WASTES))
+            .setEnvironmentAttribute(
+                EnvironmentAttributes.AMBIENT_SOUNDS_AUDIO,
+                new AmbientSounds(
+                    Optional.of(SoundEvents.AMBIENT_NETHER_WASTES_LOOP),
+                    Optional.of(new BiomeMoodSound(SoundEvents.AMBIENT_NETHER_WASTES_MOOD, 6000, 8, 2.0)),
+                    List.of(new BiomeAdditionsSound(SoundEvents.AMBIENT_NETHER_WASTES_ADDITIONS, 0.0111))
+                )
             )
             .spawnSettings(spawnSettings)
             .generationSettings(lookupBackedBuilder.build())
@@ -91,22 +95,17 @@ public class TheNetherBiomeCreator {
             .feature(GenerationStep.Feature.UNDERGROUND_DECORATION, NetherPlacedFeatures.SPRING_CLOSED)
             .feature(GenerationStep.Feature.UNDERGROUND_DECORATION, OrePlacedFeatures.ORE_SOUL_SAND);
         DefaultBiomeFeatures.addNetherMineables(lookupBackedBuilder);
-        return new Biome.Builder()
-            .precipitation(false)
-            .temperature(2.0F)
-            .downfall(0.0F)
-            .effects(
-                new BiomeEffects.Builder()
-                    .waterColor(4159204)
-                    .waterFogColor(329011)
-                    .fogColor(1787717)
-                    .skyColor(OverworldBiomeCreator.getSkyColor(2.0F))
-                    .particleConfig(new BiomeParticleConfig(ParticleTypes.ASH, 0.00625F))
-                    .loopSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP)
-                    .moodSound(new BiomeMoodSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD, 6000, 8, 2.0))
-                    .additionsSound(new BiomeAdditionsSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS, 0.0111))
-                    .music(MusicType.createIngameMusic(SoundEvents.MUSIC_NETHER_SOUL_SAND_VALLEY))
-                    .build()
+        return biome()
+            .setEnvironmentAttribute(EnvironmentAttributes.FOG_COLOR_VISUAL, -14989499)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_NETHER_SOUL_SAND_VALLEY))
+            .setEnvironmentAttribute(EnvironmentAttributes.AMBIENT_PARTICLES_VISUAL, AmbientParticle.of(ParticleTypes.ASH, 0.00625F))
+            .setEnvironmentAttribute(
+                EnvironmentAttributes.AMBIENT_SOUNDS_AUDIO,
+                new AmbientSounds(
+                    Optional.of(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP),
+                    Optional.of(new BiomeMoodSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD, 6000, 8, 2.0)),
+                    List.of(new BiomeAdditionsSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS, 0.0111))
+                )
             )
             .spawnSettings(spawnSettings)
             .generationSettings(lookupBackedBuilder.build())
@@ -138,22 +137,18 @@ public class TheNetherBiomeCreator {
             .feature(GenerationStep.Feature.UNDERGROUND_DECORATION, OrePlacedFeatures.ORE_GOLD_DELTAS)
             .feature(GenerationStep.Feature.UNDERGROUND_DECORATION, OrePlacedFeatures.ORE_QUARTZ_DELTAS);
         DefaultBiomeFeatures.addAncientDebris(lookupBackedBuilder);
-        return new Biome.Builder()
-            .precipitation(false)
-            .temperature(2.0F)
-            .downfall(0.0F)
-            .effects(
-                new BiomeEffects.Builder()
-                    .waterColor(4159204)
-                    .waterFogColor(329011)
-                    .fogColor(6840176)
-                    .skyColor(OverworldBiomeCreator.getSkyColor(2.0F))
-                    .particleConfig(new BiomeParticleConfig(ParticleTypes.WHITE_ASH, 0.118093334F))
-                    .loopSound(SoundEvents.AMBIENT_BASALT_DELTAS_LOOP)
-                    .moodSound(new BiomeMoodSound(SoundEvents.AMBIENT_BASALT_DELTAS_MOOD, 6000, 8, 2.0))
-                    .additionsSound(new BiomeAdditionsSound(SoundEvents.AMBIENT_BASALT_DELTAS_ADDITIONS, 0.0111))
-                    .music(MusicType.createIngameMusic(SoundEvents.MUSIC_NETHER_BASALT_DELTAS))
-                    .build()
+        return biome()
+            .setEnvironmentAttribute(EnvironmentAttributes.FOG_COLOR_VISUAL, -9937040)
+            .setEnvironmentAttribute(EnvironmentAttributes.AMBIENT_PARTICLES_VISUAL, AmbientParticle.of(ParticleTypes.WHITE_ASH, 0.118093334F))
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_NETHER_BASALT_DELTAS))
+            .setEnvironmentAttribute(EnvironmentAttributes.AMBIENT_PARTICLES_VISUAL, AmbientParticle.of(ParticleTypes.WHITE_ASH, 0.118093334F))
+            .setEnvironmentAttribute(
+                EnvironmentAttributes.AMBIENT_SOUNDS_AUDIO,
+                new AmbientSounds(
+                    Optional.of(SoundEvents.AMBIENT_BASALT_DELTAS_LOOP),
+                    Optional.of(new BiomeMoodSound(SoundEvents.AMBIENT_BASALT_DELTAS_MOOD, 6000, 8, 2.0)),
+                    List.of(new BiomeAdditionsSound(SoundEvents.AMBIENT_BASALT_DELTAS_ADDITIONS, 0.0111))
+                )
             )
             .spawnSettings(spawnSettings)
             .generationSettings(lookupBackedBuilder.build())
@@ -181,22 +176,17 @@ public class TheNetherBiomeCreator {
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, TreePlacedFeatures.CRIMSON_FUNGI)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, NetherPlacedFeatures.CRIMSON_FOREST_VEGETATION);
         DefaultBiomeFeatures.addNetherMineables(lookupBackedBuilder);
-        return new Biome.Builder()
-            .precipitation(false)
-            .temperature(2.0F)
-            .downfall(0.0F)
-            .effects(
-                new BiomeEffects.Builder()
-                    .waterColor(4159204)
-                    .waterFogColor(329011)
-                    .fogColor(3343107)
-                    .skyColor(OverworldBiomeCreator.getSkyColor(2.0F))
-                    .particleConfig(new BiomeParticleConfig(ParticleTypes.CRIMSON_SPORE, 0.025F))
-                    .loopSound(SoundEvents.AMBIENT_CRIMSON_FOREST_LOOP)
-                    .moodSound(new BiomeMoodSound(SoundEvents.AMBIENT_CRIMSON_FOREST_MOOD, 6000, 8, 2.0))
-                    .additionsSound(new BiomeAdditionsSound(SoundEvents.AMBIENT_CRIMSON_FOREST_ADDITIONS, 0.0111))
-                    .music(MusicType.createIngameMusic(SoundEvents.MUSIC_NETHER_CRIMSON_FOREST))
-                    .build()
+        return biome()
+            .setEnvironmentAttribute(EnvironmentAttributes.FOG_COLOR_VISUAL, -13434109)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_NETHER_CRIMSON_FOREST))
+            .setEnvironmentAttribute(EnvironmentAttributes.AMBIENT_PARTICLES_VISUAL, AmbientParticle.of(ParticleTypes.CRIMSON_SPORE, 0.025F))
+            .setEnvironmentAttribute(
+                EnvironmentAttributes.AMBIENT_SOUNDS_AUDIO,
+                new AmbientSounds(
+                    Optional.of(SoundEvents.AMBIENT_CRIMSON_FOREST_LOOP),
+                    Optional.of(new BiomeMoodSound(SoundEvents.AMBIENT_CRIMSON_FOREST_MOOD, 6000, 8, 2.0)),
+                    List.of(new BiomeAdditionsSound(SoundEvents.AMBIENT_CRIMSON_FOREST_ADDITIONS, 0.0111))
+                )
             )
             .spawnSettings(spawnSettings)
             .generationSettings(lookupBackedBuilder.build())
@@ -225,22 +215,17 @@ public class TheNetherBiomeCreator {
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, NetherPlacedFeatures.NETHER_SPROUTS)
             .feature(GenerationStep.Feature.VEGETAL_DECORATION, NetherPlacedFeatures.TWISTING_VINES);
         DefaultBiomeFeatures.addNetherMineables(lookupBackedBuilder);
-        return new Biome.Builder()
-            .precipitation(false)
-            .temperature(2.0F)
-            .downfall(0.0F)
-            .effects(
-                new BiomeEffects.Builder()
-                    .waterColor(4159204)
-                    .waterFogColor(329011)
-                    .fogColor(1705242)
-                    .skyColor(OverworldBiomeCreator.getSkyColor(2.0F))
-                    .particleConfig(new BiomeParticleConfig(ParticleTypes.WARPED_SPORE, 0.01428F))
-                    .loopSound(SoundEvents.AMBIENT_WARPED_FOREST_LOOP)
-                    .moodSound(new BiomeMoodSound(SoundEvents.AMBIENT_WARPED_FOREST_MOOD, 6000, 8, 2.0))
-                    .additionsSound(new BiomeAdditionsSound(SoundEvents.AMBIENT_WARPED_FOREST_ADDITIONS, 0.0111))
-                    .music(MusicType.createIngameMusic(SoundEvents.MUSIC_NETHER_WARPED_FOREST))
-                    .build()
+        return biome()
+            .setEnvironmentAttribute(EnvironmentAttributes.FOG_COLOR_VISUAL, -15071974)
+            .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_NETHER_WARPED_FOREST))
+            .setEnvironmentAttribute(EnvironmentAttributes.AMBIENT_PARTICLES_VISUAL, AmbientParticle.of(ParticleTypes.WARPED_SPORE, 0.01428F))
+            .setEnvironmentAttribute(
+                EnvironmentAttributes.AMBIENT_SOUNDS_AUDIO,
+                new AmbientSounds(
+                    Optional.of(SoundEvents.AMBIENT_WARPED_FOREST_LOOP),
+                    Optional.of(new BiomeMoodSound(SoundEvents.AMBIENT_WARPED_FOREST_MOOD, 6000, 8, 2.0)),
+                    List.of(new BiomeAdditionsSound(SoundEvents.AMBIENT_WARPED_FOREST_ADDITIONS, 0.0111))
+                )
             )
             .spawnSettings(spawnSettings)
             .generationSettings(lookupBackedBuilder.build())

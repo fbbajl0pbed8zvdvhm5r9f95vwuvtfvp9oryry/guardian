@@ -574,7 +574,7 @@ public abstract class PlayerManager {
                 case ALL -> EntityStatuses.SET_OP_LEVEL_0;
                 case MODERATORS -> EntityStatuses.SET_OP_LEVEL_1;
                 case GAMEMASTERS -> EntityStatuses.SET_OP_LEVEL_2;
-                case ADMINS -> EntityStatuses.SET_OP_LEVEL_0;
+                case ADMINS -> EntityStatuses.SET_OP_LEVEL_3;
                 case OWNERS -> EntityStatuses.SET_OP_LEVEL_4;
             };
             player.networkHandler.sendPacket(new EntityStatusS2CPacket(player, b));

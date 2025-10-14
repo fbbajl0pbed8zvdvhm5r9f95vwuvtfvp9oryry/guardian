@@ -1,32 +1,41 @@
 package net.minecraft.server.dedicated.management.network;
 
+import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import io.netty.buffer.Unpooled;
+import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.ChannelPromise;
 import io.netty.channel.ChannelHandler.Sharable;
 import io.netty.handler.codec.http.DefaultFullHttpResponse;
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.HttpResponse;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpVersion;
 import io.netty.util.AttributeKey;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.network.encryption.BearerToken;
 import org.slf4j.Logger;
 
 @Sharable
-public class BearerAuthenticationHandler extends ChannelInboundHandlerAdapter {
+public class BearerAuthenticationHandler extends ChannelDuplexHandler {
     private final Logger LOGGER = LogUtils.getLogger();
     private static final AttributeKey<Boolean> AUTHENTICATED_KEY = AttributeKey.valueOf("authenticated");
-    public static final String AUTHORIZATION_HEADER = "Authorization";
+    private static final AttributeKey<Boolean> WEBSOCKET_AUTH_ALLOWED_KEY = AttributeKey.valueOf("websocket_auth_allowed");
+    private static final CharSequence PROTOCOL = "minecraft-v1";
+    private static final String PROTOCOL_PREFIX = String.format("%s,", PROTOCOL);
     public static final String BEARER_PREFIX = "Bearer ";
     private final BearerToken token;
+    private final Set<String> allowedOrigins;
 
-    public BearerAuthenticationHandler(BearerToken token) {
+    public BearerAuthenticationHandler(BearerToken token, String allowedOrigins) {
         this.token = token;
+        this.allowedOrigins = Sets.newHashSet(allowedOrigins.split(","));
     }
 
     @Override
@@ -42,6 +51,9 @@ public class BearerAuthenticationHandler extends ChannelInboundHandlerAdapter {
             }
 
             context.channel().attr(AUTHENTICATED_KEY).set(true);
+            if (result.mustReturnProtocol()) {
+                context.channel().attr(WEBSOCKET_AUTH_ALLOWED_KEY).set(Boolean.TRUE);
+            }
         }
 
         Boolean boolean_ = context.channel().attr(AUTHENTICATED_KEY).get();
@@ -53,32 +65,63 @@ public class BearerAuthenticationHandler extends ChannelInboundHandlerAdapter {
         }
     }
 
-    private BearerAuthenticationHandler.Result authenticate(HttpRequest request) {
-        return !this.isAuthenticated(request)
-            ? BearerAuthenticationHandler.Result.failure("Invalid or missing API key")
-            : BearerAuthenticationHandler.Result.success();
+    @Override
+    public void write(ChannelHandlerContext context, Object value, ChannelPromise promise) throws Exception {
+        if (value instanceof HttpResponse httpResponse
+            && httpResponse.status().code() == HttpResponseStatus.SWITCHING_PROTOCOLS.code()
+            && context.channel().attr(WEBSOCKET_AUTH_ALLOWED_KEY).get() != null
+            && context.channel().attr(WEBSOCKET_AUTH_ALLOWED_KEY).get().equals(Boolean.TRUE)) {
+            httpResponse.headers().set(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL, PROTOCOL);
+        }
+
+        super.write(context, value, promise);
     }
 
-    private boolean isAuthenticated(HttpRequest request) {
-        String string = request.headers().get("Authorization");
-        if (string == null || string.trim().isEmpty()) {
-            return false;
-        } else if (string.startsWith("Bearer ")) {
-            String string2 = string.substring("Bearer ".length()).trim();
-            return this.tokenMatches(string2);
-        } else {
-            return false;
+    private BearerAuthenticationHandler.Result authenticate(HttpRequest request) {
+        String string = this.getBearerToken(request);
+        if (string != null) {
+            return this.tokenMatches(string) ? BearerAuthenticationHandler.Result.success() : BearerAuthenticationHandler.Result.failure("Invalid API key");
         }
+
+        String string2 = this.getProtocolToken(request);
+        if (string2 != null) {
+            if (!this.isOriginAllowed(request)) {
+                return BearerAuthenticationHandler.Result.failure("Origin Not Allowed");
+            } else {
+                return this.tokenMatches(string2)
+                    ? BearerAuthenticationHandler.Result.success(true)
+                    : BearerAuthenticationHandler.Result.failure("Invalid API key");
+            }
+        } else {
+            return BearerAuthenticationHandler.Result.failure("Missing API key");
+        }
+    }
+
+    private boolean isOriginAllowed(HttpRequest request) {
+        String string = request.headers().get(HttpHeaderNames.ORIGIN);
+        return string != null && !string.isEmpty() ? this.allowedOrigins.contains(string) : false;
+    }
+
+    @Nullable
+    private String getBearerToken(HttpRequest request) {
+        String string = request.headers().get(HttpHeaderNames.AUTHORIZATION);
+        return string != null && string.startsWith("Bearer ") ? string.substring("Bearer ".length()).trim() : null;
+    }
+
+    @Nullable
+    private String getProtocolToken(HttpRequest request) {
+        String string = request.headers().get(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL);
+        return string != null && string.startsWith(PROTOCOL_PREFIX) ? string.substring(PROTOCOL_PREFIX.length()).trim() : null;
     }
 
     public boolean tokenMatches(String requestToken) {
-        if (requestToken != null && !requestToken.isEmpty()) {
-            byte[] bs = requestToken.getBytes(StandardCharsets.UTF_8);
-            byte[] cs = this.token.secretKey().getBytes(StandardCharsets.UTF_8);
-            return MessageDigest.isEqual(bs, cs);
-        } else {
+        if (requestToken.isEmpty()) {
             return false;
         }
+
+        byte[] bs = requestToken.getBytes(StandardCharsets.UTF_8);
+        byte[] cs = this.token.secretKey().getBytes(StandardCharsets.UTF_8);
+        return MessageDigest.isEqual(bs, cs);
     }
 
     private String getHostAddress(ChannelHandlerContext context) {
@@ -101,18 +144,24 @@ public class BearerAuthenticationHandler extends ChannelInboundHandlerAdapter {
     static class Result {
         private final boolean successful;
         private final String message;
+        private final boolean mustReturnProtocol;
 
-        private Result(boolean successful, String message) {
+        private Result(boolean successful, String message, boolean mustReturnProtocol) {
             this.successful = successful;
             this.message = message;
+            this.mustReturnProtocol = mustReturnProtocol;
         }
 
         public static BearerAuthenticationHandler.Result success() {
-            return new BearerAuthenticationHandler.Result(true, null);
+            return new BearerAuthenticationHandler.Result(true, null, false);
+        }
+
+        public static BearerAuthenticationHandler.Result success(boolean mustReturnProtocol) {
+            return new BearerAuthenticationHandler.Result(true, null, mustReturnProtocol);
         }
 
         public static BearerAuthenticationHandler.Result failure(String message) {
-            return new BearerAuthenticationHandler.Result(false, message);
+            return new BearerAuthenticationHandler.Result(false, message, false);
         }
 
         public boolean isSuccessful() {
@@ -121,6 +170,10 @@ public class BearerAuthenticationHandler extends ChannelInboundHandlerAdapter {
 
         public String getMessage() {
             return this.message;
+        }
+
+        public boolean mustReturnProtocol() {
+            return this.mustReturnProtocol;
         }
     }
 }

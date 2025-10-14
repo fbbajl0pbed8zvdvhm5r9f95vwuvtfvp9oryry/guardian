@@ -7,7 +7,6 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -16,8 +15,8 @@ public class PageTurnWidget extends ButtonWidget {
     private static final Identifier PAGE_FORWARD_TEXTURE = Identifier.ofVanilla("widget/page_forward");
     private static final Identifier PAGE_BACKWARD_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("widget/page_backward_highlighted");
     private static final Identifier PAGE_BACKWARD_TEXTURE = Identifier.ofVanilla("widget/page_backward");
-    private static final Text NEXT_TEXT = Text.translatable("book.page_button.next");
-    private static final Text PREVIOUS_TEXT = Text.translatable("book.page_button.previous");
+    private static final net.minecraft.text.Text NEXT_TEXT = net.minecraft.text.Text.translatable("book.page_button.next");
+    private static final net.minecraft.text.Text PREVIOUS_TEXT = net.minecraft.text.Text.translatable("book.page_button.previous");
     private final boolean isNextPageButton;
     private final boolean playPageTurnSound;
 
@@ -28,7 +27,7 @@ public class PageTurnWidget extends ButtonWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+    public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         Identifier identifier;
         if (this.isNextPageButton) {
             identifier = this.isSelected() ? PAGE_FORWARD_HIGHLIGHTED_TEXTURE : PAGE_FORWARD_TEXTURE;

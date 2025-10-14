@@ -13,6 +13,7 @@ import net.minecraft.block.LightningRodBlock;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
+import net.minecraft.item.HoneycombItem;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -191,8 +192,13 @@ public class LightningEntity extends Entity {
 
     private static void cleanOxidation(World world, BlockPos pos) {
         BlockState blockState = world.getBlockState(pos);
-        if (blockState.getBlock() instanceof Oxidizable) {
-            world.setBlockState(pos, Oxidizable.getUnaffectedOxidationState(world.getBlockState(pos)));
+        boolean bl = HoneycombItem.WAXED_TO_UNWAXED_BLOCKS.get().get(blockState.getBlock()) != null;
+        boolean bl2 = blockState.getBlock() instanceof Oxidizable;
+        if (bl2 || bl) {
+            if (bl2) {
+                world.setBlockState(pos, Oxidizable.getUnaffectedOxidationState(world.getBlockState(pos)));
+            }
+
             BlockPos.Mutable mutable = pos.mutableCopy();
             int i = world.random.nextInt(3) + 3;
 

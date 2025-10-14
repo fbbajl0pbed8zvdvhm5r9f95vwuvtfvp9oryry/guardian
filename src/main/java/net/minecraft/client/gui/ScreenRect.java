@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.NavigationAxis;
 import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.util.math.MathHelper;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Vector2f;
 
 /**
@@ -151,19 +151,19 @@ public record ScreenRect(ScreenPos position, int width, int height) {
         return x >= this.getLeft() && x < this.getRight() && y >= this.getTop() && y < this.getBottom();
     }
 
-    public ScreenRect transform(Matrix3x2f transformation) {
-        Vector2f vector2f = transformation.transformPosition(this.getLeft(), this.getTop(), new Vector2f());
-        Vector2f vector2f2 = transformation.transformPosition(this.getRight(), this.getBottom(), new Vector2f());
+    public ScreenRect transform(Matrix3x2fc matrix) {
+        Vector2f vector2f = matrix.transformPosition(this.getLeft(), this.getTop(), new Vector2f());
+        Vector2f vector2f2 = matrix.transformPosition(this.getRight(), this.getBottom(), new Vector2f());
         return new ScreenRect(
             MathHelper.floor(vector2f.x), MathHelper.floor(vector2f.y), MathHelper.floor(vector2f2.x - vector2f.x), MathHelper.floor(vector2f2.y - vector2f.y)
         );
     }
 
-    public ScreenRect transformEachVertex(Matrix3x2f transformation) {
-        Vector2f vector2f = transformation.transformPosition(this.getLeft(), this.getTop(), new Vector2f());
-        Vector2f vector2f2 = transformation.transformPosition(this.getRight(), this.getTop(), new Vector2f());
-        Vector2f vector2f3 = transformation.transformPosition(this.getLeft(), this.getBottom(), new Vector2f());
-        Vector2f vector2f4 = transformation.transformPosition(this.getRight(), this.getBottom(), new Vector2f());
+    public ScreenRect transformEachVertex(Matrix3x2fc matrix) {
+        Vector2f vector2f = matrix.transformPosition(this.getLeft(), this.getTop(), new Vector2f());
+        Vector2f vector2f2 = matrix.transformPosition(this.getRight(), this.getTop(), new Vector2f());
+        Vector2f vector2f3 = matrix.transformPosition(this.getLeft(), this.getBottom(), new Vector2f());
+        Vector2f vector2f4 = matrix.transformPosition(this.getRight(), this.getBottom(), new Vector2f());
         float f = Math.min(Math.min(vector2f.x(), vector2f3.x()), Math.min(vector2f2.x(), vector2f4.x()));
         float g = Math.max(Math.max(vector2f.x(), vector2f3.x()), Math.max(vector2f2.x(), vector2f4.x()));
         float h = Math.min(Math.min(vector2f.y(), vector2f3.y()), Math.min(vector2f2.y(), vector2f4.y()));

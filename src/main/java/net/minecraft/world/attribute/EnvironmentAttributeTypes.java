@@ -1,0 +1,41 @@
+package net.minecraft.world.attribute;
+
+import com.mojang.serialization.Codec;
+import java.util.List;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.dynamic.Codecs;
+import net.minecraft.util.math.Interpolator;
+
+public interface EnvironmentAttributeTypes {
+    EnvironmentAttributeType<Boolean> BOOLEAN = register(
+        "boolean", EnvironmentAttributeType.discrete(Codec.BOOL, EnvironmentAttributeModifier.BOOLEAN_MODIFIERS)
+    );
+    EnvironmentAttributeType<Float> FLOAT = register(
+        "float", EnvironmentAttributeType.interpolated(Codec.FLOAT, EnvironmentAttributeModifier.FLOAT_MODIFIERS, Interpolator.ofFloat())
+    );
+    EnvironmentAttributeType<Integer> COLOR = register(
+        "color", EnvironmentAttributeType.interpolated(Codecs.HEX_RGB, EnvironmentAttributeModifier.COLOR_MODIFIERS, Interpolator.ofColor())
+    );
+    EnvironmentAttributeType<BedRule> BED_RULE = register("bed_rule", EnvironmentAttributeType.discrete(BedRule.CODEC));
+    EnvironmentAttributeType<ParticleEffect> PARTICLE = register("particle", EnvironmentAttributeType.discrete(ParticleTypes.TYPE_CODEC));
+    EnvironmentAttributeType<List<AmbientParticle>> AMBIENT_PARTICLES = register(
+        "ambient_particles", EnvironmentAttributeType.discrete(AmbientParticle.CODEC.listOf())
+    );
+    EnvironmentAttributeType<BackgroundMusic> BACKGROUND_MUSIC = register("background_music", EnvironmentAttributeType.discrete(BackgroundMusic.CODEC));
+    EnvironmentAttributeType<AmbientSounds> AMBIENT_SOUNDS = register("ambient_sounds", EnvironmentAttributeType.discrete(AmbientSounds.CODEC));
+    Codec<EnvironmentAttributeType<?>> CODEC = Registries.ATTRIBUTE_TYPE.getCodec();
+
+    static EnvironmentAttributeType<?> registerAndGetDefault(Registry<EnvironmentAttributeType<?>> registry) {
+        return BOOLEAN;
+    }
+
+    static <Value> EnvironmentAttributeType<Value> register(String path, EnvironmentAttributeType<Value> type) {
+        Registry.register(Registries.ATTRIBUTE_TYPE, Identifier.ofVanilla(path), type);
+        return type;
+    }
+}
+

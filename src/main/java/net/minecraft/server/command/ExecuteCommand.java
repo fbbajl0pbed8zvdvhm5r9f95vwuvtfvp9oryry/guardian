@@ -800,7 +800,7 @@ public class ExecuteCommand {
                                     root,
                                     CommandManager.argument("range", NumberRangeArgumentType.floatRange()),
                                     positive,
-                                    contect -> testStopwatchRange(contect, NumberRangeArgumentType.FloatRangeArgumentType.getRangeArgument(contect, "range"))
+                                    context -> testStopwatchRange(context, NumberRangeArgumentType.FloatRangeArgumentType.getRangeArgument(context, "range"))
                                 )
                             )
                     )

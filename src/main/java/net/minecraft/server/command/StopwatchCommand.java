@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -28,22 +29,44 @@ public class StopwatchCommand {
             CommandManager.literal("stopwatch")
                 .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(
-                    CommandManager.argument("id", IdentifierArgumentType.identifier())
-                        .suggests(STOPWATCH_SUGGESTION_PROVIDER)
+                    CommandManager.literal("create")
                         .then(
-                            CommandManager.literal("create")
+                            CommandManager.argument("id", IdentifierArgumentType.identifier())
+                                .suggests(STOPWATCH_SUGGESTION_PROVIDER)
                                 .executes(context -> executeCreate(context.getSource(), IdentifierArgumentType.getIdentifier(context, "id")))
                         )
+                )
+                .then(
+                    CommandManager.literal("query")
                         .then(
-                            CommandManager.literal("query")
-                                .executes(context -> executeQuery(context.getSource(), IdentifierArgumentType.getIdentifier(context, "id")))
+                            CommandManager.argument("id", IdentifierArgumentType.identifier())
+                                .suggests(STOPWATCH_SUGGESTION_PROVIDER)
+                                .then(
+                                    CommandManager.argument("scale", DoubleArgumentType.doubleArg())
+                                        .executes(
+                                            context -> executeQuery(
+                                                context.getSource(),
+                                                IdentifierArgumentType.getIdentifier(context, "id"),
+                                                DoubleArgumentType.getDouble(context, "scale")
+                                            )
+                                        )
+                                )
+                                .executes(context -> executeQuery(context.getSource(), IdentifierArgumentType.getIdentifier(context, "id"), 1.0))
                         )
+                )
+                .then(
+                    CommandManager.literal("restart")
                         .then(
-                            CommandManager.literal("restart")
+                            CommandManager.argument("id", IdentifierArgumentType.identifier())
+                                .suggests(STOPWATCH_SUGGESTION_PROVIDER)
                                 .executes(context -> executeRestart(context.getSource(), IdentifierArgumentType.getIdentifier(context, "id")))
                         )
+                )
+                .then(
+                    CommandManager.literal("remove")
                         .then(
-                            CommandManager.literal("remove")
+                            CommandManager.argument("id", IdentifierArgumentType.identifier())
+                                .suggests(STOPWATCH_SUGGESTION_PROVIDER)
                                 .executes(context -> executeRemove(context.getSource(), IdentifierArgumentType.getIdentifier(context, "id")))
                         )
                 )
@@ -62,7 +85,7 @@ public class StopwatchCommand {
         return 1;
     }
 
-    private static int executeQuery(ServerCommandSource source, Identifier id) throws CommandSyntaxException {
+    private static int executeQuery(ServerCommandSource source, Identifier id, double scale) throws CommandSyntaxException {
         MinecraftServer minecraftServer = source.getServer();
         StopwatchPersistentState stopwatchPersistentState = minecraftServer.getStopwatchPersistentState();
         Stopwatch stopwatch = stopwatchPersistentState.get(id);
@@ -73,7 +96,7 @@ public class StopwatchCommand {
         long l = StopwatchPersistentState.getTimeMs();
         double d = stopwatch.getElapsedTimeSeconds(l);
         source.sendFeedback(() -> Text.translatable("commands.stopwatch.query", Text.of(id), d), true);
-        return 1;
+        return (int)(d * scale);
     }
 
     private static int executeRestart(ServerCommandSource source, Identifier id) throws CommandSyntaxException {

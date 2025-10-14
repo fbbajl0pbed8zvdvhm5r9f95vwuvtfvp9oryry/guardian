@@ -13,6 +13,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientBootstrap;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.obfuscate.DontObfuscate;
+import net.minecraft.util.Util;
 import net.minecraft.util.annotation.UsesSystemOut;
 
 @Environment(EnvType.CLIENT)
@@ -36,6 +37,7 @@ public class Main {
             DataGenerator dataGenerator = new DataGenerator(path, SharedConstants.getGameVersion(), true);
             create(dataGenerator, bl2);
             dataGenerator.run();
+            Util.shutdownExecutors();
         } else {
             optionParser.printHelpOn(System.out);
         }

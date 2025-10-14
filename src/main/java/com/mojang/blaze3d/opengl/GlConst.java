@@ -285,7 +285,7 @@ public class GlConst {
         };
     }
 
-    public static int bufferUsageToGlFlag(@GpuBuffer.class_12113 int usage) {
+    public static int bufferUsageToGlFlag(@GpuBuffer.Usage int usage) {
         int i = 0;
         if ((usage & GpuBuffer.USAGE_MAP_READ) != 0) {
             i |= ARBBufferStorage.GL_MAP_PERSISTENT_BIT | GL30.GL_MAP_READ_BIT;
@@ -306,7 +306,7 @@ public class GlConst {
         return i;
     }
 
-    public static int bufferUsageToGlEnum(@GpuBuffer.class_12113 int usage) {
+    public static int bufferUsageToGlEnum(@GpuBuffer.Usage int usage) {
         boolean bl = (usage & GpuBuffer.USAGE_HINT_CLIENT_STORAGE) != 0;
         if ((usage & GpuBuffer.USAGE_MAP_WRITE) != 0) {
             return bl ? GL_STREAM_DRAW : GL_STATIC_DRAW;

@@ -1,14 +1,15 @@
 package net.minecraft.server.dedicated.management.schema;
 
 import java.net.URI;
+import java.util.List;
 
-public record RpcSchemaEntry(String name, URI reference, RpcSchema schema) {
-    public RpcSchema ref() {
-        return RpcSchema.ofReference(this.reference);
+public record RpcSchemaEntry<T>(String name, URI reference, RpcSchema<T> schema) {
+    public RpcSchema<T> ref() {
+        return RpcSchema.ofReference(this.reference, this.schema.codec());
     }
 
-    public RpcSchema array() {
-        return RpcSchema.ofArray(RpcSchema.ofReference(this.reference));
+    public RpcSchema<List<T>> array() {
+        return RpcSchema.ofArray(this.ref(), this.schema.codec());
     }
 }
 

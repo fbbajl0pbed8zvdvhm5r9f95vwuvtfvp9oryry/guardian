@@ -335,7 +335,7 @@ public class InGameHud {
                 if (this.overlayTinted) {
                     j = MathHelper.hsvToArgb(f / 50.0F, 0.7F, 0.6F, i);
                 } else {
-                    j = ColorHelper.withAlpha(i, Colors.WHITE);
+                    j = ColorHelper.whiteWithAlpha(i);
                 }
 
                 int l = textRenderer.getWidth(this.overlayMessage);
@@ -370,7 +370,7 @@ public class InGameHud {
                 context.getMatrices().pushMatrix();
                 context.getMatrices().scale(4.0F, 4.0F);
                 int j = textRenderer.getWidth(this.title);
-                int k = ColorHelper.withAlpha(i, Colors.WHITE);
+                int k = ColorHelper.whiteWithAlpha(i);
                 context.drawTextWithBackground(textRenderer, this.title, -j / 2, -10, j, k);
                 context.getMatrices().popMatrix();
                 if (this.subtitle != null) {
@@ -394,7 +394,7 @@ public class InGameHud {
             int i = MathHelper.floor(this.client.mouse.getScaledX(window));
             int j = MathHelper.floor(this.client.mouse.getScaledY(window));
             context.createNewRootLayer();
-            this.chatHud.render(context, this.ticks, i, j, false);
+            this.chatHud.render(context, this.getTextRenderer(), this.ticks, i, j, false);
         }
     }
 
@@ -641,7 +641,7 @@ public class InGameHud {
             }
 
             if (l > 0) {
-                context.drawTextWithBackground(this.getTextRenderer(), mutableText, j, k, i, ColorHelper.withAlpha(l, Colors.WHITE));
+                context.drawTextWithBackground(this.getTextRenderer(), mutableText, j, k, i, ColorHelper.whiteWithAlpha(l));
             }
         }
 

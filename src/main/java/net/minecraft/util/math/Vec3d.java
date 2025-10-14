@@ -60,21 +60,6 @@ public class Vec3d implements Position {
     public final double z;
 
     /**
-     * Converts a packed RGB color into a vector of (red, green, blue).
-     * 
-     * @return the vector representing the given color; each coordinate has
-     * value between 0 and 1
-     * 
-     * @param rgb the color in the 0xRRGGBB format
-     */
-    public static Vec3d unpackRgb(int rgb) {
-        double d = (rgb >> 16 & 0xFF) / 255.0;
-        double e = (rgb >> 8 & 0xFF) / 255.0;
-        double f = (rgb & 0xFF) / 255.0;
-        return new Vec3d(d, e, f);
-    }
-
-    /**
      * Copies the given vector.
      */
     public static Vec3d of(Vec3i vec) {

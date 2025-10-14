@@ -18,8 +18,6 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class PlayerHeadGlyphs {
-    private static final float WIDTH = 8.0F;
-    private static final float HEIGHT = 8.0F;
     static final GlyphMetrics EMPTY_SPRITE_METRICS = GlyphMetrics.empty(8.0F);
     final PlayerSkinCache playerSkinCache;
     private final LoadingCache<StyleSpriteSource.Player, GlyphProvider> fetchingCache = CacheBuilder.newBuilder()
@@ -35,8 +33,8 @@ public class PlayerHeadGlyphs {
                     }
 
                     @Override
-                    public TextDrawable create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
-                        return new PlayerHeadGlyphs.Glyph(supplier, bl, x, y, color, shadowColor, shadowOffset);
+                    public TextDrawable.DrawnGlyphRect create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+                        return new PlayerHeadGlyphs.HeadGlyph(supplier, bl, x, y, color, shadowColor, shadowOffset, style);
                     }
                 });
             }
@@ -51,7 +49,8 @@ public class PlayerHeadGlyphs {
     }
 
     @Environment(EnvType.CLIENT)
-    record Glyph(Supplier<PlayerSkinCache.Entry> skin, boolean hat, float x, float y, int color, int shadowColor, float shadowOffset) implements SpriteGlyph {
+    record HeadGlyph(Supplier<PlayerSkinCache.Entry> skin, boolean hat, float x, float y, int color, int shadowColor, float shadowOffset, Style style)
+        implements DrawnSpriteGlyph {
         @Override
         public void draw(Matrix4f matrix, VertexConsumer vertexConsumer, int light, float x, float y, float z, int color) {
             float f = x + this.getEffectiveMinX();
@@ -104,26 +103,6 @@ public class PlayerHeadGlyphs {
         @Override
         public GpuTextureView textureView() {
             return this.skin.get().getTextureView();
-        }
-
-        @Override
-        public float getEffectiveMinX() {
-            return 0.0F;
-        }
-
-        @Override
-        public float getEffectiveMaxX() {
-            return 8.0F;
-        }
-
-        @Override
-        public float getEffectiveMinY() {
-            return -1.0F;
-        }
-
-        @Override
-        public float getEffectiveMaxY() {
-            return 7.0F;
         }
     }
 }

@@ -831,10 +831,10 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.activeStatusEffects.clear();
 
         for (StatusEffectInstance statusEffectInstance : list) {
-            this.addStatusEffect(statusEffectInstance, this);
+            this.activeStatusEffects.put(statusEffectInstance.getEffectType(), statusEffectInstance);
+            this.effectsChanged = true;
         }
 
-        this.handleEffectsChanged();
         this.setHealth(view.getFloat("Health", this.getMaxHealth()));
         this.hurtTime = view.getShort("HurtTime", (short)0);
         this.deathTime = view.getShort("DeathTime", (short)0);
@@ -864,6 +864,12 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.waypointConfig = view.read("locator_bar_icon", Waypoint.Config.CODEC).orElseGet(Waypoint.Config::new);
     }
 
+    @Override
+    public void beforePacketsSent() {
+        super.beforePacketsSent();
+        this.handleEffectsChanged();
+    }
+
     protected void tickStatusEffects() {
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             Iterator<RegistryEntry<StatusEffect>> iterator = this.activeStatusEffects.keySet().iterator();
@@ -881,8 +887,6 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 }
             } catch (ConcurrentModificationException var6) {
             }
-
-            this.handleEffectsChanged();
         } else {
             for (StatusEffectInstance statusEffectInstance2 : this.activeStatusEffects.values()) {
                 statusEffectInstance2.tickClient();
@@ -2858,11 +2862,11 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.elytraFlightController.update();
     }
 
-    public boolean isInPiercingCooldown(Entity target) {
+    public boolean isInPiercingCooldown(Entity target, int i) {
         if (this.piercingCooldowns == null) {
             return false;
         } else {
-            return this.piercingCooldowns.containsKey(target) ? this.getEntityWorld().getTime() - this.piercingCooldowns.getLong(target) < 10L : false;
+            return this.piercingCooldowns.containsKey(target) ? this.getEntityWorld().getTime() - this.piercingCooldowns.getLong(target) < i : false;
         }
     }
 
@@ -2881,7 +2885,8 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             float f = EnchantmentHelper.getDamage(serverWorld, itemStack, target, damageSource, damage);
             Vec3d vec3d = target.getVelocity();
             boolean bl = knockback;
-            bl |= dealDamage && target.damage(serverWorld, damageSource, f);
+            boolean bl2 = dealDamage && target.damage(serverWorld, damageSource, f);
+            bl |= bl2;
             if (knockback) {
                 this.knockbackTarget(target, 0.4F + this.getAttackKnockbackAgainst(target, damageSource), vec3d);
             }
@@ -2891,16 +2896,19 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 target.stopRiding();
             }
 
+            if (target instanceof LivingEntity livingEntity) {
+                itemStack.postHit(livingEntity, this);
+            }
+
+            if (bl2) {
+                EnchantmentHelper.onTargetDamaged(serverWorld, target, damageSource);
+            }
+
             if (!bl) {
                 return false;
             }
 
             this.onAttacking(target);
-            if (target instanceof LivingEntity livingEntity) {
-                itemStack.postHit(livingEntity, this);
-            }
-
-            EnchantmentHelper.onTargetDamaged(serverWorld, target, damageSource);
             this.playAttackSound();
             return true;
         }

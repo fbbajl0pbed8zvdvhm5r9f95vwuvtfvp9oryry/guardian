@@ -7,7 +7,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.util.Colors;
 import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
@@ -29,7 +28,7 @@ public class OverlayTexture implements AutoCloseable {
                     nativeImage.setColorArgb(j, i, -1291911168);
                 } else {
                     int k = (int)((1.0F - j / 15.0F * 0.75F) * 255.0F);
-                    nativeImage.setColorArgb(j, i, ColorHelper.withAlpha(k, Colors.WHITE));
+                    nativeImage.setColorArgb(j, i, ColorHelper.whiteWithAlpha(k));
                 }
             }
         }

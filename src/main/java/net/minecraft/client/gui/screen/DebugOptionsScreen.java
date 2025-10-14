@@ -42,7 +42,7 @@ import net.minecraft.util.Identifier;
 @Environment(EnvType.CLIENT)
 public class DebugOptionsScreen extends Screen {
     private static final Text TITLE = Text.translatable("debug.options.title");
-    private static final Text WARNING_TEXT = Text.translatable("debug.options.warning");
+    private static final Text WARNING_TEXT = Text.translatable("debug.options.warning").withColor(Colors.LIGHT_RED);
     static final Text ALWAYS_ON_TEXT = Text.translatable("debug.entry.always");
     static final Text IN_F3_TEXT = Text.translatable("debug.entry.overlay");
     static final Text NEVER_TEXT = ScreenTexts.OFF;
@@ -72,7 +72,7 @@ public class DebugOptionsScreen extends Screen {
         directionalLayoutWidget2.add(this.searchStringWidget);
         directionalLayoutWidget.add(directionalLayoutWidget2, Positioner::alignHorizontalCenter);
         directionalLayoutWidget.add(
-            new MultilineTextWidget(WARNING_TEXT, this.textRenderer).setMaxWidth(i).setCentered(true).setTextColor(-2142128), Positioner::alignHorizontalCenter
+            new MultilineTextWidget(WARNING_TEXT, this.textRenderer).setMaxWidth(i).setCentered(true), Positioner::alignHorizontalCenter
         );
         this.layout.addBody(this.optionsListWidget);
         DirectionalLayoutWidget directionalLayoutWidget3 = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));

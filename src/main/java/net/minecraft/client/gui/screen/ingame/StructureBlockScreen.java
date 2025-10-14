@@ -249,7 +249,7 @@ public class StructureBlockScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
+    public void resize(int width, int height) {
         String string = this.inputName.getText();
         String string2 = this.inputPosX.getText();
         String string3 = this.inputPosY.getText();
@@ -260,7 +260,7 @@ public class StructureBlockScreen extends Screen {
         String string8 = this.inputIntegrity.getText();
         String string9 = this.inputSeed.getText();
         String string10 = this.inputMetadata.getText();
-        this.init(i, j);
+        this.init(width, height);
         this.inputName.setText(string);
         this.inputPosX.setText(string2);
         this.inputPosY.setText(string3);

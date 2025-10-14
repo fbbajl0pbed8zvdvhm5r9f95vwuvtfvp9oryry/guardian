@@ -11,6 +11,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.realms.dto.Backup;
+import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
@@ -52,12 +53,14 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         this.client.setScreen(this.parent);
     }
 
-    Text checkForSpecificMetadata(String key, String value) {
-        String string = key.toLowerCase(Locale.ROOT);
-        if (string.contains("game") && string.contains("mode")) {
-            return this.gameModeMetadata(value);
+    Text checkForSpecificMetadata(String key, String string) {
+        String string2 = key.toLowerCase(Locale.ROOT);
+        if (string2.contains("game") && string2.contains("mode")) {
+            return this.gameModeMetadata(string);
+        } else if (string2.contains("game") && string2.contains("difficulty")) {
+            return this.gameDifficultyMetadata(string);
         } else {
-            return string.contains("game") && string.contains("difficulty") ? this.gameDifficultyMetadata(value) : Text.literal(value);
+            return key.equals("world_type") ? this.method_75755(string) : Text.literal(string);
         }
     }
 
@@ -74,6 +77,14 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
             return RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(value)).getSimpleTranslatableName();
         } catch (Exception exception) {
             return UNKNOWN;
+        }
+    }
+
+    private Text method_75755(String string) {
+        try {
+            return RealmsServer.WorldType.valueOf(string.toUpperCase(Locale.ROOT)).method_75753();
+        } catch (Exception exception) {
+            return RealmsServer.WorldType.UNKNOWN.method_75753();
         }
     }
 
@@ -110,24 +121,20 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         private static final Text UNDEFINED_TEXT = Text.translatable("mco.backup.entry.undefined");
         private final String key;
         private final String value;
+        private final Text field_63828;
+        private final Text field_63829;
 
         public BackupInfoListEntry(final String key, final String value) {
             this.key = key;
             this.value = value;
+            this.field_63828 = this.getTextFromKey(key);
+            this.field_63829 = RealmsBackupInfoScreen.this.checkForSpecificMetadata(key, value);
         }
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
-            context.drawTextWithShadow(
-                RealmsBackupInfoScreen.this.textRenderer, this.getTextFromKey(this.key), this.getContentX(), this.getContentY(), Colors.LIGHT_GRAY
-            );
-            context.drawTextWithShadow(
-                RealmsBackupInfoScreen.this.textRenderer,
-                RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value),
-                this.getContentX(),
-                this.getContentY() + 12,
-                Colors.WHITE
-            );
+            context.drawTextWithShadow(RealmsBackupInfoScreen.this.textRenderer, this.field_63828, this.getContentX(), this.getContentY(), Colors.LIGHT_GRAY);
+            context.drawTextWithShadow(RealmsBackupInfoScreen.this.textRenderer, this.field_63829, this.getContentX(), this.getContentY() + 12, Colors.WHITE);
         }
 
         private Text getTextFromKey(String key) {

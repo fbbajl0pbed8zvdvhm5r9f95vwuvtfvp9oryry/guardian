@@ -1,12 +1,57 @@
 package net.minecraft.util.math;
 
 import net.minecraft.util.Colors;
+import net.minecraft.util.Util;
 import org.joml.Vector3f;
 
 /**
  * Contains color-related helper methods that mostly use ARGB colors represented as {@code 0xAARRGGBB}.
  */
 public class ColorHelper {
+    private static final int field_63677 = 1024;
+    private static final short[] SRGB_TO_LINEAR = Util.make(new short[256], out -> {
+        for (int i = 0; i < out.length; i++) {
+            float f = i / 255.0F;
+            out[i] = (short)Math.round(comupteSrgbToLinear(f) * 1023.0F);
+        }
+    });
+    private static final byte[] LINEAR_TO_SRGB = Util.make(new byte[1024], out -> {
+        for (int i = 0; i < out.length; i++) {
+            float f = i / 1023.0F;
+            out[i] = (byte)Math.round(computeLinearToSrgb(f) * 255.0F);
+        }
+    });
+
+    private static float comupteSrgbToLinear(float srgb) {
+        return srgb >= 0.04045F ? (float)Math.pow((srgb + 0.055) / 1.055, 2.4) : srgb / 12.92F;
+    }
+
+    private static float computeLinearToSrgb(float linear) {
+        return linear >= 0.0031308F ? (float)(1.055 * Math.pow(linear, 0.4166666666666667) - 0.055) : 12.92F * linear;
+    }
+
+    public static float srgbToLinear(int srgb) {
+        return SRGB_TO_LINEAR[srgb] / 1023.0F;
+    }
+
+    public static int linearToSrgb(float linear) {
+        return LINEAR_TO_SRGB[MathHelper.floor(linear * 1023.0F)] & 0xFF;
+    }
+
+    public static int interpolate(int a, int b, int c, int d) {
+        return getArgb(
+            (getAlpha(a) + getAlpha(b) + getAlpha(c) + getAlpha(d)) / 4,
+            averageSrgbIntensities(getRed(a), getRed(b), getRed(c), getRed(d)),
+            averageSrgbIntensities(getGreen(a), getGreen(b), getGreen(c), getGreen(d)),
+            averageSrgbIntensities(getBlue(a), getBlue(b), getBlue(c), getBlue(d))
+        );
+    }
+
+    private static int averageSrgbIntensities(int a, int b, int c, int d) {
+        int i = (SRGB_TO_LINEAR[a] + SRGB_TO_LINEAR[b] + SRGB_TO_LINEAR[c] + SRGB_TO_LINEAR[d]) / 4;
+        return LINEAR_TO_SRGB[i] & 0xFF;
+    }
+
     /**
      * @return the alpha value of {@code argb}
      * 
@@ -76,6 +121,22 @@ public class ColorHelper {
         }
     }
 
+    public static int add(int a, int b) {
+        return getArgb(getAlpha(a), Math.min(getRed(a) + getRed(b), 255), Math.min(getGreen(a) + getGreen(b), 255), Math.min(getBlue(a) + getBlue(b), 255));
+    }
+
+    public static int subtract(int a, int b) {
+        return getArgb(getAlpha(a), Math.max(getRed(a) - getRed(b), 0), Math.max(getGreen(a) - getGreen(b), 0), Math.max(getBlue(a) - getBlue(b), 0));
+    }
+
+    public static int scaleAlpha(int argb, float scale) {
+        if (argb == 0 || scale <= 0.0F) {
+            return 0;
+        } else {
+            return scale >= 1.0F ? argb : withAlpha(getAlphaFloat(argb) * scale, argb);
+        }
+    }
+
     public static int scaleRgb(int argb, float scale) {
         return scaleRgb(argb, scale, scale, scale);
     }
@@ -111,6 +172,15 @@ public class ColorHelper {
         return getArgb(i, j, k, l);
     }
 
+    public static int method_75605(float f, int i, int j) {
+        return getArgb(
+            MathHelper.lerp(f, getAlpha(i), getAlpha(j)),
+            LINEAR_TO_SRGB[MathHelper.lerp(f, SRGB_TO_LINEAR[getRed(i)], SRGB_TO_LINEAR[getRed(j)])] & 0xFF,
+            LINEAR_TO_SRGB[MathHelper.lerp(f, SRGB_TO_LINEAR[getGreen(i)], SRGB_TO_LINEAR[getGreen(j)])] & 0xFF,
+            LINEAR_TO_SRGB[MathHelper.lerp(f, SRGB_TO_LINEAR[getBlue(i)], SRGB_TO_LINEAR[getBlue(j)])] & 0xFF
+        );
+    }
+
     public static int fullAlpha(int argb) {
         return argb | Colors.BLACK;
     }
@@ -129,6 +199,18 @@ public class ColorHelper {
 
     public static int getWhite(float alpha) {
         return channelFromFloat(alpha) << 24 | 16777215;
+    }
+
+    public static int whiteWithAlpha(int alpha) {
+        return alpha << 24 | 16777215;
+    }
+
+    public static int toAlpha(float alpha) {
+        return channelFromFloat(alpha) << 24;
+    }
+
+    public static int toAlpha(int alpha) {
+        return alpha << 24;
     }
 
     public static int fromFloats(float alpha, float red, float green, float blue) {

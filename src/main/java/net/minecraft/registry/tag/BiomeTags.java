@@ -56,12 +56,8 @@ public class BiomeTags {
     public static final TagKey<Biome> END_CITY_HAS_STRUCTURE = of("has_structure/end_city");
     public static final TagKey<Biome> REQUIRED_OCEAN_MONUMENT_SURROUNDING = of("required_ocean_monument_surrounding");
     public static final TagKey<Biome> MINESHAFT_BLOCKING = of("mineshaft_blocking");
-    public static final TagKey<Biome> PLAYS_UNDERWATER_MUSIC = of("plays_underwater_music");
-    public static final TagKey<Biome> HAS_CLOSER_WATER_FOG = of("has_closer_water_fog");
     public static final TagKey<Biome> WATER_ON_MAP_OUTLINES = of("water_on_map_outlines");
     public static final TagKey<Biome> PRODUCES_CORALS_FROM_BONEMEAL = of("produces_corals_from_bonemeal");
-    public static final TagKey<Biome> INCREASED_FIRE_BURNOUT = of("increased_fire_burnout");
-    public static final TagKey<Biome> SNOW_GOLEM_MELTS = of("snow_golem_melts");
     public static final TagKey<Biome> WITHOUT_ZOMBIE_SIEGES = of("without_zombie_sieges");
     public static final TagKey<Biome> WITHOUT_PATROL_SPAWNS = of("without_patrol_spawns");
     public static final TagKey<Biome> WITHOUT_WANDERING_TRADER_SPAWNS = of("without_wandering_trader_spawns");

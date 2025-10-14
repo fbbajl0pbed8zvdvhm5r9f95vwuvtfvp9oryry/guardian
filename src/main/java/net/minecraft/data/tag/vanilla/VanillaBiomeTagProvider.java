@@ -204,8 +204,6 @@ public class VanillaBiomeTagProvider extends SimpleTagProvider<Biome> {
         this.builder(BiomeTags.RUINED_PORTAL_NETHER_HAS_STRUCTURE).addTag(BiomeTags.IS_NETHER);
         this.builder(BiomeTags.END_CITY_HAS_STRUCTURE).add(BiomeKeys.END_HIGHLANDS).add(BiomeKeys.END_MIDLANDS);
         this.builder(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL).add(BiomeKeys.WARM_OCEAN);
-        this.builder(BiomeTags.PLAYS_UNDERWATER_MUSIC).addTag(BiomeTags.IS_OCEAN).addTag(BiomeTags.IS_RIVER);
-        this.builder(BiomeTags.HAS_CLOSER_WATER_FOG).add(BiomeKeys.SWAMP).add(BiomeKeys.MANGROVE_SWAMP);
         this.builder(BiomeTags.WATER_ON_MAP_OUTLINES).addTag(BiomeTags.IS_OCEAN).addTag(BiomeTags.IS_RIVER).add(BiomeKeys.SWAMP).add(BiomeKeys.MANGROVE_SWAMP);
         this.builder(BiomeTags.WITHOUT_ZOMBIE_SIEGES).add(BiomeKeys.MUSHROOM_FIELDS);
         this.builder(BiomeTags.WITHOUT_PATROL_SPAWNS).add(BiomeKeys.MUSHROOM_FIELDS);
@@ -293,28 +291,6 @@ public class VanillaBiomeTagProvider extends SimpleTagProvider<Biome> {
             .add(BiomeKeys.JAGGED_PEAKS)
             .add(BiomeKeys.SNOWY_SLOPES)
             .add(BiomeKeys.GROVE);
-        this.builder(BiomeTags.INCREASED_FIRE_BURNOUT)
-            .add(BiomeKeys.BAMBOO_JUNGLE)
-            .add(BiomeKeys.MUSHROOM_FIELDS)
-            .add(BiomeKeys.MANGROVE_SWAMP)
-            .add(BiomeKeys.SNOWY_SLOPES)
-            .add(BiomeKeys.FROZEN_PEAKS)
-            .add(BiomeKeys.JAGGED_PEAKS)
-            .add(BiomeKeys.SWAMP)
-            .add(BiomeKeys.JUNGLE);
-        this.builder(BiomeTags.SNOW_GOLEM_MELTS)
-            .add(BiomeKeys.BADLANDS)
-            .add(BiomeKeys.BASALT_DELTAS)
-            .add(BiomeKeys.CRIMSON_FOREST)
-            .add(BiomeKeys.DESERT)
-            .add(BiomeKeys.ERODED_BADLANDS)
-            .add(BiomeKeys.NETHER_WASTES)
-            .add(BiomeKeys.SAVANNA)
-            .add(BiomeKeys.SAVANNA_PLATEAU)
-            .add(BiomeKeys.SOUL_SAND_VALLEY)
-            .add(BiomeKeys.WARPED_FOREST)
-            .add(BiomeKeys.WINDSWEPT_SAVANNA)
-            .add(BiomeKeys.WOODED_BADLANDS);
     }
 }
 

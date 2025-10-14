@@ -17,18 +17,18 @@ public enum GraphicsMode implements StringIdentifiable {
     FABULOUS("fabulous", "options.graphics.fabulous"),
     CUSTOM("custom", "options.graphics.custom");
 
-    private final String naem;
+    private final String name;
     private final String translationKey;
     public static final Codec<GraphicsMode> CODEC = StringIdentifiable.createCodec(GraphicsMode::values);
 
     GraphicsMode(final String name, final String translationKey) {
-        this.naem = name;
+        this.name = name;
         this.translationKey = translationKey;
     }
 
     @Override
     public String asString() {
-        return this.naem;
+        return this.name;
     }
 
     public String getTranslationKey() {

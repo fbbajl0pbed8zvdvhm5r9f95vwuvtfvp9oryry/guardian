@@ -74,7 +74,7 @@ public class Bans {
             BanReason banReason = BanReason.byId(i);
             Text text;
             if (banReason != null) {
-                text = Texts.setStyleIfAbsent(banReason.getDescription().copy(), Style.EMPTY.withBold(true));
+                text = Texts.withStyle(banReason.getDescription(), Style.EMPTY.withBold(true));
             } else if (string2 != null) {
                 text = Text.translatable("gui.banned.description.reason_id_message", i, string2).formatted(Formatting.BOLD);
             } else {

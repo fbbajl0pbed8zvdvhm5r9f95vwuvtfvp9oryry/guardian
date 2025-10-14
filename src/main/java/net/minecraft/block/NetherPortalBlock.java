@@ -34,6 +34,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.NetherPortal;
@@ -65,8 +66,8 @@ public class NetherPortalBlock extends Block implements Portal {
 
     @Override
     protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (world.getDimension().natural()
-            && world.shouldSpawnMonsters()
+        if (world.shouldSpawnMonsters()
+            && world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLIN_GAMEPLAY, pos)
             && random.nextInt(2000) < world.getDifficulty().getId()
             && world.shouldTickBlockAt(pos)) {
             while (world.getBlockState(pos).isOf(this)) {

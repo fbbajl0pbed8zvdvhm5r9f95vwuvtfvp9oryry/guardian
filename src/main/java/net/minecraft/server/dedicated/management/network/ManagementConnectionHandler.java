@@ -236,7 +236,7 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
             throw new InvalidRpcRequestException("Failed to parse method value: " + method);
         }
 
-        Optional<IncomingRpcMethod> optional = Registries.INCOMING_RPC_METHOD.getOptionalValue(identifier);
+        Optional<IncomingRpcMethod<?, ?>> optional = Registries.INCOMING_RPC_METHOD.getOptionalValue(identifier);
         if (optional.isEmpty()) {
             throw new RpcMethodNotFoundException("Method not found: " + method);
         }

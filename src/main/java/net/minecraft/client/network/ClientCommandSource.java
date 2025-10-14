@@ -40,12 +40,12 @@ public class ClientCommandSource implements CommandSource {
     @Nullable
     private CompletableFuture<Suggestions> pendingCommandCompletion;
     private final Set<String> chatSuggestions = new HashSet<>();
-    private final PermissionPredicate field_63568;
+    private final PermissionPredicate permissionPredicate;
 
     public ClientCommandSource(ClientPlayNetworkHandler networkHandler, MinecraftClient client, PermissionPredicate permissionPredicate) {
         this.networkHandler = networkHandler;
         this.client = client;
-        this.field_63568 = permissionPredicate;
+        this.permissionPredicate = permissionPredicate;
     }
 
     @Override
@@ -89,7 +89,7 @@ public class ClientCommandSource implements CommandSource {
 
     @Override
     public PermissionPredicate getPermissions() {
-        return this.field_63568;
+        return this.permissionPredicate;
     }
 
     @Override

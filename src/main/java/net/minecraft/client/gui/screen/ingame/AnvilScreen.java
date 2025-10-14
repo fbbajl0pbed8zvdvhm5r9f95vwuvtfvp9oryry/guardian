@@ -41,7 +41,7 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
         this.nameField.setFocusUnlocked(false);
         this.nameField.setEditableColor(-1);
         this.nameField.setUneditableColor(-1);
-        this.nameField.method_75351(false);
+        this.nameField.setInvertSelectionBackground(false);
         this.nameField.setDrawsBackground(false);
         this.nameField.setMaxLength(50);
         this.nameField.setChangedListener(this::onRenamed);
@@ -62,9 +62,9 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
     }
 
     @Override
-    public void resize(int i, int j) {
+    public void resize(int width, int height) {
         String string = this.nameField.getText();
-        this.init(i, j);
+        this.init(width, height);
         this.nameField.setText(string);
     }
 

@@ -80,8 +80,8 @@ public class OverlayVertexConsumer implements VertexConsumer {
     }
 
     @Override
-    public VertexConsumer method_75298(float f) {
-        this.delegate.method_75298(f);
+    public VertexConsumer lineWidth(float width) {
+        this.delegate.lineWidth(width);
         return this;
     }
 }

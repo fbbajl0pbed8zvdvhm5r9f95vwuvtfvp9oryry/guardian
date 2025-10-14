@@ -2,7 +2,9 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.screen.ScreenTexts;
@@ -49,8 +51,9 @@ public class NoticeScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
+        TextConsumer textConsumer = context.getTextConsumer();
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 70, Colors.WHITE);
-        this.noticeLines.draw(context, MultilineText.Alignment.CENTER, this.width / 2, 90, 9, true, -1);
+        this.noticeLines.draw(Alignment.CENTER, this.width / 2, 90, 9, textConsumer);
     }
 
     @Override

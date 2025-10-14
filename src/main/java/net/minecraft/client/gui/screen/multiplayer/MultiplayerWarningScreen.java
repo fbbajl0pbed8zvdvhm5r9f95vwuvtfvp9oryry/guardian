@@ -9,13 +9,14 @@ import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.LayoutWidget;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 
 @Environment(EnvType.CLIENT)
 public class MultiplayerWarningScreen extends WarningScreen {
     private static final Text HEADER = Text.translatable("multiplayerWarning.header").formatted(Formatting.BOLD);
     private static final Text MESSAGE = Text.translatable("multiplayerWarning.message");
-    private static final Text CHECK_MESSAGE = Text.translatable("multiplayerWarning.check");
+    private static final Text CHECK_MESSAGE = Text.translatable("multiplayerWarning.check").withColor(Colors.LIGHTER_GRAY);
     private static final Text NARRATED_TEXT = HEADER.copy().append("\n").append(MESSAGE);
     private final Screen parent;
 

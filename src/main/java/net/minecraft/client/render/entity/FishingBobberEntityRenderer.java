@@ -117,7 +117,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         j /= m;
         k /= m;
         l /= m;
-        buffer.vertex(matrices, g, h, i).color(Colors.BLACK).normal(matrices, j, k, l).method_75298(f);
+        buffer.vertex(matrices, g, h, i).color(Colors.BLACK).normal(matrices, j, k, l).lineWidth(f);
     }
 
     public FishingBobberEntityState createRenderState() {

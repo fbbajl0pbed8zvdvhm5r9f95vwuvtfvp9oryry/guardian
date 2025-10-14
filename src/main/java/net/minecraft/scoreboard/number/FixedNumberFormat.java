@@ -7,11 +7,11 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 
-public class FixedNumberFormat implements NumberFormat {
+public record FixedNumberFormat(Text text) implements NumberFormat {
     public static final NumberFormatType<FixedNumberFormat> TYPE = new NumberFormatType<FixedNumberFormat>() {
-        private static final MapCodec<FixedNumberFormat> CODEC = TextCodecs.CODEC.fieldOf("value").xmap(FixedNumberFormat::new, format -> format.text);
+        private static final MapCodec<FixedNumberFormat> CODEC = TextCodecs.CODEC.fieldOf("value").xmap(FixedNumberFormat::new, FixedNumberFormat::text);
         private static final PacketCodec<RegistryByteBuf, FixedNumberFormat> PACKET_CODEC = PacketCodec.tuple(
-            TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC, format -> format.text, FixedNumberFormat::new
+            TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC, FixedNumberFormat::text, FixedNumberFormat::new
         );
 
         @Override
@@ -24,11 +24,6 @@ public class FixedNumberFormat implements NumberFormat {
             return PACKET_CODEC;
         }
     };
-    final Text text;
-
-    public FixedNumberFormat(Text text) {
-        this.text = text;
-    }
 
     @Override
     public MutableText format(int number) {

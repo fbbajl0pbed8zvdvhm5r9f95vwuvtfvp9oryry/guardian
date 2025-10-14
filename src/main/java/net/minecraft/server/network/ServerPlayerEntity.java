@@ -198,6 +198,8 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.debug.DebugSubscriptionType;
 import net.minecraft.world.event.GameEvent;
@@ -1050,7 +1052,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         boolean bl2 = respawn.forced;
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (block instanceof RespawnAnchorBlock && (bl2 || blockState.get(RespawnAnchorBlock.CHARGES) > 0) && RespawnAnchorBlock.isNether(world)) {
+        if (block instanceof RespawnAnchorBlock && (bl2 || blockState.get(RespawnAnchorBlock.CHARGES) > 0) && RespawnAnchorBlock.isUsable(world, blockPos)) {
             Optional<Vec3d> optional = RespawnAnchorBlock.findRespawnPosition(EntityType.PLAYER, world, blockPos);
             if (!bl2 && bl && optional.isPresent()) {
                 world.setBlockState(blockPos, blockState.with(RespawnAnchorBlock.CHARGES, blockState.get(RespawnAnchorBlock.CHARGES) - 1), Block.NOTIFY_ALL);
@@ -1058,7 +1060,8 @@ public class ServerPlayerEntity extends PlayerEntity {
 
             return optional.map(respawnPos -> ServerPlayerEntity.RespawnPos.fromCurrentPos(respawnPos, blockPos, 0.0F));
         } else {
-            if (block instanceof BedBlock && BedBlock.isBedWorking(world)) {
+            if (block instanceof BedBlock
+                && world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.BED_RULE_GAMEPLAY, blockPos).canSetSpawn(world)) {
                 return BedBlock.findWakeUpPosition(EntityType.PLAYER, world, blockPos, blockState.get(BedBlock.FACING), f)
                     .map(respawnPos -> ServerPlayerEntity.RespawnPos.fromCurrentPos(respawnPos, blockPos, 0.0F));
             }
@@ -1182,57 +1185,63 @@ public class ServerPlayerEntity extends PlayerEntity {
     @Override
     public Either<PlayerEntity.SleepFailureReason, Unit> trySleep(BlockPos pos) {
         Direction direction = this.getEntityWorld().getBlockState(pos).get(HorizontalFacingBlock.FACING);
-        if (this.isSleeping() || !this.isAlive()) {
-            return Either.left(PlayerEntity.SleepFailureReason.OTHER_PROBLEM);
-        }
-
-        if (!this.getEntityWorld().getDimension().natural()) {
-            return Either.left(PlayerEntity.SleepFailureReason.NOT_POSSIBLE_HERE);
-        }
-
-        if (!this.isBedWithinRange(pos, direction)) {
-            return Either.left(PlayerEntity.SleepFailureReason.TOO_FAR_AWAY);
-        }
-
-        if (this.isBedObstructed(pos, direction)) {
-            return Either.left(PlayerEntity.SleepFailureReason.OBSTRUCTED);
-        }
-
-        this.setSpawnPoint(
-            new ServerPlayerEntity.Respawn(
-                WorldProperties.SpawnPoint.create(this.getEntityWorld().getRegistryKey(), pos, this.getYaw(), this.getPitch()), false
-            ),
-            true
-        );
-        if (this.getEntityWorld().isDay()) {
-            return Either.left(PlayerEntity.SleepFailureReason.NOT_POSSIBLE_NOW);
-        }
-
-        if (!this.isCreative()) {
-            double d = 8.0;
-            double e = 5.0;
-            Vec3d vec3d = Vec3d.ofBottomCenter(pos);
-            List<HostileEntity> list = this.getEntityWorld()
-                .getEntitiesByClass(
-                    HostileEntity.class,
-                    new Box(vec3d.getX() - 8.0, vec3d.getY() - 5.0, vec3d.getZ() - 8.0, vec3d.getX() + 8.0, vec3d.getY() + 5.0, vec3d.getZ() + 8.0),
-                    entity -> entity.isAngryAt(this.getEntityWorld(), this)
-                );
-            if (!list.isEmpty()) {
-                return Either.left(PlayerEntity.SleepFailureReason.NOT_SAFE);
+        if (!this.isSleeping() && this.isAlive()) {
+            BedRule bedRule = this.getEntityWorld().getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.BED_RULE_GAMEPLAY, pos);
+            boolean bl = bedRule.canSleep(this.getEntityWorld());
+            boolean bl2 = bedRule.canSetSpawn(this.getEntityWorld());
+            if (!bl2 && !bl) {
+                return Either.left(bedRule.getFailureReason());
             }
-        }
 
-        Either<PlayerEntity.SleepFailureReason, Unit> either = super.trySleep(pos).ifRight(unit -> {
-            this.incrementStat(Stats.SLEEP_IN_BED);
-            Criteria.SLEPT_IN_BED.trigger(this);
-        });
-        if (!this.getEntityWorld().isSleepingEnabled()) {
-            this.sendMessage(Text.translatable("sleep.not_possible"), true);
-        }
+            if (!this.isBedWithinRange(pos, direction)) {
+                return Either.left(PlayerEntity.SleepFailureReason.TOO_FAR_AWAY);
+            }
 
-        this.getEntityWorld().updateSleepingPlayers();
-        return either;
+            if (this.isBedObstructed(pos, direction)) {
+                return Either.left(PlayerEntity.SleepFailureReason.OBSTRUCTED);
+            }
+
+            if (bl2) {
+                this.setSpawnPoint(
+                    new ServerPlayerEntity.Respawn(
+                        WorldProperties.SpawnPoint.create(this.getEntityWorld().getRegistryKey(), pos, this.getYaw(), this.getPitch()), false
+                    ),
+                    true
+                );
+            }
+
+            if (!bl) {
+                return Either.left(bedRule.getFailureReason());
+            }
+
+            if (!this.isCreative()) {
+                double d = 8.0;
+                double e = 5.0;
+                Vec3d vec3d = Vec3d.ofBottomCenter(pos);
+                List<HostileEntity> list = this.getEntityWorld()
+                    .getEntitiesByClass(
+                        HostileEntity.class,
+                        new Box(vec3d.getX() - 8.0, vec3d.getY() - 5.0, vec3d.getZ() - 8.0, vec3d.getX() + 8.0, vec3d.getY() + 5.0, vec3d.getZ() + 8.0),
+                        entity -> entity.isAngryAt(this.getEntityWorld(), this)
+                    );
+                if (!list.isEmpty()) {
+                    return Either.left(PlayerEntity.SleepFailureReason.NOT_SAFE);
+                }
+            }
+
+            Either<PlayerEntity.SleepFailureReason, Unit> either = super.trySleep(pos).ifRight(unit -> {
+                this.incrementStat(Stats.SLEEP_IN_BED);
+                Criteria.SLEPT_IN_BED.trigger(this);
+            });
+            if (!this.getEntityWorld().isSleepingEnabled()) {
+                this.sendMessage(Text.translatable("sleep.not_possible"), true);
+            }
+
+            this.getEntityWorld().updateSleepingPlayers();
+            return either;
+        } else {
+            return Either.left(PlayerEntity.SleepFailureReason.OTHER);
+        }
     }
 
     @Override

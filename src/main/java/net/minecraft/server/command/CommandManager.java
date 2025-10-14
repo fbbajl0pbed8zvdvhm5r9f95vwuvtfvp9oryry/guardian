@@ -33,6 +33,7 @@ import net.minecraft.command.ReturnValueConsumer;
 import net.minecraft.command.argument.ArgumentHelper;
 import net.minecraft.command.argument.ArgumentTypes;
 import net.minecraft.command.permission.PermissionCheck;
+import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.command.permission.PermissionSource;
 import net.minecraft.command.permission.PermissionSourcePredicate;
 import net.minecraft.command.suggestion.SuggestionProviders;
@@ -70,6 +71,8 @@ import net.minecraft.text.Texts;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.util.math.Vec2f;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiling.jfr.FlightProfiler;
 import net.minecraft.world.GameRules;
@@ -85,6 +88,8 @@ public class CommandManager {
     public static final PermissionCheck ADMINS_CHECK = new PermissionCheck.Require(DefaultPermissions.ADMINS);
     public static final PermissionCheck OWNERS_CHECK = new PermissionCheck.Require(DefaultPermissions.OWNERS);
     private static final CommandTreeS2CPacket.CommandNodeInspector<ServerCommandSource> INSPECTOR = new CommandTreeS2CPacket.CommandNodeInspector<ServerCommandSource>() {
+        private final ServerCommandSource source = CommandManager.createSource(PermissionPredicate.NONE);
+
         @Nullable
         @Override
         public Identifier getSuggestionProviderId(ArgumentCommandNode<ServerCommandSource, ?> node) {
@@ -99,9 +104,8 @@ public class CommandManager {
 
         @Override
         public boolean hasRequiredLevel(CommandNode<ServerCommandSource> node) {
-            return node.getRequirement() instanceof PermissionSourcePredicate(PermissionCheck permissionCheck)
-                ? permissionCheck != PermissionCheck.AlwaysPass.INSTANCE
-                : true;
+            Predicate<ServerCommandSource> predicate = node.getRequirement();
+            return !predicate.test(this.source);
         }
     };
     private final CommandDispatcher<ServerCommandSource> dispatcher = new CommandDispatcher<>();
@@ -463,8 +467,12 @@ public class CommandManager {
         }
     }
 
-    public static <T extends PermissionSource> PermissionSourcePredicate<T> requirePermissionLevel(PermissionCheck permissionCheck) {
-        return new PermissionSourcePredicate<>(permissionCheck);
+    public static <T extends PermissionSource> PermissionSourcePredicate<T> requirePermissionLevel(PermissionCheck check) {
+        return new PermissionSourcePredicate<>(check);
+    }
+
+    public static ServerCommandSource createSource(PermissionPredicate permissions) {
+        return new ServerCommandSource(CommandOutput.DUMMY, Vec3d.ZERO, Vec2f.ZERO, null, permissions, "", ScreenTexts.EMPTY, null, null);
     }
 
     @FunctionalInterface

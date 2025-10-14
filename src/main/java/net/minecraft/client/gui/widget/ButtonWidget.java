@@ -4,14 +4,14 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.input.AbstractInput;
 import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class ButtonWidget extends PressableWidget {
+public abstract class ButtonWidget extends PressableWidget {
     public static final int DEFAULT_WIDTH_SMALL = 120;
     public static final int DEFAULT_WIDTH = 150;
     public static final int field_49479 = 200;
@@ -21,12 +21,18 @@ public class ButtonWidget extends PressableWidget {
     protected final ButtonWidget.PressAction onPress;
     protected final ButtonWidget.NarrationSupplier narrationSupplier;
 
-    public static ButtonWidget.Builder builder(Text message, ButtonWidget.PressAction onPress) {
+    public static ButtonWidget.Builder builder(net.minecraft.text.Text message, ButtonWidget.PressAction onPress) {
         return new ButtonWidget.Builder(message, onPress);
     }
 
     protected ButtonWidget(
-        int x, int y, int width, int height, Text message, ButtonWidget.PressAction onPress, ButtonWidget.NarrationSupplier narrationSupplier
+        int x,
+        int y,
+        int width,
+        int height,
+        net.minecraft.text.Text message,
+        ButtonWidget.PressAction onPress,
+        ButtonWidget.NarrationSupplier narrationSupplier
     ) {
         super(x, y, width, height, message);
         this.onPress = onPress;
@@ -50,7 +56,7 @@ public class ButtonWidget extends PressableWidget {
 
     @Environment(EnvType.CLIENT)
     public static class Builder {
-        private final Text message;
+        private final net.minecraft.text.Text message;
         private final ButtonWidget.PressAction onPress;
         @Nullable
         private Tooltip tooltip;
@@ -60,7 +66,7 @@ public class ButtonWidget extends PressableWidget {
         private int height = 20;
         private ButtonWidget.NarrationSupplier narrationSupplier = ButtonWidget.DEFAULT_NARRATION_SUPPLIER;
 
-        public Builder(Text message, ButtonWidget.PressAction onPress) {
+        public Builder(net.minecraft.text.Text message, ButtonWidget.PressAction onPress) {
             this.message = message;
             this.onPress = onPress;
         }
@@ -97,7 +103,7 @@ public class ButtonWidget extends PressableWidget {
         }
 
         public ButtonWidget build() {
-            ButtonWidget buttonWidget = new ButtonWidget(this.x, this.y, this.width, this.height, this.message, this.onPress, this.narrationSupplier);
+            ButtonWidget buttonWidget = new ButtonWidget.Text(this.x, this.y, this.width, this.height, this.message, this.onPress, this.narrationSupplier);
             buttonWidget.setTooltip(this.tooltip);
             return buttonWidget;
         }
@@ -111,6 +117,21 @@ public class ButtonWidget extends PressableWidget {
     @Environment(EnvType.CLIENT)
     public interface PressAction {
         void onPress(ButtonWidget button);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Text extends ButtonWidget {
+        protected Text(
+            int i, int j, int k, int l, net.minecraft.text.Text text, ButtonWidget.PressAction pressAction, ButtonWidget.NarrationSupplier narrationSupplier
+        ) {
+            super(i, j, k, l, text, pressAction, narrationSupplier);
+        }
+
+        @Override
+        protected void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+            this.drawButton(context);
+            this.drawLabel(context.getHoverListener(this, DrawContext.HoverType.NONE));
+        }
     }
 }
 

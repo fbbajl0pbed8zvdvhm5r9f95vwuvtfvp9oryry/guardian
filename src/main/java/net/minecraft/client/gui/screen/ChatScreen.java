@@ -3,15 +3,17 @@ package net.minecraft.client.gui.screen;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.ChatHud;
-import net.minecraft.client.gui.hud.MessageIndicator;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.network.message.MessageHandler;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.ClickEvent;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
@@ -33,7 +35,6 @@ import org.apache.commons.lang3.StringUtils;
 public class ChatScreen extends Screen {
     public static final double SHIFT_SCROLL_AMOUNT = 7.0;
     private static final Text USAGE_TEXT = Text.translatable("chat_screen.usage");
-    private static final int MAX_INDICATOR_TOOLTIP_WIDTH = 210;
     private String chatLastMessage = "";
     private int messageHistoryIndex = -1;
     protected TextFieldWidget chatField;
@@ -78,9 +79,9 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
+    public void resize(int width, int height) {
         this.originalChatText = this.chatField.getText();
-        this.init(i, j);
+        this.init(width, height);
     }
 
     @Override
@@ -176,19 +177,39 @@ public class ChatScreen extends Screen {
         }
 
         if (click.button() == 0) {
-            ChatHud chatHud = this.client.inGameHud.getChatHud();
-            if (chatHud.mouseClicked(click.x(), click.y())) {
-                return true;
-            }
-
-            Style style = this.getTextStyleAt(click.x(), click.y());
-            if (style != null && this.handleTextClick(style)) {
+            int i = this.client.getWindow().getScaledHeight();
+            TextConsumer.ClickHandler clickHandler = new TextConsumer.ClickHandler(this.getTextRenderer(), (int)click.x(), (int)click.y());
+            this.client.inGameHud.getChatHud().render(clickHandler, i, this.client.inGameHud.getTicks(), true);
+            Style style = clickHandler.getStyle();
+            if (style != null && this.method_75825(style)) {
                 this.originalChatText = this.chatField.getText();
                 return true;
             }
         }
 
         return super.mouseClicked(click, doubled);
+    }
+
+    private boolean method_75825(Style style) {
+        ClickEvent clickEvent = style.getClickEvent();
+        if (this.client.isShiftPressed()) {
+            if (style.getInsertion() != null) {
+                this.insertText(style.getInsertion(), false);
+            }
+        } else if (clickEvent != null) {
+            if (clickEvent instanceof ClickEvent.Custom custom && custom.id().equals(ChatHud.EXPAND_CHAT_QUEUE_ID)) {
+                MessageHandler messageHandler = this.client.getMessageHandler();
+                if (messageHandler.getUnprocessedMessageCount() != 0L) {
+                    messageHandler.process();
+                }
+            } else {
+                handleClickEvent(clickEvent, this.client, this);
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     @Override
@@ -228,16 +249,9 @@ public class ChatScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         context.fill(2, this.height - 14, this.width - 2, this.height - 2, this.client.options.getTextBackgroundColor(Integer.MIN_VALUE));
-        this.client.inGameHud.getChatHud().render(context, this.client.inGameHud.getTicks(), mouseX, mouseY, true);
+        this.client.inGameHud.getChatHud().render(context, this.textRenderer, this.client.inGameHud.getTicks(), mouseX, mouseY, true);
         super.render(context, mouseX, mouseY, deltaTicks);
         this.chatInputSuggestor.render(context, mouseX, mouseY);
-        MessageIndicator messageIndicator = this.client.inGameHud.getChatHud().getIndicatorAt(mouseX, mouseY);
-        if (messageIndicator != null && messageIndicator.text() != null) {
-            context.drawOrderedTooltip(this.textRenderer, this.textRenderer.wrapLines(messageIndicator.text(), 210), mouseX, mouseY);
-        } else {
-            Style style = this.getTextStyleAt(mouseX, mouseY);
-            context.drawHoverEvent(this.textRenderer, style, mouseX, mouseY);
-        }
     }
 
     @Override
@@ -262,11 +276,6 @@ public class ChatScreen extends Screen {
         if (!string.isEmpty()) {
             messageBuilder.nextMessage().put(NarrationPart.TITLE, Text.translatable("chat_screen.message", string));
         }
-    }
-
-    @Nullable
-    private Style getTextStyleAt(double x, double y) {
-        return this.client.inGameHud.getChatHud().getTextStyleAt(x, y);
     }
 
     public void sendMessage(String chatText, boolean addToHistory) {

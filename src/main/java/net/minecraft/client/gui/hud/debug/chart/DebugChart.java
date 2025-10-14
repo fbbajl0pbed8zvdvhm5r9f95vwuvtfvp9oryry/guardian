@@ -11,7 +11,6 @@ import net.minecraft.util.profiler.log.MultiValueDebugSampleLog;
 
 @Environment(EnvType.CLIENT)
 public abstract class DebugChart {
-    protected static final int TEXT_COLOR = -2039584;
     protected static final int field_45916 = 60;
     protected static final int field_45917 = 1;
     protected final TextRenderer textRenderer;
@@ -57,9 +56,9 @@ public abstract class DebugChart {
             String string = this.format(m) + " min";
             String string2 = this.format((double)l / k) + " avg";
             String string3 = this.format(n) + " max";
-            context.drawTextWithShadow(this.textRenderer, string, x + 2, i - 60 - 9, -2039584);
-            context.drawCenteredTextWithShadow(this.textRenderer, string2, x + width / 2, i - 60 - 9, -2039584);
-            context.drawTextWithShadow(this.textRenderer, string3, x + width - this.textRenderer.getWidth(string3) - 2, i - 60 - 9, -2039584);
+            context.drawTextWithShadow(this.textRenderer, string, x + 2, i - 60 - 9, Colors.LIGHTER_GRAY);
+            context.drawCenteredTextWithShadow(this.textRenderer, string2, x + width / 2, i - 60 - 9, Colors.LIGHTER_GRAY);
+            context.drawTextWithShadow(this.textRenderer, string3, x + width - this.textRenderer.getWidth(string3) - 2, i - 60 - 9, Colors.LIGHTER_GRAY);
         }
 
         this.renderThresholds(context, x, width, i);
@@ -89,7 +88,7 @@ public abstract class DebugChart {
 
     protected void drawBorderedText(DrawContext context, String string, int x, int y) {
         context.fill(x, y, x + this.textRenderer.getWidth(string) + 1, y + 9, -1873784752);
-        context.drawText(this.textRenderer, string, x + 1, y + 1, -2039584, false);
+        context.drawText(this.textRenderer, string, x + 1, y + 1, Colors.LIGHTER_GRAY, false);
     }
 
     protected abstract String format(double value);

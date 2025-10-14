@@ -14,7 +14,6 @@ import net.minecraft.entity.vehicle.ExperimentalMinecartController;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.util.CubicSampler;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -22,6 +21,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributeInterpolator;
 import net.minecraft.world.waypoint.TrackedWaypoint;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -48,11 +48,11 @@ public class Camera implements TrackedWaypoint.YawProvider {
     private float cameraY;
     private float lastCameraY;
     private float lastTickProgress;
-    private final CubicSampler field_63460 = new CubicSampler();
+    private final EnvironmentAttributeInterpolator field_63830 = new EnvironmentAttributeInterpolator();
 
-    public void update(World world, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress) {
+    public void update(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress) {
         this.ready = true;
-        this.area = world;
+        this.area = area;
         this.focusedEntity = focusedEntity;
         this.thirdPerson = thirdPerson;
         this.lastTickProgress = tickProgress;
@@ -100,19 +100,14 @@ public class Camera implements TrackedWaypoint.YawProvider {
             this.setRotation(direction != null ? direction.getPositiveHorizontalDegrees() - 180.0F : 0.0F, 0.0F);
             this.moveBy(0.0F, 0.3F, 0.0F);
         }
-
-        this.field_63460.method_75041(focusedEntity.getEntityWorld().getBiomeAccess(), this.pos);
     }
 
     public void updateEyeHeight() {
         if (this.focusedEntity != null) {
             this.lastCameraY = this.cameraY;
             this.cameraY = this.cameraY + (this.focusedEntity.getStandingEyeHeight() - this.cameraY) * 0.5F;
+            this.field_63830.update(this.area, this.pos);
         }
-    }
-
-    public CubicSampler method_75304() {
-        return this.field_63460;
     }
 
     private float clipToSpace(float f) {
@@ -198,6 +193,10 @@ public class Camera implements TrackedWaypoint.YawProvider {
         return this.thirdPerson;
     }
 
+    public EnvironmentAttributeInterpolator method_75756() {
+        return this.field_63830;
+    }
+
     /**
      * {@return the field of vision of this camera}
      * 
@@ -262,6 +261,7 @@ public class Camera implements TrackedWaypoint.YawProvider {
     public void reset() {
         this.area = null;
         this.focusedEntity = null;
+        this.field_63830.clear();
         this.ready = false;
     }
 

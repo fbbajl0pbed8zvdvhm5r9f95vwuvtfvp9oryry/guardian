@@ -2,7 +2,6 @@ package net.minecraft.text;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.util.Formatting;
@@ -11,7 +10,7 @@ import net.minecraft.util.Language;
 /**
  * The text implementation, with mutation operations.
  */
-public class MutableText implements Text {
+public final class MutableText implements Text {
     private final TextContent content;
     private final List<Text> siblings;
     private Style style;
@@ -127,6 +126,11 @@ public class MutableText implements Text {
         return this;
     }
 
+    public MutableText withoutShadow() {
+        this.setStyle(this.getStyle().withoutShadow());
+        return this;
+    }
+
     @Override
     public OrderedText asOrderedText() {
         Language language = Language.getInstance();
@@ -140,18 +144,20 @@ public class MutableText implements Text {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        } else {
-            return !(o instanceof MutableText mutableText)
-                ? false
-                : this.content.equals(mutableText.content) && this.style.equals(mutableText.style) && this.siblings.equals(mutableText.siblings);
-        }
+        return this == o
+            ? true
+            : o instanceof MutableText mutableText
+                && this.content.equals(mutableText.content)
+                && this.style.equals(mutableText.style)
+                && this.siblings.equals(mutableText.siblings);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.content, this.style, this.siblings);
+        int i = 1;
+        i = 31 * i + this.content.hashCode();
+        i = 31 * i + this.style.hashCode();
+        return 31 * i + this.siblings.hashCode();
     }
 
     @Override

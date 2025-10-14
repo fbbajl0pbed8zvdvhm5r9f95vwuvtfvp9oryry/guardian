@@ -43,6 +43,7 @@ import java.util.Base64;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -154,8 +155,11 @@ public class Codecs {
 
         return floatList;
     });
+    private static final String HEX_PREFIX = "#";
     public static final Codec<Integer> RGB = Codec.withAlternative(Codec.INT, VECTOR_3F, vec -> ColorHelper.fromFloats(1.0F, vec.x(), vec.y(), vec.z()));
     public static final Codec<Integer> ARGB = Codec.withAlternative(Codec.INT, VECTOR_4F, vec -> ColorHelper.fromFloats(vec.w(), vec.x(), vec.y(), vec.z()));
+    public static final Codec<Integer> HEX_RGB = Codec.withAlternative(hexColor(6).xmap(ColorHelper::fullAlpha, ColorHelper::zeroAlpha), RGB);
+    public static final Codec<Integer> HEX_ARGB = Codec.withAlternative(hexColor(8), ARGB);
     public static final Codec<Integer> UNSIGNED_BYTE = Codec.BYTE
         .flatComapMap(
             UnsignedBytes::toInt,
@@ -163,8 +167,8 @@ public class Codecs {
         );
     public static final Codec<Integer> NON_NEGATIVE_INT = rangedInt(0, Integer.MAX_VALUE, v -> "Value must be non-negative: " + v);
     public static final Codec<Integer> POSITIVE_INT = rangedInt(1, Integer.MAX_VALUE, v -> "Value must be positive: " + v);
-    public static final Codec<Long> NON_NEGATIVE_LONG = rangedLong(0L, Long.MAX_VALUE, long_ -> "Value must be non-negative: " + long_);
-    public static final Codec<Long> POSITIVE_LONG = rangedLong(1L, Long.MAX_VALUE, long_ -> "Value must be positive: " + long_);
+    public static final Codec<Long> NON_NEGATIVE_LONG = rangedLong(0L, Long.MAX_VALUE, v -> "Value must be non-negative: " + v);
+    public static final Codec<Long> POSITIVE_LONG = rangedLong(1L, Long.MAX_VALUE, v -> "Value must be positive: " + v);
     public static final Codec<Float> NON_NEGATIVE_FLOAT = rangedInclusiveFloat(0.0F, Float.MAX_VALUE, v -> "Value must be non-negative: " + v);
     public static final Codec<Float> POSITIVE_FLOAT = rangedFloat(0.0F, Float.MAX_VALUE, v -> "Value must be positive: " + v);
     public static final Codec<Pattern> REGULAR_EXPRESSION = Codec.STRING.comapFlatMap(pattern -> {
@@ -261,6 +265,27 @@ public class Codecs {
 
     public static <T> Codec<T> fromOps(DynamicOps<T> ops) {
         return Codec.PASSTHROUGH.xmap(dynamic -> dynamic.convert(ops).getValue(), object -> new Dynamic<>(ops, (T)object));
+    }
+
+    private static Codec<Integer> hexColor(int hexDigits) {
+        long l = (1L << hexDigits * 4) - 1L;
+        return Codec.STRING.comapFlatMap(value -> {
+            if (!value.startsWith("#")) {
+                return DataResult.error(() -> "Hex color must begin with #");
+            }
+
+            int j = value.length() - "#".length();
+            if (j != hexDigits) {
+                return DataResult.error(() -> "Hex color is wrong size, expected " + hexDigits + " digits but got " + j);
+            }
+
+            try {
+                long m = HexFormat.fromHexDigitsToLong(value, "#".length(), value.length());
+                return m >= 0L && m <= l ? DataResult.success((int)m) : DataResult.error(() -> "Color value out of range: " + value);
+            } catch (NumberFormatException numberFormatException) {
+                return DataResult.error(() -> "Invalid color value: " + value);
+            }
+        }, value -> "#" + HexFormat.of().toHexDigits(value.intValue(), hexDigits));
     }
 
     public static <P, I> Codec<I> createCodecForPairObject(

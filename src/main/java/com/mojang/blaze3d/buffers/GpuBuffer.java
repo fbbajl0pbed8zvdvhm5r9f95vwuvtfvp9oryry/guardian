@@ -21,11 +21,11 @@ public abstract class GpuBuffer implements AutoCloseable {
     public static final int USAGE_INDEX = 64;
     public static final int USAGE_UNIFORM = 128;
     public static final int USAGE_UNIFORM_TEXEL_BUFFER = 256;
-    @GpuBuffer.class_12113
+    @GpuBuffer.Usage
     private final int usage;
     private final int size;
 
-    public GpuBuffer(@GpuBuffer.class_12113 int usage, int size) {
+    public GpuBuffer(@GpuBuffer.Usage int usage, int size) {
         this.size = size;
         this.usage = usage;
     }
@@ -34,7 +34,7 @@ public abstract class GpuBuffer implements AutoCloseable {
         return this.size;
     }
 
-    @GpuBuffer.class_12113
+    @GpuBuffer.Usage
     public int usage() {
         return this.usage;
     }
@@ -70,7 +70,7 @@ public abstract class GpuBuffer implements AutoCloseable {
     @Retention(RetentionPolicy.CLASS)
     @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
     @Environment(EnvType.CLIENT)
-    public @interface class_12113 {
+    public @interface Usage {
     }
 }
 

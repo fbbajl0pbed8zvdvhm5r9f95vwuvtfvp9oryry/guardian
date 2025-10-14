@@ -14,22 +14,22 @@ public class SharedConstants {
     @Deprecated
     public static final boolean IS_DEVELOPMENT_VERSION = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4653;
+    public static final int WORLD_VERSION = 4654;
     @Deprecated
     public static final String CURRENT_SERIES = "main";
     @Deprecated
     public static final int RELEASE_TARGET_PROTOCOL_VERSION = 774;
     @Deprecated
-    public static final int field_29736 = 273;
+    public static final int field_29736 = 274;
     public static final int SNBT_TOO_OLD_THRESHOLD = 4650;
     private static final int field_29708 = 30;
     public static final boolean CRASH_ON_UNCAUGHT_THREAD_EXCEPTION = true;
     @Deprecated
     public static final int RESOURCE_PACK_VERSION = 70;
     @Deprecated
-    public static final int field_61077 = 0;
+    public static final int field_61077 = 1;
     @Deprecated
-    public static final int DATA_PACK_VERSION = 89;
+    public static final int DATA_PACK_VERSION = 90;
     @Deprecated
     public static final int field_61078 = 0;
     public static final String field_62277 = "1.1.0";
@@ -91,6 +91,7 @@ public class SharedConstants {
     public static final boolean CHASE_COMMAND = debugProperty("CHASE_COMMAND");
     public static final boolean VERBOSE_COMMAND_ERRORS = debugProperty("VERBOSE_COMMAND_ERRORS");
     public static final boolean DEV_COMMANDS = debugProperty("DEV_COMMANDS");
+    public static final boolean ACTIVE_TEXT_AREAS = debugProperty("ACTIVE_TEXT_AREAS");
     public static final boolean IGNORE_LOCAL_MOB_CAP = debugProperty("IGNORE_LOCAL_MOB_CAP");
     public static final boolean DISABLE_LIQUID_SPREADING = debugProperty("DISABLE_LIQUID_SPREADING");
     public static final boolean AQUIFERS = debugProperty("AQUIFERS");
@@ -204,7 +205,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742097;
+        return 1073742098;
     }
 
     public static boolean isOutsideGenerationArea(ChunkPos pos) {

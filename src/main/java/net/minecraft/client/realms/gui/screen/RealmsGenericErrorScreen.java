@@ -2,58 +2,49 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.RealmsError;
 import net.minecraft.client.realms.exception.RealmsServiceException;
-import net.minecraft.client.util.NarratorManager;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
 public class RealmsGenericErrorScreen extends RealmsScreen {
+    private static final Text field_63826 = Text.translatable("mco.errorMessage.generic");
     private final Screen parent;
-    private final RealmsGenericErrorScreen.ErrorMessages errorMessages;
-    private MultilineText description = MultilineText.EMPTY;
+    private final Text field_63827;
+    private MultilineText field_63825 = MultilineText.EMPTY;
 
     public RealmsGenericErrorScreen(RealmsServiceException realmsServiceException, Screen parent) {
-        super(NarratorManager.EMPTY);
-        this.parent = parent;
-        this.errorMessages = getErrorMessages(realmsServiceException);
+        this(RealmsGenericErrorScreen.ErrorMessages.method_75754(realmsServiceException), parent);
     }
 
     public RealmsGenericErrorScreen(Text description, Screen parent) {
-        super(NarratorManager.EMPTY);
-        this.parent = parent;
-        this.errorMessages = getErrorMessages(description);
+        this(new RealmsGenericErrorScreen.ErrorMessages(field_63826, description), parent);
     }
 
     public RealmsGenericErrorScreen(Text title, Text description, Screen parent) {
-        super(NarratorManager.EMPTY);
-        this.parent = parent;
-        this.errorMessages = getErrorMessages(title, description);
+        this(new RealmsGenericErrorScreen.ErrorMessages(title, description), parent);
     }
 
-    private static RealmsGenericErrorScreen.ErrorMessages getErrorMessages(RealmsServiceException exception) {
-        RealmsError realmsError = exception.error;
-        return getErrorMessages(Text.translatable("mco.errorMessage.realmsService.realmsError", realmsError.getErrorCode()), realmsError.getText());
-    }
-
-    private static RealmsGenericErrorScreen.ErrorMessages getErrorMessages(Text description) {
-        return getErrorMessages(Text.translatable("mco.errorMessage.generic"), description);
-    }
-
-    private static RealmsGenericErrorScreen.ErrorMessages getErrorMessages(Text title, Text description) {
-        return new RealmsGenericErrorScreen.ErrorMessages(title, description);
+    private RealmsGenericErrorScreen(RealmsGenericErrorScreen.ErrorMessages errorMessages, Screen screen) {
+        super(errorMessages.title);
+        this.parent = screen;
+        this.field_63827 = Texts.withStyle(errorMessages.detail, Style.EMPTY.withColor(Colors.LIGHT_RED));
     }
 
     @Override
     public void init() {
         this.addDrawableChild(ButtonWidget.builder(ScreenTexts.OK, button -> this.close()).dimensions(this.width / 2 - 100, this.height - 52, 200, 20).build());
-        this.description = MultilineText.create(this.textRenderer, this.errorMessages.detail, this.width * 3 / 4);
+        this.field_63825 = MultilineText.create(this.textRenderer, this.field_63827, this.width * 3 / 4);
     }
 
     @Override
@@ -63,18 +54,25 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
 
     @Override
     public Text getNarratedTitle() {
-        return Text.empty().append(this.errorMessages.title).append(": ").append(this.errorMessages.detail);
+        return ScreenTexts.joinSentences(super.getNarratedTitle(), this.field_63827);
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.errorMessages.title, this.width / 2, 80, Colors.WHITE);
-        this.description.draw(context, MultilineText.Alignment.CENTER, this.width / 2, 100, 9, true, -2142128);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.field_63827, this.width / 2, 80, Colors.WHITE);
+        TextConsumer textConsumer = context.getTextConsumer();
+        this.field_63825.draw(Alignment.CENTER, this.width / 2, 100, 9, textConsumer);
     }
 
     @Environment(EnvType.CLIENT)
     record ErrorMessages(Text title, Text detail) {
+        static RealmsGenericErrorScreen.ErrorMessages method_75754(RealmsServiceException realmsServiceException) {
+            RealmsError realmsError = realmsServiceException.error;
+            return new RealmsGenericErrorScreen.ErrorMessages(
+                Text.translatable("mco.errorMessage.realmsService.realmsError", realmsError.getErrorCode()), realmsError.getText()
+            );
+        }
     }
 }
 

@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
@@ -24,9 +24,10 @@ import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.MutableText;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
-import net.minecraft.util.Util;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.text.Texts;
+import net.minecraft.util.Colors;
 
 /**
  * A clickable widget is a GUI element that has many methods to handle different
@@ -35,8 +36,6 @@ import net.minecraft.util.math.MathHelper;
  */
 @Environment(EnvType.CLIENT)
 public abstract class ClickableWidget implements Drawable, Element, Widget, Selectable {
-    private static final double FOCUSED_NARRATION_DELAY = 0.5;
-    private static final double UNFOCUSED_NARRATION_DELAY = 3.0;
     protected int width;
     protected int height;
     private int x;
@@ -90,35 +89,12 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     protected abstract void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks);
 
-    protected static void drawScrollableText(DrawContext context, TextRenderer textRenderer, Text text, int startX, int startY, int endX, int endY, int color) {
-        drawScrollableText(context, textRenderer, text, (startX + endX) / 2, startX, startY, endX, endY, color);
-    }
-
-    protected static void drawScrollableText(
-        DrawContext context, TextRenderer textRenderer, Text text, int centerX, int startX, int startY, int endX, int endY, int color
-    ) {
-        int i = textRenderer.getWidth(text);
-        int j = (startY + endY - 9) / 2 + 1;
-        int k = endX - startX;
-        if (i > k) {
-            int l = i - k;
-            double d = Util.getMeasuringTimeMs() / 1000.0;
-            double e = Math.max(l * 0.5, 3.0);
-            double f = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * d / e)) / 2.0 + 0.5;
-            double g = MathHelper.lerp(f, 0.0, l);
-            context.enableScissor(startX, startY, endX, endY);
-            context.drawTextWithShadow(textRenderer, text, startX - (int)g, j, color);
-            context.disableScissor();
-        } else {
-            int m = MathHelper.clamp(centerX, startX + i / 2, endX - i / 2);
-            context.drawCenteredTextWithShadow(textRenderer, text, m, j, color);
-        }
-    }
-
-    protected void drawScrollableText(DrawContext context, TextRenderer textRenderer, int xMargin, int color) {
-        int i = this.getX() + xMargin;
-        int j = this.getX() + this.getWidth() - xMargin;
-        drawScrollableText(context, textRenderer, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
+    protected void drawTextWithMargin(TextConsumer drawer, Text text, int marginX) {
+        int i = this.getX() + marginX;
+        int j = this.getX() + this.getWidth() - marginX;
+        int k = this.getY();
+        int l = this.getY() + this.getHeight();
+        drawer.text(text, i, j, k, l);
     }
 
     public void onClick(Click click, boolean doubled) {
@@ -210,6 +186,10 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     public void setAlpha(float alpha) {
         this.alpha = alpha;
+    }
+
+    public float getAlpha() {
+        return this.alpha;
     }
 
     public void setMessage(Text message) {
@@ -330,6 +310,31 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     public void setNavigationOrder(int navigationOrder) {
         this.navigationOrder = navigationOrder;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public abstract static class InactivityIndicatingWidget extends ClickableWidget {
+        private Text inactiveMessage;
+
+        public static Text makeInactive(Text text) {
+            return Texts.withStyle(text, Style.EMPTY.withColor(Colors.LIGHT_GRAY));
+        }
+
+        public InactivityIndicatingWidget(int i, int j, int k, int l, Text text) {
+            super(i, j, k, l, text);
+            this.inactiveMessage = makeInactive(text);
+        }
+
+        @Override
+        public Text getMessage() {
+            return this.active ? super.getMessage() : this.inactiveMessage;
+        }
+
+        @Override
+        public void setMessage(Text message) {
+            super.setMessage(message);
+            this.inactiveMessage = makeInactive(message);
+        }
     }
 }
 

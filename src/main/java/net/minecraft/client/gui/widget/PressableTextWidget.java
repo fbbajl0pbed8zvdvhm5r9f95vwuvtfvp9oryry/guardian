@@ -4,32 +4,27 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.text.Style;
-import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class PressableTextWidget extends ButtonWidget {
     private final TextRenderer textRenderer;
-    private final Text text;
-    private final Text hoverText;
+    private final net.minecraft.text.Text text;
+    private final net.minecraft.text.Text hoverText;
 
-    public PressableTextWidget(int x, int y, int width, int height, Text text, ButtonWidget.PressAction onPress, TextRenderer textRenderer) {
+    public PressableTextWidget(int x, int y, int width, int height, net.minecraft.text.Text text, ButtonWidget.PressAction onPress, TextRenderer textRenderer) {
         super(x, y, width, height, text, onPress, DEFAULT_NARRATION_SUPPLIER);
         this.textRenderer = textRenderer;
         this.text = text;
-        this.hoverText = Texts.setStyleIfAbsent(text.copy(), Style.EMPTY.withUnderline(true));
+        this.hoverText = Texts.withStyle(text, Style.EMPTY.withUnderline(true));
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        Text text = this.isSelected() ? this.hoverText : this.text;
+    public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        net.minecraft.text.Text text = this.isSelected() ? this.hoverText : this.text;
         context.drawTextWithShadow(this.textRenderer, text, this.getX(), this.getY(), 16777215 | MathHelper.ceil(this.alpha * 255.0F) << 24);
-        if (this.isHovered()) {
-            context.setCursor(StandardCursors.POINTING_HAND);
-        }
     }
 }
 

@@ -41,6 +41,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.attribute.EnvironmentAttributeAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.border.WorldBorder;
@@ -463,6 +464,11 @@ public class ChunkRegion implements StructureWorldAccess {
     @Override
     public long getTickOrder() {
         return this.tickOrder.getAndIncrement();
+    }
+
+    @Override
+    public EnvironmentAttributeAccess getEnvironmentAttributes() {
+        return EnvironmentAttributeAccess.DEFAULT;
     }
 }
 

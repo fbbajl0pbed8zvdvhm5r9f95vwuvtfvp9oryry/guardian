@@ -10,6 +10,6 @@ public interface BakedGlyph {
     GlyphMetrics getMetrics();
 
     @Nullable
-    TextDrawable create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset);
+    TextDrawable.DrawnGlyphRect create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset);
 }
 

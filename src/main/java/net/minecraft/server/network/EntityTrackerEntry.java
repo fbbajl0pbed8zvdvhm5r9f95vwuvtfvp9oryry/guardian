@@ -90,6 +90,7 @@ public class EntityTrackerEntry {
     }
 
     public void tick() {
+        this.entity.beforePacketsSent();
         List<Entity> list = this.entity.getPassengerList();
         if (!list.equals(this.lastPassengers)) {
             this.packetSender
@@ -267,6 +268,7 @@ public class EntityTrackerEntry {
     }
 
     public void sendPackets(ServerPlayerEntity player, Consumer<Packet<ClientPlayPacketListener>> sender) {
+        this.entity.beforePacketsSent();
         if (this.entity.isRemoved()) {
             LOGGER.warn("Fetching packet for removed entity {}", this.entity);
         }

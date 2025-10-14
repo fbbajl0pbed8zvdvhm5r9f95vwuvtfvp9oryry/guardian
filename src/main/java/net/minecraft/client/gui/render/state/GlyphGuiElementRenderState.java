@@ -10,11 +10,11 @@ import net.minecraft.client.font.TextDrawable;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.TextureSetup;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public record GlyphGuiElementRenderState(Matrix3x2f pose, TextDrawable renderable, @Nullable ScreenRect scissorArea) implements SimpleGuiElementRenderState {
+public record GlyphGuiElementRenderState(Matrix3x2fc pose, TextDrawable renderable, @Nullable ScreenRect scissorArea) implements SimpleGuiElementRenderState {
     @Override
     public void setupVertices(VertexConsumer vertices) {
         this.renderable.render(new Matrix4f().mul(this.pose), vertices, 15728880, true);
@@ -27,7 +27,7 @@ public record GlyphGuiElementRenderState(Matrix3x2f pose, TextDrawable renderabl
 
     @Override
     public TextureSetup textureSetup() {
-        return TextureSetup.of(this.renderable.textureView(), RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
+        return TextureSetup.withLightmap(this.renderable.textureView(), RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
     }
 
     @Nullable

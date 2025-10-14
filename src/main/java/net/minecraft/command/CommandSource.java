@@ -92,8 +92,7 @@ public interface CommandSource extends PermissionSource {
                 if (shouldSuggest(remaining, string)) {
                     action.accept(object);
                 }
-            } else if (shouldSuggest(remaining, identifier2.getNamespace())
-                || identifier2.getNamespace().equals("minecraft") && shouldSuggest(remaining, identifier2.getPath())) {
+            } else if (shouldSuggest(remaining, identifier2.getNamespace()) || shouldSuggest(remaining, identifier2.getPath())) {
                 action.accept(object);
             }
         }

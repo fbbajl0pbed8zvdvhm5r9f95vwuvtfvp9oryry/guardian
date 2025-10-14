@@ -340,7 +340,7 @@ public class SkyRendering implements AutoCloseable {
             renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_CELESTIAL);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-            renderPass.bindTexture("Sampler0", this.field_63580.getGlTextureView(), this.field_63580.method_75484());
+            renderPass.bindTexture("Sampler0", this.field_63580.getGlTextureView(), this.field_63580.getSampler());
             renderPass.setVertexBuffer(0, this.sunVertexBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
             renderPass.drawIndexed(0, 0, 6, 1);
@@ -368,7 +368,7 @@ public class SkyRendering implements AutoCloseable {
             renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_CELESTIAL);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-            renderPass.bindTexture("Sampler0", this.field_63580.getGlTextureView(), this.field_63580.method_75484());
+            renderPass.bindTexture("Sampler0", this.field_63580.getGlTextureView(), this.field_63580.getSampler());
             renderPass.setVertexBuffer(0, this.moonPhaseVertexBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
             renderPass.drawIndexed(i, 0, 6, 1);
@@ -449,7 +449,7 @@ public class SkyRendering implements AutoCloseable {
             renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_END_SKY);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-            renderPass.bindTexture("Sampler0", this.endSkyTexture.getGlTextureView(), this.endSkyTexture.method_75484());
+            renderPass.bindTexture("Sampler0", this.endSkyTexture.getGlTextureView(), this.endSkyTexture.getSampler());
             renderPass.setVertexBuffer(0, this.endSkyVertexBuffer);
             renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
             renderPass.drawIndexed(0, 0, 36, 1);
@@ -475,7 +475,7 @@ public class SkyRendering implements AutoCloseable {
             renderPass.setPipeline(RenderPipelines.POSITION_TEX_COLOR_CELESTIAL);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-            renderPass.bindTexture("Sampler0", this.field_63580.getGlTextureView(), this.field_63580.method_75484());
+            renderPass.bindTexture("Sampler0", this.field_63580.getGlTextureView(), this.field_63580.getSampler());
             renderPass.setVertexBuffer(0, this.endFlashVertexBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer2.getIndexType());
             renderPass.drawIndexed(0, 0, 6, 1);

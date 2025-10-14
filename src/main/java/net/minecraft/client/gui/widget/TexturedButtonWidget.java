@@ -6,7 +6,6 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.screen.ScreenTexts;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -17,17 +16,19 @@ public class TexturedButtonWidget extends ButtonWidget {
         this(x, y, width, height, textures, pressAction, ScreenTexts.EMPTY);
     }
 
-    public TexturedButtonWidget(int x, int y, int width, int height, ButtonTextures textures, ButtonWidget.PressAction pressAction, Text text) {
+    public TexturedButtonWidget(
+        int x, int y, int width, int height, ButtonTextures textures, ButtonWidget.PressAction pressAction, net.minecraft.text.Text text
+    ) {
         super(x, y, width, height, text, pressAction, DEFAULT_NARRATION_SUPPLIER);
         this.textures = textures;
     }
 
-    public TexturedButtonWidget(int width, int height, ButtonTextures textures, ButtonWidget.PressAction pressAction, Text text) {
+    public TexturedButtonWidget(int width, int height, ButtonTextures textures, ButtonWidget.PressAction pressAction, net.minecraft.text.Text text) {
         this(0, 0, width, height, textures, pressAction, text);
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+    public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         Identifier identifier = this.textures.get(this.isInteractable(), this.isSelected());
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
     }

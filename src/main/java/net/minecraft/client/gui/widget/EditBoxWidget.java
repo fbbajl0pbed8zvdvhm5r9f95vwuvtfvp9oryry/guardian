@@ -16,6 +16,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
+import net.minecraft.util.math.ColorHelper;
 
 /**
  * A widget of {@link EditBox}, a multiline edit box with support for
@@ -27,8 +28,7 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
     private static final int CURSOR_PADDING = 1;
     private static final int CURSOR_COLOR = -3092272;
     private static final String UNDERSCORE = "_";
-    private static final int FOCUSED_BOX_TEXT_COLOR = -2039584;
-    private static final int UNFOCUSED_BOX_TEXT_COLOR = -857677600;
+    private static final int UNFOCUSED_BOX_TEXT_COLOR = ColorHelper.withAlpha(204, Colors.LIGHTER_GRAY);
     private static final int CURSOR_BLINK_INTERVAL = 300;
     private final TextRenderer textRenderer;
     /**
@@ -151,7 +151,9 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
     protected void renderContents(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         String string = this.editBox.getText();
         if (string.isEmpty() && !this.isFocused()) {
-            context.drawWrappedTextWithShadow(this.textRenderer, this.placeholder, this.getTextX(), this.getTextY(), this.width - this.getPadding(), -857677600);
+            context.drawWrappedTextWithShadow(
+                this.textRenderer, this.placeholder, this.getTextX(), this.getTextY(), this.width - this.getPadding(), UNFOCUSED_BOX_TEXT_COLOR
+            );
         } else {
             int i = this.editBox.getCursor();
             boolean bl = this.isFocused() && (Util.getMeasuringTimeMs() - this.lastSwitchFocusTime) / 300L % 2L == 0L;

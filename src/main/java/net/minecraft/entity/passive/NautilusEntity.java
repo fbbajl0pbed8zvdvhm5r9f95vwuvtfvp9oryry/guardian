@@ -35,7 +35,13 @@ public class NautilusEntity extends AbstractNautilusEntity {
 
     @Nullable
     public NautilusEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
-        return EntityType.NAUTILUS.create(serverWorld, SpawnReason.BREEDING);
+        NautilusEntity nautilusEntity = EntityType.NAUTILUS.create(serverWorld, SpawnReason.BREEDING);
+        if (nautilusEntity != null && this.isTamed()) {
+            nautilusEntity.setOwner(this.getOwnerReference());
+            nautilusEntity.setTamed(true, true);
+        }
+
+        return nautilusEntity;
     }
 
     @Override

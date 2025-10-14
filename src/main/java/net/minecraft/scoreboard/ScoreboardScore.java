@@ -11,15 +11,6 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 
 public class ScoreboardScore implements ReadableScoreboardScore {
-    public static final MapCodec<ScoreboardScore> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.INT.optionalFieldOf("Score", 0).forGetter(ScoreboardScore::getScore),
-                Codec.BOOL.optionalFieldOf("Locked", false).forGetter(ScoreboardScore::isLocked),
-                TextCodecs.CODEC.optionalFieldOf("display").forGetter(score -> Optional.ofNullable(score.displayText)),
-                NumberFormatTypes.CODEC.optionalFieldOf("format").forGetter(score -> Optional.ofNullable(score.numberFormat))
-            )
-            .apply(instance, ScoreboardScore::new)
-    );
     private int score;
     private boolean locked = true;
     @Nullable
@@ -30,11 +21,15 @@ public class ScoreboardScore implements ReadableScoreboardScore {
     public ScoreboardScore() {
     }
 
-    private ScoreboardScore(int score, boolean locked, Optional<Text> displayText, Optional<NumberFormat> numberFormat) {
-        this.score = score;
-        this.locked = locked;
-        this.displayText = displayText.orElse(null);
-        this.numberFormat = numberFormat.orElse(null);
+    public ScoreboardScore(ScoreboardScore.Packed packed) {
+        this.score = packed.value;
+        this.locked = packed.locked;
+        this.displayText = packed.display.orElse(null);
+        this.numberFormat = packed.numberFormat.orElse(null);
+    }
+
+    public ScoreboardScore.Packed toPacked() {
+        return new ScoreboardScore.Packed(this.score, this.locked, Optional.ofNullable(this.displayText), Optional.ofNullable(this.numberFormat));
     }
 
     @Override
@@ -72,6 +67,18 @@ public class ScoreboardScore implements ReadableScoreboardScore {
 
     public void setNumberFormat(@Nullable NumberFormat numberFormat) {
         this.numberFormat = numberFormat;
+    }
+
+    public record Packed(int value, boolean locked, Optional<Text> display, Optional<NumberFormat> numberFormat) {
+        public static final MapCodec<ScoreboardScore.Packed> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    Codec.INT.optionalFieldOf("Score", 0).forGetter(ScoreboardScore.Packed::value),
+                    Codec.BOOL.optionalFieldOf("Locked", false).forGetter(ScoreboardScore.Packed::locked),
+                    TextCodecs.CODEC.optionalFieldOf("display").forGetter(ScoreboardScore.Packed::display),
+                    NumberFormatTypes.CODEC.optionalFieldOf("format").forGetter(ScoreboardScore.Packed::numberFormat)
+                )
+                .apply(instance, ScoreboardScore.Packed::new)
+        );
     }
 }
 

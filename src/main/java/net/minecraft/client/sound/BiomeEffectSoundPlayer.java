@@ -1,14 +1,14 @@
 package net.minecraft.client.sound;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import java.util.Optional;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.util.ClientPlayerTickable;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.BiomeAdditionsSound;
-import net.minecraft.sound.BiomeMoodSound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -16,8 +16,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.source.BiomeAccess;
+import net.minecraft.world.attribute.AmbientSounds;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.attribute.WorldEnvironmentAttributeAccess;
 
 @Environment(EnvType.CLIENT)
 public class BiomeEffectSoundPlayer implements ClientPlayerTickable {
@@ -25,20 +26,16 @@ public class BiomeEffectSoundPlayer implements ClientPlayerTickable {
     private static final float field_32995 = 0.001F;
     private final ClientPlayerEntity player;
     private final SoundManager soundManager;
-    private final BiomeAccess biomeAccess;
     private final Random random;
-    private final Object2ObjectArrayMap<Biome, BiomeEffectSoundPlayer.MusicLoop> soundLoops = new Object2ObjectArrayMap<>();
-    private Optional<BiomeMoodSound> moodSound = Optional.empty();
-    private Optional<BiomeAdditionsSound> additionsSound = Optional.empty();
+    private final Object2ObjectArrayMap<RegistryEntry<SoundEvent>, BiomeEffectSoundPlayer.MusicLoop> soundLoops = new Object2ObjectArrayMap<>();
     private float moodPercentage;
     @Nullable
-    private Biome activeBiome;
+    private RegistryEntry<SoundEvent> field_63919;
 
-    public BiomeEffectSoundPlayer(ClientPlayerEntity player, SoundManager soundManager, BiomeAccess biomeAccess) {
+    public BiomeEffectSoundPlayer(ClientPlayerEntity player, SoundManager soundManager) {
         this.random = player.getEntityWorld().getRandom();
         this.player = player;
         this.soundManager = soundManager;
-        this.biomeAccess = biomeAccess;
     }
 
     public float getMoodPercentage() {
@@ -48,43 +45,46 @@ public class BiomeEffectSoundPlayer implements ClientPlayerTickable {
     @Override
     public void tick() {
         this.soundLoops.values().removeIf(MovingSoundInstance::isDone);
-        Biome biome = this.biomeAccess.getBiomeForNoiseGen(this.player.getX(), this.player.getY(), this.player.getZ()).value();
-        if (biome != this.activeBiome) {
-            this.activeBiome = biome;
-            this.moodSound = biome.getMoodSound();
-            this.additionsSound = biome.getAdditionsSound();
+        World world = this.player.getEntityWorld();
+        WorldEnvironmentAttributeAccess worldEnvironmentAttributeAccess = world.getEnvironmentAttributes();
+        AmbientSounds ambientSounds = worldEnvironmentAttributeAccess.getAttributeValue(EnvironmentAttributes.AMBIENT_SOUNDS_AUDIO, this.player.getEntityPos());
+        RegistryEntry<SoundEvent> registryEntry = ambientSounds.loop().orElse(null);
+        if (!Objects.equals(registryEntry, this.field_63919)) {
+            this.field_63919 = registryEntry;
             this.soundLoops.values().forEach(BiomeEffectSoundPlayer.MusicLoop::fadeOut);
-            biome.getLoopSound().ifPresent(sound -> this.soundLoops.compute(biome, (soundx, loop) -> {
-                if (loop == null) {
-                    loop = new BiomeEffectSoundPlayer.MusicLoop((SoundEvent)sound.value());
-                    this.soundManager.play(loop);
-                }
+            if (registryEntry != null) {
+                this.soundLoops.compute(registryEntry, (registryEntry2, loop) -> {
+                    if (loop == null) {
+                        loop = new BiomeEffectSoundPlayer.MusicLoop(registryEntry.value());
+                        this.soundManager.play(loop);
+                    }
 
-                loop.fadeIn();
-                return (BiomeEffectSoundPlayer.MusicLoop)loop;
-            }));
+                    loop.fadeIn();
+                    return (BiomeEffectSoundPlayer.MusicLoop)loop;
+                });
+            }
         }
 
-        this.additionsSound.ifPresent(sound -> {
-            if (this.random.nextDouble() < sound.tickChance()) {
-                this.soundManager.play(PositionedSoundInstance.ambient(sound.sound().value()));
+        for (BiomeAdditionsSound biomeAdditionsSound : ambientSounds.additions()) {
+            if (this.random.nextDouble() < biomeAdditionsSound.tickChance()) {
+                this.soundManager.play(PositionedSoundInstance.ambient(biomeAdditionsSound.sound().value()));
             }
-        });
-        this.moodSound
+        }
+
+        ambientSounds.mood()
             .ifPresent(
-                sound -> {
-                    World world = this.player.getEntityWorld();
-                    int i = sound.blockSearchExtent() * 2 + 1;
+                biomeMoodSound -> {
+                    int i = biomeMoodSound.blockSearchExtent() * 2 + 1;
                     BlockPos blockPos = BlockPos.ofFloored(
-                        this.player.getX() + this.random.nextInt(i) - sound.blockSearchExtent(),
-                        this.player.getEyeY() + this.random.nextInt(i) - sound.blockSearchExtent(),
-                        this.player.getZ() + this.random.nextInt(i) - sound.blockSearchExtent()
+                        this.player.getX() + this.random.nextInt(i) - biomeMoodSound.blockSearchExtent(),
+                        this.player.getEyeY() + this.random.nextInt(i) - biomeMoodSound.blockSearchExtent(),
+                        this.player.getZ() + this.random.nextInt(i) - biomeMoodSound.blockSearchExtent()
                     );
                     int j = world.getLightLevel(LightType.SKY, blockPos);
                     if (j > 0) {
                         this.moodPercentage -= j / 15.0F * 0.001F;
                     } else {
-                        this.moodPercentage = this.moodPercentage - (float)(world.getLightLevel(LightType.BLOCK, blockPos) - 1) / sound.tickDelay();
+                        this.moodPercentage = this.moodPercentage - (float)(world.getLightLevel(LightType.BLOCK, blockPos) - 1) / biomeMoodSound.tickDelay();
                     }
 
                     if (this.moodPercentage >= 1.0F) {
@@ -95,9 +95,9 @@ public class BiomeEffectSoundPlayer implements ClientPlayerTickable {
                         double h = e - this.player.getEyeY();
                         double k = f - this.player.getZ();
                         double l = Math.sqrt(g * g + h * h + k * k);
-                        double m = l + sound.offset();
+                        double m = l + biomeMoodSound.offset();
                         PositionedSoundInstance positionedSoundInstance = PositionedSoundInstance.ambient(
-                            sound.sound().value(),
+                            biomeMoodSound.sound().value(),
                             this.random,
                             this.player.getX() + g / l * m,
                             this.player.getEyeY() + h / l * m,

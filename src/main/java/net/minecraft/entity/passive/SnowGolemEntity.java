@@ -26,7 +26,6 @@ import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTables;
-import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -40,6 +39,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
 
 public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAttackMob {
@@ -91,7 +91,7 @@ public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAtt
     public void tickMovement() {
         super.tickMovement();
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            if (this.getEntityWorld().getBiome(this.getBlockPos()).isIn(BiomeTags.SNOW_GOLEM_MELTS)) {
+            if (serverWorld.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.SNOW_GOLEM_MELTS_GAMEPLAY, this.getEntityPos())) {
                 this.damage(serverWorld, this.getDamageSources().onFire(), 1.0F);
             }
 

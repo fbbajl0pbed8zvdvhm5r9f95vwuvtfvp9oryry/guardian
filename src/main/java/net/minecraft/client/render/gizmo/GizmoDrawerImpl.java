@@ -135,11 +135,11 @@ public class GizmoDrawerImpl implements GizmoDrawer {
                 vertexConsumer.vertex(entry, vector4f.x, vector4f.y, vector4f.z)
                     .normal(entry, vector4f2.x - vector4f.x, vector4f2.y - vector4f.y, vector4f2.z - vector4f.z)
                     .color(line.color())
-                    .method_75298(line.width());
+                    .lineWidth(line.width());
                 vertexConsumer.vertex(entry, vector4f2.x, vector4f2.y, vector4f2.z)
                     .normal(entry, vector4f2.x - vector4f.x, vector4f2.y - vector4f.y, vector4f2.z - vector4f.z)
                     .color(line.color())
-                    .method_75298(line.width());
+                    .lineWidth(line.width());
             }
         }
     }
@@ -184,7 +184,7 @@ public class GizmoDrawerImpl implements GizmoDrawer {
         for (GizmoDrawerImpl.Point point : this.point) {
             vertexConsumer.vertex(entry, (float)(point.pos.getX() - d), (float)(point.pos.getY() - e), (float)(point.pos.getZ() - f))
                 .color(point.color())
-                .method_75298(point.size());
+                .lineWidth(point.size());
         }
     }
 

@@ -52,7 +52,7 @@ public class TextFieldWidget extends ClickableWidget {
     private boolean editable = true;
     private boolean centered = false;
     private boolean textShadow = true;
-    private boolean field_63506 = true;
+    private boolean invertSelectionBackground = true;
     /**
      * The index of the leftmost character that is rendered on a screen.
      */
@@ -461,7 +461,11 @@ public class TextFieldWidget extends ClickableWidget {
             if (l != j) {
                 int n = this.textX + this.textRenderer.getWidth(string.substring(0, l));
                 context.drawSelection(
-                    Math.min(m, this.getX() + this.width), this.textY - 1, Math.min(n - 1, this.getX() + this.width), this.textY + 1 + 9, this.field_63506
+                    Math.min(m, this.getX() + this.width),
+                    this.textY - 1,
+                    Math.min(n - 1, this.getX() + this.width),
+                    this.textY + 1 + 9,
+                    this.invertSelectionBackground
                 );
             }
 
@@ -562,8 +566,8 @@ public class TextFieldWidget extends ClickableWidget {
         this.textShadow = textShadow;
     }
 
-    public void method_75351(boolean bl) {
-        this.field_63506 = bl;
+    public void setInvertSelectionBackground(boolean invertSelectionBackground) {
+        this.invertSelectionBackground = invertSelectionBackground;
     }
 
     public int getInnerWidth() {

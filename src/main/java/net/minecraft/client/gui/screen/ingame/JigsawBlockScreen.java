@@ -188,21 +188,21 @@ public class JigsawBlockScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
+    public void resize(int width, int height) {
         String string = this.nameField.getText();
         String string2 = this.targetField.getText();
         String string3 = this.poolField.getText();
         String string4 = this.finalStateField.getText();
         String string5 = this.selectionPriorityField.getText();
         String string6 = this.placementPriorityField.getText();
-        int k = this.generationDepth;
+        int i = this.generationDepth;
         JigsawBlockEntity.Joint joint = this.joint;
-        this.init(i, j);
+        this.init(width, height);
         this.nameField.setText(string);
         this.targetField.setText(string2);
         this.poolField.setText(string3);
         this.finalStateField.setText(string4);
-        this.generationDepth = k;
+        this.generationDepth = i;
         this.joint = joint;
         this.jointRotationButton.setValue(joint);
         this.selectionPriorityField.setText(string5);

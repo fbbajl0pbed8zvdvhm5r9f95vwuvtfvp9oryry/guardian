@@ -6,34 +6,42 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.Alignment;
+import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen {
+    private static final int field_63892 = 2;
     private static final Identifier DRAFT_REPORT_ICON_TEXTURE = Identifier.ofVanilla("icon/draft_report");
     private int ticksSinceDeath;
+    @Nullable
     private final Text message;
     private final boolean isHardcore;
-    private Text scoreText;
+    private final ClientPlayerEntity decedent;
+    private final Text scoreText;
     private final List<ButtonWidget> buttons = Lists.newArrayList();
     @Nullable
     private ButtonWidget titleScreenButton;
 
-    public DeathScreen(@Nullable Text message, boolean isHardcore) {
+    public DeathScreen(@Nullable Text message, boolean isHardcore, ClientPlayerEntity decedent) {
         super(Text.translatable(isHardcore ? "deathScreen.title.hardcore" : "deathScreen.title"));
         this.message = message;
         this.isHardcore = isHardcore;
+        this.decedent = decedent;
+        Text text = Text.literal(Integer.toString(decedent.getScore())).formatted(Formatting.YELLOW);
+        this.scoreText = Text.translatable("deathScreen.score.value", text);
     }
 
     @Override
@@ -42,7 +50,7 @@ public class DeathScreen extends Screen {
         this.buttons.clear();
         Text text = this.isHardcore ? Text.translatable("deathScreen.spectate") : Text.translatable("deathScreen.respawn");
         this.buttons.add(this.addDrawableChild(ButtonWidget.builder(text, button -> {
-            this.client.player.requestRespawn();
+            this.decedent.requestRespawn();
             button.active = false;
         }).dimensions(this.width / 2 - 100, this.height / 4 + 72, 200, 20).build()));
         this.titleScreenButton = this.addDrawableChild(
@@ -55,9 +63,6 @@ public class DeathScreen extends Screen {
         );
         this.buttons.add(this.titleScreenButton);
         this.setButtonsActive(false);
-        this.scoreText = Text.translatable(
-            "deathScreen.score.value", Text.literal(Integer.toString(this.client.player.getScore())).formatted(Formatting.YELLOW)
-        );
     }
 
     @Override
@@ -74,7 +79,7 @@ public class DeathScreen extends Screen {
                     if (confirmed) {
                         this.quitLevel();
                     } else {
-                        this.client.player.requestRespawn();
+                        this.decedent.requestRespawn();
                         this.client.setScreen(null);
                     }
                 },
@@ -100,20 +105,7 @@ public class DeathScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.getMatrices().pushMatrix();
-        context.getMatrices().scale(2.0F, 2.0F);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2 / 2, 30, Colors.WHITE);
-        context.getMatrices().popMatrix();
-        if (this.message != null) {
-            context.drawCenteredTextWithShadow(this.textRenderer, this.message, this.width / 2, 85, Colors.WHITE);
-        }
-
-        context.drawCenteredTextWithShadow(this.textRenderer, this.scoreText, this.width / 2, 100, Colors.WHITE);
-        if (this.message != null && mouseY > 85 && mouseY < 85 + 9) {
-            Style style = this.getTextComponentUnderMouse(mouseX);
-            context.drawHoverEvent(this.textRenderer, style, mouseX, mouseY);
-        }
-
+        this.drawTitles(context.getTextConsumer(DrawContext.HoverType.TOOLTIP_AND_CURSOR));
         if (this.titleScreenButton != null && this.client.getAbuseReportContext().hasDraft()) {
             context.drawGuiTexture(
                 RenderPipelines.GUI_TEXTURED,
@@ -126,6 +118,19 @@ public class DeathScreen extends Screen {
         }
     }
 
+    private void drawTitles(TextConsumer drawer) {
+        TextConsumer.Transformation transformation = drawer.getTransformation();
+        int i = this.width / 2;
+        drawer.setTransformation(transformation.scaled(2.0F));
+        drawer.text(Alignment.CENTER, i / 2, 30, this.title);
+        drawer.setTransformation(transformation);
+        if (this.message != null) {
+            drawer.text(Alignment.CENTER, i, 85, this.message);
+        }
+
+        drawer.text(Alignment.CENTER, i, 100, this.scoreText);
+    }
+
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         fillBackgroundGradient(context, this.width, this.height);
@@ -135,28 +140,14 @@ public class DeathScreen extends Screen {
         context.fillGradient(0, 0, width, height, 1615855616, -1602211792);
     }
 
-    @Nullable
-    private Style getTextComponentUnderMouse(int mouseX) {
-        if (this.message == null) {
-            return null;
-        }
-
-        int i = this.client.textRenderer.getWidth(this.message);
-        int j = this.width / 2 - i / 2;
-        int k = this.width / 2 + i / 2;
-        return mouseX >= j && mouseX <= k ? this.client.textRenderer.getTextHandler().getStyleAt(this.message, mouseX - j) : null;
-    }
-
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        if (this.message != null && click.y() > 85.0 && click.y() < 85 + 9) {
-            Style style = this.getTextComponentUnderMouse((int)click.x());
-            if (style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl) {
-                return handleOpenUri(this.client, this, openUrl.uri());
-            }
-        }
-
-        return super.mouseClicked(click, doubled);
+        TextConsumer.ClickHandler clickHandler = new TextConsumer.ClickHandler(this.getTextRenderer(), (int)click.x(), (int)click.y());
+        this.drawTitles(clickHandler);
+        Style style = clickHandler.getStyle();
+        return style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl
+            ? handleOpenUri(this.client, this, openUrl.uri())
+            : super.mouseClicked(click, doubled);
     }
 
     @Override

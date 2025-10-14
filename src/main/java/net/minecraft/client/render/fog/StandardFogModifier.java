@@ -7,6 +7,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -15,7 +16,7 @@ public abstract class StandardFogModifier extends FogModifier {
     public int getFogColor(ClientWorld world, Camera camera, int viewDistance, float skyDarkness) {
         float f = MathHelper.clamp(MathHelper.cos(world.getSkyAngle(skyDarkness) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
         Vec3d vec3d = world.getDimensionEffects()
-            .adjustFogColor(camera.method_75304().method_75042(registryEntry -> Vec3d.unpackRgb(registryEntry.value().getFogColor())), f);
+            .adjustFogColor(new Vec3d(ColorHelper.toVector(camera.method_75756().get(EnvironmentAttributes.FOG_COLOR_VISUAL, skyDarkness))), f);
         float g = (float)vec3d.getX();
         float h = (float)vec3d.getY();
         float i = (float)vec3d.getZ();

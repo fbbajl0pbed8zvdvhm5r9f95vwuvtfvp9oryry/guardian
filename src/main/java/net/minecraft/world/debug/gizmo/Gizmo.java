@@ -1,6 +1,6 @@
 package net.minecraft.world.debug.gizmo;
 
 public interface Gizmo {
-    void draw(GizmoDrawer consumer);
+    void draw(GizmoDrawer consumer, float f);
 }
 

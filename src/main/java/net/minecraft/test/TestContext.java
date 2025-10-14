@@ -666,16 +666,19 @@ public class TestContext {
     }
 
     public <E extends Entity, T> void expectEntityWithData(BlockPos pos, EntityType<E> type, Function<? super E, T> entityDataGetter, @Nullable T data) {
-        BlockPos blockPos = this.getAbsolutePos(pos);
-        List<E> list = this.getWorld().getEntitiesByType(type, new Box(blockPos), Entity::isAlive);
+        this.expectEntityWithData(new Box(pos), type, entityDataGetter, data);
+    }
+
+    public <E extends Entity, T> void expectEntityWithData(Box box, EntityType<E> type, Function<? super E, T> entityDataGetter, @Nullable T data) {
+        List<E> list = this.getWorld().getEntitiesByType(type, this.getAbsolute(box), Entity::isAlive);
         if (list.isEmpty()) {
-            throw this.createError(pos, "test.error.expected_entity", type.getName());
+            throw this.createError(BlockPos.ofFloored(box.getHorizontalCenter()), "test.error.expected_entity", type.getName());
         }
 
         for (E entity : list) {
             T object = entityDataGetter.apply(entity);
             if (!Objects.equals(object, data)) {
-                throw this.createError(pos, "test.error.expected_entity_data", data, object);
+                throw this.createError(BlockPos.ofFloored(box.getHorizontalCenter()), "test.error.expected_entity_data", data, object);
             }
         }
     }
@@ -961,6 +964,10 @@ public class TestContext {
         this.assertTrue(condition, Text.literal(message));
     }
 
+    public <N> void assertEquals(N expected, N value, String message) {
+        this.assertEquals(expected, value, Text.literal(message));
+    }
+
     public <N> void assertEquals(N expected, N value, Text message) {
         if (!expected.equals(value)) {
             throw this.createError("test.error.value_not_equal", message, expected, value);
@@ -983,7 +990,7 @@ public class TestContext {
         return this.test.getBoundingBox();
     }
 
-    private Box getRelativeTestBox() {
+    public Box getRelativeTestBox() {
         Box box = this.test.getBoundingBox();
         BlockRotation blockRotation = this.test.getRotation();
         switch (blockRotation) {

@@ -8,24 +8,24 @@ public record CircleGizmo(Vec3d pos, float radius, DrawStyle style) implements G
     private static final float ANGLE_INTERVAL = (float) (Math.PI / 10);
 
     @Override
-    public void draw(GizmoDrawer consumer) {
+    public void draw(GizmoDrawer consumer, float f) {
         if (this.style.hasStroke() || this.style.hasFill()) {
             Vec3d[] vec3ds = new Vec3d[21];
 
             for (int i = 0; i < 20; i++) {
-                float f = i * (float) (Math.PI / 10);
-                Vec3d vec3d = this.pos.add((float)(this.radius * Math.cos(f)), 0.0, (float)(this.radius * Math.sin(f)));
+                float g = i * (float) (Math.PI / 10);
+                Vec3d vec3d = this.pos.add((float)(this.radius * Math.cos(g)), 0.0, (float)(this.radius * Math.sin(g)));
                 vec3ds[i] = vec3d;
             }
 
             vec3ds[20] = vec3ds[0];
             if (this.style.hasFill()) {
-                int j = this.style.fill();
+                int j = this.style.method_75854(f);
                 consumer.addPolygon(vec3ds, j);
             }
 
             if (this.style.hasStroke()) {
-                int k = this.style.stroke();
+                int k = this.style.method_75853(f);
 
                 for (int l = 0; l < 20; l++) {
                     consumer.addLine(vec3ds[l], vec3ds[l + 1], k, this.style.strokeWidth());

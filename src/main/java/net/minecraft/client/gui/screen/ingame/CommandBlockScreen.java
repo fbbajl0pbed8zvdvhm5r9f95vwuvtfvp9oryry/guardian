@@ -92,8 +92,8 @@ public class CommandBlockScreen extends AbstractCommandBlockScreen {
     }
 
     @Override
-    public void resize(int i, int j) {
-        super.resize(i, j);
+    public void resize(int width, int height) {
+        super.resize(width, height);
         this.setButtonsActive(true);
     }
 

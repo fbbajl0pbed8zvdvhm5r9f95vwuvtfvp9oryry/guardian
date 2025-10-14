@@ -341,7 +341,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             this.searchBox.setDrawsBackground(false);
             this.searchBox.setVisible(false);
             this.searchBox.setEditableColor(-1);
-            this.searchBox.method_75351(false);
+            this.searchBox.setInvertSelectionBackground(false);
             this.addSelectableChild(this.searchBox);
             ItemGroup itemGroup = selectedTab;
             selectedTab = ItemGroups.getDefaultTab();
@@ -358,16 +358,16 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public void resize(int i, int j) {
-        int k = this.handler.getRow(this.scrollPosition);
+    public void resize(int width, int height) {
+        int i = this.handler.getRow(this.scrollPosition);
         String string = this.searchBox.getText();
-        this.init(i, j);
+        this.init(width, height);
         this.searchBox.setText(string);
         if (!this.searchBox.getText().isEmpty()) {
             this.search();
         }
 
-        this.scrollPosition = this.handler.getScrollPosition(k);
+        this.scrollPosition = this.handler.getScrollPosition(i);
         this.handler.scrollItems(this.scrollPosition);
     }
 

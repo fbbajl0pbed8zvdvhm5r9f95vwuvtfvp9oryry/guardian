@@ -14,8 +14,10 @@ import org.joml.Matrix4fc;
 
 @Environment(EnvType.CLIENT)
 public class ModelRotation implements ModelBakeSettings {
-    private static final Map<DirectionTransformation, ModelRotation> field_63620 = Util.mapEnum(DirectionTransformation.class, ModelRotation::new);
-    public static final ModelRotation field_63619 = method_75489(DirectionTransformation.IDENTITY);
+    private static final Map<DirectionTransformation, ModelRotation> BY_DIRECTION_TRANSFORMATION = Util.mapEnum(
+        DirectionTransformation.class, ModelRotation::new
+    );
+    public static final ModelRotation IDENTITY = fromDirectionTransformation(DirectionTransformation.IDENTITY);
     final AffineTransformation rotation;
     final Map<Direction, Matrix4fc> faces = new EnumMap<>(Direction.class);
     final Map<Direction, Matrix4fc> invertedFaces = new EnumMap<>(Direction.class);
@@ -40,8 +42,8 @@ public class ModelRotation implements ModelBakeSettings {
         return this.rotation;
     }
 
-    public static ModelRotation method_75489(DirectionTransformation directionTransformation) {
-        return field_63620.get(directionTransformation);
+    public static ModelRotation fromDirectionTransformation(DirectionTransformation directionTransformation) {
+        return BY_DIRECTION_TRANSFORMATION.get(directionTransformation);
     }
 
     public ModelBakeSettings getUVModel() {

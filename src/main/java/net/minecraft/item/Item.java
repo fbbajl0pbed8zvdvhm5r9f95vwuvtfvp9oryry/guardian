@@ -793,6 +793,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
                         2.0F,
                         4.5F,
                         0.25F,
+                        10,
                         (int)(chargeDelaySeconds * 20.0F),
                         KineticWeaponComponent.Condition.ofMinSpeed((int)(maxDurationForDismountSeconds * 20.0F), minSpeedForDismount),
                         KineticWeaponComponent.Condition.ofMinSpeed((int)(maxDurationForChargeKnockbackInSeconds * 20.0F), minSpeedForChargeKnockback),

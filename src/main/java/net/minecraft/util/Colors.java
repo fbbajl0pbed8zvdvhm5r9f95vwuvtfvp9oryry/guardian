@@ -65,5 +65,9 @@ public class Colors {
      * Represents the color light pink, {@code 0xFFFFCCCC}.
      */
     public static final int LIGHT_PINK = -13108;
+    /**
+     * Represents the color lighter gray, {@code 0xFFE0E0E0}.
+     */
+    public static final int LIGHTER_GRAY = -2039584;
 }
 

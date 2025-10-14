@@ -29,14 +29,14 @@ public record QuadGizmo(Vec3d a, Vec3d b, Vec3d c, Vec3d d, DrawStyle style) imp
     }
 
     @Override
-    public void draw(GizmoDrawer consumer) {
+    public void draw(GizmoDrawer consumer, float f) {
         if (this.style.hasFill()) {
-            int i = this.style.fill();
+            int i = this.style.method_75854(f);
             consumer.addQuad(this.a, this.b, this.c, this.d, i);
         }
 
         if (this.style.hasStroke()) {
-            int j = this.style.stroke();
+            int j = this.style.method_75853(f);
             consumer.addLine(this.a, this.b, j, this.style.strokeWidth());
             consumer.addLine(this.b, this.c, j, this.style.strokeWidth());
             consumer.addLine(this.c, this.d, j, this.style.strokeWidth());

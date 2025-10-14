@@ -75,7 +75,7 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
         public static final ModelVariant.ModelState DEFAULT = new ModelVariant.ModelState(AxisRotation.R0, AxisRotation.R0, false);
 
         public ModelBakeSettings asModelBakeSettings() {
-            net.minecraft.client.render.model.ModelRotation modelRotation = net.minecraft.client.render.model.ModelRotation.method_75489(
+            net.minecraft.client.render.model.ModelRotation modelRotation = net.minecraft.client.render.model.ModelRotation.fromDirectionTransformation(
                 DirectionTransformation.fromRotations(this.x, this.y)
             );
             return this.uvLock ? modelRotation.getUVModel() : modelRotation;
