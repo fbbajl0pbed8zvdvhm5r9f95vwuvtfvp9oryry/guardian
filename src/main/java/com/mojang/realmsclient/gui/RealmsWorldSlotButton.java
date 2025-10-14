@@ -77,7 +77,7 @@ public class RealmsWorldSlotButton extends Button {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
         int k = this.getX();
         int l = this.getY();
         boolean bl = this.isHoveredOrFocused();

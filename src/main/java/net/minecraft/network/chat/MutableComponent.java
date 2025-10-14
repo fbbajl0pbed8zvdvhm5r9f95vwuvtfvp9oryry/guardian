@@ -2,14 +2,13 @@ package net.minecraft.network.chat;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
 import net.minecraft.util.FormattedCharSequence;
 
-public class MutableComponent implements Component {
+public final class MutableComponent implements Component {
     private final ComponentContents contents;
     private final List<Component> siblings;
     private Style style;
@@ -81,6 +80,11 @@ public class MutableComponent implements Component {
         return this;
     }
 
+    public MutableComponent withoutShadow() {
+        this.setStyle(this.getStyle().withoutShadow());
+        return this;
+    }
+
     @Override
     public FormattedCharSequence getVisualOrderText() {
         Language language = Language.getInstance();
@@ -94,20 +98,20 @@ public class MutableComponent implements Component {
 
     @Override
     public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else {
-            return !(object instanceof MutableComponent mutableComponent)
-                ? false
-                : this.contents.equals(mutableComponent.contents)
-                    && this.style.equals(mutableComponent.style)
-                    && this.siblings.equals(mutableComponent.siblings);
-        }
+        return this == object
+            ? true
+            : object instanceof MutableComponent mutableComponent
+                && this.contents.equals(mutableComponent.contents)
+                && this.style.equals(mutableComponent.style)
+                && this.siblings.equals(mutableComponent.siblings);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.contents, this.style, this.siblings);
+        int i = 1;
+        i = 31 * i + this.contents.hashCode();
+        i = 31 * i + this.style.hashCode();
+        return 31 * i + this.siblings.hashCode();
     }
 
     @Override

@@ -5,10 +5,9 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.LayoutElement;
@@ -22,14 +21,13 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractWidget implements Renderable, GuiEventListener, LayoutElement, NarratableEntry {
-    private static final double PERIOD_PER_SCROLLED_PIXEL = 0.5;
-    private static final double MIN_SCROLL_PERIOD = 3.0;
     protected int width;
     protected int height;
     private int x;
@@ -83,33 +81,12 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
 
     protected abstract void renderWidget(GuiGraphics guiGraphics, int i, int j, float f);
 
-    protected static void renderScrollingString(GuiGraphics guiGraphics, Font font, Component component, int i, int j, int k, int l, int m) {
-        renderScrollingString(guiGraphics, font, component, (i + k) / 2, i, j, k, l, m);
-    }
-
-    protected static void renderScrollingString(GuiGraphics guiGraphics, Font font, Component component, int i, int j, int k, int l, int m, int n) {
-        int o = font.width(component);
-        int p = (k + m - 9) / 2 + 1;
-        int q = l - j;
-        if (o > q) {
-            int r = o - q;
-            double d = Util.getMillis() / 1000.0;
-            double e = Math.max(r * 0.5, 3.0);
-            double f = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * d / e)) / 2.0 + 0.5;
-            double g = Mth.lerp(f, 0.0, r);
-            guiGraphics.enableScissor(j, k, l, m);
-            guiGraphics.drawString(font, component, j - (int)g, p, n);
-            guiGraphics.disableScissor();
-        } else {
-            int s = Mth.clamp(i, j + o / 2, l - o / 2);
-            guiGraphics.drawCenteredString(font, component, s, p, n);
-        }
-    }
-
-    protected void renderScrollingString(GuiGraphics guiGraphics, Font font, int i, int j) {
-        int k = this.getX() + i;
-        int l = this.getX() + this.getWidth() - i;
-        renderScrollingString(guiGraphics, font, this.getMessage(), k, this.getY(), l, this.getY() + this.getHeight(), j);
+    protected void renderScrollingStringOverContents(ActiveTextCollector activeTextCollector, Component component, int i) {
+        int j = this.getX() + i;
+        int k = this.getX() + this.getWidth() - i;
+        int l = this.getY();
+        int m = this.getY() + this.getHeight();
+        activeTextCollector.acceptScrollingWithDefaultCenter(component, j, k, l, m);
     }
 
     public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
@@ -201,6 +178,10 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
 
     public void setAlpha(float f) {
         this.alpha = f;
+    }
+
+    public float getAlpha() {
+        return this.alpha;
     }
 
     public void setMessage(Component component) {
@@ -321,6 +302,31 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
 
     public void setTabOrderGroup(int i) {
         this.tabOrderGroup = i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public abstract static class WithInactiveMessage extends AbstractWidget {
+        private Component inactiveMessage;
+
+        public static Component defaultInactiveMessage(Component component) {
+            return ComponentUtils.mergeStyles(component, Style.EMPTY.withColor(-6250336));
+        }
+
+        public WithInactiveMessage(int i, int j, int k, int l, Component component) {
+            super(i, j, k, l, component);
+            this.inactiveMessage = defaultInactiveMessage(component);
+        }
+
+        @Override
+        public Component getMessage() {
+            return this.active ? super.getMessage() : this.inactiveMessage;
+        }
+
+        @Override
+        public void setMessage(Component component) {
+            super.setMessage(component);
+            this.inactiveMessage = defaultInactiveMessage(component);
+        }
     }
 }
 

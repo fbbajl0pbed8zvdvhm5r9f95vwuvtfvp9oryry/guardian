@@ -43,7 +43,7 @@ import net.minecraft.resources.ResourceLocation;
 @Environment(EnvType.CLIENT)
 public class DebugOptionsScreen extends Screen {
     private static final Component TITLE = Component.translatable("debug.options.title");
-    private static final Component SUBTITLE = Component.translatable("debug.options.warning");
+    private static final Component SUBTITLE = Component.translatable("debug.options.warning").withColor(-2142128);
     static final Component ENABLED_TEXT = Component.translatable("debug.entry.always");
     static final Component IN_OVERLAY_TEXT = Component.translatable("debug.entry.overlay");
     static final Component DISABLED_TEXT = CommonComponents.OPTION_OFF;
@@ -72,9 +72,7 @@ public class DebugOptionsScreen extends Screen {
         this.searchBox.setHint(SEARCH);
         linearLayout2.addChild(this.searchBox);
         linearLayout.addChild(linearLayout2, LayoutSettings::alignHorizontallyCenter);
-        linearLayout.addChild(
-            new MultiLineTextWidget(SUBTITLE, this.font).setMaxWidth(i).setCentered(true).setColor(-2142128), LayoutSettings::alignHorizontallyCenter
-        );
+        linearLayout.addChild(new MultiLineTextWidget(SUBTITLE, this.font).setMaxWidth(i).setCentered(true), LayoutSettings::alignHorizontallyCenter);
         this.layout.addToContents(this.optionList);
         LinearLayout linearLayout3 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         this.addProfileButton(DebugScreenProfile.DEFAULT, linearLayout3);

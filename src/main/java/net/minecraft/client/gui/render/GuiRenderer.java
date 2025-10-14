@@ -64,7 +64,7 @@ import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.mutable.MutableBoolean;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -315,12 +315,12 @@ public class GuiRenderer implements AutoCloseable {
 
     private void prepareText() {
         this.renderState.forEachText(guiTextRenderState -> {
-            final Matrix3x2f matrix3x2f = guiTextRenderState.pose;
+            final Matrix3x2fc matrix3x2fc = guiTextRenderState.pose;
             final ScreenRectangle screenRectangle = guiTextRenderState.scissor;
             guiTextRenderState.ensurePrepared().visit(new Font.GlyphVisitor() {
                 @Override
-                public void acceptGlyph(TextRenderable textRenderable) {
-                    this.accept(textRenderable);
+                public void acceptGlyph(TextRenderable.Styled styled) {
+                    this.accept(styled);
                 }
 
                 @Override
@@ -329,7 +329,7 @@ public class GuiRenderer implements AutoCloseable {
                 }
 
                 private void accept(TextRenderable textRenderable) {
-                    GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2f, textRenderable, screenRectangle));
+                    GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2fc, textRenderable, screenRectangle));
                 }
             });
         });

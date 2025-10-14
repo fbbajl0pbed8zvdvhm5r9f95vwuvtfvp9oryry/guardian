@@ -117,6 +117,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -1053,7 +1055,9 @@ public class ServerPlayer extends Player {
         boolean bl2 = respawnConfig.forced;
         BlockState blockState = serverLevel.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (block instanceof RespawnAnchorBlock && (bl2 || blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) && RespawnAnchorBlock.canSetSpawn(serverLevel)) {
+        if (block instanceof RespawnAnchorBlock
+            && (bl2 || blockState.getValue(RespawnAnchorBlock.CHARGE) > 0)
+            && RespawnAnchorBlock.canSetSpawn(serverLevel, blockPos)) {
             Optional<Vec3> optional = RespawnAnchorBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, blockPos);
             if (!bl2 && bl && optional.isPresent()) {
                 serverLevel.setBlock(blockPos, blockState.setValue(RespawnAnchorBlock.CHARGE, blockState.getValue(RespawnAnchorBlock.CHARGE) - 1), 3);
@@ -1061,7 +1065,7 @@ public class ServerPlayer extends Player {
 
             return optional.map(vec3 -> ServerPlayer.RespawnPosAngle.of(vec3, blockPos, 0.0F));
         } else {
-            if (block instanceof BedBlock && BedBlock.canSetSpawn(serverLevel)) {
+            if (block instanceof BedBlock && serverLevel.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, blockPos).canSetSpawn(serverLevel)) {
                 return BedBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, blockPos, blockState.getValue(BedBlock.FACING), f)
                     .map(vec3 -> ServerPlayer.RespawnPosAngle.of(vec3, blockPos, 0.0F));
             }
@@ -1185,54 +1189,60 @@ public class ServerPlayer extends Player {
     @Override
     public Either<Player.BedSleepingProblem, Unit> startSleepInBed(BlockPos blockPos) {
         Direction direction = this.level().getBlockState(blockPos).getValue(HorizontalDirectionalBlock.FACING);
-        if (this.isSleeping() || !this.isAlive()) {
+        if (!this.isSleeping() && this.isAlive()) {
+            BedRule bedRule = this.level().environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, blockPos);
+            boolean bl = bedRule.canSleep(this.level());
+            boolean bl2 = bedRule.canSetSpawn(this.level());
+            if (!bl2 && !bl) {
+                return Either.left(bedRule.asProblem());
+            }
+
+            if (!this.bedInRange(blockPos, direction)) {
+                return Either.left(Player.BedSleepingProblem.TOO_FAR_AWAY);
+            }
+
+            if (this.bedBlocked(blockPos, direction)) {
+                return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
+            }
+
+            if (bl2) {
+                this.setRespawnPosition(
+                    new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(this.level().dimension(), blockPos, this.getYRot(), this.getXRot()), false), true
+                );
+            }
+
+            if (!bl) {
+                return Either.left(bedRule.asProblem());
+            }
+
+            if (!this.isCreative()) {
+                double d = 8.0;
+                double e = 5.0;
+                Vec3 vec3 = Vec3.atBottomCenterOf(blockPos);
+                List<Monster> list = this.level()
+                    .getEntitiesOfClass(
+                        Monster.class,
+                        new AABB(vec3.x() - 8.0, vec3.y() - 5.0, vec3.z() - 8.0, vec3.x() + 8.0, vec3.y() + 5.0, vec3.z() + 8.0),
+                        monster -> monster.isPreventingPlayerRest(this.level(), this)
+                    );
+                if (!list.isEmpty()) {
+                    return Either.left(Player.BedSleepingProblem.NOT_SAFE);
+                }
+            }
+
+            Either<Player.BedSleepingProblem, Unit> either = super.startSleepInBed(blockPos).ifRight(unit -> {
+                this.awardStat(Stats.SLEEP_IN_BED);
+                CriteriaTriggers.SLEPT_IN_BED.trigger(this);
+            });
+            if (!this.level().canSleepThroughNights()) {
+                this.displayClientMessage(Component.translatable("sleep.not_possible"), true);
+            }
+
+            this.level().updateSleepingPlayerList();
+            return either;
+        } else {
             return Either.left(Player.BedSleepingProblem.OTHER_PROBLEM);
         }
-
-        if (!this.level().dimensionType().natural()) {
-            return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
-        }
-
-        if (!this.bedInRange(blockPos, direction)) {
-            return Either.left(Player.BedSleepingProblem.TOO_FAR_AWAY);
-        }
-
-        if (this.bedBlocked(blockPos, direction)) {
-            return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
-        }
-
-        this.setRespawnPosition(
-            new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(this.level().dimension(), blockPos, this.getYRot(), this.getXRot()), false), true
-        );
-        if (this.level().isBrightOutside()) {
-            return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
-        }
-
-        if (!this.isCreative()) {
-            double d = 8.0;
-            double e = 5.0;
-            Vec3 vec3 = Vec3.atBottomCenterOf(blockPos);
-            List<Monster> list = this.level()
-                .getEntitiesOfClass(
-                    Monster.class,
-                    new AABB(vec3.x() - 8.0, vec3.y() - 5.0, vec3.z() - 8.0, vec3.x() + 8.0, vec3.y() + 5.0, vec3.z() + 8.0),
-                    monster -> monster.isPreventingPlayerRest(this.level(), this)
-                );
-            if (!list.isEmpty()) {
-                return Either.left(Player.BedSleepingProblem.NOT_SAFE);
-            }
-        }
-
-        Either<Player.BedSleepingProblem, Unit> either = super.startSleepInBed(blockPos).ifRight(unit -> {
-            this.awardStat(Stats.SLEEP_IN_BED);
-            CriteriaTriggers.SLEPT_IN_BED.trigger(this);
-        });
-        if (!this.level().canSleepThroughNights()) {
-            this.displayClientMessage(Component.translatable("sleep.not_possible"), true);
-        }
-
-        this.level().updateSleepingPlayerList();
-        return either;
     }
 
     @Override

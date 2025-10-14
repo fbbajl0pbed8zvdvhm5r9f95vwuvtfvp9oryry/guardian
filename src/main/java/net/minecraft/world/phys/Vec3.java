@@ -39,13 +39,6 @@ public class Vec3 implements Position {
     public final double y;
     public final double z;
 
-    public static Vec3 fromRGB24(int i) {
-        double d = (i >> 16 & 0xFF) / 255.0;
-        double e = (i >> 8 & 0xFF) / 255.0;
-        double f = (i & 0xFF) / 255.0;
-        return new Vec3(d, e, f);
-    }
-
     public static Vec3 atLowerCornerOf(Vec3i vec3i) {
         return new Vec3(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }

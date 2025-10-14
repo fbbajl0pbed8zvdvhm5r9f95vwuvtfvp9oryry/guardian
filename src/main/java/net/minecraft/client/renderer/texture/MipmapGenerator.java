@@ -4,18 +4,12 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public class MipmapGenerator {
     private static final float LINEAR_ALPHA_CUTOFF = 0.3F;
     private static final int ALPHA_CUTOUT_CUTOFF = 96;
-    private static final float[] POW22 = Util.make(new float[256], fs -> {
-        for (int i = 0; i < fs.length; i++) {
-            fs[i] = (float)Math.pow(i / 255.0F, 2.2);
-        }
-    });
 
     private MipmapGenerator() {
     }
@@ -56,7 +50,7 @@ public class MipmapGenerator {
                                 s = alphaBlend(o, p, q, r);
                             }
                         } else {
-                            s = gammaBlend(o, p, q, r);
+                            s = ARGB.meanLinear(o, p, q, r);
                         }
 
                         nativeImage2.setPixel(m, n, s);
@@ -87,47 +81,44 @@ public class MipmapGenerator {
         float g = 0.0F;
         float h = 0.0F;
         float m = 0.0F;
-        if (i >> 24 != 0) {
-            f += getPow22(i >> 24);
-            g += getPow22(i >> 16);
-            h += getPow22(i >> 8);
-            m += getPow22(i >> 0);
+        if (ARGB.alpha(i) != 0) {
+            f += ARGB.srgbToLinearChannel(ARGB.alpha(i));
+            g += ARGB.srgbToLinearChannel(ARGB.red(i));
+            h += ARGB.srgbToLinearChannel(ARGB.green(i));
+            m += ARGB.srgbToLinearChannel(ARGB.blue(i));
         }
 
-        if (j >> 24 != 0) {
-            f += getPow22(j >> 24);
-            g += getPow22(j >> 16);
-            h += getPow22(j >> 8);
-            m += getPow22(j >> 0);
+        if (ARGB.alpha(j) != 0) {
+            f += ARGB.srgbToLinearChannel(ARGB.alpha(j));
+            g += ARGB.srgbToLinearChannel(ARGB.red(j));
+            h += ARGB.srgbToLinearChannel(ARGB.green(j));
+            m += ARGB.srgbToLinearChannel(ARGB.blue(j));
         }
 
-        if (k >> 24 != 0) {
-            f += getPow22(k >> 24);
-            g += getPow22(k >> 16);
-            h += getPow22(k >> 8);
-            m += getPow22(k >> 0);
+        if (ARGB.alpha(k) != 0) {
+            f += ARGB.srgbToLinearChannel(ARGB.alpha(k));
+            g += ARGB.srgbToLinearChannel(ARGB.red(k));
+            h += ARGB.srgbToLinearChannel(ARGB.green(k));
+            m += ARGB.srgbToLinearChannel(ARGB.blue(k));
         }
 
-        if (l >> 24 != 0) {
-            f += getPow22(l >> 24);
-            g += getPow22(l >> 16);
-            h += getPow22(l >> 8);
-            m += getPow22(l >> 0);
+        if (ARGB.alpha(l) != 0) {
+            f += ARGB.srgbToLinearChannel(ARGB.alpha(l));
+            g += ARGB.srgbToLinearChannel(ARGB.red(l));
+            h += ARGB.srgbToLinearChannel(ARGB.green(l));
+            m += ARGB.srgbToLinearChannel(ARGB.blue(l));
         }
 
         f /= 4.0F;
         g /= 4.0F;
         h /= 4.0F;
         m /= 4.0F;
-        int n = (int)(Math.pow(f, 0.45454545454545453) * 255.0);
-        int o = (int)(Math.pow(g, 0.45454545454545453) * 255.0);
-        int p = (int)(Math.pow(h, 0.45454545454545453) * 255.0);
-        int q = (int)(Math.pow(m, 0.45454545454545453) * 255.0);
+        int n = ARGB.linearToSrgbChannel(f);
         if (n < 96) {
             n = 0;
         }
 
-        return ARGB.color(n, o, p, q);
+        return ARGB.color(n, ARGB.linearToSrgbChannel(g), ARGB.linearToSrgbChannel(h), ARGB.linearToSrgbChannel(m));
     }
 
     private static int alphaBlend(int i, int j, int k, int l) {
@@ -151,46 +142,21 @@ public class MipmapGenerator {
             n = 1.0F;
         }
 
-        return ARGB.colorFromFloat(n, getInversePow22(g), getInversePow22(h), getInversePow22(m));
+        return ARGB.color(n, ARGB.color(ARGB.linearToSrgbChannel(g), ARGB.linearToSrgbChannel(h), ARGB.linearToSrgbChannel(m)));
     }
 
     private static void accumulate(int i, float[] fs) {
         float f = ARGB.alphaFloat(i);
         fs[0] += f;
-        float g = getPow22(ARGB.red(i));
+        float g = ARGB.srgbToLinearChannel(ARGB.red(i));
         fs[1] += g * f;
         fs[4] += g;
-        float h = getPow22(ARGB.green(i));
+        float h = ARGB.srgbToLinearChannel(ARGB.green(i));
         fs[2] += h * f;
         fs[5] += h;
-        float j = getPow22(ARGB.blue(i));
+        float j = ARGB.srgbToLinearChannel(ARGB.blue(i));
         fs[3] += j * f;
         fs[6] += j;
-    }
-
-    private static int gammaBlend(int i, int j, int k, int l) {
-        int m = gammaBlend(i, j, k, l, 24);
-        int n = gammaBlend(i, j, k, l, 16);
-        int o = gammaBlend(i, j, k, l, 8);
-        int p = gammaBlend(i, j, k, l, 0);
-        return ARGB.color(m, n, o, p);
-    }
-
-    private static int gammaBlend(int i, int j, int k, int l, int m) {
-        float f = getPow22(i >> m);
-        float g = getPow22(j >> m);
-        float h = getPow22(k >> m);
-        float n = getPow22(l >> m);
-        float o = (float)Math.pow((f + g + h + n) * 0.25, 0.45454545454545453);
-        return (int)(o * 255.0);
-    }
-
-    private static float getPow22(int i) {
-        return POW22[i & 0xFF];
-    }
-
-    private static float getInversePow22(float f) {
-        return (float)Math.pow(f, 0.45454545454545453);
     }
 }
 

@@ -7,7 +7,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.InteractionHand;
@@ -77,31 +76,31 @@ public record PiercingWeapon(
     public static boolean canHitEntity(Entity entity, Entity entity2) {
         if (!entity2.canBeHitByProjectile()) {
             return false;
-        } else if (entity2 instanceof Player player && entity instanceof Player player2 && !player2.canHarmPlayer(player)) {
-            return false;
         } else {
-            return entity instanceof LivingEntity livingEntity && livingEntity.wasRecentlyStabbed(entity2) ? false : !entity.isPassengerOfSameVehicle(entity2);
+            return entity2 instanceof Player player && entity instanceof Player player2 && !player2.canHarmPlayer(player)
+                ? false
+                : !entity.isPassengerOfSameVehicle(entity2);
         }
     }
 
-    public void attack(ServerPlayer serverPlayer, EquipmentSlot equipmentSlot) {
-        float f = (float)serverPlayer.getAttributeValue(Attributes.ATTACK_DAMAGE);
+    public void attack(LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
+        float f = (float)livingEntity.getAttributeValue(Attributes.ATTACK_DAMAGE);
         boolean bl = false;
 
         for (EntityHitResult entityHitResult : ProjectileUtil.getHitEntitiesAlong(
-            serverPlayer, this.minReach, this.maxReach, this.hitboxMargin, entity -> canHitEntity(serverPlayer, entity)
+            livingEntity, this.minReach, this.maxReach, this.hitboxMargin, entity -> canHitEntity(livingEntity, entity)
         )) {
-            bl |= serverPlayer.stabAttack(equipmentSlot, entityHitResult.getEntity(), f, true, this.dealsKnockback, this.dismounts);
+            bl |= livingEntity.stabAttack(equipmentSlot, entityHitResult.getEntity(), f, true, this.dealsKnockback, this.dismounts);
         }
 
-        serverPlayer.onAttack();
-        serverPlayer.lungeForwardMaybe();
+        livingEntity.onAttack();
+        livingEntity.lungeForwardMaybe();
         if (bl) {
-            this.makeHitSound(serverPlayer);
+            this.makeHitSound(livingEntity);
         }
 
-        this.makeSound(serverPlayer);
-        serverPlayer.swing(InteractionHand.MAIN_HAND, false);
+        this.makeSound(livingEntity);
+        livingEntity.swing(InteractionHand.MAIN_HAND, false);
     }
 }
 

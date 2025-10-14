@@ -37,14 +37,14 @@ public class FocusableTextWidget extends MultiLineTextWidget {
 
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        int k = ARGB.color(this.alpha, this.alwaysShowBorder ? (this.isFocused() ? -1 : -6250336) : -1);
+        int k = this.alwaysShowBorder && !this.isFocused() ? ARGB.color(this.alpha, -6250336) : ARGB.white(this.alpha);
         switch (this.backgroundFill) {
             case ALWAYS:
-                guiGraphics.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ARGB.color(this.alpha, -16777216));
+                guiGraphics.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ARGB.black(this.alpha));
                 break;
             case ON_FOCUS:
                 if (this.isFocused()) {
-                    guiGraphics.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ARGB.color(this.alpha, -16777216));
+                    guiGraphics.fill(this.getX() + 1, this.getY(), this.getRight(), this.getBottom(), ARGB.black(this.alpha));
                 }
             case NEVER:
         }

@@ -27,7 +27,7 @@ public record ItemLore(List<Component> lines, List<Component> styledLines) imple
         .map(ItemLore::new, ItemLore::lines);
 
     public ItemLore(List<Component> list) {
-        this(list, Lists.transform(list, component -> ComponentUtils.mergeStyles(component.copy(), LORE_STYLE)));
+        this(list, Lists.transform(list, component -> ComponentUtils.mergeStyles(component, LORE_STYLE)));
     }
 
     public ItemLore {

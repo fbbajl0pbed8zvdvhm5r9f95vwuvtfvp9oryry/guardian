@@ -304,7 +304,7 @@ public class TitleScreen extends Screen {
             string = string + I18n.get("menu.modded");
         }
 
-        guiGraphics.drawString(this.font, string, 2, this.height - 10, ARGB.color(g, -1));
+        guiGraphics.drawString(this.font, string, 2, this.height - 10, ARGB.white(g));
         if (this.realmsNotificationsEnabled() && g >= 1.0F) {
             this.realmsNotificationsScreen.render(guiGraphics, i, j, f);
         }

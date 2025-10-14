@@ -575,7 +575,7 @@ public abstract class PlayerList {
                 case ALL -> 24;
                 case MODERATORS -> 25;
                 case GAMEMASTERS -> 26;
-                case ADMINS -> 24;
+                case ADMINS -> 27;
                 case OWNERS -> 28;
             };
             serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, b));

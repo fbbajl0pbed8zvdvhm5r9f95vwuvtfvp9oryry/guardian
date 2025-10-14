@@ -479,6 +479,7 @@ public class Item implements FeatureElement, ItemLike {
                         2.0F,
                         4.5F,
                         0.25F,
+                        10,
                         (int)(h * 20.0F),
                         KineticWeapon.Condition.ofAttackerSpeed((int)(i * 20.0F), j),
                         KineticWeapon.Condition.ofAttackerSpeed((int)(k * 20.0F), l),

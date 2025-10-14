@@ -349,11 +349,23 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
 
     @Environment(EnvType.CLIENT)
     public enum WorldType {
-        NORMAL,
-        MINIGAME,
-        ADVENTUREMAP,
-        EXPERIENCE,
-        INSPIRATION;
+        NORMAL("normal"),
+        MINIGAME("minigame"),
+        ADVENTUREMAP("adventureMap"),
+        EXPERIENCE("experience"),
+        INSPIRATION("inspiration"),
+        UNKNOWN("unknown");
+
+        private static final String TRANSLATION_PREFIX = "mco.backup.entry.worldType.";
+        private final Component displayName;
+
+        WorldType(final String string) {
+            this.displayName = Component.translatable("mco.backup.entry.worldType." + string);
+        }
+
+        public Component getDisplayName() {
+            return this.displayName;
+        }
     }
 }
 

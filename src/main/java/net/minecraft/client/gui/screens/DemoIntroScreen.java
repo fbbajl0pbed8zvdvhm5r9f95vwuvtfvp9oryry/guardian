@@ -4,11 +4,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.CommonLinks;
 
@@ -17,6 +20,7 @@ public class DemoIntroScreen extends Screen {
     private static final ResourceLocation DEMO_BACKGROUND_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/demo_background.png");
     private static final int BACKGROUND_TEXTURE_WIDTH = 256;
     private static final int BACKGROUND_TEXTURE_HEIGHT = 256;
+    private static final int TEXT_COLOR = -14737633;
     private MultiLineLabel movementMessage = MultiLineLabel.EMPTY;
     private MultiLineLabel durationMessage = MultiLineLabel.EMPTY;
 
@@ -38,18 +42,24 @@ public class DemoIntroScreen extends Screen {
         Options options = this.minecraft.options;
         this.movementMessage = MultiLineLabel.create(
             this.font,
-            Component.translatable(
-                "demo.help.movementShort",
-                options.keyUp.getTranslatedKeyMessage(),
-                options.keyLeft.getTranslatedKeyMessage(),
-                options.keyDown.getTranslatedKeyMessage(),
-                options.keyRight.getTranslatedKeyMessage()
+            this.movementMessage(
+                Component.translatable(
+                    "demo.help.movementShort",
+                    options.keyUp.getTranslatedKeyMessage(),
+                    options.keyLeft.getTranslatedKeyMessage(),
+                    options.keyDown.getTranslatedKeyMessage(),
+                    options.keyRight.getTranslatedKeyMessage()
+                )
             ),
-            Component.translatable("demo.help.movementMouse"),
-            Component.translatable("demo.help.jump", options.keyJump.getTranslatedKeyMessage()),
-            Component.translatable("demo.help.inventory", options.keyInventory.getTranslatedKeyMessage())
+            this.movementMessage(Component.translatable("demo.help.movementMouse")),
+            this.movementMessage(Component.translatable("demo.help.jump", options.keyJump.getTranslatedKeyMessage())),
+            this.movementMessage(Component.translatable("demo.help.inventory", options.keyInventory.getTranslatedKeyMessage()))
         );
-        this.durationMessage = MultiLineLabel.create(this.font, Component.translatable("demo.help.fullWrapped"), 218);
+        this.durationMessage = MultiLineLabel.create(this.font, Component.translatable("demo.help.fullWrapped").withoutShadow().withColor(-14737633), 218);
+    }
+
+    private Component movementMessage(MutableComponent mutableComponent) {
+        return mutableComponent.withoutShadow().withColor(-11579569);
     }
 
     @Override
@@ -65,9 +75,10 @@ public class DemoIntroScreen extends Screen {
         super.render(guiGraphics, i, j, f);
         int k = (this.width - 248) / 2 + 10;
         int l = (this.height - 166) / 2 + 8;
+        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
         guiGraphics.drawString(this.font, this.title, k, l, -14737633, false);
-        l = this.movementMessage.render(guiGraphics, MultiLineLabel.Align.LEFT, k, l + 12, 12, false, -11579569);
-        this.durationMessage.render(guiGraphics, MultiLineLabel.Align.LEFT, k, l + 20, 9, false, -14737633);
+        l = this.movementMessage.visitLines(TextAlignment.LEFT, k, l + 12, 12, activeTextCollector);
+        this.durationMessage.visitLines(TextAlignment.LEFT, k, l + 20, 9, activeTextCollector);
     }
 }
 

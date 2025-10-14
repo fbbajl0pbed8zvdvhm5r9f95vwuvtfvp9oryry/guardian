@@ -6,8 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -16,7 +18,9 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.util.FormattedCharSequence;
@@ -72,6 +76,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                 this.setFocused(packEntry);
             }
         });
+        this.refreshScrollAmount();
     }
 
     @Environment(EnvType.CLIENT)
@@ -146,7 +151,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         }
 
         private static MultiLineLabel cacheDescription(Minecraft minecraft, Component component) {
-            return MultiLineLabel.create(minecraft.font, 157, 2, component);
+            return MultiLineLabel.create(minecraft.font, 157, 2, ComponentUtils.mergeStyles(component, Style.EMPTY.withColor(-8355712)));
         }
 
         @Override
@@ -241,8 +246,9 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                 }
             }
 
+            ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
             guiGraphics.drawString(this.minecraft.font, formattedCharSequence, this.getContentX() + 32 + 2, this.getContentY() + 1, -1);
-            multiLineLabel.render(guiGraphics, MultiLineLabel.Align.LEFT, this.getContentX() + 32 + 2, this.getContentY() + 12, 10, true, -8355712);
+            multiLineLabel.visitLines(TextAlignment.LEFT, this.getContentX() + 32 + 2, this.getContentY() + 12, 10, activeTextCollector);
         }
 
         @Override

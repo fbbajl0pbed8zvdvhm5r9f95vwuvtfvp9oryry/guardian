@@ -1,16 +1,13 @@
 package net.minecraft.client.gui.components;
 
 import java.util.OptionalInt;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.util.SingleKeyCache;
 
 @Environment(EnvType.CLIENT)
@@ -19,9 +16,6 @@ public class MultiLineTextWidget extends AbstractStringWidget {
     private OptionalInt maxRows = OptionalInt.empty();
     private final SingleKeyCache<MultiLineTextWidget.CacheKey, MultiLineLabel> cache;
     private boolean centered = false;
-    private boolean allowHoverComponents = false;
-    @Nullable
-    private Consumer<Style> componentClickHandler = null;
 
     public MultiLineTextWidget(Component component, Font font) {
         this(0, 0, component, font);
@@ -35,11 +29,6 @@ public class MultiLineTextWidget extends AbstractStringWidget {
                 : MultiLineLabel.create(font, cacheKey.message, cacheKey.maxWidth)
         );
         this.active = false;
-    }
-
-    public MultiLineTextWidget setColor(int i) {
-        super.setColor(i);
-        return this;
     }
 
     public MultiLineTextWidget setMaxWidth(int i) {
@@ -57,12 +46,6 @@ public class MultiLineTextWidget extends AbstractStringWidget {
         return this;
     }
 
-    public MultiLineTextWidget configureStyleHandling(boolean bl, @Nullable Consumer<Style> consumer) {
-        this.allowHoverComponents = bl;
-        this.componentClickHandler = consumer;
-        return this;
-    }
-
     @Override
     public int getWidth() {
         return this.cache.getValue(this.getFreshCacheKey()).getWidth();
@@ -74,22 +57,16 @@ public class MultiLineTextWidget extends AbstractStringWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void visitLines(ActiveTextCollector activeTextCollector) {
         MultiLineLabel multiLineLabel = this.cache.getValue(this.getFreshCacheKey());
-        int k = this.getTextX();
-        int l = this.getTextY();
-        int m = 9;
-        int n = this.getColor();
+        int i = this.getTextX();
+        int j = this.getTextY();
+        int k = 9;
         if (this.centered) {
-            int o = this.getX() + this.getWidth() / 2;
-            multiLineLabel.render(guiGraphics, MultiLineLabel.Align.CENTER, o, l, m, true, n);
+            int l = this.getX() + this.getWidth() / 2;
+            multiLineLabel.visitLines(TextAlignment.CENTER, l, j, k, activeTextCollector);
         } else {
-            multiLineLabel.render(guiGraphics, MultiLineLabel.Align.LEFT, k, l, m, true, n);
-        }
-
-        if (this.isHovered() && this.allowHoverComponents) {
-            Style style = this.getComponentStyleAt(i, j);
-            guiGraphics.renderComponentHoverEffect(this.getFont(), style, i, j);
+            multiLineLabel.visitLines(TextAlignment.LEFT, i, j, k, activeTextCollector);
         }
     }
 
@@ -99,33 +76,6 @@ public class MultiLineTextWidget extends AbstractStringWidget {
 
     protected int getTextY() {
         return this.getY();
-    }
-
-    @Nullable
-    private Style getComponentStyleAt(double d, double e) {
-        MultiLineLabel multiLineLabel = this.cache.getValue(this.getFreshCacheKey());
-        int i = this.getTextX();
-        int j = this.getTextY();
-        int k = 9;
-        if (this.centered) {
-            int l = i + this.getWidth() / 2;
-            return multiLineLabel.getStyle(MultiLineLabel.Align.CENTER, l, j, k, d, e);
-        } else {
-            return multiLineLabel.getStyle(MultiLineLabel.Align.LEFT, i, j, k, d, e);
-        }
-    }
-
-    @Override
-    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        if (this.componentClickHandler != null) {
-            Style style = this.getComponentStyleAt(mouseButtonEvent.x(), mouseButtonEvent.y());
-            if (style != null) {
-                this.componentClickHandler.accept(style);
-                return;
-            }
-        }
-
-        super.onClick(mouseButtonEvent, bl);
     }
 
     private MultiLineTextWidget.CacheKey getFreshCacheKey() {

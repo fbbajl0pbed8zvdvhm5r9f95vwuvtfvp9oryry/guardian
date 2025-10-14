@@ -16,7 +16,7 @@ import org.joml.Matrix4f;
 @Environment(EnvType.CLIENT)
 public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
     public static final float Z_FIGHTER = 0.001F;
-    private final GlyphInfo info;
+    final GlyphInfo info;
     final GlyphRenderTypes renderTypes;
     final GpuTextureView textureView;
     private final float u0;
@@ -163,7 +163,7 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
     }
 
     @Override
-    public TextRenderable createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
+    public TextRenderable.Styled createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
         return new BakedSheetGlyph.GlyphInstance(f, g, i, j, this, style, h, k);
     }
 
@@ -222,7 +222,7 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
 
     @Environment(EnvType.CLIENT)
     record GlyphInstance(float x, float y, int color, int shadowColor, BakedSheetGlyph glyph, Style style, float boldOffset, float shadowOffset)
-        implements TextRenderable {
+        implements TextRenderable.Styled {
         @Override
         public float left() {
             return this.glyph.left(this);
@@ -236,6 +236,11 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
         @Override
         public float right() {
             return this.glyph.right(this);
+        }
+
+        @Override
+        public float activeRight() {
+            return this.x + this.glyph.info.getAdvance(this.style.isBold());
         }
 
         @Override

@@ -1,7 +1,6 @@
 package net.minecraft.server.jsonrpc;
 
 import com.google.gson.JsonElement;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
@@ -11,12 +10,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.jsonrpc.api.MethodInfo;
 import net.minecraft.server.jsonrpc.api.ParamInfo;
 import net.minecraft.server.jsonrpc.api.ResultInfo;
-import net.minecraft.server.jsonrpc.methods.IllegalMethodDefinitionException;
+import net.minecraft.server.jsonrpc.api.Schema;
 
 public interface OutgoingRpcMethod<Params, Result> {
     String NOTIFICATION_PREFIX = "notification/";
 
-    MethodInfo info();
+    MethodInfo<Params, Result> info();
 
     OutgoingRpcMethod.Attributes attributes();
 
@@ -30,137 +29,117 @@ public interface OutgoingRpcMethod<Params, Result> {
         return null;
     }
 
-    static OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.ParmeterlessNotification> notification() {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> {
-            if (methodInfo.params().isPresent()) {
-                throw new IllegalMethodDefinitionException("Method defined as not having parameters but is describing them");
-            } else if (methodInfo.result().isPresent()) {
-                throw new IllegalMethodDefinitionException("Method defined as not having result but is describing it");
-            } else {
-                return new OutgoingRpcMethod.ParmeterlessNotification(methodInfo, attributes);
-            }
-        });
+    static OutgoingRpcMethod.OutgoingRpcMethodBuilder<Void, Void> notification() {
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(OutgoingRpcMethod.ParmeterlessNotification::new);
     }
 
-    static <Params> OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.Notification<Params>> notification(Codec<Params> codec) {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> {
-            if (methodInfo.params().isEmpty()) {
-                throw new IllegalMethodDefinitionException("Method defined as having parameters without describing them");
-            } else if (methodInfo.result().isPresent()) {
-                throw new IllegalMethodDefinitionException("Method defined as not having result but is describing it");
-            } else {
-                return new OutgoingRpcMethod.Notification<>(methodInfo, attributes, codec);
-            }
-        });
+    static <Params> OutgoingRpcMethod.OutgoingRpcMethodBuilder<Params, Void> notificationWithParams() {
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(OutgoingRpcMethod.Notification::new);
     }
 
-    static <Result> OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.ParameterlessMethod<Result>> request(Codec<Result> codec) {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> {
-            if (methodInfo.params().isPresent()) {
-                throw new IllegalMethodDefinitionException("Method defined as not having parameters but is describing them");
-            } else if (methodInfo.result().isEmpty()) {
-                throw new IllegalMethodDefinitionException("Method lacks result");
-            } else {
-                return new OutgoingRpcMethod.ParameterlessMethod<>(methodInfo, attributes, codec);
-            }
-        });
+    static <Result> OutgoingRpcMethod.OutgoingRpcMethodBuilder<Void, Result> request() {
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(OutgoingRpcMethod.ParameterlessMethod::new);
     }
 
-    static <Params, Result> OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.Method<Params, Result>> request(
-        Codec<Params> codec, Codec<Result> codec2
-    ) {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> {
-            if (methodInfo.params().isEmpty()) {
-                throw new IllegalMethodDefinitionException("Method defined as having parameters without describing them");
-            } else if (methodInfo.result().isEmpty()) {
-                throw new IllegalMethodDefinitionException("Method lacks result");
-            } else {
-                return new OutgoingRpcMethod.Method<>(methodInfo, attributes, codec, codec2);
-            }
-        });
+    static <Params, Result> OutgoingRpcMethod.OutgoingRpcMethodBuilder<Params, Result> requestWithParams() {
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(OutgoingRpcMethod.Method::new);
     }
 
     record Attributes(boolean discoverable) {
     }
 
     @FunctionalInterface
-    interface Factory<T extends OutgoingRpcMethod<?, ?>> {
-        T create(MethodInfo methodInfo, OutgoingRpcMethod.Attributes attributes);
+    interface Factory<Params, Result> {
+        OutgoingRpcMethod<Params, Result> create(MethodInfo<Params, Result> methodInfo, OutgoingRpcMethod.Attributes attributes);
     }
 
-    record Method<Params, Result>(MethodInfo info, OutgoingRpcMethod.Attributes attributes, Codec<Params> paramsCodec, Codec<Result> resultCodec)
-        implements OutgoingRpcMethod<Params, Result> {
+    record Method<Params, Result>(MethodInfo<Params, Result> info, OutgoingRpcMethod.Attributes attributes) implements OutgoingRpcMethod<Params, Result> {
         @Nullable
         @Override
         public JsonElement encodeParams(Params object) {
-            return this.paramsCodec.encodeStart(JsonOps.INSTANCE, object).getOrThrow();
+            if (this.info.params().isEmpty()) {
+                throw new IllegalStateException("Method defined as having no parameters");
+            } else {
+                return this.info.params().get().schema().codec().encodeStart(JsonOps.INSTANCE, object).getOrThrow();
+            }
         }
 
         @Override
         public Result decodeResult(JsonElement jsonElement) {
-            return this.resultCodec.parse(JsonOps.INSTANCE, jsonElement).getOrThrow();
+            if (this.info.result().isEmpty()) {
+                throw new IllegalStateException("Method defined as having no result");
+            } else {
+                return this.info.result().get().schema().codec().parse(JsonOps.INSTANCE, jsonElement).getOrThrow();
+            }
         }
     }
 
-    record Notification<Params>(MethodInfo info, OutgoingRpcMethod.Attributes attributes, Codec<Params> paramsCodec) implements OutgoingRpcMethod<Params, Void> {
+    record Notification<Params>(MethodInfo<Params, Void> info, OutgoingRpcMethod.Attributes attributes) implements OutgoingRpcMethod<Params, Void> {
         @Nullable
         @Override
         public JsonElement encodeParams(Params object) {
-            return this.paramsCodec.encodeStart(JsonOps.INSTANCE, object).getOrThrow();
+            if (this.info.params().isEmpty()) {
+                throw new IllegalStateException("Method defined as having no parameters");
+            } else {
+                return this.info.params().get().schema().codec().encodeStart(JsonOps.INSTANCE, object).getOrThrow();
+            }
         }
     }
 
-    class OutgoingRpcMethodBuilder<T extends OutgoingRpcMethod<?, ?>> {
+    class OutgoingRpcMethodBuilder<Params, Result> {
         public static final OutgoingRpcMethod.Attributes DEFAULT_ATTRIBUTES = new OutgoingRpcMethod.Attributes(true);
-        private final OutgoingRpcMethod.Factory<T> method;
+        private final OutgoingRpcMethod.Factory<Params, Result> method;
         private String description = "";
         @Nullable
-        private ParamInfo paramInfo;
+        private ParamInfo<Params> paramInfo;
         @Nullable
-        private ResultInfo resultInfo;
+        private ResultInfo<Result> resultInfo;
 
-        public OutgoingRpcMethodBuilder(OutgoingRpcMethod.Factory<T> factory) {
+        public OutgoingRpcMethodBuilder(OutgoingRpcMethod.Factory<Params, Result> factory) {
             this.method = factory;
         }
 
-        public OutgoingRpcMethod.OutgoingRpcMethodBuilder<T> description(String string) {
+        public OutgoingRpcMethod.OutgoingRpcMethodBuilder<Params, Result> description(String string) {
             this.description = string;
             return this;
         }
 
-        public OutgoingRpcMethod.OutgoingRpcMethodBuilder<T> response(ResultInfo resultInfo) {
-            this.resultInfo = resultInfo;
+        public OutgoingRpcMethod.OutgoingRpcMethodBuilder<Params, Result> response(String string, Schema<Result> schema) {
+            this.resultInfo = new ResultInfo<>(string, schema);
             return this;
         }
 
-        public OutgoingRpcMethod.OutgoingRpcMethodBuilder<T> param(ParamInfo paramInfo) {
-            this.paramInfo = paramInfo;
+        public OutgoingRpcMethod.OutgoingRpcMethodBuilder<Params, Result> param(String string, Schema<Params> schema) {
+            this.paramInfo = new ParamInfo<>(string, schema);
             return this;
         }
 
-        private T build() {
-            MethodInfo methodInfo = new MethodInfo(this.description, this.paramInfo, this.resultInfo);
+        private OutgoingRpcMethod<Params, Result> build() {
+            MethodInfo<Params, Result> methodInfo = new MethodInfo<>(this.description, this.paramInfo, this.resultInfo);
             return this.method.create(methodInfo, DEFAULT_ATTRIBUTES);
         }
 
-        public Holder.Reference<T> register(String string) {
+        public Holder.Reference<OutgoingRpcMethod<Params, Result>> register(String string) {
             return this.register(ResourceLocation.withDefaultNamespace("notification/" + string));
         }
 
-        private Holder.Reference<T> register(ResourceLocation resourceLocation) {
+        private Holder.Reference<OutgoingRpcMethod<Params, Result>> register(ResourceLocation resourceLocation) {
             return Registry.registerForHolder(BuiltInRegistries.OUTGOING_RPC_METHOD, resourceLocation, this.build());
         }
     }
 
-    record ParameterlessMethod<Result>(MethodInfo info, OutgoingRpcMethod.Attributes attributes, Codec<Result> resultCodec)
-        implements OutgoingRpcMethod<Void, Result> {
+    record ParameterlessMethod<Result>(MethodInfo<Void, Result> info, OutgoingRpcMethod.Attributes attributes) implements OutgoingRpcMethod<Void, Result> {
         @Override
         public Result decodeResult(JsonElement jsonElement) {
-            return this.resultCodec.parse(JsonOps.INSTANCE, jsonElement).getOrThrow();
+            if (this.info.result().isEmpty()) {
+                throw new IllegalStateException("Method defined as having no result");
+            } else {
+                return this.info.result().get().schema().codec().parse(JsonOps.INSTANCE, jsonElement).getOrThrow();
+            }
         }
     }
 
-    record ParmeterlessNotification(MethodInfo info, OutgoingRpcMethod.Attributes attributes) implements OutgoingRpcMethod<Void, Void> {
+    record ParmeterlessNotification(MethodInfo<Void, Void> info, OutgoingRpcMethod.Attributes attributes) implements OutgoingRpcMethod<Void, Void> {
     }
 }
 

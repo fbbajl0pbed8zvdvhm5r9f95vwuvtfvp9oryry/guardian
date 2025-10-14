@@ -167,9 +167,9 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
     public static Component getFullname(Holder<Enchantment> holder, int i) {
         MutableComponent mutableComponent = holder.value().description.copy();
         if (holder.is(EnchantmentTags.CURSE)) {
-            ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.RED));
+            mutableComponent = ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.RED));
         } else {
-            ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.GRAY));
+            mutableComponent = ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.GRAY));
         }
 
         if (i != 1 || holder.value().getMaxLevel() != 1) {

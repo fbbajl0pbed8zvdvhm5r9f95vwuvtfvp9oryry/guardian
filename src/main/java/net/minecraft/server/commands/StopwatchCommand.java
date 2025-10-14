@@ -1,6 +1,7 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -30,22 +31,46 @@ public class StopwatchCommand {
             Commands.literal("stopwatch")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
-                    Commands.argument("id", ResourceLocationArgument.id())
-                        .suggests(SUGGEST_STOPWATCHES)
+                    Commands.literal("create")
                         .then(
-                            Commands.literal("create")
+                            Commands.argument("id", ResourceLocationArgument.id())
+                                .suggests(SUGGEST_STOPWATCHES)
                                 .executes(commandContext -> createStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id")))
                         )
+                )
+                .then(
+                    Commands.literal("query")
                         .then(
-                            Commands.literal("query")
-                                .executes(commandContext -> queryStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id")))
+                            Commands.argument("id", ResourceLocationArgument.id())
+                                .suggests(SUGGEST_STOPWATCHES)
+                                .then(
+                                    Commands.argument("scale", DoubleArgumentType.doubleArg())
+                                        .executes(
+                                            commandContext -> queryStopwatch(
+                                                commandContext.getSource(),
+                                                ResourceLocationArgument.getId(commandContext, "id"),
+                                                DoubleArgumentType.getDouble(commandContext, "scale")
+                                            )
+                                        )
+                                )
+                                .executes(
+                                    commandContext -> queryStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id"), 1.0)
+                                )
                         )
+                )
+                .then(
+                    Commands.literal("restart")
                         .then(
-                            Commands.literal("restart")
+                            Commands.argument("id", ResourceLocationArgument.id())
+                                .suggests(SUGGEST_STOPWATCHES)
                                 .executes(commandContext -> restartStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id")))
                         )
+                )
+                .then(
+                    Commands.literal("remove")
                         .then(
-                            Commands.literal("remove")
+                            Commands.argument("id", ResourceLocationArgument.id())
+                                .suggests(SUGGEST_STOPWATCHES)
                                 .executes(commandContext -> removeStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id")))
                         )
                 )
@@ -64,7 +89,7 @@ public class StopwatchCommand {
         return 1;
     }
 
-    private static int queryStopwatch(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) throws CommandSyntaxException {
+    private static int queryStopwatch(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, double d) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
         Stopwatches stopwatches = minecraftServer.getStopwatches();
         Stopwatch stopwatch = stopwatches.get(resourceLocation);
@@ -73,9 +98,9 @@ public class StopwatchCommand {
         }
 
         long l = Stopwatches.currentTime();
-        double d = stopwatch.elapsedSeconds(l);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.query", Component.translationArg(resourceLocation), d), true);
-        return 1;
+        double e = stopwatch.elapsedSeconds(l);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.stopwatch.query", Component.translationArg(resourceLocation), e), true);
+        return (int)(e * d);
     }
 
     private static int restartStopwatch(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) throws CommandSyntaxException {

@@ -11,7 +11,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
@@ -41,12 +40,10 @@ public record InstrumentComponent(EitherHolder<Instrument> instrument) implement
     public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
         HolderLookup.Provider provider = tooltipContext.registries();
         if (provider != null) {
-            Optional<Holder<Instrument>> optional = this.unwrap(provider);
-            if (optional.isPresent()) {
-                MutableComponent mutableComponent = optional.get().value().description().copy();
-                ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.GRAY));
-                consumer.accept(mutableComponent);
-            }
+            this.unwrap(provider).ifPresent(holder -> {
+                Component component = ComponentUtils.mergeStyles(holder.value().description(), Style.EMPTY.withColor(ChatFormatting.GRAY));
+                consumer.accept(component);
+            });
         }
     }
 

@@ -180,7 +180,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             String string2 = this.getProperties().managementServerHost;
             HostAndPort hostAndPort = HostAndPort.fromParts(string2, i);
             SecurityConfig securityConfig = new SecurityConfig(string);
-            AuthenticationHandler authenticationHandler = new AuthenticationHandler(securityConfig);
+            String string3 = this.getProperties().managementServerAllowedOrigins;
+            AuthenticationHandler authenticationHandler = new AuthenticationHandler(securityConfig, string3);
             LOGGER.info("Starting json RPC server on {}", hostAndPort);
             this.jsonRpcServer = new ManagementServer(hostAndPort, authenticationHandler);
             MinecraftApi minecraftApi = MinecraftApi.of(this);
@@ -273,8 +274,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
         this.loadLevel();
         long m = Util.getNanos() - l;
-        String string3 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\"", string3);
+        String string4 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
+        LOGGER.info("Done ({})! For help, type \"help\"", string4);
         if (dedicatedServerProperties.announcePlayerAchievements != null) {
             this.worldData.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(dedicatedServerProperties.announcePlayerAchievements, this);
         }

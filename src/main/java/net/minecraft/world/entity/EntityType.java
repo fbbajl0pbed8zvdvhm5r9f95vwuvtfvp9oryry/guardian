@@ -1149,7 +1149,6 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .eyeHeight(1.52F)
             .passengerAttachments(1.31875F)
             .clientTrackingRange(10)
-            .notInPeaceful()
     );
     public static final EntityType<ZombieNautilus> ZOMBIE_NAUTILUS = register(
         "zombie_nautilus",
@@ -1158,7 +1157,6 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(1.1375F)
             .eyeHeight(0.2751F)
             .clientTrackingRange(10)
-            .notInPeaceful()
     );
     public static final EntityType<ZombieVillager> ZOMBIE_VILLAGER = register(
         "zombie_villager",

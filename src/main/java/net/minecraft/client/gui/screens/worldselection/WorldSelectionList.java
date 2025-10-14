@@ -56,6 +56,8 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.LevelSettings;
@@ -444,15 +446,15 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 string = string + " (" + WorldSelectionList.DATE_FORMAT.format(Instant.ofEpochMilli(l)) + ")";
             }
 
-            Component component2 = Component.literal(string);
-            this.idAndLastPlayedText = new StringWidget(component2, this.minecraft.font).setColor(-8355712);
+            Component component2 = Component.literal(string).withColor(-8355712);
+            this.idAndLastPlayedText = new StringWidget(component2, this.minecraft.font);
             this.idAndLastPlayedText.setMaxWidth(i);
             if (this.minecraft.font.width(string) > i) {
                 this.idAndLastPlayedText.setTooltip(Tooltip.create(component2));
             }
 
-            Component component3 = levelSummary.getInfo();
-            this.infoText = new StringWidget(component3, this.minecraft.font).setColor(-8355712);
+            Component component3 = ComponentUtils.mergeStyles(levelSummary.getInfo(), Style.EMPTY.withColor(-8355712));
+            this.infoText = new StringWidget(component3, this.minecraft.font);
             this.infoText.setMaxWidth(i);
             if (this.minecraft.font.width(component3) > i) {
                 this.infoText.setTooltip(Tooltip.create(component3));

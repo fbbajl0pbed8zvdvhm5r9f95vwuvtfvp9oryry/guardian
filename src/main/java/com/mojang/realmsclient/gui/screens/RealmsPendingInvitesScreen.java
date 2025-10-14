@@ -28,7 +28,9 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -119,13 +121,14 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         Entry(final PendingInvite pendingInvite) {
             this.pendingInvite = pendingInvite;
             int i = RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.getRowWidth() - 32 - 32 - 42;
-            this.realmName = new StringWidget(Component.literal(pendingInvite.realmName()), RealmsPendingInvitesScreen.this.font).setMaxWidth(i).setColor(-1);
-            this.realmOwnerName = new StringWidget(Component.literal(pendingInvite.realmOwnerName()), RealmsPendingInvitesScreen.this.font)
-                .setMaxWidth(i)
-                .setColor(-6250336);
-            this.inviteDate = new StringWidget(RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date()), RealmsPendingInvitesScreen.this.font)
-                .setMaxWidth(i)
-                .setColor(-6250336);
+            this.realmName = new StringWidget(Component.literal(pendingInvite.realmName()), RealmsPendingInvitesScreen.this.font).setMaxWidth(i);
+            this.realmOwnerName = new StringWidget(Component.literal(pendingInvite.realmOwnerName()).withColor(-6250336), RealmsPendingInvitesScreen.this.font)
+                .setMaxWidth(i);
+            this.inviteDate = new StringWidget(
+                    ComponentUtils.mergeStyles(RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date()), Style.EMPTY.withColor(-6250336)),
+                    RealmsPendingInvitesScreen.this.font
+                )
+                .setMaxWidth(i);
             Button.CreateNarration createNarration = this.getCreateNarration(pendingInvite);
             this.acceptButton = SpriteIconButton.builder(ACCEPT_INVITE, button -> this.handleInvitation(true), false)
                 .sprite(ACCEPT_SPRITE, 18, 18)

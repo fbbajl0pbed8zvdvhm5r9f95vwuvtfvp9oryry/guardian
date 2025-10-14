@@ -445,8 +445,7 @@ public class HappyGhast extends Animal {
 
     private void continuousHeal() {
         if (this.level() instanceof ServerLevel serverLevel && this.isAlive() && this.deathTime == 0 && this.getMaxHealth() != this.getHealth()) {
-            boolean bl = serverLevel.dimensionType().natural()
-                && (this.isInClouds() || serverLevel.precipitationAt(this.blockPosition()) != Biome.Precipitation.NONE);
+            boolean bl = this.isInClouds() || serverLevel.precipitationAt(this.blockPosition()) != Biome.Precipitation.NONE;
             if (this.tickCount % (bl ? 20 : 600) == 0) {
                 this.heal(1.0F);
             }

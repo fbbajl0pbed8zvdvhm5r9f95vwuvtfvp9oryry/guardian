@@ -3,14 +3,15 @@ package net.minecraft.sounds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
+import net.minecraft.util.ExtraCodecs;
 
-public record Music(Holder<SoundEvent> event, int minDelay, int maxDelay, boolean replaceCurrentMusic) {
+public record Music(Holder<SoundEvent> sound, int minDelay, int maxDelay, boolean replaceCurrentMusic) {
     public static final Codec<Music> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                SoundEvent.CODEC.fieldOf("sound").forGetter(music -> music.event),
-                Codec.INT.fieldOf("min_delay").forGetter(music -> music.minDelay),
-                Codec.INT.fieldOf("max_delay").forGetter(music -> music.maxDelay),
-                Codec.BOOL.fieldOf("replace_current_music").forGetter(music -> music.replaceCurrentMusic)
+                SoundEvent.CODEC.fieldOf("sound").forGetter(Music::sound),
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("min_delay").forGetter(Music::minDelay),
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("max_delay").forGetter(Music::maxDelay),
+                Codec.BOOL.optionalFieldOf("replace_current_music", false).forGetter(Music::replaceCurrentMusic)
             )
             .apply(instance, Music::new)
     );

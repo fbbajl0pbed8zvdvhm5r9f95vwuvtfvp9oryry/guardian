@@ -39,7 +39,7 @@ public class FontSet implements AutoCloseable {
 
         @Nullable
         @Override
-        public TextRenderable createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
+        public TextRenderable.Styled createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
             return null;
         }
     };

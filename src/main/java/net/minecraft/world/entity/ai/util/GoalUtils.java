@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.Vec3;
 
 public class GoalUtils {
     public static boolean hasGroundPathNavigation(Mob mob) {
@@ -22,6 +23,10 @@ public class GoalUtils {
 
     public static boolean isRestricted(boolean bl, PathfinderMob pathfinderMob, BlockPos blockPos) {
         return bl && !pathfinderMob.isWithinHome(blockPos);
+    }
+
+    public static boolean isRestricted(boolean bl, PathfinderMob pathfinderMob, Vec3 vec3) {
+        return bl && !pathfinderMob.isWithinHome(vec3);
     }
 
     public static boolean isNotStable(PathNavigation pathNavigation, BlockPos blockPos) {

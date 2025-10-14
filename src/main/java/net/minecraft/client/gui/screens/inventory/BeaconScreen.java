@@ -253,7 +253,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+        public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
             ResourceLocation resourceLocation;
             if (!this.active) {
                 resourceLocation = BeaconScreen.BUTTON_DISABLED_SPRITE;

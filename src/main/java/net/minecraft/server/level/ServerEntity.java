@@ -87,6 +87,7 @@ public class ServerEntity {
     }
 
     public void sendChanges() {
+        this.entity.updateDataBeforeSync();
         List<Entity> list = this.entity.getPassengers();
         if (!list.equals(this.lastPassengers)) {
             this.synchronizer
@@ -264,6 +265,7 @@ public class ServerEntity {
     }
 
     public void sendPairingData(ServerPlayer serverPlayer, Consumer<Packet<ClientGamePacketListener>> consumer) {
+        this.entity.updateDataBeforeSync();
         if (this.entity.isRemoved()) {
             LOGGER.warn("Fetching packet for removed entity {}", this.entity);
         }

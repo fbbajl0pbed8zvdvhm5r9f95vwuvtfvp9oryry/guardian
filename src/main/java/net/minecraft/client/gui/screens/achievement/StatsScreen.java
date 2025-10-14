@@ -443,7 +443,7 @@ public class StatsScreen extends Screen {
                 }
 
                 @Override
-                public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+                public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
                     ResourceLocation resourceLocation = this.sprites.get(this.isActive(), this.isHoveredOrFocused());
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX(), this.getY(), this.width, this.height);

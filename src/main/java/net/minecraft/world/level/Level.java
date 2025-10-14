@@ -39,6 +39,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.TickRateManager;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.Entity;
@@ -122,6 +123,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     private final RegistryAccess registryAccess;
     private final DamageSources damageSources;
     private final PalettedContainerFactory palettedContainerFactory;
+    private final EnvironmentAttributeSystem environmentAttributes;
     private long subTickCount;
 
     protected Level(
@@ -136,7 +138,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     ) {
         this.levelData = writableLevelData;
         this.dimensionTypeRegistration = holder;
-        DimensionType dimensionType = holder.value();
         this.dimension = resourceKey;
         this.isClientSide = bl;
         this.thread = Thread.currentThread();
@@ -146,6 +147,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.registryAccess = registryAccess;
         this.palettedContainerFactory = PalettedContainerFactory.create(registryAccess);
         this.damageSources = new DamageSources(registryAccess);
+        this.environmentAttributes = new EnvironmentAttributeSystem(holder, registryAccess, this.biomeManager);
     }
 
     @Override
@@ -999,6 +1001,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public DamageSources damageSources() {
         return this.damageSources;
+    }
+
+    public EnvironmentAttributeSystem environmentAttributes() {
+        return this.environmentAttributes;
     }
 
     public abstract PotionBrewing potionBrewing();

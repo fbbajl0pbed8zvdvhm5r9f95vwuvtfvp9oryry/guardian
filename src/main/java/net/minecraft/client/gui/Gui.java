@@ -338,7 +338,7 @@ public class Gui {
                 if (this.animateOverlayMessageColor) {
                     j = Mth.hsvToArgb(f / 50.0F, 0.7F, 0.6F, i);
                 } else {
-                    j = ARGB.color(i, -1);
+                    j = ARGB.white(i);
                 }
 
                 int l = font.width(this.overlayMessageString);
@@ -373,7 +373,7 @@ public class Gui {
                 guiGraphics.pose().pushMatrix();
                 guiGraphics.pose().scale(4.0F, 4.0F);
                 int j = font.width(this.title);
-                int k = ARGB.color(i, -1);
+                int k = ARGB.white(i);
                 guiGraphics.drawStringWithBackdrop(font, this.title, -j / 2, -10, j, k);
                 guiGraphics.pose().popMatrix();
                 if (this.subtitle != null) {
@@ -397,7 +397,7 @@ public class Gui {
             int i = Mth.floor(this.minecraft.mouseHandler.getScaledXPos(window));
             int j = Mth.floor(this.minecraft.mouseHandler.getScaledYPos(window));
             guiGraphics.nextStratum();
-            this.chat.render(guiGraphics, this.tickCount, i, j, false);
+            this.chat.render(guiGraphics, this.getFont(), this.tickCount, i, j, false);
         }
     }
 
@@ -642,7 +642,7 @@ public class Gui {
             }
 
             if (l > 0) {
-                guiGraphics.drawStringWithBackdrop(this.getFont(), mutableComponent, j, k, i, ARGB.color(l, -1));
+                guiGraphics.drawStringWithBackdrop(this.getFont(), mutableComponent, j, k, i, ARGB.white(l));
             }
         }
 

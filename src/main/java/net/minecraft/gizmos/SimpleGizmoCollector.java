@@ -3,9 +3,12 @@ package net.minecraft.gizmos;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import net.minecraft.Util;
+import net.minecraft.util.Mth;
 
 public class SimpleGizmoCollector implements GizmoCollector {
     private final List<SimpleGizmoCollector.GizmoInstance> gizmos = new ArrayList<>();
+    private final List<SimpleGizmoCollector.GizmoInstance> temporaryGizmos = new ArrayList<>();
 
     @Override
     public GizmoProperties add(Gizmo gizmo) {
@@ -16,7 +19,10 @@ public class SimpleGizmoCollector implements GizmoCollector {
 
     public List<SimpleGizmoCollector.GizmoInstance> drainGizmos() {
         ArrayList<SimpleGizmoCollector.GizmoInstance> arrayList = new ArrayList<>(this.gizmos);
-        this.gizmos.clear();
+        arrayList.addAll(this.temporaryGizmos);
+        long l = Util.getMillis();
+        this.gizmos.removeIf(gizmoInstance -> gizmoInstance.getExpireTimeMillis() < l);
+        this.temporaryGizmos.clear();
         return arrayList;
     }
 
@@ -24,17 +30,16 @@ public class SimpleGizmoCollector implements GizmoCollector {
         return this.gizmos;
     }
 
-    public void addGizmos(Collection<SimpleGizmoCollector.GizmoInstance> collection) {
-        this.gizmos.addAll(collection);
-    }
-
-    public void clear() {
-        this.gizmos.clear();
+    public void addTemporaryGizmos(Collection<SimpleGizmoCollector.GizmoInstance> collection) {
+        this.temporaryGizmos.addAll(collection);
     }
 
     public static class GizmoInstance implements GizmoProperties {
         private final Gizmo gizmo;
         private boolean isAlwaysOnTop;
+        private long startTimeMillis;
+        private long expireTimeMillis;
+        private boolean shouldFadeOut;
 
         GizmoInstance(Gizmo gizmo) {
             this.gizmo = gizmo;
@@ -46,8 +51,35 @@ public class SimpleGizmoCollector implements GizmoCollector {
             return this;
         }
 
+        @Override
+        public GizmoProperties persistForMillis(int i) {
+            this.startTimeMillis = Util.getMillis();
+            this.expireTimeMillis = this.startTimeMillis + i;
+            return this;
+        }
+
+        @Override
+        public GizmoProperties fadeOut() {
+            this.shouldFadeOut = true;
+            return this;
+        }
+
+        public float getAlphaMultiplier(long l) {
+            if (this.shouldFadeOut) {
+                long m = this.expireTimeMillis - this.startTimeMillis;
+                long n = l - this.startTimeMillis;
+                return 1.0F - Mth.clamp((float)n / (float)m, 0.0F, 1.0F);
+            } else {
+                return 1.0F;
+            }
+        }
+
         public boolean isAlwaysOnTop() {
             return this.isAlwaysOnTop;
+        }
+
+        public long getExpireTimeMillis() {
+            return this.expireTimeMillis;
         }
 
         public Gizmo gizmo() {

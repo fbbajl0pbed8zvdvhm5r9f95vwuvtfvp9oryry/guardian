@@ -6,37 +6,37 @@ import net.minecraft.world.phys.Vec3;
 
 public record CuboidGizmo(AABB aabb, GizmoStyle style, boolean coloredCornerStroke) implements Gizmo {
     @Override
-    public void emit(GizmoPrimitives gizmoPrimitives) {
+    public void emit(GizmoPrimitives gizmoPrimitives, float f) {
         double d = this.aabb.minX;
         double e = this.aabb.minY;
-        double f = this.aabb.minZ;
-        double g = this.aabb.maxX;
-        double h = this.aabb.maxY;
-        double i = this.aabb.maxZ;
+        double g = this.aabb.minZ;
+        double h = this.aabb.maxX;
+        double i = this.aabb.maxY;
+        double j = this.aabb.maxZ;
         if (this.style.hasFill()) {
-            int j = this.style.fill();
-            gizmoPrimitives.addQuad(new Vec3(g, e, f), new Vec3(g, h, f), new Vec3(g, h, i), new Vec3(g, e, i), j);
-            gizmoPrimitives.addQuad(new Vec3(d, e, f), new Vec3(d, e, i), new Vec3(d, h, i), new Vec3(d, h, f), j);
-            gizmoPrimitives.addQuad(new Vec3(d, e, f), new Vec3(d, h, f), new Vec3(g, h, f), new Vec3(g, e, f), j);
-            gizmoPrimitives.addQuad(new Vec3(d, e, i), new Vec3(g, e, i), new Vec3(g, h, i), new Vec3(d, h, i), j);
-            gizmoPrimitives.addQuad(new Vec3(d, h, f), new Vec3(d, h, i), new Vec3(g, h, i), new Vec3(g, h, f), j);
-            gizmoPrimitives.addQuad(new Vec3(d, e, f), new Vec3(g, e, f), new Vec3(g, e, i), new Vec3(d, e, i), j);
+            int k = this.style.multipliedFill(f);
+            gizmoPrimitives.addQuad(new Vec3(h, e, g), new Vec3(h, i, g), new Vec3(h, i, j), new Vec3(h, e, j), k);
+            gizmoPrimitives.addQuad(new Vec3(d, e, g), new Vec3(d, e, j), new Vec3(d, i, j), new Vec3(d, i, g), k);
+            gizmoPrimitives.addQuad(new Vec3(d, e, g), new Vec3(d, i, g), new Vec3(h, i, g), new Vec3(h, e, g), k);
+            gizmoPrimitives.addQuad(new Vec3(d, e, j), new Vec3(h, e, j), new Vec3(h, i, j), new Vec3(d, i, j), k);
+            gizmoPrimitives.addQuad(new Vec3(d, i, g), new Vec3(d, i, j), new Vec3(h, i, j), new Vec3(h, i, g), k);
+            gizmoPrimitives.addQuad(new Vec3(d, e, g), new Vec3(h, e, g), new Vec3(h, e, j), new Vec3(d, e, j), k);
         }
 
         if (this.style.hasStroke()) {
-            int k = this.style.stroke();
-            gizmoPrimitives.addLine(new Vec3(d, e, f), new Vec3(g, e, f), this.coloredCornerStroke ? ARGB.multiply(k, -34953) : k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(d, e, f), new Vec3(d, h, f), this.coloredCornerStroke ? ARGB.multiply(k, -8913033) : k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(d, e, f), new Vec3(d, e, i), this.coloredCornerStroke ? ARGB.multiply(k, -8947713) : k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(g, e, f), new Vec3(g, h, f), k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(g, h, f), new Vec3(d, h, f), k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(d, h, f), new Vec3(d, h, i), k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(d, h, i), new Vec3(d, e, i), k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(d, e, i), new Vec3(g, e, i), k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(g, e, i), new Vec3(g, e, f), k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(d, h, i), new Vec3(g, h, i), k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(g, e, i), new Vec3(g, h, i), k, this.style.strokeWidth());
-            gizmoPrimitives.addLine(new Vec3(g, h, f), new Vec3(g, h, i), k, this.style.strokeWidth());
+            int l = this.style.multipliedStroke(f);
+            gizmoPrimitives.addLine(new Vec3(d, e, g), new Vec3(h, e, g), this.coloredCornerStroke ? ARGB.multiply(l, -34953) : l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(d, e, g), new Vec3(d, i, g), this.coloredCornerStroke ? ARGB.multiply(l, -8913033) : l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(d, e, g), new Vec3(d, e, j), this.coloredCornerStroke ? ARGB.multiply(l, -8947713) : l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(h, e, g), new Vec3(h, i, g), l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(h, i, g), new Vec3(d, i, g), l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(d, i, g), new Vec3(d, i, j), l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(d, i, j), new Vec3(d, e, j), l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(d, e, j), new Vec3(h, e, j), l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(h, e, j), new Vec3(h, e, g), l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(d, i, j), new Vec3(h, i, j), l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(h, e, j), new Vec3(h, i, j), l, this.style.strokeWidth());
+            gizmoPrimitives.addLine(new Vec3(h, i, g), new Vec3(h, i, j), l, this.style.strokeWidth());
         }
     }
 }

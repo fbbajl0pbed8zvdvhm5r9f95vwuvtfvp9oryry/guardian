@@ -6,7 +6,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -128,7 +130,7 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
                 for (Pack pack : collection) {
                     String string = FeatureFlags.printMissingFlags(FeatureFlags.VANILLA_SET, pack.getRequestedFeatures());
                     if (!string.isEmpty()) {
-                        Component component = ComponentUtils.mergeStyles(pack.getTitle().copy(), Style.EMPTY.withBold(true));
+                        Component component = ComponentUtils.mergeStyles(pack.getTitle(), Style.EMPTY.withBold(true));
                         Component component2 = Component.translatable("selectWorld.experimental.details.entry", string);
                         this.addEntry(
                             DetailsScreen.this.new PackListEntry(
@@ -159,8 +161,9 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
 
             @Override
             public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
                 guiGraphics.drawString(DetailsScreen.this.minecraft.font, this.packId, this.getContentX(), this.getContentY(), -1);
-                this.splitMessage.render(guiGraphics, MultiLineLabel.Align.LEFT, this.getContentX(), this.getContentY() + 12, 9, true, -1);
+                this.splitMessage.visitLines(TextAlignment.LEFT, this.getContentX(), this.getContentY() + 12, 9, activeTextCollector);
             }
 
             @Override

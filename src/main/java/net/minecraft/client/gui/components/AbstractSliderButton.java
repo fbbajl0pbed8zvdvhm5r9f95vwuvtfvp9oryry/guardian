@@ -19,7 +19,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractSliderButton extends AbstractWidget {
+public abstract class AbstractSliderButton extends AbstractWidget.WithInactiveMessage {
     private static final ResourceLocation SLIDER_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider");
     private static final ResourceLocation HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider_highlighted");
     private static final ResourceLocation SLIDER_HANDLE_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider_handle");
@@ -68,7 +68,6 @@ public abstract class AbstractSliderButton extends AbstractWidget {
 
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        Minecraft minecraft = Minecraft.getInstance();
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED, this.getSprite(), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha)
         );
@@ -81,8 +80,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
             this.getHeight(),
             ARGB.white(this.alpha)
         );
-        int k = ARGB.color(this.alpha, this.active ? -1 : -6250336);
-        this.renderScrollingString(guiGraphics, minecraft.font, 2, k);
+        this.renderScrollingStringOverContents(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE), this.getMessage(), 2);
         if (this.isHovered()) {
             guiGraphics.requestCursor(this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
         }

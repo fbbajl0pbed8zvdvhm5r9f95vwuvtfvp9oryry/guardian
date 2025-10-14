@@ -36,7 +36,7 @@ public class LockIconButton extends Button {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
         LockIconButton.Icon icon;
         if (!this.active) {
             icon = this.locked ? LockIconButton.Icon.LOCKED_DISABLED : LockIconButton.Icon.UNLOCKED_DISABLED;

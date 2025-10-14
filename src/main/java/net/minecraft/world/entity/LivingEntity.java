@@ -795,10 +795,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.activeEffects.clear();
 
         for (MobEffectInstance mobEffectInstance : list) {
-            this.addEffect(mobEffectInstance, this);
+            this.activeEffects.put(mobEffectInstance.getEffect(), mobEffectInstance);
+            this.effectsDirty = true;
         }
 
-        this.updateDirtyEffects();
         this.setHealth(valueInput.getFloatOr("Health", this.getMaxHealth()));
         this.hurtTime = valueInput.getShortOr("HurtTime", (short)0);
         this.deathTime = valueInput.getShortOr("DeathTime", (short)0);
@@ -828,6 +828,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.locatorBarIcon = valueInput.read("locator_bar_icon", Waypoint.Icon.CODEC).orElseGet(Waypoint.Icon::new);
     }
 
+    @Override
+    public void updateDataBeforeSync() {
+        super.updateDataBeforeSync();
+        this.updateDirtyEffects();
+    }
+
     protected void tickEffects() {
         if (this.level() instanceof ServerLevel serverLevel) {
             Iterator<Holder<MobEffect>> iterator = this.activeEffects.keySet().iterator();
@@ -845,8 +851,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 }
             } catch (ConcurrentModificationException var6) {
             }
-
-            this.updateDirtyEffects();
         } else {
             for (MobEffectInstance mobEffectInstance2 : this.activeEffects.values()) {
                 mobEffectInstance2.tickClient();
@@ -2703,11 +2707,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.elytraAnimationState.tick();
     }
 
-    public boolean wasRecentlyStabbed(Entity entity) {
+    public boolean wasRecentlyStabbed(Entity entity, int i) {
         if (this.recentKineticEnemies == null) {
             return false;
         } else {
-            return this.recentKineticEnemies.containsKey(entity) ? this.level().getGameTime() - this.recentKineticEnemies.getLong(entity) < 10L : false;
+            return this.recentKineticEnemies.containsKey(entity) ? this.level().getGameTime() - this.recentKineticEnemies.getLong(entity) < i : false;
         }
     }
 
@@ -2726,7 +2730,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             float g = EnchantmentHelper.modifyDamage(serverLevel, itemStack, entity, damageSource, f);
             Vec3 vec3 = entity.getDeltaMovement();
             boolean bl4 = bl2;
-            bl4 |= bl && entity.hurtServer(serverLevel, damageSource, g);
+            boolean bl5 = bl && entity.hurtServer(serverLevel, damageSource, g);
+            bl4 |= bl5;
             if (bl2) {
                 this.causeExtraKnockback(entity, 0.4F + this.getKnockback(entity, damageSource), vec3);
             }
@@ -2736,16 +2741,19 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 entity.stopRiding();
             }
 
+            if (entity instanceof LivingEntity livingEntity) {
+                itemStack.hurtEnemy(livingEntity, this);
+            }
+
+            if (bl5) {
+                EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
+            }
+
             if (!bl4) {
                 return false;
             }
 
             this.setLastHurtMob(entity);
-            if (entity instanceof LivingEntity livingEntity) {
-                itemStack.hurtEnemy(livingEntity, this);
-            }
-
-            EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
             this.playAttackSound();
             return true;
         }

@@ -86,6 +86,7 @@ public class Main {
             DataGenerator dataGenerator = new DataGenerator(path, SharedConstants.getCurrentVersion(), true);
             addServerProviders(dataGenerator, collection, bl2, bl3, bl4);
             dataGenerator.run();
+            Util.shutdownExecutors();
         } else {
             optionParser.printHelpOn(System.out);
         }

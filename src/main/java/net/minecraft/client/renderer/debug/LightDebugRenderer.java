@@ -51,14 +51,14 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
 
             if (i != 15 && this.showSkyLight) {
-                int j = ARGB.lerp(i / 15.0F, -16776961, -16711681);
+                int j = ARGB.srgbLerp(i / 15.0F, -16776961, -16711681);
                 Gizmos.billboardText(String.valueOf(i), Vec3.atLowerCornerWithOffset(blockPos2, 0.5, 0.25, 0.5), TextGizmo.Style.forColorAndCentered(j));
             }
 
             if (this.showBlockLight) {
                 int k = level.getBrightness(LightLayer.BLOCK, blockPos2);
                 if (k != 0) {
-                    int m = ARGB.lerp(k / 15.0F, -5636096, -256);
+                    int m = ARGB.srgbLerp(k / 15.0F, -5636096, -256);
                     Gizmos.billboardText(
                         String.valueOf(level.getBrightness(LightLayer.BLOCK, blockPos2)), Vec3.atCenterOf(blockPos2), TextGizmo.Style.forColorAndCentered(m)
                     );

@@ -29,7 +29,7 @@ import net.minecraft.client.resources.sounds.AmbientSoundHandler;
 import net.minecraft.client.resources.sounds.BiomeAmbientSoundsHandler;
 import net.minecraft.client.resources.sounds.BubbleColumnAmbientSoundHandler;
 import net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance;
-import net.minecraft.client.resources.sounds.RidingHappyGhastSoundInstance;
+import net.minecraft.client.resources.sounds.RidingEntitySoundInstance;
 import net.minecraft.client.resources.sounds.RidingMinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundHandler;
@@ -70,6 +70,7 @@ import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.HappyGhast;
+import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.vehicle.AbstractBoat;
@@ -168,7 +169,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.wasSprinting = bl;
         this.ambientSoundHandlers.add(new UnderwaterAmbientSoundHandler(this, minecraft.getSoundManager()));
         this.ambientSoundHandlers.add(new BubbleColumnAmbientSoundHandler(this));
-        this.ambientSoundHandlers.add(new BiomeAmbientSoundsHandler(this, minecraft.getSoundManager(), clientLevel.getBiomeManager()));
+        this.ambientSoundHandlers.add(new BiomeAmbientSoundsHandler(this, minecraft.getSoundManager()));
     }
 
     @Override
@@ -181,11 +182,25 @@ public class LocalPlayer extends AbstractClientPlayer {
             return false;
         }
 
-        if (entity instanceof AbstractMinecart) {
-            this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity, true));
-            this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity, false));
-        } else if (entity instanceof HappyGhast) {
-            this.minecraft.getSoundManager().play(new RidingHappyGhastSoundInstance(this, (HappyGhast)entity));
+        if (entity instanceof AbstractMinecart abstractMinecart) {
+            this.minecraft
+                .getSoundManager()
+                .play(new RidingMinecartSoundInstance(this, abstractMinecart, true, SoundEvents.MINECART_INSIDE_UNDERWATER, 0.0F, 0.75F, 1.0F));
+            this.minecraft
+                .getSoundManager()
+                .play(new RidingMinecartSoundInstance(this, abstractMinecart, false, SoundEvents.MINECART_INSIDE, 0.0F, 0.75F, 1.0F));
+        } else if (entity instanceof HappyGhast happyGhast) {
+            this.minecraft
+                .getSoundManager()
+                .play(new RidingEntitySoundInstance(this, happyGhast, false, SoundEvents.HAPPY_GHAST_RIDING, happyGhast.getSoundSource(), 0.0F, 1.0F, 5.0F));
+        } else if (entity instanceof AbstractNautilus abstractNautilus) {
+            this.minecraft
+                .getSoundManager()
+                .play(
+                    new RidingEntitySoundInstance(
+                        this, abstractNautilus, true, SoundEvents.NAUTILUS_RIDING, abstractNautilus.getSoundSource(), 0.0F, 1.0F, 5.0F
+                    )
+                );
         }
 
         return true;
@@ -309,7 +324,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.connection.send(new ServerboundSwingPacket(interactionHand));
     }
 
-    @Override
     public void respawn() {
         this.connection.send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
         KeyMapping.resetToggleKeys();
@@ -800,7 +814,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
         boolean bl5 = false;
         if (abilities.mayfly) {
-            if (this.minecraft.gameMode.isAlwaysFlying()) {
+            if (this.minecraft.gameMode.isSpectator()) {
                 if (!abilities.flying) {
                     abilities.flying = true;
                     bl5 = true;
@@ -883,7 +897,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         super.aiStep();
-        if (this.onGround() && abilities.flying && !this.minecraft.gameMode.isAlwaysFlying()) {
+        if (this.onGround() && abilities.flying && !this.minecraft.gameMode.isSpectator()) {
             abilities.flying = false;
             this.onUpdateAbilities();
         }

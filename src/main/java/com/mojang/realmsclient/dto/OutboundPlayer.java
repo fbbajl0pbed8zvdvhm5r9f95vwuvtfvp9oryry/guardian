@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class OutboundPlayer implements ReflectionBasedSerialization {
     @Nullable
+    @SerializedName("name")
     public String name;
     @Nullable
     @SerializedName("uuid")

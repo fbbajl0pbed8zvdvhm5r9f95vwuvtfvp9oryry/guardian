@@ -34,7 +34,7 @@ public class Stopwatches extends SavedData {
     private Map<ResourceLocation, Long> pack() {
         long l = currentTime();
         Map<ResourceLocation, Long> map = new TreeMap<>();
-        this.stopwatches.forEach((resourceLocation, stopwatch) -> map.put(resourceLocation, stopwatch.elapsedTime(l)));
+        this.stopwatches.forEach((resourceLocation, stopwatch) -> map.put(resourceLocation, stopwatch.elapsedMilliseconds(l)));
         return map;
     }
 

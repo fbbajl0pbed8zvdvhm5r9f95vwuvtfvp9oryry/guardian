@@ -36,7 +36,13 @@ public class Nautilus extends AbstractNautilus {
 
     @Nullable
     public Nautilus getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.NAUTILUS.create(serverLevel, EntitySpawnReason.BREEDING);
+        Nautilus nautilus = EntityType.NAUTILUS.create(serverLevel, EntitySpawnReason.BREEDING);
+        if (nautilus != null && this.isTame()) {
+            nautilus.setOwnerReference(this.getOwnerReference());
+            nautilus.setTame(true, true);
+        }
+
+        return nautilus;
     }
 
     @Override

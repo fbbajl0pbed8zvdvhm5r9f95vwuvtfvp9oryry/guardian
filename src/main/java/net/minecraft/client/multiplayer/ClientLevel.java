@@ -67,6 +67,8 @@ import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.TickRateManager;
+import net.minecraft.world.attribute.AmbientParticle;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -488,24 +490,19 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
 
         if (!blockState.isCollisionShapeFullBlock(this, mutableBlockPos)) {
-            this.getBiome(mutableBlockPos)
-                .value()
-                .getAmbientParticle()
-                .ifPresent(
-                    ambientParticleSettings -> {
-                        if (ambientParticleSettings.canSpawn(this.random)) {
-                            this.addParticle(
-                                ambientParticleSettings.options(),
-                                mutableBlockPos.getX() + this.random.nextDouble(),
-                                mutableBlockPos.getY() + this.random.nextDouble(),
-                                mutableBlockPos.getZ() + this.random.nextDouble(),
-                                0.0,
-                                0.0,
-                                0.0
-                            );
-                        }
-                    }
-                );
+            for (AmbientParticle ambientParticle : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, mutableBlockPos)) {
+                if (ambientParticle.canSpawn(this.random)) {
+                    this.addParticle(
+                        ambientParticle.particle(),
+                        mutableBlockPos.getX() + this.random.nextDouble(),
+                        mutableBlockPos.getY() + this.random.nextDouble(),
+                        mutableBlockPos.getZ() + this.random.nextDouble(),
+                        0.0,
+                        0.0,
+                        0.0
+                    );
+                }
+            }
         }
     }
 
@@ -792,17 +789,16 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
     public int getSkyColor(Camera camera, float f) {
         float g = this.getTimeOfDay(f);
-        Vec3 vec3 = camera.cubicBiomeSampler().sampleVec3(holder -> Vec3.fromRGB24(holder.value().getSkyColor()));
+        int i = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, f);
         float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = Mth.clamp(h, 0.0F, 1.0F);
-        vec3 = vec3.scale(h);
-        int i = ARGB.color(vec3);
+        i = ARGB.scaleRGB(i, h);
         float j = this.getRainLevel(f);
         if (j > 0.0F) {
             float k = 0.6F;
             float l = j * 0.75F;
             int m = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
-            i = ARGB.lerp(l, i, m);
+            i = ARGB.srgbLerp(l, i, m);
         }
 
         float n = this.getThunderLevel(f);
@@ -810,14 +806,14 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             float o = 0.2F;
             float p = n * 0.75F;
             int q = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
-            i = ARGB.lerp(p, i, q);
+            i = ARGB.srgbLerp(p, i, q);
         }
 
         int r = this.getSkyFlashTime();
         if (r > 0) {
             float s = Math.min(r - f, 1.0F);
             s *= 0.45F;
-            i = ARGB.lerp(s, i, ARGB.color(204, 204, 255));
+            i = ARGB.srgbLerp(s, i, ARGB.color(204, 204, 255));
         }
 
         return i;
@@ -828,7 +824,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         float g = this.getRainLevel(f);
         if (g > 0.0F) {
             int j = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
-            i = ARGB.lerp(g * 0.95F, i, j);
+            i = ARGB.srgbLerp(g * 0.95F, i, j);
         }
 
         float h = this.getTimeOfDay(f);
@@ -838,7 +834,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         float l = this.getThunderLevel(f);
         if (l > 0.0F) {
             int m = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
-            i = ARGB.lerp(l * 0.95F, i, m);
+            i = ARGB.srgbLerp(l * 0.95F, i, m);
         }
 
         return ARGB.color(0.8F, i);

@@ -43,6 +43,7 @@ import java.util.Base64;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -141,12 +142,15 @@ public class ExtraCodecs {
 
         return floatList;
     });
+    private static final String HEX_COLOR_PREFIX = "#";
     public static final Codec<Integer> RGB_COLOR_CODEC = Codec.withAlternative(
         Codec.INT, VECTOR3F, vector3fc -> ARGB.colorFromFloat(1.0F, vector3fc.x(), vector3fc.y(), vector3fc.z())
     );
     public static final Codec<Integer> ARGB_COLOR_CODEC = Codec.withAlternative(
         Codec.INT, VECTOR4F, vector4fc -> ARGB.colorFromFloat(vector4fc.w(), vector4fc.x(), vector4fc.y(), vector4fc.z())
     );
+    public static final Codec<Integer> STRING_RGB_COLOR = Codec.withAlternative(hexColor(6).xmap(ARGB::opaque, ARGB::transparent), RGB_COLOR_CODEC);
+    public static final Codec<Integer> STRING_ARGB_COLOR = Codec.withAlternative(hexColor(8), ARGB_COLOR_CODEC);
     public static final Codec<Integer> UNSIGNED_BYTE = Codec.BYTE
         .flatComapMap(
             UnsignedBytes::toInt,
@@ -252,6 +256,27 @@ public class ExtraCodecs {
 
     public static <T> Codec<T> converter(DynamicOps<T> dynamicOps) {
         return Codec.PASSTHROUGH.xmap(dynamic -> dynamic.convert(dynamicOps).getValue(), object -> new Dynamic<>(dynamicOps, (T)object));
+    }
+
+    private static Codec<Integer> hexColor(int i) {
+        long l = (1L << i * 4) - 1L;
+        return Codec.STRING.comapFlatMap(string -> {
+            if (!string.startsWith("#")) {
+                return DataResult.error(() -> "Hex color must begin with #");
+            }
+
+            int j = string.length() - "#".length();
+            if (j != i) {
+                return DataResult.error(() -> "Hex color is wrong size, expected " + i + " digits but got " + j);
+            }
+
+            try {
+                long m = HexFormat.fromHexDigitsToLong(string, "#".length(), string.length());
+                return m >= 0L && m <= l ? DataResult.success((int)m) : DataResult.error(() -> "Color value out of range: " + string);
+            } catch (NumberFormatException numberFormatException) {
+                return DataResult.error(() -> "Invalid color value: " + string);
+            }
+        }, integer -> "#" + HexFormat.of().toHexDigits(integer.intValue(), i));
     }
 
     public static <P, I> Codec<I> intervalCodec(

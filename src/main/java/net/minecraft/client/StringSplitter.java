@@ -16,7 +16,6 @@ import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.StringDecomposer;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
-import org.apache.commons.lang3.mutable.MutableObject;
 
 @Environment(EnvType.CLIENT)
 public class StringSplitter {
@@ -80,40 +79,6 @@ public class StringSplitter {
             return true;
         });
         return string.substring(mutableInt.intValue());
-    }
-
-    public int formattedIndexByWidth(String string, int i, Style style) {
-        StringSplitter.WidthLimitedCharSink widthLimitedCharSink = new StringSplitter.WidthLimitedCharSink(i);
-        StringDecomposer.iterateFormatted(string, style, widthLimitedCharSink);
-        return widthLimitedCharSink.getPosition();
-    }
-
-    @Nullable
-    public Style componentStyleAtWidth(FormattedText formattedText, int i) {
-        StringSplitter.WidthLimitedCharSink widthLimitedCharSink = new StringSplitter.WidthLimitedCharSink(i);
-        return formattedText.<Style>visit(
-                (style, string) -> StringDecomposer.iterateFormatted(string, style, widthLimitedCharSink) ? Optional.empty() : Optional.of(style), Style.EMPTY
-            )
-            .orElse(null);
-    }
-
-    @Nullable
-    public Style componentStyleAtWidth(FormattedCharSequence formattedCharSequence, int i) {
-        StringSplitter.WidthLimitedCharSink widthLimitedCharSink = new StringSplitter.WidthLimitedCharSink(i);
-        MutableObject<Style> mutableObject = new MutableObject<>();
-        formattedCharSequence.accept((ix, style, j) -> {
-            if (!widthLimitedCharSink.accept(ix, style, j)) {
-                mutableObject.setValue(style);
-                return false;
-            } else {
-                return true;
-            }
-        });
-        return mutableObject.getValue();
-    }
-
-    public String formattedHeadByWidth(String string, int i, Style style) {
-        return string.substring(0, this.formattedIndexByWidth(string, i, style));
     }
 
     public FormattedText headByWidth(FormattedText formattedText, int i, Style style) {
@@ -220,17 +185,6 @@ public class StringSplitter {
     public List<FormattedText> splitLines(FormattedText formattedText, int i, Style style) {
         List<FormattedText> list = Lists.newArrayList();
         this.splitLines(formattedText, i, style, (formattedTextx, boolean_) -> list.add(formattedTextx));
-        return list;
-    }
-
-    public List<FormattedText> splitLines(FormattedText formattedText, int i, Style style, FormattedText formattedText2) {
-        List<FormattedText> list = Lists.newArrayList();
-        this.splitLines(
-            formattedText,
-            i,
-            style,
-            (formattedText2x, boolean_) -> list.add(boolean_ ? FormattedText.composite(formattedText2, formattedText2x) : formattedText2x)
-        );
         return list;
     }
 

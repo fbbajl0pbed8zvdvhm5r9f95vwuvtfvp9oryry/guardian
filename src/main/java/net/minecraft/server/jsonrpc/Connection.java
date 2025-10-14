@@ -226,7 +226,7 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
             throw new InvalidRequestJsonRpcException("Failed to parse method value: " + string);
         }
 
-        Optional<IncomingRpcMethod> optional = BuiltInRegistries.INCOMING_RPC_METHOD.getOptional(resourceLocation);
+        Optional<IncomingRpcMethod<?, ?>> optional = BuiltInRegistries.INCOMING_RPC_METHOD.getOptional(resourceLocation);
         if (optional.isEmpty()) {
             throw new MethodNotFoundJsonRpcException("Method not found: " + string);
         }

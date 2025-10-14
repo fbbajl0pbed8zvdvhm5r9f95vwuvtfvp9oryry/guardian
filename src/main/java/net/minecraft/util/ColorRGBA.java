@@ -1,31 +1,14 @@
 package net.minecraft.util;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import java.util.Locale;
+import java.util.HexFormat;
 
 public record ColorRGBA(int rgba) {
-    private static final String CUSTOM_COLOR_PREFIX = "#";
-    public static final Codec<ColorRGBA> CODEC = Codec.STRING.comapFlatMap(string -> {
-        if (!string.startsWith("#")) {
-            return DataResult.error(() -> "Not a color code: " + string);
-        }
-
-        try {
-            int i = (int)Long.parseLong(string.substring(1), 16);
-            return DataResult.success(new ColorRGBA(i));
-        } catch (NumberFormatException numberFormatException) {
-            return DataResult.error(() -> "Exception parsing color code: " + numberFormatException.getMessage());
-        }
-    }, ColorRGBA::formatValue);
-
-    private String formatValue() {
-        return String.format(Locale.ROOT, "#%08X", this.rgba);
-    }
+    public static final Codec<ColorRGBA> CODEC = ExtraCodecs.STRING_ARGB_COLOR.xmap(ColorRGBA::new, ColorRGBA::rgba);
 
     @Override
     public String toString() {
-        return this.formatValue();
+        return HexFormat.of().toHexDigits(this.rgba, 8);
     }
 }
 

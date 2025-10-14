@@ -1029,7 +1029,6 @@ public class Enchantments {
                         EquipmentSlotGroup.HAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.LUNGE_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.POST_PIERCING_ATTACK,
                     AllOf.entityEffects(

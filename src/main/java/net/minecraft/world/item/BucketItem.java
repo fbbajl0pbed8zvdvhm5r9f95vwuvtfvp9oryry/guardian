@@ -13,6 +13,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -120,7 +121,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                     && this.emptyContents(livingEntity, level, blockHitResult.getBlockPos().relative(blockHitResult.getDirection()), null);
             }
 
-            if (level.dimensionType().ultraWarm() && this.content.is(FluidTags.WATER)) {
+            if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, blockPos) && this.content.is(FluidTags.WATER)) {
                 int i = blockPos.getX();
                 int j = blockPos.getY();
                 int k = blockPos.getZ();

@@ -80,13 +80,14 @@ public class DialogBodyHandlers {
                     itemBody.showTooltip()
                 );
                 linearLayout.addChild(itemDisplayWidget);
-                FocusableTextWidget focusableTextWidget = FocusableTextWidget.builder(plainMessage.contents(), dialogScreen.getFont())
-                    .maxWidth(plainMessage.width())
-                    .alwaysShowBorder(false)
-                    .backgroundFill(FocusableTextWidget.BackgroundFill.NEVER)
-                    .build();
-                focusableTextWidget.configureStyleHandling(true, style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style));
-                linearLayout.addChild(focusableTextWidget);
+                linearLayout.addChild(
+                    FocusableTextWidget.builder(plainMessage.contents(), dialogScreen.getFont())
+                        .maxWidth(plainMessage.width())
+                        .alwaysShowBorder(false)
+                        .backgroundFill(FocusableTextWidget.BackgroundFill.NEVER)
+                        .build()
+                        .setComponentClickHandler(style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style))
+                );
                 return linearLayout;
             } else {
                 return new ItemDisplayWidget(
@@ -107,13 +108,13 @@ public class DialogBodyHandlers {
     @Environment(EnvType.CLIENT)
     static class PlainMessageHandler implements DialogBodyHandler<PlainMessage> {
         public LayoutElement createControls(DialogScreen<?> dialogScreen, PlainMessage plainMessage) {
-            FocusableTextWidget focusableTextWidget = FocusableTextWidget.builder(plainMessage.contents(), dialogScreen.getFont())
+            return FocusableTextWidget.builder(plainMessage.contents(), dialogScreen.getFont())
                 .maxWidth(plainMessage.width())
                 .alwaysShowBorder(false)
                 .backgroundFill(FocusableTextWidget.BackgroundFill.NEVER)
-                .build();
-            focusableTextWidget.configureStyleHandling(true, style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style)).setCentered(true);
-            return focusableTextWidget;
+                .build()
+                .setCentered(true)
+                .setComponentClickHandler(style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style));
         }
     }
 }

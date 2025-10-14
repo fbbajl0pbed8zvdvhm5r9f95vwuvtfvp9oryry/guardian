@@ -21,7 +21,6 @@ public class Checkbox extends AbstractButton {
     private static final ResourceLocation CHECKBOX_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox_selected");
     private static final ResourceLocation CHECKBOX_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox_highlighted");
     private static final ResourceLocation CHECKBOX_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox");
-    private static final int TEXT_COLOR = -2039584;
     private static final int SPACING = 4;
     private static final int BOX_PADDING = 8;
     private boolean selected;
@@ -31,7 +30,7 @@ public class Checkbox extends AbstractButton {
     Checkbox(int i, int j, int k, Component component, Font font, boolean bl, Checkbox.OnValueChange onValueChange) {
         super(i, j, 0, 0, component);
         this.width = this.getAdjustedWidth(k, component, font);
-        this.textWidget = new MultiLineTextWidget(component, font).setMaxWidth(this.width).setColor(-2039584);
+        this.textWidget = new MultiLineTextWidget(component, font).setMaxWidth(this.width);
         this.height = this.getAdjustedHeight(font);
         this.selected = bl;
         this.onValueChange = onValueChange;
@@ -86,7 +85,7 @@ public class Checkbox extends AbstractButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
         Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
         ResourceLocation resourceLocation;
@@ -101,7 +100,7 @@ public class Checkbox extends AbstractButton {
         int l = this.getX() + k + 4;
         int m = this.getY() + k / 2 - this.textWidget.getHeight() / 2;
         this.textWidget.setPosition(l, m);
-        this.textWidget.renderWidget(guiGraphics, i, j, f);
+        this.textWidget.visitLines(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.notClickable(this.isHovered())));
     }
 
     @Environment(EnvType.CLIENT)

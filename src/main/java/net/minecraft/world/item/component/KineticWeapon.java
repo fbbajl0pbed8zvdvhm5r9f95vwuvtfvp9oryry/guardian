@@ -25,6 +25,7 @@ public record KineticWeapon(
     float minReach,
     float maxReach,
     float hitboxMargin,
+    int contactCooldownTicks,
     int delayTicks,
     Optional<KineticWeapon.Condition> dismountConditions,
     Optional<KineticWeapon.Condition> knockbackConditions,
@@ -39,6 +40,7 @@ public record KineticWeapon(
                 ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("min_reach", 0.0F).forGetter(KineticWeapon::minReach),
                 ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("max_reach", 3.0F).forGetter(KineticWeapon::maxReach),
                 ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("hitbox_margin", 0.3F).forGetter(KineticWeapon::hitboxMargin),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("contact_cooldown_ticks", 10).forGetter(KineticWeapon::contactCooldownTicks),
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("delay_ticks", 0).forGetter(KineticWeapon::delayTicks),
                 KineticWeapon.Condition.CODEC.optionalFieldOf("dismount_conditions").forGetter(KineticWeapon::dismountConditions),
                 KineticWeapon.Condition.CODEC.optionalFieldOf("knockback_conditions").forGetter(KineticWeapon::knockbackConditions),
@@ -57,6 +59,8 @@ public record KineticWeapon(
         KineticWeapon::maxReach,
         ByteBufCodecs.FLOAT,
         KineticWeapon::hitboxMargin,
+        ByteBufCodecs.VAR_INT,
+        KineticWeapon::contactCooldownTicks,
         ByteBufCodecs.VAR_INT,
         KineticWeapon::delayTicks,
         KineticWeapon.Condition.STREAM_CODEC.apply(ByteBufCodecs::optional),
@@ -119,13 +123,18 @@ public record KineticWeapon(
                 livingEntity, g * this.minReach, g * this.maxReach, this.hitboxMargin, entityx -> PiercingWeapon.canHitEntity(livingEntity, entityx)
             )) {
                 Entity entity = entityHitResult.getEntity();
-                double e = vec3.dot(getMotion(entity));
-                double h = Math.max(0.0, d - e);
-                boolean bl2 = this.dismountConditions.isPresent() && this.dismountConditions.get().test(j, d, h, f);
-                boolean bl3 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().test(j, d, h, f);
-                boolean bl4 = this.damageConditions.isPresent() && this.damageConditions.get().test(j, d, h, f);
+                boolean bl2 = livingEntity.wasRecentlyStabbed(entity, this.contactCooldownTicks);
                 livingEntity.rememberStabbedEntity(entity);
-                bl |= livingEntity.stabAttack(equipmentSlot, entity, Mth.floor(h * this.damageMultiplier), bl4, bl3, bl2);
+                if (!bl2) {
+                    double e = vec3.dot(getMotion(entity));
+                    double h = Math.max(0.0, d - e);
+                    boolean bl3 = this.dismountConditions.isPresent() && this.dismountConditions.get().test(j, d, h, f);
+                    boolean bl4 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().test(j, d, h, f);
+                    boolean bl5 = this.damageConditions.isPresent() && this.damageConditions.get().test(j, d, h, f);
+                    if (bl3 || bl4 || bl5) {
+                        bl |= livingEntity.stabAttack(equipmentSlot, entity, Mth.floor(h * this.damageMultiplier), bl5, bl4, bl3);
+                    }
+                }
             }
 
             if (bl) {

@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributeProbe;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -47,7 +47,7 @@ public class Camera implements TrackedWaypoint.Camera {
     private float eyeHeight;
     private float eyeHeightOld;
     private float partialTickTime;
-    private final CubicSampler cubicBiomeSampler = new CubicSampler();
+    private final EnvironmentAttributeProbe attributeProbe = new EnvironmentAttributeProbe();
 
     public void setup(Level level, Entity entity, boolean bl, boolean bl2, float f) {
         this.initialized = true;
@@ -99,19 +99,14 @@ public class Camera implements TrackedWaypoint.Camera {
             this.setRotation(direction != null ? direction.toYRot() - 180.0F : 0.0F, 0.0F);
             this.move(0.0F, 0.3F, 0.0F);
         }
-
-        this.cubicBiomeSampler.update(entity.level().getBiomeManager(), this.position);
     }
 
     public void tick() {
         if (this.entity != null) {
             this.eyeHeightOld = this.eyeHeight;
             this.eyeHeight = this.eyeHeight + (this.entity.getEyeHeight() - this.eyeHeight) * 0.5F;
+            this.attributeProbe.tick(this.level, this.position);
         }
-    }
-
-    public CubicSampler cubicBiomeSampler() {
-        return this.cubicBiomeSampler;
     }
 
     private float getMaxZoom(float f) {
@@ -196,6 +191,10 @@ public class Camera implements TrackedWaypoint.Camera {
         return this.detached;
     }
 
+    public EnvironmentAttributeProbe attributeProbe() {
+        return this.attributeProbe;
+    }
+
     public Camera.NearPlane getNearPlane() {
         Minecraft minecraft = Minecraft.getInstance();
         double d = (double)minecraft.getWindow().getWidth() / minecraft.getWindow().getHeight();
@@ -255,6 +254,7 @@ public class Camera implements TrackedWaypoint.Camera {
     public void reset() {
         this.level = null;
         this.entity = null;
+        this.attributeProbe.reset();
         this.initialized = false;
     }
 

@@ -88,6 +88,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -473,6 +474,9 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         if (this.vehicle != null) {
             this.vehicle.onPassengerTurned(this);
         }
+    }
+
+    public void updateDataBeforeSync() {
     }
 
     public void tick() {
@@ -1462,18 +1466,18 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     }
 
     public boolean isInClouds() {
-        Optional<Integer> optional = this.level.dimensionType().cloudHeight();
-        if (optional.isEmpty()) {
+        float f = this.level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_OPACITY, this.position());
+        if (f < 1.0E-5F) {
             return false;
         }
 
-        int i = optional.get();
-        if (this.getY() + this.getBbHeight() < i) {
+        float g = this.level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, this.position());
+        if (this.getY() + this.getBbHeight() < g) {
             return false;
         }
 
-        int j = i + 4;
-        return this.getY() <= j;
+        float h = g + 4.0F;
+        return this.getY() <= h;
     }
 
     public void updateSwimming() {
@@ -1489,7 +1493,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     protected boolean updateInWaterStateAndDoFluidPushing() {
         this.fluidHeight.clear();
         this.updateInWaterStateAndDoWaterCurrentPushing();
-        double d = this.level().dimensionType().ultraWarm() ? 0.007 : 0.0023333333333333335;
+        double d = this.level.environmentAttributes().getDimensionValue(EnvironmentAttributes.FAST_LAVA) ? 0.007 : 0.0023333333333333335;
         boolean bl = this.updateFluidHeightAndDoFluidPushing(FluidTags.LAVA, d);
         return this.isInWater() || bl;
     }

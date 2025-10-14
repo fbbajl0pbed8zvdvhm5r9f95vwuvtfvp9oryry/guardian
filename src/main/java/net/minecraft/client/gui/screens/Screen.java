@@ -41,7 +41,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
@@ -249,24 +248,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected void insertText(String string, boolean bl) {
-    }
-
-    public boolean handleComponentClicked(Style style) {
-        ClickEvent clickEvent = style.getClickEvent();
-        if (this.minecraft.hasShiftDown()) {
-            if (style.getInsertion() != null) {
-                this.insertText(style.getInsertion(), false);
-            }
-        } else if (clickEvent != null) {
-            this.handleClickEvent(this.minecraft, clickEvent);
-            return true;
-        }
-
-        return false;
-    }
-
-    protected void handleClickEvent(Minecraft minecraft, ClickEvent clickEvent) {
-        defaultHandleGameClickEvent(clickEvent, minecraft, this);
     }
 
     protected static void defaultHandleGameClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {

@@ -524,7 +524,7 @@ public class RenderPipelines {
         RenderPipeline.builder(CLOUDS_SNIPPET).withLocation("pipeline/flat_clouds").withCull(false).build()
     );
     public static final RenderPipeline CLOUDS = register(RenderPipeline.builder(CLOUDS_SNIPPET).withLocation("pipeline/clouds").build());
-    public static final RenderPipeline LINES = register(RenderPipeline.builder(LINES_SNIPPET).withLocation("pipeline/lines").build());
+    public static final RenderPipeline LINES = register(RenderPipeline.builder(LINES_SNIPPET).withDepthWrite(false).withLocation("pipeline/lines").build());
     public static final RenderPipeline SECONDARY_BLOCK_OUTLINE = register(
         RenderPipeline.builder(LINES_SNIPPET).withLocation("pipeline/secondary_block_outline").withDepthWrite(false).build()
     );

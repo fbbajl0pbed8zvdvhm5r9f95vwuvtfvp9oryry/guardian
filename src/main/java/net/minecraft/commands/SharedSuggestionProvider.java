@@ -100,8 +100,7 @@ public interface SharedSuggestionProvider extends PermissionSetSupplier {
                 if (matchesSubStr(string, string2)) {
                     consumer.accept(object);
                 }
-            } else if (matchesSubStr(string, resourceLocation.getNamespace())
-                || resourceLocation.getNamespace().equals("minecraft") && matchesSubStr(string, resourceLocation.getPath())) {
+            } else if (matchesSubStr(string, resourceLocation.getNamespace()) || matchesSubStr(string, resourceLocation.getPath())) {
                 consumer.accept(object);
             }
         }

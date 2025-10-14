@@ -30,7 +30,6 @@ import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
 import javax.annotation.Nullable;
@@ -87,6 +86,7 @@ import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.TickRateManager;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -539,11 +539,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.addParticlesPass(frameGraphBuilder, gpuBufferSlice);
         CloudStatus cloudStatus = this.minecraft.options.getCloudsType();
         if (cloudStatus != CloudStatus.OFF) {
-            Optional<Integer> optional = this.level.dimensionType().cloudHeight();
-            if (optional.isPresent()) {
-                float g = (float)this.level.getGameTime() + f;
+            float g = camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_OPACITY, f);
+            if (g > 0.0F) {
+                float h = (float)this.level.getGameTime() + f;
                 int k = this.level.getCloudColor(f);
-                this.addCloudsPass(frameGraphBuilder, cloudStatus, this.levelRenderState.cameraRenderState.pos, g, k, optional.get().intValue() + 0.33F);
+                float l = camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_HEIGHT, f);
+                this.addCloudsPass(frameGraphBuilder, cloudStatus, this.levelRenderState.cameraRenderState.pos, h, ARGB.color(g, k), l);
             }
         }
 
@@ -755,18 +756,21 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             DrawableGizmoPrimitives drawableGizmoPrimitives = new DrawableGizmoPrimitives();
             DrawableGizmoPrimitives drawableGizmoPrimitives2 = new DrawableGizmoPrimitives();
             boolean bl = false;
-            this.collectedGizmos.addGizmos(this.minecraft.getPerTickGizmos());
+            this.collectedGizmos.addTemporaryGizmos(this.minecraft.getPerTickGizmos());
             IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
             if (integratedServer != null) {
-                this.collectedGizmos.addGizmos(integratedServer.getPerTickGizmos());
+                this.collectedGizmos.addTemporaryGizmos(integratedServer.getPerTickGizmos());
             }
 
+            long l = Util.getMillis();
+
             for (SimpleGizmoCollector.GizmoInstance gizmoInstance : this.collectedGizmos.drainGizmos()) {
+                float f = gizmoInstance.getAlphaMultiplier(l);
                 if (gizmoInstance.isAlwaysOnTop()) {
                     bl = true;
-                    gizmoInstance.gizmo().emit(drawableGizmoPrimitives2);
+                    gizmoInstance.gizmo().emit(drawableGizmoPrimitives2, f);
                 } else {
-                    gizmoInstance.gizmo().emit(drawableGizmoPrimitives);
+                    gizmoInstance.gizmo().emit(drawableGizmoPrimitives, f);
                 }
             }
 
@@ -985,7 +989,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
 
                 VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderType.lines());
-                int i = blockOutlineRenderState.highContrast() ? -11010079 : ARGB.color(102, -16777216);
+                int i = blockOutlineRenderState.highContrast() ? -11010079 : ARGB.black(102);
                 this.renderHitOutline(
                     poseStack, vertexConsumer2, vec3.x, vec3.y, vec3.z, blockOutlineRenderState, i, this.minecraft.getWindow().getAppropriateLineWidth()
                 );

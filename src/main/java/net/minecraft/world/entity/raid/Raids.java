@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.level.ChunkPos;
@@ -117,8 +118,7 @@ public class Raids extends SavedData {
             return null;
         }
 
-        DimensionType dimensionType = serverLevel.dimensionType();
-        if (!dimensionType.hasRaids()) {
+        if (!serverLevel.environmentAttributes().getValue(EnvironmentAttributes.CAN_START_RAID, blockPos)) {
             return null;
         }
 

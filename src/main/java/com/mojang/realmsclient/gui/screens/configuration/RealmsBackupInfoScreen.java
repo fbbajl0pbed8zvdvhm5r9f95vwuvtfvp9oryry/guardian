@@ -1,6 +1,7 @@
 package com.mojang.realmsclient.gui.screens.configuration;
 
 import com.mojang.realmsclient.dto.Backup;
+import com.mojang.realmsclient.dto.RealmsServer;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -56,8 +57,10 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         String string3 = string.toLowerCase(Locale.ROOT);
         if (string3.contains("game") && string3.contains("mode")) {
             return this.gameModeMetadata(string2);
+        } else if (string3.contains("game") && string3.contains("difficulty")) {
+            return this.gameDifficultyMetadata(string2);
         } else {
-            return string3.contains("game") && string3.contains("difficulty") ? this.gameDifficultyMetadata(string2) : Component.literal(string2);
+            return string.equals("world_type") ? this.parseWorldType(string2) : Component.literal(string2);
         }
     }
 
@@ -74,6 +77,14 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
             return RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(string)).getShortDisplayName();
         } catch (Exception exception) {
             return UNKNOWN;
+        }
+    }
+
+    private Component parseWorldType(String string) {
+        try {
+            return RealmsServer.WorldType.valueOf(string.toUpperCase(Locale.ROOT)).getDisplayName();
+        } catch (Exception exception) {
+            return RealmsServer.WorldType.UNKNOWN.getDisplayName();
         }
     }
 
@@ -110,22 +121,20 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         private static final Component UNDEFINED = Component.translatable("mco.backup.entry.undefined");
         private final String key;
         private final String value;
+        private final Component keyComponent;
+        private final Component valueComponent;
 
         public BackupInfoListEntry(final String string, final String string2) {
             this.key = string;
             this.value = string2;
+            this.keyComponent = this.translateKey(string);
+            this.valueComponent = RealmsBackupInfoScreen.this.checkForSpecificMetadata(string, string2);
         }
 
         @Override
         public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.translateKey(this.key), this.getContentX(), this.getContentY(), -6250336);
-            guiGraphics.drawString(
-                RealmsBackupInfoScreen.this.font,
-                RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value),
-                this.getContentX(),
-                this.getContentY() + 12,
-                -1
-            );
+            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.keyComponent, this.getContentX(), this.getContentY(), -6250336);
+            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.valueComponent, this.getContentX(), this.getContentY() + 12, -1);
         }
 
         private Component translateKey(String string) {

@@ -68,9 +68,7 @@ public class AdvancementWidget {
         int k = 29 + i + j;
         this.description = Language.getInstance()
             .getVisualOrder(
-                this.findOptimalLines(
-                    ComponentUtils.mergeStyles(displayInfo.getDescription().copy(), Style.EMPTY.withColor(displayInfo.getType().getChatColor())), k
-                )
+                this.findOptimalLines(ComponentUtils.mergeStyles(displayInfo.getDescription(), Style.EMPTY.withColor(displayInfo.getType().getChatColor())), k)
             );
 
         for (FormattedCharSequence formattedCharSequence : this.description) {

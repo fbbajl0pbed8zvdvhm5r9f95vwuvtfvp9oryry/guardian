@@ -21,8 +21,6 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class PlayerGlyphProvider {
-    private static final float WIDTH = 8.0F;
-    private static final float HEIGHT = 8.0F;
     static final GlyphInfo GLYPH_INFO = GlyphInfo.simple(8.0F);
     final PlayerSkinRenderCache playerSkinRenderCache;
     private final LoadingCache<FontDescription.PlayerSprite, GlyphSource> wrapperCache = CacheBuilder.newBuilder()
@@ -38,8 +36,8 @@ public class PlayerGlyphProvider {
                     }
 
                     @Override
-                    public TextRenderable createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
-                        return new PlayerGlyphProvider.Instance(supplier, bl, f, g, i, j, k);
+                    public TextRenderable.Styled createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
+                        return new PlayerGlyphProvider.Instance(supplier, bl, f, g, i, j, k, style);
                     }
                 });
             }
@@ -54,7 +52,7 @@ public class PlayerGlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    record Instance(Supplier<PlayerSkinRenderCache.RenderInfo> skin, boolean hat, float x, float y, int color, int shadowColor, float shadowOffset)
+    record Instance(Supplier<PlayerSkinRenderCache.RenderInfo> skin, boolean hat, float x, float y, int color, int shadowColor, float shadowOffset, Style style)
         implements PlainTextRenderable {
         @Override
         public void renderSprite(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, float f, float g, float h, int j) {
@@ -108,26 +106,6 @@ public class PlayerGlyphProvider {
         @Override
         public GpuTextureView textureView() {
             return this.skin.get().textureView();
-        }
-
-        @Override
-        public float left() {
-            return 0.0F;
-        }
-
-        @Override
-        public float right() {
-            return 8.0F;
-        }
-
-        @Override
-        public float top() {
-            return -1.0F;
-        }
-
-        @Override
-        public float bottom() {
-            return 7.0F;
         }
     }
 }

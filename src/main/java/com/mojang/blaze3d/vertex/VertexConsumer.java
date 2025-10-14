@@ -7,8 +7,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.util.ARGB;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -103,8 +104,8 @@ public interface VertexConsumer {
         }
     }
 
-    default VertexConsumer addVertex(Vector3f vector3f) {
-        return this.addVertex(vector3f.x(), vector3f.y(), vector3f.z());
+    default VertexConsumer addVertex(Vector3fc vector3fc) {
+        return this.addVertex(vector3fc.x(), vector3fc.y(), vector3fc.z());
     }
 
     default VertexConsumer addVertex(PoseStack.Pose pose, Vector3f vector3f) {
@@ -115,13 +116,13 @@ public interface VertexConsumer {
         return this.addVertex(pose.pose(), f, g, h);
     }
 
-    default VertexConsumer addVertex(Matrix4f matrix4f, float f, float g, float h) {
-        Vector3f vector3f = matrix4f.transformPosition(f, g, h, new Vector3f());
+    default VertexConsumer addVertex(Matrix4fc matrix4fc, float f, float g, float h) {
+        Vector3f vector3f = matrix4fc.transformPosition(f, g, h, new Vector3f());
         return this.addVertex(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
-    default VertexConsumer addVertexWith2DPose(Matrix3x2f matrix3x2f, float f, float g) {
-        Vector2f vector2f = matrix3x2f.transformPosition(f, g, new Vector2f());
+    default VertexConsumer addVertexWith2DPose(Matrix3x2fc matrix3x2fc, float f, float g) {
+        Vector2f vector2f = matrix3x2fc.transformPosition(f, g, new Vector2f());
         return this.addVertex(vector2f.x(), vector2f.y(), 0.0F);
     }
 

@@ -2,8 +2,8 @@ package net.minecraft.client.gui.components;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -12,6 +12,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class StringWidget extends AbstractStringWidget {
+    private static final int TEXT_MARGIN = 2;
     private int maxWidth = 0;
     private int cachedWidth = 0;
     private boolean cachedWidthDirty = true;
@@ -28,11 +29,6 @@ public class StringWidget extends AbstractStringWidget {
     public StringWidget(int i, int j, int k, int l, Component component, Font font) {
         super(i, j, k, l, component, font);
         this.active = false;
-    }
-
-    public StringWidget setColor(int i) {
-        super.setColor(i);
-        return this;
     }
 
     @Override
@@ -66,24 +62,24 @@ public class StringWidget extends AbstractStringWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void visitLines(ActiveTextCollector activeTextCollector) {
         Component component = this.getMessage();
         Font font = this.getFont();
-        int k = this.maxWidth > 0 ? this.maxWidth : this.getWidth();
-        int l = font.width(component);
-        int m = this.getX();
-        int n = this.getY() + (this.getHeight() - 9) / 2;
-        boolean bl = l > k;
+        int i = this.maxWidth > 0 ? this.maxWidth : this.getWidth();
+        int j = font.width(component);
+        int k = this.getX();
+        int l = this.getY() + (this.getHeight() - 9) / 2;
+        boolean bl = j > i;
         if (bl) {
             switch (this.textOverflow) {
                 case CLAMPED:
-                    guiGraphics.drawString(font, clipText(component, this.getFont(), k), m, n, this.getColor());
+                    activeTextCollector.accept(k, l, clipText(component, font, i));
                     break;
                 case SCROLLING:
-                    this.renderScrollingString(guiGraphics, font, 2, this.getColor());
+                    this.renderScrollingStringOverContents(activeTextCollector, component, 2);
             }
         } else {
-            guiGraphics.drawString(font, component.getVisualOrderText(), m, n, this.getColor());
+            activeTextCollector.accept(k, l, component.getVisualOrderText());
         }
     }
 

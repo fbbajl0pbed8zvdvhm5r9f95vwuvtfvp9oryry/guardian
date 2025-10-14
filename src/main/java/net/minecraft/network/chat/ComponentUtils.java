@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -20,6 +21,7 @@ public class ComponentUtils {
     public static final Component DEFAULT_SEPARATOR = Component.literal(", ").withStyle(ChatFormatting.GRAY);
     public static final Component DEFAULT_NO_STYLE_SEPARATOR = Component.literal(", ");
 
+    @CheckReturnValue
     public static MutableComponent mergeStyles(MutableComponent mutableComponent, Style style) {
         if (style.isEmpty()) {
             return mutableComponent;
@@ -29,6 +31,20 @@ public class ComponentUtils {
                 return mutableComponent.setStyle(style);
             } else {
                 return style2.equals(style) ? mutableComponent : mutableComponent.setStyle(style2.applyTo(style));
+            }
+        }
+    }
+
+    @CheckReturnValue
+    public static Component mergeStyles(Component component, Style style) {
+        if (style.isEmpty()) {
+            return component;
+        } else {
+            Style style2 = component.getStyle();
+            if (style2.isEmpty()) {
+                return component.copy().setStyle(style);
+            } else {
+                return style2.equals(style) ? component : component.copy().setStyle(style2.applyTo(style));
             }
         }
     }

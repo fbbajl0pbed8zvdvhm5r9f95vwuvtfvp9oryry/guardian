@@ -141,6 +141,7 @@ import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.TagKey;
@@ -149,6 +150,8 @@ import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 public class Commands {
@@ -161,6 +164,8 @@ public class Commands {
     public static final PermissionCheck LEVEL_ADMINS = new PermissionCheck.Require(Permissions.COMMANDS_ADMIN);
     public static final PermissionCheck LEVEL_OWNERS = new PermissionCheck.Require(Permissions.COMMANDS_OWNER);
     private static final ClientboundCommandsPacket.NodeInspector<CommandSourceStack> COMMAND_NODE_INSPECTOR = new ClientboundCommandsPacket.NodeInspector<CommandSourceStack>() {
+        private final CommandSourceStack noPermissionSource = Commands.createCompilationContext(PermissionSet.NO_PERMISSIONS);
+
         @Nullable
         @Override
         public ResourceLocation suggestionId(ArgumentCommandNode<CommandSourceStack, ?> argumentCommandNode) {
@@ -175,9 +180,8 @@ public class Commands {
 
         @Override
         public boolean isRestricted(CommandNode<CommandSourceStack> commandNode) {
-            return commandNode.getRequirement() instanceof PermissionProviderCheck(PermissionCheck permissionCheck)
-                ? permissionCheck != PermissionCheck.AlwaysPass.INSTANCE
-                : true;
+            Predicate<CommandSourceStack> predicate = commandNode.getRequirement();
+            return !predicate.test(this.noPermissionSource);
         }
     };
     private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
@@ -542,6 +546,10 @@ public class Commands {
 
     public static <T extends PermissionSetSupplier> PermissionProviderCheck<T> hasPermission(PermissionCheck permissionCheck) {
         return new PermissionProviderCheck<>(permissionCheck);
+    }
+
+    public static CommandSourceStack createCompilationContext(PermissionSet permissionSet) {
+        return new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, permissionSet, "", CommonComponents.EMPTY, null, null);
     }
 
     public enum CommandSelection {

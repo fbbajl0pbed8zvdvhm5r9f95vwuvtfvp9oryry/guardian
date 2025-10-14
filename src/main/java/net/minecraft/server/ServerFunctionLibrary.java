@@ -15,12 +15,11 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
-import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -29,8 +28,6 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.tags.TagLoader;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 public class ServerFunctionLibrary implements PreparableReloadListener {
@@ -79,26 +76,22 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>>> completableFuture2 = CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(
                 () -> LISTER.listMatchingResources(resourceManager), executor
             )
-            .thenCompose(
-                map -> {
-                    Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map2 = Maps.newHashMap();
-                    CommandSourceStack commandSourceStack = new CommandSourceStack(
-                        CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationPermissions, "", CommonComponents.EMPTY, null, null
-                    );
+            .thenCompose(map -> {
+                Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map2 = Maps.newHashMap();
+                CommandSourceStack commandSourceStack = Commands.createCompilationContext(this.functionCompilationPermissions);
 
-                    for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {
-                        ResourceLocation resourceLocation = entry.getKey();
-                        ResourceLocation resourceLocation2 = LISTER.fileToId(resourceLocation);
-                        map2.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
-                            List<String> list = readLines(entry.getValue());
-                            return CommandFunction.fromLines(resourceLocation2, this.dispatcher, commandSourceStack, list);
-                        }, executor));
-                    }
-
-                    CompletableFuture<?>[] completableFutures = map2.values().toArray(new CompletableFuture[0]);
-                    return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> map2);
+                for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {
+                    ResourceLocation resourceLocation = entry.getKey();
+                    ResourceLocation resourceLocation2 = LISTER.fileToId(resourceLocation);
+                    map2.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
+                        List<String> list = readLines(entry.getValue());
+                        return CommandFunction.fromLines(resourceLocation2, this.dispatcher, commandSourceStack, list);
+                    }, executor));
                 }
-            );
+
+                CompletableFuture<?>[] completableFutures = map2.values().toArray(new CompletableFuture[0]);
+                return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> map2);
+            });
         return completableFuture.thenCombine(completableFuture2, Pair::of)
             .thenCompose(preparationBarrier::wait)
             .thenAcceptAsync(

@@ -12,6 +12,6 @@ public interface BakedGlyph {
     GlyphInfo info();
 
     @Nullable
-    TextRenderable createGlyph(float f, float g, int i, int j, Style style, float h, float k);
+    TextRenderable.Styled createGlyph(float f, float g, int i, int j, Style style, float h, float k);
 }
 
