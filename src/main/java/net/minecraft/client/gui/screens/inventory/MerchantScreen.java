@@ -288,7 +288,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     }
 
     @Environment(EnvType.CLIENT)
-    class TradeOfferButton extends Button {
+    class TradeOfferButton extends Button.Plain {
         final int index;
 
         public TradeOfferButton(final int i, final int j, final int k, final Button.OnPress onPress) {

@@ -45,8 +45,6 @@ public abstract class DimensionSpecialEffects {
 
     public abstract Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f);
 
-    public abstract boolean isFoggyAt(int i, int j);
-
     public DimensionSpecialEffects.SkyType skyType() {
         return this.skyType;
     }
@@ -67,12 +65,7 @@ public abstract class DimensionSpecialEffects {
 
         @Override
         public Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f) {
-            return vec3.scale(0.15F);
-        }
-
-        @Override
-        public boolean isFoggyAt(int i, int j) {
-            return false;
+            return vec3;
         }
     }
 
@@ -85,11 +78,6 @@ public abstract class DimensionSpecialEffects {
         @Override
         public Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f) {
             return vec3;
-        }
-
-        @Override
-        public boolean isFoggyAt(int i, int j) {
-            return true;
         }
     }
 
@@ -118,11 +106,6 @@ public abstract class DimensionSpecialEffects {
         @Override
         public Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f) {
             return vec3.multiply(f * 0.94F + 0.06F, f * 0.94F + 0.06F, f * 0.91F + 0.09F);
-        }
-
-        @Override
-        public boolean isFoggyAt(int i, int j) {
-            return false;
         }
     }
 

@@ -1,0 +1,98 @@
+package net.minecraft.world.attribute.modifier;
+
+import com.mojang.serialization.Codec;
+import java.util.Map;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+
+public interface AttributeModifier<Subject, Argument> {
+    Map<AttributeModifier.OperationId, AttributeModifier<Boolean, ?>> BOOLEAN_LIBRARY = Map.of(
+        AttributeModifier.OperationId.AND,
+        BooleanModifier.AND,
+        AttributeModifier.OperationId.NAND,
+        BooleanModifier.NAND,
+        AttributeModifier.OperationId.OR,
+        BooleanModifier.OR,
+        AttributeModifier.OperationId.NOR,
+        BooleanModifier.NOR,
+        AttributeModifier.OperationId.XOR,
+        BooleanModifier.XOR,
+        AttributeModifier.OperationId.XNOR,
+        BooleanModifier.XNOR
+    );
+    Map<AttributeModifier.OperationId, AttributeModifier<Float, ?>> FLOAT_LIBRARY = Map.of(
+        AttributeModifier.OperationId.ALPHA_BLEND,
+        FloatModifier.ALPHA_BLEND,
+        AttributeModifier.OperationId.ADD,
+        FloatModifier.ADD,
+        AttributeModifier.OperationId.SUBTRACT,
+        FloatModifier.SUBTRACT,
+        AttributeModifier.OperationId.MULTIPLY,
+        FloatModifier.MULTIPLY,
+        AttributeModifier.OperationId.MINIMUM,
+        FloatModifier.MINIMUM,
+        AttributeModifier.OperationId.MAXIMUM,
+        FloatModifier.MAXIMUM
+    );
+    Map<AttributeModifier.OperationId, AttributeModifier<Integer, ?>> COLOR_LIBRARY = Map.of(
+        AttributeModifier.OperationId.ALPHA_BLEND,
+        ColorModifier.ALPHA_BLEND,
+        AttributeModifier.OperationId.ADD,
+        ColorModifier.ADD,
+        AttributeModifier.OperationId.SUBTRACT,
+        ColorModifier.SUBTRACT,
+        AttributeModifier.OperationId.MULTIPLY,
+        ColorModifier.MULTIPLY
+    );
+
+    static <Value> AttributeModifier<Value, Value> override() {
+        return AttributeModifier.OverrideModifier.INSTANCE;
+    }
+
+    Subject apply(Subject object, Argument object2);
+
+    Codec<Argument> argumentCodec(EnvironmentAttribute<Subject> environmentAttribute);
+
+    enum OperationId implements StringRepresentable {
+        OVERRIDE("override"),
+        ALPHA_BLEND("alpha_blend"),
+        ADD("add"),
+        SUBTRACT("subtract"),
+        MULTIPLY("multiply"),
+        MINIMUM("minimum"),
+        MAXIMUM("maximum"),
+        AND("and"),
+        NAND("nand"),
+        OR("or"),
+        NOR("nor"),
+        XOR("xor"),
+        XNOR("xnor");
+
+        public static final Codec<AttributeModifier.OperationId> CODEC = StringRepresentable.fromEnum(AttributeModifier.OperationId::values);
+        private final String name;
+
+        OperationId(final String string) {
+            this.name = string;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
+    record OverrideModifier<Value>() implements AttributeModifier<Value, Value> {
+        static final AttributeModifier.OverrideModifier<?> INSTANCE = new AttributeModifier.OverrideModifier();
+
+        @Override
+        public Value apply(Value object, Value object2) {
+            return object2;
+        }
+
+        @Override
+        public Codec<Value> argumentCodec(EnvironmentAttribute<Value> environmentAttribute) {
+            return environmentAttribute.valueCodec();
+        }
+    }
+}
+

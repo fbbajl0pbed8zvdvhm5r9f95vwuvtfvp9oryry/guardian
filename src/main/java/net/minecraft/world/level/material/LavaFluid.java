@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.InsideBlockEffectType;
@@ -151,7 +152,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     public int getSlopeFindDistance(LevelReader levelReader) {
-        return levelReader.dimensionType().ultraWarm() ? 4 : 2;
+        return isFastLava(levelReader) ? 4 : 2;
     }
 
     @Override
@@ -166,7 +167,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     public int getDropOff(LevelReader levelReader) {
-        return levelReader.dimensionType().ultraWarm() ? 1 : 2;
+        return isFastLava(levelReader) ? 1 : 2;
     }
 
     @Override
@@ -176,7 +177,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     public int getTickDelay(LevelReader levelReader) {
-        return levelReader.dimensionType().ultraWarm() ? 10 : 30;
+        return isFastLava(levelReader) ? 10 : 30;
     }
 
     @Override
@@ -233,6 +234,10 @@ public abstract class LavaFluid extends FlowingFluid {
     @Override
     public Optional<SoundEvent> getPickupSound() {
         return Optional.of(SoundEvents.BUCKET_FILL_LAVA);
+    }
+
+    private static boolean isFastLava(LevelReader levelReader) {
+        return levelReader.environmentAttributes().getDimensionValue(EnvironmentAttributes.FAST_LAVA);
     }
 
     public static class Flowing extends LavaFluid {

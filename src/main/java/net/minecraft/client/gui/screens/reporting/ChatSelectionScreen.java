@@ -12,7 +12,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Optionull;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -98,6 +100,7 @@ public class ChatSelectionScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
+        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, -1);
         AbuseReportLimits abuseReportLimits = this.reportingContext.sender().reportLimits();
         int k = this.report.reportedMessages().size();
@@ -105,7 +108,7 @@ public class ChatSelectionScreen extends Screen {
         Component component = Component.translatable("gui.chatSelection.selected", k, l);
         guiGraphics.drawCenteredString(this.font, component, this.width / 2, 26, -1);
         int m = this.chatSelectionList.getFooterTop();
-        this.contextInfoLabel.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, m, 9, true, -1);
+        this.contextInfoLabel.visitLines(TextAlignment.CENTER, this.width / 2, m, 9, activeTextCollector);
     }
 
     @Override

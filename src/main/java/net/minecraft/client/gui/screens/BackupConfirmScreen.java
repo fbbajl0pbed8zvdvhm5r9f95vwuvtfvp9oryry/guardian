@@ -2,7 +2,9 @@ package net.minecraft.client.gui.screens;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -43,7 +45,9 @@ public class BackupConfirmScreen extends Screen {
         super.init();
         this.message = MultiLineLabel.create(this.font, this.description, this.width - 50);
         int i = (this.message.getLineCount() + 1) * 9;
-        this.eraseCache = Checkbox.builder(Component.translatable("selectWorld.backupEraseCache"), this.font).pos(this.width / 2 - 155 + 80, 76 + i).build();
+        this.eraseCache = Checkbox.builder(Component.translatable("selectWorld.backupEraseCache").withColor(-2039584), this.font)
+            .pos(this.width / 2 - 155 + 80, 76 + i)
+            .build();
         if (this.promptForCacheErase) {
             this.addRenderableWidget(this.eraseCache);
         }
@@ -66,8 +70,9 @@ public class BackupConfirmScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
+        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 50, -1);
-        this.message.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, 70, 9, true, -1);
+        this.message.visitLines(TextAlignment.CENTER, this.width / 2, 70, 9, activeTextCollector);
     }
 
     @Override

@@ -2,7 +2,9 @@ package net.minecraft.client.gui.screens;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
@@ -39,7 +41,8 @@ public class DatapackLoadFailureScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        this.message.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, 70, 9, true, -1);
+        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
+        this.message.visitLines(TextAlignment.CENTER, this.width / 2, 70, 9, activeTextCollector);
     }
 
     @Override

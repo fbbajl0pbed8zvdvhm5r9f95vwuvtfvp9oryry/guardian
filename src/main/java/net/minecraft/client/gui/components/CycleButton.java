@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
@@ -62,6 +63,12 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
         this.displayOnlyValue = bl;
         this.tooltipSupplier = tooltipSupplier;
         this.updateTooltip();
+    }
+
+    @Override
+    protected void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDefaultSprite(guiGraphics);
+        this.renderDefaultLabel(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
     }
 
     private void updateTooltip() {
@@ -171,9 +178,7 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
     }
 
     public static CycleButton.Builder<Boolean> onOffBuilder(boolean bl) {
-        return new CycleButton.Builder<>(
-                boolean_ -> boolean_ == Boolean.TRUE ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF, () -> bl::getAsBoolean
-            )
+        return new CycleButton.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF, () -> bl)
             .withValues(BOOLEAN_OPTIONS);
     }
 

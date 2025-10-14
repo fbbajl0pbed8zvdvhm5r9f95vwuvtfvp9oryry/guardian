@@ -15,6 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -91,7 +93,9 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             }
         }
 
-        if (!canSetSpawn(level)) {
+        BedRule bedRule = level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, blockPos);
+        if (bedRule.explodes()) {
+            bedRule.errorMessage().ifPresent(component -> player.displayClientMessage(component, true));
             level.removeBlock(blockPos, false);
             BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING).getOpposite());
             if (level.getBlockState(blockPos2).is(this)) {
@@ -109,16 +113,12 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             return InteractionResult.SUCCESS_SERVER;
         } else {
             player.startSleepInBed(blockPos).ifLeft(bedSleepingProblem -> {
-                if (bedSleepingProblem.getMessage() != null) {
-                    player.displayClientMessage(bedSleepingProblem.getMessage(), true);
+                if (bedSleepingProblem.message() != null) {
+                    player.displayClientMessage(bedSleepingProblem.message(), true);
                 }
             });
             return InteractionResult.SUCCESS_SERVER;
         }
-    }
-
-    public static boolean canSetSpawn(Level level) {
-        return level.dimensionType().bedWorks();
     }
 
     private boolean kickVillagerOutOfBed(Level level, BlockPos blockPos) {

@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -189,8 +190,13 @@ public class LightningBolt extends Entity {
 
     private static void clearCopperOnLightningStrike(Level level, BlockPos blockPos) {
         BlockState blockState = level.getBlockState(blockPos);
-        if (blockState.getBlock() instanceof WeatheringCopper) {
-            level.setBlockAndUpdate(blockPos, WeatheringCopper.getFirst(level.getBlockState(blockPos)));
+        boolean bl = HoneycombItem.WAX_OFF_BY_BLOCK.get().get(blockState.getBlock()) != null;
+        boolean bl2 = blockState.getBlock() instanceof WeatheringCopper;
+        if (bl2 || bl) {
+            if (bl2) {
+                level.setBlockAndUpdate(blockPos, WeatheringCopper.getFirst(level.getBlockState(blockPos)));
+            }
+
             BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
             int i = level.random.nextInt(3) + 3;
 

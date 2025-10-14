@@ -1,0 +1,35 @@
+package net.minecraft.world.attribute;
+
+import com.mojang.serialization.Codec;
+import java.util.List;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.attribute.modifier.AttributeModifier;
+
+public interface AttributeTypes {
+    AttributeType<Boolean> BOOLEAN = register("boolean", AttributeType.ofNotInterpolated(Codec.BOOL, AttributeModifier.BOOLEAN_LIBRARY));
+    AttributeType<Float> FLOAT = register("float", AttributeType.ofInterpolated(Codec.FLOAT, AttributeModifier.FLOAT_LIBRARY, LerpFunction.ofFloat()));
+    AttributeType<Integer> COLOR = register(
+        "color", AttributeType.ofInterpolated(ExtraCodecs.STRING_RGB_COLOR, AttributeModifier.COLOR_LIBRARY, LerpFunction.ofColor())
+    );
+    AttributeType<BedRule> BED_RULE = register("bed_rule", AttributeType.ofNotInterpolated(BedRule.CODEC));
+    AttributeType<ParticleOptions> PARTICLE = register("particle", AttributeType.ofNotInterpolated(ParticleTypes.CODEC));
+    AttributeType<List<AmbientParticle>> AMBIENT_PARTICLES = register("ambient_particles", AttributeType.ofNotInterpolated(AmbientParticle.CODEC.listOf()));
+    AttributeType<BackgroundMusic> BACKGROUND_MUSIC = register("background_music", AttributeType.ofNotInterpolated(BackgroundMusic.CODEC));
+    AttributeType<AmbientSounds> AMBIENT_SOUNDS = register("ambient_sounds", AttributeType.ofNotInterpolated(AmbientSounds.CODEC));
+    Codec<AttributeType<?>> CODEC = BuiltInRegistries.ATTRIBUTE_TYPE.byNameCodec();
+
+    static AttributeType<?> bootstrap(Registry<AttributeType<?>> registry) {
+        return BOOLEAN;
+    }
+
+    static <Value> AttributeType<Value> register(String string, AttributeType<Value> attributeType) {
+        Registry.register(BuiltInRegistries.ATTRIBUTE_TYPE, ResourceLocation.withDefaultNamespace(string), attributeType);
+        return attributeType;
+    }
+}
+

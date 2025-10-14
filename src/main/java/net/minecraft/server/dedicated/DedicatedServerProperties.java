@@ -77,6 +77,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean managementServerTlsEnabled = this.get("management-server-tls-enabled", true);
     public final String managementServerTlsKeystore = this.get("management-server-tls-keystore", "");
     public final String managementServerTlsKeystorePassword = this.get("management-server-tls-keystore-password", "");
+    public final String managementServerAllowedOrigins = this.get("management-server-allowed-origins", "");
     @Nullable
     public final Boolean announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
     public final boolean enableQuery = this.get("enable-query", false);

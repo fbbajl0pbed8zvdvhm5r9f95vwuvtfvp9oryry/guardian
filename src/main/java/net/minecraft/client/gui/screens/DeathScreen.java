@@ -7,10 +7,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
@@ -20,19 +23,25 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen {
+    private static final int TITLE_SCALE = 2;
     private static final ResourceLocation DRAFT_REPORT_SPRITE = ResourceLocation.withDefaultNamespace("icon/draft_report");
     private int delayTicker;
+    @Nullable
     private final Component causeOfDeath;
     private final boolean hardcore;
-    private Component deathScore;
+    private final LocalPlayer player;
+    private final Component deathScore;
     private final List<Button> exitButtons = Lists.newArrayList();
     @Nullable
     private Button exitToTitleButton;
 
-    public DeathScreen(@Nullable Component component, boolean bl) {
+    public DeathScreen(@Nullable Component component, boolean bl, LocalPlayer localPlayer) {
         super(Component.translatable(bl ? "deathScreen.title.hardcore" : "deathScreen.title"));
         this.causeOfDeath = component;
         this.hardcore = bl;
+        this.player = localPlayer;
+        Component component2 = Component.literal(Integer.toString(localPlayer.getScore())).withStyle(ChatFormatting.YELLOW);
+        this.deathScore = Component.translatable("deathScreen.score.value", component2);
     }
 
     @Override
@@ -41,7 +50,7 @@ public class DeathScreen extends Screen {
         this.exitButtons.clear();
         Component component = this.hardcore ? Component.translatable("deathScreen.spectate") : Component.translatable("deathScreen.respawn");
         this.exitButtons.add(this.addRenderableWidget(Button.builder(component, button -> {
-            this.minecraft.player.respawn();
+            this.player.respawn();
             button.active = false;
         }).bounds(this.width / 2 - 100, this.height / 4 + 72, 200, 20).build()));
         this.exitToTitleButton = this.addRenderableWidget(
@@ -54,9 +63,6 @@ public class DeathScreen extends Screen {
         );
         this.exitButtons.add(this.exitToTitleButton);
         this.setButtonsActive(false);
-        this.deathScore = Component.translatable(
-            "deathScreen.score.value", Component.literal(Integer.toString(this.minecraft.player.getScore())).withStyle(ChatFormatting.YELLOW)
-        );
     }
 
     @Override
@@ -73,7 +79,7 @@ public class DeathScreen extends Screen {
                     if (bl) {
                         this.exitToTitleScreen();
                     } else {
-                        this.minecraft.player.respawn();
+                        this.player.respawn();
                         this.minecraft.setScreen(null);
                     }
                 },
@@ -99,20 +105,7 @@ public class DeathScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().scale(2.0F, 2.0F);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2 / 2, 30, -1);
-        guiGraphics.pose().popMatrix();
-        if (this.causeOfDeath != null) {
-            guiGraphics.drawCenteredString(this.font, this.causeOfDeath, this.width / 2, 85, -1);
-        }
-
-        guiGraphics.drawCenteredString(this.font, this.deathScore, this.width / 2, 100, -1);
-        if (this.causeOfDeath != null && j > 85 && j < 85 + 9) {
-            Style style = this.getClickedComponentStyleAt(i);
-            guiGraphics.renderComponentHoverEffect(this.font, style, i, j);
-        }
-
+        this.visitText(guiGraphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR));
         if (this.exitToTitleButton != null && this.minecraft.getReportingContext().hasDraftReport()) {
             guiGraphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
@@ -125,6 +118,19 @@ public class DeathScreen extends Screen {
         }
     }
 
+    private void visitText(ActiveTextCollector activeTextCollector) {
+        ActiveTextCollector.Parameters parameters = activeTextCollector.defaultParameters();
+        int i = this.width / 2;
+        activeTextCollector.defaultParameters(parameters.withScale(2.0F));
+        activeTextCollector.accept(TextAlignment.CENTER, i / 2, 30, this.title);
+        activeTextCollector.defaultParameters(parameters);
+        if (this.causeOfDeath != null) {
+            activeTextCollector.accept(TextAlignment.CENTER, i, 85, this.causeOfDeath);
+        }
+
+        activeTextCollector.accept(TextAlignment.CENTER, i, 100, this.deathScore);
+    }
+
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
         renderDeathBackground(guiGraphics, this.width, this.height);
@@ -134,28 +140,16 @@ public class DeathScreen extends Screen {
         guiGraphics.fillGradient(0, 0, i, j, 1615855616, -1602211792);
     }
 
-    @Nullable
-    private Style getClickedComponentStyleAt(int i) {
-        if (this.causeOfDeath == null) {
-            return null;
-        }
-
-        int j = this.minecraft.font.width(this.causeOfDeath);
-        int k = this.width / 2 - j / 2;
-        int l = this.width / 2 + j / 2;
-        return i >= k && i <= l ? this.minecraft.font.getSplitter().componentStyleAtWidth(this.causeOfDeath, i - k) : null;
-    }
-
     @Override
     public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        if (this.causeOfDeath != null && mouseButtonEvent.y() > 85.0 && mouseButtonEvent.y() < 85 + 9) {
-            Style style = this.getClickedComponentStyleAt((int)mouseButtonEvent.x());
-            if (style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl) {
-                return clickUrlAction(this.minecraft, this, openUrl.uri());
-            }
-        }
-
-        return super.mouseClicked(mouseButtonEvent, bl);
+        ActiveTextCollector.ClickableStyleFinder clickableStyleFinder = new ActiveTextCollector.ClickableStyleFinder(
+            this.getFont(), (int)mouseButtonEvent.x(), (int)mouseButtonEvent.y()
+        );
+        this.visitText(clickableStyleFinder);
+        Style style = clickableStyleFinder.result();
+        return style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl
+            ? clickUrlAction(this.minecraft, this, openUrl.uri())
+            : super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override

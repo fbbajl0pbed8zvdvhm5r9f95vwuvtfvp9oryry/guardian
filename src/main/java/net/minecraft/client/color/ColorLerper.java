@@ -36,7 +36,7 @@ public class ColorLerper {
         float g = (i % type.colorDuration + Mth.frac(f)) / type.colorDuration;
         int n = type.getColor(type.colors[l]);
         int o = type.getColor(type.colors[m]);
-        return ARGB.lerp(g, n, o);
+        return ARGB.srgbLerp(g, n, o);
     }
 
     static int getModifiedColor(DyeColor dyeColor, float f) {

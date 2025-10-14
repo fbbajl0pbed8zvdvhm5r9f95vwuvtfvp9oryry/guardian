@@ -7,13 +7,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 
 @Environment(EnvType.CLIENT)
 public record ColoredRectangleRenderState(
     RenderPipeline pipeline,
     TextureSetup textureSetup,
-    Matrix3x2f pose,
+    Matrix3x2fc pose,
     int x0,
     int y0,
     int x1,
@@ -26,7 +26,7 @@ public record ColoredRectangleRenderState(
     public ColoredRectangleRenderState(
         RenderPipeline renderPipeline,
         TextureSetup textureSetup,
-        Matrix3x2f matrix3x2f,
+        Matrix3x2fc matrix3x2fc,
         int i,
         int j,
         int k,
@@ -35,7 +35,7 @@ public record ColoredRectangleRenderState(
         int n,
         @Nullable ScreenRectangle screenRectangle
     ) {
-        this(renderPipeline, textureSetup, matrix3x2f, i, j, k, l, m, n, screenRectangle, getBounds(i, j, k, l, matrix3x2f, screenRectangle));
+        this(renderPipeline, textureSetup, matrix3x2fc, i, j, k, l, m, n, screenRectangle, getBounds(i, j, k, l, matrix3x2fc, screenRectangle));
     }
 
     @Override
@@ -47,8 +47,8 @@ public record ColoredRectangleRenderState(
     }
 
     @Nullable
-    private static ScreenRectangle getBounds(int i, int j, int k, int l, Matrix3x2f matrix3x2f, @Nullable ScreenRectangle screenRectangle) {
-        ScreenRectangle screenRectangle2 = new ScreenRectangle(i, j, k - i, l - j).transformMaxBounds(matrix3x2f);
+    private static ScreenRectangle getBounds(int i, int j, int k, int l, Matrix3x2fc matrix3x2fc, @Nullable ScreenRectangle screenRectangle) {
+        ScreenRectangle screenRectangle2 = new ScreenRectangle(i, j, k - i, l - j).transformMaxBounds(matrix3x2fc);
         return screenRectangle != null ? screenRectangle.intersection(screenRectangle2) : screenRectangle2;
     }
 }

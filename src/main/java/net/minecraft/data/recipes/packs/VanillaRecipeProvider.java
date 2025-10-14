@@ -2594,7 +2594,8 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.GOLDEN_CHESTPLATE,
                     Items.GOLDEN_LEGGINGS,
                     Items.GOLDEN_BOOTS,
-                    Items.GOLDEN_HORSE_ARMOR
+                    Items.GOLDEN_HORSE_ARMOR,
+                    Items.GOLDEN_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.GOLD_NUGGET,
@@ -2612,6 +2613,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_golden_leggings", this.has(Items.GOLDEN_LEGGINGS))
             .unlockedBy("has_golden_boots", this.has(Items.GOLDEN_BOOTS))
             .unlockedBy("has_golden_horse_armor", this.has(Items.GOLDEN_HORSE_ARMOR))
+            .unlockedBy("has_golden_nautilus_armor", this.has(Items.GOLDEN_NAUTILUS_ARMOR))
             .save(this.output, getBlastingRecipeName(Items.GOLD_NUGGET));
         SimpleCookingRecipeBuilder.blasting(
                 Ingredient.of(
@@ -2625,7 +2627,8 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.COPPER_CHESTPLATE,
                     Items.COPPER_LEGGINGS,
                     Items.COPPER_BOOTS,
-                    Items.COPPER_HORSE_ARMOR
+                    Items.COPPER_HORSE_ARMOR,
+                    Items.COPPER_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.COPPER_NUGGET,
@@ -2643,6 +2646,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_copper_leggings", this.has(Items.COPPER_LEGGINGS))
             .unlockedBy("has_copper_boots", this.has(Items.COPPER_BOOTS))
             .unlockedBy("has_copper_horse_armor", this.has(Items.COPPER_HORSE_ARMOR))
+            .unlockedBy("has_copper_nautilus_armor", this.has(Items.COPPER_NAUTILUS_ARMOR))
             .save(this.output, getBlastingRecipeName(Items.COPPER_NUGGET));
         SimpleCookingRecipeBuilder.blasting(
                 Ingredient.of(
@@ -2657,6 +2661,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.IRON_LEGGINGS,
                     Items.IRON_BOOTS,
                     Items.IRON_HORSE_ARMOR,
+                    Items.IRON_NAUTILUS_ARMOR,
                     Items.CHAINMAIL_HELMET,
                     Items.CHAINMAIL_CHESTPLATE,
                     Items.CHAINMAIL_LEGGINGS,
@@ -2682,6 +2687,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_chainmail_chestplate", this.has(Items.CHAINMAIL_CHESTPLATE))
             .unlockedBy("has_chainmail_leggings", this.has(Items.CHAINMAIL_LEGGINGS))
             .unlockedBy("has_chainmail_boots", this.has(Items.CHAINMAIL_BOOTS))
+            .unlockedBy("has_iron_nautilus_armor", this.has(Items.IRON_NAUTILUS_ARMOR))
             .save(this.output, getBlastingRecipeName(Items.IRON_NUGGET));
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.ANCIENT_DEBRIS), RecipeCategory.MISC, Items.NETHERITE_SCRAP, 2.0F, 100)
             .unlockedBy("has_ancient_debris", this.has(Blocks.ANCIENT_DEBRIS))

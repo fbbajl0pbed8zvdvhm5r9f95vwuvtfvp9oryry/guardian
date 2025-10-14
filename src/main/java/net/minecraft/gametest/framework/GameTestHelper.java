@@ -676,16 +676,19 @@ public class GameTestHelper {
     }
 
     public <E extends Entity, T> void assertEntityData(BlockPos blockPos, EntityType<E> entityType, Function<? super E, T> function, @Nullable T object) {
-        BlockPos blockPos2 = this.absolutePos(blockPos);
-        List<E> list = this.getLevel().getEntities(entityType, new AABB(blockPos2), Entity::isAlive);
+        this.assertEntityData(new AABB(blockPos), entityType, function, object);
+    }
+
+    public <E extends Entity, T> void assertEntityData(AABB aABB, EntityType<E> entityType, Function<? super E, T> function, @Nullable T object) {
+        List<E> list = this.getLevel().getEntities(entityType, this.absoluteAABB(aABB), Entity::isAlive);
         if (list.isEmpty()) {
-            throw this.assertionException(blockPos, "test.error.expected_entity", entityType.getDescription());
+            throw this.assertionException(BlockPos.containing(aABB.getBottomCenter()), "test.error.expected_entity", entityType.getDescription());
         }
 
         for (E entity : list) {
             T object2 = function.apply(entity);
             if (!Objects.equals(object2, object)) {
-                throw this.assertionException(blockPos, "test.error.expected_entity_data", object, object2);
+                throw this.assertionException(BlockPos.containing(aABB.getBottomCenter()), "test.error.expected_entity_data", object, object2);
             }
         }
     }
@@ -969,6 +972,10 @@ public class GameTestHelper {
         this.assertTrue(bl, Component.literal(string));
     }
 
+    public <N> void assertValueEqual(N object, N object2, String string) {
+        this.assertValueEqual(object, object2, Component.literal(string));
+    }
+
     public <N> void assertValueEqual(N object, N object2, Component component) {
         if (!object.equals(object2)) {
             throw this.assertionException("test.error.value_not_equal", component, object, object2);
@@ -991,7 +998,7 @@ public class GameTestHelper {
         return this.testInfo.getStructureBounds();
     }
 
-    private AABB getRelativeBounds() {
+    public AABB getRelativeBounds() {
         AABB aABB = this.testInfo.getStructureBounds();
         Rotation rotation = this.testInfo.getRotation();
         switch (rotation) {

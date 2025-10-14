@@ -4,7 +4,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
@@ -67,12 +69,13 @@ public class GenericWaitingScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
+        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 80, -1);
         if (this.message == null) {
             String string = LoadingDotsText.get(Util.getMillis());
             guiGraphics.drawCenteredString(this.font, string, this.width / 2, 120, -6250336);
         } else {
-            this.message.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, 120, 9, true, -1);
+            this.message.visitLines(TextAlignment.CENTER, this.width / 2, 120, 9, activeTextCollector);
         }
     }
 

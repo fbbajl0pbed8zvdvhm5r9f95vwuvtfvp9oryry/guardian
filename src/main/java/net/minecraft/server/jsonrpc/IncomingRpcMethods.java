@@ -1,10 +1,6 @@
 package net.minecraft.server.jsonrpc;
 
-import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
-import net.minecraft.server.jsonrpc.api.ParamInfo;
-import net.minecraft.server.jsonrpc.api.PlayerDto;
-import net.minecraft.server.jsonrpc.api.ResultInfo;
 import net.minecraft.server.jsonrpc.api.Schema;
 import net.minecraft.server.jsonrpc.methods.AllowlistService;
 import net.minecraft.server.jsonrpc.methods.BanlistService;
@@ -15,12 +11,9 @@ import net.minecraft.server.jsonrpc.methods.OperatorService;
 import net.minecraft.server.jsonrpc.methods.PlayerService;
 import net.minecraft.server.jsonrpc.methods.ServerSettingsService;
 import net.minecraft.server.jsonrpc.methods.ServerStateService;
-import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameType;
 
 public class IncomingRpcMethods {
-    public static IncomingRpcMethod bootstrap(Registry<IncomingRpcMethod> registry) {
+    public static IncomingRpcMethod<?, ?> bootstrap(Registry<IncomingRpcMethod<?, ?>> registry) {
         registerAllowListService(registry);
         registerBanlistService(registry);
         registerIpBanlistService(registry);
@@ -29,346 +22,342 @@ public class IncomingRpcMethods {
         registerServerStateService(registry);
         registerServerSettingsService(registry);
         registerGameRuleService(registry);
-        return IncomingRpcMethod.<DiscoveryService.DiscoverResponse>method(
-                minecraftApi -> DiscoveryService.discover(Schema.getSchemaRegistry()), DiscoveryService.DiscoverResponse.CODEC.codec()
-            )
+        return IncomingRpcMethod.<DiscoveryService.DiscoverResponse>method(minecraftApi -> DiscoveryService.discover(Schema.getSchemaRegistry()))
             .undiscoverable()
             .notOnMainThread()
-            .response(new ResultInfo("result", Schema.STRING_SCHEMA))
+            .response("result", Schema.DISCOVERY_SCHEMA)
             .register(registry, "rpc.discover");
     }
 
-    private static void registerAllowListService(Registry<IncomingRpcMethod> registry) {
-        IncomingRpcMethod.method(AllowlistService::get, PlayerDto.CODEC.codec().listOf())
+    private static void registerAllowListService(Registry<IncomingRpcMethod<?, ?>> registry) {
+        IncomingRpcMethod.method(AllowlistService::get)
             .description("Get the allowlist")
-            .response(new ResultInfo("allowlist", Schema.PLAYER_SCHEMA.asArray()))
+            .response("allowlist", Schema.PLAYER_SCHEMA.asArray())
             .register(registry, "allowlist");
-        IncomingRpcMethod.method(AllowlistService::set, PlayerDto.CODEC.codec().listOf(), PlayerDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(AllowlistService::set)
             .description("Set the allowlist")
-            .param(new ParamInfo("players", Schema.PLAYER_SCHEMA.asArray()))
-            .response(new ResultInfo("allowlist", Schema.PLAYER_SCHEMA.asArray()))
+            .param("players", Schema.PLAYER_SCHEMA.asArray())
+            .response("allowlist", Schema.PLAYER_SCHEMA.asArray())
             .register(registry, "allowlist/set");
-        IncomingRpcMethod.method(AllowlistService::add, PlayerDto.CODEC.codec().listOf(), PlayerDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(AllowlistService::add)
             .description("Add players to allowlist")
-            .param(new ParamInfo("add", Schema.PLAYER_SCHEMA.asArray()))
-            .response(new ResultInfo("allowlist", Schema.PLAYER_SCHEMA.asArray()))
+            .param("add", Schema.PLAYER_SCHEMA.asArray())
+            .response("allowlist", Schema.PLAYER_SCHEMA.asArray())
             .register(registry, "allowlist/add");
-        IncomingRpcMethod.method(AllowlistService::remove, PlayerDto.CODEC.codec().listOf(), PlayerDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(AllowlistService::remove)
             .description("Remove players from allowlist")
-            .param(new ParamInfo("remove", Schema.PLAYER_SCHEMA.asArray()))
-            .response(new ResultInfo("allowlist", Schema.PLAYER_SCHEMA.asArray()))
+            .param("remove", Schema.PLAYER_SCHEMA.asArray())
+            .response("allowlist", Schema.PLAYER_SCHEMA.asArray())
             .register(registry, "allowlist/remove");
-        IncomingRpcMethod.method(AllowlistService::clear, PlayerDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(AllowlistService::clear)
             .description("Clear all players in allowlist")
-            .response(new ResultInfo("allowlist", Schema.PLAYER_SCHEMA.asArray()))
+            .response("allowlist", Schema.PLAYER_SCHEMA.asArray())
             .register(registry, "allowlist/clear");
     }
 
-    private static void registerBanlistService(Registry<IncomingRpcMethod> registry) {
-        IncomingRpcMethod.method(BanlistService::get, BanlistService.UserBanDto.CODEC.codec().listOf())
+    private static void registerBanlistService(Registry<IncomingRpcMethod<?, ?>> registry) {
+        IncomingRpcMethod.method(BanlistService::get)
             .description("Get the ban list")
-            .response(new ResultInfo("banlist", Schema.PLAYER_BAN_SCHEMA.asArray()))
+            .response("banlist", Schema.PLAYER_BAN_SCHEMA.asArray())
             .register(registry, "bans");
-        IncomingRpcMethod.method(BanlistService::set, BanlistService.UserBanDto.CODEC.codec().listOf(), BanlistService.UserBanDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(BanlistService::set)
             .description("Set the banlist")
-            .param(new ParamInfo("bans", Schema.PLAYER_BAN_SCHEMA.asArray()))
-            .response(new ResultInfo("banlist", Schema.PLAYER_BAN_SCHEMA.asArray()))
+            .param("bans", Schema.PLAYER_BAN_SCHEMA.asArray())
+            .response("banlist", Schema.PLAYER_BAN_SCHEMA.asArray())
             .register(registry, "bans/set");
-        IncomingRpcMethod.method(BanlistService::add, BanlistService.UserBanDto.CODEC.codec().listOf(), BanlistService.UserBanDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(BanlistService::add)
             .description("Add players to ban list")
-            .param(new ParamInfo("add", Schema.PLAYER_BAN_SCHEMA.asArray()))
-            .response(new ResultInfo("banlist", Schema.PLAYER_BAN_SCHEMA.asArray()))
+            .param("add", Schema.PLAYER_BAN_SCHEMA.asArray())
+            .response("banlist", Schema.PLAYER_BAN_SCHEMA.asArray())
             .register(registry, "bans/add");
-        IncomingRpcMethod.method(BanlistService::remove, PlayerDto.CODEC.codec().listOf(), BanlistService.UserBanDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(BanlistService::remove)
             .description("Remove players from ban list")
-            .param(new ParamInfo("remove", Schema.PLAYER_SCHEMA.asArray()))
-            .response(new ResultInfo("banlist", Schema.PLAYER_BAN_SCHEMA.asArray()))
+            .param("remove", Schema.PLAYER_SCHEMA.asArray())
+            .response("banlist", Schema.PLAYER_BAN_SCHEMA.asArray())
             .register(registry, "bans/remove");
-        IncomingRpcMethod.method(BanlistService::clear, BanlistService.UserBanDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(BanlistService::clear)
             .description("Clear all players in ban list")
-            .response(new ResultInfo("banlist", Schema.PLAYER_BAN_SCHEMA.asArray()))
+            .response("banlist", Schema.PLAYER_BAN_SCHEMA.asArray())
             .register(registry, "bans/clear");
     }
 
-    private static void registerIpBanlistService(Registry<IncomingRpcMethod> registry) {
-        IncomingRpcMethod.method(IpBanlistService::get, IpBanlistService.IpBanDto.CODEC.codec().listOf())
+    private static void registerIpBanlistService(Registry<IncomingRpcMethod<?, ?>> registry) {
+        IncomingRpcMethod.method(IpBanlistService::get)
             .description("Get the ip ban list")
-            .response(new ResultInfo("banlist", Schema.IP_BAN_SCHEMA.asArray()))
+            .response("banlist", Schema.IP_BAN_SCHEMA.asArray())
             .register(registry, "ip_bans");
-        IncomingRpcMethod.method(IpBanlistService::set, IpBanlistService.IpBanDto.CODEC.codec().listOf(), IpBanlistService.IpBanDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(IpBanlistService::set)
             .description("Set the ip banlist")
-            .param(new ParamInfo("banlist", Schema.IP_BAN_SCHEMA.asArray()))
-            .response(new ResultInfo("banlist", Schema.IP_BAN_SCHEMA.asArray()))
+            .param("banlist", Schema.IP_BAN_SCHEMA.asArray())
+            .response("banlist", Schema.IP_BAN_SCHEMA.asArray())
             .register(registry, "ip_bans/set");
-        IncomingRpcMethod.method(
-                IpBanlistService::add, IpBanlistService.IncomingIpBanDto.CODEC.codec().listOf(), IpBanlistService.IpBanDto.CODEC.codec().listOf()
-            )
+        IncomingRpcMethod.method(IpBanlistService::add)
             .description("Add ip to ban list")
-            .param(new ParamInfo("add", Schema.INCOMING_IP_BAN_SCHEMA.asArray()))
-            .response(new ResultInfo("banlist", Schema.IP_BAN_SCHEMA.asArray()))
+            .param("add", Schema.INCOMING_IP_BAN_SCHEMA.asArray())
+            .response("banlist", Schema.IP_BAN_SCHEMA.asArray())
             .register(registry, "ip_bans/add");
-        IncomingRpcMethod.method(IpBanlistService::remove, Codec.STRING.listOf(), IpBanlistService.IpBanDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(IpBanlistService::remove)
             .description("Remove ip from ban list")
-            .param(new ParamInfo("ip", Schema.STRING_SCHEMA.asArray()))
-            .response(new ResultInfo("banlist", Schema.IP_BAN_SCHEMA.asArray()))
+            .param("ip", Schema.STRING_SCHEMA.asArray())
+            .response("banlist", Schema.IP_BAN_SCHEMA.asArray())
             .register(registry, "ip_bans/remove");
-        IncomingRpcMethod.method(IpBanlistService::clear, IpBanlistService.IpBanDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(IpBanlistService::clear)
             .description("Clear all ips in ban list")
-            .response(new ResultInfo("banlist", Schema.IP_BAN_SCHEMA.asArray()))
+            .response("banlist", Schema.IP_BAN_SCHEMA.asArray())
             .register(registry, "ip_bans/clear");
     }
 
-    private static void registerPlayerService(Registry<IncomingRpcMethod> registry) {
-        IncomingRpcMethod.method(PlayerService::get, PlayerDto.CODEC.codec().listOf())
+    private static void registerPlayerService(Registry<IncomingRpcMethod<?, ?>> registry) {
+        IncomingRpcMethod.method(PlayerService::get)
             .description("Get all connected players")
-            .response(new ResultInfo("players", Schema.PLAYER_SCHEMA.asArray()))
+            .response("players", Schema.PLAYER_SCHEMA.asArray())
             .register(registry, "players");
-        IncomingRpcMethod.method(PlayerService::kick, PlayerService.KickDto.CODEC.codec().listOf(), PlayerDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(PlayerService::kick)
             .description("Kick players")
-            .param(new ParamInfo("kick", Schema.KICK_PLAYER_SCHEMA.asArray()))
-            .response(new ResultInfo("kicked", Schema.PLAYER_SCHEMA.asArray()))
+            .param("kick", Schema.KICK_PLAYER_SCHEMA.asArray())
+            .response("kicked", Schema.PLAYER_SCHEMA.asArray())
             .register(registry, "players/kick");
     }
 
-    private static void registerOperatorService(Registry<IncomingRpcMethod> registry) {
-        IncomingRpcMethod.method(OperatorService::get, OperatorService.OperatorDto.CODEC.codec().listOf())
+    private static void registerOperatorService(Registry<IncomingRpcMethod<?, ?>> registry) {
+        IncomingRpcMethod.method(OperatorService::get)
             .description("Get all oped players")
-            .response(new ResultInfo("operators", Schema.OPERATOR_SCHEMA.asArray()))
+            .response("operators", Schema.OPERATOR_SCHEMA.asArray())
             .register(registry, "operators");
-        IncomingRpcMethod.method(OperatorService::set, OperatorService.OperatorDto.CODEC.codec().listOf(), OperatorService.OperatorDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(OperatorService::set)
             .description("Set all oped players")
-            .param(new ParamInfo("operators", Schema.OPERATOR_SCHEMA.asArray()))
-            .response(new ResultInfo("operators", Schema.OPERATOR_SCHEMA.asArray()))
+            .param("operators", Schema.OPERATOR_SCHEMA.asArray())
+            .response("operators", Schema.OPERATOR_SCHEMA.asArray())
             .register(registry, "operators/set");
-        IncomingRpcMethod.method(OperatorService::add, OperatorService.OperatorDto.CODEC.codec().listOf(), OperatorService.OperatorDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(OperatorService::add)
             .description("Op players")
-            .param(new ParamInfo("add", Schema.OPERATOR_SCHEMA.asArray()))
-            .response(new ResultInfo("operators", Schema.OPERATOR_SCHEMA.asArray()))
+            .param("add", Schema.OPERATOR_SCHEMA.asArray())
+            .response("operators", Schema.OPERATOR_SCHEMA.asArray())
             .register(registry, "operators/add");
-        IncomingRpcMethod.method(OperatorService::remove, PlayerDto.CODEC.codec().listOf(), OperatorService.OperatorDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(OperatorService::remove)
             .description("Deop players")
-            .param(new ParamInfo("remove", Schema.PLAYER_SCHEMA.asArray()))
-            .response(new ResultInfo("operators", Schema.OPERATOR_SCHEMA.asArray()))
+            .param("remove", Schema.PLAYER_SCHEMA.asArray())
+            .response("operators", Schema.OPERATOR_SCHEMA.asArray())
             .register(registry, "operators/remove");
-        IncomingRpcMethod.method(OperatorService::clear, OperatorService.OperatorDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(OperatorService::clear)
             .description("Deop all players")
-            .response(new ResultInfo("operators", Schema.OPERATOR_SCHEMA.asArray()))
+            .response("operators", Schema.OPERATOR_SCHEMA.asArray())
             .register(registry, "operators/clear");
     }
 
-    private static void registerServerStateService(Registry<IncomingRpcMethod> registry) {
-        IncomingRpcMethod.method(ServerStateService::status, ServerStateService.ServerState.CODEC)
+    private static void registerServerStateService(Registry<IncomingRpcMethod<?, ?>> registry) {
+        IncomingRpcMethod.method(ServerStateService::status)
             .description("Get server status")
-            .response(new ResultInfo("status", Schema.SERVER_STATE_SCHEMA.asRef()))
+            .response("status", Schema.SERVER_STATE_SCHEMA.asRef())
             .register(registry, "server/status");
-        IncomingRpcMethod.method(ServerStateService::save, Codec.BOOL, Codec.BOOL)
+        IncomingRpcMethod.method(ServerStateService::save)
             .description("Save server state")
-            .param(new ParamInfo("flush", Schema.BOOL_SCHEMA))
-            .response(new ResultInfo("saving", Schema.BOOL_SCHEMA))
+            .param("flush", Schema.BOOL_SCHEMA)
+            .response("saving", Schema.BOOL_SCHEMA)
             .register(registry, "server/save");
-        IncomingRpcMethod.method(ServerStateService::stop, Codec.BOOL)
+        IncomingRpcMethod.method(ServerStateService::stop)
             .description("Stop server")
-            .response(new ResultInfo("stopping", Schema.BOOL_SCHEMA))
+            .response("stopping", Schema.BOOL_SCHEMA)
             .register(registry, "server/stop");
-        IncomingRpcMethod.method(ServerStateService::systemMessage, ServerStateService.SystemMessage.CODEC, Codec.BOOL)
+        IncomingRpcMethod.method(ServerStateService::systemMessage)
             .description("Send a system message")
-            .param(new ParamInfo("message", Schema.SYSTEM_MESSAGE_SCHEMA.asRef()))
-            .response(new ResultInfo("sent", Schema.BOOL_SCHEMA))
+            .param("message", Schema.SYSTEM_MESSAGE_SCHEMA.asRef())
+            .response("sent", Schema.BOOL_SCHEMA)
             .register(registry, "server/system_message");
     }
 
-    private static void registerServerSettingsService(Registry<IncomingRpcMethod> registry) {
-        IncomingRpcMethod.method(ServerSettingsService::autosave, Codec.BOOL)
+    private static void registerServerSettingsService(Registry<IncomingRpcMethod<?, ?>> registry) {
+        IncomingRpcMethod.method(ServerSettingsService::autosave)
             .description("Get whether automatic world saving is enabled on the server")
-            .response(new ResultInfo("enabled", Schema.BOOL_SCHEMA))
+            .response("enabled", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/autosave");
-        IncomingRpcMethod.method(ServerSettingsService::setAutosave, Codec.BOOL, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::setAutosave)
             .description("Enable or disable automatic world saving on the server")
-            .param(new ParamInfo("enable", Schema.BOOL_SCHEMA))
-            .response(new ResultInfo("enabled", Schema.BOOL_SCHEMA))
+            .param("enable", Schema.BOOL_SCHEMA)
+            .response("enabled", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/autosave/set");
-        IncomingRpcMethod.method(ServerSettingsService::difficulty, Difficulty.CODEC)
+        IncomingRpcMethod.method(ServerSettingsService::difficulty)
             .description("Get the current difficulty level of the server")
-            .response(new ResultInfo("difficulty", Schema.DIFFICULTY_SCHEMA.asRef()))
+            .response("difficulty", Schema.DIFFICULTY_SCHEMA.asRef())
             .register(registry, "serversettings/difficulty");
-        IncomingRpcMethod.method(ServerSettingsService::setDifficulty, Difficulty.CODEC, Difficulty.CODEC)
+        IncomingRpcMethod.method(ServerSettingsService::setDifficulty)
             .description("Set the difficulty level of the server")
-            .param(new ParamInfo("difficulty", Schema.DIFFICULTY_SCHEMA.asRef()))
-            .response(new ResultInfo("difficulty", Schema.DIFFICULTY_SCHEMA.asRef()))
+            .param("difficulty", Schema.DIFFICULTY_SCHEMA.asRef())
+            .response("difficulty", Schema.DIFFICULTY_SCHEMA.asRef())
             .register(registry, "serversettings/difficulty/set");
-        IncomingRpcMethod.method(ServerSettingsService::enforceAllowlist, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::enforceAllowlist)
             .description("Get whether allowlist enforcement is enabled (kicks players immediately when removed from allowlist)")
-            .response(new ResultInfo("enforced", Schema.BOOL_SCHEMA))
+            .response("enforced", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/enforce_allowlist");
-        IncomingRpcMethod.method(ServerSettingsService::setEnforceAllowlist, Codec.BOOL, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::setEnforceAllowlist)
             .description("Enable or disable allowlist enforcement (when enabled, players are kicked immediately upon removal from allowlist)")
-            .param(new ParamInfo("enforce", Schema.BOOL_SCHEMA))
-            .response(new ResultInfo("enforced", Schema.BOOL_SCHEMA))
+            .param("enforce", Schema.BOOL_SCHEMA)
+            .response("enforced", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/enforce_allowlist/set");
-        IncomingRpcMethod.method(ServerSettingsService::usingAllowlist, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::usingAllowlist)
             .description("Get whether the allowlist is enabled on the server")
-            .response(new ResultInfo("used", Schema.BOOL_SCHEMA))
+            .response("used", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/use_allowlist");
-        IncomingRpcMethod.method(ServerSettingsService::setUsingAllowlist, Codec.BOOL, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::setUsingAllowlist)
             .description("Enable or disable the allowlist on the server (controls whether only allowlisted players can join)")
-            .param(new ParamInfo("use", Schema.BOOL_SCHEMA))
-            .response(new ResultInfo("used", Schema.BOOL_SCHEMA))
+            .param("use", Schema.BOOL_SCHEMA)
+            .response("used", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/use_allowlist/set");
-        IncomingRpcMethod.method(ServerSettingsService::maxPlayers, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::maxPlayers)
             .description("Get the maximum number of players allowed to connect to the server")
-            .response(new ResultInfo("max", Schema.INT_SCHEMA))
+            .response("max", Schema.INT_SCHEMA)
             .register(registry, "serversettings/max_players");
-        IncomingRpcMethod.method(ServerSettingsService::setMaxPlayers, Codec.INT, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::setMaxPlayers)
             .description("Set the maximum number of players allowed to connect to the server")
-            .param(new ParamInfo("max", Schema.INT_SCHEMA))
-            .response(new ResultInfo("max", Schema.INT_SCHEMA))
+            .param("max", Schema.INT_SCHEMA)
+            .response("max", Schema.INT_SCHEMA)
             .register(registry, "serversettings/max_players/set");
-        IncomingRpcMethod.method(ServerSettingsService::pauseWhenEmpty, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::pauseWhenEmpty)
             .description("Get the number of seconds before the game is automatically paused when no players are online")
-            .response(new ResultInfo("seconds", Schema.INT_SCHEMA))
+            .response("seconds", Schema.INT_SCHEMA)
             .register(registry, "serversettings/pause_when_empty_seconds");
-        IncomingRpcMethod.method(ServerSettingsService::setPauseWhenEmpty, Codec.INT, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::setPauseWhenEmpty)
             .description("Set the number of seconds before the game is automatically paused when no players are online")
-            .param(new ParamInfo("seconds", Schema.INT_SCHEMA))
-            .response(new ResultInfo("seconds", Schema.INT_SCHEMA))
+            .param("seconds", Schema.INT_SCHEMA)
+            .response("seconds", Schema.INT_SCHEMA)
             .register(registry, "serversettings/pause_when_empty_seconds/set");
-        IncomingRpcMethod.method(ServerSettingsService::playerIdleTimeout, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::playerIdleTimeout)
             .description("Get the number of seconds before idle players are automatically kicked from the server")
-            .response(new ResultInfo("seconds", Schema.INT_SCHEMA))
+            .response("seconds", Schema.INT_SCHEMA)
             .register(registry, "serversettings/player_idle_timeout");
-        IncomingRpcMethod.method(ServerSettingsService::setPlayerIdleTimeout, Codec.INT, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::setPlayerIdleTimeout)
             .description("Set the number of seconds before idle players are automatically kicked from the server")
-            .param(new ParamInfo("seconds", Schema.INT_SCHEMA))
-            .response(new ResultInfo("seconds", Schema.INT_SCHEMA))
+            .param("seconds", Schema.INT_SCHEMA)
+            .response("seconds", Schema.INT_SCHEMA)
             .register(registry, "serversettings/player_idle_timeout/set");
-        IncomingRpcMethod.method(ServerSettingsService::allowFlight, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::allowFlight)
             .description("Get whether flight is allowed for players in Survival mode")
-            .response(new ResultInfo("allowed", Schema.BOOL_SCHEMA))
+            .response("allowed", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/allow_flight");
-        IncomingRpcMethod.method(ServerSettingsService::setAllowFlight, Codec.BOOL, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::setAllowFlight)
             .description("Allow or disallow flight for players in Survival mode")
-            .param(new ParamInfo("allow", Schema.BOOL_SCHEMA))
-            .response(new ResultInfo("allowed", Schema.BOOL_SCHEMA))
+            .param("allow", Schema.BOOL_SCHEMA)
+            .response("allowed", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/allow_flight/set");
-        IncomingRpcMethod.method(ServerSettingsService::motd, Codec.STRING)
+        IncomingRpcMethod.method(ServerSettingsService::motd)
             .description("Get the server's message of the day displayed to players")
-            .response(new ResultInfo("message", Schema.STRING_SCHEMA))
+            .response("message", Schema.STRING_SCHEMA)
             .register(registry, "serversettings/motd");
-        IncomingRpcMethod.method(ServerSettingsService::setMotd, Codec.STRING, Codec.STRING)
+        IncomingRpcMethod.method(ServerSettingsService::setMotd)
             .description("Set the server's message of the day displayed to players")
-            .param(new ParamInfo("message", Schema.STRING_SCHEMA))
-            .response(new ResultInfo("message", Schema.STRING_SCHEMA))
+            .param("message", Schema.STRING_SCHEMA)
+            .response("message", Schema.STRING_SCHEMA)
             .register(registry, "serversettings/motd/set");
-        IncomingRpcMethod.method(ServerSettingsService::spawnProtection, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::spawnProtection)
             .description("Get the spawn protection radius in blocks (only operators can edit within this area)")
-            .response(new ResultInfo("radius", Schema.INT_SCHEMA))
+            .response("radius", Schema.INT_SCHEMA)
             .register(registry, "serversettings/spawn_protection_radius");
-        IncomingRpcMethod.method(ServerSettingsService::setSpawnProtection, Codec.INT, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::setSpawnProtection)
             .description("Set the spawn protection radius in blocks (only operators can edit within this area)")
-            .param(new ParamInfo("radius", Schema.INT_SCHEMA))
-            .response(new ResultInfo("radius", Schema.INT_SCHEMA))
+            .param("radius", Schema.INT_SCHEMA)
+            .response("radius", Schema.INT_SCHEMA)
             .register(registry, "serversettings/spawn_protection_radius/set");
-        IncomingRpcMethod.method(ServerSettingsService::forceGameMode, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::forceGameMode)
             .description("Get whether players are forced to use the server's default game mode")
-            .response(new ResultInfo("forced", Schema.BOOL_SCHEMA))
+            .response("forced", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/force_game_mode");
-        IncomingRpcMethod.method(ServerSettingsService::setForceGameMode, Codec.BOOL, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::setForceGameMode)
             .description("Enable or disable forcing players to use the server's default game mode")
-            .param(new ParamInfo("force", Schema.BOOL_SCHEMA))
-            .response(new ResultInfo("forced", Schema.BOOL_SCHEMA))
+            .param("force", Schema.BOOL_SCHEMA)
+            .response("forced", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/force_game_mode/set");
-        IncomingRpcMethod.method(ServerSettingsService::gameMode, GameType.CODEC)
+        IncomingRpcMethod.method(ServerSettingsService::gameMode)
             .description("Get the server's default game mode")
-            .response(new ResultInfo("mode", Schema.GAME_TYPE_SCHEMA.asRef()))
+            .response("mode", Schema.GAME_TYPE_SCHEMA.asRef())
             .register(registry, "serversettings/game_mode");
-        IncomingRpcMethod.method(ServerSettingsService::setGameMode, GameType.CODEC, GameType.CODEC)
+        IncomingRpcMethod.method(ServerSettingsService::setGameMode)
             .description("Set the server's default game mode")
-            .param(new ParamInfo("mode", Schema.GAME_TYPE_SCHEMA.asRef()))
-            .response(new ResultInfo("mode", Schema.GAME_TYPE_SCHEMA.asRef()))
+            .param("mode", Schema.GAME_TYPE_SCHEMA.asRef())
+            .response("mode", Schema.GAME_TYPE_SCHEMA.asRef())
             .register(registry, "serversettings/game_mode/set");
-        IncomingRpcMethod.method(ServerSettingsService::viewDistance, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::viewDistance)
             .description("Get the server's view distance in chunks")
-            .response(new ResultInfo("distance", Schema.INT_SCHEMA))
+            .response("distance", Schema.INT_SCHEMA)
             .register(registry, "serversettings/view_distance");
-        IncomingRpcMethod.method(ServerSettingsService::setViewDistance, Codec.INT, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::setViewDistance)
             .description("Set the server's view distance in chunks")
-            .param(new ParamInfo("distance", Schema.INT_SCHEMA))
-            .response(new ResultInfo("distance", Schema.INT_SCHEMA))
+            .param("distance", Schema.INT_SCHEMA)
+            .response("distance", Schema.INT_SCHEMA)
             .register(registry, "serversettings/view_distance/set");
-        IncomingRpcMethod.method(ServerSettingsService::simulationDistance, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::simulationDistance)
             .description("Get the server's simulation distance in chunks")
-            .response(new ResultInfo("distance", Schema.INT_SCHEMA))
+            .response("distance", Schema.INT_SCHEMA)
             .register(registry, "serversettings/simulation_distance");
-        IncomingRpcMethod.method(ServerSettingsService::setSimulationDistance, Codec.INT, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::setSimulationDistance)
             .description("Set the server's simulation distance in chunks")
-            .param(new ParamInfo("distance", Schema.INT_SCHEMA))
-            .response(new ResultInfo("distance", Schema.INT_SCHEMA))
+            .param("distance", Schema.INT_SCHEMA)
+            .response("distance", Schema.INT_SCHEMA)
             .register(registry, "serversettings/simulation_distance/set");
-        IncomingRpcMethod.method(ServerSettingsService::acceptTransfers, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::acceptTransfers)
             .description("Get whether the server accepts player transfers from other servers")
-            .response(new ResultInfo("accepted", Schema.BOOL_SCHEMA))
+            .response("accepted", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/accept_transfers");
-        IncomingRpcMethod.method(ServerSettingsService::setAcceptTransfers, Codec.BOOL, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::setAcceptTransfers)
             .description("Enable or disable accepting player transfers from other servers")
-            .param(new ParamInfo("accept", Schema.BOOL_SCHEMA))
-            .response(new ResultInfo("accepted", Schema.BOOL_SCHEMA))
+            .param("accept", Schema.BOOL_SCHEMA)
+            .response("accepted", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/accept_transfers/set");
-        IncomingRpcMethod.method(ServerSettingsService::statusHeartbeatInterval, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::statusHeartbeatInterval)
             .description("Get the interval in seconds between server status heartbeats")
-            .response(new ResultInfo("seconds", Schema.INT_SCHEMA))
+            .response("seconds", Schema.INT_SCHEMA)
             .register(registry, "serversettings/status_heartbeat_interval");
-        IncomingRpcMethod.method(ServerSettingsService::setStatusHeartbeatInterval, Codec.INT, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::setStatusHeartbeatInterval)
             .description("Set the interval in seconds between server status heartbeats")
-            .param(new ParamInfo("seconds", Schema.INT_SCHEMA))
-            .response(new ResultInfo("seconds", Schema.INT_SCHEMA))
+            .param("seconds", Schema.INT_SCHEMA)
+            .response("seconds", Schema.INT_SCHEMA)
             .register(registry, "serversettings/status_heartbeat_interval/set");
-        IncomingRpcMethod.method(ServerSettingsService::operatorUserPermissionLevel, PermissionLevel.INT_CODEC)
+        IncomingRpcMethod.method(ServerSettingsService::operatorUserPermissionLevel)
             .description("Get default operator permission level")
-            .response(new ResultInfo("level", Schema.INT_SCHEMA))
+            .response("level", Schema.PERMISSION_LEVEL_SCHEMA)
             .register(registry, "serversettings/operator_user_permission_level");
-        IncomingRpcMethod.method(ServerSettingsService::setOperatorUserPermissionLevel, PermissionLevel.INT_CODEC, PermissionLevel.INT_CODEC)
+        IncomingRpcMethod.method(ServerSettingsService::setOperatorUserPermissionLevel)
             .description("Set default operator permission level")
-            .param(new ParamInfo("level", Schema.INT_SCHEMA))
-            .response(new ResultInfo("level", Schema.INT_SCHEMA))
+            .param("level", Schema.PERMISSION_LEVEL_SCHEMA)
+            .response("level", Schema.PERMISSION_LEVEL_SCHEMA)
             .register(registry, "serversettings/operator_user_permission_level/set");
-        IncomingRpcMethod.method(ServerSettingsService::hidesOnlinePlayers, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::hidesOnlinePlayers)
             .description("Get whether the server hides online player information from status queries")
-            .response(new ResultInfo("hidden", Schema.BOOL_SCHEMA))
+            .response("hidden", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/hide_online_players");
-        IncomingRpcMethod.method(ServerSettingsService::setHidesOnlinePlayers, Codec.BOOL, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::setHidesOnlinePlayers)
             .description("Enable or disable hiding online player information from status queries")
-            .param(new ParamInfo("hide", Schema.BOOL_SCHEMA))
-            .response(new ResultInfo("hidden", Schema.BOOL_SCHEMA))
+            .param("hide", Schema.BOOL_SCHEMA)
+            .response("hidden", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/hide_online_players/set");
-        IncomingRpcMethod.method(ServerSettingsService::repliesToStatus, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::repliesToStatus)
             .description("Get whether the server responds to connection status requests")
-            .response(new ResultInfo("enabled", Schema.BOOL_SCHEMA))
+            .response("enabled", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/status_replies");
-        IncomingRpcMethod.method(ServerSettingsService::setRepliesToStatus, Codec.BOOL, Codec.BOOL)
+        IncomingRpcMethod.method(ServerSettingsService::setRepliesToStatus)
             .description("Enable or disable the server responding to connection status requests")
-            .param(new ParamInfo("enable", Schema.BOOL_SCHEMA))
-            .response(new ResultInfo("enabled", Schema.BOOL_SCHEMA))
+            .param("enable", Schema.BOOL_SCHEMA)
+            .response("enabled", Schema.BOOL_SCHEMA)
             .register(registry, "serversettings/status_replies/set");
-        IncomingRpcMethod.method(ServerSettingsService::entityBroadcastRangePercentage, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::entityBroadcastRangePercentage)
             .description("Get the entity broadcast range as a percentage")
-            .response(new ResultInfo("percentage_points", Schema.INT_SCHEMA))
+            .response("percentage_points", Schema.INT_SCHEMA)
             .register(registry, "serversettings/entity_broadcast_range");
-        IncomingRpcMethod.method(ServerSettingsService::setEntityBroadcastRangePercentage, Codec.INT, Codec.INT)
+        IncomingRpcMethod.method(ServerSettingsService::setEntityBroadcastRangePercentage)
             .description("Set the entity broadcast range as a percentage")
-            .param(new ParamInfo("percentage_points", Schema.INT_SCHEMA))
-            .response(new ResultInfo("percentage_points", Schema.INT_SCHEMA))
+            .param("percentage_points", Schema.INT_SCHEMA)
+            .response("percentage_points", Schema.INT_SCHEMA)
             .register(registry, "serversettings/entity_broadcast_range/set");
     }
 
-    private static void registerGameRuleService(Registry<IncomingRpcMethod> registry) {
-        IncomingRpcMethod.method(GameRulesService::get, GameRulesService.TypedRule.CODEC.codec().listOf())
+    private static void registerGameRuleService(Registry<IncomingRpcMethod<?, ?>> registry) {
+        IncomingRpcMethod.method(GameRulesService::get)
             .description("Get the available game rule keys and their current values")
-            .response(new ResultInfo("gamerules", Schema.TYPED_GAME_RULE_SCHEMA.asRef().asArray()))
+            .response("gamerules", Schema.TYPED_GAME_RULE_SCHEMA.asRef().asArray())
             .register(registry, "gamerules");
-        IncomingRpcMethod.method(GameRulesService::update, GameRulesService.UntypedRule.CODEC.codec(), GameRulesService.TypedRule.CODEC.codec())
+        IncomingRpcMethod.method(GameRulesService::update)
             .description("Update game rule value")
-            .param(new ParamInfo("gamerule", Schema.UNTYPED_GAME_RULE_SCHEMA.asRef()))
-            .response(new ResultInfo("gamerule", Schema.TYPED_GAME_RULE_SCHEMA.asRef()))
+            .param("gamerule", Schema.UNTYPED_GAME_RULE_SCHEMA.asRef())
+            .response("gamerule", Schema.TYPED_GAME_RULE_SCHEMA.asRef())
             .register(registry, "gamerules/update");
     }
 }

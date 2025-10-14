@@ -1861,7 +1861,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         Entity entity = this.level.getEntity(clientboundPlayerCombatKillPacket.playerId());
         if (entity == this.minecraft.player) {
             if (this.minecraft.player.shouldShowDeathScreen()) {
-                this.minecraft.setScreen(new DeathScreen(clientboundPlayerCombatKillPacket.message(), this.level.getLevelData().isHardcore()));
+                this.minecraft
+                    .setScreen(new DeathScreen(clientboundPlayerCombatKillPacket.message(), this.level.getLevelData().isHardcore(), this.minecraft.player));
             } else {
                 this.minecraft.player.respawn();
             }

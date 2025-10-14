@@ -1,12 +1,20 @@
 package net.minecraft.gizmos;
 
 import java.util.OptionalDouble;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
 
 public record TextGizmo(Vec3 pos, String text, TextGizmo.Style style) implements Gizmo {
     @Override
-    public void emit(GizmoPrimitives gizmoPrimitives) {
-        gizmoPrimitives.addText(this.pos, this.text, this.style);
+    public void emit(GizmoPrimitives gizmoPrimitives, float f) {
+        TextGizmo.Style style;
+        if (f < 1.0F) {
+            style = new TextGizmo.Style(ARGB.multiplyAlpha(this.style.color, f), this.style.scale, this.style.adjustLeft);
+        } else {
+            style = this.style;
+        }
+
+        gizmoPrimitives.addText(this.pos, this.text, style);
     }
 
     public record Style(int color, float scale, OptionalDouble adjustLeft) {

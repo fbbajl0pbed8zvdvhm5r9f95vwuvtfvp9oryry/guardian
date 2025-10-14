@@ -999,7 +999,7 @@ public abstract class Player extends Avatar implements ContainerUser {
 
                         this.attackVisualEffects(entity, bl4, bl5, bl, g);
                         this.setLastHurtMob(entity);
-                        this.itemAttackInteraction(entity, itemStack, damageSource);
+                        this.itemAttackInteraction(entity, itemStack, damageSource, true);
                         this.damageStatsAndHearts(entity, j);
                         this.causeFoodExhaustion(0.1F);
                     } else {
@@ -1081,23 +1081,25 @@ public abstract class Player extends Avatar implements ContainerUser {
         }
     }
 
-    private void itemAttackInteraction(Entity entity, ItemStack itemStack, DamageSource damageSource) {
+    private void itemAttackInteraction(Entity entity, ItemStack itemStack, DamageSource damageSource, boolean bl) {
         Entity entity2 = entity;
         if (entity instanceof EnderDragonPart) {
             entity2 = ((EnderDragonPart)entity).parentMob;
         }
 
-        boolean bl = false;
+        boolean bl2 = false;
         if (this.level() instanceof ServerLevel serverLevel) {
             if (entity2 instanceof LivingEntity livingEntity) {
-                bl = itemStack.hurtEnemy(livingEntity, this);
+                bl2 = itemStack.hurtEnemy(livingEntity, this);
             }
 
-            EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
+            if (bl) {
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel, entity, damageSource, itemStack);
+            }
         }
 
         if (!this.level().isClientSide() && !itemStack.isEmpty() && entity2 instanceof LivingEntity) {
-            if (bl) {
+            if (bl2) {
                 itemStack.postHurtEnemy((LivingEntity)entity2, this);
             }
 
@@ -1210,16 +1212,13 @@ public abstract class Player extends Avatar implements ContainerUser {
 
         this.attackVisualEffects(entity, false, false, true, g);
         this.setLastHurtMob(entity);
-        this.itemAttackInteraction(entity, itemStack, damageSource);
+        this.itemAttackInteraction(entity, itemStack, damageSource, bl4);
         this.damageStatsAndHearts(entity, i);
         this.causeFoodExhaustion(0.1F);
         return true;
     }
 
     public void magicCrit(Entity entity) {
-    }
-
-    public void respawn() {
     }
 
     @Override
@@ -2044,29 +2043,11 @@ public abstract class Player extends Avatar implements ContainerUser {
             .toString();
     }
 
-    public enum BedSleepingProblem {
-        NOT_POSSIBLE_HERE,
-        NOT_POSSIBLE_NOW(Component.translatable("block.minecraft.bed.no_sleep")),
-        TOO_FAR_AWAY(Component.translatable("block.minecraft.bed.too_far_away")),
-        OBSTRUCTED(Component.translatable("block.minecraft.bed.obstructed")),
-        OTHER_PROBLEM,
-        NOT_SAFE(Component.translatable("block.minecraft.bed.not_safe"));
-
-        @Nullable
-        private final Component message;
-
-        BedSleepingProblem() {
-            this.message = null;
-        }
-
-        BedSleepingProblem(final Component component) {
-            this.message = component;
-        }
-
-        @Nullable
-        public Component getMessage() {
-            return this.message;
-        }
+    public record BedSleepingProblem(@Nullable Component message) {
+        public static final Player.BedSleepingProblem TOO_FAR_AWAY = new Player.BedSleepingProblem(Component.translatable("block.minecraft.bed.too_far_away"));
+        public static final Player.BedSleepingProblem OBSTRUCTED = new Player.BedSleepingProblem(Component.translatable("block.minecraft.bed.obstructed"));
+        public static final Player.BedSleepingProblem OTHER_PROBLEM = new Player.BedSleepingProblem(null);
+        public static final Player.BedSleepingProblem NOT_SAFE = new Player.BedSleepingProblem(Component.translatable("block.minecraft.bed.not_safe"));
     }
 }
 

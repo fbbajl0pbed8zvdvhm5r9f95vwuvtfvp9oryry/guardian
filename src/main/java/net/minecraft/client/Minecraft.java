@@ -163,7 +163,6 @@ import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.server.IntegratedServer;
-import net.minecraft.client.sounds.MusicInfo;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.telemetry.ClientTelemetryManager;
@@ -212,7 +211,6 @@ import net.minecraft.server.players.ProfileResolver;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.DialogTags;
 import net.minecraft.util.CommonLinks;
 import net.minecraft.util.FileZipper;
@@ -233,11 +231,12 @@ import net.minecraft.util.profiling.metrics.profiling.ActiveMetricsRecorder;
 import net.minecraft.util.profiling.metrics.profiling.InactiveMetricsRecorder;
 import net.minecraft.util.profiling.metrics.profiling.MetricsRecorder;
 import net.minecraft.util.profiling.metrics.storage.MetricsPersister;
-import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.TickRateManager;
+import net.minecraft.world.attribute.BackgroundMusic;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -245,7 +244,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -1147,7 +1145,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 screen = new TitleScreen();
             } else if (this.player.isDeadOrDying()) {
                 if (this.player.shouldShowDeathScreen()) {
-                    screen = new DeathScreen(null, this.level.getLevelData().isHardcore());
+                    screen = new DeathScreen(null, this.level.getLevelData().isHardcore(), this.player);
                 } else {
                     this.player.respawn();
                 }
@@ -1269,7 +1267,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.runAllTasks();
             profilerFiller.popPush("tick");
             if (i > 0) {
-                this.perTickGizmos.clear();
+                this.perTickGizmos.drainGizmos();
             }
 
             for (int j = 0; j < Math.min(10, i); j++) {
@@ -1635,7 +1633,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             boolean bl = false;
             PiercingWeapon piercingWeapon = itemStack.get(DataComponents.PIERCING_WEAPON);
-            if (piercingWeapon != null) {
+            if (piercingWeapon != null && !this.gameMode.isSpectator()) {
                 this.gameMode.piercingAttack(piercingWeapon);
                 this.player.swing(InteractionHand.MAIN_HAND);
                 return true;
@@ -2503,34 +2501,36 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.soundManager;
     }
 
-    public MusicInfo getSituationalMusic() {
+    @Nullable
+    public Music getSituationalMusic() {
         Music music = Optionull.map(this.screen, Screen::getBackgroundMusic);
         if (music != null) {
-            return new MusicInfo(music);
-        } else if (this.player == null) {
-            return new MusicInfo(Musics.MENU);
-        } else {
-            Level level = this.player.level();
-            if (level.dimension() == Level.END) {
-                return this.gui.getBossOverlay().shouldPlayMusic() ? new MusicInfo(Musics.END_BOSS) : new MusicInfo(Musics.END);
-            } else {
-                Holder<Biome> holder = level.getBiome(this.player.blockPosition());
-                Biome biome = holder.value();
-                float f = biome.getBackgroundMusicVolume();
-                Optional<WeightedList<Music>> optional = biome.getBackgroundMusic();
-                if (optional.isPresent()) {
-                    Optional<Music> optional2 = optional.get().getRandom(level.random);
-                    return new MusicInfo(optional2.orElse(null), f);
-                } else if (!this.musicManager.isPlayingMusic(Musics.UNDER_WATER)
-                    && (!this.player.isUnderWater() || !holder.is(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
-                    return level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly
-                        ? new MusicInfo(Musics.CREATIVE, f)
-                        : new MusicInfo(Musics.GAME, f);
-                } else {
-                    return new MusicInfo(Musics.UNDER_WATER, f);
-                }
-            }
+            return music;
         }
+
+        Camera camera = this.gameRenderer.getMainCamera();
+        if (this.player != null && camera != null) {
+            Level level = this.player.level();
+            if (level.dimension() == Level.END && this.gui.getBossOverlay().shouldPlayMusic()) {
+                return Musics.END_BOSS;
+            }
+
+            BackgroundMusic backgroundMusic = camera.attributeProbe().getValue(EnvironmentAttributes.BACKGROUND_MUSIC, 1.0F);
+            boolean bl = this.player.getAbilities().instabuild && this.player.getAbilities().mayfly;
+            boolean bl2 = this.player.isUnderWater();
+            return backgroundMusic.select(bl, bl2).orElse(null);
+        } else {
+            return Musics.MENU;
+        }
+    }
+
+    public float getMusicVolume() {
+        if (this.screen != null && this.screen.getBackgroundMusic() != null) {
+            return 1.0F;
+        }
+
+        Camera camera = this.gameRenderer.getMainCamera();
+        return camera != null ? camera.attributeProbe().getValue(EnvironmentAttributes.MUSIC_VOLUME, 1.0F) : 1.0F;
     }
 
     public Services services() {

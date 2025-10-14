@@ -52,14 +52,14 @@ public record RectGizmo(Vec3 a, Vec3 b, Vec3 c, Vec3 d, GizmoStyle style) implem
     }
 
     @Override
-    public void emit(GizmoPrimitives gizmoPrimitives) {
+    public void emit(GizmoPrimitives gizmoPrimitives, float f) {
         if (this.style.hasFill()) {
-            int i = this.style.fill();
+            int i = this.style.multipliedFill(f);
             gizmoPrimitives.addQuad(this.a, this.b, this.c, this.d, i);
         }
 
         if (this.style.hasStroke()) {
-            int j = this.style.stroke();
+            int j = this.style.multipliedStroke(f);
             gizmoPrimitives.addLine(this.a, this.b, j, this.style.strokeWidth());
             gizmoPrimitives.addLine(this.b, this.c, j, this.style.strokeWidth());
             gizmoPrimitives.addLine(this.c, this.d, j, this.style.strokeWidth());

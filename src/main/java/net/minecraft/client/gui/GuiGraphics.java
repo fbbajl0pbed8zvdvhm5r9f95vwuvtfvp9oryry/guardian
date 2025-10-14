@@ -11,6 +11,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -20,6 +21,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.BlitRenderState;
@@ -86,27 +88,35 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class GuiGraphics {
     private static final int EXTRA_SPACE_AFTER_FIRST_TOOLTIP_LINE = 2;
-    private final Minecraft minecraft;
+    final Minecraft minecraft;
     private final Matrix3x2fStack pose;
     private final GuiGraphics.ScissorStack scissorStack = new GuiGraphics.ScissorStack();
     private final MaterialSet materials;
     private final TextureAtlas guiSprites;
-    private final GuiRenderState guiRenderState;
+    final GuiRenderState guiRenderState;
     private CursorType pendingCursor = CursorType.DEFAULT;
+    final int mouseX;
+    final int mouseY;
     @Nullable
     private Runnable deferredTooltip;
+    @Nullable
+    Style hoveredTextStyle;
+    @Nullable
+    Style clickableTextStyle;
 
-    private GuiGraphics(Minecraft minecraft, Matrix3x2fStack matrix3x2fStack, GuiRenderState guiRenderState) {
+    private GuiGraphics(Minecraft minecraft, Matrix3x2fStack matrix3x2fStack, GuiRenderState guiRenderState, int i, int j) {
         this.minecraft = minecraft;
         this.pose = matrix3x2fStack;
+        this.mouseX = i;
+        this.mouseY = j;
         AtlasManager atlasManager = minecraft.getAtlasManager();
         this.materials = atlasManager;
         this.guiSprites = atlasManager.getAtlasOrThrow(AtlasIds.GUI);
         this.guiRenderState = guiRenderState;
     }
 
-    public GuiGraphics(Minecraft minecraft, GuiRenderState guiRenderState) {
-        this(minecraft, new Matrix3x2fStack(16), guiRenderState);
+    public GuiGraphics(Minecraft minecraft, GuiRenderState guiRenderState, int i, int j) {
+        this(minecraft, new Matrix3x2fStack(16), guiRenderState, i, j);
     }
 
     public void requestCursor(CursorType cursorType) {
@@ -245,7 +255,7 @@ public class GuiGraphics {
     public void drawString(Font font, FormattedCharSequence formattedCharSequence, int i, int j, int k, boolean bl) {
         if (ARGB.alpha(k) != 0) {
             this.guiRenderState
-                .submitText(new GuiTextRenderState(font, formattedCharSequence, new Matrix3x2f(this.pose), i, j, k, 0, bl, this.scissorStack.peek()));
+                .submitText(new GuiTextRenderState(font, formattedCharSequence, new Matrix3x2f(this.pose), i, j, k, 0, bl, false, this.scissorStack.peek()));
         }
     }
 
@@ -290,7 +300,7 @@ public class GuiGraphics {
     }
 
     public void blitSprite(RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l, float f) {
-        this.blitSprite(renderPipeline, resourceLocation, i, j, k, l, ARGB.color(f, -1));
+        this.blitSprite(renderPipeline, resourceLocation, i, j, k, l, ARGB.white(f));
     }
 
     private static GuiSpriteScaling getSpriteScaling(TextureAtlasSprite textureAtlasSprite) {
@@ -877,6 +887,14 @@ public class GuiGraphics {
     }
 
     public void renderDeferredElements() {
+        if (this.hoveredTextStyle != null) {
+            this.renderComponentHoverEffect(this.minecraft.font, this.hoveredTextStyle, this.mouseX, this.mouseY);
+        }
+
+        if (this.clickableTextStyle != null && this.clickableTextStyle.getClickEvent() != null) {
+            this.requestCursor(CursorTypes.POINTING_HAND);
+        }
+
         if (this.deferredTooltip != null) {
             this.nextStratum();
             this.deferredTooltip.run();
@@ -914,10 +932,6 @@ public class GuiGraphics {
 
     public void renderComponentHoverEffect(Font font, @Nullable Style style, int i, int j) {
         if (style != null) {
-            if (style.getClickEvent() != null) {
-                this.requestCursor(CursorTypes.POINTING_HAND);
-            }
-
             if (style.getHoverEvent() != null) {
                 switch (style.getHoverEvent()) {
                     case HoverEvent.ShowItem(ItemStack itemStack):
@@ -990,6 +1004,7 @@ public class GuiGraphics {
                                 -1,
                                 Integer.MIN_VALUE,
                                 false,
+                                false,
                                 this.scissorStack.peek()
                             )
                         );
@@ -1045,6 +1060,117 @@ public class GuiGraphics {
 
     public TextureAtlasSprite getSprite(Material material) {
         return this.materials.get(material);
+    }
+
+    public ActiveTextCollector textRendererForWidget(AbstractWidget abstractWidget, GuiGraphics.HoveredTextEffects hoveredTextEffects) {
+        return new GuiGraphics.RenderingTextCollector(this.createDefaultTextParameters(abstractWidget.getAlpha()), hoveredTextEffects, null);
+    }
+
+    public ActiveTextCollector textRenderer() {
+        return this.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_ONLY);
+    }
+
+    public ActiveTextCollector textRenderer(GuiGraphics.HoveredTextEffects hoveredTextEffects) {
+        return this.textRenderer(hoveredTextEffects, null);
+    }
+
+    public ActiveTextCollector textRenderer(GuiGraphics.HoveredTextEffects hoveredTextEffects, @Nullable Consumer<Style> consumer) {
+        return new GuiGraphics.RenderingTextCollector(this.createDefaultTextParameters(1.0F), hoveredTextEffects, consumer);
+    }
+
+    private ActiveTextCollector.Parameters createDefaultTextParameters(float f) {
+        return new ActiveTextCollector.Parameters(new Matrix3x2f(this.pose), f, this.scissorStack.peek());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum HoveredTextEffects {
+        NONE(false, false),
+        TOOLTIP_ONLY(true, false),
+        TOOLTIP_AND_CURSOR(true, true);
+
+        public final boolean allowTooltip;
+        public final boolean allowCursorChanges;
+
+        HoveredTextEffects(final boolean bl, final boolean bl2) {
+            this.allowTooltip = bl;
+            this.allowCursorChanges = bl2;
+        }
+
+        public static GuiGraphics.HoveredTextEffects notClickable(boolean bl) {
+            return bl ? TOOLTIP_ONLY : NONE;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class RenderingTextCollector implements ActiveTextCollector, Consumer<Style> {
+        private ActiveTextCollector.Parameters defaultParameters;
+        private final GuiGraphics.HoveredTextEffects hoveredTextEffects;
+        @Nullable
+        private final Consumer<Style> additionalConsumer;
+
+        RenderingTextCollector(
+            final ActiveTextCollector.Parameters parameters, final GuiGraphics.HoveredTextEffects hoveredTextEffects, @Nullable final Consumer<Style> consumer
+        ) {
+            this.defaultParameters = parameters;
+            this.hoveredTextEffects = hoveredTextEffects;
+            this.additionalConsumer = consumer;
+        }
+
+        @Override
+        public ActiveTextCollector.Parameters defaultParameters() {
+            return this.defaultParameters;
+        }
+
+        @Override
+        public void defaultParameters(ActiveTextCollector.Parameters parameters) {
+            this.defaultParameters = parameters;
+        }
+
+        public void accept(Style style) {
+            if (this.hoveredTextEffects.allowTooltip && style.getHoverEvent() != null) {
+                GuiGraphics.this.hoveredTextStyle = style;
+            }
+
+            if (this.hoveredTextEffects.allowCursorChanges && style.getClickEvent() != null) {
+                GuiGraphics.this.clickableTextStyle = style;
+            }
+
+            if (this.additionalConsumer != null) {
+                this.additionalConsumer.accept(style);
+            }
+        }
+
+        @Override
+        public void accept(TextAlignment textAlignment, int i, int j, ActiveTextCollector.Parameters parameters, FormattedCharSequence formattedCharSequence) {
+            boolean bl = this.hoveredTextEffects.allowCursorChanges || this.hoveredTextEffects.allowTooltip || this.additionalConsumer != null;
+            int k = textAlignment.calculateLeft(i, GuiGraphics.this.minecraft.font, formattedCharSequence);
+            GuiTextRenderState guiTextRenderState = new GuiTextRenderState(
+                GuiGraphics.this.minecraft.font,
+                formattedCharSequence,
+                parameters.pose(),
+                k,
+                j,
+                ARGB.white(parameters.opacity()),
+                0,
+                true,
+                bl,
+                parameters.scissor()
+            );
+            if (ARGB.as8BitChannel(parameters.opacity()) != 0) {
+                GuiGraphics.this.guiRenderState.submitText(guiTextRenderState);
+            }
+
+            if (bl) {
+                ActiveTextCollector.findElementUnderCursor(guiTextRenderState, GuiGraphics.this.mouseX, GuiGraphics.this.mouseY, this);
+            }
+        }
+
+        @Override
+        public void acceptScrolling(Component component, int i, int j, int k, int l, int m, ActiveTextCollector.Parameters parameters) {
+            int n = GuiGraphics.this.minecraft.font.width(component);
+            int o = 9;
+            this.defaultScrollingHelper(component, i, j, k, l, m, n, o, parameters);
+        }
     }
 
     @Environment(EnvType.CLIENT)

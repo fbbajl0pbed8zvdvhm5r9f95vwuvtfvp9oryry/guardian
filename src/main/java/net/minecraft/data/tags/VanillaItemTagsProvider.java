@@ -133,6 +133,7 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
                 Items.GOLDEN_LEGGINGS,
                 Items.GOLDEN_BOOTS,
                 Items.GOLDEN_HORSE_ARMOR,
+                Items.GOLDEN_NAUTILUS_ARMOR,
                 Items.GOLDEN_SWORD,
                 Items.GOLDEN_SPEAR,
                 Items.GOLDEN_PICKAXE,

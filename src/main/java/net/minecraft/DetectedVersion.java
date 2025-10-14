@@ -24,7 +24,7 @@ public class DetectedVersion {
 
     public static WorldVersion createBuiltIn(String string, String string2, boolean bl) {
         return new WorldVersion.Simple(
-            string, string2, new DataVersion(4653, "main"), SharedConstants.getProtocolVersion(), PackFormat.of(70, 0), PackFormat.of(89, 0), new Date(), bl
+            string, string2, new DataVersion(4654, "main"), SharedConstants.getProtocolVersion(), PackFormat.of(70, 1), PackFormat.of(90, 0), new Date(), bl
         );
     }
 

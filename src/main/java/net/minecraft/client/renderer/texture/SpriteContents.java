@@ -291,7 +291,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
                         for (int q = 0; q < n; q++) {
                             int r = this.getPixel(animatedTexture, k, m, q, p);
                             int s = this.getPixel(animatedTexture, l, m, q, p);
-                            this.activeFrame[m].setPixel(q, p, ARGB.lerp(f, r, s));
+                            this.activeFrame[m].setPixel(q, p, ARGB.srgbLerp(f, r, s));
                         }
                     }
                 }

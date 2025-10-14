@@ -76,7 +76,7 @@ public class AdvancementToast implements Toast {
                     int n = this.height() / 2 - list.size() * 9 / 2;
 
                     for (FormattedCharSequence formattedCharSequence : list) {
-                        guiGraphics.drawString(font, formattedCharSequence, 30, n, ARGB.color(m, -1), false);
+                        guiGraphics.drawString(font, formattedCharSequence, 30, n, ARGB.white(m), false);
                         n += 9;
                     }
                 }

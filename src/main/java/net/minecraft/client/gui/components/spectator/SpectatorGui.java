@@ -80,7 +80,7 @@ public class SpectatorGui implements SpectatorMenuListener {
             guiGraphics.pose().popMatrix();
             if (g > 0.0F && spectatorMenuItem.isEnabled()) {
                 Component component = this.minecraft.options.keyHotbarSlots[i].getTranslatedKeyMessage();
-                guiGraphics.drawString(this.minecraft.font, component, j + 19 - 2 - this.minecraft.font.width(component), (int)f + 6 + 3, ARGB.color(g, -1));
+                guiGraphics.drawString(this.minecraft.font, component, j + 19 - 2 - this.minecraft.font.width(component), (int)f + 6 + 3, ARGB.white(g));
             }
         }
     }
@@ -93,7 +93,7 @@ public class SpectatorGui implements SpectatorMenuListener {
             int i = this.minecraft.font.width(component);
             int j = (guiGraphics.guiWidth() - i) / 2;
             int k = guiGraphics.guiHeight() - 35;
-            guiGraphics.drawStringWithBackdrop(this.minecraft.font, component, j, k, i, ARGB.color(f, -1));
+            guiGraphics.drawStringWithBackdrop(this.minecraft.font, component, j, k, i, ARGB.white(f));
         }
     }
 

@@ -68,7 +68,6 @@ public class VanillaEnchantmentTagsProvider extends EnchantmentTagsProvider {
             .add(Enchantments.SHARPNESS, Enchantments.SMITE, Enchantments.BANE_OF_ARTHROPODS, Enchantments.IMPALING, Enchantments.DENSITY, Enchantments.BREACH);
         this.tag(EnchantmentTags.MINING_EXCLUSIVE).add(Enchantments.FORTUNE, Enchantments.SILK_TOUCH);
         this.tag(EnchantmentTags.RIPTIDE_EXCLUSIVE).add(Enchantments.LOYALTY, Enchantments.CHANNELING);
-        this.tag(EnchantmentTags.LUNGE_EXCLUSIVE).add(Enchantments.MENDING);
         this.tag(EnchantmentTags.TREASURE)
             .add(
                 Enchantments.BINDING_CURSE,

@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -99,21 +101,20 @@ public class RespawnAnchorBlock extends Block {
             return InteractionResult.PASS;
         }
 
-        if (!canSetSpawn(level)) {
-            if (!level.isClientSide()) {
-                this.explode(blockState, level, blockPos);
+        if (level instanceof ServerLevel serverLevel) {
+            if (!canSetSpawn(serverLevel, blockPos)) {
+                this.explode(blockState, serverLevel, blockPos);
+                return InteractionResult.SUCCESS_SERVER;
             }
 
-            return InteractionResult.SUCCESS;
-        } else {
             if (player instanceof ServerPlayer serverPlayer) {
                 ServerPlayer.RespawnConfig respawnConfig = serverPlayer.getRespawnConfig();
                 ServerPlayer.RespawnConfig respawnConfig2 = new ServerPlayer.RespawnConfig(
-                    LevelData.RespawnData.of(level.dimension(), blockPos, 0.0F, 0.0F), false
+                    LevelData.RespawnData.of(serverLevel.dimension(), blockPos, 0.0F, 0.0F), false
                 );
                 if (respawnConfig == null || !respawnConfig.isSamePosition(respawnConfig2)) {
                     serverPlayer.setRespawnPosition(respawnConfig2, true);
-                    level.playSound(
+                    serverLevel.playSound(
                         null,
                         blockPos.getX() + 0.5,
                         blockPos.getY() + 0.5,
@@ -127,6 +128,8 @@ public class RespawnAnchorBlock extends Block {
                 }
             }
 
+            return InteractionResult.CONSUME;
+        } else {
             return InteractionResult.CONSUME;
         }
     }
@@ -158,10 +161,10 @@ public class RespawnAnchorBlock extends Block {
         return !fluidState2.is(FluidTags.WATER);
     }
 
-    private void explode(BlockState blockState, Level level, final BlockPos blockPos) {
-        level.removeBlock(blockPos, false);
-        boolean bl = Direction.Plane.HORIZONTAL.stream().map(blockPos::relative).anyMatch(blockPosx -> isWaterThatWouldFlow(blockPosx, level));
-        final boolean bl2 = bl || level.getFluidState(blockPos.above()).is(FluidTags.WATER);
+    private void explode(BlockState blockState, ServerLevel serverLevel, final BlockPos blockPos) {
+        serverLevel.removeBlock(blockPos, false);
+        boolean bl = Direction.Plane.HORIZONTAL.stream().map(blockPos::relative).anyMatch(blockPosx -> isWaterThatWouldFlow(blockPosx, serverLevel));
+        final boolean bl2 = bl || serverLevel.getFluidState(blockPos.above()).is(FluidTags.WATER);
         ExplosionDamageCalculator explosionDamageCalculator = new ExplosionDamageCalculator() {
             @Override
             public Optional<Float> getBlockExplosionResistance(
@@ -173,11 +176,13 @@ public class RespawnAnchorBlock extends Block {
             }
         };
         Vec3 vec3 = blockPos.getCenter();
-        level.explode(null, level.damageSources().badRespawnPointExplosion(vec3), explosionDamageCalculator, vec3, 5.0F, true, Level.ExplosionInteraction.BLOCK);
+        serverLevel.explode(
+            null, serverLevel.damageSources().badRespawnPointExplosion(vec3), explosionDamageCalculator, vec3, 5.0F, true, Level.ExplosionInteraction.BLOCK
+        );
     }
 
-    public static boolean canSetSpawn(Level level) {
-        return level.dimensionType().respawnAnchorWorks();
+    public static boolean canSetSpawn(ServerLevel serverLevel, BlockPos blockPos) {
+        return serverLevel.environmentAttributes().getValue(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, blockPos);
     }
 
     public static void charge(@Nullable Entity entity, Level level, BlockPos blockPos, BlockState blockState) {

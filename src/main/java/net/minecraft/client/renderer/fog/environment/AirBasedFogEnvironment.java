@@ -6,6 +6,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -15,7 +16,7 @@ public abstract class AirBasedFogEnvironment extends FogEnvironment {
     public int getBaseColor(ClientLevel clientLevel, Camera camera, int i, float f) {
         float g = Mth.clamp(Mth.cos(clientLevel.getTimeOfDay(f) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
         Vec3 vec3 = clientLevel.effects()
-            .getBrightnessDependentFogColor(camera.cubicBiomeSampler().sampleVec3(holder -> Vec3.fromRGB24(holder.value().getFogColor())), g);
+            .getBrightnessDependentFogColor(new Vec3(ARGB.vector3fFromRGB24(camera.attributeProbe().getValue(EnvironmentAttributes.FOG_COLOR, f))), g);
         float h = (float)vec3.x();
         float j = (float)vec3.y();
         float k = (float)vec3.z();

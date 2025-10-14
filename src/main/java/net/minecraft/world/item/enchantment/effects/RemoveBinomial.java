@@ -14,10 +14,15 @@ public record RemoveBinomial(LevelBasedValue chance) implements EnchantmentValue
     public float process(int i, RandomSource randomSource, float f) {
         float g = this.chance.calculate(i);
         int j = 0;
-
-        for (int k = 0; k < f; k++) {
-            if (randomSource.nextFloat() < g) {
-                j++;
+        if (!(f <= 128.0F) && !(f * g < 9.0F) && !(f * (1.0F - g) < 9.0F)) {
+            double d = Math.floor(f * g);
+            double e = Math.sqrt(f * g * (1.0F - g));
+            j = (int)Math.round(d + randomSource.nextGaussian() * e);
+        } else {
+            for (int k = 0; k < f; k++) {
+                if (randomSource.nextFloat() < g) {
+                    j++;
+                }
             }
         }
 

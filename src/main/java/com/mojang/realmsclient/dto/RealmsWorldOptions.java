@@ -31,6 +31,7 @@ public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSe
     @Nullable
     @SerializedName("worldTemplateImage")
     public String templateImage = null;
+    @Exclude
     public boolean empty;
 
     private RealmsWorldOptions() {

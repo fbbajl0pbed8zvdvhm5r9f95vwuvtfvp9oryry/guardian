@@ -1,9 +1,54 @@
 package net.minecraft.util;
 
+import net.minecraft.Util;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 public class ARGB {
+    private static final int LINEAR_CHANNEL_DEPTH = 1024;
+    private static final short[] SRGB_TO_LINEAR = Util.make(new short[256], ss -> {
+        for (int i = 0; i < ss.length; i++) {
+            float f = i / 255.0F;
+            ss[i] = (short)Math.round(computeSrgbToLinear(f) * 1023.0F);
+        }
+    });
+    private static final byte[] LINEAR_TO_SRGB = Util.make(new byte[1024], bs -> {
+        for (int i = 0; i < bs.length; i++) {
+            float f = i / 1023.0F;
+            bs[i] = (byte)Math.round(computeLinearToSrgb(f) * 255.0F);
+        }
+    });
+
+    private static float computeSrgbToLinear(float f) {
+        return f >= 0.04045F ? (float)Math.pow((f + 0.055) / 1.055, 2.4) : f / 12.92F;
+    }
+
+    private static float computeLinearToSrgb(float f) {
+        return f >= 0.0031308F ? (float)(1.055 * Math.pow(f, 0.4166666666666667) - 0.055) : 12.92F * f;
+    }
+
+    public static float srgbToLinearChannel(int i) {
+        return SRGB_TO_LINEAR[i] / 1023.0F;
+    }
+
+    public static int linearToSrgbChannel(float f) {
+        return LINEAR_TO_SRGB[Mth.floor(f * 1023.0F)] & 0xFF;
+    }
+
+    public static int meanLinear(int i, int j, int k, int l) {
+        return color(
+            (alpha(i) + alpha(j) + alpha(k) + alpha(l)) / 4,
+            linearChannelMean(red(i), red(j), red(k), red(l)),
+            linearChannelMean(green(i), green(j), green(k), green(l)),
+            linearChannelMean(blue(i), blue(j), blue(k), blue(l))
+        );
+    }
+
+    private static int linearChannelMean(int i, int j, int k, int l) {
+        int m = (SRGB_TO_LINEAR[i] + SRGB_TO_LINEAR[j] + SRGB_TO_LINEAR[k] + SRGB_TO_LINEAR[l]) / 4;
+        return LINEAR_TO_SRGB[m] & 0xFF;
+    }
+
     public static int alpha(int i) {
         return i >>> 24;
     }
@@ -40,6 +85,22 @@ public class ARGB {
         }
     }
 
+    public static int addRgb(int i, int j) {
+        return color(alpha(i), Math.min(red(i) + red(j), 255), Math.min(green(i) + green(j), 255), Math.min(blue(i) + blue(j), 255));
+    }
+
+    public static int subtractRgb(int i, int j) {
+        return color(alpha(i), Math.max(red(i) - red(j), 0), Math.max(green(i) - green(j), 0), Math.max(blue(i) - blue(j), 0));
+    }
+
+    public static int multiplyAlpha(int i, float f) {
+        if (i == 0 || f <= 0.0F) {
+            return 0;
+        } else {
+            return f >= 1.0F ? i : color(alphaFloat(i) * f, i);
+        }
+    }
+
     public static int scaleRGB(int i, float f) {
         return scaleRGB(i, f, f, f);
     }
@@ -59,12 +120,21 @@ public class ARGB {
         return color(j, j, j);
     }
 
-    public static int lerp(float f, int i, int j) {
+    public static int srgbLerp(float f, int i, int j) {
         int k = Mth.lerpInt(f, alpha(i), alpha(j));
         int l = Mth.lerpInt(f, red(i), red(j));
         int m = Mth.lerpInt(f, green(i), green(j));
         int n = Mth.lerpInt(f, blue(i), blue(j));
         return color(k, l, m, n);
+    }
+
+    public static int linearLerp(float f, int i, int j) {
+        return color(
+            Mth.lerpInt(f, alpha(i), alpha(j)),
+            LINEAR_TO_SRGB[Mth.lerpInt(f, SRGB_TO_LINEAR[red(i)], SRGB_TO_LINEAR[red(j)])] & 0xFF,
+            LINEAR_TO_SRGB[Mth.lerpInt(f, SRGB_TO_LINEAR[green(i)], SRGB_TO_LINEAR[green(j)])] & 0xFF,
+            LINEAR_TO_SRGB[Mth.lerpInt(f, SRGB_TO_LINEAR[blue(i)], SRGB_TO_LINEAR[blue(j)])] & 0xFF
+        );
     }
 
     public static int opaque(int i) {
@@ -85,6 +155,18 @@ public class ARGB {
 
     public static int white(float f) {
         return as8BitChannel(f) << 24 | 16777215;
+    }
+
+    public static int white(int i) {
+        return i << 24 | 16777215;
+    }
+
+    public static int black(float f) {
+        return as8BitChannel(f) << 24;
+    }
+
+    public static int black(int i) {
+        return i << 24;
     }
 
     public static int colorFromFloat(float f, float g, float h, float i) {

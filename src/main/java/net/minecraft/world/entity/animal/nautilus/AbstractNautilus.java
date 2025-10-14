@@ -60,7 +60,8 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     private static final int EFFECT_REFRESH_RATE = 40;
     private static final double NAUTILUS_WATER_RESISTANCE = 0.9;
     private static final float IN_WATER_SPEED_MODIFIER = 0.011F;
-    private static final float RIDDEN_SPEED_MODIFIER = 0.0325F;
+    private static final float RIDDEN_SPEED_MODIFIER_IN_WATER = 0.0325F;
+    private static final float RIDDEN_SPEED_MODIFIER_ON_LAND = 0.02F;
     private static final EntityDataAccessor<Boolean> DASH = SynchedEntityData.defineId(AbstractNautilus.class, EntityDataSerializers.BOOLEAN);
     private static final int DASH_COOLDOWN_TICKS = 40;
     private static final int DASH_MINIMUM_DURATION_TICKS = 5;
@@ -84,7 +85,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
 
     @Override
     public boolean isFood(ItemStack itemStack) {
-        return this.isTame() ? itemStack.is(ItemTags.NAUTILUS_FOOD) : itemStack.is(ItemTags.NAUTILUS_TAMING_ITEMS);
+        return !this.isTame() && !this.isBaby() ? itemStack.is(ItemTags.NAUTILUS_TAMING_ITEMS) : itemStack.is(ItemTags.NAUTILUS_FOOD);
     }
 
     @Override
@@ -240,7 +241,9 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
 
     @Override
     protected float getRiddenSpeed(Player player) {
-        return this.isInWater() ? 0.0325F * (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) : 0.0F;
+        return this.isInWater()
+            ? 0.0325F * (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED)
+            : 0.02F * (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
     }
 
     protected void doPlayerRide(Player player) {
@@ -441,6 +444,11 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     @Override
     public boolean requiresCustomPersistence() {
         return super.requiresCustomPersistence() || this.isTame();
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double d) {
+        return true;
     }
 
     @Override

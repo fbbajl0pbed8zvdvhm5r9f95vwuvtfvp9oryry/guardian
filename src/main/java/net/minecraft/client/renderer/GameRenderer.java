@@ -33,15 +33,21 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.entity.ClientAvatarState;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.font.ActiveArea;
+import net.minecraft.client.gui.font.EmptyArea;
+import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.render.GuiRenderer;
+import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.GuiBannerResultRenderer;
 import net.minecraft.client.gui.render.pip.GuiBookModelRenderer;
 import net.minecraft.client.gui.render.pip.GuiEntityRenderer;
 import net.minecraft.client.gui.render.pip.GuiProfilerChartRenderer;
 import net.minecraft.client.gui.render.pip.GuiSignRenderer;
 import net.minecraft.client.gui.render.pip.GuiSkinRenderer;
+import net.minecraft.client.gui.render.state.ColoredRectangleRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.screens.debug.DebugOptionsScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -59,13 +65,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -129,7 +138,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     private final CrossFrameResourcePool resourcePool = new CrossFrameResourcePool(3);
     private final FogRenderer fogRenderer = new FogRenderer();
     private final GuiRenderer guiRenderer;
-    private final GuiRenderState guiRenderState;
+    final GuiRenderState guiRenderState;
     private final LevelRenderState levelRenderState = new LevelRenderState();
     private final SubmitNodeStorage submitNodeStorage;
     private final FeatureRenderDispatcher featureRenderDispatcher;
@@ -540,7 +549,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
             this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
             this.guiRenderState.reset();
             profilerFiller.push("guiExtraction");
-            GuiGraphics guiGraphics = new GuiGraphics(this.minecraft, this.guiRenderState);
+            GuiGraphics guiGraphics = new GuiGraphics(this.minecraft, this.guiRenderState, i, j);
             if (bl2 && bl && this.minecraft.level != null) {
                 this.minecraft.gui.render(guiGraphics, deltaTracker);
             }
@@ -596,6 +605,10 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
             }
 
             this.minecraft.gui.renderDeferredSubtitles();
+            if (SharedConstants.DEBUG_ACTIVE_TEXT_AREAS) {
+                this.renderActiveTextDebug();
+            }
+
             profilerFiller.popPush("guiRendering");
             this.guiRenderer.render(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
             this.guiRenderer.incrementFrameNumber();
@@ -605,6 +618,53 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
             this.featureRenderDispatcher.endFrame();
             this.resourcePool.endFrame();
         }
+    }
+
+    private void renderActiveTextDebug() {
+        this.guiRenderState.nextStratum();
+        this.guiRenderState
+            .forEachText(
+                guiTextRenderState -> guiTextRenderState.ensurePrepared()
+                    .visit(
+                        new Font.GlyphVisitor() {
+                            private int index;
+
+                            @Override
+                            public void acceptGlyph(TextRenderable.Styled styled) {
+                                this.renderDebugMarkers(styled, false);
+                            }
+
+                            @Override
+                            public void acceptEmptyArea(EmptyArea emptyArea) {
+                                this.renderDebugMarkers(emptyArea, true);
+                            }
+
+                            private void renderDebugMarkers(ActiveArea activeArea, boolean bl) {
+                                int i = (bl ? 128 : 255) - (this.index++ & 1) * 64;
+                                Style style = activeArea.style();
+                                int j = style.getClickEvent() != null ? i : 0;
+                                int k = style.getHoverEvent() != null ? i : 0;
+                                int l = j != 0 && k != 0 ? 0 : i;
+                                int m = ARGB.color(128, j, k, l);
+                                GameRenderer.this.guiRenderState
+                                    .submitGuiElement(
+                                        new ColoredRectangleRenderState(
+                                            RenderPipelines.GUI,
+                                            TextureSetup.noTexture(),
+                                            guiTextRenderState.pose,
+                                            (int)activeArea.activeLeft(),
+                                            (int)activeArea.activeTop(),
+                                            (int)activeArea.activeRight(),
+                                            (int)activeArea.activeBottom(),
+                                            m,
+                                            m,
+                                            guiTextRenderState.scissor
+                                        )
+                                    );
+                            }
+                        }
+                    )
+            );
     }
 
     private void tryTakeScreenshotIfNeeded() {
@@ -728,7 +788,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         Quaternionf quaternionf = this.mainCamera.rotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         profilerFiller.popPush("fog");
-        boolean bl2 = this.minecraft.level.effects().isFoggyAt(this.mainCamera.blockPosition().getX(), this.mainCamera.blockPosition().getZ())
+        boolean bl2 = this.mainCamera.attributeProbe().getValue(EnvironmentAttributes.EXTRA_FOG, f)
             || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
         Vector4f vector4f = this.fogRenderer
             .setupFog(

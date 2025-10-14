@@ -59,5 +59,9 @@ public interface CommandEncoder {
     void presentTexture(GpuTextureView gpuTextureView);
 
     GpuFence createFence();
+
+    GpuQuery timerQueryBegin();
+
+    void timerQueryEnd(GpuQuery gpuQuery);
 }
 

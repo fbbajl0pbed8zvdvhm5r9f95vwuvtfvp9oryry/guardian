@@ -449,6 +449,13 @@ public class BiomeDefaultFeatures {
         monsters(builder, 90, 5, 5, 100, false);
     }
 
+    public static void swampSpawns(MobSpawnSettings.Builder builder, int i) {
+        commonSpawns(builder, i);
+        builder.addSpawn(MobCategory.MONSTER, 1, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 1, 1));
+        builder.addSpawn(MobCategory.MONSTER, 30, new MobSpawnSettings.SpawnerData(EntityType.BOGGED, 4, 4));
+        builder.addSpawn(MobCategory.CREATURE, 10, new MobSpawnSettings.SpawnerData(EntityType.FROG, 2, 5));
+    }
+
     public static void oceanSpawns(MobSpawnSettings.Builder builder, int i, int j, int k) {
         builder.addSpawn(MobCategory.WATER_CREATURE, i, new MobSpawnSettings.SpawnerData(EntityType.SQUID, 1, j));
         builder.addSpawn(MobCategory.WATER_AMBIENT, k, new MobSpawnSettings.SpawnerData(EntityType.COD, 3, 6));

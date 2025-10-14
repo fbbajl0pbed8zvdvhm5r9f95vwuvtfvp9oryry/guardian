@@ -171,7 +171,10 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
             this::templateSelectionCallback,
             RealmsServer.WorldType.MINIGAME,
             null,
-            List.of(Component.translatable("mco.minigame.world.info.line1"), Component.translatable("mco.minigame.world.info.line2"))
+            List.of(
+                Component.translatable("mco.minigame.world.info.line1").withColor(-4539718),
+                Component.translatable("mco.minigame.world.info.line2").withColor(-4539718)
+            )
         );
         this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
     }

@@ -523,7 +523,7 @@ public abstract class Display extends Entity {
     record ColorInterpolator(int previous, int current) implements Display.IntInterpolator {
         @Override
         public int get(float f) {
-            return ARGB.lerp(f, this.previous, this.current);
+            return ARGB.srgbLerp(f, this.previous, this.current);
         }
     }
 

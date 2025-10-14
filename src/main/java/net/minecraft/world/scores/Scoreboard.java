@@ -365,7 +365,7 @@ public class Scoreboard {
                         .listRawScores()
                         .entrySet()
                         .stream()
-                        .map(entryx -> new Scoreboard.PackedScore(string, ((Objective)entryx.getKey()).getName(), (Score)entryx.getValue()));
+                        .map(entryx -> new Scoreboard.PackedScore(string, ((Objective)entryx.getKey()).getName(), ((Score)entryx.getValue()).pack()));
                 }
             )
             .toList();
@@ -376,7 +376,7 @@ public class Scoreboard {
         if (objective == null) {
             LOGGER.error("Unknown objective {} for name {}, ignoring", packedScore.objective, packedScore.owner);
         } else {
-            this.getOrCreatePlayerInfo(packedScore.owner).setScore(objective, packedScore.score);
+            this.getOrCreatePlayerInfo(packedScore.owner).setScore(objective, new Score(packedScore.score));
         }
     }
 
@@ -424,12 +424,12 @@ public class Scoreboard {
         return map;
     }
 
-    public record PackedScore(String owner, String objective, Score score) {
+    public record PackedScore(String owner, String objective, Score.Packed score) {
         public static final Codec<Scoreboard.PackedScore> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.STRING.fieldOf("Name").forGetter(Scoreboard.PackedScore::owner),
                     Codec.STRING.fieldOf("Objective").forGetter(Scoreboard.PackedScore::objective),
-                    Score.MAP_CODEC.forGetter(Scoreboard.PackedScore::score)
+                    Score.Packed.MAP_CODEC.forGetter(Scoreboard.PackedScore::score)
                 )
                 .apply(instance, Scoreboard.PackedScore::new)
         );

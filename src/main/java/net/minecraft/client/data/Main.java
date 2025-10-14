@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.SuppressForbidden;
+import net.minecraft.Util;
 import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.data.models.EquipmentAssetProvider;
 import net.minecraft.client.data.models.ModelProvider;
@@ -39,6 +40,7 @@ public class Main {
             DataGenerator dataGenerator = new DataGenerator(path, SharedConstants.getCurrentVersion(), true);
             addClientProviders(dataGenerator, bl2);
             dataGenerator.run();
+            Util.shutdownExecutors();
         } else {
             optionParser.printHelpOn(System.out);
         }

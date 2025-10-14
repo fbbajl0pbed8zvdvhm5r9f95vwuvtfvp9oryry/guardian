@@ -1,6 +1,7 @@
 package net.minecraft.client.sounds;
 
 import com.mojang.serialization.Codec;
+import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -33,8 +34,7 @@ public class MusicManager {
     }
 
     public void tick() {
-        MusicInfo musicInfo = this.minecraft.getSituationalMusic();
-        float f = musicInfo.volume();
+        float f = this.minecraft.getMusicVolume();
         if (this.currentMusic != null && this.currentGain != f) {
             boolean bl = this.fadePlaying(f);
             if (!bl) {
@@ -42,12 +42,12 @@ public class MusicManager {
             }
         }
 
-        Music music = musicInfo.music();
+        Music music = this.minecraft.getSituationalMusic();
         if (music == null) {
             this.nextSongDelay = Math.max(this.nextSongDelay, 100);
         } else {
             if (this.currentMusic != null) {
-                if (musicInfo.canReplace(this.currentMusic)) {
+                if (canReplace(music, this.currentMusic)) {
                     this.minecraft.getSoundManager().stop(this.currentMusic);
                     this.nextSongDelay = Mth.nextInt(this.random, 0, music.minDelay() / 2);
                 }
@@ -60,14 +60,18 @@ public class MusicManager {
 
             this.nextSongDelay = Math.min(this.nextSongDelay, this.gameMusicFrequency.getNextSongDelay(music, this.random));
             if (this.currentMusic == null && this.nextSongDelay-- <= 0) {
-                this.startPlaying(musicInfo);
+                this.startPlaying(music);
             }
         }
     }
 
-    public void startPlaying(MusicInfo musicInfo) {
-        SoundEvent soundEvent = musicInfo.music().event().value();
-        this.currentMusic = SimpleSoundInstance.forMusic(soundEvent, musicInfo.volume());
+    private static boolean canReplace(Music music, SoundInstance soundInstance) {
+        return music.replaceCurrentMusic() && !music.sound().value().location().equals(soundInstance.getLocation());
+    }
+
+    public void startPlaying(Music music) {
+        SoundEvent soundEvent = music.sound().value();
+        this.currentMusic = SimpleSoundInstance.forMusic(soundEvent, this.currentGain);
         switch (this.minecraft.getSoundManager().play(this.currentMusic)) {
             case STARTED:
                 this.minecraft.getToastManager().showNowPlayingToast();
@@ -78,7 +82,6 @@ public class MusicManager {
         }
 
         this.nextSongDelay = Integer.MAX_VALUE;
-        this.currentGain = musicInfo.volume();
     }
 
     public void showNowPlayingToastIfNeeded() {
@@ -136,7 +139,7 @@ public class MusicManager {
     }
 
     public boolean isPlayingMusic(Music music) {
-        return this.currentMusic == null ? false : music.event().value().location().equals(this.currentMusic.getLocation());
+        return this.currentMusic == null ? false : music.sound().value().location().equals(this.currentMusic.getLocation());
     }
 
     @Nullable
@@ -153,7 +156,7 @@ public class MusicManager {
 
     public void setMinutesBetweenSongs(MusicManager.MusicFrequency musicFrequency) {
         this.gameMusicFrequency = musicFrequency;
-        this.nextSongDelay = this.gameMusicFrequency.getNextSongDelay(this.minecraft.getSituationalMusic().music(), this.random);
+        this.nextSongDelay = this.gameMusicFrequency.getNextSongDelay(this.minecraft.getSituationalMusic(), this.random);
     }
 
     @Environment(EnvType.CLIENT)
@@ -171,7 +174,7 @@ public class MusicManager {
         MusicFrequency(final int i) {
             this.id = i;
             this.maxFrequency = i * 1200;
-            this.key = "options.music_frequency." + this.name().toLowerCase();
+            this.key = "options.music_frequency." + this.name().toLowerCase(Locale.ROOT);
         }
 
         int getNextSongDelay(@Nullable Music music, RandomSource randomSource) {

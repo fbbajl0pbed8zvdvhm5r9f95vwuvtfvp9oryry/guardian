@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractButton extends AbstractWidget {
+public abstract class AbstractButton extends AbstractWidget.WithInactiveMessage {
     protected static final int TEXT_MARGIN = 2;
     private static final WidgetSprites SPRITES = new WidgetSprites(
         ResourceLocation.withDefaultNamespace("widget/button"),
@@ -30,8 +30,18 @@ public abstract class AbstractButton extends AbstractWidget {
     public abstract void onPress(InputWithModifiers inputWithModifiers);
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        Minecraft minecraft = Minecraft.getInstance();
+    protected final void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderContents(guiGraphics, i, j, f);
+        this.handleCursor(guiGraphics);
+    }
+
+    protected abstract void renderContents(GuiGraphics guiGraphics, int i, int j, float f);
+
+    protected void renderDefaultLabel(ActiveTextCollector activeTextCollector) {
+        this.renderScrollingStringOverContents(activeTextCollector, this.getMessage(), 2);
+    }
+
+    protected final void renderDefaultSprite(GuiGraphics guiGraphics) {
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
             SPRITES.get(this.active, this.isHoveredOrFocused()),
@@ -41,15 +51,12 @@ public abstract class AbstractButton extends AbstractWidget {
             this.getHeight(),
             ARGB.white(this.alpha)
         );
-        int k = ARGB.color(this.alpha, this.active ? -1 : -6250336);
-        this.renderString(guiGraphics, minecraft.font, k);
+    }
+
+    private void handleCursor(GuiGraphics guiGraphics) {
         if (this.isHovered()) {
             guiGraphics.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
         }
-    }
-
-    public void renderString(GuiGraphics guiGraphics, Font font, int i) {
-        this.renderScrollingString(guiGraphics, font, 2, i);
     }
 
     @Override

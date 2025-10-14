@@ -967,8 +967,8 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-            super.renderWidget(guiGraphics, i, j, f);
+        public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
+            super.renderContents(guiGraphics, i, j, f);
             if (this.active && this.notificationCount != 0) {
                 this.drawNotificationCounter(guiGraphics);
             }

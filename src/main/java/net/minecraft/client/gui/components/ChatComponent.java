@@ -5,6 +5,8 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Optional;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,13 +15,18 @@ import net.minecraft.Optionull;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.multiplayer.chat.ChatListener;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.FormattedCharSequence;
@@ -27,19 +34,25 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.player.ChatVisiblity;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ChatComponent {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_CHAT_HISTORY = 100;
-    private static final int MESSAGE_NOT_FOUND = -1;
     private static final int MESSAGE_INDENT = 4;
-    private static final int MESSAGE_TAG_MARGIN_LEFT = 4;
     private static final int BOTTOM_MARGIN = 40;
+    private static final int TOOLTIP_MAX_WIDTH = 210;
     private static final int TIME_BEFORE_MESSAGE_DELETION = 60;
     private static final Component DELETED_CHAT_MESSAGE = Component.translatable("chat.deleted_marker").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
-    private final Minecraft minecraft;
+    public static final int MESSAGE_BOTTOM_TO_MESSAGE_TOP = 8;
+    public static final ResourceLocation QUEUE_EXPAND_ID = ResourceLocation.withDefaultNamespace("internal/expand_chat_queue");
+    private static final Style QUEUE_EXPAND_TEXT_STYLE = Style.EMPTY
+        .withClickEvent(new ClickEvent.Custom(QUEUE_EXPAND_ID, Optional.empty()))
+        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.queue.tooltip")));
+    final Minecraft minecraft;
     private final ArrayListDeque<String> recentChat = new ArrayListDeque<>(100);
     private final List<GuiMessage> allMessages = Lists.newArrayList();
     private final List<GuiMessage.Line> trimmedMessages = Lists.newArrayList();
@@ -62,115 +75,122 @@ public class ChatComponent {
         }
     }
 
-    private int forEachLine(int i, int j, boolean bl, int k, ChatComponent.LineConsumer lineConsumer) {
-        int l = this.getLineHeight();
-        int m = 0;
+    private int forEachLine(ChatComponent.AlphaCalculator alphaCalculator, ChatComponent.LineConsumer lineConsumer) {
+        int i = this.getLinesPerPage();
+        int j = 0;
 
-        for (int n = Math.min(this.trimmedMessages.size() - this.chatScrollbarPos, i) - 1; n >= 0; n--) {
-            int o = n + this.chatScrollbarPos;
-            GuiMessage.Line line = this.trimmedMessages.get(o);
+        for (int k = Math.min(this.trimmedMessages.size() - this.chatScrollbarPos, i) - 1; k >= 0; k--) {
+            int l = k + this.chatScrollbarPos;
+            GuiMessage.Line line = this.trimmedMessages.get(l);
             if (line != null) {
-                int p = j - line.addedTime();
-                float f = bl ? 1.0F : (float)getTimeFactor(p);
+                float f = alphaCalculator.calculate(line);
                 if (f > 1.0E-5F) {
-                    m++;
-                    int q = k - n * l;
-                    int r = q - l;
-                    lineConsumer.accept(0, r, q, line, n, f);
+                    j++;
+                    lineConsumer.accept(line, k, f);
                 }
             }
         }
 
-        return m;
+        return j;
     }
 
-    public void render(GuiGraphics guiGraphics, int i, int j, int k, boolean bl) {
+    public void render(GuiGraphics guiGraphics, Font font, int i, int j, int k, boolean bl) {
+        guiGraphics.pose().pushMatrix();
+        this.render(new ChatComponent.DrawingGraphicsAccess(guiGraphics, font, j, k), guiGraphics.guiHeight(), i, bl);
+        guiGraphics.pose().popMatrix();
+    }
+
+    public void captureClickableText(ActiveTextCollector activeTextCollector, int i, int j, boolean bl) {
+        this.render(new ChatComponent.ClickableTextOnlyGraphicsAccess(activeTextCollector), i, j, bl);
+    }
+
+    private void render(final ChatComponent.ChatGraphicsAccess chatGraphicsAccess, int i, int j, boolean bl) {
         if (!this.isChatHidden()) {
-            int l = this.getLinesPerPage();
-            int m = this.trimmedMessages.size();
-            if (m > 0) {
+            int k = this.trimmedMessages.size();
+            if (k > 0) {
                 ProfilerFiller profilerFiller = Profiler.get();
                 profilerFiller.push("chat");
                 float f = (float)this.getScale();
-                int n = Mth.ceil(this.getWidth() / f);
-                int o = guiGraphics.guiHeight();
-                guiGraphics.pose().pushMatrix();
-                guiGraphics.pose().scale(f, f);
-                guiGraphics.pose().translate(4.0F, 0.0F);
-                int p = Mth.floor((o - 40) / f);
-                int q = this.getMessageEndIndexAt(this.screenToChatX(j), this.screenToChatY(k));
-                float g = this.minecraft.options.chatOpacity().get().floatValue() * 0.9F + 0.1F;
+                int l = Mth.ceil(this.getWidth() / f);
+                final int m = Mth.floor((i - 40) / f);
+                final float g = this.minecraft.options.chatOpacity().get().floatValue() * 0.9F + 0.1F;
                 float h = this.minecraft.options.textBackgroundOpacity().get().floatValue();
+                final int n = 9;
+                int o = 8;
                 double d = this.minecraft.options.chatLineSpacing().get();
-                int r = (int)Math.round(-8.0 * (d + 1.0) + 4.0 * d);
-                this.forEachLine(l, i, bl, p, (lx, mx, nx, line, ox, hx) -> {
-                    guiGraphics.fill(lx - 4, mx, lx + n + 4 + 4, nx, ARGB.color(hx * h, -16777216));
-                    GuiMessageTag guiMessageTag = line.tag();
-                    if (guiMessageTag != null) {
-                        int px = ARGB.color(hx * g, guiMessageTag.indicatorColor());
-                        guiGraphics.fill(lx - 4, mx, lx - 2, nx, px);
-                        if (ox == q && guiMessageTag.icon() != null) {
-                            int qx = this.getTagIconLeft(line);
-                            int rx = nx + r + 9;
-                            this.drawTagIcon(guiGraphics, qx, rx, guiMessageTag.icon());
+                final int p = (int)(n * (d + 1.0));
+                final int q = (int)Math.round(8.0 * (d + 1.0) - 4.0 * d);
+                long r = this.minecraft.getChatListener().queueSize();
+                ChatComponent.AlphaCalculator alphaCalculator = bl ? ChatComponent.AlphaCalculator.FULLY_VISIBLE : ChatComponent.AlphaCalculator.timeBased(j);
+                chatGraphicsAccess.updatePose(matrix3x2f -> {
+                    matrix3x2f.scale(f, f);
+                    matrix3x2f.translate(4.0F, 0.0F);
+                });
+                this.forEachLine(alphaCalculator, (line, lx, gx) -> {
+                    int mx = m - lx * p;
+                    int nx = mx - p;
+                    chatGraphicsAccess.fill(-4, nx, l + 4 + 4, mx, ARGB.black(gx * h));
+                });
+                if (r > 0L) {
+                    chatGraphicsAccess.fill(-2, m, l + 4, m + n, ARGB.black(h));
+                }
+
+                int s = this.forEachLine(alphaCalculator, new ChatComponent.LineConsumer() {
+                    boolean hoveredOverCurrentMessage;
+
+                    @Override
+                    public void accept(GuiMessage.Line line, int ix, float fx) {
+                        int jx = m - ix * p;
+                        int kx = jx - p;
+                        int lx = jx - q;
+                        boolean blx = chatGraphicsAccess.handleMessage(lx, fx * g, line.content());
+                        this.hoveredOverCurrentMessage |= blx;
+                        boolean bl2;
+                        if (line.endOfEntry()) {
+                            bl2 = this.hoveredOverCurrentMessage;
+                            this.hoveredOverCurrentMessage = false;
+                        } else {
+                            bl2 = false;
+                        }
+
+                        GuiMessageTag guiMessageTag = line.tag();
+                        if (guiMessageTag != null) {
+                            chatGraphicsAccess.handleTag(-4, kx, -2, jx, fx * g, guiMessageTag);
+                            if (guiMessageTag.icon() != null) {
+                                int mx = line.getTagIconLeft(ChatComponent.this.minecraft.font);
+                                int nx = lx + n;
+                                chatGraphicsAccess.handleTagIcon(mx, nx, bl2, guiMessageTag, guiMessageTag.icon());
+                            }
                         }
                     }
                 });
-                int s = this.forEachLine(l, i, bl, p, (jx, kx, lx, line, mx, gx) -> {
-                    int nx = lx + r;
-                    guiGraphics.drawString(this.minecraft.font, line.content(), jx, nx, ARGB.color(gx * g, -1));
-                });
-                long t = this.minecraft.getChatListener().queueSize();
-                if (t > 0L) {
-                    int u = (int)(128.0F * g);
-                    int v = (int)(255.0F * h);
-                    guiGraphics.pose().pushMatrix();
-                    guiGraphics.pose().translate(0.0F, p);
-                    guiGraphics.fill(-2, 0, n + 4, 9, v << 24);
-                    guiGraphics.drawString(this.minecraft.font, Component.translatable("chat.queue", t), 0, 1, ARGB.color(u, -1));
-                    guiGraphics.pose().popMatrix();
+                if (r > 0L) {
+                    int t = m + n;
+                    Component component = Component.translatable("chat.queue", r).setStyle(QUEUE_EXPAND_TEXT_STYLE);
+                    chatGraphicsAccess.handleMessage(t - 8, 0.5F * g, component.getVisualOrderText());
                 }
 
                 if (bl) {
-                    int w = this.getLineHeight();
-                    int x = m * w;
-                    int y = s * w;
-                    int z = this.chatScrollbarPos * y / m - p;
-                    int ab = y * y / x;
-                    if (x != y) {
-                        int bb = z > 0 ? 170 : 96;
-                        int cb = this.newMessageSinceScroll ? 13382451 : 3355562;
-                        int db = n + 4;
-                        guiGraphics.fill(db, -z, db + 2, -z - ab, ARGB.color(bb, cb));
-                        guiGraphics.fill(db + 2, -z, db + 1, -z - ab, ARGB.color(bb, 13421772));
+                    int u = k * p;
+                    int v = s * p;
+                    int w = this.chatScrollbarPos * v / k - m;
+                    int x = v * v / u;
+                    if (u != v) {
+                        int y = w > 0 ? 170 : 96;
+                        int z = this.newMessageSinceScroll ? 13382451 : 3355562;
+                        int ab = l + 4;
+                        chatGraphicsAccess.fill(ab, -w, ab + 2, -w - x, ARGB.color(y, z));
+                        chatGraphicsAccess.fill(ab + 2, -w, ab + 1, -w - x, ARGB.color(y, 13421772));
                     }
                 }
 
-                guiGraphics.pose().popMatrix();
                 profilerFiller.pop();
             }
         }
     }
 
-    private void drawTagIcon(GuiGraphics guiGraphics, int i, int j, GuiMessageTag.Icon icon) {
-        int k = j - icon.height - 1;
-        icon.draw(guiGraphics, i, k);
-    }
-
-    private int getTagIconLeft(GuiMessage.Line line) {
-        return this.minecraft.font.width(line.content()) + 4;
-    }
-
     private boolean isChatHidden() {
         return this.minecraft.options.chatVisibility().get() == ChatVisiblity.HIDDEN;
-    }
-
-    private static double getTimeFactor(int i) {
-        double d = i / 200.0;
-        d = 1.0 - d;
-        d *= 10.0;
-        d = Mth.clamp(d, 0.0, 1.0);
-        return d * d;
     }
 
     public void clearMessages(boolean bl) {
@@ -207,12 +227,7 @@ public class ChatComponent {
 
     private void addMessageToDisplayQueue(GuiMessage guiMessage) {
         int i = Mth.floor(this.getWidth() / this.getScale());
-        GuiMessageTag.Icon icon = guiMessage.icon();
-        if (icon != null) {
-            i -= icon.width + 4 + 2;
-        }
-
-        List<FormattedCharSequence> list = ComponentRenderUtils.wrapComponents(guiMessage.content(), i, this.minecraft.font);
+        List<FormattedCharSequence> list = guiMessage.splitLines(this.minecraft.font, i);
         boolean bl = this.isChatFocused();
 
         for (int j = 0; j < list.size(); j++) {
@@ -223,19 +238,19 @@ public class ChatComponent {
             }
 
             boolean bl2 = j == list.size() - 1;
-            this.trimmedMessages.add(0, new GuiMessage.Line(guiMessage.addedTime(), formattedCharSequence, guiMessage.tag(), bl2));
+            this.trimmedMessages.addFirst(new GuiMessage.Line(guiMessage.addedTime(), formattedCharSequence, guiMessage.tag(), bl2));
         }
 
         while (this.trimmedMessages.size() > 100) {
-            this.trimmedMessages.remove(this.trimmedMessages.size() - 1);
+            this.trimmedMessages.removeLast();
         }
     }
 
     private void addMessageToQueue(GuiMessage guiMessage) {
-        this.allMessages.add(0, guiMessage);
+        this.allMessages.addFirst(guiMessage);
 
         while (this.allMessages.size() > 100) {
-            this.allMessages.remove(this.allMessages.size() - 1);
+            this.allMessages.removeLast();
         }
     }
 
@@ -331,129 +346,19 @@ public class ChatComponent {
         }
     }
 
-    public boolean handleChatQueueClicked(double d, double e) {
-        if (this.isChatFocused() && !this.minecraft.options.hideGui && !this.isChatHidden()) {
-            ChatListener chatListener = this.minecraft.getChatListener();
-            if (chatListener.queueSize() == 0L) {
-                return false;
-            } else {
-                double f = d - 2.0;
-                double g = this.minecraft.getWindow().getGuiScaledHeight() - e - 40.0;
-                if (f <= Mth.floor(this.getWidth() / this.getScale()) && g < 0.0 && g > Mth.floor(-9.0 * this.getScale())) {
-                    chatListener.acceptNextDelayedMessage();
-                    return true;
-                } else {
-                    return false;
-                }
-            }
-        } else {
-            return false;
-        }
-    }
-
-    @Nullable
-    public Style getClickedComponentStyleAt(double d, double e) {
-        double f = this.screenToChatX(d);
-        double g = this.screenToChatY(e);
-        int i = this.getMessageLineIndexAt(f, g);
-        if (i >= 0 && i < this.trimmedMessages.size()) {
-            GuiMessage.Line line = this.trimmedMessages.get(i);
-            return this.minecraft.font.getSplitter().componentStyleAtWidth(line.content(), Mth.floor(f));
-        } else {
-            return null;
-        }
-    }
-
-    @Nullable
-    public GuiMessageTag getMessageTagAt(double d, double e) {
-        double f = this.screenToChatX(d);
-        double g = this.screenToChatY(e);
-        int i = this.getMessageEndIndexAt(f, g);
-        if (i >= 0 && i < this.trimmedMessages.size()) {
-            GuiMessage.Line line = this.trimmedMessages.get(i);
-            GuiMessageTag guiMessageTag = line.tag();
-            if (guiMessageTag != null && this.hasSelectedMessageTag(f, line, guiMessageTag)) {
-                return guiMessageTag;
-            }
-        }
-
-        return null;
-    }
-
-    private boolean hasSelectedMessageTag(double d, GuiMessage.Line line, GuiMessageTag guiMessageTag) {
-        if (d < 0.0) {
-            return true;
-        }
-
-        GuiMessageTag.Icon icon = guiMessageTag.icon();
-        if (icon == null) {
-            return false;
-        }
-
-        int i = this.getTagIconLeft(line);
-        int j = i + icon.width;
-        return d >= i && d <= j;
-    }
-
-    private double screenToChatX(double d) {
-        return d / this.getScale() - 4.0;
-    }
-
-    private double screenToChatY(double d) {
-        double e = this.minecraft.getWindow().getGuiScaledHeight() - d - 40.0;
-        return e / (this.getScale() * this.getLineHeight());
-    }
-
-    private int getMessageEndIndexAt(double d, double e) {
-        int i = this.getMessageLineIndexAt(d, e);
-        if (i == -1) {
-            return -1;
-        }
-
-        while (i >= 0) {
-            if (this.trimmedMessages.get(i).endOfEntry()) {
-                return i;
-            }
-
-            i--;
-        }
-
-        return i;
-    }
-
-    private int getMessageLineIndexAt(double d, double e) {
-        if (this.isChatFocused() && !this.isChatHidden()) {
-            if (!(d < -4.0) && !(d > Mth.floor(this.getWidth() / this.getScale()))) {
-                int i = Math.min(this.getLinesPerPage(), this.trimmedMessages.size());
-                if (e >= 0.0 && e < i) {
-                    int j = Mth.floor(e + this.chatScrollbarPos);
-                    if (j >= 0 && j < this.trimmedMessages.size()) {
-                        return j;
-                    }
-                }
-
-                return -1;
-            } else {
-                return -1;
-            }
-        } else {
-            return -1;
-        }
-    }
-
     public boolean isChatFocused() {
         return this.minecraft.screen instanceof ChatScreen;
     }
 
-    public int getWidth() {
+    private int getWidth() {
         return getWidth(this.minecraft.options.chatWidth().get());
     }
 
-    public int getHeight() {
+    private int getHeight() {
         return getHeight(this.isChatFocused() ? this.minecraft.options.chatHeightFocused().get() : this.minecraft.options.chatHeightUnfocused().get());
     }
 
-    public double getScale() {
+    private double getScale() {
         return this.minecraft.options.chatScale().get();
     }
 
@@ -529,6 +434,39 @@ public class ChatComponent {
         this.refreshTrimmedMessages();
     }
 
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    interface AlphaCalculator {
+        ChatComponent.AlphaCalculator FULLY_VISIBLE = line -> 1.0F;
+
+        static ChatComponent.AlphaCalculator timeBased(int i) {
+            return line -> {
+                int j = i - line.addedTime();
+                double d = j / 200.0;
+                d = 1.0 - d;
+                d *= 10.0;
+                d = Mth.clamp(d, 0.0, 1.0);
+                d *= d;
+                return (float)d;
+            };
+        }
+
+        float calculate(GuiMessage.Line line);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface ChatGraphicsAccess {
+        void updatePose(Consumer<Matrix3x2f> consumer);
+
+        void fill(int i, int j, int k, int l, int m);
+
+        boolean handleMessage(int i, float f, FormattedCharSequence formattedCharSequence);
+
+        void handleTag(int i, int j, int k, int l, float f, GuiMessageTag guiMessageTag);
+
+        void handleTagIcon(int i, int j, boolean bl, GuiMessageTag guiMessageTag, GuiMessageTag.Icon icon);
+    }
+
     @Environment(EnvType.CLIENT)
     public enum ChatMethod {
         MESSAGE("") {
@@ -558,6 +496,41 @@ public class ChatComponent {
     }
 
     @Environment(EnvType.CLIENT)
+    static class ClickableTextOnlyGraphicsAccess implements ChatComponent.ChatGraphicsAccess {
+        private final ActiveTextCollector output;
+
+        public ClickableTextOnlyGraphicsAccess(ActiveTextCollector activeTextCollector) {
+            this.output = activeTextCollector;
+        }
+
+        @Override
+        public void updatePose(Consumer<Matrix3x2f> consumer) {
+            ActiveTextCollector.Parameters parameters = this.output.defaultParameters();
+            Matrix3x2f matrix3x2f = new Matrix3x2f(parameters.pose());
+            consumer.accept(matrix3x2f);
+            this.output.defaultParameters(parameters.withPose(matrix3x2f));
+        }
+
+        @Override
+        public void fill(int i, int j, int k, int l, int m) {
+        }
+
+        @Override
+        public boolean handleMessage(int i, float f, FormattedCharSequence formattedCharSequence) {
+            this.output.accept(TextAlignment.LEFT, 0, i, formattedCharSequence);
+            return false;
+        }
+
+        @Override
+        public void handleTag(int i, int j, int k, int l, float f, GuiMessageTag guiMessageTag) {
+        }
+
+        @Override
+        public void handleTagIcon(int i, int j, boolean bl, GuiMessageTag guiMessageTag, GuiMessageTag.Icon icon) {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     record DelayedMessageDeletion(MessageSignature signature, int deletableAfter) {
     }
 
@@ -565,10 +538,93 @@ public class ChatComponent {
     public record Draft(String text, ChatComponent.ChatMethod chatMethod) {
     }
 
+    @Environment(EnvType.CLIENT)
+    static class DrawingGraphicsAccess implements ChatComponent.ChatGraphicsAccess, Consumer<Style> {
+        private final GuiGraphics graphics;
+        private final Font font;
+        private final ActiveTextCollector textRenderer;
+        private ActiveTextCollector.Parameters parameters;
+        private final int globalMouseX;
+        private final int globalMouseY;
+        private final Vector2f localMousePos = new Vector2f();
+        @Nullable
+        private Style hoveredStyle;
+
+        public DrawingGraphicsAccess(GuiGraphics guiGraphics, Font font, int i, int j) {
+            this.graphics = guiGraphics;
+            this.font = font;
+            this.textRenderer = guiGraphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR, this);
+            this.globalMouseX = i;
+            this.globalMouseY = j;
+            this.parameters = this.textRenderer.defaultParameters();
+            this.updateLocalMousePos();
+        }
+
+        private void updateLocalMousePos() {
+            this.graphics.pose().invert(new Matrix3x2f()).transformPosition(this.globalMouseX, this.globalMouseY, this.localMousePos);
+        }
+
+        @Override
+        public void updatePose(Consumer<Matrix3x2f> consumer) {
+            consumer.accept(this.graphics.pose());
+            this.parameters = this.parameters.withPose(new Matrix3x2f(this.graphics.pose()));
+            this.updateLocalMousePos();
+        }
+
+        @Override
+        public void fill(int i, int j, int k, int l, int m) {
+            this.graphics.fill(i, j, k, l, m);
+        }
+
+        public void accept(Style style) {
+            this.hoveredStyle = style;
+        }
+
+        @Override
+        public boolean handleMessage(int i, float f, FormattedCharSequence formattedCharSequence) {
+            this.hoveredStyle = null;
+            this.textRenderer.accept(TextAlignment.LEFT, 0, i, this.parameters.withOpacity(f), formattedCharSequence);
+            return this.hoveredStyle != null;
+        }
+
+        private boolean isMouseOver(int i, int j, int k, int l) {
+            return ActiveTextCollector.isPointInRectangle(this.localMousePos.x, this.localMousePos.y, i, j, k, l);
+        }
+
+        @Override
+        public void handleTag(int i, int j, int k, int l, float f, GuiMessageTag guiMessageTag) {
+            int m = ARGB.color(f, guiMessageTag.indicatorColor());
+            this.graphics.fill(i, j, k, l, m);
+            if (this.isMouseOver(i, j, k, l)) {
+                this.showTooltip(guiMessageTag);
+            }
+        }
+
+        @Override
+        public void handleTagIcon(int i, int j, boolean bl, GuiMessageTag guiMessageTag, GuiMessageTag.Icon icon) {
+            int k = j - icon.height - 1;
+            int l = i + icon.width;
+            boolean bl2 = this.isMouseOver(i, k, l, j);
+            if (bl2) {
+                this.showTooltip(guiMessageTag);
+            }
+
+            if (bl || bl2) {
+                icon.draw(this.graphics, i, k);
+            }
+        }
+
+        private void showTooltip(GuiMessageTag guiMessageTag) {
+            if (guiMessageTag.text() != null) {
+                this.graphics.setTooltipForNextFrame(this.font, this.font.split(guiMessageTag.text(), 210), this.globalMouseX, this.globalMouseY);
+            }
+        }
+    }
+
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface LineConsumer {
-        void accept(int i, int j, int k, GuiMessage.Line line, int l, float f);
+        void accept(GuiMessage.Line line, int i, float f);
     }
 
     @Environment(EnvType.CLIENT)

@@ -98,7 +98,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
         linearLayout.addChild(new StringWidget(this.title, this.font));
-        this.subtitle.forEach(component -> linearLayout.addChild(new StringWidget(component, this.font).setColor(-4539718)));
+        this.subtitle.forEach(component -> linearLayout.addChild(new StringWidget(component, this.font)));
         this.worldTemplateList = this.layout.addToContents(new RealmsSelectWorldTemplateScreen.WorldTemplateList(this.worldTemplateList.getTemplates()));
         LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         linearLayout2.defaultCellSetting().alignHorizontallyCenter();

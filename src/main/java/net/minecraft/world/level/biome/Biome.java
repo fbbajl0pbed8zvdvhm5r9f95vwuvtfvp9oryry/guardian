@@ -14,11 +14,11 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
-import net.minecraft.sounds.Music;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeMap;
+import net.minecraft.world.attribute.modifier.AttributeModifier;
 import net.minecraft.world.level.DryFoliageColor;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.GrassColor;
@@ -37,6 +37,7 @@ public final class Biome {
     public static final Codec<Biome> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Biome.ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
+                EnvironmentAttributeMap.CODEC_ONLY_POSITIONAL.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(biome -> biome.attributes),
                 BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.specialEffects),
                 BiomeGenerationSettings.CODEC.forGetter(biome -> biome.generationSettings),
                 MobSpawnSettings.CODEC.forGetter(biome -> biome.mobSettings)
@@ -46,11 +47,14 @@ public final class Biome {
     public static final Codec<Biome> NETWORK_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Biome.ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
+                EnvironmentAttributeMap.NETWORK_CODEC.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(biome -> biome.attributes),
                 BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.specialEffects)
             )
             .apply(
                 instance,
-                (climateSettings, biomeSpecialEffects) -> new Biome(climateSettings, biomeSpecialEffects, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY)
+                (climateSettings, environmentAttributeMap, biomeSpecialEffects) -> new Biome(
+                    climateSettings, environmentAttributeMap, biomeSpecialEffects, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY
+                )
             )
     );
     public static final Codec<Holder<Biome>> CODEC = RegistryFileCodec.create(Registries.BIOME, DIRECT_CODEC);
@@ -65,6 +69,7 @@ public final class Biome {
     private final Biome.ClimateSettings climateSettings;
     private final BiomeGenerationSettings generationSettings;
     private final MobSpawnSettings mobSettings;
+    private final EnvironmentAttributeMap attributes;
     private final BiomeSpecialEffects specialEffects;
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> Util.make(() -> {
         Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
@@ -78,6 +83,7 @@ public final class Biome {
 
     Biome(
         Biome.ClimateSettings climateSettings,
+        EnvironmentAttributeMap environmentAttributeMap,
         BiomeSpecialEffects biomeSpecialEffects,
         BiomeGenerationSettings biomeGenerationSettings,
         MobSpawnSettings mobSpawnSettings
@@ -85,11 +91,8 @@ public final class Biome {
         this.climateSettings = climateSettings;
         this.generationSettings = biomeGenerationSettings;
         this.mobSettings = mobSpawnSettings;
+        this.attributes = environmentAttributeMap;
         this.specialEffects = biomeSpecialEffects;
-    }
-
-    public int getSkyColor() {
-        return this.specialEffects.getSkyColor();
     }
 
     public MobSpawnSettings getMobSettings() {
@@ -198,10 +201,6 @@ public final class Biome {
         return this.generationSettings;
     }
 
-    public int getFogColor() {
-        return this.specialEffects.getFogColor();
-    }
-
     public int getGrassColor(double d, double e) {
         int i = this.getBaseGrassColor();
         return this.specialEffects.getGrassColorModifier().modifyColor(d, e, i);
@@ -242,40 +241,16 @@ public final class Biome {
         return this.climateSettings.temperature;
     }
 
+    public EnvironmentAttributeMap getAttributes() {
+        return this.attributes;
+    }
+
     public BiomeSpecialEffects getSpecialEffects() {
         return this.specialEffects;
     }
 
     public int getWaterColor() {
         return this.specialEffects.getWaterColor();
-    }
-
-    public int getWaterFogColor() {
-        return this.specialEffects.getWaterFogColor();
-    }
-
-    public Optional<AmbientParticleSettings> getAmbientParticle() {
-        return this.specialEffects.getAmbientParticleSettings();
-    }
-
-    public Optional<Holder<SoundEvent>> getAmbientLoop() {
-        return this.specialEffects.getAmbientLoopSoundEvent();
-    }
-
-    public Optional<AmbientMoodSettings> getAmbientMood() {
-        return this.specialEffects.getAmbientMoodSettings();
-    }
-
-    public Optional<AmbientAdditionsSettings> getAmbientAdditions() {
-        return this.specialEffects.getAmbientAdditionsSettings();
-    }
-
-    public Optional<WeightedList<Music>> getBackgroundMusic() {
-        return this.specialEffects.getBackgroundMusic();
-    }
-
-    public float getBackgroundMusicVolume() {
-        return this.specialEffects.getBackgroundMusicVolume();
     }
 
     public static class BiomeBuilder {
@@ -285,6 +260,7 @@ public final class Biome {
         private Biome.TemperatureModifier temperatureModifier = Biome.TemperatureModifier.NONE;
         @Nullable
         private Float downfall;
+        private final EnvironmentAttributeMap.Builder attributes = EnvironmentAttributeMap.builder();
         @Nullable
         private BiomeSpecialEffects specialEffects;
         @Nullable
@@ -304,6 +280,27 @@ public final class Biome {
 
         public Biome.BiomeBuilder downfall(float f) {
             this.downfall = f;
+            return this;
+        }
+
+        public Biome.BiomeBuilder putAttributes(EnvironmentAttributeMap environmentAttributeMap) {
+            this.attributes.putAll(environmentAttributeMap);
+            return this;
+        }
+
+        public Biome.BiomeBuilder putAttributes(EnvironmentAttributeMap.Builder builder) {
+            return this.putAttributes(builder.build());
+        }
+
+        public <Value> Biome.BiomeBuilder setAttribute(EnvironmentAttribute<Value> environmentAttribute, Value object) {
+            this.attributes.set(environmentAttribute, object);
+            return this;
+        }
+
+        public <Value, Parameter> Biome.BiomeBuilder modifyAttribute(
+            EnvironmentAttribute<Value> environmentAttribute, AttributeModifier<Value, Parameter> attributeModifier, Parameter object
+        ) {
+            this.attributes.modify(environmentAttribute, attributeModifier, object);
             return this;
         }
 
@@ -335,6 +332,7 @@ public final class Biome {
                 && this.generationSettings != null) {
                 return new Biome(
                     new Biome.ClimateSettings(this.hasPrecipitation, this.temperature, this.temperatureModifier, this.downfall),
+                    this.attributes.build(),
                     this.specialEffects,
                     this.generationSettings,
                     this.mobSpawnSettings

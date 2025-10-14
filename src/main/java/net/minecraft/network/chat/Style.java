@@ -14,6 +14,7 @@ import net.minecraft.util.ExtraCodecs;
 
 public final class Style {
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
+    public static final int NO_SHADOW = 0;
     @Nullable
     final TextColor color;
     @Nullable
@@ -199,6 +200,10 @@ public final class Style {
                 this.shadowColor,
                 i
             );
+    }
+
+    public Style withoutShadow() {
+        return this.withShadowColor(0);
     }
 
     public Style withBold(@Nullable Boolean boolean_) {

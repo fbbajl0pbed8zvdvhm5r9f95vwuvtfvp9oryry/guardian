@@ -38,7 +38,7 @@ public final class ProjectileUtil {
         Vec3 vec32 = livingEntity.getEyePosition();
         Vec3 vec33 = vec32.add(vec3.scale(f));
         Vec3 vec34 = vec32.add(vec3.scale(g));
-        return getHitEntitiesAlong(vec33, livingEntity, predicate, vec34, h, ClipContext.Block.COLLIDER)
+        return getHitEntitiesAlong(livingEntity, vec32, vec33, predicate, vec34, h, ClipContext.Block.COLLIDER)
             .map(blockHitResult -> List.of(), collection -> collection);
     }
 
@@ -72,16 +72,19 @@ public final class ProjectileUtil {
     }
 
     private static Either<BlockHitResult, Collection<EntityHitResult>> getHitEntitiesAlong(
-        Vec3 vec3, Entity entity, Predicate<Entity> predicate, Vec3 vec32, float f, ClipContext.Block block
+        Entity entity, Vec3 vec3, Vec3 vec32, Predicate<Entity> predicate, Vec3 vec33, float f, ClipContext.Block block
     ) {
         Level level = entity.level();
-        BlockHitResult blockHitResult = level.clipIncludingBorder(new ClipContext(vec3, vec32, block, ClipContext.Fluid.NONE, entity));
+        BlockHitResult blockHitResult = level.clipIncludingBorder(new ClipContext(vec3, vec33, block, ClipContext.Fluid.NONE, entity));
         if (blockHitResult.getType() != HitResult.Type.MISS) {
-            vec32 = blockHitResult.getLocation();
+            vec33 = blockHitResult.getLocation();
+            if (vec3.distanceToSqr(vec33) < vec3.distanceToSqr(vec32)) {
+                return Either.left(blockHitResult);
+            }
         }
 
-        AABB aABB = AABB.ofSize(vec3, f, f, f).expandTowards(vec32.subtract(vec3)).inflate(1.0);
-        Collection<EntityHitResult> collection = getManyEntityHitResult(level, entity, vec3, vec32, aABB, predicate, f);
+        AABB aABB = AABB.ofSize(vec32, f, f, f).expandTowards(vec33.subtract(vec32)).inflate(1.0);
+        Collection<EntityHitResult> collection = getManyEntityHitResult(level, entity, vec32, vec33, aABB, predicate, f);
         return !collection.isEmpty() ? Either.right(collection) : Either.left(blockHitResult);
     }
 

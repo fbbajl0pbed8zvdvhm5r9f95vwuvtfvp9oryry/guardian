@@ -5,27 +5,21 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public interface MultiLineLabel {
     MultiLineLabel EMPTY = new MultiLineLabel() {
         @Override
-        public int render(GuiGraphics guiGraphics, MultiLineLabel.Align align, int i, int j, int k, boolean bl, int l) {
+        public int visitLines(TextAlignment textAlignment, int i, int j, int k, ActiveTextCollector activeTextCollector) {
             return j;
-        }
-
-        @Override
-        public Style getStyle(MultiLineLabel.Align align, int i, int j, int k, double d, double e) {
-            return null;
         }
 
         @Override
@@ -61,35 +55,16 @@ public interface MultiLineLabel {
                 private Language splitWithLanguage;
 
                 @Override
-                public int render(GuiGraphics guiGraphics, MultiLineLabel.Align align, int ix, int jx, int k, boolean bl, int l) {
-                    int m = j;
+                public int visitLines(TextAlignment textAlignment, int ix, int jx, int k, ActiveTextCollector activeTextCollector) {
+                    int l = j;
 
                     for (MultiLineLabel.TextAndWidth textAndWidth : this.getSplitMessage()) {
-                        int n = align.calculateLeft(i, textAndWidth.width);
-                        guiGraphics.drawString(font, textAndWidth.text, n, m, l, bl);
-                        m += k;
+                        int m = textAlignment.calculateLeft(i, textAndWidth.width);
+                        activeTextCollector.accept(m, l, textAndWidth.text);
+                        l += k;
                     }
 
-                    return m;
-                }
-
-                @Nullable
-                @Override
-                public Style getStyle(MultiLineLabel.Align align, int ix, int jx, int k, double d, double e) {
-                    List<MultiLineLabel.TextAndWidth> list = this.getSplitMessage();
-                    int l = Mth.floor((e - j) / k);
-                    if (l >= 0 && l < list.size()) {
-                        MultiLineLabel.TextAndWidth textAndWidth = list.get(l);
-                        int m = align.calculateLeft(i, textAndWidth.width);
-                        if (d < m) {
-                            return null;
-                        }
-
-                        int n = Mth.floor(d - m);
-                        return font.getSplitter().componentStyleAtWidth(textAndWidth.text, n);
-                    } else {
-                        return null;
-                    }
+                    return l;
                 }
 
                 private List<MultiLineLabel.TextAndWidth> getSplitMessage() {
@@ -137,38 +112,11 @@ public interface MultiLineLabel {
             };
     }
 
-    int render(GuiGraphics guiGraphics, MultiLineLabel.Align align, int i, int j, int k, boolean bl, int l);
-
-    @Nullable
-    Style getStyle(MultiLineLabel.Align align, int i, int j, int k, double d, double e);
+    int visitLines(TextAlignment textAlignment, int i, int j, int k, ActiveTextCollector activeTextCollector);
 
     int getLineCount();
 
     int getWidth();
-
-    @Environment(EnvType.CLIENT)
-    enum Align {
-        LEFT {
-            @Override
-            int calculateLeft(int i, int j) {
-                return i;
-            }
-        },
-        CENTER {
-            @Override
-            int calculateLeft(int i, int j) {
-                return i - j / 2;
-            }
-        },
-        RIGHT {
-            @Override
-            int calculateLeft(int i, int j) {
-                return i - j;
-            }
-        };
-
-        abstract int calculateLeft(int i, int j);
-    }
 
     @Environment(EnvType.CLIENT)
     record TextAndWidth(FormattedCharSequence text, int width) {

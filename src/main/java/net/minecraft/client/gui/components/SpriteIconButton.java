@@ -3,7 +3,7 @@ package net.minecraft.client.gui.components;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -34,6 +34,12 @@ public abstract class SpriteIconButton extends Button {
         this.spriteWidth = k;
         this.spriteHeight = l;
         this.sprite = widgetSprites;
+    }
+
+    protected void renderSprite(GuiGraphics guiGraphics, int i, int j) {
+        guiGraphics.blitSprite(
+            RenderPipelines.GUI_TEXTURED, this.sprite.get(this.isActive(), this.isHoveredOrFocused()), i, j, this.spriteWidth, this.spriteHeight, this.alpha
+        );
     }
 
     public static SpriteIconButton.Builder builder(Component component, Button.OnPress onPress, boolean bl) {
@@ -129,23 +135,11 @@ public abstract class SpriteIconButton extends Button {
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-            super.renderWidget(guiGraphics, i, j, f);
+        public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
+            this.renderDefaultSprite(guiGraphics);
             int k = this.getX() + this.getWidth() / 2 - this.spriteWidth / 2;
             int l = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
-            guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
-                this.sprite.get(this.isActive(), this.isHoveredOrFocused()),
-                k,
-                l,
-                this.spriteWidth,
-                this.spriteHeight,
-                this.alpha
-            );
-        }
-
-        @Override
-        public void renderString(GuiGraphics guiGraphics, Font font, int i) {
+            this.renderSprite(guiGraphics, k, l);
         }
     }
 
@@ -166,27 +160,16 @@ public abstract class SpriteIconButton extends Button {
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-            super.renderWidget(guiGraphics, i, j, f);
-            int k = this.getX() + this.getWidth() - this.spriteWidth - 2;
-            int l = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
-            guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
-                this.sprite.get(this.isActive(), this.isHoveredOrFocused()),
-                k,
-                l,
-                this.spriteWidth,
-                this.spriteHeight,
-                this.alpha
-            );
-        }
-
-        @Override
-        public void renderString(GuiGraphics guiGraphics, Font font, int i) {
-            int j = this.getX() + 2;
-            int k = this.getX() + this.getWidth() - this.spriteWidth - 4;
-            int l = this.getX() + this.getWidth() / 2;
-            renderScrollingString(guiGraphics, font, this.getMessage(), l, j, this.getY(), k, this.getY() + this.getHeight(), i);
+        public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
+            this.renderDefaultSprite(guiGraphics);
+            int k = this.getX() + 2;
+            int l = this.getX() + this.getWidth() - this.spriteWidth - 4;
+            int m = this.getX() + this.getWidth() / 2;
+            ActiveTextCollector activeTextCollector = guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE);
+            activeTextCollector.acceptScrolling(this.getMessage(), m, k, l, this.getY(), this.getY() + this.getHeight());
+            int n = this.getX() + this.getWidth() - this.spriteWidth - 2;
+            int o = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
+            this.renderSprite(guiGraphics, n, o);
         }
     }
 }

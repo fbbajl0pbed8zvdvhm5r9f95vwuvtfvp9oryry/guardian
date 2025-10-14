@@ -3,7 +3,6 @@ package net.minecraft.data.worldgen.biome;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.worldgen.BiomeDefaultFeatures;
 import net.minecraft.data.worldgen.placement.EndPlacements;
-import net.minecraft.world.level.biome.AmbientMoodSettings;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
@@ -20,15 +19,7 @@ public class EndBiomes {
             .hasPrecipitation(false)
             .temperature(0.5F)
             .downfall(0.5F)
-            .specialEffects(
-                new BiomeSpecialEffects.Builder()
-                    .waterColor(4159204)
-                    .waterFogColor(329011)
-                    .fogColor(10518688)
-                    .skyColor(0)
-                    .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
-                    .build()
-            )
+            .specialEffects(new BiomeSpecialEffects.Builder().waterColor(4159204).build())
             .mobSpawnSettings(builder2.build())
             .generationSettings(builder.build())
             .build();

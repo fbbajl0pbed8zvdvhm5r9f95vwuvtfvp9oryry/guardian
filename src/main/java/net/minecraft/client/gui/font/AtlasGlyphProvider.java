@@ -21,8 +21,6 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class AtlasGlyphProvider {
-    private static final float WIDTH = 8.0F;
-    private static final float HEIGHT = 8.0F;
     static final GlyphInfo GLYPH_INFO = GlyphInfo.simple(8.0F);
     final TextureAtlas atlas;
     final GlyphRenderTypes renderTypes;
@@ -54,9 +52,9 @@ public class AtlasGlyphProvider {
                 }
 
                 @Override
-                public TextRenderable createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
+                public TextRenderable.Styled createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
                     return new AtlasGlyphProvider.Instance(
-                        AtlasGlyphProvider.this.renderTypes, AtlasGlyphProvider.this.atlas.getTextureView(), textureAtlasSprite, f, g, i, j, k
+                        AtlasGlyphProvider.this.renderTypes, AtlasGlyphProvider.this.atlas.getTextureView(), textureAtlasSprite, f, g, i, j, k, style
                     );
                 }
             }
@@ -65,7 +63,15 @@ public class AtlasGlyphProvider {
 
     @Environment(EnvType.CLIENT)
     record Instance(
-        GlyphRenderTypes renderTypes, GpuTextureView textureView, TextureAtlasSprite sprite, float x, float y, int color, int shadowColor, float shadowOffset
+        GlyphRenderTypes renderTypes,
+        GpuTextureView textureView,
+        TextureAtlasSprite sprite,
+        float x,
+        float y,
+        int color,
+        int shadowColor,
+        float shadowOffset,
+        Style style
     ) implements PlainTextRenderable {
         @Override
         public void renderSprite(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, float f, float g, float h, int j) {
@@ -87,26 +93,6 @@ public class AtlasGlyphProvider {
         @Override
         public RenderPipeline guiPipeline() {
             return this.renderTypes.guiPipeline();
-        }
-
-        @Override
-        public float left() {
-            return 0.0F;
-        }
-
-        @Override
-        public float right() {
-            return 8.0F;
-        }
-
-        @Override
-        public float top() {
-            return -1.0F;
-        }
-
-        @Override
-        public float bottom() {
-            return 7.0F;
         }
     }
 }

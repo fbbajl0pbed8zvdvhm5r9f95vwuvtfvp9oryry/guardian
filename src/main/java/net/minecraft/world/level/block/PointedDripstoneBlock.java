@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -166,7 +167,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
             if (!(f > 0.12F)) {
                 getFluidAboveStalactite(level, blockPos, blockState)
                     .filter(fluidInfo -> f < 0.02F || canFillCauldron(fluidInfo.fluid))
-                    .ifPresent(fluidInfo -> spawnDripParticle(level, blockPos, blockState, fluidInfo.fluid));
+                    .ifPresent(fluidInfo -> spawnDripParticle(level, blockPos, blockState, fluidInfo.fluid, fluidInfo.pos));
             }
         }
     }
@@ -390,17 +391,17 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     public static void spawnDripParticle(Level level, BlockPos blockPos, BlockState blockState) {
-        getFluidAboveStalactite(level, blockPos, blockState).ifPresent(fluidInfo -> spawnDripParticle(level, blockPos, blockState, fluidInfo.fluid));
+        getFluidAboveStalactite(level, blockPos, blockState)
+            .ifPresent(fluidInfo -> spawnDripParticle(level, blockPos, blockState, fluidInfo.fluid, fluidInfo.pos));
     }
 
-    private static void spawnDripParticle(Level level, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    private static void spawnDripParticle(Level level, BlockPos blockPos, BlockState blockState, Fluid fluid, BlockPos blockPos2) {
         Vec3 vec3 = blockState.getOffset(blockPos);
         double d = 0.0625;
         double e = blockPos.getX() + 0.5 + vec3.x;
         double f = blockPos.getY() + STALACTITE_DRIP_START_PIXEL - 0.0625;
         double g = blockPos.getZ() + 0.5 + vec3.z;
-        Fluid fluid2 = getDripFluid(level, fluid);
-        ParticleOptions particleOptions = fluid2.is(FluidTags.LAVA) ? ParticleTypes.DRIPPING_DRIPSTONE_LAVA : ParticleTypes.DRIPPING_DRIPSTONE_WATER;
+        ParticleOptions particleOptions = getDripParticle(level, fluid, blockPos2);
         level.addParticle(particleOptions, e, f, g, 0.0, 0.0, 0.0);
     }
 
@@ -540,7 +541,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
             BlockPos blockPos2 = blockPosx.above();
             BlockState blockStatex = level.getBlockState(blockPos2);
             Fluid fluid;
-            if (blockStatex.is(Blocks.MUD) && !level.dimensionType().ultraWarm()) {
+            if (blockStatex.is(Blocks.MUD) && !level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, blockPos2)) {
                 fluid = Fluids.WATER;
             } else {
                 fluid = level.getFluidState(blockPos2).getType();
@@ -558,11 +559,11 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return blockState.is(Blocks.DRIPSTONE_BLOCK) && blockState2.is(Blocks.WATER) && blockState2.getFluidState().isSource();
     }
 
-    private static Fluid getDripFluid(Level level, Fluid fluid) {
+    private static ParticleOptions getDripParticle(Level level, Fluid fluid, BlockPos blockPos) {
         if (fluid.isSame(Fluids.EMPTY)) {
-            return level.dimensionType().ultraWarm() ? Fluids.LAVA : Fluids.WATER;
+            return level.environmentAttributes().getValue(EnvironmentAttributes.DEFAULT_DRIPSTONE_PARTICLE, blockPos);
         } else {
-            return fluid;
+            return fluid.is(FluidTags.LAVA) ? ParticleTypes.DRIPPING_DRIPSTONE_LAVA : ParticleTypes.DRIPPING_DRIPSTONE_WATER;
         }
     }
 

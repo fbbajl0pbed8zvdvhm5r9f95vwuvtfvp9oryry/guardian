@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -65,8 +66,8 @@ public class NetherPortalBlock extends Block implements Portal {
 
     @Override
     protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.dimensionType().natural()
-            && serverLevel.isSpawningMonsters()
+        if (serverLevel.isSpawningMonsters()
+            && serverLevel.environmentAttributes().getValue(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLINS, blockPos)
             && randomSource.nextInt(2000) < serverLevel.getDifficulty().getId()
             && serverLevel.anyPlayerCloseEnoughForSpawning(blockPos)) {
             while (serverLevel.getBlockState(blockPos).is(this)) {
