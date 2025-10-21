@@ -8,14 +8,15 @@ import com.mojang.realmsclient.dto.Subscription;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.screens.RealmsPopups;
 import com.mojang.realmsclient.util.RealmsUtil;
-import java.text.DateFormat;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
-import java.util.TimeZone;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.FormatStyle;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
@@ -127,10 +128,9 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
         }
     }
 
-    private static Component localPresentation(long l) {
-        Calendar calendar = new GregorianCalendar(TimeZone.getDefault());
-        calendar.setTimeInMillis(l);
-        return Component.literal(DateFormat.getDateTimeInstance().format(calendar.getTime())).withStyle(ChatFormatting.GRAY);
+    private static Component localPresentation(Instant instant) {
+        String string = ZonedDateTime.ofInstant(instant, ZoneId.systemDefault()).format(Util.localizedDateFormatter(FormatStyle.MEDIUM));
+        return Component.literal(string).withStyle(ChatFormatting.GRAY);
     }
 
     private Component daysLeftPresentation(int i) {

@@ -72,6 +72,7 @@ public class LootItemFunctions {
     public static final LootItemFunctionType<SetCustomModelDataFunction> SET_CUSTOM_MODEL_DATA = register(
         "set_custom_model_data", SetCustomModelDataFunction.CODEC
     );
+    public static final LootItemFunctionType<DiscardItem> DISCARD = register("discard", DiscardItem.CODEC);
 
     private static <T extends LootItemFunction> LootItemFunctionType<T> register(String string, MapCodec<T> mapCodec) {
         return Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, ResourceLocation.withDefaultNamespace(string), new LootItemFunctionType<>(mapCodec));

@@ -18,8 +18,7 @@ import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -78,7 +77,6 @@ import org.slf4j.Logger;
 
 public class LevelStorageSource {
     static final Logger LOGGER = LogUtils.getLogger();
-    static final DateTimeFormatter FORMATTER = FileNameDateFormatter.create();
     public static final String TAG_DATA = "Data";
     private static final PathMatcher NO_SYMLINKS_ALLOWED = path -> false;
     public static final String ALLOWED_SYMLINKS_CONFIG_NAME = "allowed_symlinks.txt";
@@ -219,7 +217,7 @@ public class LevelStorageSource {
     static Dynamic<?> readLevelDataTagFixed(Path path, DataFixer dataFixer) throws IOException {
         CompoundTag compoundTag = readLevelDataTagRaw(path);
         CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Data");
-        int i = NbtUtils.getDataVersion(compoundTag2, -1);
+        int i = NbtUtils.getDataVersion(compoundTag2);
         Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(dataFixer, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
         dynamic = dynamic.update("Player", dynamicx -> DataFixTypes.PLAYER.updateToCurrentVersion(dataFixer, dynamicx, i));
         return dynamic.update("WorldGenSettings", dynamicx -> DataFixTypes.WORLD_GEN_SETTINGS.updateToCurrentVersion(dataFixer, dynamicx, i));
@@ -239,7 +237,7 @@ public class LevelStorageSource {
 
                 if (readLightweightData(path) instanceof CompoundTag compoundTag) {
                     CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Data");
-                    int i = NbtUtils.getDataVersion(compoundTag2, -1);
+                    int i = NbtUtils.getDataVersion(compoundTag2);
                     Dynamic<?> dynamic = DataFixTypes.LEVEL_SUMMARY.updateToCurrentVersion(this.fixerUpper, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
                     return this.makeLevelSummary(dynamic, levelDirectory, bl);
                 }
@@ -378,12 +376,12 @@ public class LevelStorageSource {
             return this.resourcePath(LevelResource.OLD_LEVEL_DATA_FILE);
         }
 
-        public Path corruptedDataFile(LocalDateTime localDateTime) {
-            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_corrupted_" + localDateTime.format(LevelStorageSource.FORMATTER));
+        public Path corruptedDataFile(ZonedDateTime zonedDateTime) {
+            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_corrupted_" + zonedDateTime.format(FileNameDateFormatter.FORMATTER));
         }
 
-        public Path rawDataFile(LocalDateTime localDateTime) {
-            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_raw_" + localDateTime.format(LevelStorageSource.FORMATTER));
+        public Path rawDataFile(ZonedDateTime zonedDateTime) {
+            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_raw_" + zonedDateTime.format(FileNameDateFormatter.FORMATTER));
         }
 
         public Path iconFile() {
@@ -580,7 +578,7 @@ public class LevelStorageSource {
 
         public long makeWorldBackup() throws IOException {
             this.checkLock();
-            String string = LocalDateTime.now().format(LevelStorageSource.FORMATTER) + "_" + this.levelId;
+            String string = FileNameDateFormatter.FORMATTER.format(ZonedDateTime.now()) + "_" + this.levelId;
             Path path = LevelStorageSource.this.getBackupPath();
 
             try {
@@ -623,7 +621,7 @@ public class LevelStorageSource {
 
         public boolean restoreLevelDataFromOld() {
             return Util.safeReplaceOrMoveFile(
-                this.levelDirectory.dataFile(), this.levelDirectory.oldDataFile(), this.levelDirectory.corruptedDataFile(LocalDateTime.now()), true
+                this.levelDirectory.dataFile(), this.levelDirectory.oldDataFile(), this.levelDirectory.corruptedDataFile(ZonedDateTime.now()), true
             );
         }
 

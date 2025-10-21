@@ -6,10 +6,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HappyGhastModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HappyGhastRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -22,7 +23,7 @@ public class RopesLayer<M extends HappyGhastModel> extends RenderLayer<HappyGhas
 
     public RopesLayer(RenderLayerParent<HappyGhastRenderState, M> renderLayerParent, EntityModelSet entityModelSet, ResourceLocation resourceLocation) {
         super(renderLayerParent);
-        this.ropes = RenderType.entityCutoutNoCull(resourceLocation);
+        this.ropes = RenderTypes.entityCutoutNoCull(resourceLocation);
         this.adultModel = new HappyGhastModel(entityModelSet.bakeLayer(ModelLayers.HAPPY_GHAST_ROPES));
         this.babyModel = new HappyGhastModel(entityModelSet.bakeLayer(ModelLayers.HAPPY_GHAST_BABY_ROPES));
     }

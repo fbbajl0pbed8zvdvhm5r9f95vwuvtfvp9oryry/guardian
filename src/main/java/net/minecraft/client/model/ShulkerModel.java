@@ -8,8 +8,8 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.state.ShulkerRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -20,7 +20,7 @@ public class ShulkerModel extends EntityModel<ShulkerRenderState> {
     private final ModelPart head;
 
     public ShulkerModel(ModelPart modelPart) {
-        super(modelPart, RenderType::entityCutoutNoCullZOffset);
+        super(modelPart, RenderTypes::entityCutoutNoCullZOffset);
         this.lid = modelPart.getChild("lid");
         this.head = modelPart.getChild("head");
     }

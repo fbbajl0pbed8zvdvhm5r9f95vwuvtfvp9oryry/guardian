@@ -243,7 +243,9 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
             .add(EntityType.SQUID)
             .add(EntityType.GLOW_SQUID)
             .add(EntityType.TADPOLE)
-            .add(EntityType.CREAKING);
+            .add(EntityType.CREAKING)
+            .add(EntityType.NAUTILUS)
+            .add(EntityType.ZOMBIE_NAUTILUS);
         this.tag(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT).add(EntityType.COPPER_GOLEM);
         this.tag(EntityTypeTags.CANDIDATE_FOR_IRON_GOLEM_GIFT).add(EntityType.VILLAGER).addTag(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT);
         this.tag(EntityTypeTags.NAUTILUS_HOSTILES).add(EntityType.PUFFERFISH);

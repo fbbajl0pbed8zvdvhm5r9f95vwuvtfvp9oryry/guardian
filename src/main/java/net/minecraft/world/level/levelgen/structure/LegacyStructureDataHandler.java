@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -16,13 +17,16 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.storage.LegacyTagFixer;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 
-public class LegacyStructureDataHandler {
+public class LegacyStructureDataHandler implements LegacyTagFixer {
+    public static final int LAST_MONOLYTH_STRUCTURE_DATA_VERSION = 1493;
     private static final Map<String, String> CURRENT_TO_LEGACY_MAP = Util.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("Village", "Village");
         hashMap.put("Mineshaft", "Mineshaft");
@@ -67,10 +71,12 @@ public class LegacyStructureDataHandler {
     private final Map<String, StructureFeatureIndexSavedData> indexMap = Maps.newHashMap();
     private final List<String> legacyKeys;
     private final List<String> currentKeys;
+    private final DataFixer dataFixer;
 
-    public LegacyStructureDataHandler(@Nullable DimensionDataStorage dimensionDataStorage, List<String> list, List<String> list2) {
+    public LegacyStructureDataHandler(@Nullable DimensionDataStorage dimensionDataStorage, List<String> list, List<String> list2, DataFixer dataFixer) {
         this.legacyKeys = list;
         this.currentKeys = list2;
+        this.dataFixer = dataFixer;
         this.populateCaches(dimensionDataStorage);
         boolean bl = false;
 
@@ -81,7 +87,10 @@ public class LegacyStructureDataHandler {
         this.hasLegacyData = bl;
     }
 
-    public void removeIndex(long l) {
+    @Override
+    public void markChunkDone(ChunkPos chunkPos) {
+        long l = chunkPos.toLong();
+
         for (String string : this.legacyKeys) {
             StructureFeatureIndexSavedData structureFeatureIndexSavedData = this.indexMap.get(string);
             if (structureFeatureIndexSavedData != null && structureFeatureIndexSavedData.hasUnhandledIndex(l)) {
@@ -90,7 +99,25 @@ public class LegacyStructureDataHandler {
         }
     }
 
-    public CompoundTag updateFromLegacy(CompoundTag compoundTag) {
+    @Override
+    public int targetDataVersion() {
+        return 1493;
+    }
+
+    @Override
+    public CompoundTag applyFix(CompoundTag compoundTag) {
+        int i = NbtUtils.getDataVersion(compoundTag);
+        if (i < 1493) {
+            compoundTag = DataFixTypes.CHUNK.update(this.dataFixer, compoundTag, i, 1493);
+            if (compoundTag.getCompound("Level").flatMap(compoundTagx -> compoundTagx.getBoolean("hasLegacyStructureData")).orElse(false)) {
+                compoundTag = this.updateFromLegacy(compoundTag);
+            }
+        }
+
+        return compoundTag;
+    }
+
+    private CompoundTag updateFromLegacy(CompoundTag compoundTag) {
         CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Level");
         ChunkPos chunkPos = new ChunkPos(compoundTag2.getIntOr("xPos", 0), compoundTag2.getIntOr("zPos", 0));
         if (this.isUnhandledStructureStart(chunkPos.x, chunkPos.z)) {
@@ -217,19 +244,22 @@ public class LegacyStructureDataHandler {
         }
     }
 
-    public static LegacyStructureDataHandler getLegacyStructureHandler(ResourceKey<Level> resourceKey, @Nullable DimensionDataStorage dimensionDataStorage) {
+    public static LegacyStructureDataHandler getLegacyStructureHandler(
+        ResourceKey<Level> resourceKey, @Nullable DimensionDataStorage dimensionDataStorage, DataFixer dataFixer
+    ) {
         if (resourceKey == Level.OVERWORLD) {
             return new LegacyStructureDataHandler(
                 dimensionDataStorage,
                 ImmutableList.of("Monument", "Stronghold", "Village", "Mineshaft", "Temple", "Mansion"),
-                ImmutableList.of("Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument")
+                ImmutableList.of("Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument"),
+                dataFixer
             );
         } else if (resourceKey == Level.NETHER) {
             List<String> list = ImmutableList.of("Fortress");
-            return new LegacyStructureDataHandler(dimensionDataStorage, list, list);
+            return new LegacyStructureDataHandler(dimensionDataStorage, list, list, dataFixer);
         } else if (resourceKey == Level.END) {
             List<String> list2 = ImmutableList.of("EndCity");
-            return new LegacyStructureDataHandler(dimensionDataStorage, list2, list2);
+            return new LegacyStructureDataHandler(dimensionDataStorage, list2, list2, dataFixer);
         } else {
             throw new RuntimeException(String.format(Locale.ROOT, "Unknown dimension type : %s", resourceKey));
         }

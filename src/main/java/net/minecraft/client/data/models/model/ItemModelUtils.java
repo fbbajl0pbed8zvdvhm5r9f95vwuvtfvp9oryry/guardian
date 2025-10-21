@@ -1,6 +1,8 @@
 package net.minecraft.client.data.models.model;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
@@ -26,6 +28,7 @@ import net.minecraft.client.renderer.item.properties.select.SelectItemModelPrope
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.SpecialDates;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.Property;
 
@@ -140,7 +143,9 @@ public class ItemModelUtils {
     }
 
     public static ItemModel.Unbaked isXmas(ItemModel.Unbaked unbaked, ItemModel.Unbaked unbaked2) {
-        return select(LocalTime.create("MM-dd", "", Optional.empty()), unbaked2, List.of(when(List.of("12-24", "12-25", "12-26"), unbaked)));
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("MM-dd", Locale.ROOT);
+        List<String> list = SpecialDates.CHRISTMAS_RANGE.stream().map(dateTimeFormatter::format).toList();
+        return select(LocalTime.create("MM-dd", "", Optional.empty()), unbaked2, List.of(when(list, unbaked)));
     }
 }
 

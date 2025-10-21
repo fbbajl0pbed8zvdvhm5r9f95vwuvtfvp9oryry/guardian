@@ -6,9 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.dragon.EnderDragonModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EnderDragonRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -32,10 +33,10 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
     private static final ResourceLocation DRAGON_EXPLODING_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enderdragon/dragon_exploding.png");
     private static final ResourceLocation DRAGON_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enderdragon/dragon.png");
     private static final ResourceLocation DRAGON_EYES_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enderdragon/dragon_eyes.png");
-    private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(DRAGON_LOCATION);
-    private static final RenderType DECAL = RenderType.entityDecal(DRAGON_LOCATION);
-    private static final RenderType EYES = RenderType.eyes(DRAGON_EYES_LOCATION);
-    private static final RenderType BEAM = RenderType.entitySmoothCutout(CRYSTAL_BEAM_LOCATION);
+    private static final RenderType RENDER_TYPE = RenderTypes.entityCutoutNoCull(DRAGON_LOCATION);
+    private static final RenderType DECAL = RenderTypes.entityDecal(DRAGON_LOCATION);
+    private static final RenderType EYES = RenderTypes.eyes(DRAGON_EYES_LOCATION);
+    private static final RenderType BEAM = RenderTypes.entitySmoothCutout(CRYSTAL_BEAM_LOCATION);
     private static final float HALF_SQRT_3 = (float)(Math.sqrt(3.0) / 2.0);
     private final EnderDragonModel model;
 
@@ -64,7 +65,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
                     this.model,
                     enderDragonRenderState,
                     poseStack,
-                    RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION),
+                    RenderTypes.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION),
                     enderDragonRenderState.lightCoords,
                     OverlayTexture.NO_OVERLAY,
                     j,
@@ -115,8 +116,8 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
             float h = enderDragonRenderState.deathTime / 200.0F;
             poseStack.pushPose();
             poseStack.translate(0.0F, -1.0F, -2.0F);
-            submitRays(poseStack, h, submitNodeCollector, RenderType.dragonRays());
-            submitRays(poseStack, h, submitNodeCollector, RenderType.dragonRaysDepth());
+            submitRays(poseStack, h, submitNodeCollector, RenderTypes.dragonRays());
+            submitRays(poseStack, h, submitNodeCollector, RenderTypes.dragonRaysDepth());
             poseStack.popPose();
         }
 

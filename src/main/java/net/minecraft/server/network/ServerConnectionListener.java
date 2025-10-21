@@ -1,8 +1,6 @@
 package net.minecraft.server.network;
 
-import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.Channel;
@@ -13,15 +11,7 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.ChannelPipeline;
-import io.netty.channel.EventLoopGroup;
-import io.netty.channel.epoll.Epoll;
-import io.netty.channel.epoll.EpollEventLoopGroup;
-import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.local.LocalAddress;
-import io.netty.channel.local.LocalServerChannel;
-import io.netty.channel.nio.NioEventLoopGroup;
-import io.netty.channel.socket.ServerSocketChannel;
-import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.util.HashedWheelTimer;
 import io.netty.util.Timeout;
@@ -33,7 +23,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
@@ -49,12 +38,6 @@ import org.slf4j.Logger;
 
 public class ServerConnectionListener {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Supplier<NioEventLoopGroup> SERVER_EVENT_GROUP = Suppliers.memoize(
-        () -> new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Server IO #%d").setDaemon(true).build())
-    );
-    public static final Supplier<EpollEventLoopGroup> SERVER_EPOLL_EVENT_GROUP = Suppliers.memoize(
-        () -> new EpollEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Epoll Server IO #%d").setDaemon(true).build())
-    );
     final MinecraftServer server;
     public volatile boolean running;
     private final List<ChannelFuture> channels = Collections.synchronizedList(Lists.newArrayList());
@@ -67,19 +50,8 @@ public class ServerConnectionListener {
 
     public void startTcpServerListener(@Nullable InetAddress inetAddress, int i) throws IOException {
         synchronized (this.channels) {
-            Class<? extends ServerSocketChannel> class_;
-            EventLoopGroup eventLoopGroup;
-            if (Epoll.isAvailable() && this.server.isEpollEnabled()) {
-                class_ = EpollServerSocketChannel.class;
-                eventLoopGroup = SERVER_EPOLL_EVENT_GROUP.get();
-                LOGGER.info("Using epoll channel type");
-            } else {
-                class_ = NioServerSocketChannel.class;
-                eventLoopGroup = SERVER_EVENT_GROUP.get();
-                LOGGER.info("Using default channel type");
-            }
-
-            this.channels.add(new ServerBootstrap().channel(class_).childHandler(new ChannelInitializer<Channel>() {
+            EventLoopGroupHolder eventLoopGroupHolder = EventLoopGroupHolder.remote(this.server.useNativeTransport());
+            this.channels.add(new ServerBootstrap().channel(eventLoopGroupHolder.serverChannelCls()).childHandler(new ChannelInitializer<Channel>() {
                 @Override
                 protected void initChannel(Channel channel) {
                     try {
@@ -99,7 +71,7 @@ public class ServerConnectionListener {
                     connection.configurePacketHandler(channelPipeline);
                     connection.setListenerForServerboundHandshake(new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection));
                 }
-            }).group(eventLoopGroup).localAddress(inetAddress, i).bind().syncUninterruptibly());
+            }).group(eventLoopGroupHolder.eventLoopGroup()).localAddress(inetAddress, i).bind().syncUninterruptibly());
         }
     }
 
@@ -107,7 +79,7 @@ public class ServerConnectionListener {
         ChannelFuture channelFuture;
         synchronized (this.channels) {
             channelFuture = new ServerBootstrap()
-                .channel(LocalServerChannel.class)
+                .channel(EventLoopGroupHolder.local().serverChannelCls())
                 .childHandler(
                     new ChannelInitializer<Channel>() {
                         @Override
@@ -130,7 +102,7 @@ public class ServerConnectionListener {
                         }
                     }
                 )
-                .group(SERVER_EVENT_GROUP.get())
+                .group(EventLoopGroupHolder.local().eventLoopGroup())
                 .localAddress(LocalAddress.ANY)
                 .bind()
                 .syncUninterruptibly();

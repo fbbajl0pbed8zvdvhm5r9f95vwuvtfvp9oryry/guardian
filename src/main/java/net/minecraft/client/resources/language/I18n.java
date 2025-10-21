@@ -1,6 +1,7 @@
 package net.minecraft.client.resources.language;
 
 import java.util.IllegalFormatException;
+import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.locale.Language;
@@ -20,7 +21,7 @@ public class I18n {
         String string2 = language.getOrDefault(string);
 
         try {
-            return String.format(string2, objects);
+            return String.format(Locale.ROOT, string2, objects);
         } catch (IllegalFormatException illegalFormatException) {
             return "Format error: " + string2;
         }

@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CreakingModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
 import net.minecraft.client.renderer.entity.state.CreakingRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.creaking.Creaking;
 
@@ -23,7 +23,7 @@ public class CreakingRenderer<T extends Creaking> extends MobRenderer<T, Creakin
                 creakingRenderState -> EYES_TEXTURE_LOCATION,
                 (creakingRenderState, f) -> creakingRenderState.eyesGlowing ? 1.0F : 0.0F,
                 new CreakingModel(context.bakeLayer(ModelLayers.CREAKING_EYES)),
-                RenderType::eyes,
+                RenderTypes::eyes,
                 true
             )
         );

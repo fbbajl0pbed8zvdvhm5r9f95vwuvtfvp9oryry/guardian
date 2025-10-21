@@ -8,13 +8,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ArmorStandArmorModel;
 import net.minecraft.client.model.ArmorStandModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.WingsLayer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -92,9 +93,9 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
         } else {
             ResourceLocation resourceLocation = this.getTextureLocation(armorStandRenderState);
             if (bl2) {
-                return RenderType.entityTranslucent(resourceLocation, false);
+                return RenderTypes.entityTranslucent(resourceLocation, false);
             } else {
-                return bl ? RenderType.entityCutoutNoCull(resourceLocation, false) : null;
+                return bl ? RenderTypes.entityCutoutNoCull(resourceLocation, false) : null;
             }
         }
     }

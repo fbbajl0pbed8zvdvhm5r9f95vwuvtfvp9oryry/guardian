@@ -31,6 +31,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.login.LoginProtocols;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
+import net.minecraft.server.network.EventLoopGroupHolder;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -122,7 +123,9 @@ public class ConnectScreen extends Screen {
 
                         connection = new Connection(PacketFlow.CLIENTBOUND);
                         connection.setBandwidthLogger(minecraft.getDebugOverlay().getBandwidthLogger());
-                        ConnectScreen.this.channelFuture = Connection.connect(inetSocketAddress, minecraft.options.useNativeTransport(), connection);
+                        ConnectScreen.this.channelFuture = Connection.connect(
+                            inetSocketAddress, EventLoopGroupHolder.remote(minecraft.options.useNativeTransport()), connection
+                        );
                     }
 
                     ConnectScreen.this.channelFuture.syncUninterruptibly();

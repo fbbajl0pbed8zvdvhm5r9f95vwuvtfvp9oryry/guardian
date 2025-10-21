@@ -50,14 +50,17 @@ public class SpearAnimations {
         }
     }
 
-    public static void thirdPersonUseItem(PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack) {
+    public static <S extends ArmedEntityRenderState> void thirdPersonUseItem(
+        S armedEntityRenderState, PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack
+    ) {
         KineticWeapon kineticWeapon = itemStack.get(DataComponents.KINETIC_WEAPON);
         if (kineticWeapon != null && f != 0.0F) {
             SpearAnimations.UseParams useParams = SpearAnimations.UseParams.fromKineticWeapon(kineticWeapon, f);
             int i = humanoidArm == HumanoidArm.RIGHT ? 1 : -1;
             float g = 1.0F - Ease.outBack(1.0F - useParams.raiseProgress());
             float h = 0.125F;
-            poseStack.translate(0.0F, 0.0F, -kineticWeapon.forwardMovement() * (g - useParams.raiseBackProgress()));
+            float j = hitFeedbackAmount(armedEntityRenderState.ticksSinceEnemyHit);
+            poseStack.translate(0.0, -j * 0.4, -kineticWeapon.forwardMovement() * (g - useParams.raiseBackProgress()) + j);
             poseStack.rotateAround(Axis.XN.rotationDegrees(useParams.raiseProgress() * 70.0F - useParams.raiseBackProgress() * 70.0F), 0.0F, -0.03125F, 0.125F);
             poseStack.rotateAround(Axis.YP.rotationDegrees(useParams.raiseProgress() * i * 90.0F - useParams.swayProgress() * i * 90.0F), 0.0F, 0.0F, 0.125F);
         }
@@ -88,40 +91,54 @@ public class SpearAnimations {
         }
     }
 
-    public static void firstPersonUse(PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack) {
+    private static float hitFeedbackAmount(float f) {
+        return f >= 10.0F ? 0.0F : 0.4F * (Ease.outQuart(progress(f, 1.0F, 3.0F)) - Ease.inOutSine(progress(f, 3.0F, 10.0F)));
+    }
+
+    public static void firstPersonUse(float f, PoseStack poseStack, float g, HumanoidArm humanoidArm, ItemStack itemStack) {
         KineticWeapon kineticWeapon = itemStack.get(DataComponents.KINETIC_WEAPON);
         if (kineticWeapon != null) {
-            SpearAnimations.UseParams useParams = SpearAnimations.UseParams.fromKineticWeapon(kineticWeapon, f);
+            SpearAnimations.UseParams useParams = SpearAnimations.UseParams.fromKineticWeapon(kineticWeapon, g);
             int i = humanoidArm == HumanoidArm.RIGHT ? 1 : -1;
             poseStack.translate(
-                i * (useParams.raiseProgress() * 0.05F + useParams.raiseProgressEnd() * -0.05F + useParams.swayScaleSlow() * 0.005F),
+                i
+                    * (
+                        useParams.raiseProgress() * 0.15F
+                            + useParams.raiseProgressEnd() * -0.05F
+                            + useParams.swayProgress() * -0.1F
+                            + useParams.swayScaleSlow() * 0.005F
+                    ),
                 useParams.raiseProgress() * -0.075F + useParams.raiseProgressMiddle() * 0.075F + useParams.swayScaleFast() * 0.01F,
                 useParams.raiseProgressStart() * 0.05 + useParams.raiseProgressEnd() * -0.05 + useParams.swayScaleSlow() * 0.005F
             );
             poseStack.rotateAround(
                 Axis.XP
                     .rotationDegrees(
-                        -60.0F * Ease.inOutBack(useParams.raiseProgress())
-                            - 25.0F * useParams.lowerProgress()
-                            + 85.0F * useParams.raiseBackProgress()
+                        -65.0F * Ease.inOutBack(useParams.raiseProgress())
+                            - 35.0F * useParams.lowerProgress()
+                            + 100.0F * useParams.raiseBackProgress()
                             + -0.5F * useParams.swayScaleFast()
                     ),
                 0.0F,
-                0.0F,
+                0.1F,
                 0.0F
             );
             poseStack.rotateAround(
                 Axis.YN
                     .rotationDegrees(
-                        -90.0F * progress(useParams.raiseProgress(), 0.5F, 0.55F)
-                            + 60.0F * useParams.swayProgress()
-                            + 30.0F * useParams.raiseBackProgress()
-                            + 0.5F * useParams.swayScaleSlow()
+                        i
+                            * (
+                                -90.0F * progress(useParams.raiseProgress(), 0.5F, 0.55F)
+                                    + 60.0F * useParams.swayProgress()
+                                    + 30.0F * useParams.raiseBackProgress()
+                                    + 2.0F * useParams.swayScaleSlow()
+                            )
                     ),
-                0.0F,
+                0.15F,
                 0.0F,
                 0.0F
             );
+            poseStack.translate(0.0F, -hitFeedbackAmount(f), 0.0F);
         }
     }
 

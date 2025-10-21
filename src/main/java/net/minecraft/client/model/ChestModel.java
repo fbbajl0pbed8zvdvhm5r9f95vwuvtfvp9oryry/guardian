@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 @Environment(EnvType.CLIENT)
 public class ChestModel extends Model<Float> {
@@ -19,7 +19,7 @@ public class ChestModel extends Model<Float> {
     private final ModelPart lock;
 
     public ChestModel(ModelPart modelPart) {
-        super(modelPart, RenderType::entitySolid);
+        super(modelPart, RenderTypes::entitySolid);
         this.lid = modelPart.getChild("lid");
         this.lock = modelPart.getChild("lock");
     }

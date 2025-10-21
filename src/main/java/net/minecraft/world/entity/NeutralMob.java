@@ -61,7 +61,7 @@ public interface NeutralMob {
         if (livingEntity != null
             && livingEntity.isDeadOrDying()
             && entityReference != null
-            && entityReference.getUUID().equals(livingEntity.getUUID())
+            && entityReference.matches(livingEntity)
             && livingEntity instanceof Mob) {
             this.stopBeingAngry();
         } else {
@@ -70,10 +70,14 @@ public interface NeutralMob {
                 this.startPersistentAngerTimer();
             }
 
-            if (entityReference != null && !this.isAngry() && (livingEntity == null || livingEntity.getType() != EntityType.PLAYER || !bl)) {
+            if (entityReference != null && !this.isAngry() && (livingEntity == null || !isValidPlayerTarget(livingEntity) || !bl)) {
                 this.stopBeingAngry();
             }
         }
+    }
+
+    private static boolean isValidPlayerTarget(LivingEntity livingEntity) {
+        return livingEntity instanceof Player player && !player.isCreative() && !player.isSpectator();
     }
 
     default boolean isAngryAt(LivingEntity livingEntity, ServerLevel serverLevel) {
@@ -81,7 +85,7 @@ public interface NeutralMob {
             return false;
         }
 
-        if (livingEntity.getType() == EntityType.PLAYER && this.isAngryAtAllPlayers(serverLevel)) {
+        if (isValidPlayerTarget(livingEntity) && this.isAngryAtAllPlayers(serverLevel)) {
             return true;
         }
 

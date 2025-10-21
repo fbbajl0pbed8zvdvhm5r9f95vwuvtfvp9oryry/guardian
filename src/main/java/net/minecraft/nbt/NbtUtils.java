@@ -569,6 +569,10 @@ public final class NbtUtils {
         valueOutput.putInt("DataVersion", i);
     }
 
+    public static int getDataVersion(CompoundTag compoundTag) {
+        return getDataVersion(compoundTag, -1);
+    }
+
     public static int getDataVersion(CompoundTag compoundTag, int i) {
         return compoundTag.getIntOr("DataVersion", i);
     }

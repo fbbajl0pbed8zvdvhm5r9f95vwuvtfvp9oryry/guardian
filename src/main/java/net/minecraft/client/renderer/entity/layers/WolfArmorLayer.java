@@ -8,10 +8,10 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.WolfModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
@@ -74,7 +74,7 @@ public class WolfArmorLayer extends RenderLayer<WolfRenderState, WolfModel> {
                 model,
                 wolfRenderState,
                 poseStack,
-                RenderType.armorTranslucent(resourceLocation),
+                RenderTypes.armorTranslucent(resourceLocation),
                 i,
                 OverlayTexture.NO_OVERLAY,
                 wolfRenderState.outlineColor,

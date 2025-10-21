@@ -180,7 +180,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isEpollEnabled() {
+    public boolean useNativeTransport() {
         return false;
     }
 

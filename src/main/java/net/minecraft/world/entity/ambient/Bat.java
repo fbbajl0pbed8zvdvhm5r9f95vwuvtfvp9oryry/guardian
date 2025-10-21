@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.ambient;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoField;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -13,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.SpecialDates;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
@@ -230,7 +229,7 @@ public class Bat extends AmbientCreature {
 
         int i = levelAccessor.getMaxLocalRawBrightness(blockPos);
         int j = 4;
-        if (isHalloween()) {
+        if (SpecialDates.isExtendedHalloween()) {
             j = 7;
         } else if (randomSource.nextBoolean()) {
             return false;
@@ -243,13 +242,6 @@ public class Bat extends AmbientCreature {
                 ? false
                 : checkMobSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource);
         }
-    }
-
-    private static boolean isHalloween() {
-        LocalDate localDate = LocalDate.now();
-        int i = localDate.get(ChronoField.DAY_OF_MONTH);
-        int j = localDate.get(ChronoField.MONTH_OF_YEAR);
-        return j == 10 && i >= 20 || j == 11 && i <= 3;
     }
 
     private void setupAnimationStates() {

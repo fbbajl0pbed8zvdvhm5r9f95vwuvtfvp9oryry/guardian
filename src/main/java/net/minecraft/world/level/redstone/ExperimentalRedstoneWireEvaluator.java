@@ -54,8 +54,8 @@ public class ExperimentalRedstoneWireEvaluator extends RedstoneWireEvaluator {
     }
 
     private void causeNeighborUpdates(Level level) {
-        this.updatedWires.forEach((blockPos, integer) -> {
-            Orientation orientation = unpackOrientation(integer);
+        this.updatedWires.forEach((blockPos, i) -> {
+            Orientation orientation = unpackOrientation(i);
             BlockState blockState = level.getBlockState(blockPos);
 
             for (Direction direction : orientation.getDirections()) {
@@ -77,8 +77,8 @@ public class ExperimentalRedstoneWireEvaluator extends RedstoneWireEvaluator {
         if (level instanceof ServerLevel serverLevel && serverLevel.debugSynchronizers().hasAnySubscriberFor(DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS)) {
             this.updatedWires
                 .forEach(
-                    (blockPos, integer) -> serverLevel.debugSynchronizers()
-                        .sendBlockValue(blockPos, DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, unpackOrientation(integer))
+                    (blockPos, i) -> serverLevel.debugSynchronizers()
+                        .sendBlockValue(blockPos, DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, unpackOrientation(i))
                 );
         }
     }

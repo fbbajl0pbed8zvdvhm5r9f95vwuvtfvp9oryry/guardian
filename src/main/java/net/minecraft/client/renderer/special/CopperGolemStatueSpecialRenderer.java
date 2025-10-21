@@ -10,8 +10,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CopperGolemStatueModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
@@ -43,7 +43,7 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
     @Override
     public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
         this.positionModel(poseStack);
-        submitNodeCollector.submitModel(this.model, Direction.SOUTH, poseStack, RenderType.entityCutoutNoCull(this.texture), i, j, -1, null, k, null);
+        submitNodeCollector.submitModel(this.model, Direction.SOUTH, poseStack, RenderTypes.entityCutoutNoCull(this.texture), i, j, -1, null, k, null);
     }
 
     @Override

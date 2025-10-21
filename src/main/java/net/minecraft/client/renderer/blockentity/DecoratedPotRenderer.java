@@ -17,11 +17,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.DecoratedPotRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -174,26 +175,26 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     }
 
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, PotDecorations potDecorations, int k) {
-        RenderType renderType = Sheets.DECORATED_POT_BASE.renderType(RenderType::entitySolid);
+        RenderType renderType = Sheets.DECORATED_POT_BASE.renderType(RenderTypes::entitySolid);
         TextureAtlasSprite textureAtlasSprite = this.materials.get(Sheets.DECORATED_POT_BASE);
         submitNodeCollector.submitModelPart(this.neck, poseStack, renderType, i, j, textureAtlasSprite, false, false, -1, null, k);
         submitNodeCollector.submitModelPart(this.top, poseStack, renderType, i, j, textureAtlasSprite, false, false, -1, null, k);
         submitNodeCollector.submitModelPart(this.bottom, poseStack, renderType, i, j, textureAtlasSprite, false, false, -1, null, k);
         Material material = getSideMaterial(potDecorations.front());
         submitNodeCollector.submitModelPart(
-            this.frontSide, poseStack, material.renderType(RenderType::entitySolid), i, j, this.materials.get(material), false, false, -1, null, k
+            this.frontSide, poseStack, material.renderType(RenderTypes::entitySolid), i, j, this.materials.get(material), false, false, -1, null, k
         );
         Material material2 = getSideMaterial(potDecorations.back());
         submitNodeCollector.submitModelPart(
-            this.backSide, poseStack, material2.renderType(RenderType::entitySolid), i, j, this.materials.get(material2), false, false, -1, null, k
+            this.backSide, poseStack, material2.renderType(RenderTypes::entitySolid), i, j, this.materials.get(material2), false, false, -1, null, k
         );
         Material material3 = getSideMaterial(potDecorations.left());
         submitNodeCollector.submitModelPart(
-            this.leftSide, poseStack, material3.renderType(RenderType::entitySolid), i, j, this.materials.get(material3), false, false, -1, null, k
+            this.leftSide, poseStack, material3.renderType(RenderTypes::entitySolid), i, j, this.materials.get(material3), false, false, -1, null, k
         );
         Material material4 = getSideMaterial(potDecorations.right());
         submitNodeCollector.submitModelPart(
-            this.rightSide, poseStack, material4.renderType(RenderType::entitySolid), i, j, this.materials.get(material4), false, false, -1, null, k
+            this.rightSide, poseStack, material4.renderType(RenderTypes::entitySolid), i, j, this.materials.get(material4), false, false, -1, null, k
         );
     }
 

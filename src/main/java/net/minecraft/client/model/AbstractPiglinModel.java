@@ -8,9 +8,9 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -28,7 +28,7 @@ public class AbstractPiglinModel<S extends HumanoidRenderState> extends Humanoid
     public final ModelPart leftEar = this.head.getChild("left_ear");
 
     public AbstractPiglinModel(ModelPart modelPart) {
-        super(modelPart, RenderType::entityTranslucent);
+        super(modelPart, RenderTypes::entityTranslucent);
     }
 
     public static MeshDefinition createMesh(CubeDeformation cubeDeformation) {

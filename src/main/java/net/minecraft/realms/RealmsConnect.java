@@ -20,6 +20,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
+import net.minecraft.server.network.EventLoopGroupHolder;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -52,7 +53,9 @@ public class RealmsConnect {
                         }
 
                         RealmsConnect.this.connection = Connection.connectToServer(
-                            inetSocketAddress, minecraft.options.useNativeTransport(), minecraft.getDebugOverlay().getBandwidthLogger()
+                            inetSocketAddress,
+                            EventLoopGroupHolder.remote(minecraft.options.useNativeTransport()),
+                            minecraft.getDebugOverlay().getBandwidthLogger()
                         );
                         if (RealmsConnect.this.aborted) {
                             return;

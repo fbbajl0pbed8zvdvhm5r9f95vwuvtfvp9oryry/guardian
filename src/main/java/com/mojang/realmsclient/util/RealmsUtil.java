@@ -3,7 +3,7 @@ package com.mojang.realmsclient.util;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.exception.RealmsServiceException;
-import java.util.Date;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -49,8 +49,8 @@ public class RealmsUtil {
         }
     }
 
-    public static Component convertToAgePresentationFromInstant(Date date) {
-        return convertToAgePresentation(System.currentTimeMillis() - date.getTime());
+    public static Component convertToAgePresentationFromInstant(Instant instant) {
+        return convertToAgePresentation(System.currentTimeMillis() - instant.toEpochMilli());
     }
 
     public static void renderPlayerFace(GuiGraphics guiGraphics, int i, int j, int k, UUID uUID) {

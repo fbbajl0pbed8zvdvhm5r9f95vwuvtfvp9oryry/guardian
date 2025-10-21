@@ -15,6 +15,8 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.level.Level;
 
 public class Nautilus extends AbstractNautilus {
+    private static final int NAUTILUS_TOTAL_AIR_SUPPLY = 300;
+
     public Nautilus(EntityType<? extends Nautilus> entityType, Level level) {
         super(entityType, level);
     }
@@ -91,6 +93,32 @@ public class Nautilus extends AbstractNautilus {
     @Override
     protected SoundEvent getSwimSound() {
         return this.isBaby() ? SoundEvents.BABY_NAUTILUS_SWIM : SoundEvents.NAUTILUS_SWIM;
+    }
+
+    @Override
+    public int getMaxAirSupply() {
+        return 300;
+    }
+
+    protected void handleAirSupply(ServerLevel serverLevel, int i) {
+        if (this.isAlive() && !this.isInWater()) {
+            this.setAirSupply(i - 1);
+            if (this.getAirSupply() <= -20) {
+                this.setAirSupply(0);
+                this.hurtServer(serverLevel, this.damageSources().dryOut(), 2.0F);
+            }
+        } else {
+            this.setAirSupply(300);
+        }
+    }
+
+    @Override
+    public void baseTick() {
+        int i = this.getAirSupply();
+        super.baseTick();
+        if (!this.isNoAi() && this.level() instanceof ServerLevel serverLevel) {
+            this.handleAirSupply(serverLevel, i);
+        }
     }
 }
 

@@ -9,8 +9,8 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 @Environment(EnvType.CLIENT)
 public class WindChargeModel extends EntityModel<EntityRenderState> {
@@ -20,7 +20,7 @@ public class WindChargeModel extends EntityModel<EntityRenderState> {
     private final ModelPart wind;
 
     public WindChargeModel(ModelPart modelPart) {
-        super(modelPart, RenderType::entityTranslucent);
+        super(modelPart, RenderTypes::entityTranslucent);
         this.bone = modelPart.getChild("bone");
         this.wind = this.bone.getChild("wind");
         this.windCharge = this.bone.getChild("wind_charge");

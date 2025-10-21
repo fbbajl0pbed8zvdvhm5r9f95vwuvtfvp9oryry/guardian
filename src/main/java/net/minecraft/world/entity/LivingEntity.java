@@ -250,6 +250,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     protected ItemStack useItem = ItemStack.EMPTY;
     protected int useItemRemaining;
     protected int fallFlyTicks;
+    private long lastEnemyHitTime = -2147483648L;
     private BlockPos lastPos;
     private Optional<BlockPos> lastClimbablePos = Optional.empty();
     @Nullable
@@ -1990,6 +1991,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     @Override
     public void handleEntityEvent(byte b) {
         switch (b) {
+            case 2:
+                this.lastEnemyHitTime = this.level().getGameTime();
+                break;
             case 3:
                 SoundEvent soundEvent = this.getDeathSound();
                 if (soundEvent != null) {
@@ -2054,6 +2058,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             default:
                 super.handleEntityEvent(b);
         }
+    }
+
+    public float getTicksSinceEnemyHit(float f) {
+        return this.lastEnemyHitTime < 0L ? 0.0F : (float)(this.level().getGameTime() - this.lastEnemyHitTime) + f;
     }
 
     public void makePoofParticles() {

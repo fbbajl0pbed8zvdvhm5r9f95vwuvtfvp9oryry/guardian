@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.gizmos.GizmoPrimitives;
 import net.minecraft.gizmos.TextGizmo;
@@ -88,7 +88,7 @@ public class DrawableGizmoPrimitives implements GizmoPrimitives {
     }
 
     private void renderLines(PoseStack poseStack, MultiBufferSource multiBufferSource, CameraRenderState cameraRenderState, Matrix4f matrix4f) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.lines());
         PoseStack.Pose pose = poseStack.last();
         Vector4f vector4f = new Vector4f();
         Vector4f vector4f2 = new Vector4f();
@@ -141,7 +141,7 @@ public class DrawableGizmoPrimitives implements GizmoPrimitives {
         double f = cameraRenderState.pos.z();
 
         for (DrawableGizmoPrimitives.TriangleFan triangleFan : this.triangleFans) {
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugTriangleFan());
+            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.debugTriangleFan());
 
             for (Vec3 vec3 : triangleFan.points()) {
                 vertexConsumer.addVertex(pose, (float)(vec3.x() - d), (float)(vec3.y() - e), (float)(vec3.z() - f)).setColor(triangleFan.color());
@@ -150,7 +150,7 @@ public class DrawableGizmoPrimitives implements GizmoPrimitives {
     }
 
     private void renderQuads(PoseStack poseStack, MultiBufferSource multiBufferSource, CameraRenderState cameraRenderState) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugFilledBox());
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.debugFilledBox());
         PoseStack.Pose pose = poseStack.last();
         double d = cameraRenderState.pos.x();
         double e = cameraRenderState.pos.y();
@@ -165,7 +165,7 @@ public class DrawableGizmoPrimitives implements GizmoPrimitives {
     }
 
     private void renderPoints(PoseStack poseStack, MultiBufferSource multiBufferSource, CameraRenderState cameraRenderState) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugPoint());
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.debugPoint());
         PoseStack.Pose pose = poseStack.last();
         double d = cameraRenderState.pos.x();
         double e = cameraRenderState.pos.y();

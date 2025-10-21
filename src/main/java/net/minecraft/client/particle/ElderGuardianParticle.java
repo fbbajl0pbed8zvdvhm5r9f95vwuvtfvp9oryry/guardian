@@ -6,15 +6,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.GuardianParticleModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ElderGuardianRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class ElderGuardianParticle extends Particle {
     protected final GuardianParticleModel model;
-    protected final RenderType renderType = RenderType.entityTranslucent(ElderGuardianRenderer.GUARDIAN_ELDER_LOCATION);
+    protected final RenderType renderType = RenderTypes.entityTranslucent(ElderGuardianRenderer.GUARDIAN_ELDER_LOCATION);
 
     ElderGuardianParticle(ClientLevel clientLevel, double d, double e, double f) {
         super(clientLevel, d, e, f);

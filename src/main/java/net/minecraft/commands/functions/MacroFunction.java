@@ -28,10 +28,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 public class MacroFunction<T extends ExecutionCommandSource<T>> implements CommandFunction<T> {
-    private static final DecimalFormat DECIMAL_FORMAT = Util.make(new DecimalFormat("#"), decimalFormat -> {
-        decimalFormat.setMaximumFractionDigits(15);
-        decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.US));
-    });
+    private static final DecimalFormat DECIMAL_FORMAT = Util.make(
+        new DecimalFormat("#", DecimalFormatSymbols.getInstance(Locale.ROOT)), decimalFormat -> decimalFormat.setMaximumFractionDigits(15)
+    );
     private static final int MAX_CACHE_ENTRIES = 8;
     private final List<String> parameters;
     private final Object2ObjectLinkedOpenHashMap<List<String>, InstantiatedFunction<T>> cache = new Object2ObjectLinkedOpenHashMap<>(8, 0.25F);

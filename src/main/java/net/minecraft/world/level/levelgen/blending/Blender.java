@@ -121,9 +121,9 @@ public class Blender {
         MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
         this.heightAndBiomeBlendingData
             .forEach(
-                (long_, blendingData) -> blendingData.iterateHeights(
-                    QuartPos.fromSection(ChunkPos.getX(long_)), QuartPos.fromSection(ChunkPos.getZ(long_)), (kx, lx, dx) -> {
-                        double ex = Mth.length(k - kx, l - lx);
+                (lx, blendingData) -> blendingData.iterateHeights(
+                    QuartPos.fromSection(ChunkPos.getX(lx)), QuartPos.fromSection(ChunkPos.getZ(lx)), (kx, lxx, dx) -> {
+                        double ex = Mth.length(k - kx, l - lxx);
                         if (!(ex > HEIGHT_BLENDING_RANGE_CELLS)) {
                             if (ex < mutableDouble3.doubleValue()) {
                                 mutableDouble3.setValue(ex);
@@ -167,9 +167,9 @@ public class Blender {
         MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
         this.densityBlendingData
             .forEach(
-                (long_, blendingData) -> blendingData.iterateDensities(
-                    QuartPos.fromSection(ChunkPos.getX(long_)), QuartPos.fromSection(ChunkPos.getZ(long_)), j - 1, j + 1, (l, m, n, dx) -> {
-                        double ex = Mth.length(i - l, (j - m) * 2, k - n);
+                (l, blendingData) -> blendingData.iterateDensities(
+                    QuartPos.fromSection(ChunkPos.getX(l)), QuartPos.fromSection(ChunkPos.getZ(l)), j - 1, j + 1, (lx, m, n, dx) -> {
+                        double ex = Mth.length(i - lx, (j - m) * 2, k - n);
                         if (!(ex > 2.0)) {
                             if (ex < mutableDouble3.doubleValue()) {
                                 mutableDouble3.setValue(ex);
@@ -234,9 +234,9 @@ public class Blender {
         MutableObject<Holder<Biome>> mutableObject = new MutableObject<>();
         this.heightAndBiomeBlendingData
             .forEach(
-                (long_, blendingData) -> blendingData.iterateBiomes(
-                    QuartPos.fromSection(ChunkPos.getX(long_)), j, QuartPos.fromSection(ChunkPos.getZ(long_)), (kxx, l, holder) -> {
-                        double dx = Mth.length(i - kxx, k - l);
+                (l, blendingData) -> blendingData.iterateBiomes(
+                    QuartPos.fromSection(ChunkPos.getX(l)), j, QuartPos.fromSection(ChunkPos.getZ(l)), (kxx, lx, holder) -> {
+                        double dx = Mth.length(i - kxx, k - lx);
                         if (!(dx > HEIGHT_BLENDING_RANGE_CELLS)) {
                             if (dx < mutableDouble.doubleValue()) {
                                 mutableObject.setValue(holder);

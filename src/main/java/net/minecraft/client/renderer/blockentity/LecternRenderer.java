@@ -7,10 +7,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.LecternRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.MaterialSet;
@@ -56,7 +56,7 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
                 this.bookModel,
                 this.bookState,
                 poseStack,
-                EnchantTableRenderer.BOOK_LOCATION.renderType(RenderType::entitySolid),
+                EnchantTableRenderer.BOOK_LOCATION.renderType(RenderTypes::entitySolid),
                 lecternRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,

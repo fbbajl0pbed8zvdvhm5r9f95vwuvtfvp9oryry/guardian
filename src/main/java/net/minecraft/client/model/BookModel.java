@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -25,7 +25,7 @@ public class BookModel extends Model<BookModel.State> {
     private final ModelPart flipPage2;
 
     public BookModel(ModelPart modelPart) {
-        super(modelPart, RenderType::entitySolid);
+        super(modelPart, RenderTypes::entitySolid);
         this.leftLid = modelPart.getChild("left_lid");
         this.rightLid = modelPart.getChild("right_lid");
         this.leftPages = modelPart.getChild("left_pages");

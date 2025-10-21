@@ -6,12 +6,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SlimeModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.SlimeRenderer;
 import net.minecraft.client.renderer.entity.state.SlimeRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 @Environment(EnvType.CLIENT)
 public class SlimeOuterLayer extends RenderLayer<SlimeRenderState, SlimeModel> {
@@ -32,7 +32,7 @@ public class SlimeOuterLayer extends RenderLayer<SlimeRenderState, SlimeModel> {
                         this.model,
                         slimeRenderState,
                         poseStack,
-                        RenderType.outline(SlimeRenderer.SLIME_LOCATION),
+                        RenderTypes.outline(SlimeRenderer.SLIME_LOCATION),
                         i,
                         j,
                         -1,
@@ -46,7 +46,7 @@ public class SlimeOuterLayer extends RenderLayer<SlimeRenderState, SlimeModel> {
                         this.model,
                         slimeRenderState,
                         poseStack,
-                        RenderType.entityTranslucent(SlimeRenderer.SLIME_LOCATION),
+                        RenderTypes.entityTranslucent(SlimeRenderer.SLIME_LOCATION),
                         i,
                         j,
                         -1,

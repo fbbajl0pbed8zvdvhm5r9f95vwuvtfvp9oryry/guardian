@@ -9,7 +9,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
@@ -19,7 +19,7 @@ public class BellModel extends Model<BellModel.State> {
     private final ModelPart bellBody;
 
     public BellModel(ModelPart modelPart) {
-        super(modelPart, RenderType::entitySolid);
+        super(modelPart, RenderTypes::entitySolid);
         this.bellBody = modelPart.getChild("bell_body");
     }
 

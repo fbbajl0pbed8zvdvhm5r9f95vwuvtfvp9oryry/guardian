@@ -474,7 +474,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public boolean isEpollEnabled() {
+    public boolean useNativeTransport() {
         return this.getProperties().useNativeTransport;
     }
 

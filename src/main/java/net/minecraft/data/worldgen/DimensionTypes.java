@@ -68,7 +68,7 @@ public class DimensionTypes {
                     .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, true)
                     .set(EnvironmentAttributes.WATER_EVAPORATES, true)
                     .set(EnvironmentAttributes.FAST_LAVA, true)
-                    .set(EnvironmentAttributes.PIGLINS_ZOMBIFY, true)
+                    .set(EnvironmentAttributes.PIGLINS_ZOMBIFY, false)
                     .set(EnvironmentAttributes.CAN_START_RAID, false)
                     .set(EnvironmentAttributes.SNOW_GOLEM_MELTS, true)
                     .build()

@@ -9,9 +9,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -79,10 +80,10 @@ public class EquipmentLayerRenderer {
                         ? resourceLocation
                         : this.layerTextureLookup.apply(new EquipmentLayerRenderer.LayerTextureKey(layerType, layer));
                     submitNodeCollector.order(m++)
-                        .submitModel(model, object, poseStack, RenderType.armorCutoutNoCull(resourceLocation2), i, OverlayTexture.NO_OVERLAY, n, null, j, null);
+                        .submitModel(model, object, poseStack, RenderTypes.armorCutoutNoCull(resourceLocation2), i, OverlayTexture.NO_OVERLAY, n, null, j, null);
                     if (bl) {
                         submitNodeCollector.order(m++)
-                            .submitModel(model, object, poseStack, RenderType.armorEntityGlint(), i, OverlayTexture.NO_OVERLAY, n, null, j, null);
+                            .submitModel(model, object, poseStack, RenderTypes.armorEntityGlint(), i, OverlayTexture.NO_OVERLAY, n, null, j, null);
                     }
 
                     bl = false;

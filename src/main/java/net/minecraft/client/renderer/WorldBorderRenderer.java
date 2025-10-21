@@ -92,11 +92,11 @@ public class WorldBorderRenderer {
         }
     }
 
-    public void extract(WorldBorder worldBorder, Vec3 vec3, double d, WorldBorderRenderState worldBorderRenderState) {
-        worldBorderRenderState.minX = worldBorder.getMinX();
-        worldBorderRenderState.maxX = worldBorder.getMaxX();
-        worldBorderRenderState.minZ = worldBorder.getMinZ();
-        worldBorderRenderState.maxZ = worldBorder.getMaxZ();
+    public void extract(WorldBorder worldBorder, float f, Vec3 vec3, double d, WorldBorderRenderState worldBorderRenderState) {
+        worldBorderRenderState.minX = worldBorder.getMinX(f);
+        worldBorderRenderState.maxX = worldBorder.getMaxX(f);
+        worldBorderRenderState.minZ = worldBorder.getMinZ(f);
+        worldBorderRenderState.maxZ = worldBorder.getMaxZ(f);
         if ((
                 !(vec3.x < worldBorderRenderState.maxX - d)
                     || !(vec3.x > worldBorderRenderState.minX + d)

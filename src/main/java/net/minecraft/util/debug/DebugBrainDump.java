@@ -141,7 +141,7 @@ public record DebugBrainDump(
         List<String> list = new ArrayList<>();
         villager.getGossips().getGossipEntries().forEach((uUID, object2IntMap) -> {
             String string = DebugEntityNameGenerator.getEntityName(uUID);
-            object2IntMap.forEach((gossipType, integer) -> list.add(string + ": " + gossipType + ": " + integer));
+            object2IntMap.forEach((gossipType, i) -> list.add(string + ": " + gossipType + ": " + i));
         });
         return list;
     }

@@ -113,27 +113,29 @@ public class SocialInteractionsScreen extends Screen {
             Button.builder(TAB_BLOCKED, button -> this.showPage(SocialInteractionsScreen.Page.BLOCKED)).bounds(k - i + 1, 45, i, 20).build()
         );
         String string = this.searchBox != null ? this.searchBox.getValue() : "";
-        this.searchBox = new EditBox(this.font, this.marginX() + 28, 74, 200, 15, SEARCH_HINT) {
-            @Override
-            protected MutableComponent createNarrationMessage() {
-                return !SocialInteractionsScreen.this.searchBox.getValue().isEmpty() && SocialInteractionsScreen.this.socialInteractionsPlayerList.isEmpty()
-                    ? super.createNarrationMessage().append(", ").append(SocialInteractionsScreen.EMPTY_SEARCH)
-                    : super.createNarrationMessage();
+        this.searchBox = this.addRenderableWidget(
+            new EditBox(this.font, this.marginX() + 28, 74, 200, 15, SEARCH_HINT) {
+                @Override
+                protected MutableComponent createNarrationMessage() {
+                    return !SocialInteractionsScreen.this.searchBox.getValue().isEmpty()
+                            && SocialInteractionsScreen.this.socialInteractionsPlayerList.isEmpty()
+                        ? super.createNarrationMessage().append(", ").append(SocialInteractionsScreen.EMPTY_SEARCH)
+                        : super.createNarrationMessage();
+                }
             }
-        };
+        );
         this.searchBox.setMaxLength(16);
         this.searchBox.setVisible(true);
         this.searchBox.setTextColor(-1);
         this.searchBox.setValue(string);
         this.searchBox.setHint(SEARCH_HINT);
         this.searchBox.setResponder(this::checkSearchStringUpdate);
-        this.addRenderableWidget(this.searchBox);
-        this.addWidget(this.socialInteractionsPlayerList);
         this.blockingHintButton = this.addRenderableWidget(
             Button.builder(BLOCKING_HINT, ConfirmLinkScreen.confirmLink(this, CommonLinks.BLOCKING_HELP))
                 .bounds(this.width / 2 - 100, 64 + this.windowHeight(), 200, 20)
                 .build()
         );
+        this.addWidget(this.socialInteractionsPlayerList);
         this.showPage(this.page);
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(200).build());
         this.layout.visitWidgets(guiEventListener -> {

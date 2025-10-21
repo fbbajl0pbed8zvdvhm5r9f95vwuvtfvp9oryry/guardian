@@ -34,7 +34,6 @@ public class StopwatchCommand {
                     Commands.literal("create")
                         .then(
                             Commands.argument("id", ResourceLocationArgument.id())
-                                .suggests(SUGGEST_STOPWATCHES)
                                 .executes(commandContext -> createStopwatch(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id")))
                         )
                 )

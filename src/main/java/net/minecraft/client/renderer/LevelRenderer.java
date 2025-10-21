@@ -63,6 +63,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.BlockBreakingRenderState;
 import net.minecraft.client.renderer.state.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
@@ -486,7 +487,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.skyRenderer.extractRenderState(this.level, f, camera, this.levelRenderState.skyRenderState);
         profilerFiller.popPush("border");
         this.worldBorderRenderer
-            .extract(this.level.getWorldBorder(), vec3, this.minecraft.options.getEffectiveRenderDistance() * 16, this.levelRenderState.worldBorderRenderState);
+            .extract(
+                this.level.getWorldBorder(), f, vec3, this.minecraft.options.getEffectiveRenderDistance() * 16, this.levelRenderState.worldBorderRenderState
+            );
         profilerFiller.pop();
         profilerFiller.popPush("debug");
         this.debugRenderer.emitGizmos(frustum, vec3.x, vec3.y, vec3.z, deltaTracker.getGameTimeDeltaPartialTick(false));
@@ -636,9 +639,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.featureRenderDispatcher.renderAllFeatures();
                 bufferSource.endLastBatch();
                 this.checkPoseStack(poseStack);
-                bufferSource.endBatch(RenderType.solid());
-                bufferSource.endBatch(RenderType.endPortal());
-                bufferSource.endBatch(RenderType.endGateway());
+                bufferSource.endBatch(RenderTypes.solid());
+                bufferSource.endBatch(RenderTypes.endPortal());
+                bufferSource.endBatch(RenderTypes.endGateway());
                 bufferSource.endBatch(Sheets.solidBlockSheet());
                 bufferSource.endBatch(Sheets.cutoutBlockSheet());
                 bufferSource.endBatch(Sheets.bedSheet());
@@ -656,16 +659,16 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 bufferSource.endBatch(Sheets.translucentItemSheet());
                 bufferSource.endBatch(Sheets.bannerSheet());
                 bufferSource.endBatch(Sheets.shieldSheet());
-                bufferSource.endBatch(RenderType.armorEntityGlint());
-                bufferSource.endBatch(RenderType.glint());
-                bufferSource.endBatch(RenderType.glintTranslucent());
-                bufferSource.endBatch(RenderType.entityGlint());
+                bufferSource.endBatch(RenderTypes.armorEntityGlint());
+                bufferSource.endBatch(RenderTypes.glint());
+                bufferSource.endBatch(RenderTypes.glintTranslucent());
+                bufferSource.endBatch(RenderTypes.entityGlint());
                 profilerFiller.push("destroyProgress");
                 this.renderBlockDestroyAnimation(poseStack, bufferSource2, levelRenderState);
                 bufferSource2.endBatch();
                 profilerFiller.pop();
                 this.checkPoseStack(poseStack);
-                bufferSource.endBatch(RenderType.waterMask());
+                bufferSource.endBatch(RenderTypes.waterMask());
                 bufferSource.endBatch();
                 if (resourceHandle2 != null) {
                     resourceHandle2.get().copyDepthFrom(resourceHandle.get());
@@ -984,11 +987,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             if (blockOutlineRenderState.isTranslucent() == bl) {
                 Vec3 vec3 = levelRenderState.cameraRenderState.pos;
                 if (blockOutlineRenderState.highContrast()) {
-                    VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.secondaryBlockOutline());
+                    VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderTypes.secondaryBlockOutline());
                     this.renderHitOutline(poseStack, vertexConsumer, vec3.x, vec3.y, vec3.z, blockOutlineRenderState, -16777216, 7.0F);
                 }
 
-                VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderType.lines());
+                VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderTypes.lines());
                 int i = blockOutlineRenderState.highContrast() ? -11010079 : ARGB.black(102);
                 this.renderHitOutline(
                     poseStack, vertexConsumer2, vec3.x, vec3.y, vec3.z, blockOutlineRenderState, i, this.minecraft.getWindow().getAppropriateLineWidth()

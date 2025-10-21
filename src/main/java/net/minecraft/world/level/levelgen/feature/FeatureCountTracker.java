@@ -65,11 +65,11 @@ public class FeatureCountTracker {
                     LOGGER.debug("{} total_chunks: {}", string2, integer);
                     levelData.featureData()
                         .forEach(
-                            (featureData, integer2) -> LOGGER.debug(
+                            (featureData, i) -> LOGGER.debug(
                                 "{} {} {} {} {} {}",
                                 string2,
-                                String.format(Locale.ROOT, "%10d", integer2),
-                                String.format(Locale.ROOT, "%10f", (double)integer2.intValue() / integer.intValue()),
+                                String.format(Locale.ROOT, "%10d", i),
+                                String.format(Locale.ROOT, "%10f", (double)i / integer.intValue()),
                                 featureData.topFeature().flatMap(registry::getResourceKey).map(ResourceKey::location),
                                 featureData.feature().feature(),
                                 featureData.feature()
