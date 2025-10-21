@@ -41,10 +41,17 @@ public class SetWorldSpawnCommand {
         Vec2f vec2f = rotation.getRotation(source);
         float f = vec2f.y;
         float g = vec2f.x;
-        serverWorld.setSpawnPoint(WorldProperties.SpawnPoint.create(serverWorld.getRegistryKey(), pos, f, g));
+        WorldProperties.SpawnPoint spawnPoint = WorldProperties.SpawnPoint.create(serverWorld.getRegistryKey(), pos, f, g);
+        serverWorld.setSpawnPoint(spawnPoint);
         source.sendFeedback(
             () -> Text.translatable(
-                "commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), f, g, serverWorld.getRegistryKey().getValue().toString()
+                "commands.setworldspawn.success",
+                pos.getX(),
+                pos.getY(),
+                pos.getZ(),
+                spawnPoint.yaw(),
+                spawnPoint.pitch(),
+                serverWorld.getRegistryKey().getValue().toString()
             ),
             true
         );

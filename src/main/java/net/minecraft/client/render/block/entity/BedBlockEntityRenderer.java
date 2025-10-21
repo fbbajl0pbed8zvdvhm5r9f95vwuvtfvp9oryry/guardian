@@ -17,7 +17,7 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.state.BedBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
@@ -52,8 +52,8 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
 
     public BedBlockEntityRenderer(SpriteHolder materials, LoadedEntityModels entityModelSet) {
         this.materials = materials;
-        this.bedHead = new Model.SinglePartModel(entityModelSet.getModelPart(EntityModelLayers.BED_HEAD), RenderLayer::getEntitySolid);
-        this.bedFoot = new Model.SinglePartModel(entityModelSet.getModelPart(EntityModelLayers.BED_FOOT), RenderLayer::getEntitySolid);
+        this.bedHead = new Model.SinglePartModel(entityModelSet.getModelPart(EntityModelLayers.BED_HEAD), RenderLayers::entitySolid);
+        this.bedFoot = new Model.SinglePartModel(entityModelSet.getModelPart(EntityModelLayers.BED_FOOT), RenderLayers::entitySolid);
     }
 
     public static TexturedModelData getHeadTexturedModelData() {
@@ -165,7 +165,7 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
             model,
             Unit.INSTANCE,
             matrices,
-            spriteId.getRenderLayer(RenderLayer::getEntitySolid),
+            spriteId.getRenderLayer(RenderLayers::entitySolid),
             light,
             overlay,
             -1,

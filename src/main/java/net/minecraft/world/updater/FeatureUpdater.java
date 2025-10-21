@@ -1,7 +1,8 @@
-package net.minecraft.world;
+package net.minecraft.world.updater;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -15,12 +16,17 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.ChunkUpdateState;
+import net.minecraft.world.PersistentStateManager;
+import net.minecraft.world.World;
 
-public class FeatureUpdater {
+public class FeatureUpdater implements ChunkUpdater {
+    public static final int TARGET_DATA_VERSION = 1493;
     private static final Map<String, String> OLD_TO_NEW = Util.make(Maps.newHashMap(), map -> {
         map.put("Village", "Village");
         map.put("Mineshaft", "Mineshaft");
@@ -65,10 +71,12 @@ public class FeatureUpdater {
     private final Map<String, ChunkUpdateState> updateStates = Maps.newHashMap();
     private final List<String> oldNames;
     private final List<String> newNames;
+    private final DataFixer dataFixer;
 
-    public FeatureUpdater(@Nullable PersistentStateManager persistentStateManager, List<String> oldNames, List<String> newNames) {
+    public FeatureUpdater(@Nullable PersistentStateManager persistentStateManager, List<String> oldNames, List<String> newNames, DataFixer dataFixer) {
         this.oldNames = oldNames;
         this.newNames = newNames;
+        this.dataFixer = dataFixer;
         this.init(persistentStateManager);
         boolean bl = false;
 
@@ -79,16 +87,37 @@ public class FeatureUpdater {
         this.needsUpdate = bl;
     }
 
-    public void markResolved(long chunkPos) {
+    @Override
+    public void markChunkDone(ChunkPos chunkPos) {
+        long l = chunkPos.toLong();
+
         for (String string : this.oldNames) {
             ChunkUpdateState chunkUpdateState = this.updateStates.get(string);
-            if (chunkUpdateState != null && chunkUpdateState.isRemaining(chunkPos)) {
-                chunkUpdateState.markResolved(chunkPos);
+            if (chunkUpdateState != null && chunkUpdateState.isRemaining(l)) {
+                chunkUpdateState.markResolved(l);
             }
         }
     }
 
-    public NbtCompound getUpdatedReferences(NbtCompound nbt) {
+    @Override
+    public int targetDataVersion() {
+        return 1493;
+    }
+
+    @Override
+    public NbtCompound applyFix(NbtCompound chunkNbt) {
+        int i = NbtHelper.getDataVersion(chunkNbt);
+        if (i < 1493) {
+            chunkNbt = DataFixTypes.CHUNK.update(this.dataFixer, chunkNbt, i, 1493);
+            if (chunkNbt.getCompound("Level").flatMap(levelTag -> levelTag.getBoolean("hasLegacyStructureData")).orElse(false)) {
+                chunkNbt = this.getUpdatedReferences(chunkNbt);
+            }
+        }
+
+        return chunkNbt;
+    }
+
+    private NbtCompound getUpdatedReferences(NbtCompound nbt) {
         NbtCompound nbtCompound = nbt.getCompoundOrEmpty("Level");
         ChunkPos chunkPos = new ChunkPos(nbtCompound.getInt("xPos", 0), nbtCompound.getInt("zPos", 0));
         if (this.needsUpdate(chunkPos.x, chunkPos.z)) {
@@ -213,19 +242,20 @@ public class FeatureUpdater {
         }
     }
 
-    public static FeatureUpdater create(RegistryKey<World> world, @Nullable PersistentStateManager persistentStateManager) {
+    public static FeatureUpdater create(RegistryKey<World> world, @Nullable PersistentStateManager persistentStateManager, DataFixer dataFixer) {
         if (world == World.OVERWORLD) {
             return new FeatureUpdater(
                 persistentStateManager,
                 ImmutableList.of("Monument", "Stronghold", "Village", "Mineshaft", "Temple", "Mansion"),
-                ImmutableList.of("Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument")
+                ImmutableList.of("Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument"),
+                dataFixer
             );
         } else if (world == World.NETHER) {
             List<String> list = ImmutableList.of("Fortress");
-            return new FeatureUpdater(persistentStateManager, list, list);
+            return new FeatureUpdater(persistentStateManager, list, list, dataFixer);
         } else if (world == World.END) {
             List<String> list2 = ImmutableList.of("EndCity");
-            return new FeatureUpdater(persistentStateManager, list2, list2);
+            return new FeatureUpdater(persistentStateManager, list2, list2, dataFixer);
         } else {
             throw new RuntimeException(String.format(Locale.ROOT, "Unknown dimension type : %s", world));
         }

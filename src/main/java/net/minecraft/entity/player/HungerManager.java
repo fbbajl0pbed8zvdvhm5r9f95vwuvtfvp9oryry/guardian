@@ -90,6 +90,10 @@ public class HungerManager {
         return this.foodLevel;
     }
 
+    public boolean canSprint() {
+        return this.getFoodLevel() > 6.0F;
+    }
+
     public boolean isNotFull() {
         return this.foodLevel < 20;
     }

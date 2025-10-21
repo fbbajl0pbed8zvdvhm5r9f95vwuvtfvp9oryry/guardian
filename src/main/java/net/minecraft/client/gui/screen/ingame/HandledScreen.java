@@ -630,7 +630,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             }
         }
 
-        return true;
+        return false;
     }
 
     protected boolean handleHotbarKeyPressed(KeyInput keyInput) {

@@ -5,8 +5,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.ItemStack;
@@ -117,6 +119,7 @@ public record KineticWeaponComponent(
             double d = vec3d.dotProduct(getAmplifiedMovement(user));
             float f = user instanceof PlayerEntity ? 1.0F : 0.2F;
             float g = user instanceof PlayerEntity ? 1.0F : 0.5F;
+            double e = user.getAttributeBaseValue(EntityAttributes.ATTACK_DAMAGE);
             boolean bl = false;
 
             for (EntityHitResult entityHitResult : ProjectileUtil.collectPiercingCollisions(
@@ -126,19 +129,21 @@ public record KineticWeaponComponent(
                 boolean bl2 = user.isInPiercingCooldown(entity, this.contactCooldownTicks);
                 user.startPiercingCooldown(entity);
                 if (!bl2) {
-                    double e = vec3d.dotProduct(getAmplifiedMovement(entity));
-                    double h = Math.max(0.0, d - e);
-                    boolean bl3 = this.dismountConditions.isPresent() && this.dismountConditions.get().isSatisfied(i, d, h, f);
-                    boolean bl4 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().isSatisfied(i, d, h, f);
-                    boolean bl5 = this.damageConditions.isPresent() && this.damageConditions.get().isSatisfied(i, d, h, f);
+                    double h = vec3d.dotProduct(getAmplifiedMovement(entity));
+                    double j = Math.max(0.0, d - h);
+                    boolean bl3 = this.dismountConditions.isPresent() && this.dismountConditions.get().isSatisfied(i, d, j, f);
+                    boolean bl4 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().isSatisfied(i, d, j, f);
+                    boolean bl5 = this.damageConditions.isPresent() && this.damageConditions.get().isSatisfied(i, d, j, f);
                     if (bl3 || bl4 || bl5) {
-                        bl |= user.pierce(slot, entity, MathHelper.floor(h * this.damageMultiplier), bl5, bl4, bl3);
+                        float k = (float)e + MathHelper.floor(j * this.damageMultiplier);
+                        bl |= user.pierce(slot, entity, k, bl5, bl4, bl3);
                     }
                 }
             }
 
             if (bl) {
                 this.playHitSound(user);
+                user.getEntityWorld().sendEntityStatus(user, EntityStatuses.KINETIC_ATTACK);
             }
         }
     }

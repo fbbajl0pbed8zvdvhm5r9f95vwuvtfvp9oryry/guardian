@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
@@ -71,7 +72,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidget.Entry> {
-    public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault());
+    public static final DateTimeFormatter DATE_FORMAT = Util.getDefaultLocaleFormatter(FormatStyle.SHORT);
     static final Identifier ERROR_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("world_list/error_highlighted");
     static final Identifier ERROR_TEXTURE = Identifier.ofVanilla("world_list/error");
     static final Identifier MARKED_JOIN_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("world_list/marked_join_highlighted");
@@ -444,7 +445,8 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             String string = summary.getName();
             long l = summary.getLastPlayed();
             if (l != -1L) {
-                string = string + " (" + WorldListWidget.DATE_FORMAT.format(Instant.ofEpochMilli(l)) + ")";
+                ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(Instant.ofEpochMilli(l), ZoneId.systemDefault());
+                string = string + " (" + WorldListWidget.DATE_FORMAT.format(zonedDateTime) + ")";
             }
 
             Text text2 = Text.literal(string).withColor(Colors.GRAY);

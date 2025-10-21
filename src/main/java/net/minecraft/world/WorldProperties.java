@@ -11,6 +11,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
+import net.minecraft.util.math.MathHelper;
 
 public interface WorldProperties {
     WorldProperties.SpawnPoint getSpawnPoint();
@@ -58,7 +59,9 @@ public interface WorldProperties {
         );
 
         public static WorldProperties.SpawnPoint create(RegistryKey<World> dimension, BlockPos pos, float yaw, float pitch) {
-            return new WorldProperties.SpawnPoint(GlobalPos.create(dimension, pos.toImmutable()), yaw, pitch);
+            return new WorldProperties.SpawnPoint(
+                GlobalPos.create(dimension, pos.toImmutable()), MathHelper.wrapDegrees(yaw), MathHelper.clamp(pitch, -90.0F, 90.0F)
+            );
         }
 
         public RegistryKey<World> getDimension() {

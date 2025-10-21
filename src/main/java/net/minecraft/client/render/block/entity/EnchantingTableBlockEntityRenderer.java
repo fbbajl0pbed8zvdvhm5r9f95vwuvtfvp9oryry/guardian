@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.state.EnchantingTableBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
@@ -85,7 +85,7 @@ public class EnchantingTableBlockEntityRenderer implements BlockEntityRenderer<E
             this.book,
             bookModelState,
             matrixStack,
-            BOOK_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
+            BOOK_TEXTURE.getRenderLayer(RenderLayers::entitySolid),
             enchantingTableBlockEntityRenderState.lightmapCoordinates,
             OverlayTexture.DEFAULT_UV,
             -1,

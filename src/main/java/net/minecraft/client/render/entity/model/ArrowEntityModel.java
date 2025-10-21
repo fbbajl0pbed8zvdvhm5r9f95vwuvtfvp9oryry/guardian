@@ -9,14 +9,14 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.entity.state.ProjectileEntityRenderState;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ArrowEntityModel extends EntityModel<ProjectileEntityRenderState> {
     public ArrowEntityModel(ModelPart modelPart) {
-        super(modelPart, RenderLayer::getEntityCutout);
+        super(modelPart, RenderLayers::entityCutout);
     }
 
     public static TexturedModelData getTexturedModelData() {

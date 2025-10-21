@@ -32,7 +32,6 @@ public class StopwatchCommand {
                     CommandManager.literal("create")
                         .then(
                             CommandManager.argument("id", IdentifierArgumentType.identifier())
-                                .suggests(STOPWATCH_SUGGESTION_PROVIDER)
                                 .executes(context -> executeCreate(context.getSource(), IdentifierArgumentType.getIdentifier(context, "id")))
                         )
                 )

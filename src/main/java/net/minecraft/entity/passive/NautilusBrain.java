@@ -111,7 +111,7 @@ public class NautilusBrain {
             Activity.IDLE,
             ImmutableList.of(
                 Pair.of(1, new BreedTask(EntityType.NAUTILUS, 0.4F, 2)),
-                Pair.of(2, new TemptTask(entity -> 1.3F, enitty -> enitty.isBaby() ? 2.5 : 3.5)),
+                Pair.of(2, new TemptTask(entity -> 1.3F, entity -> entity.isBaby() ? 2.5 : 3.5)),
                 Pair.of(3, UpdateAttackTargetTask.create(NautilusBrain::findAttackTarget)),
                 Pair.of(
                     4,

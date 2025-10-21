@@ -96,7 +96,7 @@ public record PiercingWeaponComponent(
         }
 
         attacker.beforePlayerAttack();
-        attacker.onAttack();
+        attacker.useAttackEnchantmentEffects();
         if (bl) {
             this.playHitSound(attacker);
         }

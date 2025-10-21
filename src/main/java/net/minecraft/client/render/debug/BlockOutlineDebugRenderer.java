@@ -25,9 +25,9 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         BlockView blockView = this.client.player.getEntityWorld();
-        BlockPos blockPos = BlockPos.ofFloored(d, cameraX, cameraY);
+        BlockPos blockPos = BlockPos.ofFloored(cameraX, cameraY, cameraZ);
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-6, -6, -6), blockPos.add(6, 6, 6))) {
             BlockState blockState = blockView.getBlockState(blockPos2);

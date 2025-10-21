@@ -17,6 +17,7 @@ import net.minecraft.client.resource.server.ServerResourcePackManager;
 import net.minecraft.client.session.report.ReporterEnvironment;
 import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.NetworkingBackend;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
@@ -52,7 +53,9 @@ public class RealmsConnection {
                         }
 
                         RealmsConnection.this.connection = ClientConnection.connect(
-                            inetSocketAddress, minecraftClient.options.shouldUseNativeTransport(), minecraftClient.getDebugHud().getPacketSizeLog()
+                            inetSocketAddress,
+                            NetworkingBackend.remote(minecraftClient.options.shouldUseNativeTransport()),
+                            minecraftClient.getDebugHud().getPacketSizeLog()
                         );
                         if (RealmsConnection.this.aborted) {
                             return;

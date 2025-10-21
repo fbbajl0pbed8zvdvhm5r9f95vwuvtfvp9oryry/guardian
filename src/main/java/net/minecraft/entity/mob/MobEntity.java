@@ -1449,7 +1449,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             this.playAttackSound();
         }
 
-        this.onAttack();
+        this.useAttackEnchantmentEffects();
         return bl;
     }
 

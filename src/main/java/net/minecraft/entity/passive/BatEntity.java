@@ -1,7 +1,5 @@
 package net.minecraft.entity.passive;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoField;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AnimationState;
@@ -23,6 +21,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
+import net.minecraft.util.Holidays;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -237,7 +236,7 @@ public class BatEntity extends AmbientEntity {
 
         int i = world.getLightLevel(pos);
         int j = 4;
-        if (isTodayAroundHalloween()) {
+        if (Holidays.isAroundHalloween()) {
             j = 7;
         } else if (random.nextBoolean()) {
             return false;
@@ -248,13 +247,6 @@ public class BatEntity extends AmbientEntity {
         } else {
             return !world.getBlockState(pos.down()).isIn(BlockTags.BATS_SPAWNABLE_ON) ? false : canMobSpawn(type, world, spawnReason, pos, random);
         }
-    }
-
-    private static boolean isTodayAroundHalloween() {
-        LocalDate localDate = LocalDate.now();
-        int i = localDate.get(ChronoField.DAY_OF_MONTH);
-        int j = localDate.get(ChronoField.MONTH_OF_YEAR);
-        return j == 10 && i >= 20 || j == 11 && i <= 3;
     }
 
     private void updateAnimations() {

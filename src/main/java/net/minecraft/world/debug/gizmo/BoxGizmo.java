@@ -7,37 +7,37 @@ import net.minecraft.util.math.Vec3d;
 
 public record BoxGizmo(Box aabb, DrawStyle style, boolean coloredCornerStroke) implements Gizmo {
     @Override
-    public void draw(GizmoDrawer consumer, float f) {
+    public void draw(GizmoDrawer consumer, float opacity) {
         double d = this.aabb.minX;
         double e = this.aabb.minY;
-        double g = this.aabb.minZ;
-        double h = this.aabb.maxX;
-        double i = this.aabb.maxY;
-        double j = this.aabb.maxZ;
+        double f = this.aabb.minZ;
+        double g = this.aabb.maxX;
+        double h = this.aabb.maxY;
+        double i = this.aabb.maxZ;
         if (this.style.hasFill()) {
-            int k = this.style.method_75854(f);
-            consumer.addQuad(new Vec3d(h, e, g), new Vec3d(h, i, g), new Vec3d(h, i, j), new Vec3d(h, e, j), k);
-            consumer.addQuad(new Vec3d(d, e, g), new Vec3d(d, e, j), new Vec3d(d, i, j), new Vec3d(d, i, g), k);
-            consumer.addQuad(new Vec3d(d, e, g), new Vec3d(d, i, g), new Vec3d(h, i, g), new Vec3d(h, e, g), k);
-            consumer.addQuad(new Vec3d(d, e, j), new Vec3d(h, e, j), new Vec3d(h, i, j), new Vec3d(d, i, j), k);
-            consumer.addQuad(new Vec3d(d, i, g), new Vec3d(d, i, j), new Vec3d(h, i, j), new Vec3d(h, i, g), k);
-            consumer.addQuad(new Vec3d(d, e, g), new Vec3d(h, e, g), new Vec3d(h, e, j), new Vec3d(d, e, j), k);
+            int j = this.style.fill(opacity);
+            consumer.addQuad(new Vec3d(g, e, f), new Vec3d(g, h, f), new Vec3d(g, h, i), new Vec3d(g, e, i), j);
+            consumer.addQuad(new Vec3d(d, e, f), new Vec3d(d, e, i), new Vec3d(d, h, i), new Vec3d(d, h, f), j);
+            consumer.addQuad(new Vec3d(d, e, f), new Vec3d(d, h, f), new Vec3d(g, h, f), new Vec3d(g, e, f), j);
+            consumer.addQuad(new Vec3d(d, e, i), new Vec3d(g, e, i), new Vec3d(g, h, i), new Vec3d(d, h, i), j);
+            consumer.addQuad(new Vec3d(d, h, f), new Vec3d(d, h, i), new Vec3d(g, h, i), new Vec3d(g, h, f), j);
+            consumer.addQuad(new Vec3d(d, e, f), new Vec3d(g, e, f), new Vec3d(g, e, i), new Vec3d(d, e, i), j);
         }
 
         if (this.style.hasStroke()) {
-            int l = this.style.method_75853(f);
-            consumer.addLine(new Vec3d(d, e, g), new Vec3d(h, e, g), this.coloredCornerStroke ? ColorHelper.mix(l, -34953) : l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(d, e, g), new Vec3d(d, i, g), this.coloredCornerStroke ? ColorHelper.mix(l, -8913033) : l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(d, e, g), new Vec3d(d, e, j), this.coloredCornerStroke ? ColorHelper.mix(l, -8947713) : l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(h, e, g), new Vec3d(h, i, g), l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(h, i, g), new Vec3d(d, i, g), l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(d, i, g), new Vec3d(d, i, j), l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(d, i, j), new Vec3d(d, e, j), l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(d, e, j), new Vec3d(h, e, j), l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(h, e, j), new Vec3d(h, e, g), l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(d, i, j), new Vec3d(h, i, j), l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(h, e, j), new Vec3d(h, i, j), l, this.style.strokeWidth());
-            consumer.addLine(new Vec3d(h, i, g), new Vec3d(h, i, j), l, this.style.strokeWidth());
+            int k = this.style.stroke(opacity);
+            consumer.addLine(new Vec3d(d, e, f), new Vec3d(g, e, f), this.coloredCornerStroke ? ColorHelper.mix(k, -34953) : k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, e, f), new Vec3d(d, h, f), this.coloredCornerStroke ? ColorHelper.mix(k, -8913033) : k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, e, f), new Vec3d(d, e, i), this.coloredCornerStroke ? ColorHelper.mix(k, -8947713) : k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, e, f), new Vec3d(g, h, f), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, h, f), new Vec3d(d, h, f), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, h, f), new Vec3d(d, h, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, h, i), new Vec3d(d, e, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, e, i), new Vec3d(g, e, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, e, i), new Vec3d(g, e, f), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(d, h, i), new Vec3d(g, h, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, e, i), new Vec3d(g, h, i), k, this.style.strokeWidth());
+            consumer.addLine(new Vec3d(g, h, f), new Vec3d(g, h, i), k, this.style.strokeWidth());
         }
     }
 }

@@ -519,7 +519,7 @@ public class ClientPlayerInteractionManager {
         this.syncSelectedSlot();
         this.networkHandler.sendPacket(new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.STAB, BlockPos.ORIGIN, Direction.DOWN));
         this.client.player.beforePlayerAttack();
-        this.client.player.onAttack();
+        this.client.player.useAttackEnchantmentEffects();
         piercingWeaponComponent.playSound(this.client.player);
     }
 

@@ -25,10 +25,10 @@ public class GameEventDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         this.forEachEventData(store, (vec3d, i) -> {
-            double dx = i * 2.0;
-            GizmoDrawing.box(Box.of(vec3d, dx, dx, dx), DrawStyle.filled(ColorHelper.fromFloats(0.35F, 1.0F, 1.0F, 0.0F)));
+            double d = i * 2.0;
+            GizmoDrawing.box(Box.of(vec3d, d, d, d), DrawStyle.filled(ColorHelper.fromFloats(0.35F, 1.0F, 1.0F, 0.0F)));
         });
         this.forEachEventData(
             store,
@@ -42,7 +42,7 @@ public class GameEventDebugRenderer implements DebugRenderer.Renderer {
         });
         store.forEachEvent(DebugSubscriptionTypes.GAME_EVENTS, (gameEventDebugData, i, j) -> {
             Vec3d vec3d = gameEventDebugData.pos();
-            double dx = 0.4;
+            double d = 0.4;
             Box box = Box.of(vec3d.add(0.0, 0.5, 0.0), 0.4, 0.9, 0.4);
             GizmoDrawing.box(box, DrawStyle.filled(ColorHelper.fromFloats(0.2F, 1.0F, 1.0F, 1.0F)));
             GizmoDrawing.text(gameEventDebugData.event().getIdAsString(), vec3d.add(0.0, 0.85, 0.0), TextGizmo.Style.left(-7564911).scaled(0.12F));

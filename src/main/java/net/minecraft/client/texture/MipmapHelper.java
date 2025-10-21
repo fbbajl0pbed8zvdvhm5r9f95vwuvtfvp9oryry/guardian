@@ -7,20 +7,24 @@ import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class MipmapHelper {
-    private static final float field_63614 = 0.3F;
+    private static final float DEFAULT_ALPHA_THRESHOLD = 0.2F;
+    private static final float STRICT_CUTOUT_ALPHA_THRESHOLD = 0.6F;
     private static final int MIN_ALPHA = 96;
 
     private MipmapHelper() {
     }
 
-    public static NativeImage[] getMipmapLevelsImages(NativeImage[] originals, int mipmap, boolean darkenedCutoutMipmap) {
+    public static NativeImage[] getMipmapLevelsImages(NativeImage[] originals, int mipmap, MipmapStrategy strategy) {
         if (mipmap + 1 <= originals.length) {
             return originals;
         }
 
         NativeImage[] nativeImages = new NativeImage[mipmap + 1];
-        boolean bl = hasAlpha(originals[0]);
-        if (originals.length == 1 && bl && !darkenedCutoutMipmap) {
+        if (strategy == MipmapStrategy.AUTO) {
+            strategy = hasAlpha(originals[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
+        }
+
+        if (originals.length == 1 && (strategy == MipmapStrategy.CUTOUT || strategy == MipmapStrategy.STRICT_CUTOUT)) {
             TextureUtil.solidify(originals[0]);
         }
 
@@ -37,22 +41,22 @@ public class MipmapHelper {
 
                 for (int l = 0; l < j; l++) {
                     for (int m = 0; m < k; m++) {
-                        int n = nativeImage.getColorArgb(l * 2 + 0, m * 2 + 0);
-                        int o = nativeImage.getColorArgb(l * 2 + 1, m * 2 + 0);
-                        int p = nativeImage.getColorArgb(l * 2 + 0, m * 2 + 1);
-                        int q = nativeImage.getColorArgb(l * 2 + 1, m * 2 + 1);
-                        int r;
-                        if (bl) {
-                            if (darkenedCutoutMipmap) {
-                                r = blendDarkenedCutout(n, o, p, q);
-                            } else {
-                                r = blend(n, o, p, q);
-                            }
+                        int t;
+                        if (strategy != MipmapStrategy.MEAN && strategy != MipmapStrategy.DARK_CUTOUT) {
+                            t = blend(l, m, nativeImages[0], i, strategy);
                         } else {
-                            r = ColorHelper.interpolate(n, o, p, q);
+                            int n = nativeImage.getColorArgb(l * 2 + 0, m * 2 + 0);
+                            int o = nativeImage.getColorArgb(l * 2 + 1, m * 2 + 0);
+                            int p = nativeImage.getColorArgb(l * 2 + 0, m * 2 + 1);
+                            int q = nativeImage.getColorArgb(l * 2 + 1, m * 2 + 1);
+                            if (strategy == MipmapStrategy.DARK_CUTOUT) {
+                                t = blendDarkenedCutout(n, o, p, q);
+                            } else {
+                                t = ColorHelper.interpolate(n, o, p, q);
+                            }
                         }
 
-                        nativeImage2.setColorArgb(l, m, r);
+                        nativeImage2.setColorArgb(l, m, t);
                     }
                 }
 
@@ -120,28 +124,32 @@ public class MipmapHelper {
         return ColorHelper.getArgb(j, ColorHelper.linearToSrgb(g), ColorHelper.linearToSrgb(h), ColorHelper.linearToSrgb(i));
     }
 
-    private static int blend(int one, int two, int three, int four) {
+    private static int blend(int x, int y, NativeImage image, int level, MipmapStrategy strategy) {
         float[] fs = new float[7];
-        tallyChannels(one, fs);
-        tallyChannels(two, fs);
-        tallyChannels(three, fs);
-        tallyChannels(four, fs);
+        int i = 1 << level;
+
+        for (int j = x * i; j < x * i + i; j++) {
+            for (int k = y * i; k < y * i + i; k++) {
+                tallyChannels(image.getColorArgb(j, k), fs);
+            }
+        }
+
         float f = fs[0];
         float g = fs[1] / f;
         float h = fs[2] / f;
-        float i = fs[3] / f;
-        f /= 4.0F;
-        float j;
-        if (f < 0.3F) {
-            j = 0.0F;
-            g = fs[4] / 4.0F;
-            h = fs[5] / 4.0F;
-            i = fs[6] / 4.0F;
+        float l = fs[3] / f;
+        f /= i * i;
+        float m;
+        if (f < (strategy == MipmapStrategy.STRICT_CUTOUT ? 0.6F : 0.2F)) {
+            m = 0.0F;
+            g = fs[4] / (i * i);
+            h = fs[5] / (i * i);
+            l = fs[6] / (i * i);
         } else {
-            j = 1.0F;
+            m = 1.0F;
         }
 
-        return ColorHelper.withAlpha(j, ColorHelper.getArgb(ColorHelper.linearToSrgb(g), ColorHelper.linearToSrgb(h), ColorHelper.linearToSrgb(i)));
+        return ColorHelper.withAlpha(m, ColorHelper.getArgb(ColorHelper.linearToSrgb(g), ColorHelper.linearToSrgb(h), ColorHelper.linearToSrgb(l)));
     }
 
     private static void tallyChannels(int color, float[] values) {

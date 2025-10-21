@@ -1380,7 +1380,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.window.setPhase("Render");
 
         boolean bl2;
-        try (GizmoDrawing.CollectorScope collectorScope2 = this.worldRenderer.method_75414()) {
+        try (GizmoDrawing.CollectorScope collectorScope2 = this.worldRenderer.startDrawingGizmos()) {
             profiler.push("gpuAsync");
             RenderSystem.executePendingTasks();
             profiler.swap("sound");
@@ -2646,7 +2646,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 return MusicType.DRAGON;
             }
 
-            BackgroundMusic backgroundMusic = camera.method_75756().get(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, 1.0F);
+            BackgroundMusic backgroundMusic = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, 1.0F);
             boolean bl = this.player.getAbilities().creativeMode && this.player.getAbilities().allowFlying;
             boolean bl2 = this.player.isSubmergedInWater();
             return backgroundMusic.getCurrent(bl, bl2).orElse(null);
@@ -2661,7 +2661,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         Camera camera = this.gameRenderer.getCamera();
-        return camera != null ? camera.method_75756().get(EnvironmentAttributes.MUSIC_VOLUME_AUDIO, 1.0F) : 1.0F;
+        return camera != null ? camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.MUSIC_VOLUME_AUDIO, 1.0F) : 1.0F;
     }
 
     public ApiServices getApiServices() {
@@ -2981,7 +2981,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return GizmoDrawing.using(this.gizmoCollector);
     }
 
-    public Collection<GizmoCollectorImpl.VisibilityConfigurableGizmo> getGizmos() {
+    public Collection<GizmoCollectorImpl.Entry> getGizmos() {
         return this.gizmoCollector.getGizmos();
     }
 

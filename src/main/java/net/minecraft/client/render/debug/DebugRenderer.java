@@ -139,7 +139,7 @@ public class DebugRenderer {
         this.renderers.add(new ChunkDebugRenderer(minecraftClient));
     }
 
-    public void render(Frustum frustum, double d, double e, double f, float g) {
+    public void render(Frustum frustum, double cameraX, double cameraY, double cameraZ, float tickProgress) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         DebugDataStore debugDataStore = minecraftClient.getNetworkHandler().getDebugDataStore();
         if (minecraftClient.debugHudEntryList.getVersion() != this.currentVersion) {
@@ -148,7 +148,7 @@ public class DebugRenderer {
         }
 
         for (DebugRenderer.Renderer renderer : this.renderers) {
-            renderer.render(d, e, f, debugDataStore, frustum, g);
+            renderer.render(cameraX, cameraY, cameraZ, debugDataStore, frustum, tickProgress);
         }
     }
 
@@ -197,7 +197,7 @@ public class DebugRenderer {
 
     @Environment(EnvType.CLIENT)
     public interface Renderer {
-        void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta);
+        void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress);
     }
 }
 

@@ -4,7 +4,6 @@ import com.google.common.base.MoreObjects;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.logging.LogUtils;
 import java.nio.file.Path;
-import java.text.MessageFormat;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,7 +13,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.gui.navigation.GuiNavigationType;
-import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DebugOptionsScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.GameModeSwitcherScreen;
@@ -90,11 +88,11 @@ public class Keyboard {
                 }
 
                 boolean bl = this.client.debugHudEntryList.toggleVisibility(DebugHudEntries.CHUNK_SECTION_PATHS);
-                this.debugFormattedLog("SectionPath: {0}", bl ? "shown" : "hidden");
+                this.debugLog("SectionPath: " + (bl ? "shown" : "hidden"));
                 return true;
             case 70:
                 boolean bl3 = FogRenderer.toggleFog();
-                this.debugFormattedLog("Fog: {0}", bl3 ? "enabled" : "disabled");
+                this.debugLog("Fog: ", bl3);
                 return true;
             case 71:
             case 72:
@@ -112,7 +110,7 @@ public class Keyboard {
                 return false;
             case 76:
                 this.client.chunkCullingEnabled = !this.client.chunkCullingEnabled;
-                this.debugFormattedLog("SmartCull: {0}", this.client.chunkCullingEnabled ? "enabled" : "disabled");
+                this.debugLog("SmartCull: ", this.client.chunkCullingEnabled);
                 return true;
             case 79:
                 if (this.client.player == null) {
@@ -120,15 +118,15 @@ public class Keyboard {
                 }
 
                 boolean bl2 = this.client.debugHudEntryList.toggleVisibility(DebugHudEntries.CHUNK_SECTION_OCTREE);
-                this.debugFormattedLog("Frustum culling Octree: {0}", bl2 ? "enabled" : "disabled");
+                this.debugLog("Frustum culling Octree: ", bl2);
                 return true;
             case 85:
                 if (input.hasShift()) {
                     this.client.worldRenderer.killFrustum();
-                    this.debugFormattedLog("Killed frustum");
+                    this.debugLog("Killed frustum");
                 } else {
                     this.client.worldRenderer.captureFrustum();
-                    this.debugFormattedLog("Captured frustum");
+                    this.debugLog("Captured frustum");
                 }
 
                 return true;
@@ -138,13 +136,17 @@ public class Keyboard {
                 }
 
                 boolean bl4 = this.client.debugHudEntryList.toggleVisibility(DebugHudEntries.CHUNK_SECTION_VISIBILITY);
-                this.debugFormattedLog("SectionVisibility: {0}", bl4 ? "enabled" : "disabled");
+                this.debugLog("SectionVisibility: ", bl4);
                 return true;
             case 87:
                 this.client.wireFrame = !this.client.wireFrame;
-                this.debugFormattedLog("WireFrame: {0}", this.client.wireFrame ? "enabled" : "disabled");
+                this.debugLog("WireFrame: ", this.client.wireFrame);
                 return true;
         }
+    }
+
+    private void debugLog(String message, boolean value) {
+        this.debugLog(message + (value ? "enabled" : "disabled"));
     }
 
     private void sendMessage(Text message) {
@@ -168,8 +170,8 @@ public class Keyboard {
         this.debugLog(Text.translatable(key, args));
     }
 
-    private void debugFormattedLog(String pattern, Object... args) {
-        this.debugLog(Text.literal(MessageFormat.format(pattern, args)));
+    private void debugLog(String message) {
+        this.debugLog(Text.literal(message));
     }
 
     private boolean processF3(KeyInput key) {
@@ -245,11 +247,11 @@ public class Keyboard {
             bl = true;
         }
 
-        if (gameOptions.debugSwitchGameModeKey.matchesKey(key)) {
-            if (!this.client.canSwitchGameMode() || !GameModeCommand.PERMISSION_CHECK.allows(this.client.player.getPermissions())) {
-                this.debugLog("debug.gamemodes.error");
-            } else if (!(this.client.currentScreen instanceof CreditsScreen)) {
+        if (gameOptions.debugSwitchGameModeKey.matchesKey(key) && this.client.world != null && this.client.currentScreen == null) {
+            if (this.client.canSwitchGameMode() && GameModeCommand.PERMISSION_CHECK.allows(this.client.player.getPermissions())) {
                 this.client.setScreen(new GameModeSwitcherScreen());
+            } else {
+                this.debugLog("debug.gamemodes.error");
             }
 
             bl = true;
@@ -462,7 +464,7 @@ public class Keyboard {
                 }
             }
 
-            if (action == InputUtil.GLFW_RELEASE
+            if (action == InputUtil.GLFW_PRESS
                 && (!(this.client.currentScreen instanceof KeybindsScreen) || ((KeybindsScreen)screen).lastKeyCodeUpdateTime <= Util.getMeasuringTimeMs() - 20L)
                 )
              {
@@ -512,8 +514,12 @@ public class Keyboard {
 
             if (screen != null) {
                 try {
-                    if (action != InputUtil.GLFW_RELEASE && action != InputUtil.GLFW_REPEAT) {
+                    if (action != InputUtil.GLFW_PRESS && action != InputUtil.GLFW_REPEAT) {
                         if (action == 0 && screen.keyReleased(input)) {
+                            if (gameOptions.debugModifierKey.matchesKey(input)) {
+                                this.switchF3State = false;
+                            }
+
                             return;
                         }
                     } else {
@@ -549,7 +555,7 @@ public class Keyboard {
                 } else {
                     this.client.debugHudEntryList.toggleF3Enabled();
                 }
-            } else if (!bl && gameOptions.debugOverlayKey.matchesKey(input) && action == InputUtil.GLFW_RELEASE) {
+            } else if (!bl && gameOptions.debugOverlayKey.matchesKey(input) && action == InputUtil.GLFW_PRESS) {
                 this.client.debugHudEntryList.toggleF3Enabled();
             }
 

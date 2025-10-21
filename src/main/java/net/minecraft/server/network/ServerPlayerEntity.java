@@ -1084,7 +1084,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.getEntityWorld().removePlayer(this, Entity.RemovalReason.CHANGED_DIMENSION);
         if (!this.notInAnyWorld) {
             this.notInAnyWorld = true;
-            this.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.GAME_WON, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));
+            this.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.GAME_WON, 0.0F));
             this.seenCredits = true;
         }
     }
@@ -1096,7 +1096,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
 
         if (teleportTarget.missingRespawnBlock()) {
-            this.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.NO_RESPAWN_BLOCK, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));
+            this.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.NO_RESPAWN_BLOCK, 0.0F));
         }
 
         ServerWorld serverWorld = teleportTarget.world();

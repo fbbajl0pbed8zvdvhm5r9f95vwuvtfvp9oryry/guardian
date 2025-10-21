@@ -3,8 +3,8 @@ package net.minecraft.world.debug.gizmo;
 public interface VisibilityConfigurable {
     VisibilityConfigurable ignoreOcclusion();
 
-    VisibilityConfigurable method_75851(int i);
+    VisibilityConfigurable withLifespan(int lifespan);
 
-    VisibilityConfigurable method_75852();
+    VisibilityConfigurable fadeOut();
 }
 

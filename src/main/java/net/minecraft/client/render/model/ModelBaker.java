@@ -15,6 +15,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.ItemAsset;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.model.ItemModel;
@@ -52,7 +53,7 @@ public class ModelBaker {
         .map(id -> id.withPath(path -> "textures/" + path + ".png"))
         .collect(Collectors.toList());
     public static final List<RenderLayer> BLOCK_DESTRUCTION_RENDER_LAYERS = BLOCK_DESTRUCTION_STAGE_TEXTURES.stream()
-        .map(RenderLayer::getBlockBreaking)
+        .map(RenderLayers::crumbling)
         .collect(Collectors.toList());
     static final Logger LOGGER = LogUtils.getLogger();
     private final LoadedEntityModels entityModels;

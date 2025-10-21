@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.entity.feature.CopperGolemHeadBlockFeatureRenderer;
 import net.minecraft.client.render.entity.feature.EmissiveFeatureRenderer;
 import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
@@ -30,7 +30,7 @@ public class CopperGolemEntityRenderer extends MobEntityRenderer<CopperGolemEnti
                 getEyeTextureGetter(),
                 (state, tickProgress) -> 1.0F,
                 new CopperGolemEntityModel(context.getPart(EntityModelLayers.COPPER_GOLEM)),
-                RenderLayer::getEyes,
+                RenderLayers::eyes,
                 false
             )
         );

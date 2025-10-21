@@ -30,21 +30,20 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
     private static final float DRAWN_STRING_SIZE = 0.32F;
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         store.forEachEntityData(
-            DebugSubscriptionTypes.ENTITY_PATHS,
-            (entity, entityPathDebugData) -> render(d, cameraX, cameraY, entityPathDebugData.path(), entityPathDebugData.maxNodeDistance())
+            DebugSubscriptionTypes.ENTITY_PATHS, (entity, debugData) -> render(cameraX, cameraY, cameraZ, debugData.path(), debugData.maxNodeDistance())
         );
     }
 
-    private static void render(double d, double e, double f, Path path, float g) {
-        drawPath(path, g, true, true, d, e, f);
+    private static void render(double cameraX, double cameraY, double cameraZ, Path path, float maxNodeDistance) {
+        drawPath(path, maxNodeDistance, true, true, cameraX, cameraY, cameraZ);
     }
 
-    public static void drawPath(Path path, float f, boolean bl, boolean bl2, double d, double e, double g) {
-        drawPathLines(path, d, e, g);
+    public static void drawPath(Path path, float maxNodeDistance, boolean bl, boolean bl2, double cameraX, double cameraY, double cameraZ) {
+        drawPathLines(path, cameraX, cameraY, cameraZ);
         BlockPos blockPos = path.getTarget();
-        if (getManhattanDistance(blockPos, d, e, g) <= 80.0F) {
+        if (getManhattanDistance(blockPos, cameraX, cameraY, cameraZ) <= 80.0F) {
             GizmoDrawing.box(
                 new Box(
                     blockPos.getX() + 0.25F,
@@ -59,18 +58,18 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
             for (int i = 0; i < path.getLength(); i++) {
                 PathNode pathNode = path.getNode(i);
-                if (getManhattanDistance(pathNode.getBlockPos(), d, e, g) <= 80.0F) {
-                    float h = i == path.getCurrentNodeIndex() ? 1.0F : 0.0F;
-                    float j = i == path.getCurrentNodeIndex() ? 0.0F : 1.0F;
+                if (getManhattanDistance(pathNode.getBlockPos(), cameraX, cameraY, cameraZ) <= 80.0F) {
+                    float f = i == path.getCurrentNodeIndex() ? 1.0F : 0.0F;
+                    float g = i == path.getCurrentNodeIndex() ? 0.0F : 1.0F;
                     Box box = new Box(
-                        pathNode.x + 0.5F - f,
+                        pathNode.x + 0.5F - maxNodeDistance,
                         pathNode.y + 0.01F * i,
-                        pathNode.z + 0.5F - f,
-                        pathNode.x + 0.5F + f,
+                        pathNode.z + 0.5F - maxNodeDistance,
+                        pathNode.x + 0.5F + maxNodeDistance,
                         pathNode.y + 0.25F + 0.01F * i,
-                        pathNode.z + 0.5F + f
+                        pathNode.z + 0.5F + maxNodeDistance
                     );
-                    GizmoDrawing.box(box, DrawStyle.filled(ColorHelper.fromFloats(0.5F, h, 0.0F, j)));
+                    GizmoDrawing.box(box, DrawStyle.filled(ColorHelper.fromFloats(0.5F, f, 0.0F, g)));
                 }
             }
         }
@@ -78,15 +77,15 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         Path.DebugNodeInfo debugNodeInfo = path.getDebugNodeInfos();
         if (bl && debugNodeInfo != null) {
             for (PathNode pathNode2 : debugNodeInfo.closedSet()) {
-                if (getManhattanDistance(pathNode2.getBlockPos(), d, e, g) <= 80.0F) {
+                if (getManhattanDistance(pathNode2.getBlockPos(), cameraX, cameraY, cameraZ) <= 80.0F) {
                     GizmoDrawing.box(
                         new Box(
-                            pathNode2.x + 0.5F - f / 2.0F,
+                            pathNode2.x + 0.5F - maxNodeDistance / 2.0F,
                             pathNode2.y + 0.01F,
-                            pathNode2.z + 0.5F - f / 2.0F,
-                            pathNode2.x + 0.5F + f / 2.0F,
+                            pathNode2.z + 0.5F - maxNodeDistance / 2.0F,
+                            pathNode2.x + 0.5F + maxNodeDistance / 2.0F,
                             pathNode2.y + 0.1,
-                            pathNode2.z + 0.5F + f / 2.0F
+                            pathNode2.z + 0.5F + maxNodeDistance / 2.0F
                         ),
                         DrawStyle.filled(ColorHelper.fromFloats(0.5F, 1.0F, 0.8F, 0.8F))
                     );
@@ -94,15 +93,15 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
             }
 
             for (PathNode pathNode3 : debugNodeInfo.openSet()) {
-                if (getManhattanDistance(pathNode3.getBlockPos(), d, e, g) <= 80.0F) {
+                if (getManhattanDistance(pathNode3.getBlockPos(), cameraX, cameraY, cameraZ) <= 80.0F) {
                     GizmoDrawing.box(
                         new Box(
-                            pathNode3.x + 0.5F - f / 2.0F,
+                            pathNode3.x + 0.5F - maxNodeDistance / 2.0F,
                             pathNode3.y + 0.01F,
-                            pathNode3.z + 0.5F - f / 2.0F,
-                            pathNode3.x + 0.5F + f / 2.0F,
+                            pathNode3.z + 0.5F - maxNodeDistance / 2.0F,
+                            pathNode3.x + 0.5F + maxNodeDistance / 2.0F,
                             pathNode3.y + 0.1,
-                            pathNode3.z + 0.5F + f / 2.0F
+                            pathNode3.z + 0.5F + maxNodeDistance / 2.0F
                         ),
                         DrawStyle.filled(ColorHelper.fromFloats(0.5F, 0.8F, 1.0F, 1.0F))
                     );
@@ -111,9 +110,9 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         }
 
         if (bl2) {
-            for (int k = 0; k < path.getLength(); k++) {
-                PathNode pathNode4 = path.getNode(k);
-                if (getManhattanDistance(pathNode4.getBlockPos(), d, e, g) <= 80.0F) {
+            for (int j = 0; j < path.getLength(); j++) {
+                PathNode pathNode4 = path.getNode(j);
+                if (getManhattanDistance(pathNode4.getBlockPos(), cameraX, cameraY, cameraZ) <= 80.0F) {
                     GizmoDrawing.text(
                             String.valueOf(pathNode4.type),
                             new Vec3d(pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5),
@@ -131,17 +130,17 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         }
     }
 
-    public static void drawPathLines(Path path, double d, double e, double f) {
+    public static void drawPathLines(Path path, double cameraX, double cameraY, double cameraZ) {
         if (path.getLength() >= 2) {
             Vec3d vec3d = path.getNode(0).getPos();
 
             for (int i = 1; i < path.getLength(); i++) {
                 PathNode pathNode = path.getNode(i);
-                if (getManhattanDistance(pathNode.getBlockPos(), d, e, f) > 80.0F) {
+                if (getManhattanDistance(pathNode.getBlockPos(), cameraX, cameraY, cameraZ) > 80.0F) {
                     vec3d = pathNode.getPos();
                 } else {
-                    float g = (float)i / path.getLength() * 0.33F;
-                    int j = ColorHelper.fullAlpha(MathHelper.hsvToRgb(g, 0.9F, 0.9F));
+                    float f = (float)i / path.getLength() * 0.33F;
+                    int j = ColorHelper.fullAlpha(MathHelper.hsvToRgb(f, 0.9F, 0.9F));
                     GizmoDrawing.arrow(vec3d.add(0.5, 0.5, 0.5), pathNode.getPos().add(0.5, 0.5, 0.5), j);
                     vec3d = pathNode.getPos();
                 }

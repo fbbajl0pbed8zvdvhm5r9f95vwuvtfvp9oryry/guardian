@@ -3,7 +3,7 @@ package net.minecraft.world.border;
 public interface WorldBorderListener {
     void onSizeChange(WorldBorder border, double size);
 
-    void onInterpolateSize(WorldBorder border, double fromSize, double toSize, long time);
+    void onInterpolateSize(WorldBorder border, double fromSize, double toSize, long time, long l);
 
     void onCenterChanged(WorldBorder border, double centerX, double centerZ);
 

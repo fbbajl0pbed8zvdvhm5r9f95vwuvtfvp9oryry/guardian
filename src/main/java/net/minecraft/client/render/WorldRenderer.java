@@ -155,14 +155,14 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private final GizmoCollectorImpl gizmoCollector = new GizmoCollectorImpl();
 
     public WorldRenderer(
-        MinecraftClient minecraftClient,
+        MinecraftClient client,
         EntityRenderManager entityRenderManager,
         BlockEntityRenderManager blockEntityRenderManager,
         BufferBuilderStorage bufferBuilders,
         WorldRenderState worldRenderState,
         RenderDispatcher entityRenderDispatcher
     ) {
-        this.client = minecraftClient;
+        this.client = client;
         this.entityRenderManager = entityRenderManager;
         this.blockEntityRenderManager = blockEntityRenderManager;
         this.bufferBuilders = bufferBuilders;
@@ -277,7 +277,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             }
 
             this.cloudRenderer.scheduleTerrainUpdate();
-            RenderLayers.method_75412(this.client.options.getCutoutLeaves().getValue());
+            BlockRenderLayers.setCutoutLeaves(this.client.options.getCutoutLeaves().getValue());
             this.viewDistance = this.client.options.getClampedViewDistance();
             if (this.chunks != null) {
                 this.chunks.clear();
@@ -355,7 +355,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 + this.world.getSimulationDistance();
     }
 
-    private void method_74752(Camera camera, Frustum frustum, boolean bl) {
+    private void updateCamera(Camera camera, Frustum frustum, boolean spectator) {
         Vec3d vec3d = camera.getCameraPos();
         if (this.client.options.getClampedViewDistance() != this.viewDistance) {
             this.reload();
@@ -387,14 +387,14 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.lastCameraZ = f;
         profiler.pop();
         if (this.capturedFrustum == null) {
-            boolean bl2 = this.client.chunkCullingEnabled;
-            if (bl && this.world.getBlockState(camera.getBlockPos()).isOpaqueFullCube()) {
-                bl2 = false;
+            boolean bl = this.client.chunkCullingEnabled;
+            if (spectator && this.world.getBlockState(camera.getBlockPos()).isOpaqueFullCube()) {
+                bl = false;
             }
 
             profiler.push("updateSOG");
             this.chunkRenderingDataPreparer
-                .updateSectionOcclusionGraph(bl2, camera, frustum, this.builtChunks, this.world.getChunkManager().getActiveSections());
+                .updateSectionOcclusionGraph(bl, camera, frustum, this.builtChunks, this.world.getChunkManager().getActiveSections());
             profiler.pop();
             double g = Math.floor(camera.getPitch() / 2.0F);
             double h = Math.floor(camera.getYaw() / 2.0F);
@@ -467,7 +467,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         Vec3d vec3d = camera.getCameraPos();
         Frustum frustum = this.setupFrustum(positionMatrix, projectionMatrix, vec3d);
         profiler.swap("cullTerrain");
-        this.method_74752(camera, frustum, this.client.player.isSpectator());
+        this.updateCamera(camera, frustum, this.client.player.isSpectator());
         profiler.swap("compileSections");
         this.updateChunks(camera);
         profiler.swap("extract");
@@ -486,12 +486,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         profiler.swap("border");
         this.worldBorderRendering
             .updateRenderState(
-                this.world.getWorldBorder(), vec3d, this.client.options.getClampedViewDistance() * 16, this.worldRenderState.worldBorderRenderState
+                this.world.getWorldBorder(), f, vec3d, this.client.options.getClampedViewDistance() * 16, this.worldRenderState.worldBorderRenderState
             );
         profiler.pop();
         profiler.swap("debug");
         this.debugRenderer.render(frustum, vec3d.x, vec3d.y, vec3d.z, tickCounter.getTickProgress(false));
-        this.gameTestDebugRenderer.method_75439();
+        this.gameTestDebugRenderer.render();
         profiler.swap("setupFrameGraph");
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
@@ -543,11 +543,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.renderParticles(frameGraphBuilder, fogBuffer);
         CloudRenderMode cloudRenderMode = this.client.options.getCloudRenderModeValue();
         if (cloudRenderMode != CloudRenderMode.OFF) {
-            float g = camera.method_75756().get(EnvironmentAttributes.CLOUD_OPACITY_VISUAL, f);
+            float g = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_OPACITY_VISUAL, f);
             if (g > 0.0F) {
                 float h = (float)this.world.getTime() + f;
                 int k = this.world.getCloudsColor(f);
-                float l = camera.method_75756().get(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, f);
+                float l = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, f);
                 this.renderClouds(frameGraphBuilder, cloudRenderMode, this.worldRenderState.cameraRenderState.pos, h, ColorHelper.withAlpha(g, k), l);
             }
         }
@@ -640,9 +640,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 this.entityRenderDispatcher.render();
                 immediate.drawCurrentLayer();
                 this.checkEmpty(matrixStack);
-                immediate.draw(RenderLayer.getSolid());
-                immediate.draw(RenderLayer.getEndPortal());
-                immediate.draw(RenderLayer.getEndGateway());
+                immediate.draw(RenderLayers.solid());
+                immediate.draw(RenderLayers.endPortal());
+                immediate.draw(RenderLayers.endGateway());
                 immediate.draw(TexturedRenderLayers.getEntitySolid());
                 immediate.draw(TexturedRenderLayers.getEntityCutout());
                 immediate.draw(TexturedRenderLayers.getBeds());
@@ -660,16 +660,16 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 immediate.draw(TexturedRenderLayers.getItemEntityTranslucentCull());
                 immediate.draw(TexturedRenderLayers.getBannerPatterns());
                 immediate.draw(TexturedRenderLayers.getShieldPatterns());
-                immediate.draw(RenderLayer.getArmorEntityGlint());
-                immediate.draw(RenderLayer.getGlint());
-                immediate.draw(RenderLayer.getGlintTranslucent());
-                immediate.draw(RenderLayer.getEntityGlint());
+                immediate.draw(RenderLayers.armorEntityGlint());
+                immediate.draw(RenderLayers.glint());
+                immediate.draw(RenderLayers.glintTranslucent());
+                immediate.draw(RenderLayers.entityGlint());
                 profiler.push("destroyProgress");
                 this.renderBlockDamage(matrixStack, immediate2, state);
                 immediate2.draw();
                 profiler.pop();
                 this.checkEmpty(matrixStack);
-                immediate.draw(RenderLayer.getWaterMask());
+                immediate.draw(RenderLayers.waterMask());
                 immediate.draw();
                 if (handle2 != null) {
                     handle2.get().copyDepthFrom(handle.get());
@@ -760,21 +760,21 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             GizmoDrawerImpl gizmoDrawerImpl = new GizmoDrawerImpl();
             GizmoDrawerImpl gizmoDrawerImpl2 = new GizmoDrawerImpl();
             boolean bl = false;
-            this.gizmoCollector.method_75856(this.client.getGizmos());
+            this.gizmoCollector.add(this.client.getGizmos());
             IntegratedServer integratedServer = this.client.getServer();
             if (integratedServer != null) {
-                this.gizmoCollector.method_75856(integratedServer.method_75491());
+                this.gizmoCollector.add(integratedServer.getGizmoEntries());
             }
 
             long l = Util.getMeasuringTimeMs();
 
-            for (GizmoCollectorImpl.VisibilityConfigurableGizmo visibilityConfigurableGizmo : this.gizmoCollector.extractGizmos()) {
-                float f = visibilityConfigurableGizmo.method_75857(l);
-                if (visibilityConfigurableGizmo.ignoresOcclusion()) {
+            for (GizmoCollectorImpl.Entry entry : this.gizmoCollector.extractGizmos()) {
+                float f = entry.getOpacity(l);
+                if (entry.ignoresOcclusion()) {
                     bl = true;
-                    visibilityConfigurableGizmo.getGizmo().draw(gizmoDrawerImpl2, f);
+                    entry.getGizmo().draw(gizmoDrawerImpl2, f);
                 } else {
-                    visibilityConfigurableGizmo.getGizmo().draw(gizmoDrawerImpl, f);
+                    entry.getGizmo().draw(gizmoDrawerImpl, f);
                 }
             }
 
@@ -962,7 +962,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 BlockPos blockPos = blockHitResult.getBlockPos();
                 BlockState blockState = this.world.getBlockState(blockPos);
                 if (!blockState.isAir() && this.world.getWorldBorder().contains(blockPos)) {
-                    boolean bl = RenderLayers.getBlockLayer(blockState).isTranslucent();
+                    boolean bl = BlockRenderLayers.getBlockLayer(blockState).isTranslucent();
                     boolean bl2 = this.client.options.getHighContrastBlockOutline().getValue();
                     ShapeContext shapeContext = ShapeContext.of(camera.getFocusedEntity());
                     VoxelShape voxelShape = blockState.getOutlineShape(this.world, blockPos, shapeContext);
@@ -987,13 +987,15 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             if (outlineRenderState.isTranslucent() == renderBlockOutline) {
                 Vec3d vec3d = renderStates.cameraRenderState.pos;
                 if (outlineRenderState.highContrast()) {
-                    VertexConsumer vertexConsumer = immediate.getBuffer(RenderLayer.getSecondaryBlockOutline());
+                    VertexConsumer vertexConsumer = immediate.getBuffer(RenderLayers.secondaryBlockOutline());
                     this.drawBlockOutline(matrices, vertexConsumer, vec3d.x, vec3d.y, vec3d.z, outlineRenderState, -16777216, 7.0F);
                 }
 
-                VertexConsumer vertexConsumer2 = immediate.getBuffer(RenderLayer.getLines());
+                VertexConsumer vertexConsumer2 = immediate.getBuffer(RenderLayers.lines());
                 int i = outlineRenderState.highContrast() ? -11010079 : ColorHelper.toAlpha(102);
-                this.drawBlockOutline(matrices, vertexConsumer2, vec3d.x, vec3d.y, vec3d.z, outlineRenderState, i, this.client.getWindow().method_75291());
+                this.drawBlockOutline(
+                    matrices, vertexConsumer2, vec3d.x, vec3d.y, vec3d.z, outlineRenderState, i, this.client.getWindow().getMinimumLineWidth()
+                );
                 immediate.drawCurrentLayer();
             }
         }
@@ -1248,7 +1250,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         profiler.pop();
     }
 
-    private void drawBlockOutline(MatrixStack matrices, VertexConsumer vertexConsumer, double x, double y, double z, OutlineRenderState state, int i, float f) {
+    private void drawBlockOutline(
+        MatrixStack matrices, VertexConsumer vertexConsumer, double x, double y, double z, OutlineRenderState state, int color, float lineWidth
+    ) {
         BlockPos blockPos = state.pos();
         if (SharedConstants.SHAPES) {
             VertexRendering.drawOutline(
@@ -1259,7 +1263,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 blockPos.getY() - y,
                 blockPos.getZ() - z,
                 ColorHelper.fromFloats(1.0F, 1.0F, 1.0F, 1.0F),
-                f
+                lineWidth
             );
             if (state.collisionShape() != null) {
                 VertexRendering.drawOutline(
@@ -1270,7 +1274,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     blockPos.getY() - y,
                     blockPos.getZ() - z,
                     ColorHelper.fromFloats(0.4F, 0.0F, 0.0F, 0.0F),
-                    f
+                    lineWidth
                 );
             }
 
@@ -1283,7 +1287,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     blockPos.getY() - y,
                     blockPos.getZ() - z,
                     ColorHelper.fromFloats(0.4F, 0.0F, 1.0F, 0.0F),
-                    f
+                    lineWidth
                 );
             }
 
@@ -1296,11 +1300,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     blockPos.getY() - y,
                     blockPos.getZ() - z,
                     ColorHelper.fromFloats(0.4F, 0.0F, 0.0F, 1.0F),
-                    f
+                    lineWidth
                 );
             }
         } else {
-            VertexRendering.drawOutline(matrices, vertexConsumer, state.shape(), blockPos.getX() - x, blockPos.getY() - y, blockPos.getZ() - z, i, f);
+            VertexRendering.drawOutline(
+                matrices, vertexConsumer, state.shape(), blockPos.getX() - x, blockPos.getY() - y, blockPos.getZ() - z, color, lineWidth
+            );
         }
     }
 
@@ -1478,7 +1484,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         return this.cloudRenderer;
     }
 
-    public GizmoDrawing.CollectorScope method_75414() {
+    public GizmoDrawing.CollectorScope startDrawingGizmos() {
         return GizmoDrawing.using(this.gizmoCollector);
     }
 

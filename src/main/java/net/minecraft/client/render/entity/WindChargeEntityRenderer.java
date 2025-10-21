@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.WindChargeEntityModel;
@@ -29,7 +29,7 @@ public class WindChargeEntityRenderer extends EntityRenderer<AbstractWindChargeE
             this.model,
             renderState,
             matrices,
-            RenderLayer.getBreezeWind(TEXTURE, this.getXOffset(renderState.age) % 1.0F, 0.0F),
+            RenderLayers.breezeWind(TEXTURE, this.getXOffset(renderState.age) % 1.0F, 0.0F),
             renderState.light,
             OverlayTexture.DEFAULT_UV,
             renderState.outlineColor,

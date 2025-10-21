@@ -454,7 +454,7 @@ public final class NativeImage implements AutoCloseable {
         }
 
         int i = this.format.getChannelCount();
-        STBImageResize.nstbir_resize_uint8(
+        STBImageResize.nstbir_resize_uint8_linear(
             this.pointer + (x + y * this.getWidth()) * i,
             width,
             height,

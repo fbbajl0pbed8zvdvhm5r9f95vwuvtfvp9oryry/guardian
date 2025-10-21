@@ -1,6 +1,7 @@
 package net.minecraft.client.render.chunk;
 
 import java.util.BitSet;
+import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -38,13 +39,13 @@ public class ChunkOcclusionData {
         stringBuilder.append(' ');
 
         for (Direction direction : Direction.values()) {
-            stringBuilder.append(' ').append(direction.toString().toUpperCase().charAt(0));
+            stringBuilder.append(' ').append(direction.toString().toUpperCase(Locale.ROOT).charAt(0));
         }
 
         stringBuilder.append('\n');
 
         for (Direction direction2 : Direction.values()) {
-            stringBuilder.append(direction2.toString().toUpperCase().charAt(0));
+            stringBuilder.append(direction2.toString().toUpperCase(Locale.ROOT).charAt(0));
 
             for (Direction direction3 : Direction.values()) {
                 if (direction2 == direction3) {

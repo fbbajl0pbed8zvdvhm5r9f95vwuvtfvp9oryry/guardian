@@ -12,6 +12,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.resource.metadata.TextureResourceMetadata;
+import net.minecraft.client.texture.MipmapStrategy;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.ReloadableTexture;
 import net.minecraft.client.texture.TextureContents;
@@ -172,7 +173,7 @@ public class SplashOverlay extends Overlay {
             ResourceFactory resourceFactory = MinecraftClient.getInstance().getDefaultResourcePack().getFactory();
 
             try (InputStream inputStream = resourceFactory.open(SplashOverlay.LOGO)) {
-                return new TextureContents(NativeImage.read(inputStream), new TextureResourceMetadata(true, true, false));
+                return new TextureContents(NativeImage.read(inputStream), new TextureResourceMetadata(true, true, MipmapStrategy.MEAN));
             }
         }
     }

@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.net.SocketAddress;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.ParseException;
@@ -72,7 +73,7 @@ public class JfrProfiler implements FlightProfiler {
     private static final String CONFIG_PATH = "/flightrecorder-config.jfc";
     private static final DateTimeFormatter DATE_TIME_FORMAT = new DateTimeFormatterBuilder()
         .appendPattern("yyyy-MM-dd-HHmmss")
-        .toFormatter()
+        .toFormatter(Locale.ROOT)
         .withZone(ZoneId.systemDefault());
     private static final JfrProfiler INSTANCE = new JfrProfiler();
     @Nullable
@@ -132,7 +133,7 @@ public class JfrProfiler implements FlightProfiler {
             return false;
         }
 
-        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(uRL.openStream()))) {
+        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(uRL.openStream(), StandardCharsets.UTF_8))) {
             return this.start(bufferedReader, instanceType);
         } catch (IOException iOException) {
             LOGGER.warn("Failed to start flight recorder using configuration at {}", uRL, iOException);

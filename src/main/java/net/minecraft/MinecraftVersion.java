@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.UUID;
@@ -23,7 +24,7 @@ public class MinecraftVersion {
 
     public static GameVersion create(String id, String name, boolean stable) {
         return new GameVersion.Impl(
-            id, name, new SaveVersion(4654, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(70, 1), PackVersion.of(90, 0), new Date(), stable
+            id, name, new SaveVersion(4655, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(71, 0), PackVersion.of(91, 0), new Date(), stable
         );
     }
 
@@ -48,7 +49,7 @@ public class MinecraftVersion {
                 return DEVELOPMENT;
             }
 
-            try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream)) {
+            try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
                 return fromJson(JsonHelper.deserialize(inputStreamReader));
             }
         } catch (IOException | JsonParseException exception) {

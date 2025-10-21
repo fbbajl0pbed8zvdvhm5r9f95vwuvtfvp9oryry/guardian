@@ -4,12 +4,9 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.Locale;
-import net.minecraft.util.Util;
 
 public interface StatFormatter {
-    DecimalFormat DECIMAL_FORMAT = Util.make(
-        new DecimalFormat("########0.00"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
-    );
+    DecimalFormat DECIMAL_FORMAT = new DecimalFormat("########0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
     StatFormatter DEFAULT = NumberFormat.getIntegerInstance(Locale.US)::format;
     StatFormatter DIVIDE_BY_TEN = i -> DECIMAL_FORMAT.format(i * 0.1);
     StatFormatter DISTANCE = cm -> {

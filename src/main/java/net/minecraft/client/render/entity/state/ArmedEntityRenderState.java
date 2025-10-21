@@ -39,11 +39,11 @@ public class ArmedEntityRenderState extends LivingEntityRenderState {
         return 0.0F;
     }
 
-    public static void updateRenderState(LivingEntity entity, ArmedEntityRenderState state, ItemModelManager itemModelManager, float tickDelta) {
+    public static void updateRenderState(LivingEntity entity, ArmedEntityRenderState state, ItemModelManager itemModelManager, float tickProgress) {
         state.mainArm = entity.getMainArm();
         ItemStack itemStack = entity.getMainHandStack();
         state.swingAnimationType = itemStack.getSwingAnimation().type();
-        state.handSwingProgress = entity.getHandSwingProgress(tickDelta);
+        state.handSwingProgress = entity.getHandSwingProgress(tickProgress);
         itemModelManager.updateForLivingEntity(state.rightHandItemState, entity.getStackInArm(Arm.RIGHT), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
         itemModelManager.updateForLivingEntity(state.leftHandItemState, entity.getStackInArm(Arm.LEFT), ItemDisplayContext.THIRD_PERSON_LEFT_HAND, entity);
         state.leftHandItem = entity.getStackInArm(Arm.LEFT).copy();

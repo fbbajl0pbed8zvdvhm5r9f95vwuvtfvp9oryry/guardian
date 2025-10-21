@@ -481,7 +481,6 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                 && !sleeping
                 && !this.client.options.hudHidden
                 && this.client.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR) {
-                this.lightmapTextureManager.enable();
                 this.firstPersonRenderer
                     .renderItem(
                         tickProgress,
@@ -490,7 +489,6 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                         this.client.player,
                         this.client.getEntityRenderDispatcher().getLight(this.client.player, tickProgress)
                     );
-                this.lightmapTextureManager.disable();
             }
 
             matrix4fStack.popMatrix();
@@ -550,7 +548,6 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                 this.updateWorldIcon();
                 this.client.worldRenderer.drawEntityOutlinesFramebuffer();
                 if (this.postProcessorId != null && this.postProcessorEnabled) {
-                    RenderSystem.resetTextureMatrix();
                     PostEffectProcessor postEffectProcessor = this.client
                         .getShaderLoader()
                         .loadPostEffect(this.postProcessorId, DefaultFramebufferSet.MAIN_ONLY);
@@ -804,7 +801,8 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         Quaternionf quaternionf = this.camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         profiler.swap("fog");
-        boolean bl2 = this.camera.method_75756().get(EnvironmentAttributes.EXTRA_FOG_VISUAL, f) || this.client.inGameHud.getBossBarHud().shouldThickenFog();
+        boolean bl2 = this.camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.EXTRA_FOG_VISUAL, f)
+            || this.client.inGameHud.getBossBarHud().shouldThickenFog();
         Vector4f vector4f = this.fogRenderer
             .applyFog(this.camera, this.client.options.getClampedViewDistance(), bl2, renderTickCounter, this.getSkyDarkness(f), this.client.world);
         GpuBufferSlice gpuBufferSlice = this.fogRenderer.getFogBuffer(FogRenderer.FogType.WORLD);

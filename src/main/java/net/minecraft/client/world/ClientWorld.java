@@ -273,9 +273,9 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     public void tick(BooleanSupplier shouldKeepTicking) {
-        this.getWorldBorder().tick();
         this.calculateAmbientDarkness();
         if (this.getTickManager().shouldTick()) {
+            this.getWorldBorder().tick();
             this.tickTime();
         }
 
@@ -789,7 +789,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
 
     public int getSkyColor(Camera camera, float tickProgress) {
         float f = this.getSkyAngle(tickProgress);
-        int i = camera.method_75756().get(EnvironmentAttributes.SKY_COLOR_VISUAL, tickProgress);
+        int i = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SKY_COLOR_VISUAL, tickProgress);
         float g = MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         g = MathHelper.clamp(g, 0.0F, 1.0F);
         i = ColorHelper.scaleRgb(i, g);

@@ -2,6 +2,7 @@ package net.minecraft.client.realms.dto;
 
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import java.time.Instant;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,20 +11,20 @@ import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public record Subscription(long startDate, int daysLeft, Subscription.SubscriptionType type) {
+public record Subscription(Instant startDate, int daysLeft, Subscription.SubscriptionType type) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static Subscription parse(String json) {
         try {
             JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
             return new Subscription(
-                JsonUtils.getLongOr("startDate", jsonObject, 0L),
+                JsonUtils.getInstantOr("startDate", jsonObject),
                 JsonUtils.getIntOr("daysLeft", jsonObject, 0),
                 typeFrom(JsonUtils.getNullableStringOr("subscriptionType", jsonObject, null))
             );
         } catch (Exception exception) {
             LOGGER.error("Could not parse Subscription", exception);
-            return new Subscription(0L, 0, Subscription.SubscriptionType.NORMAL);
+            return new Subscription(Instant.EPOCH, 0, Subscription.SubscriptionType.NORMAL);
         }
     }
 

@@ -32,7 +32,6 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collection;
-import java.util.Date;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -1380,31 +1379,6 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     /**
-     * Reads a date from this buf. A date is represented by its time, a regular
-     * long.
-     * 
-     * @return the read date
-     * @see #writeDate(Date)
-     */
-    public Date readDate() {
-        return new Date(this.readLong());
-    }
-
-    /**
-     * Writes a date to this buf. A date is represented by its time, a regular
-     * long.
-     * 
-     * @return this buf, for chaining
-     * @see #readDate()
-     * 
-     * @param date the date to write
-     */
-    public PacketByteBuf writeDate(Date date) {
-        this.writeLong(date.getTime());
-        return this;
-    }
-
-    /**
      * Reads an instant from this buf. An instant is represented by the milliseconds
      * since the epoch.
      * 
@@ -2158,6 +2132,11 @@ public class PacketByteBuf extends ByteBuf {
     @Override
     public CharSequence readCharSequence(int length, Charset charset) {
         return this.parent.readCharSequence(length, charset);
+    }
+
+    @Override
+    public String readString(int i, Charset charset) {
+        return this.parent.readString(i, charset);
     }
 
     @Override

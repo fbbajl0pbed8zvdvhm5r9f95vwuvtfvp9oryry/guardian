@@ -8,7 +8,7 @@ import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ItemFrameEntityRenderState;
@@ -82,7 +82,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
             orderedRenderCommandQueue.submitBlockStateModel(
                 matrixStack,
-                RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE),
+                RenderLayers.entitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE),
                 blockStateModel,
                 1.0F,
                 1.0F,

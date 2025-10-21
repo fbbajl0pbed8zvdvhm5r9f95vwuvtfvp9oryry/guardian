@@ -59,6 +59,8 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.chunk.LoggingChunkLoadProgress;
+import net.minecraft.world.debug.gizmo.GizmoCollector;
+import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.dimension.DimensionOptionsRegistryHolder;
 import net.minecraft.world.gen.GeneratorOptions;
@@ -149,6 +151,7 @@ public class TestServer extends MinecraftServer {
     @Override
     public boolean setupServer() {
         this.setPlayerManager(new PlayerManager(this, this.getCombinedDynamicRegistries(), this.saveHandler, new BlankManagementListener()) {});
+        GizmoDrawing.using(GizmoCollector.EMPTY);
         this.loadWorld();
         ServerWorld serverWorld = this.getOverworld();
         this.batches = this.batch(serverWorld);

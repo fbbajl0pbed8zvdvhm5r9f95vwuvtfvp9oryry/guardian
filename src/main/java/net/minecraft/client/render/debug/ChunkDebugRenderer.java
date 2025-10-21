@@ -28,7 +28,7 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         WorldRenderer worldRenderer = this.client.worldRenderer;
         boolean bl = this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_PATHS);
         boolean bl2 = this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_VISIBILITY);
@@ -91,37 +91,37 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
             this.addFace(vec3d, vector4fs, 2, 3, 7, 6, 0, 0, 1);
             this.addFace(vec3d, vector4fs, 0, 4, 7, 3, 0, 1, 0);
             this.addFace(vec3d, vector4fs, 1, 5, 6, 2, 1, 0, 1);
-            this.method_75429(vec3d, vector4fs[0], vector4fs[1]);
-            this.method_75429(vec3d, vector4fs[1], vector4fs[2]);
-            this.method_75429(vec3d, vector4fs[2], vector4fs[3]);
-            this.method_75429(vec3d, vector4fs[3], vector4fs[0]);
-            this.method_75429(vec3d, vector4fs[4], vector4fs[5]);
-            this.method_75429(vec3d, vector4fs[5], vector4fs[6]);
-            this.method_75429(vec3d, vector4fs[6], vector4fs[7]);
-            this.method_75429(vec3d, vector4fs[7], vector4fs[4]);
-            this.method_75429(vec3d, vector4fs[0], vector4fs[4]);
-            this.method_75429(vec3d, vector4fs[1], vector4fs[5]);
-            this.method_75429(vec3d, vector4fs[2], vector4fs[6]);
-            this.method_75429(vec3d, vector4fs[3], vector4fs[7]);
+            this.addFrustumEdge(vec3d, vector4fs[0], vector4fs[1]);
+            this.addFrustumEdge(vec3d, vector4fs[1], vector4fs[2]);
+            this.addFrustumEdge(vec3d, vector4fs[2], vector4fs[3]);
+            this.addFrustumEdge(vec3d, vector4fs[3], vector4fs[0]);
+            this.addFrustumEdge(vec3d, vector4fs[4], vector4fs[5]);
+            this.addFrustumEdge(vec3d, vector4fs[5], vector4fs[6]);
+            this.addFrustumEdge(vec3d, vector4fs[6], vector4fs[7]);
+            this.addFrustumEdge(vec3d, vector4fs[7], vector4fs[4]);
+            this.addFrustumEdge(vec3d, vector4fs[0], vector4fs[4]);
+            this.addFrustumEdge(vec3d, vector4fs[1], vector4fs[5]);
+            this.addFrustumEdge(vec3d, vector4fs[2], vector4fs[6]);
+            this.addFrustumEdge(vec3d, vector4fs[3], vector4fs[7]);
         }
     }
 
-    private void method_75429(Vec3d vec3d, Vector4f vector4f, Vector4f vector4f2) {
+    private void addFrustumEdge(Vec3d origin, Vector4f startOffset, Vector4f endOffset) {
         GizmoDrawing.line(
-            new Vec3d(vec3d.x + vector4f.x, vec3d.y + vector4f.y, vec3d.z + vector4f.z),
-            new Vec3d(vec3d.x + vector4f2.x, vec3d.y + vector4f2.y, vec3d.z + vector4f2.z),
+            new Vec3d(origin.x + startOffset.x, origin.y + startOffset.y, origin.z + startOffset.z),
+            new Vec3d(origin.x + endOffset.x, origin.y + endOffset.y, origin.z + endOffset.z),
             -16777216
         );
     }
 
-    private void addFace(Vec3d vec3d, Vector4f[] vector4fs, int i, int j, int k, int l, int m, int n, int o) {
+    private void addFace(Vec3d origin, Vector4f[] vertexOffsets, int i1, int i2, int i3, int i4, int red, int green, int blue) {
         float f = 0.25F;
         GizmoDrawing.quad(
-            new Vec3d(vector4fs[i].x(), vector4fs[i].y(), vector4fs[i].z()).add(vec3d),
-            new Vec3d(vector4fs[j].x(), vector4fs[j].y(), vector4fs[j].z()).add(vec3d),
-            new Vec3d(vector4fs[k].x(), vector4fs[k].y(), vector4fs[k].z()).add(vec3d),
-            new Vec3d(vector4fs[l].x(), vector4fs[l].y(), vector4fs[l].z()).add(vec3d),
-            DrawStyle.filled(ColorHelper.fromFloats(0.25F, m, n, o))
+            new Vec3d(vertexOffsets[i1].x(), vertexOffsets[i1].y(), vertexOffsets[i1].z()).add(origin),
+            new Vec3d(vertexOffsets[i2].x(), vertexOffsets[i2].y(), vertexOffsets[i2].z()).add(origin),
+            new Vec3d(vertexOffsets[i3].x(), vertexOffsets[i3].y(), vertexOffsets[i3].z()).add(origin),
+            new Vec3d(vertexOffsets[i4].x(), vertexOffsets[i4].y(), vertexOffsets[i4].z()).add(origin),
+            DrawStyle.filled(ColorHelper.fromFloats(0.25F, red, green, blue))
         );
     }
 }

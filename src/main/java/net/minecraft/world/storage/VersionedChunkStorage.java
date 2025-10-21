@@ -1,7 +1,8 @@
 package net.minecraft.world.storage;
 
+import com.google.common.base.Suppliers;
 import com.mojang.datafixers.DataFixer;
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Dynamic;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -11,58 +12,63 @@ import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.FeatureUpdater;
-import net.minecraft.world.PersistentStateManager;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.updater.ChunkUpdater;
 
 public class VersionedChunkStorage implements AutoCloseable {
-    public static final int FEATURE_UPDATING_VERSION = 1493;
     private final StorageIoWorker worker;
-    protected final DataFixer dataFixer;
-    @Nullable
-    private volatile FeatureUpdater featureUpdater;
+    private final DataFixer dataFixer;
+    private final DataFixTypes dataFixTypes;
+    private final Supplier<ChunkUpdater> updaterFactory;
 
-    public VersionedChunkStorage(StorageKey storageKey, Path directory, DataFixer dataFixer, boolean dsync) {
+    public VersionedChunkStorage(StorageKey storageKey, Path directory, DataFixer dataFixer, boolean dsync, DataFixTypes dataFixTypes) {
+        this(storageKey, directory, dataFixer, dsync, dataFixTypes, ChunkUpdater.PASSTHROUGH_FACTORY);
+    }
+
+    public VersionedChunkStorage(
+        StorageKey storageKey, Path directory, DataFixer dataFixer, boolean dsync, DataFixTypes dataFixTypes, Supplier<ChunkUpdater> updaterFactory
+    ) {
         this.dataFixer = dataFixer;
+        this.dataFixTypes = dataFixTypes;
         this.worker = new StorageIoWorker(storageKey, directory, dsync);
+        this.updaterFactory = Suppliers.memoize(updaterFactory::get);
     }
 
     public boolean needsBlending(ChunkPos chunkPos, int checkRadius) {
         return this.worker.needsBlending(chunkPos, checkRadius);
     }
 
-    public NbtCompound updateChunkNbt(
-        RegistryKey<World> worldKey,
-        Supplier<PersistentStateManager> persistentStateManagerFactory,
-        NbtCompound nbt,
-        Optional<RegistryKey<MapCodec<? extends ChunkGenerator>>> generatorCodecKey
-    ) {
-        int i = getDataVersion(nbt);
+    public CompletableFuture<Optional<NbtCompound>> getNbt(ChunkPos chunkPos) {
+        return this.worker.readChunkData(chunkPos);
+    }
+
+    public CompletableFuture<Void> setNbt(ChunkPos chunkPos, NbtCompound chunkTag) {
+        return this.set(chunkPos, () -> chunkTag);
+    }
+
+    public CompletableFuture<Void> set(ChunkPos chunkPos, Supplier<NbtCompound> chunkTagFactory) {
+        this.markChunkDone(chunkPos);
+        return this.worker.setResult(chunkPos, chunkTagFactory);
+    }
+
+    public NbtCompound updateChunkNbt(NbtCompound chunkNbt, int fallbackVersion, @Nullable NbtCompound context) {
+        int i = NbtHelper.getDataVersion(chunkNbt, fallbackVersion);
         if (i == SharedConstants.getGameVersion().dataVersion().id()) {
-            return nbt;
+            return chunkNbt;
         }
 
         try {
-            if (i < 1493) {
-                nbt = DataFixTypes.CHUNK.update(this.dataFixer, nbt, i, 1493);
-                if (nbt.getCompound("Level").flatMap(level -> level.getBoolean("hasLegacyStructureData")).orElse(false)) {
-                    FeatureUpdater featureUpdater = this.getFeatureUpdater(worldKey, persistentStateManagerFactory);
-                    nbt = featureUpdater.getUpdatedReferences(nbt);
-                }
-            }
-
-            saveContextToNbt(nbt, worldKey, generatorCodecKey);
-            nbt = DataFixTypes.CHUNK.update(this.dataFixer, nbt, Math.max(1493, i));
-            removeContext(nbt);
-            NbtHelper.putDataVersion(nbt);
-            return nbt;
+            chunkNbt = this.updaterFactory.get().applyFix(chunkNbt);
+            saveContextToNbt(chunkNbt, context);
+            chunkNbt = this.dataFixTypes.update(this.dataFixer, chunkNbt, Math.max(this.updaterFactory.get().targetDataVersion(), i));
+            removeContext(chunkNbt);
+            NbtHelper.putDataVersion(chunkNbt);
+            return chunkNbt;
         } catch (Exception exception) {
             CrashReport crashReport = CrashReport.create(exception, "Updated chunk");
             CrashReportSection crashReportSection = crashReport.addElement("Updated chunk details");
@@ -71,54 +77,30 @@ public class VersionedChunkStorage implements AutoCloseable {
         }
     }
 
-    private FeatureUpdater getFeatureUpdater(RegistryKey<World> worldKey, Supplier<PersistentStateManager> stateManagerGetter) {
-        FeatureUpdater featureUpdater = this.featureUpdater;
-        if (featureUpdater == null) {
-            synchronized (this) {
-                featureUpdater = this.featureUpdater;
-                if (featureUpdater == null) {
-                    this.featureUpdater = featureUpdater = FeatureUpdater.create(worldKey, stateManagerGetter.get());
-                }
-            }
-        }
-
-        return featureUpdater;
+    public NbtCompound updateChunkNbt(NbtCompound chunkNbt, int fallbackVersion) {
+        return this.updateChunkNbt(chunkNbt, fallbackVersion, null);
     }
 
-    public static void saveContextToNbt(
-        NbtCompound nbt, RegistryKey<World> worldKey, Optional<RegistryKey<MapCodec<? extends ChunkGenerator>>> generatorCodecKey
-    ) {
-        NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putString("dimension", worldKey.getValue().toString());
-        generatorCodecKey.ifPresent(key -> nbtCompound.putString("generator", key.getValue().toString()));
-        nbt.put("__context", nbtCompound);
+    public Dynamic<NbtElement> updateChunkNbt(Dynamic<NbtElement> chunkNbt, int fallbackVersion) {
+        return new Dynamic<>(chunkNbt.getOps(), this.updateChunkNbt((NbtCompound)chunkNbt.getValue(), fallbackVersion, null));
+    }
+
+    public static void saveContextToNbt(NbtCompound nbt, @Nullable NbtCompound context) {
+        if (context != null) {
+            nbt.put("__context", context);
+        }
     }
 
     private static void removeContext(NbtCompound nbt) {
         nbt.remove("__context");
     }
 
-    public static int getDataVersion(NbtCompound nbt) {
-        return NbtHelper.getDataVersion(nbt, -1);
+    protected void markChunkDone(ChunkPos chunkPos) {
+        this.updaterFactory.get().markChunkDone(chunkPos);
     }
 
-    public CompletableFuture<Optional<NbtCompound>> getNbt(ChunkPos chunkPos) {
-        return this.worker.readChunkData(chunkPos);
-    }
-
-    public CompletableFuture<Void> setNbt(ChunkPos chunkPos, Supplier<NbtCompound> nbtSupplier) {
-        this.markFeatureUpdateResolved(chunkPos);
-        return this.worker.setResult(chunkPos, nbtSupplier);
-    }
-
-    protected void markFeatureUpdateResolved(ChunkPos chunkPos) {
-        if (this.featureUpdater != null) {
-            this.featureUpdater.markResolved(chunkPos.toLong());
-        }
-    }
-
-    public void completeAll() {
-        this.worker.completeAll(true).join();
+    public CompletableFuture<Void> completeAll(boolean sync) {
+        return this.worker.completeAll(sync);
     }
 
     @Override
@@ -130,7 +112,7 @@ public class VersionedChunkStorage implements AutoCloseable {
         return this.worker;
     }
 
-    protected StorageKey getStorageKey() {
+    public StorageKey getStorageKey() {
         return this.worker.getStorageKey();
     }
 }

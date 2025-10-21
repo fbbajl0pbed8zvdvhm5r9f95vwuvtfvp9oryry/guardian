@@ -73,11 +73,7 @@ public class ElderGuardianEntity extends GuardianEntity {
             );
             list.forEach(
                 player -> player.networkHandler
-                    .sendPacket(
-                        new GameStateChangeS2CPacket(
-                            GameStateChangeS2CPacket.ELDER_GUARDIAN_EFFECT, this.isSilent() ? GameStateChangeS2CPacket.DEMO_OPEN_SCREEN : 1.0F
-                        )
-                    )
+                    .sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.ELDER_GUARDIAN_EFFECT, this.isSilent() ? 0.0F : 1.0F))
             );
         }
 

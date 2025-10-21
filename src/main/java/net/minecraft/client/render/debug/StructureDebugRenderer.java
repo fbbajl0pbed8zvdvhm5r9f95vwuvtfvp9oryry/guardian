@@ -14,7 +14,7 @@ import net.minecraft.world.debug.gizmo.GizmoDrawing;
 @Environment(EnvType.CLIENT)
 public class StructureDebugRenderer implements DebugRenderer.Renderer {
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         store.forEachChunkData(DebugSubscriptionTypes.STRUCTURES, (chunkPos, list) -> {
             for (StructureDebugData structureDebugData : list) {
                 GizmoDrawing.box(Box.from(structureDebugData.boundingBox()), DrawStyle.stroked(ColorHelper.fromFloats(1.0F, 1.0F, 1.0F, 1.0F)));

@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -83,7 +84,7 @@ public class UserCache implements NameToIdCache {
     }
 
     private UserCache.Entry addToCache(PlayerConfigEntry player) {
-        Calendar calendar = Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance(TimeZone.getDefault(), Locale.ROOT);
         calendar.setTime(new Date());
         calendar.add(2, 1);
         Date date = calendar.getTime();

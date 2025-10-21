@@ -66,8 +66,8 @@ public interface SpriteOpener {
                 spriteDimensions = new SpriteDimensions(nativeImage.getWidth(), nativeImage.getHeight());
             }
 
-            boolean bl = optional2.map(TextureResourceMetadata::darkenedCutoutMipmap).orElse(false);
-            return new SpriteContents(id, spriteDimensions, nativeImage, optional, list, bl);
+            MipmapStrategy mipmapStrategy = optional2.map(TextureResourceMetadata::mipmapStrategy).orElse(MipmapStrategy.AUTO);
+            return new SpriteContents(id, spriteDimensions, nativeImage, optional, list, mipmapStrategy);
         };
     }
 

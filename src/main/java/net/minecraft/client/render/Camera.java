@@ -48,7 +48,7 @@ public class Camera implements TrackedWaypoint.YawProvider {
     private float cameraY;
     private float lastCameraY;
     private float lastTickProgress;
-    private final EnvironmentAttributeInterpolator field_63830 = new EnvironmentAttributeInterpolator();
+    private final EnvironmentAttributeInterpolator environmentAttributeInterpolator = new EnvironmentAttributeInterpolator();
 
     public void update(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress) {
         this.ready = true;
@@ -106,34 +106,34 @@ public class Camera implements TrackedWaypoint.YawProvider {
         if (this.focusedEntity != null) {
             this.lastCameraY = this.cameraY;
             this.cameraY = this.cameraY + (this.focusedEntity.getStandingEyeHeight() - this.cameraY) * 0.5F;
-            this.field_63830.update(this.area, this.pos);
+            this.environmentAttributeInterpolator.update(this.area, this.pos);
         }
     }
 
-    private float clipToSpace(float f) {
-        float g = 0.1F;
+    private float clipToSpace(float distance) {
+        float f = 0.1F;
 
         for (int i = 0; i < 8; i++) {
-            float h = (i & 1) * 2 - 1;
-            float j = (i >> 1 & 1) * 2 - 1;
-            float k = (i >> 2 & 1) * 2 - 1;
-            Vec3d vec3d = this.pos.add(h * 0.1F, j * 0.1F, k * 0.1F);
-            Vec3d vec3d2 = vec3d.add(new Vec3d(this.horizontalPlane).multiply(-f));
+            float g = (i & 1) * 2 - 1;
+            float h = (i >> 1 & 1) * 2 - 1;
+            float j = (i >> 2 & 1) * 2 - 1;
+            Vec3d vec3d = this.pos.add(g * 0.1F, h * 0.1F, j * 0.1F);
+            Vec3d vec3d2 = vec3d.add(new Vec3d(this.horizontalPlane).multiply(-distance));
             HitResult hitResult = this.area
                 .raycast(new RaycastContext(vec3d, vec3d2, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, this.focusedEntity));
             if (hitResult.getType() != HitResult.Type.MISS) {
-                float l = (float)hitResult.getPos().squaredDistanceTo(this.pos);
-                if (l < MathHelper.square(f)) {
-                    f = MathHelper.sqrt(l);
+                float k = (float)hitResult.getPos().squaredDistanceTo(this.pos);
+                if (k < MathHelper.square(distance)) {
+                    distance = MathHelper.sqrt(k);
                 }
             }
         }
 
-        return f;
+        return distance;
     }
 
-    protected void moveBy(float f, float g, float h) {
-        Vector3f vector3f = new Vector3f(h, g, -f).rotate(this.rotation);
+    protected void moveBy(float surge, float heave, float sway) {
+        Vector3f vector3f = new Vector3f(sway, heave, -surge).rotate(this.rotation);
         this.setPos(new Vec3d(this.pos.x + vector3f.x, this.pos.y + vector3f.y, this.pos.z + vector3f.z));
     }
 
@@ -193,8 +193,8 @@ public class Camera implements TrackedWaypoint.YawProvider {
         return this.thirdPerson;
     }
 
-    public EnvironmentAttributeInterpolator method_75756() {
-        return this.field_63830;
+    public EnvironmentAttributeInterpolator getEnvironmentAttributeInterpolator() {
+        return this.environmentAttributeInterpolator;
     }
 
     /**
@@ -261,7 +261,7 @@ public class Camera implements TrackedWaypoint.YawProvider {
     public void reset() {
         this.area = null;
         this.focusedEntity = null;
-        this.field_63830.clear();
+        this.environmentAttributeInterpolator.clear();
         this.ready = false;
     }
 

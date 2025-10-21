@@ -187,15 +187,13 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
     }
 
     public void saveSettings() {
+        String string = this.worldNameTextField.getText().trim();
         if (this.server.regionSelectionPreference == null
-            || !Objects.equals(this.worldNameTextField.getText(), this.server.name)
+            || !Objects.equals(string, this.server.name)
             || !Objects.equals(this.descriptionTextField.getText(), this.server.description)
             || this.region.preference() != this.server.regionSelectionPreference.selectionMethod
             || this.region.region() != this.server.regionSelectionPreference.preferredRegion) {
-            if (this.method_75303()) {
-                this.screen
-                    .saveSettings(this.worldNameTextField.getText(), this.descriptionTextField.getText(), this.region.preference(), this.region.region());
-            }
+            this.screen.saveSettings(string, this.descriptionTextField.getText(), this.region.preference(), this.region.region());
         }
     }
 

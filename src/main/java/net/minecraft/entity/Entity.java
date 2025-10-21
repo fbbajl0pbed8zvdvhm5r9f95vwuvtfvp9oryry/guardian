@@ -410,6 +410,9 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     private float lastChimeIntensity;
     private int lastChimeAge;
     private boolean hasVisualFire;
+    private Vec3d movement = Vec3d.ZERO;
+    @Nullable
+    private Vec3d lastPos;
     @Nullable
     private BlockState stateAtPos = null;
     public static final int MAX_QUEUED_COLLISION_CHECKS = 100;
@@ -737,6 +740,13 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     public void baseTick() {
         Profiler profiler = Profilers.get();
         profiler.push("entityBaseTick");
+        if (this.lastPos == null) {
+            this.lastPos = this.getEntityPos();
+        }
+
+        Vec3d vec3d = this.getEntityPos();
+        this.movement = vec3d.subtract(this.lastPos);
+        this.lastPos = vec3d;
         this.stateAtPos = null;
         if (this.hasVehicle() && this.getVehicle().isRemoved()) {
             this.stopRiding();
@@ -5725,7 +5735,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     public Vec3d getMovement() {
-        return this.getControllingPassenger() instanceof PlayerEntity playerEntity && this.isAlive() ? playerEntity.getMovement() : this.getVelocity();
+        return this.getControllingPassenger() instanceof PlayerEntity playerEntity && this.isAlive() ? playerEntity.getMovement() : this.movement;
     }
 
     @Nullable

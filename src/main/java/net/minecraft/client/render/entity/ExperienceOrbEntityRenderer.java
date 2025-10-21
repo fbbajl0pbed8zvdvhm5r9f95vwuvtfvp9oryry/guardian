@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ExperienceOrbEntityRenderState;
@@ -17,7 +18,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEntity, ExperienceOrbEntityRenderState> {
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/experience_orb.png");
-    private static final RenderLayer LAYER = RenderLayer.getItemEntityTranslucentCull(TEXTURE);
+    private static final RenderLayer LAYER = RenderLayers.itemEntityTranslucentCull(TEXTURE);
 
     public ExperienceOrbEntityRenderer(EntityRendererFactory.Context context) {
         super(context);

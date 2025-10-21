@@ -30,11 +30,11 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
     private static final String ENTITIES_KEY = "Entities";
     private static final String POSITION_KEY = "Position";
     private final ServerWorld world;
-    private final ChunkPosKeyedStorage storage;
+    private final VersionedChunkStorage storage;
     private final LongSet emptyChunks = new LongOpenHashSet();
     private final SimpleConsecutiveExecutor taskExecutor;
 
-    public EntityChunkDataAccess(ChunkPosKeyedStorage storage, ServerWorld world, Executor executor) {
+    public EntityChunkDataAccess(VersionedChunkStorage storage, ServerWorld world, Executor executor) {
         this.storage = storage;
         this.world = world;
         this.taskExecutor = new SimpleConsecutiveExecutor(executor, "entity-deserializer");
@@ -46,7 +46,7 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
             return CompletableFuture.completedFuture(emptyDataList(pos));
         }
 
-        CompletableFuture<Optional<NbtCompound>> completableFuture = this.storage.read(pos);
+        CompletableFuture<Optional<NbtCompound>> completableFuture = this.storage.getNbt(pos);
         this.handleLoadFailure(completableFuture, pos);
         return completableFuture.thenApplyAsync(nbt -> {
             if (nbt.isEmpty()) {
@@ -65,7 +65,7 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
                 this.world.getServer().onChunkLoadFailure(exception, this.storage.getStorageKey(), pos);
             }
 
-            NbtCompound nbtCompound = this.storage.update(nbt.get(), -1);
+            NbtCompound nbtCompound = this.storage.updateChunkNbt(nbt.get(), -1);
 
             try (ErrorReporter.Logging logging = new ErrorReporter.Logging(Chunk.createErrorReporterContext(pos), LOGGER)) {
                 ReadView readView = NbtReadView.create(logging, this.world.getRegistryManager(), nbtCompound);
@@ -85,7 +85,7 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
         ChunkPos chunkPos = dataList.getChunkPos();
         if (dataList.isEmpty()) {
             if (this.emptyChunks.add(chunkPos.toLong())) {
-                this.handleSaveFailure(this.storage.set(chunkPos, null), chunkPos);
+                this.handleSaveFailure(this.storage.set(chunkPos, StorageIoWorker.NULL_NBT_SUPPLIER), chunkPos);
             }
         } else {
             try (ErrorReporter.Logging logging = new ErrorReporter.Logging(Chunk.createErrorReporterContext(chunkPos), LOGGER)) {
@@ -100,7 +100,7 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
                 NbtCompound nbtCompound = NbtHelper.putDataVersion(new NbtCompound());
                 nbtCompound.put("Entities", nbtList);
                 nbtCompound.put("Position", ChunkPos.CODEC, chunkPos);
-                this.handleSaveFailure(this.storage.set(chunkPos, nbtCompound), chunkPos);
+                this.handleSaveFailure(this.storage.setNbt(chunkPos, nbtCompound), chunkPos);
                 this.emptyChunks.remove(chunkPos.toLong());
             }
         }

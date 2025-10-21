@@ -8,7 +8,7 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.util.math.MathHelper;
 
@@ -27,7 +27,7 @@ public class PiglinBaseEntityModel<S extends BipedEntityRenderState> extends Bip
     public final ModelPart leftEar = this.head.getChild(EntityModelPartNames.LEFT_EAR);
 
     public PiglinBaseEntityModel(ModelPart modelPart) {
-        super(modelPart, RenderLayer::getEntityTranslucent);
+        super(modelPart, RenderLayers::entityTranslucent);
     }
 
     public static ModelData getModelData(Dilation dilation) {

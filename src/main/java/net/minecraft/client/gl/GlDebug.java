@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.logging.LogUtils;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
@@ -33,7 +34,7 @@ public class GlDebug {
     private static final List<Integer> ARB_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192);
 
     private static String unknown(int opcode) {
-        return "Unknown (0x" + Integer.toHexString(opcode).toUpperCase() + ")";
+        return "Unknown (0x" + HexFormat.of().withUpperCase().toHexDigits(opcode) + ")";
     }
 
     public static String getSource(int opcode) {

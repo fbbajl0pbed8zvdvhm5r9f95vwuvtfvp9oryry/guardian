@@ -27,8 +27,8 @@ public class BearerAuthenticationHandler extends ChannelDuplexHandler {
     private final Logger LOGGER = LogUtils.getLogger();
     private static final AttributeKey<Boolean> AUTHENTICATED_KEY = AttributeKey.valueOf("authenticated");
     private static final AttributeKey<Boolean> WEBSOCKET_AUTH_ALLOWED_KEY = AttributeKey.valueOf("websocket_auth_allowed");
-    private static final CharSequence PROTOCOL = "minecraft-v1";
-    private static final String PROTOCOL_PREFIX = String.format("%s,", PROTOCOL);
+    private static final String PROTOCOL = "minecraft-v1";
+    private static final String PROTOCOL_PREFIX = "minecraft-v1,";
     public static final String BEARER_PREFIX = "Bearer ";
     private final BearerToken token;
     private final Set<String> allowedOrigins;
@@ -71,7 +71,7 @@ public class BearerAuthenticationHandler extends ChannelDuplexHandler {
             && httpResponse.status().code() == HttpResponseStatus.SWITCHING_PROTOCOLS.code()
             && context.channel().attr(WEBSOCKET_AUTH_ALLOWED_KEY).get() != null
             && context.channel().attr(WEBSOCKET_AUTH_ALLOWED_KEY).get().equals(Boolean.TRUE)) {
-            httpResponse.headers().set(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL, PROTOCOL);
+            httpResponse.headers().set(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL, "minecraft-v1");
         }
 
         super.write(context, value, promise);
@@ -111,7 +111,7 @@ public class BearerAuthenticationHandler extends ChannelDuplexHandler {
     @Nullable
     private String getProtocolToken(HttpRequest request) {
         String string = request.headers().get(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL);
-        return string != null && string.startsWith(PROTOCOL_PREFIX) ? string.substring(PROTOCOL_PREFIX.length()).trim() : null;
+        return string != null && string.startsWith("minecraft-v1,") ? string.substring("minecraft-v1,".length()).trim() : null;
     }
 
     public boolean tokenMatches(String requestToken) {

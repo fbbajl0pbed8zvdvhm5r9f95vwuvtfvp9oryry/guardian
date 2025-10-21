@@ -1066,7 +1066,7 @@ public class InGameHud {
         if (entity != null) {
             float g = (float)worldBorder.getDistanceInsideBorder(entity);
             double d = Math.min(
-                worldBorder.getShrinkingSpeed() * worldBorder.getWarningTime() * 1000.0, Math.abs(worldBorder.getSizeLerpTarget() - worldBorder.getSize())
+                worldBorder.getShrinkingSpeed() * worldBorder.getWarningTime() * 20.0, Math.abs(worldBorder.getSizeLerpTarget() - worldBorder.getSize())
             );
             double e = Math.max(worldBorder.getWarningBlocks(), d);
             if (g < e) {

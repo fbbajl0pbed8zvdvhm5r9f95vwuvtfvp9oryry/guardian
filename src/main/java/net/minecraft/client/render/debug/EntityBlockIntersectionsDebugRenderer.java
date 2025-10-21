@@ -13,7 +13,7 @@ public class EntityBlockIntersectionsDebugRenderer implements DebugRenderer.Rend
     private static final float EXPANSION = 0.02F;
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         store.forEachBlockData(
             DebugSubscriptionTypes.ENTITY_BLOCK_INTERSECTIONS,
             (blockPos, entityBlockIntersectionType) -> GizmoDrawing.box(blockPos, 0.02F, DrawStyle.filled(entityBlockIntersectionType.getColor()))

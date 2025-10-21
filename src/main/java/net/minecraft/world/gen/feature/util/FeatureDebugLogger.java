@@ -70,7 +70,7 @@ public class FeatureDebugLogger {
                                 "{} {} {} {} {} {}",
                                 string2,
                                 String.format(Locale.ROOT, "%10d", count),
-                                String.format(Locale.ROOT, "%10f", (double)count.intValue() / integer.intValue()),
+                                String.format(Locale.ROOT, "%10f", (double)count / integer.intValue()),
                                 featureData.topFeature().flatMap(registry::getKey).map(RegistryKey::getValue),
                                 featureData.feature().feature(),
                                 featureData.feature()

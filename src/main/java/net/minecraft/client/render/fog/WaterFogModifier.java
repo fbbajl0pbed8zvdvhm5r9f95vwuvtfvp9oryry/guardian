@@ -16,7 +16,8 @@ public class WaterFogModifier extends FogModifier {
     @Override
     public void applyStartEndModifier(FogData data, Camera camera, ClientWorld clientWorld, float f, RenderTickCounter renderTickCounter) {
         data.environmentalStart = -8.0F;
-        data.environmentalEnd = camera.method_75756().get(EnvironmentAttributes.WATER_FOG_RADIUS_VISUAL, renderTickCounter.getTickProgress(false));
+        data.environmentalEnd = camera.getEnvironmentAttributeInterpolator()
+            .get(EnvironmentAttributes.WATER_FOG_RADIUS_VISUAL, renderTickCounter.getTickProgress(false));
         if (camera.getFocusedEntity() instanceof ClientPlayerEntity clientPlayerEntity) {
             data.environmentalEnd = data.environmentalEnd * Math.max(0.25F, clientPlayerEntity.getUnderwaterVisibility());
         }
@@ -32,7 +33,7 @@ public class WaterFogModifier extends FogModifier {
 
     @Override
     public int getFogColor(ClientWorld world, Camera camera, int viewDistance, float skyDarkness) {
-        return camera.method_75756().get(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, skyDarkness);
+        return camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, skyDarkness);
     }
 }
 

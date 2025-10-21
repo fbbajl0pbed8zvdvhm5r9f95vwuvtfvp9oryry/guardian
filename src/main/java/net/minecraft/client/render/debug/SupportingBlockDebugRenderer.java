@@ -31,10 +31,10 @@ public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
-        double e = Util.getMeasuringTimeNano();
-        if (e - this.lastEntityCheckTime > 1.0E8) {
-            this.lastEntityCheckTime = e;
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
+        double d = Util.getMeasuringTimeNano();
+        if (d - this.lastEntityCheckTime > 1.0E8) {
+            this.lastEntityCheckTime = d;
             Entity entity = this.client.gameRenderer.getCamera().getFocusedEntity();
             this.entities = ImmutableList.copyOf(entity.getEntityWorld().getOtherEntities(entity, entity.getBoundingBox().expand(16.0)));
         }

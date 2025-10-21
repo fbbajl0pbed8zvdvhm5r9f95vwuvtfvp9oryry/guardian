@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -31,7 +31,7 @@ public class Deadmau5FeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                 this.model,
                 playerEntityRenderState,
                 matrixStack,
-                RenderLayer.getEntitySolid(playerEntityRenderState.skinTextures.body().texturePath()),
+                RenderLayers.entitySolid(playerEntityRenderState.skinTextures.body().texturePath()),
                 i,
                 j,
                 playerEntityRenderState.outlineColor,

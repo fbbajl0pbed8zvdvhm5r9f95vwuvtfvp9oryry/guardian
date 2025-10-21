@@ -23,7 +23,7 @@ public interface RenderPass extends AutoCloseable {
 
     void setPipeline(RenderPipeline pipeline);
 
-    void bindTexture(String string, @Nullable GpuTextureView gpuTextureView, GpuSampler gpuSampler);
+    void bindTexture(String name, @Nullable GpuTextureView gpuTextureView, GpuSampler sampler);
 
     void setUniform(String name, GpuBuffer buffer);
 

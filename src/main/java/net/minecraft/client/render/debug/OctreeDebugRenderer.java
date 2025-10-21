@@ -23,7 +23,7 @@ public class OctreeDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         Octree octree = this.client.worldRenderer.getChunkRenderingDataPreparer().getOctree();
         MutableInt mutableInt = new MutableInt(0);
         octree.visit((node, bl, i, bl2) -> this.renderNode(node, i, bl, mutableInt, bl2), frustum, 32);

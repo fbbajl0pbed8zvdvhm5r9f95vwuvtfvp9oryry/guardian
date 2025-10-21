@@ -3,6 +3,7 @@ package net.minecraft.util.logging;
 import com.mojang.logging.LogUtils;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 
@@ -11,7 +12,7 @@ public class LoggerPrintStream extends PrintStream {
     protected final String name;
 
     public LoggerPrintStream(String name, OutputStream out) {
-        super(out);
+        super(out, false, StandardCharsets.UTF_8);
         this.name = name;
     }
 

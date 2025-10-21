@@ -12,6 +12,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
@@ -68,8 +69,8 @@ public class SpawnPointCommand {
     private static int execute(ServerCommandSource source, Collection<ServerPlayerEntity> targets, BlockPos pos, PosArgument rotation) {
         RegistryKey<World> registryKey = source.getWorld().getRegistryKey();
         Vec2f vec2f = rotation.getRotation(source);
-        float f = vec2f.y;
-        float g = vec2f.x;
+        float f = MathHelper.wrapDegrees(vec2f.y);
+        float g = MathHelper.clamp(vec2f.x, -90.0F, 90.0F);
 
         for (ServerPlayerEntity serverPlayerEntity : targets) {
             serverPlayerEntity.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(registryKey, pos, f, g), true), false);

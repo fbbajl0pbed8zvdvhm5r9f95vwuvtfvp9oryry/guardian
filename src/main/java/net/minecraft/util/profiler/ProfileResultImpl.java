@@ -48,7 +48,7 @@ public class ProfileResultImpl implements ProfileResult {
     };
     private static final Splitter SPLITTER = Splitter.on('\u001e');
     private static final Comparator<Entry<String, ProfileResultImpl.CounterInfo>> COMPARATOR = Entry.<String, ProfileResultImpl.CounterInfo>comparingByValue(
-            Comparator.comparingLong(counterInfo -> counterInfo.totalTime)
+            Comparator.comparingLong(info -> info.totalTime)
         )
         .reversed();
     private final Map<String, ? extends ProfileLocationInfo> locationInfos;

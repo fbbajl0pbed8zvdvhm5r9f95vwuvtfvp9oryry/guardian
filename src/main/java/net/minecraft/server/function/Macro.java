@@ -28,10 +28,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
 public class Macro<T extends AbstractServerCommandSource<T>> implements CommandFunction<T> {
-    private static final DecimalFormat DECIMAL_FORMAT = Util.make(new DecimalFormat("#"), format -> {
-        format.setMaximumFractionDigits(15);
-        format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.US));
-    });
+    private static final DecimalFormat DECIMAL_FORMAT = Util.make(
+        new DecimalFormat("#", DecimalFormatSymbols.getInstance(Locale.ROOT)), decimalFormat -> decimalFormat.setMaximumFractionDigits(15)
+    );
     private static final int CACHE_SIZE = 8;
     private final List<String> varNames;
     private final Object2ObjectLinkedOpenHashMap<List<String>, Procedure<T>> cache = new Object2ObjectLinkedOpenHashMap<>(8, 0.25F);

@@ -9,7 +9,7 @@ import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.state.ShulkerBoxBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
@@ -137,7 +137,7 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         private final ModelPart lid;
 
         public ShulkerBoxBlockModel(ModelPart root) {
-            super(root, RenderLayer::getEntityCutoutNoCull);
+            super(root, RenderLayers::entityCutoutNoCull);
             this.lid = root.getChild("lid");
         }
 

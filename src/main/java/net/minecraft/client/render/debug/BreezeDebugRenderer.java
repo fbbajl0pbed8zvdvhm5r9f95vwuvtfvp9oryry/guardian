@@ -27,7 +27,7 @@ public class BreezeDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         ClientWorld clientWorld = this.client.world;
         store.forEachEntityData(
             DebugSubscriptionTypes.BREEZES,

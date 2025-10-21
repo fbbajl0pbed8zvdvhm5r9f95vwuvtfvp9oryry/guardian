@@ -1,10 +1,10 @@
 package net.minecraft.client.realms.gui.screen.tab;
 
 import com.mojang.logging.LogUtils;
-import java.text.DateFormat;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
-import java.util.TimeZone;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.FormatStyle;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,6 +30,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Urls;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -124,10 +125,9 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
         }
     }
 
-    private static Text localPresentation(long time) {
-        Calendar calendar = new GregorianCalendar(TimeZone.getDefault());
-        calendar.setTimeInMillis(time);
-        return Text.literal(DateFormat.getDateTimeInstance().format(calendar.getTime())).formatted(Formatting.GRAY);
+    private static Text localPresentation(Instant time) {
+        String string = ZonedDateTime.ofInstant(time, ZoneId.systemDefault()).format(Util.getDefaultLocaleFormatter(FormatStyle.MEDIUM));
+        return Text.literal(string).formatted(Formatting.GRAY);
     }
 
     private Text daysLeftPresentation(int daysLeft) {

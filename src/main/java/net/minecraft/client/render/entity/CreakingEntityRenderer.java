@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.entity.feature.EmissiveFeatureRenderer;
 import net.minecraft.client.render.entity.model.CreakingEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -23,7 +23,7 @@ public class CreakingEntityRenderer<T extends CreakingEntity> extends MobEntityR
                 creakingEntityRenderState -> EYES_TEXTURE,
                 (state, tickProgress) -> state.glowingEyes ? 1.0F : 0.0F,
                 new CreakingEntityModel(context.getPart(EntityModelLayers.CREAKING_EYES)),
-                RenderLayer::getEyes,
+                RenderLayers::eyes,
                 true
             )
         );

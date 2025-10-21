@@ -151,11 +151,7 @@ public class GameRules {
             (server, rule) -> {
                 for (ServerPlayerEntity serverPlayerEntity : server.getPlayerManager().getPlayerList()) {
                     serverPlayerEntity.networkHandler
-                        .sendPacket(
-                            new GameStateChangeS2CPacket(
-                                GameStateChangeS2CPacket.LIMITED_CRAFTING_TOGGLED, rule.get() ? 1.0F : GameStateChangeS2CPacket.DEMO_OPEN_SCREEN
-                            )
-                        );
+                        .sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.LIMITED_CRAFTING_TOGGLED, rule.get() ? 1.0F : 0.0F));
                 }
             }
         )
@@ -190,21 +186,12 @@ public class GameRules {
      * A {@linkplain Rule game rule} which regulates whether a player should immediately respawn upon death.
      */
     public static final GameRules.Key<GameRules.BooleanRule> DO_IMMEDIATE_RESPAWN = register(
-        "doImmediateRespawn",
-        GameRules.Category.PLAYER,
-        GameRules.BooleanRule.create(
-            false,
-            (server, rule) -> {
-                for (ServerPlayerEntity serverPlayerEntity : server.getPlayerManager().getPlayerList()) {
-                    serverPlayerEntity.networkHandler
-                        .sendPacket(
-                            new GameStateChangeS2CPacket(
-                                GameStateChangeS2CPacket.IMMEDIATE_RESPAWN, rule.get() ? 1.0F : GameStateChangeS2CPacket.DEMO_OPEN_SCREEN
-                            )
-                        );
-                }
+        "doImmediateRespawn", GameRules.Category.PLAYER, GameRules.BooleanRule.create(false, (server, rule) -> {
+            for (ServerPlayerEntity serverPlayerEntity : server.getPlayerManager().getPlayerList()) {
+                serverPlayerEntity.networkHandler
+                    .sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.IMMEDIATE_RESPAWN, rule.get() ? 1.0F : 0.0F));
             }
-        )
+        })
     );
     public static final GameRules.Key<GameRules.IntRule> PLAYERS_NETHER_PORTAL_DEFAULT_DELAY = register(
         "playersNetherPortalDefaultDelay", GameRules.Category.PLAYER, GameRules.IntRule.create(80)

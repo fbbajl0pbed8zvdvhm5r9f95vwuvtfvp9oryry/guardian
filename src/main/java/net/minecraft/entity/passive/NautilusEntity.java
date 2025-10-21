@@ -14,6 +14,8 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
 
 public class NautilusEntity extends AbstractNautilusEntity {
+    private static final int MAX_AIR = 300;
+
     public NautilusEntity(EntityType<? extends NautilusEntity> entityType, World world) {
         super(entityType, world);
     }
@@ -90,6 +92,32 @@ public class NautilusEntity extends AbstractNautilusEntity {
     @Override
     protected SoundEvent getSwimSound() {
         return this.isBaby() ? SoundEvents.ENTITY_BABY_NAUTILUS_SWIM : SoundEvents.ENTITY_NAUTILUS_SWIM;
+    }
+
+    @Override
+    public int getMaxAir() {
+        return 300;
+    }
+
+    protected void tickAir(ServerWorld world, int lastAir) {
+        if (this.isAlive() && !this.isTouchingWater()) {
+            this.setAir(lastAir - 1);
+            if (this.getAir() <= -20) {
+                this.setAir(0);
+                this.damage(world, this.getDamageSources().dryOut(), 2.0F);
+            }
+        } else {
+            this.setAir(300);
+        }
+    }
+
+    @Override
+    public void baseTick() {
+        int i = this.getAir();
+        super.baseTick();
+        if (!this.isAiDisabled() && this.getEntityWorld() instanceof ServerWorld serverWorld) {
+            this.tickAir(serverWorld, i);
+        }
     }
 }
 

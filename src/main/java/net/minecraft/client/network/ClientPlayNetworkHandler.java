@@ -1550,9 +1550,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         } else if (reason == GameStateChangeS2CPacket.DEMO_MESSAGE_SHOWN) {
             GameOptions gameOptions = this.client.options;
             Text text = null;
-            if (f == GameStateChangeS2CPacket.DEMO_OPEN_SCREEN) {
+            if (f == 0.0F) {
                 this.client.setScreen(new DemoScreen());
-            } else if (f == GameStateChangeS2CPacket.DEMO_MOVEMENT_HELP) {
+            } else if (f == 101.0F) {
                 text = Text.translatable(
                     "demo.help.movement",
                     gameOptions.forwardKey.getBoundKeyLocalizedText(),
@@ -1560,11 +1560,11 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     gameOptions.backKey.getBoundKeyLocalizedText(),
                     gameOptions.rightKey.getBoundKeyLocalizedText()
                 );
-            } else if (f == GameStateChangeS2CPacket.DEMO_JUMP_HELP) {
+            } else if (f == 102.0F) {
                 text = Text.translatable("demo.help.jump", gameOptions.jumpKey.getBoundKeyLocalizedText());
-            } else if (f == GameStateChangeS2CPacket.DEMO_INVENTORY_HELP) {
+            } else if (f == 103.0F) {
                 text = Text.translatable("demo.help.inventory", gameOptions.inventoryKey.getBoundKeyLocalizedText());
-            } else if (f == GameStateChangeS2CPacket.DEMO_EXPIRY_NOTICE) {
+            } else if (f == 104.0F) {
                 text = Text.translatable("demo.day.6", gameOptions.screenshotKey.getBoundKeyLocalizedText());
             }
 
@@ -1616,7 +1616,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     );
             }
         } else if (reason == GameStateChangeS2CPacket.IMMEDIATE_RESPAWN) {
-            this.client.player.setShowsDeathScreen(f == GameStateChangeS2CPacket.DEMO_OPEN_SCREEN);
+            this.client.player.setShowsDeathScreen(f == 0.0F);
         } else if (reason == GameStateChangeS2CPacket.LIMITED_CRAFTING_TOGGLED) {
             this.client.player.setLimitedCraftingEnabled(f == 1.0F);
         } else if (reason == GameStateChangeS2CPacket.INITIAL_CHUNKS_COMING && this.chunkLoadProgress != null) {
@@ -1870,7 +1870,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         worldBorder.setCenter(packet.getCenterX(), packet.getCenterZ());
         long l = packet.getSizeLerpTime();
         if (l > 0L) {
-            worldBorder.interpolateSize(packet.getSize(), packet.getSizeLerpTarget(), l);
+            worldBorder.interpolateSize(packet.getSize(), packet.getSizeLerpTarget(), l, this.world.getTime());
         } else {
             worldBorder.setSize(packet.getSizeLerpTarget());
         }
@@ -1889,7 +1889,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onWorldBorderInterpolateSize(WorldBorderInterpolateSizeS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
-        this.world.getWorldBorder().interpolateSize(packet.getSize(), packet.getSizeLerpTarget(), packet.getSizeLerpTime());
+        this.world.getWorldBorder().interpolateSize(packet.getSize(), packet.getSizeLerpTarget(), packet.getSizeLerpTime(), this.world.getTime());
     }
 
     @Override

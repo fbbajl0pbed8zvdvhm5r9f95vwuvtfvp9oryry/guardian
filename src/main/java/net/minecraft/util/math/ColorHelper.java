@@ -8,11 +8,11 @@ import org.joml.Vector3f;
  * Contains color-related helper methods that mostly use ARGB colors represented as {@code 0xAARRGGBB}.
  */
 public class ColorHelper {
-    private static final int field_63677 = 1024;
+    private static final int LINEAR_TO_SRGB_LUT_LENGTH = 1024;
     private static final short[] SRGB_TO_LINEAR = Util.make(new short[256], out -> {
         for (int i = 0; i < out.length; i++) {
             float f = i / 255.0F;
-            out[i] = (short)Math.round(comupteSrgbToLinear(f) * 1023.0F);
+            out[i] = (short)Math.round(computeSrgbToLinear(f) * 1023.0F);
         }
     });
     private static final byte[] LINEAR_TO_SRGB = Util.make(new byte[1024], out -> {
@@ -22,7 +22,7 @@ public class ColorHelper {
         }
     });
 
-    private static float comupteSrgbToLinear(float srgb) {
+    private static float computeSrgbToLinear(float srgb) {
         return srgb >= 0.04045F ? (float)Math.pow((srgb + 0.055) / 1.055, 2.4) : srgb / 12.92F;
     }
 
@@ -164,6 +164,9 @@ public class ColorHelper {
         return getArgb(i, i, i);
     }
 
+    /**
+     * Interpolates between two colors in sRGB space.
+     */
     public static int lerp(float delta, int start, int end) {
         int i = MathHelper.lerp(delta, getAlpha(start), getAlpha(end));
         int j = MathHelper.lerp(delta, getRed(start), getRed(end));
@@ -172,12 +175,15 @@ public class ColorHelper {
         return getArgb(i, j, k, l);
     }
 
-    public static int method_75605(float f, int i, int j) {
+    /**
+     * Interpolates between two colors in linear space.
+     */
+    public static int lerpLinear(float delta, int start, int end) {
         return getArgb(
-            MathHelper.lerp(f, getAlpha(i), getAlpha(j)),
-            LINEAR_TO_SRGB[MathHelper.lerp(f, SRGB_TO_LINEAR[getRed(i)], SRGB_TO_LINEAR[getRed(j)])] & 0xFF,
-            LINEAR_TO_SRGB[MathHelper.lerp(f, SRGB_TO_LINEAR[getGreen(i)], SRGB_TO_LINEAR[getGreen(j)])] & 0xFF,
-            LINEAR_TO_SRGB[MathHelper.lerp(f, SRGB_TO_LINEAR[getBlue(i)], SRGB_TO_LINEAR[getBlue(j)])] & 0xFF
+            MathHelper.lerp(delta, getAlpha(start), getAlpha(end)),
+            LINEAR_TO_SRGB[MathHelper.lerp(delta, SRGB_TO_LINEAR[getRed(start)], SRGB_TO_LINEAR[getRed(end)])] & 0xFF,
+            LINEAR_TO_SRGB[MathHelper.lerp(delta, SRGB_TO_LINEAR[getGreen(start)], SRGB_TO_LINEAR[getGreen(end)])] & 0xFF,
+            LINEAR_TO_SRGB[MathHelper.lerp(delta, SRGB_TO_LINEAR[getBlue(start)], SRGB_TO_LINEAR[getBlue(end)])] & 0xFF
         );
     }
 

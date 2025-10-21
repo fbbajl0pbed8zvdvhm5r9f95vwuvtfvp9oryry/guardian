@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -48,7 +49,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
             this.renderPainting(
                 matrixStack,
                 orderedRenderCommandQueue,
-                RenderLayer.getEntitySolidZOffsetForward(sprite2.getAtlasId()),
+                RenderLayers.entitySolidZOffsetForward(sprite2.getAtlasId()),
                 paintingEntityRenderState.lightmapCoordinates,
                 paintingVariant.width(),
                 paintingVariant.height(),

@@ -26,10 +26,10 @@ public class CollisionDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
-        double e = Util.getMeasuringTimeNano();
-        if (e - this.lastUpdateTime > 1.0E8) {
-            this.lastUpdateTime = e;
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
+        double d = Util.getMeasuringTimeNano();
+        if (d - this.lastUpdateTime > 1.0E8) {
+            this.lastUpdateTime = d;
             Entity entity = this.client.gameRenderer.getCamera().getFocusedEntity();
             this.collisions = ImmutableList.copyOf(entity.getEntityWorld().getCollisions(entity, entity.getBoundingBox().expand(6.0)));
         }

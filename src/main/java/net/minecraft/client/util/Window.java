@@ -39,8 +39,8 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public final class Window implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final int field_52250 = 320;
-    public static final int field_52251 = 240;
+    public static final int FRAMEBUFFER_WIDTH_SCALE = 320;
+    public static final int FRAMEBUFFER_HEIGHT_SCALE = 240;
     private final GLFWErrorCallback errorCallback = GLFWErrorCallback.create(this::logGlError);
     private final WindowEventHandler eventHandler;
     private final MonitorTracker monitorTracker;
@@ -506,7 +506,7 @@ public final class Window implements AutoCloseable {
         }
     }
 
-    public float method_75291() {
+    public float getMinimumLineWidth() {
         return Math.max(2.5F, this.getFramebufferWidth() / 1920.0F * 2.5F);
     }
 

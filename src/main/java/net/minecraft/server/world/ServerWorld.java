@@ -168,9 +168,9 @@ import net.minecraft.world.poi.PointOfInterestType;
 import net.minecraft.world.poi.PointOfInterestTypes;
 import net.minecraft.world.spawner.SpecialSpawner;
 import net.minecraft.world.storage.ChunkDataAccess;
-import net.minecraft.world.storage.ChunkPosKeyedStorage;
 import net.minecraft.world.storage.EntityChunkDataAccess;
 import net.minecraft.world.storage.StorageKey;
+import net.minecraft.world.storage.VersionedChunkStorage;
 import net.minecraft.world.tick.TickManager;
 import net.minecraft.world.tick.WorldTickScheduler;
 import net.minecraft.world.waypoint.ServerWaypoint;
@@ -251,7 +251,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         boolean bl = server.syncChunkWrites();
         DataFixer dataFixer = server.getDataFixer();
         ChunkDataAccess<Entity> chunkDataAccess = new EntityChunkDataAccess(
-            new ChunkPosKeyedStorage(
+            new VersionedChunkStorage(
                 new StorageKey(session.getDirectoryName(), worldKey, "entities"),
                 session.getWorldDirectory(worldKey).resolve("entities"),
                 dataFixer,
@@ -802,13 +802,9 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
         if (bl != this.isRaining()) {
             if (bl) {
-                this.server
-                    .getPlayerManager()
-                    .sendToAll(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.RAIN_STOPPED, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));
+                this.server.getPlayerManager().sendToAll(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.RAIN_STOPPED, 0.0F));
             } else {
-                this.server
-                    .getPlayerManager()
-                    .sendToAll(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.RAIN_STARTED, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));
+                this.server.getPlayerManager().sendToAll(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.RAIN_STARTED, 0.0F));
             }
 
             this.server.getPlayerManager().sendToAll(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.RAIN_GRADIENT_CHANGED, this.rainGradient));
@@ -1547,7 +1543,9 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     @Override
     public WorldBorder getWorldBorder() {
-        return this.getPersistentStateManager().getOrCreate(WorldBorder.TYPE);
+        WorldBorder worldBorder = this.getPersistentStateManager().getOrCreate(WorldBorder.TYPE);
+        worldBorder.ensureInitialized(this.properties.getTime());
+        return worldBorder;
     }
 
     public ServerRecipeManager getRecipeManager() {

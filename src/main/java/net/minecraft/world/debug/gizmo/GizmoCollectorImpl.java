@@ -7,41 +7,41 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 
 public class GizmoCollectorImpl implements GizmoCollector {
-    private final List<GizmoCollectorImpl.VisibilityConfigurableGizmo> gizmos = new ArrayList<>();
-    private final List<GizmoCollectorImpl.VisibilityConfigurableGizmo> field_63929 = new ArrayList<>();
+    private final List<GizmoCollectorImpl.Entry> gizmos = new ArrayList<>();
+    private final List<GizmoCollectorImpl.Entry> pendingGizmos = new ArrayList<>();
 
     @Override
     public VisibilityConfigurable collect(Gizmo gizmo) {
-        GizmoCollectorImpl.VisibilityConfigurableGizmo visibilityConfigurableGizmo = new GizmoCollectorImpl.VisibilityConfigurableGizmo(gizmo);
-        this.gizmos.add(visibilityConfigurableGizmo);
-        return visibilityConfigurableGizmo;
+        GizmoCollectorImpl.Entry entry = new GizmoCollectorImpl.Entry(gizmo);
+        this.gizmos.add(entry);
+        return entry;
     }
 
-    public List<GizmoCollectorImpl.VisibilityConfigurableGizmo> extractGizmos() {
-        ArrayList<GizmoCollectorImpl.VisibilityConfigurableGizmo> arrayList = new ArrayList<>(this.gizmos);
-        arrayList.addAll(this.field_63929);
+    public List<GizmoCollectorImpl.Entry> extractGizmos() {
+        ArrayList<GizmoCollectorImpl.Entry> arrayList = new ArrayList<>(this.gizmos);
+        arrayList.addAll(this.pendingGizmos);
         long l = Util.getMeasuringTimeMs();
-        this.gizmos.removeIf(visibilityConfigurableGizmo -> visibilityConfigurableGizmo.method_75858() < l);
-        this.field_63929.clear();
+        this.gizmos.removeIf(entry -> entry.getRemovalTime() < l);
+        this.pendingGizmos.clear();
         return arrayList;
     }
 
-    public List<GizmoCollectorImpl.VisibilityConfigurableGizmo> getGizmos() {
+    public List<GizmoCollectorImpl.Entry> getGizmos() {
         return this.gizmos;
     }
 
-    public void method_75856(Collection<GizmoCollectorImpl.VisibilityConfigurableGizmo> collection) {
-        this.field_63929.addAll(collection);
+    public void add(Collection<GizmoCollectorImpl.Entry> gizmos) {
+        this.pendingGizmos.addAll(gizmos);
     }
 
-    public static class VisibilityConfigurableGizmo implements VisibilityConfigurable {
+    public static class Entry implements VisibilityConfigurable {
         private final Gizmo gizmo;
         private boolean ignoreOcclusion;
-        private long field_63930;
-        private long field_63931;
-        private boolean field_63932;
+        private long creationTime;
+        private long removalTime;
+        private boolean fadeOut;
 
-        VisibilityConfigurableGizmo(Gizmo gizmo) {
+        Entry(Gizmo gizmo) {
             this.gizmo = gizmo;
         }
 
@@ -52,23 +52,23 @@ public class GizmoCollectorImpl implements GizmoCollector {
         }
 
         @Override
-        public VisibilityConfigurable method_75851(int i) {
-            this.field_63930 = Util.getMeasuringTimeMs();
-            this.field_63931 = this.field_63930 + i;
+        public VisibilityConfigurable withLifespan(int lifespan) {
+            this.creationTime = Util.getMeasuringTimeMs();
+            this.removalTime = this.creationTime + lifespan;
             return this;
         }
 
         @Override
-        public VisibilityConfigurable method_75852() {
-            this.field_63932 = true;
+        public VisibilityConfigurable fadeOut() {
+            this.fadeOut = true;
             return this;
         }
 
-        public float method_75857(long l) {
-            if (this.field_63932) {
-                long m = this.field_63931 - this.field_63930;
-                long n = l - this.field_63930;
-                return 1.0F - MathHelper.clamp((float)n / (float)m, 0.0F, 1.0F);
+        public float getOpacity(long time) {
+            if (this.fadeOut) {
+                long l = this.removalTime - this.creationTime;
+                long m = time - this.creationTime;
+                return 1.0F - MathHelper.clamp((float)m / (float)l, 0.0F, 1.0F);
             } else {
                 return 1.0F;
             }
@@ -78,8 +78,8 @@ public class GizmoCollectorImpl implements GizmoCollector {
             return this.ignoreOcclusion;
         }
 
-        public long method_75858() {
-            return this.field_63931;
+        public long getRemovalTime() {
+            return this.removalTime;
         }
 
         public Gizmo getGizmo() {

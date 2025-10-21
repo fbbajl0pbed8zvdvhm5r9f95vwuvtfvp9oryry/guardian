@@ -23,7 +23,6 @@ public class BufferBuilderStorage {
         SequencedMap<RenderLayer, BufferAllocator> sequencedMap = Util.make(new Object2ObjectLinkedOpenHashMap<>(), map -> {
             map.put(TexturedRenderLayers.getEntitySolid(), this.blockBufferBuilders.get(BlockRenderLayer.SOLID));
             map.put(TexturedRenderLayers.getEntityCutout(), this.blockBufferBuilders.get(BlockRenderLayer.CUTOUT));
-            map.put(TexturedRenderLayers.getBannerPatterns(), this.blockBufferBuilders.get(BlockRenderLayer.CUTOUT));
             map.put(TexturedRenderLayers.getItemEntityTranslucentCull(), this.blockBufferBuilders.get(BlockRenderLayer.TRANSLUCENT));
             assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, TexturedRenderLayers.getShieldPatterns());
             assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, TexturedRenderLayers.getBeds());
@@ -31,11 +30,11 @@ public class BufferBuilderStorage {
             assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, TexturedRenderLayers.getSign());
             assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, TexturedRenderLayers.getHangingSign());
             map.put(TexturedRenderLayers.getChest(), new BufferAllocator(786432));
-            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayer.getArmorEntityGlint());
-            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayer.getGlint());
-            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayer.getGlintTranslucent());
-            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayer.getEntityGlint());
-            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayer.getWaterMask());
+            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayers.armorEntityGlint());
+            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayers.glint());
+            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayers.glintTranslucent());
+            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayers.entityGlint());
+            assignBufferBuilder((Object2ObjectLinkedOpenHashMap<RenderLayer, BufferAllocator>)map, RenderLayers.waterMask());
         });
         this.entityVertexConsumers = VertexConsumerProvider.immediate(sequencedMap, new BufferAllocator(786432));
         this.outlineVertexConsumers = new OutlineVertexConsumerProvider();

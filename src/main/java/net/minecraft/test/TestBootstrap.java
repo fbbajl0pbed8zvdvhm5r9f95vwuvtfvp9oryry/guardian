@@ -17,7 +17,7 @@ import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.resource.VanillaDataPackProvider;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Util;
-import net.minecraft.util.annotation.UsesSystemOut;
+import net.minecraft.util.annotation.SuppressLinter;
 import net.minecraft.world.level.storage.LevelStorage;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
@@ -48,7 +48,7 @@ public class TestBootstrap {
     private static final OptionSpec<String> PACKS = PARSER.accepts("packs", "A folder of datapacks to include in the world").withRequiredArg();
     private static final OptionSpec<Void> HELP = PARSER.accepts("help").forHelp();
 
-    @UsesSystemOut(a = "Using System.err due to no bootstrap")
+    @SuppressLinter(a = "Using System.err due to no bootstrap")
     public static void run(String[] args, Consumer<String> universeCallback) throws Exception {
         PARSER.allowsUnrecognizedOptions();
         OptionSet optionSet = PARSER.parse(args);

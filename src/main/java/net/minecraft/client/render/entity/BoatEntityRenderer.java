@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.BoatEntityModel;
 import net.minecraft.client.render.entity.model.EntityModel;
@@ -24,7 +25,7 @@ public class BoatEntityRenderer extends AbstractBoatEntityRenderer {
     public BoatEntityRenderer(EntityRendererFactory.Context ctx, EntityModelLayer layer) {
         super(ctx);
         this.texture = layer.id().withPath(path -> "textures/entity/" + path + ".png");
-        this.waterMaskModel = new Model.SinglePartModel(ctx.getPart(EntityModelLayers.BOAT), id -> RenderLayer.getWaterMask());
+        this.waterMaskModel = new Model.SinglePartModel(ctx.getPart(EntityModelLayers.BOAT), id -> RenderLayers.waterMask());
         this.model = new BoatEntityModel(ctx.getPart(layer));
     }
 

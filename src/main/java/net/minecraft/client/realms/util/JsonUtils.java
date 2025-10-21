@@ -3,7 +3,7 @@ package net.minecraft.client.realms.util;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.util.UndashedUuid;
-import java.util.Date;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -90,9 +90,9 @@ public class JsonUtils {
         }
     }
 
-    public static Date getDateOr(String key, JsonObject node) {
+    public static Instant getInstantOr(String key, JsonObject node) {
         JsonElement jsonElement = node.get(key);
-        return jsonElement != null ? new Date(Long.parseLong(jsonElement.getAsString())) : new Date();
+        return jsonElement != null ? Instant.ofEpochMilli(Long.parseLong(jsonElement.getAsString())) : Instant.EPOCH;
     }
 }
 

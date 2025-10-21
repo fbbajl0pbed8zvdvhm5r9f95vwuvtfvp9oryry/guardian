@@ -9,6 +9,7 @@ import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.block.entity.CopperGolemStatueBlockEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.block.entity.model.CopperGolemStatueModel;
 import net.minecraft.client.render.block.entity.state.CopperGolemStatueBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
@@ -63,7 +64,7 @@ public class CopperGolemStatueBlockEntityRenderer implements BlockEntityRenderer
             matrixStack.translate(0.5F, 0.0F, 0.5F);
             CopperGolemStatueModel copperGolemStatueModel = this.models.get(copperGolemStatueBlockEntityRenderState.pose);
             Direction direction = copperGolemStatueBlockEntityRenderState.facing;
-            RenderLayer renderLayer = RenderLayer.getEntityCutoutNoCull(CopperGolemOxidationLevels.get(copperGolemStatueBlock.getOxidationLevel()).texture());
+            RenderLayer renderLayer = RenderLayers.entityCutoutNoCull(CopperGolemOxidationLevels.get(copperGolemStatueBlock.getOxidationLevel()).texture());
             orderedRenderCommandQueue.submitModel(
                 copperGolemStatueModel,
                 direction,

@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -32,10 +33,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -54,7 +57,6 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
     public static final int field_63349 = 16;
     public static final int field_63328 = 32;
     public static final int field_63329 = 8;
-    private static final int field_63331 = 300;
     private static final int field_63332 = 60;
     private static final int field_63333 = 40;
     private static final double field_63334 = 0.9;
@@ -134,32 +136,6 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
     }
 
     @Override
-    public int getMaxAir() {
-        return 300;
-    }
-
-    protected void tickAir(ServerWorld world, int air) {
-        if (this.isAlive() && !this.isTouchingWater()) {
-            this.setAir(air - 1);
-            if (this.getAir() <= -20) {
-                this.setAir(0);
-                this.damage(world, this.getDamageSources().dryOut(), 2.0F);
-            }
-        } else {
-            this.setAir(300);
-        }
-    }
-
-    @Override
-    public void baseTick() {
-        int i = this.getAir();
-        super.baseTick();
-        if (!this.isAiDisabled() && this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            this.tickAir(serverWorld, i);
-        }
-    }
-
-    @Override
     public boolean canUseSlot(EquipmentSlot slot) {
         return slot != EquipmentSlot.SADDLE && slot != EquipmentSlot.BODY ? super.canUseSlot(slot) : this.isAlive() && !this.isBaby() && this.isTamed();
     }
@@ -172,7 +148,7 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return this.getFirstPassenger() instanceof PlayerEntity playerEntity ? playerEntity : super.getControllingPassenger();
+        return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof PlayerEntity playerEntity ? playerEntity : super.getControllingPassenger();
     }
 
     @Override
@@ -466,6 +442,13 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
         Random random = world.getRandom();
         NautilusBrain.initialize(this, random);
         return super.initialize(world, difficulty, spawnReason, entityData);
+    }
+
+    @Override
+    protected RegistryEntry<SoundEvent> getEquipSound(EquipmentSlot slot, ItemStack stack, EquippableComponent equippableComponent) {
+        return slot == EquipmentSlot.SADDLE && this.isSubmergedInWater()
+            ? SoundEvents.ITEM_UNDERWATER_SADDLE_EQUIP
+            : super.getEquipSound(slot, stack, equippableComponent);
     }
 }
 

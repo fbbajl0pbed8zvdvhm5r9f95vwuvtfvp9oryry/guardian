@@ -21,7 +21,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.DynamicUniforms;
 import net.minecraft.client.gl.GlBackend;
-import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.gl.SamplerCache;
 import net.minecraft.client.gl.ScissorState;
 import net.minecraft.client.render.Tessellator;
@@ -71,9 +70,6 @@ public class RenderSystem {
     private static ProjectionType projectionType = ProjectionType.PERSPECTIVE;
     private static ProjectionType savedProjectionType = ProjectionType.PERSPECTIVE;
     private static final Matrix4fStack modelViewStack = new Matrix4fStack(16);
-    private static Matrix4f textureMatrix = new Matrix4f();
-    public static final int TEXTURE_COUNT = 12;
-    private static final RenderSystem.class_12114[] shaderTextures = new RenderSystem.class_12114[12];
     @Nullable
     private static GpuBufferSlice shaderFog = null;
     @Nullable
@@ -215,46 +211,12 @@ public class RenderSystem {
 
     public static void setupDefaultState() {
         modelViewStack.clear();
-        textureMatrix.identity();
-    }
-
-    public static void setupOverlayColor(@Nullable GpuTextureView texture, @Nullable GpuSampler gpuSampler) {
-        assertOnRenderThread();
-        setShaderTexture(1, texture, gpuSampler);
-    }
-
-    public static void teardownOverlayColor() {
-        assertOnRenderThread();
-        setShaderTexture(1, null, null);
-    }
-
-    public static void setShaderTexture(int index, @Nullable GpuTextureView texture, @Nullable GpuSampler gpuSampler) {
-        assertOnRenderThread();
-        if (index >= 0 && index < shaderTextures.length) {
-            shaderTextures[index] = texture != null && gpuSampler != null ? new RenderSystem.class_12114(texture, gpuSampler) : null;
-        }
-    }
-
-    @Nullable
-    public static RenderSystem.class_12114 getShaderTexture(int index) {
-        assertOnRenderThread();
-        return index >= 0 && index < shaderTextures.length ? shaderTextures[index] : null;
     }
 
     public static void setProjectionMatrix(GpuBufferSlice projectionMatrixBuffer, ProjectionType projectionType) {
         assertOnRenderThread();
         RenderSystem.projectionMatrixBuffer = projectionMatrixBuffer;
         RenderSystem.projectionType = projectionType;
-    }
-
-    public static void setTextureMatrix(Matrix4f textureMatrix) {
-        assertOnRenderThread();
-        RenderSystem.textureMatrix = new Matrix4f(textureMatrix);
-    }
-
-    public static void resetTextureMatrix() {
-        assertOnRenderThread();
-        textureMatrix.identity();
     }
 
     public static void backupProjectionMatrix() {
@@ -283,11 +245,6 @@ public class RenderSystem {
     public static Matrix4fStack getModelViewStack() {
         assertOnRenderThread();
         return modelViewStack;
-    }
-
-    public static Matrix4f getTextureMatrix() {
-        assertOnRenderThread();
-        return textureMatrix;
     }
 
     public static RenderSystem.ShapeIndexBuffer getSequentialBuffer(VertexFormat.DrawMode drawMode) {
@@ -482,10 +439,6 @@ public class RenderSystem {
 
     @Environment(EnvType.CLIENT)
     record Task(Runnable callback, GpuFence fence) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record class_12114(GpuTextureView view, GpuSampler sampler) {
     }
 }
 

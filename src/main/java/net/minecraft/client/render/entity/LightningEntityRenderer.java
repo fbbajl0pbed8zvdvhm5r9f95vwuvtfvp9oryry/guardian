@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.LightningEntityRenderState;
@@ -39,7 +39,7 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity, Lig
 
         float h = f;
         float j = g;
-        orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayer.getLightning(), (entry, vertexConsumer) -> {
+        orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayers.lightning(), (entry, vertexConsumer) -> {
             Matrix4f matrix4f = entry.getPositionMatrix();
 
             for (int i = 0; i < 4; i++) {

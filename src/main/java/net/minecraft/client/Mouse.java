@@ -74,7 +74,7 @@ public class Mouse {
                 this.client.setNavigationType(GuiNavigationType.MOUSE);
             }
 
-            boolean bl = action == InputUtil.GLFW_RELEASE;
+            boolean bl = action == InputUtil.GLFW_PRESS;
             MouseInput mouseInput = this.modifyMouseInput(input, bl);
             if (bl) {
                 if (this.client.options.getTouchscreen().getValue() && this.touchHoldTime++ > 0) {

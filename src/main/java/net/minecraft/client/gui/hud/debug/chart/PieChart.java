@@ -50,8 +50,7 @@ public class PieChart {
             int p = n - 62 - 5;
             context.fill(j - 5, p - 62 - 5, k + 5, m + 5, -1873784752);
             context.addProfilerChart(list, j, p - 62 + 10, k, p + 62);
-            DecimalFormat decimalFormat = new DecimalFormat("##0.00");
-            decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
+            DecimalFormat decimalFormat = new DecimalFormat("##0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
             String string = ProfileResult.getHumanReadableName(profilerTiming.name);
             String string2 = "";
             if (!"unspecified".equals(string)) {

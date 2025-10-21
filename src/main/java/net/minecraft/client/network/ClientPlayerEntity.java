@@ -1150,7 +1150,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     private boolean canSprint() {
-        return this.hasVehicle() || this.getHungerManager().getFoodLevel() > 6.0F || this.getAbilities().allowFlying;
+        return this.hasVehicle() || this.getHungerManager().canSprint() || this.getAbilities().allowFlying;
     }
 
     /**

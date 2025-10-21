@@ -29,7 +29,6 @@ import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.Util;
 import net.minecraft.util.function.ValueLists;
 import org.apache.commons.lang3.function.TriConsumer;
 
@@ -41,9 +40,7 @@ public record AttributeModifiersComponent(List<AttributeModifiersComponent.Entry
     public static final PacketCodec<RegistryByteBuf, AttributeModifiersComponent> PACKET_CODEC = PacketCodec.tuple(
         AttributeModifiersComponent.Entry.PACKET_CODEC.collect(PacketCodecs.toList()), AttributeModifiersComponent::modifiers, AttributeModifiersComponent::new
     );
-    public static final DecimalFormat DECIMAL_FORMAT = Util.make(
-        new DecimalFormat("#.##"), format -> format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
-    );
+    public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
     public static AttributeModifiersComponent.Builder builder() {
         return new AttributeModifiersComponent.Builder();

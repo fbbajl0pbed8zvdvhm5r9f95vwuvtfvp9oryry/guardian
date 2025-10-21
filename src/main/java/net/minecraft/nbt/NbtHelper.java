@@ -668,6 +668,10 @@ public final class NbtHelper {
         view.putInt("DataVersion", dataVersion);
     }
 
+    public static int getDataVersion(NbtCompound nbt) {
+        return getDataVersion(nbt, -1);
+    }
+
     public static int getDataVersion(NbtCompound nbt, int fallback) {
         return nbt.getInt("DataVersion", fallback);
     }

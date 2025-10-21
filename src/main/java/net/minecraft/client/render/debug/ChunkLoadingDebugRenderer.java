@@ -39,13 +39,13 @@ public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
-        double e = Util.getMeasuringTimeNano();
-        if (e - this.lastUpdateTime > 3.0E9) {
-            this.lastUpdateTime = e;
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
+        double d = Util.getMeasuringTimeNano();
+        if (d - this.lastUpdateTime > 3.0E9) {
+            this.lastUpdateTime = d;
             IntegratedServer integratedServer = this.client.getServer();
             if (integratedServer != null) {
-                this.loadingData = new ChunkLoadingDebugRenderer.ChunkLoadingStatus(integratedServer, d, cameraY);
+                this.loadingData = new ChunkLoadingDebugRenderer.ChunkLoadingStatus(integratedServer, cameraX, cameraZ);
             } else {
                 this.loadingData = null;
             }
@@ -53,7 +53,7 @@ public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
 
         if (this.loadingData != null) {
             Map<ChunkPos, String> map = this.loadingData.serverStates.getNow(null);
-            double f = this.client.gameRenderer.getCamera().getCameraPos().y * 0.85;
+            double e = this.client.gameRenderer.getCamera().getCameraPos().y * 0.85;
 
             for (Entry<ChunkPos, String> entry : this.loadingData.clientStates.entrySet()) {
                 ChunkPos chunkPos = entry.getKey();
@@ -68,7 +68,7 @@ public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
                 for (String string2 : strings) {
                     GizmoDrawing.text(
                             string2,
-                            new Vec3d(ChunkSectionPos.getOffsetPos(chunkPos.x, 8), f + i, ChunkSectionPos.getOffsetPos(chunkPos.z, 8)),
+                            new Vec3d(ChunkSectionPos.getOffsetPos(chunkPos.x, 8), e + i, ChunkSectionPos.getOffsetPos(chunkPos.z, 8)),
                             TextGizmo.Style.left().scaled(2.4F)
                         )
                         .ignoreOcclusion();

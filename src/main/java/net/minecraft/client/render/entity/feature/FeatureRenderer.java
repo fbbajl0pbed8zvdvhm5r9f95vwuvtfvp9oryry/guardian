@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
@@ -50,7 +50,7 @@ public abstract class FeatureRenderer<S extends EntityRenderState, M extends Ent
                 model,
                 state,
                 matrixStack,
-                RenderLayer.getEntityCutoutNoCull(identifier),
+                RenderLayers.entityCutoutNoCull(identifier),
                 light,
                 LivingEntityRenderer.getOverlay(state, 0.0F),
                 color,

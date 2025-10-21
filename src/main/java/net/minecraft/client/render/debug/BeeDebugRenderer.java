@@ -58,33 +58,33 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         this.render(store);
         if (!this.client.player.isSpectator()) {
             this.updateTargetedEntity();
         }
     }
 
-    private void render(DebugDataStore debugDataStore) {
+    private void render(DebugDataStore store) {
         BlockPos blockPos = this.getCameraPos().getBlockPos();
-        debugDataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, beeDebugData) -> {
-            if (this.client.player.isInRange(entity, 30.0)) {
-                GoalSelectorDebugData goalSelectorDebugData = debugDataStore.getEntityData(DebugSubscriptionTypes.GOAL_SELECTORS, entity);
-                this.drawBee(entity, beeDebugData, goalSelectorDebugData);
+        store.forEachEntityData(DebugSubscriptionTypes.BEES, (bee, debugData) -> {
+            if (this.client.player.isInRange(bee, 30.0)) {
+                GoalSelectorDebugData goalSelectorDebugData = store.getEntityData(DebugSubscriptionTypes.GOAL_SELECTORS, bee);
+                this.drawBee(bee, debugData, goalSelectorDebugData);
             }
         });
-        this.drawFlowers(debugDataStore);
-        Map<BlockPos, Set<UUID>> map = this.getBlacklistingBees(debugDataStore);
-        debugDataStore.forEachBlockData(DebugSubscriptionTypes.BEE_HIVES, (blockPos2, beeHiveDebugData) -> {
-            if (blockPos.isWithinDistance(blockPos2, 30.0)) {
-                drawHive(blockPos2);
-                Set<UUID> set = map.getOrDefault(blockPos2, Set.of());
-                this.drawHiveInfo(blockPos2, beeHiveDebugData, set, debugDataStore);
+        this.drawFlowers(store);
+        Map<BlockPos, Set<UUID>> map = this.getBlacklistingBees(store);
+        store.forEachBlockData(DebugSubscriptionTypes.BEE_HIVES, (hivePos, debugData) -> {
+            if (blockPos.isWithinDistance(hivePos, 30.0)) {
+                drawHive(hivePos);
+                Set<UUID> set = map.getOrDefault(hivePos, Set.of());
+                this.drawHiveInfo(hivePos, debugData, set, store);
             }
         });
-        this.getBeesByHive(debugDataStore).forEach((blockPos2, list) -> {
-            if (blockPos.isWithinDistance(blockPos2, 30.0)) {
-                this.drawHiveBees(blockPos2, (List<String>)list);
+        this.getBeesByHive(store).forEach((hivePos, names) -> {
+            if (blockPos.isWithinDistance(hivePos, 30.0)) {
+                this.drawHiveBees(hivePos, (List<String>)names);
             }
         });
     }
@@ -99,19 +99,19 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
         return map;
     }
 
-    private void drawFlowers(DebugDataStore debugDataStore) {
+    private void drawFlowers(DebugDataStore store) {
         Map<BlockPos, Set<UUID>> map = new HashMap<>();
-        debugDataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, data) -> {
+        store.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, data) -> {
             if (data.flowerPos().isPresent()) {
                 map.computeIfAbsent(data.flowerPos().get(), flower -> new HashSet<>()).add(entity.getUuid());
             }
         });
-        map.forEach((blockPos, set) -> {
+        map.forEach((flowerPos, set) -> {
             Set<String> set2 = set.stream().map(NameGenerator::name).collect(Collectors.toSet());
             int i = 1;
-            GizmoDrawing.blockLabel(set2.toString(), blockPos, i++, -256, 0.32F);
-            GizmoDrawing.blockLabel("Flower", blockPos, i++, -1, 0.32F);
-            GizmoDrawing.box(blockPos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.8F, 0.8F, 0.0F)));
+            GizmoDrawing.blockLabel(set2.toString(), flowerPos, i++, -256, 0.32F);
+            GizmoDrawing.blockLabel("Flower", flowerPos, i++, -1, 0.32F);
+            GizmoDrawing.box(flowerPos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.8F, 0.8F, 0.0F)));
         });
     }
 
@@ -123,69 +123,69 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
         }
     }
 
-    private static void drawHive(BlockPos blockPos) {
+    private static void drawHive(BlockPos hivePos) {
         float f = 0.05F;
-        GizmoDrawing.box(blockPos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.2F, 0.2F, 1.0F)));
+        GizmoDrawing.box(hivePos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.2F, 0.2F, 1.0F)));
     }
 
-    private void drawHiveBees(BlockPos blockPos, List<String> list) {
+    private void drawHiveBees(BlockPos hivePos, List<String> names) {
         float f = 0.05F;
-        GizmoDrawing.box(blockPos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.2F, 0.2F, 1.0F)));
-        GizmoDrawing.blockLabel(list.toString(), blockPos, 0, -256, 0.32F);
-        GizmoDrawing.blockLabel("Ghost Hive", blockPos, 1, -65536, 0.32F);
+        GizmoDrawing.box(hivePos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.2F, 0.2F, 1.0F)));
+        GizmoDrawing.blockLabel(names.toString(), hivePos, 0, -256, 0.32F);
+        GizmoDrawing.blockLabel("Ghost Hive", hivePos, 1, -65536, 0.32F);
     }
 
-    private void drawHiveInfo(BlockPos blockPos, BeeHiveDebugData beeHiveDebugData, Collection<UUID> collection, DebugDataStore debugDataStore) {
+    private void drawHiveInfo(BlockPos blockPos, BeeHiveDebugData debugData, Collection<UUID> blacklist, DebugDataStore store) {
         int i = 0;
-        if (!collection.isEmpty()) {
-            drawString("Blacklisted by " + toString(collection), blockPos, i++, -65536);
+        if (!blacklist.isEmpty()) {
+            drawString("Blacklisted by " + toString(blacklist), blockPos, i++, -65536);
         }
 
-        drawString("Out: " + toString(this.getBeesForHive(blockPos, debugDataStore)), blockPos, i++, -3355444);
-        if (beeHiveDebugData.occupantCount() == 0) {
+        drawString("Out: " + toString(this.getBeesForHive(blockPos, store)), blockPos, i++, -3355444);
+        if (debugData.occupantCount() == 0) {
             drawString("In: -", blockPos, i++, -256);
-        } else if (beeHiveDebugData.occupantCount() == 1) {
+        } else if (debugData.occupantCount() == 1) {
             drawString("In: 1 bee", blockPos, i++, -256);
         } else {
-            drawString("In: " + beeHiveDebugData.occupantCount() + " bees", blockPos, i++, -256);
+            drawString("In: " + debugData.occupantCount() + " bees", blockPos, i++, -256);
         }
 
-        drawString("Honey: " + beeHiveDebugData.honeyLevel(), blockPos, i++, -23296);
-        drawString(beeHiveDebugData.type().getName().getString() + (beeHiveDebugData.sedated() ? " (sedated)" : ""), blockPos, i++, -1);
+        drawString("Honey: " + debugData.honeyLevel(), blockPos, i++, -23296);
+        drawString(debugData.type().getName().getString() + (debugData.sedated() ? " (sedated)" : ""), blockPos, i++, -1);
     }
 
-    private void drawBee(Entity entity, BeeDebugData beeDebugData, @Nullable GoalSelectorDebugData goalSelectorDebugData) {
-        boolean bl = this.isTargeted(entity);
+    private void drawBee(Entity bee, BeeDebugData debugData, @Nullable GoalSelectorDebugData goalSelectorDebugData) {
+        boolean bl = this.isTargeted(bee);
         int i = 0;
-        GizmoDrawing.entityLabel(entity, i++, beeDebugData.toString(), -1, 0.48F);
-        if (beeDebugData.hivePos().isEmpty()) {
-            GizmoDrawing.entityLabel(entity, i++, "No hive", -98404, 0.32F);
+        GizmoDrawing.entityLabel(bee, i++, debugData.toString(), -1, 0.48F);
+        if (debugData.hivePos().isEmpty()) {
+            GizmoDrawing.entityLabel(bee, i++, "No hive", -98404, 0.32F);
         } else {
-            GizmoDrawing.entityLabel(entity, i++, "Hive: " + this.getPositionString(entity, beeDebugData.hivePos().get()), -256, 0.32F);
+            GizmoDrawing.entityLabel(bee, i++, "Hive: " + this.getPositionString(bee, debugData.hivePos().get()), -256, 0.32F);
         }
 
-        if (beeDebugData.flowerPos().isEmpty()) {
-            GizmoDrawing.entityLabel(entity, i++, "No flower", -98404, 0.32F);
+        if (debugData.flowerPos().isEmpty()) {
+            GizmoDrawing.entityLabel(bee, i++, "No flower", -98404, 0.32F);
         } else {
-            GizmoDrawing.entityLabel(entity, i++, "Flower: " + this.getPositionString(entity, beeDebugData.flowerPos().get()), -256, 0.32F);
+            GizmoDrawing.entityLabel(bee, i++, "Flower: " + this.getPositionString(bee, debugData.flowerPos().get()), -256, 0.32F);
         }
 
         if (goalSelectorDebugData != null) {
             for (GoalSelectorDebugData.Goal goal : goalSelectorDebugData.goals()) {
                 if (goal.isRunning()) {
-                    GizmoDrawing.entityLabel(entity, i++, goal.name(), -16711936, 0.32F);
+                    GizmoDrawing.entityLabel(bee, i++, goal.name(), -16711936, 0.32F);
                 }
             }
         }
 
-        if (beeDebugData.travelTicks() > 0) {
-            int j = beeDebugData.travelTicks() < 2400 ? -3355444 : -23296;
-            GizmoDrawing.entityLabel(entity, i++, "Travelling: " + beeDebugData.travelTicks() + " ticks", j, 0.32F);
+        if (debugData.travelTicks() > 0) {
+            int j = debugData.travelTicks() < 2400 ? -3355444 : -23296;
+            GizmoDrawing.entityLabel(bee, i++, "Travelling: " + debugData.travelTicks() + " ticks", j, 0.32F);
         }
     }
 
-    private static void drawString(String string, BlockPos blockPos, int i, int j) {
-        GizmoDrawing.blockLabel(string, blockPos, i, j, 0.32F);
+    private static void drawString(String string, BlockPos blockPos, int yOffset, int color) {
+        GizmoDrawing.blockLabel(string, blockPos, yOffset, color, 0.32F);
     }
 
     private Camera getCameraPos() {

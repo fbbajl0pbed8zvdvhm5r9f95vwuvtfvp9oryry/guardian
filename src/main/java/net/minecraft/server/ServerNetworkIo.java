@@ -1,8 +1,6 @@
 package net.minecraft.server;
 
-import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.Channel;
@@ -13,15 +11,7 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.ChannelPipeline;
-import io.netty.channel.EventLoopGroup;
-import io.netty.channel.epoll.Epoll;
-import io.netty.channel.epoll.EpollEventLoopGroup;
-import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.local.LocalAddress;
-import io.netty.channel.local.LocalServerChannel;
-import io.netty.channel.nio.NioEventLoopGroup;
-import io.netty.channel.socket.ServerSocketChannel;
-import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.util.HashedWheelTimer;
 import io.netty.util.Timeout;
@@ -33,11 +23,11 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
+import net.minecraft.network.NetworkingBackend;
 import net.minecraft.network.PacketCallbacks;
 import net.minecraft.network.RateLimitedConnection;
 import net.minecraft.network.handler.LegacyQueryHandler;
@@ -51,12 +41,6 @@ import org.slf4j.Logger;
 
 public class ServerNetworkIo {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Supplier<NioEventLoopGroup> DEFAULT_CHANNEL = Suppliers.memoize(
-        () -> new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Server IO #%d").setDaemon(true).build())
-    );
-    public static final Supplier<EpollEventLoopGroup> EPOLL_CHANNEL = Suppliers.memoize(
-        () -> new EpollEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Epoll Server IO #%d").setDaemon(true).build())
-    );
     final MinecraftServer server;
     public volatile boolean active;
     private final List<ChannelFuture> channels = Collections.synchronizedList(Lists.newArrayList());
@@ -69,19 +53,8 @@ public class ServerNetworkIo {
 
     public void bind(@Nullable InetAddress address, int port) throws IOException {
         synchronized (this.channels) {
-            Class<? extends ServerSocketChannel> class_;
-            EventLoopGroup eventLoopGroup;
-            if (Epoll.isAvailable() && this.server.isUsingNativeTransport()) {
-                class_ = EpollServerSocketChannel.class;
-                eventLoopGroup = EPOLL_CHANNEL.get();
-                LOGGER.info("Using epoll channel type");
-            } else {
-                class_ = NioServerSocketChannel.class;
-                eventLoopGroup = DEFAULT_CHANNEL.get();
-                LOGGER.info("Using default channel type");
-            }
-
-            this.channels.add(new ServerBootstrap().channel(class_).childHandler(new ChannelInitializer<Channel>() {
+            NetworkingBackend networkingBackend = NetworkingBackend.remote(this.server.isUsingNativeTransport());
+            this.channels.add(new ServerBootstrap().channel(networkingBackend.getServerChannelClass()).childHandler(new ChannelInitializer<Channel>() {
                 @Override
                 protected void initChannel(Channel channel) {
                     try {
@@ -101,7 +74,7 @@ public class ServerNetworkIo {
                     clientConnection.addFlowControlHandler(channelPipeline);
                     clientConnection.setInitialPacketListener(new ServerHandshakeNetworkHandler(ServerNetworkIo.this.server, clientConnection));
                 }
-            }).group(eventLoopGroup).localAddress(address, port).bind().syncUninterruptibly());
+            }).group(networkingBackend.getEventLoopGroup()).localAddress(address, port).bind().syncUninterruptibly());
         }
     }
 
@@ -109,7 +82,7 @@ public class ServerNetworkIo {
         ChannelFuture channelFuture;
         synchronized (this.channels) {
             channelFuture = new ServerBootstrap()
-                .channel(LocalServerChannel.class)
+                .channel(NetworkingBackend.local().getServerChannelClass())
                 .childHandler(
                     new ChannelInitializer<Channel>() {
                         @Override
@@ -130,7 +103,7 @@ public class ServerNetworkIo {
                         }
                     }
                 )
-                .group(DEFAULT_CHANNEL.get())
+                .group(NetworkingBackend.local().getEventLoopGroup())
                 .localAddress(LocalAddress.ANY)
                 .bind()
                 .syncUninterruptibly();

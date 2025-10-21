@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayVertexConsumer;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -57,7 +58,7 @@ public class ItemRenderer {
     private static VertexConsumer getSpecialItemGlintConsumer(VertexConsumerProvider consumers, RenderLayer layer, MatrixStack.Entry matrix) {
         return VertexConsumers.union(
             new OverlayVertexConsumer(
-                consumers.getBuffer(useTransparentGlint(layer) ? RenderLayer.getGlintTranslucent() : RenderLayer.getGlint()), matrix, 0.0078125F
+                consumers.getBuffer(useTransparentGlint(layer) ? RenderLayers.glintTranslucent() : RenderLayers.glint()), matrix, 0.0078125F
             ),
             consumers.getBuffer(layer)
         );
@@ -66,10 +67,8 @@ public class ItemRenderer {
     public static VertexConsumer getItemGlintConsumer(VertexConsumerProvider vertexConsumers, RenderLayer layer, boolean solid, boolean glint) {
         if (glint) {
             return useTransparentGlint(layer)
-                ? VertexConsumers.union(vertexConsumers.getBuffer(RenderLayer.getGlintTranslucent()), vertexConsumers.getBuffer(layer))
-                : VertexConsumers.union(
-                    vertexConsumers.getBuffer(solid ? RenderLayer.getGlint() : RenderLayer.getEntityGlint()), vertexConsumers.getBuffer(layer)
-                );
+                ? VertexConsumers.union(vertexConsumers.getBuffer(RenderLayers.glintTranslucent()), vertexConsumers.getBuffer(layer))
+                : VertexConsumers.union(vertexConsumers.getBuffer(solid ? RenderLayers.glint() : RenderLayers.entityGlint()), vertexConsumers.getBuffer(layer));
         } else {
             return vertexConsumers.getBuffer(layer);
         }
@@ -78,8 +77,8 @@ public class ItemRenderer {
     public static List<RenderLayer> getGlintRenderLayers(RenderLayer renderLayer, boolean solid, boolean glint) {
         if (glint) {
             return useTransparentGlint(renderLayer)
-                ? List.of(renderLayer, RenderLayer.getGlintTranslucent())
-                : List.of(renderLayer, solid ? RenderLayer.getGlint() : RenderLayer.getEntityGlint());
+                ? List.of(renderLayer, RenderLayers.glintTranslucent())
+                : List.of(renderLayer, solid ? RenderLayers.glint() : RenderLayers.entityGlint());
         } else {
             return List.of(renderLayer);
         }

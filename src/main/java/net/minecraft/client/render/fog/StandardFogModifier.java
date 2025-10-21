@@ -16,7 +16,9 @@ public abstract class StandardFogModifier extends FogModifier {
     public int getFogColor(ClientWorld world, Camera camera, int viewDistance, float skyDarkness) {
         float f = MathHelper.clamp(MathHelper.cos(world.getSkyAngle(skyDarkness) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
         Vec3d vec3d = world.getDimensionEffects()
-            .adjustFogColor(new Vec3d(ColorHelper.toVector(camera.method_75756().get(EnvironmentAttributes.FOG_COLOR_VISUAL, skyDarkness))), f);
+            .adjustFogColor(
+                new Vec3d(ColorHelper.toVector(camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.FOG_COLOR_VISUAL, skyDarkness))), f
+            );
         float g = (float)vec3d.getX();
         float h = (float)vec3d.getY();
         float i = (float)vec3d.getZ();

@@ -56,7 +56,7 @@ public record SectionRenderState(
                     }
 
                     renderPass.setPipeline(bl ? RenderPipelines.WIREFRAME : blockRenderLayer.getPipeline());
-                    renderPass.bindTexture("Sampler0", blockRenderLayer.method_75424().getGlTextureView(), gpuSampler);
+                    renderPass.bindTexture("Sampler0", blockRenderLayer.getBlockAtlasTexture().getGlTextureView(), gpuSampler);
                     renderPass.drawMultipleIndexed(list, gpuBuffer, indexType, List.of("DynamicTransforms"), this.dynamicTransforms);
                 }
             }

@@ -27,8 +27,8 @@ public class PoiDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
-        BlockPos blockPos = BlockPos.ofFloored(d, cameraX, cameraY);
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
+        BlockPos blockPos = BlockPos.ofFloored(cameraX, cameraY, cameraZ);
         store.forEachBlockData(DebugSubscriptionTypes.POIS, (blockPos2, poiDebugData) -> {
             if (blockPos.isWithinDistance(blockPos2, 30.0)) {
                 accentuatePoi(blockPos2);

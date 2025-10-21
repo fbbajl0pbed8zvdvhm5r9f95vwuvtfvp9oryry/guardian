@@ -4,9 +4,9 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
+import net.minecraft.client.render.BlockRenderLayers;
 import net.minecraft.client.render.OutlineVertexConsumerProvider;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
@@ -39,7 +39,7 @@ public class FallingBlockCommandRenderer {
                     blockState,
                     movingBlockRenderState.entityBlockPos,
                     matrixStack,
-                    vertexConsumers.getBuffer(RenderLayers.getMovingBlockLayer(blockState)),
+                    vertexConsumers.getBuffer(BlockRenderLayers.getMovingBlockLayer(blockState)),
                     false,
                     OverlayTexture.DEFAULT_UV
                 );

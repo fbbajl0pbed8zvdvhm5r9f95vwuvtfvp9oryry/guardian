@@ -80,14 +80,14 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Override
-    public void bindTexture(String string, @Nullable GpuTextureView gpuTextureView, GpuSampler gpuSampler) {
-        if (gpuSampler == null) {
-            this.samplerUniforms.remove(string);
+    public void bindTexture(String name, @Nullable GpuTextureView gpuTextureView, GpuSampler sampler) {
+        if (sampler == null) {
+            this.samplerUniforms.remove(name);
         } else {
-            this.samplerUniforms.put(string, new RenderPassImpl.SamplerUniform((GlTextureView)gpuTextureView, (GlSampler)gpuSampler));
+            this.samplerUniforms.put(name, new RenderPassImpl.SamplerUniform((GlTextureView)gpuTextureView, (GlSampler)sampler));
         }
 
-        this.setSimpleUniforms.add(string);
+        this.setSimpleUniforms.add(name);
     }
 
     @Override

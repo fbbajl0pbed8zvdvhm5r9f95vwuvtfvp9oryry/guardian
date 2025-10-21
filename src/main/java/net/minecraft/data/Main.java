@@ -54,12 +54,12 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.server.dedicated.management.schema.RpcSchemaReferenceJsonProvider;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
-import net.minecraft.util.annotation.UsesSystemOut;
+import net.minecraft.util.annotation.SuppressLinter;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.structure.Structure;
 
 public class Main {
-    @UsesSystemOut(a = "System.out needed before bootstrap")
+    @SuppressLinter(a = "System.out needed before bootstrap")
     @DontObfuscate
     public static void main(String[] args) throws IOException {
         SharedConstants.createGameVersion();

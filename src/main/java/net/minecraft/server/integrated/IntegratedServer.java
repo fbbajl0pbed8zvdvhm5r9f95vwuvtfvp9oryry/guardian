@@ -63,8 +63,8 @@ public class IntegratedServer extends MinecraftServer {
     @Nullable
     private UUID localPlayerUuid;
     private int simulationDistance = 0;
-    private volatile List<GizmoCollectorImpl.VisibilityConfigurableGizmo> field_63623 = new ArrayList<>();
-    private final GizmoCollectorImpl field_63624 = new GizmoCollectorImpl();
+    private volatile List<GizmoCollectorImpl.Entry> gizmoEntries = new ArrayList<>();
+    private final GizmoCollectorImpl gizmoCollector = new GizmoCollectorImpl();
 
     public IntegratedServer(
         Thread serverThread,
@@ -118,11 +118,11 @@ public class IntegratedServer extends MinecraftServer {
                 this.sendTimeUpdatePackets();
             }
 
-            try (GizmoDrawing.CollectorScope collectorScope = GizmoDrawing.using(this.field_63624)) {
+            try (GizmoDrawing.CollectorScope collectorScope = GizmoDrawing.using(this.gizmoCollector)) {
                 super.tick(shouldKeepTicking);
             }
 
-            this.field_63623 = this.field_63624.extractGizmos();
+            this.gizmoEntries = this.gizmoCollector.extractGizmos();
             int i = Math.max(2, this.client.options.getViewDistance().getValue());
             if (i != this.getPlayerManager().getViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerManager().getViewDistance());
@@ -353,8 +353,8 @@ public class IntegratedServer extends MinecraftServer {
         return 8;
     }
 
-    public Collection<GizmoCollectorImpl.VisibilityConfigurableGizmo> method_75491() {
-        return this.field_63623;
+    public Collection<GizmoCollectorImpl.Entry> getGizmoEntries() {
+        return this.gizmoEntries;
     }
 }
 

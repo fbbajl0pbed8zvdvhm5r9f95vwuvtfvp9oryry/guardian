@@ -13,6 +13,7 @@ import net.minecraft.block.WallSkullBlock;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.block.entity.state.SkullBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -152,11 +153,11 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
     }
 
     public static RenderLayer getCutoutRenderLayer(SkullBlock.SkullType type, @Nullable Identifier texture) {
-        return RenderLayer.getEntityCutoutNoCullZOffset(texture != null ? texture : TEXTURES.get(type));
+        return RenderLayers.entityCutoutNoCullZOffset(texture != null ? texture : TEXTURES.get(type));
     }
 
     public static RenderLayer getTranslucentRenderLayer(Identifier texture) {
-        return RenderLayer.getEntityTranslucent(texture);
+        return RenderLayers.entityTranslucent(texture);
     }
 }
 

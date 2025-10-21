@@ -71,12 +71,11 @@ public class StructureBlockScreen extends Screen {
     private CyclingButtonWidget<BlockMirror> mirrorButton;
     private CyclingButtonWidget<Boolean> showAirButton;
     private CyclingButtonWidget<Boolean> showBoundingBoxButton;
-    private final DecimalFormat decimalFormat = new DecimalFormat("0.0###");
+    private final DecimalFormat decimalFormat = new DecimalFormat("0.0###", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
     public StructureBlockScreen(StructureBlockBlockEntity structureBlock) {
         super(Text.translatable(Blocks.STRUCTURE_BLOCK.getTranslationKey()));
         this.structureBlock = structureBlock;
-        this.decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
     }
 
     private void done() {

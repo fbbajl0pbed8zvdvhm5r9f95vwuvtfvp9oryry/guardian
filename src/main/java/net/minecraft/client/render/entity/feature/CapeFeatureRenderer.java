@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentModelLoader;
@@ -58,7 +58,7 @@ public class CapeFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState
                         this.model,
                         playerEntityRenderState,
                         matrixStack,
-                        RenderLayer.getEntitySolid(skinTextures.cape().texturePath()),
+                        RenderLayers.entitySolid(skinTextures.cape().texturePath()),
                         i,
                         OverlayTexture.DEFAULT_UV,
                         playerEntityRenderState.outlineColor,

@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.entity.feature.EmissiveFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.WardenEntityModel;
@@ -31,7 +31,7 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
                 wardenEntityRenderState -> BIOLUMINESCENT_LAYER_TEXTURE,
                 (state, tickProgress) -> 1.0F,
                 wardenEntityModel,
-                RenderLayer::getEntityTranslucentEmissive,
+                RenderLayers::entityTranslucentEmissive,
                 false
             )
         );
@@ -41,7 +41,7 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
                 wardenEntityRenderState -> PULSATING_SPOTS_1_TEXTURE,
                 (state, tickProgress) -> Math.max(0.0F, MathHelper.cos(tickProgress * 0.045F) * 0.25F),
                 wardenEntityModel2,
-                RenderLayer::getEntityTranslucentEmissive,
+                RenderLayers::entityTranslucentEmissive,
                 false
             )
         );
@@ -51,7 +51,7 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
                 wardenEntityRenderState -> PULSATING_SPOTS_2_TEXTURE,
                 (state, tickProgress) -> Math.max(0.0F, MathHelper.cos(tickProgress * 0.045F + (float) Math.PI) * 0.25F),
                 wardenEntityModel2,
-                RenderLayer::getEntityTranslucentEmissive,
+                RenderLayers::entityTranslucentEmissive,
                 false
             )
         );
@@ -61,7 +61,7 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
                 wardenEntityRenderState -> TEXTURE,
                 (state, tickProgress) -> state.tendrilAlpha,
                 wardenEntityModel3,
-                RenderLayer::getEntityTranslucentEmissive,
+                RenderLayers::entityTranslucentEmissive,
                 false
             )
         );
@@ -71,7 +71,7 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
                 wardenEntityRenderState -> HEART_TEXTURE,
                 (state, tickProgress) -> state.heartAlpha,
                 wardenEntityModel4,
-                RenderLayer::getEntityTranslucentEmissive,
+                RenderLayers::entityTranslucentEmissive,
                 false
             )
         );

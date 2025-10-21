@@ -21,7 +21,7 @@ public class AddFieldFix extends DataFix {
         Schema outputSchema, TypeReference typeReference, String fieldName, Function<Dynamic<?>, Dynamic<?>> defaultValueGetter, String... copiedFields
     ) {
         super(outputSchema, false);
-        this.description = String.format(Locale.ROOT, "Adding field `%s` to type `%s`", fieldName, typeReference.typeName().toLowerCase());
+        this.description = "Adding field `" + fieldName + "` to type `" + typeReference.typeName().toLowerCase(Locale.ROOT) + "`";
         this.typeReference = typeReference;
         this.fieldName = fieldName;
         this.copiedFields = copiedFields;

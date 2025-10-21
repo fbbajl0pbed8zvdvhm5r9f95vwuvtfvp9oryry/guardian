@@ -25,7 +25,7 @@ public class RaidCenterDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         BlockPos blockPos = this.getCamera().getBlockPos();
         store.forEachChunkData(DebugSubscriptionTypes.RAIDS, (chunkPos, list) -> {
             for (BlockPos blockPos2 : list) {

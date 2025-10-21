@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import java.util.HexFormat;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -110,7 +111,9 @@ public class WaypointCommand {
     private static int executeColor(ServerCommandSource source, ServerWaypoint waypoint, Integer color) {
         updateWaypointConfig(source, waypoint, config -> config.color = Optional.of(color));
         source.sendFeedback(
-            () -> Text.translatable("commands.waypoint.modify.color", Text.literal(String.format("%06X", ColorHelper.withAlpha(0, color))).withColor(color)),
+            () -> Text.translatable(
+                "commands.waypoint.modify.color", Text.literal(HexFormat.of().withUpperCase().toHexDigits(ColorHelper.withAlpha(0, color), 6)).withColor(color)
+            ),
             false
         );
         return 0;

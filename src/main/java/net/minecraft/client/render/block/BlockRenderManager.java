@@ -8,8 +8,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.render.BlockRenderLayers;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.LoadedBlockEntityModels;
@@ -102,7 +102,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
             float g = (i >> 8 & 0xFF) / 255.0F;
             float h = (i & 0xFF) / 255.0F;
             BlockModelRenderer.render(
-                matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), blockStateModel, f, g, h, light, overlay
+                matrices.peek(), vertexConsumers.getBuffer(BlockRenderLayers.getEntityBlockLayer(state)), blockStateModel, f, g, h, light, overlay
             );
         }
     }

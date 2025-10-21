@@ -18,9 +18,9 @@ import net.minecraft.world.debug.gizmo.TextGizmo;
 @Environment(EnvType.CLIENT)
 public class NeighborUpdateDebugRenderer implements DebugRenderer.Renderer {
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         int i = DebugSubscriptionTypes.NEIGHBOR_UPDATES.getExpiry();
-        double e = 1.0 / (i * 2);
+        double d = 1.0 / (i * 2);
         Map<BlockPos, NeighborUpdateDebugRenderer.Update> map = new HashMap<>();
         store.forEachEvent(DebugSubscriptionTypes.NEIGHBOR_UPDATES, (blockPos, ix, j) -> {
             long l = j - ix;
@@ -31,7 +31,7 @@ public class NeighborUpdateDebugRenderer implements DebugRenderer.Renderer {
         for (Entry<BlockPos, NeighborUpdateDebugRenderer.Update> entry : map.entrySet()) {
             BlockPos blockPos = entry.getKey();
             NeighborUpdateDebugRenderer.Update update = entry.getValue();
-            Box box = new Box(blockPos).expand(0.002).contract(e * update.age);
+            Box box = new Box(blockPos).expand(0.002).contract(d * update.age);
             GizmoDrawing.box(box, DrawStyle.stroked(-1));
         }
 

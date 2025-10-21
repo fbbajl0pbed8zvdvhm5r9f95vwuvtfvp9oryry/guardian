@@ -27,6 +27,7 @@ import net.minecraft.util.thread.TaskQueue;
 import org.slf4j.Logger;
 
 public class StorageIoWorker implements NbtScannable, AutoCloseable {
+    public static final Supplier<NbtCompound> NULL_NBT_SUPPLIER = () -> null;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final AtomicBoolean closed = new AtomicBoolean();
     private final PrioritizedConsecutiveExecutor executor;
@@ -123,7 +124,7 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
         return nbt.getInt("DataVersion", 0) < 4295 ? true : nbt.getCompound("blending_data").isPresent();
     }
 
-    public CompletableFuture<Void> setResult(ChunkPos pos, @Nullable NbtCompound nbt) {
+    public CompletableFuture<Void> setResult(ChunkPos pos, NbtCompound nbt) {
         return this.setResult(pos, () -> nbt);
     }
 

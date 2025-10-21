@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
@@ -81,7 +81,7 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntityRenderSt
                 model,
                 wolfEntityRenderState,
                 matrices,
-                RenderLayer.createArmorTranslucent(identifier),
+                RenderLayers.armorTranslucent(identifier),
                 light,
                 OverlayTexture.DEFAULT_UV,
                 wolfEntityRenderState.outlineColor,

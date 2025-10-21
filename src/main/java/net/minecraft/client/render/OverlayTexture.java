@@ -1,10 +1,8 @@
 package net.minecraft.client.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.math.ColorHelper;
@@ -17,7 +15,6 @@ public class OverlayTexture implements AutoCloseable {
     public static final int field_32955 = 10;
     public static final int DEFAULT_UV = packUv(0, 10);
     private final NativeImageBackedTexture texture = new NativeImageBackedTexture("Entity Color Overlay", 16, 16, false);
-    private final GpuSampler field_63615;
 
     public OverlayTexture() {
         NativeImage nativeImage = this.texture.getImage();
@@ -34,16 +31,11 @@ public class OverlayTexture implements AutoCloseable {
         }
 
         this.texture.upload();
-        this.field_63615 = RenderSystem.getSamplerCache().get(FilterMode.LINEAR);
     }
 
     @Override
     public void close() {
         this.texture.close();
-    }
-
-    public void setupOverlayColor() {
-        RenderSystem.setupOverlayColor(this.texture.getGlTextureView(), this.field_63615);
     }
 
     public static int getU(float whiteOverlayProgress) {
@@ -62,8 +54,8 @@ public class OverlayTexture implements AutoCloseable {
         return packUv(getU(whiteOverlayProgress), getV(hurt));
     }
 
-    public void teardownOverlayColor() {
-        RenderSystem.teardownOverlayColor();
+    public GpuTextureView getTextureView() {
+        return this.texture.getGlTextureView();
     }
 }
 

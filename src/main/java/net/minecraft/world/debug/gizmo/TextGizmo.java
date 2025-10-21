@@ -6,10 +6,10 @@ import net.minecraft.util.math.Vec3d;
 
 public record TextGizmo(Vec3d pos, String text, TextGizmo.Style style) implements Gizmo {
     @Override
-    public void draw(GizmoDrawer consumer, float f) {
+    public void draw(GizmoDrawer consumer, float opacity) {
         TextGizmo.Style style;
-        if (f < 1.0F) {
-            style = new TextGizmo.Style(ColorHelper.scaleAlpha(this.style.color, f), this.style.scale, this.style.adjustLeft);
+        if (opacity < 1.0F) {
+            style = new TextGizmo.Style(ColorHelper.scaleAlpha(this.style.color, opacity), this.style.scale, this.style.adjustLeft);
         } else {
             style = this.style;
         }

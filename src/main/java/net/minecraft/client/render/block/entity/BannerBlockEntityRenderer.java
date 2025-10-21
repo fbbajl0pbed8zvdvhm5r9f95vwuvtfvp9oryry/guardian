@@ -10,7 +10,7 @@ import net.minecraft.block.WallBannerBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.model.BannerBlockModel;
 import net.minecraft.client.render.block.entity.model.BannerFlagBlockModel;
@@ -151,7 +151,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             model,
             Unit.INSTANCE,
             matrices,
-            spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid),
+            spriteIdentifier.getRenderLayer(RenderLayers::entitySolid),
             light,
             overlay,
             -1,
@@ -183,7 +183,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             model,
             state,
             matrices,
-            spriteId.getRenderLayer(RenderLayer::getEntitySolid),
+            spriteId.getRenderLayer(RenderLayers::entitySolid),
             light,
             overlay,
             -1,
@@ -192,9 +192,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             crumblingOverlayCommand
         );
         if (bl) {
-            queue.submitModel(
-                model, state, matrices, RenderLayer.getEntityGlint(), light, overlay, -1, materials.getSprite(spriteId), 0, crumblingOverlayCommand
-            );
+            queue.submitModel(model, state, matrices, RenderLayers.entityGlint(), light, overlay, -1, materials.getSprite(spriteId), 0, crumblingOverlayCommand);
         }
 
         renderLayer(
@@ -236,7 +234,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             model,
             state,
             matrices,
-            spriteId.getRenderLayer(RenderLayer::getEntityNoOutline),
+            spriteId.getRenderLayer(RenderLayers::entityNoOutline),
             light,
             overlay,
             i,

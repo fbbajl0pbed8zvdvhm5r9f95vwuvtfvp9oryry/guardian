@@ -256,6 +256,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     protected ItemStack activeItemStack = ItemStack.EMPTY;
     protected int itemUseTimeLeft;
     protected int glidingTicks;
+    private long lastKineticAttackTime = -2147483648L;
     private BlockPos lastBlockPos;
     private Optional<BlockPos> climbingPos = Optional.empty();
     @Nullable
@@ -1802,10 +1803,10 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     public Map<Enchantment, Set<EnchantmentLocationBasedEffect>> getLocationBasedEnchantmentEffects(EquipmentSlot slot) {
-        return this.locationBasedEnchantmentEffects.computeIfAbsent(slot, equipmentSlot -> new Reference2ObjectArrayMap<>());
+        return this.locationBasedEnchantmentEffects.computeIfAbsent(slot, slotx -> new Reference2ObjectArrayMap<>());
     }
 
-    public void onAttack() {
+    public void useAttackEnchantmentEffects() {
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             EnchantmentHelper.onAttack(serverWorld, this);
         }
@@ -2121,6 +2122,9 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     @Override
     public void handleStatus(byte status) {
         switch (status) {
+            case 2:
+                this.lastKineticAttackTime = this.getEntityWorld().getTime();
+                break;
             case 3:
                 SoundEvent soundEvent = this.getDeathSound();
                 if (soundEvent != null) {
@@ -2185,6 +2189,10 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             default:
                 super.handleStatus(status);
         }
+    }
+
+    public float getTimeSinceLastKineticAttack(float tickProgress) {
+        return this.lastKineticAttackTime < 0L ? 0.0F : (float)(this.getEntityWorld().getTime() - this.lastKineticAttackTime) + tickProgress;
     }
 
     public void addDeathParticles() {
@@ -2862,11 +2870,13 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.elytraFlightController.update();
     }
 
-    public boolean isInPiercingCooldown(Entity target, int i) {
+    public boolean isInPiercingCooldown(Entity target, int cooldownTicks) {
         if (this.piercingCooldowns == null) {
             return false;
         } else {
-            return this.piercingCooldowns.containsKey(target) ? this.getEntityWorld().getTime() - this.piercingCooldowns.getLong(target) < i : false;
+            return this.piercingCooldowns.containsKey(target)
+                ? this.getEntityWorld().getTime() - this.piercingCooldowns.getLong(target) < cooldownTicks
+                : false;
         }
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.enchantment.effect.AllOfEnchantmentEffects;
 import net.minecraft.enchantment.effect.AttributeEnchantmentEffect;
 import net.minecraft.enchantment.effect.DamageImmunityEnchantmentEffect;
 import net.minecraft.enchantment.effect.EnchantmentEffectTarget;
+import net.minecraft.enchantment.effect.entity.ApplyExhaustionEnchantmentEffect;
 import net.minecraft.enchantment.effect.entity.ApplyImpulseEnchantmentEffect;
 import net.minecraft.enchantment.effect.entity.ApplyMobEffectEnchantmentEffect;
 import net.minecraft.enchantment.effect.entity.ChangeItemDamageEnchantmentEffect;
@@ -1042,9 +1043,7 @@ public class Enchantments {
                 .addEffect(
                     EnchantmentEffectComponentTypes.POST_PIERCING_ATTACK,
                     AllOfEnchantmentEffects.allOf(
-                        new ChangeItemDamageEnchantmentEffect(
-                            new EnchantmentLevelBasedValue.Exponent(EnchantmentLevelBasedValue.constant(2.0F), EnchantmentLevelBasedValue.linear(3.0F, 2.0F))
-                        ),
+                        new ApplyExhaustionEnchantmentEffect(EnchantmentLevelBasedValue.linear(12.0F, 4.0F)),
                         new ApplyImpulseEnchantmentEffect(new Vec3d(0.0, 0.0, 1.0), new Vec3d(1.0, 0.0, 1.0), EnchantmentLevelBasedValue.linear(0.458F)),
                         new PlaySoundEnchantmentEffect(
                             List.of(SoundEvents.ITEM_SPEAR_LUNGE_1, SoundEvents.ITEM_SPEAR_LUNGE_2, SoundEvents.ITEM_SPEAR_LUNGE_3),

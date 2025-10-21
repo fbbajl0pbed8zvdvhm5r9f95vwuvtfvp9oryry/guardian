@@ -30,21 +30,21 @@ public class EntityHitboxDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         if (this.client.world != null) {
             for (Entity entity : this.client.world.getEntities()) {
                 if (!entity.isInvisible()
                     && frustum.isVisible(entity.getBoundingBox())
                     && (entity != this.client.getCameraEntity() || this.client.options.getPerspective() != Perspective.FIRST_PERSON)) {
-                    this.drawHitbox(entity, tickDelta, false);
+                    this.drawHitbox(entity, tickProgress, false);
                     if (SharedConstants.SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES) {
                         Entity entity2 = this.getLocalServerEntity(entity);
                         if (entity2 != null) {
-                            this.drawHitbox(entity, tickDelta, true);
+                            this.drawHitbox(entity, tickProgress, true);
                         } else {
                             GizmoDrawing.text(
                                 "Missing Server Entity",
-                                entity.getLerpedPos(tickDelta).add(0.0, entity.getBoundingBox().getLengthY() + 1.5, 0.0),
+                                entity.getLerpedPos(tickProgress).add(0.0, entity.getBoundingBox().getLengthY() + 1.5, 0.0),
                                 TextGizmo.Style.left(-65536)
                             );
                         }
@@ -67,9 +67,9 @@ public class EntityHitboxDebugRenderer implements DebugRenderer.Renderer {
         return null;
     }
 
-    private void drawHitbox(Entity entity, float tickDelta, boolean inLocalServer) {
+    private void drawHitbox(Entity entity, float tickProgress, boolean inLocalServer) {
         Vec3d vec3d = entity.getEntityPos();
-        Vec3d vec3d2 = entity.getLerpedPos(tickDelta);
+        Vec3d vec3d2 = entity.getLerpedPos(tickProgress);
         Vec3d vec3d3 = vec3d2.subtract(vec3d);
         int i = inLocalServer ? -16711936 : -1;
         GizmoDrawing.box(entity.getBoundingBox().offset(vec3d3), DrawStyle.stroked(i));
@@ -96,14 +96,14 @@ public class EntityHitboxDebugRenderer implements DebugRenderer.Renderer {
         if (entity instanceof EnderDragonEntity enderDragonEntity) {
             for (EnderDragonPart enderDragonPart : enderDragonEntity.getBodyParts()) {
                 Vec3d vec3d5 = enderDragonPart.getEntityPos();
-                Vec3d vec3d6 = enderDragonPart.getLerpedPos(tickDelta);
+                Vec3d vec3d6 = enderDragonPart.getLerpedPos(tickProgress);
                 Vec3d vec3d7 = vec3d6.subtract(vec3d5);
                 GizmoDrawing.box(enderDragonPart.getBoundingBox().offset(vec3d7), DrawStyle.stroked(ColorHelper.fromFloats(1.0F, 0.25F, 1.0F, 0.0F)));
             }
         }
 
         Vec3d vec3d8 = vec3d2.add(0.0, entity.getStandingEyeHeight(), 0.0);
-        Vec3d vec3d9 = entity.getRotationVec(tickDelta);
+        Vec3d vec3d9 = entity.getRotationVec(tickProgress);
         GizmoDrawing.arrow(vec3d8, vec3d8.add(vec3d9.multiply(2.0)), -16776961);
         if (inLocalServer) {
             Vec3d vec3d10 = entity.getVelocity();

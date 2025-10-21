@@ -29,9 +29,9 @@ public class HeightmapDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         WorldAccess worldAccess = this.client.world;
-        BlockPos blockPos = BlockPos.ofFloored(d, 0.0, cameraY);
+        BlockPos blockPos = BlockPos.ofFloored(cameraX, 0.0, cameraZ);
 
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {

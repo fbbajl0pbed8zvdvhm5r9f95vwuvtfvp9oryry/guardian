@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
@@ -37,7 +37,7 @@ public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntityRenderS
                         entityModel,
                         sheepEntityRenderState,
                         matrixStack,
-                        RenderLayer.getOutline(TEXTURE),
+                        RenderLayers.outlineNoCull(TEXTURE),
                         i,
                         LivingEntityRenderer.getOverlay(sheepEntityRenderState, 0.0F),
                         -16777216,

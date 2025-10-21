@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.block.entity.state.EndGatewayBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -87,7 +88,7 @@ public class EndGatewayBlockEntityRenderer extends AbstractEndPortalBlockEntityR
 
     @Override
     protected RenderLayer getLayer() {
-        return RenderLayer.getEndGateway();
+        return RenderLayers.endGateway();
     }
 
     @Override

@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Locale;
 import net.minecraft.command.argument.Vec2ArgumentType;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -58,13 +59,13 @@ public class WorldBorderCommand {
                                     )
                                 )
                                 .then(
-                                    CommandManager.argument("time", IntegerArgumentType.integer(0))
+                                    CommandManager.argument("ticks", IntegerArgumentType.integer(0))
                                         .executes(
                                             context -> executeSet(
                                                 context.getSource(),
                                                 context.getSource().getWorld().getWorldBorder().getSize() + DoubleArgumentType.getDouble(context, "distance"),
                                                 context.getSource().getWorld().getWorldBorder().getSizeLerpTime()
-                                                    + IntegerArgumentType.getInteger(context, "time") * 1000L
+                                                    + IntegerArgumentType.getInteger(context, "ticks")
                                             )
                                         )
                                 )
@@ -76,12 +77,12 @@ public class WorldBorderCommand {
                             CommandManager.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
                                 .executes(context -> executeSet(context.getSource(), DoubleArgumentType.getDouble(context, "distance"), 0L))
                                 .then(
-                                    CommandManager.argument("time", IntegerArgumentType.integer(0))
+                                    CommandManager.argument("ticks", IntegerArgumentType.integer(0))
                                         .executes(
                                             context -> executeSet(
                                                 context.getSource(),
                                                 DoubleArgumentType.getDouble(context, "distance"),
-                                                IntegerArgumentType.getInteger(context, "time") * 1000L
+                                                IntegerArgumentType.getInteger(context, "ticks")
                                             )
                                         )
                                 )
@@ -201,7 +202,8 @@ public class WorldBorderCommand {
     }
 
     private static int executeSet(ServerCommandSource source, double distance, long time) throws CommandSyntaxException {
-        WorldBorder worldBorder = source.getWorld().getWorldBorder();
+        ServerWorld serverWorld = source.getWorld();
+        WorldBorder worldBorder = serverWorld.getWorldBorder();
         double d = worldBorder.getSize();
         if (d == distance) {
             throw SET_FAILED_NO_CHANGE_EXCEPTION.create();
@@ -216,14 +218,14 @@ public class WorldBorderCommand {
         }
 
         if (time > 0L) {
-            worldBorder.interpolateSize(d, distance, time);
+            worldBorder.interpolateSize(d, distance, time, serverWorld.getTime());
             if (distance > d) {
                 source.sendFeedback(
-                    () -> Text.translatable("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", distance), Long.toString(time / 1000L)), true
+                    () -> Text.translatable("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", distance), Long.toString(time / 20L)), true
                 );
             } else {
                 source.sendFeedback(
-                    () -> Text.translatable("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", distance), Long.toString(time / 1000L)), true
+                    () -> Text.translatable("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", distance), Long.toString(time / 20L)), true
                 );
             }
         } else {

@@ -2,8 +2,7 @@ package net.minecraft.client.resource;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.util.Calendar;
-import java.util.Date;
+import java.time.MonthDay;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
@@ -17,6 +16,7 @@ import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
+import net.minecraft.util.Holidays;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
@@ -58,13 +58,12 @@ public class SplashTextResourceSupplier extends SinglePreparationResourceReloade
 
     @Nullable
     public SplashTextRenderer get() {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(new Date());
-        if (calendar.get(2) + 1 == 12 && calendar.get(5) == 24) {
+        MonthDay monthDay = Holidays.now();
+        if (monthDay.equals(Holidays.CHRISTMAS_EVE)) {
             return SplashTextRenderer.MERRY_X_MAS;
-        } else if (calendar.get(2) + 1 == 1 && calendar.get(5) == 1) {
+        } else if (monthDay.equals(Holidays.NEW_YEARS_DAY)) {
             return SplashTextRenderer.HAPPY_NEW_YEAR;
-        } else if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31) {
+        } else if (monthDay.equals(Holidays.HALLOWEEN)) {
             return SplashTextRenderer.OOOOO_O_O_OOOOO__SPOOKY;
         } else if (this.splashTexts.isEmpty()) {
             return null;

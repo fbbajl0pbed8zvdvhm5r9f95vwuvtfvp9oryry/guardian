@@ -4,8 +4,8 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.UUID;
@@ -16,6 +16,7 @@ import net.minecraft.network.message.SignedMessage;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Util;
 import net.minecraft.util.dynamic.Codecs;
 
 /**
@@ -80,7 +81,7 @@ public interface ReceivedMessage extends ChatLogEntry {
                 )
                 .apply(instance, ReceivedMessage.ChatMessage::new)
         );
-        private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
+        private static final DateTimeFormatter DATE_TIME_FORMATTER = Util.getDefaultLocaleFormatter(FormatStyle.SHORT);
 
         @Override
         public Text getContent() {
@@ -113,8 +114,8 @@ public interface ReceivedMessage extends ChatLogEntry {
          * {@return the formatted timestamp text of this message}
          */
         private Text getFormattedTimestamp() {
-            LocalDateTime localDateTime = LocalDateTime.ofInstant(this.message.getTimestamp(), ZoneOffset.systemDefault());
-            return Text.literal(localDateTime.format(DATE_TIME_FORMATTER)).formatted(Formatting.ITALIC, Formatting.GRAY);
+            ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(this.message.getTimestamp(), ZoneId.systemDefault());
+            return Text.literal(zonedDateTime.format(DATE_TIME_FORMATTER)).formatted(Formatting.ITALIC, Formatting.GRAY);
         }
 
         @Override

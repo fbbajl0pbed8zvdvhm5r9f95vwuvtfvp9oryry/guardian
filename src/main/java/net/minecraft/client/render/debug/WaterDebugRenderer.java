@@ -25,16 +25,16 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         BlockPos blockPos = this.client.player.getBlockPos();
         WorldView worldView = this.client.player.getEntityWorld();
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             FluidState fluidState = worldView.getFluidState(blockPos2);
             if (fluidState.isIn(FluidTags.WATER)) {
-                double e = blockPos2.getY() + fluidState.getHeight(worldView, blockPos2);
+                double d = blockPos2.getY() + fluidState.getHeight(worldView, blockPos2);
                 GizmoDrawing.box(
-                    new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, e, blockPos2.getZ() + 0.99F),
+                    new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F),
                     DrawStyle.filled(ColorHelper.fromFloats(0.15F, 0.0F, 1.0F, 0.0F))
                 );
             }

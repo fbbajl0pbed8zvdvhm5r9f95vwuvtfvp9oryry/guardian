@@ -9,7 +9,7 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Arm;
@@ -100,7 +100,7 @@ public class PlayerEntityModel extends BipedEntityModel<PlayerEntityRenderState>
     private final boolean thinArms;
 
     public PlayerEntityModel(ModelPart root, boolean thinArms) {
-        super(root, RenderLayer::getEntityTranslucent);
+        super(root, RenderLayers::entityTranslucent);
         this.thinArms = thinArms;
         this.leftSleeve = this.leftArm.getChild("left_sleeve");
         this.rightSleeve = this.rightArm.getChild("right_sleeve");

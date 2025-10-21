@@ -11,7 +11,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
-import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.BlockRenderLayers;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.item.tint.TintSource;
 import net.minecraft.client.render.item.tint.TintSourceTypes;
@@ -96,7 +96,7 @@ public class BasicItemModel implements ItemModel {
         }
 
         layerRenderState.setVertices(this.vector);
-        layerRenderState.setRenderLayer(RenderLayers.getItemLayer(stack));
+        layerRenderState.setRenderLayer(BlockRenderLayers.getItemLayer(stack));
         this.settings.addSettings(layerRenderState, displayContext);
         layerRenderState.getQuads().addAll(this.quads);
         if (this.animated) {

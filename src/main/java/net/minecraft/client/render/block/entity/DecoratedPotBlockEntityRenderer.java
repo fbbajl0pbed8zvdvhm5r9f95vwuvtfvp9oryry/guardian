@@ -18,6 +18,7 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.state.DecoratedPotBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
@@ -183,7 +184,7 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
     }
 
     public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, Sherds sherds, int i) {
-        RenderLayer renderLayer = TexturedRenderLayers.DECORATED_POT_BASE.getRenderLayer(RenderLayer::getEntitySolid);
+        RenderLayer renderLayer = TexturedRenderLayers.DECORATED_POT_BASE.getRenderLayer(RenderLayers::entitySolid);
         Sprite sprite = this.materials.getSprite(TexturedRenderLayers.DECORATED_POT_BASE);
         queue.submitModelPart(this.neck, matrices, renderLayer, light, overlay, sprite, false, false, -1, null, i);
         queue.submitModelPart(this.top, matrices, renderLayer, light, overlay, sprite, false, false, -1, null, i);
@@ -192,7 +193,7 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         queue.submitModelPart(
             this.front,
             matrices,
-            spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid),
+            spriteIdentifier.getRenderLayer(RenderLayers::entitySolid),
             light,
             overlay,
             this.materials.getSprite(spriteIdentifier),
@@ -206,7 +207,7 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         queue.submitModelPart(
             this.back,
             matrices,
-            spriteIdentifier2.getRenderLayer(RenderLayer::getEntitySolid),
+            spriteIdentifier2.getRenderLayer(RenderLayers::entitySolid),
             light,
             overlay,
             this.materials.getSprite(spriteIdentifier2),
@@ -220,7 +221,7 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         queue.submitModelPart(
             this.left,
             matrices,
-            spriteIdentifier3.getRenderLayer(RenderLayer::getEntitySolid),
+            spriteIdentifier3.getRenderLayer(RenderLayers::entitySolid),
             light,
             overlay,
             this.materials.getSprite(spriteIdentifier3),
@@ -234,7 +235,7 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         queue.submitModelPart(
             this.right,
             matrices,
-            spriteIdentifier4.getRenderLayer(RenderLayer::getEntitySolid),
+            spriteIdentifier4.getRenderLayer(RenderLayers::entitySolid),
             light,
             overlay,
             this.materials.getSprite(spriteIdentifier4),

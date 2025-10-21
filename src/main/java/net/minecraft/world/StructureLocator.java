@@ -15,6 +15,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.scanner.NbtScanQuery;
 import net.minecraft.nbt.scanner.SelectiveNbtCollector;
@@ -22,6 +23,7 @@ import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.world.ServerChunkLoadingManager;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.util.Identifier;
@@ -137,12 +139,12 @@ public class StructureLocator {
         if (!(selectiveNbtCollector.getRoot() instanceof NbtCompound nbtCompound)) {
             return null;
         } else {
-            int i = VersionedChunkStorage.getDataVersion(nbtCompound);
+            int i = NbtHelper.getDataVersion(nbtCompound);
             if (i <= 1493) {
                 return StructurePresence.CHUNK_LOAD_NEEDED;
             }
 
-            VersionedChunkStorage.saveContextToNbt(nbtCompound, this.worldKey, this.chunkGenerator.getCodecKey());
+            VersionedChunkStorage.saveContextToNbt(nbtCompound, ServerChunkLoadingManager.getContextNbt(this.worldKey, this.chunkGenerator.getCodecKey()));
 
             NbtCompound nbtCompound2;
             try {

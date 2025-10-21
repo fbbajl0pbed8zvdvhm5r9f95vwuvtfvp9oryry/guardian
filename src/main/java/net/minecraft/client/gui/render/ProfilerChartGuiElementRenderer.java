@@ -3,7 +3,7 @@ package net.minecraft.client.gui.render;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.render.state.special.ProfilerChartGuiElementRenderState;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -31,7 +31,7 @@ public class ProfilerChartGuiElementRenderer extends SpecialGuiElementRenderer<P
 
         for (ProfilerTiming profilerTiming : profilerChartGuiElementRenderState.chartData()) {
             int i = MathHelper.floor(profilerTiming.parentSectionUsagePercentage / 4.0) + 1;
-            VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(RenderLayer.getDebugTriangleFan());
+            VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(RenderLayers.debugTriangleFan());
             int j = ColorHelper.fullAlpha(profilerTiming.getColor());
             int k = ColorHelper.mix(j, Colors.GRAY);
             vertexConsumer.vertex(matrix4f, 0.0F, 0.0F, 0.0F).color(j);
@@ -43,7 +43,7 @@ public class ProfilerChartGuiElementRenderer extends SpecialGuiElementRenderer<P
                 vertexConsumer.vertex(matrix4f, g, h, 0.0F).color(j);
             }
 
-            vertexConsumer = this.vertexConsumers.getBuffer(RenderLayer.getDebugQuads());
+            vertexConsumer = this.vertexConsumers.getBuffer(RenderLayers.debugQuads());
 
             for (int m = i; m > 0; m--) {
                 float n = (float)((d + profilerTiming.parentSectionUsagePercentage * m / i) * (float) (Math.PI * 2) / 100.0);

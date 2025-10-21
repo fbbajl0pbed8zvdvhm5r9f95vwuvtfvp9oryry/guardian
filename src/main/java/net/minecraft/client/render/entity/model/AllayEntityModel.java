@@ -9,7 +9,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.entity.state.AllayEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Arm;
@@ -29,7 +29,7 @@ public class AllayEntityModel extends EntityModel<AllayEntityRenderState> implem
     private static final float field_39001 = (float) (-Math.PI / 3);
 
     public AllayEntityModel(ModelPart modelPart) {
-        super(modelPart.getChild(EntityModelPartNames.ROOT), RenderLayer::getEntityTranslucent);
+        super(modelPart.getChild(EntityModelPartNames.ROOT), RenderLayers::entityTranslucent);
     }
 
     public static TexturedModelData getTexturedModelData() {

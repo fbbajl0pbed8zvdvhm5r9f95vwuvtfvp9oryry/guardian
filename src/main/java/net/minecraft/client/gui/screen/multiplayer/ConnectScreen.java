@@ -27,6 +27,7 @@ import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
+import net.minecraft.network.NetworkingBackend;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.network.state.LoginStates;
 import net.minecraft.screen.ScreenTexts;
@@ -133,7 +134,9 @@ public class ConnectScreen extends Screen {
 
                         clientConnection = new ClientConnection(NetworkSide.CLIENTBOUND);
                         clientConnection.resetPacketSizeLog(client.getDebugHud().getPacketSizeLog());
-                        ConnectScreen.this.future = ClientConnection.connect(inetSocketAddress, client.options.shouldUseNativeTransport(), clientConnection);
+                        ConnectScreen.this.future = ClientConnection.connect(
+                            inetSocketAddress, NetworkingBackend.remote(client.options.shouldUseNativeTransport()), clientConnection
+                        );
                     }
 
                     ConnectScreen.this.future.syncUninterruptibly();

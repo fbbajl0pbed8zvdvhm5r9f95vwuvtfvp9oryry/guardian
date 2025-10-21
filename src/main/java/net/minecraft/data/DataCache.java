@@ -14,7 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.HashMap;
@@ -106,7 +106,7 @@ public class DataCache {
         this.cachedDatas.forEach((providerName, cachedData) -> {
             if (this.dataWriters.contains(providerName)) {
                 Path path = this.getPath(providerName);
-                cachedData.write(this.root, path, DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(LocalDateTime.now()) + "\t" + providerName);
+                cachedData.write(this.root, path, DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(ZonedDateTime.now()) + "\t" + providerName);
             }
 
             set.addAll(cachedData.data().keySet());

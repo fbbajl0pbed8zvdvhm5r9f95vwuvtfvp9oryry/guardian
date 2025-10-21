@@ -2,7 +2,7 @@ package net.minecraft.client.realms.dto;
 
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
-import java.util.Date;
+import java.time.Instant;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -12,7 +12,7 @@ import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public record PendingInvite(String invitationId, String worldName, String worldOwnerName, UUID worldOwnerUuid, Date date) {
+public record PendingInvite(String invitationId, String worldName, String worldOwnerName, UUID worldOwnerUuid, Instant date) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     @Nullable
@@ -23,7 +23,7 @@ public record PendingInvite(String invitationId, String worldName, String worldO
                 JsonUtils.getNullableStringOr("worldName", json, ""),
                 JsonUtils.getNullableStringOr("worldOwnerName", json, ""),
                 JsonUtils.getUuidOr("worldOwnerUuid", json, Util.NIL_UUID),
-                JsonUtils.getDateOr("date", json)
+                JsonUtils.getInstantOr("date", json)
             );
         } catch (Exception exception) {
             LOGGER.error("Could not parse PendingInvite", exception);

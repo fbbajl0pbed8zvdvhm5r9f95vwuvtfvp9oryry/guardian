@@ -13,7 +13,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
@@ -106,7 +106,7 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
 
     public static Model.SinglePartModel createSignModel(LoadedEntityModels models, WoodType type, boolean standing) {
         EntityModelLayer entityModelLayer = standing ? EntityModelLayers.createStandingSign(type) : EntityModelLayers.createWallSign(type);
-        return new Model.SinglePartModel(models.getModelPart(entityModelLayer), RenderLayer::getEntityCutoutNoCull);
+        return new Model.SinglePartModel(models.getModelPart(entityModelLayer), RenderLayers::entityCutoutNoCull);
     }
 
     public static TexturedModelData getTexturedModelData(boolean standing) {

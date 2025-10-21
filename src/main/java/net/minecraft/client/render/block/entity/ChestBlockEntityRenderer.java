@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import java.util.Calendar;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,6 +16,7 @@ import net.minecraft.block.entity.TrappedChestBlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.model.ChestBlockModel;
 import net.minecraft.client.render.block.entity.state.ChestBlockEntityRenderState;
@@ -28,6 +28,7 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Holidays;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
@@ -49,8 +50,7 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
     }
 
     public static boolean isAroundChristmas() {
-        Calendar calendar = Calendar.getInstance();
-        return calendar.get(2) + 1 == 12 && calendar.get(5) >= 24 && calendar.get(5) <= 26;
+        return Holidays.isAroundChristmas();
     }
 
     public ChestBlockEntityRenderState createRenderState() {
@@ -98,7 +98,7 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
         f = 1.0F - f;
         f = 1.0F - f * f * f;
         SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getChestTextureId(chestBlockEntityRenderState.variant, chestBlockEntityRenderState.chestType);
-        RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutout);
+        RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayers::entityCutout);
         Sprite sprite = this.materials.getSprite(spriteIdentifier);
         if (chestBlockEntityRenderState.chestType != ChestType.SINGLE) {
             if (chestBlockEntityRenderState.chestType == ChestType.LEFT) {

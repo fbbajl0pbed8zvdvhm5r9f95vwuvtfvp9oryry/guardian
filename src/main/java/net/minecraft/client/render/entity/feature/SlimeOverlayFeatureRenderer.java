@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.SlimeEntityRenderer;
@@ -33,7 +33,7 @@ public class SlimeOverlayFeatureRenderer extends FeatureRenderer<SlimeEntityRend
                         this.model,
                         slimeEntityRenderState,
                         matrixStack,
-                        RenderLayer.getOutline(SlimeEntityRenderer.TEXTURE),
+                        RenderLayers.outlineNoCull(SlimeEntityRenderer.TEXTURE),
                         i,
                         j,
                         -1,
@@ -47,7 +47,7 @@ public class SlimeOverlayFeatureRenderer extends FeatureRenderer<SlimeEntityRend
                         this.model,
                         slimeEntityRenderState,
                         matrixStack,
-                        RenderLayer.getEntityTranslucent(SlimeEntityRenderer.TEXTURE),
+                        RenderLayers.entityTranslucent(SlimeEntityRenderer.TEXTURE),
                         i,
                         j,
                         -1,

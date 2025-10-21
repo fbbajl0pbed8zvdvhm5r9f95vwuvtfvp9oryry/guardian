@@ -67,7 +67,7 @@ public class DimensionTypeRegistrar {
                     .with(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS_GAMEPLAY, true)
                     .with(EnvironmentAttributes.WATER_EVAPORATES_GAMEPLAY, true)
                     .with(EnvironmentAttributes.FAST_LAVA_GAMEPLAY, true)
-                    .with(EnvironmentAttributes.PIGLINS_ZOMBIFY_GAMEPLAY, true)
+                    .with(EnvironmentAttributes.PIGLINS_ZOMBIFY_GAMEPLAY, false)
                     .with(EnvironmentAttributes.CAN_START_RAID_GAMEPLAY, false)
                     .with(EnvironmentAttributes.SNOW_GOLEM_MELTS_GAMEPLAY, true)
                     .build()

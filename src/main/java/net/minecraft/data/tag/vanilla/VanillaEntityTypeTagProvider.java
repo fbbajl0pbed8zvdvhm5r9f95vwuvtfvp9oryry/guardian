@@ -245,7 +245,9 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
             .add(EntityType.SQUID)
             .add(EntityType.GLOW_SQUID)
             .add(EntityType.TADPOLE)
-            .add(EntityType.CREAKING);
+            .add(EntityType.CREAKING)
+            .add(EntityType.NAUTILUS)
+            .add(EntityType.ZOMBIE_NAUTILUS);
         this.builder(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT).add(EntityType.COPPER_GOLEM);
         this.builder(EntityTypeTags.CANDIDATE_FOR_IRON_GOLEM_GIFT).add(EntityType.VILLAGER).addTag(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT);
         this.builder(EntityTypeTags.NAUTILUS_HOSTILES).add(EntityType.PUFFERFISH);

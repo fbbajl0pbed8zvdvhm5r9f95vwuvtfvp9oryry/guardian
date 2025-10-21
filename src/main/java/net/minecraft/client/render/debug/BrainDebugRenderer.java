@@ -57,7 +57,7 @@ public class BrainDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         this.draw(store);
         if (!this.client.player.isSpectator()) {
             this.updateTargetedEntity();

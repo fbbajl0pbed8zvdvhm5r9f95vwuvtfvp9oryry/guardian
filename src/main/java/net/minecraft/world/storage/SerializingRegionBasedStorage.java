@@ -44,7 +44,7 @@ import org.slf4j.Logger;
 public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final String SECTIONS_KEY = "Sections";
-    private final ChunkPosKeyedStorage storageAccess;
+    private final VersionedChunkStorage storageAccess;
     private final Long2ObjectMap<Optional<R>> loadedElements = new Long2ObjectOpenHashMap<>();
     private final LongLinkedOpenHashSet unsavedElements = new LongLinkedOpenHashSet();
     private final Codec<P> codec;
@@ -59,7 +59,7 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
     private final Object lock = new Object();
 
     public SerializingRegionBasedStorage(
-        ChunkPosKeyedStorage storageAccess,
+        VersionedChunkStorage storageAccess,
         Codec<P> codec,
         Function<R, P> serializer,
         BiFunction<P, Runnable, R> deserializer,
@@ -191,7 +191,7 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
     private CompletableFuture<Optional<SerializingRegionBasedStorage.LoadResult<P>>> loadNbt(ChunkPos chunkPos) {
         RegistryOps<NbtElement> registryOps = this.registryManager.getOps(NbtOps.INSTANCE);
         return this.storageAccess
-            .read(chunkPos)
+            .getNbt(chunkPos)
             .thenApplyAsync(
                 chunkNbt -> chunkNbt.map(nbt -> SerializingRegionBasedStorage.LoadResult.fromNbt(this.codec, registryOps, nbt, this.storageAccess, this.world)),
                 Util.getMainWorkerExecutor().named("parseSection")
@@ -238,8 +238,8 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
         RegistryOps<NbtElement> registryOps = this.registryManager.getOps(NbtOps.INSTANCE);
         Dynamic<NbtElement> dynamic = this.serialize(pos, registryOps);
         NbtElement nbtElement = dynamic.getValue();
-        if (nbtElement instanceof NbtCompound) {
-            this.storageAccess.set(pos, (NbtCompound)nbtElement).exceptionally(throwable -> {
+        if (nbtElement instanceof NbtCompound nbtCompound) {
+            this.storageAccess.setNbt(pos, nbtCompound).exceptionally(throwable -> {
                 this.errorHandler.onChunkSaveFailure(throwable, this.storageAccess.getStorageKey(), pos);
                 return null;
             });
@@ -303,10 +303,10 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
 
     record LoadResult<T>(Int2ObjectMap<T> sectionsByY, boolean versionChanged) {
         public static <T> SerializingRegionBasedStorage.LoadResult<T> fromNbt(
-            Codec<T> sectionCodec, DynamicOps<NbtElement> ops, NbtElement nbt, ChunkPosKeyedStorage storage, HeightLimitView world
+            Codec<T> sectionCodec, DynamicOps<NbtElement> ops, NbtElement nbt, VersionedChunkStorage storage, HeightLimitView world
         ) {
             Dynamic<NbtElement> dynamic = new Dynamic<>(ops, nbt);
-            Dynamic<NbtElement> dynamic2 = storage.update(dynamic, 1945);
+            Dynamic<NbtElement> dynamic2 = storage.updateChunkNbt(dynamic, 1945);
             boolean bl = dynamic != dynamic2;
             OptionalDynamic<NbtElement> optionalDynamic = dynamic2.get("Sections");
             Int2ObjectMap<T> int2ObjectMap = new Int2ObjectOpenHashMap<>();

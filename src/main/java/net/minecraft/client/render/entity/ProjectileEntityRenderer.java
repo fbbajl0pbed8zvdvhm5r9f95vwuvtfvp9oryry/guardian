@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.ArrowEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -33,7 +33,7 @@ public abstract class ProjectileEntityRenderer<T extends PersistentProjectileEnt
             this.model,
             projectileEntityRenderState,
             matrixStack,
-            RenderLayer.getEntityCutout(this.getTexture(projectileEntityRenderState)),
+            RenderLayers.entityCutout(this.getTexture(projectileEntityRenderState)),
             projectileEntityRenderState.light,
             OverlayTexture.DEFAULT_UV,
             projectileEntityRenderState.outlineColor,

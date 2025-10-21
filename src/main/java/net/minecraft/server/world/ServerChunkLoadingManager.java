@@ -7,6 +7,7 @@ import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
@@ -46,6 +47,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
@@ -56,6 +58,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.ChunkBiomeDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkRenderDistanceCenterS2CPacket;
 import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ChunkFilter;
 import net.minecraft.server.network.EntityTrackerEntry;
@@ -81,6 +84,7 @@ import net.minecraft.util.thread.ThreadExecutor;
 import net.minecraft.world.ChunkLoadingManager;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.PersistentStateManager;
+import net.minecraft.world.World;
 import net.minecraft.world.chunk.AbstractChunkHolder;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkGenerationContext;
@@ -104,6 +108,7 @@ import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.storage.StorageKey;
 import net.minecraft.world.storage.VersionedChunkStorage;
+import net.minecraft.world.updater.FeatureUpdater;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
@@ -130,7 +135,6 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
     private final ThreadExecutor<Runnable> mainThreadExecutor;
     private final NoiseConfig noiseConfig;
     private final StructurePlacementCalculator structurePlacementCalculator;
-    private final Supplier<PersistentStateManager> persistentStateManagerFactory;
     private final ChunkTicketManager ticketManager;
     private final PointOfInterestStorage pointOfInterestStorage;
     final LongSet unloadedChunks = new LongOpenHashSet();
@@ -169,7 +173,9 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             new StorageKey(session.getDirectoryName(), world.getRegistryKey(), "chunk"),
             session.getWorldDirectory(world.getRegistryKey()).resolve("region"),
             dataFixer,
-            dsync
+            dsync,
+            DataFixTypes.CHUNK,
+            () -> FeatureUpdater.create(world.getRegistryKey(), persistentStateManagerFactory.get(), dataFixer)
         );
         Path path = session.getWorldDirectory(world.getRegistryKey());
         this.saveDir = path.getFileName().toString();
@@ -199,7 +205,6 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             chunkProvider, this, this.world.getDimension().hasSkyLight(), simpleConsecutiveExecutor2, this.lightScheduler
         );
         this.levelManager = new ServerChunkLoadingManager.LevelManager(ticketManager, executor, mainThreadExecutor);
-        this.persistentStateManagerFactory = persistentStateManagerFactory;
         this.ticketManager = ticketManager;
         this.pointOfInterestStorage = new PointOfInterestStorage(
             new StorageKey(session.getDirectoryName(), world.getRegistryKey(), "poi"),
@@ -452,7 +457,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
 
             this.pointOfInterestStorage.save();
             this.unloadChunks(() -> true);
-            this.completeAll();
+            this.completeAll(true).join();
         } else {
             this.chunkToNextSaveTimeMs.clear();
             long l = Util.getMeasuringTimeMs();
@@ -788,7 +793,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             this.chunksBeingSavedCount.incrementAndGet();
             SerializedChunk serializedChunk = SerializedChunk.fromChunk(this.world, chunk);
             CompletableFuture<NbtCompound> completableFuture = CompletableFuture.supplyAsync(serializedChunk::serialize, Util.getMainWorkerExecutor());
-            this.setNbt(chunkPos, completableFuture::join).handle((void_, exceptionx) -> {
+            this.set(chunkPos, completableFuture::join).handle((void_, exceptionx) -> {
                 if (exceptionx != null) {
                     this.world.getServer().onChunkSaveFailure(exceptionx, this.getStorageKey(), chunkPos);
                 }
@@ -939,7 +944,14 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
     }
 
     private NbtCompound updateChunkNbt(NbtCompound nbt) {
-        return this.updateChunkNbt(this.world.getRegistryKey(), this.persistentStateManagerFactory, nbt, this.getChunkGenerator().getCodecKey());
+        return this.updateChunkNbt(nbt, -1, getContextNbt(this.world.getRegistryKey(), this.getChunkGenerator().getCodecKey()));
+    }
+
+    public static NbtCompound getContextNbt(RegistryKey<World> dimensionKey, Optional<RegistryKey<MapCodec<? extends ChunkGenerator>>> chunkGeneratorKey) {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putString("dimension", dimensionKey.getValue().toString());
+        chunkGeneratorKey.ifPresent(generator -> nbtCompound.putString("generator", generator.getValue().toString()));
+        return nbtCompound;
     }
 
     void collectSpawningChunks(List<WorldChunk> chunks) {

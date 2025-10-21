@@ -7,7 +7,6 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
@@ -95,14 +94,6 @@ public class LightmapTextureManager implements AutoCloseable {
         this.flickerIntensity = this.flickerIntensity + (float)((Math.random() - Math.random()) * Math.random() * Math.random() * 0.1);
         this.flickerIntensity *= 0.9F;
         this.dirty = true;
-    }
-
-    public void disable() {
-        RenderSystem.setShaderTexture(2, null, null);
-    }
-
-    public void enable() {
-        RenderSystem.setShaderTexture(2, this.glTextureView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
     }
 
     private float getDarkness(LivingEntity entity, float factor, float tickProgress) {

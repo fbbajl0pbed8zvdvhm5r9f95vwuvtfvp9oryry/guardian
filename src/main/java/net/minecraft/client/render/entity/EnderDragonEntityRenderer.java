@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.EnderDragonEntityRenderState;
@@ -32,10 +33,10 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
     private static final Identifier EXPLOSION_TEXTURE = Identifier.ofVanilla("textures/entity/enderdragon/dragon_exploding.png");
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/enderdragon/dragon.png");
     private static final Identifier EYE_TEXTURE = Identifier.ofVanilla("textures/entity/enderdragon/dragon_eyes.png");
-    private static final RenderLayer DRAGON_CUTOUT = RenderLayer.getEntityCutoutNoCull(TEXTURE);
-    private static final RenderLayer DRAGON_DECAL = RenderLayer.getEntityDecal(TEXTURE);
-    private static final RenderLayer DRAGON_EYES = RenderLayer.getEyes(EYE_TEXTURE);
-    private static final RenderLayer CRYSTAL_BEAM_LAYER = RenderLayer.getEntitySmoothCutout(CRYSTAL_BEAM_TEXTURE);
+    private static final RenderLayer DRAGON_CUTOUT = RenderLayers.entityCutoutNoCull(TEXTURE);
+    private static final RenderLayer DRAGON_DECAL = RenderLayers.entityDecal(TEXTURE);
+    private static final RenderLayer DRAGON_EYES = RenderLayers.eyes(EYE_TEXTURE);
+    private static final RenderLayer CRYSTAL_BEAM_LAYER = RenderLayers.entitySmoothCutout(CRYSTAL_BEAM_TEXTURE);
     private static final float HALF_SQRT_3 = (float)(Math.sqrt(3.0) / 2.0);
     private final DragonEntityModel model;
 
@@ -67,7 +68,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
                     this.model,
                     enderDragonEntityRenderState,
                     matrixStack,
-                    RenderLayer.getEntityAlpha(EXPLOSION_TEXTURE),
+                    RenderLayers.entityAlpha(EXPLOSION_TEXTURE),
                     enderDragonEntityRenderState.light,
                     OverlayTexture.DEFAULT_UV,
                     j,
@@ -118,8 +119,8 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
             float h = enderDragonEntityRenderState.ticksSinceDeath / 200.0F;
             matrixStack.push();
             matrixStack.translate(0.0F, -1.0F, -2.0F);
-            renderDeathAnimation(matrixStack, h, orderedRenderCommandQueue, RenderLayer.getDragonRays());
-            renderDeathAnimation(matrixStack, h, orderedRenderCommandQueue, RenderLayer.getDragonRaysDepth());
+            renderDeathAnimation(matrixStack, h, orderedRenderCommandQueue, RenderLayers.dragonRays());
+            renderDeathAnimation(matrixStack, h, orderedRenderCommandQueue, RenderLayers.dragonRaysDepth());
             matrixStack.pop();
         }
 

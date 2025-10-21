@@ -11,6 +11,7 @@ import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -147,11 +148,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
     protected RenderLayer getRenderLayer(S state, boolean showBody, boolean translucent, boolean showOutline) {
         Identifier identifier = this.getTexture(state);
         if (translucent) {
-            return RenderLayer.getItemEntityTranslucentCull(identifier);
+            return RenderLayers.itemEntityTranslucentCull(identifier);
         } else if (showBody) {
             return this.model.getLayer(identifier);
         } else {
-            return showOutline ? RenderLayer.getOutline(identifier) : null;
+            return showOutline ? RenderLayers.outlineNoCull(identifier) : null;
         }
     }
 
@@ -317,6 +318,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.baby = livingEntity.isBaby();
         livingEntityRenderState.touchingWater = livingEntity.isTouchingWater();
         livingEntityRenderState.usingRiptide = livingEntity.isUsingRiptide();
+        livingEntityRenderState.field_63974 = livingEntity.getTimeSinceLastKineticAttack(f);
         livingEntityRenderState.hurt = livingEntity.hurtTime > 0 || livingEntity.deathTime > 0;
         ItemStack itemStack = livingEntity.getEquippedStack(EquipmentSlot.HEAD);
         if (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock abstractSkullBlock) {

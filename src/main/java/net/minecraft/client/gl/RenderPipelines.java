@@ -534,7 +534,7 @@ public class RenderPipelines {
     public static final RenderPipeline SECOND_BLOCK_OUTLINE = register(
         RenderPipeline.builder(RENDERTYPE_LINES_SNIPPET).withLocation("pipeline/secondary_block_outline").withDepthWrite(false).build()
     );
-    public static final RenderPipeline field_63575 = register(
+    public static final RenderPipeline DEBUG_POINTS = register(
         RenderPipeline.builder(TRANSFORMS_AND_PROJECTION_SNIPPET)
             .withLocation("pipeline/debug_points")
             .withVertexShader("core/debug_point")

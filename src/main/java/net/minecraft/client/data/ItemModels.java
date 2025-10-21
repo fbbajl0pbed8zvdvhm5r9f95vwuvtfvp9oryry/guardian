@@ -1,6 +1,8 @@
 package net.minecraft.client.data;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
@@ -26,6 +28,7 @@ import net.minecraft.client.render.item.tint.ConstantTintSource;
 import net.minecraft.client.render.item.tint.TintSource;
 import net.minecraft.component.ComponentType;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.Holidays;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 
@@ -126,9 +129,9 @@ public class ItemModels {
     }
 
     public static ItemModel.Unbaked christmasSelect(ItemModel.Unbaked regularModel, ItemModel.Unbaked christmasModel) {
-        return select(
-            LocalTimeProperty.create("MM-dd", "", Optional.empty()), christmasModel, List.of(switchCase(List.of("12-24", "12-25", "12-26"), regularModel))
-        );
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("MM-dd", Locale.ROOT);
+        List<String> list = Holidays.CHRISTMAS_PERIOD.stream().map(dateTimeFormatter::format).toList();
+        return select(LocalTimeProperty.create("MM-dd", "", Optional.empty()), christmasModel, List.of(switchCase(list, regularModel)));
     }
 }
 

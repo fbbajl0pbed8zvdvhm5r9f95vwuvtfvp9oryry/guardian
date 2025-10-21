@@ -6,7 +6,7 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.ClientPlayerLikeEntity;
 import net.minecraft.client.network.ClientPlayerLikeState;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.CapeFeatureRenderer;
@@ -288,7 +288,7 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
         playerEntityModel.rightSleeve.visible = sleeveVisible;
         playerEntityModel.leftArm.roll = -0.1F;
         playerEntityModel.rightArm.roll = 0.1F;
-        queue.submitModelPart(arm, matrices, RenderLayer.getEntityTranslucent(skinTexture), light, OverlayTexture.DEFAULT_UV, null);
+        queue.submitModelPart(arm, matrices, RenderLayers.entityTranslucent(skinTexture), light, OverlayTexture.DEFAULT_UV, null);
     }
 
     protected void setupTransforms(PlayerEntityRenderState playerEntityRenderState, MatrixStack matrixStack, float f, float g) {

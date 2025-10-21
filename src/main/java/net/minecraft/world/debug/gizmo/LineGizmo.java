@@ -7,8 +7,8 @@ public record LineGizmo(Vec3d start, Vec3d end, int color, float width) implemen
     public static final float field_63659 = 3.0F;
 
     @Override
-    public void draw(GizmoDrawer consumer, float f) {
-        consumer.addLine(this.start, this.end, ColorHelper.scaleAlpha(this.color, f), this.width);
+    public void draw(GizmoDrawer consumer, float opacity) {
+        consumer.addLine(this.start, this.end, ColorHelper.scaleAlpha(this.color, opacity), this.width);
     }
 }
 

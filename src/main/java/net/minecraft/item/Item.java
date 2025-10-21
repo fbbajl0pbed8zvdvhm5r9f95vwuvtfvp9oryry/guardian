@@ -825,7 +825,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
                             new EntityAttributeModifier(
                                 Item.BASE_ATTACK_DAMAGE_MODIFIER_ID, 0.0F + material.attackDamageBonus(), EntityAttributeModifier.Operation.ADD_VALUE
                             ),
-                            AttributeModifierSlot.HAND
+                            AttributeModifierSlot.MAINHAND
                         )
                         .add(
                             EntityAttributes.ATTACK_SPEED,

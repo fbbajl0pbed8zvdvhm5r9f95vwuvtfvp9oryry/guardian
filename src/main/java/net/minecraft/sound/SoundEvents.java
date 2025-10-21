@@ -1771,6 +1771,7 @@ public class SoundEvents {
     public static final SoundEvent EVENT_MOB_EFFECT_TRIAL_OMEN = register("event.mob_effect.trial_omen");
     public static final SoundEvent EVENT_MOB_EFFECT_RAID_OMEN = register("event.mob_effect.raid_omen");
     public static final RegistryEntry.Reference<SoundEvent> ITEM_SADDLE_UNEQUIP = registerReference("item.saddle.unequip");
+    public static final RegistryEntry.Reference<SoundEvent> ITEM_UNDERWATER_SADDLE_EQUIP = registerReference("item.underwater_saddle.equip");
 
     private static RegistryEntry<SoundEvent> register(Identifier id, Identifier soundId, float distanceToTravel) {
         return Registry.registerReference(Registries.SOUND_EVENT, id, SoundEvent.of(soundId, distanceToTravel));

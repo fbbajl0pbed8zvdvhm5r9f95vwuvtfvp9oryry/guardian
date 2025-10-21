@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BellBlockEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.model.BellBlockModel;
 import net.minecraft.client.render.block.entity.state.BellBlockEntityRenderState;
@@ -55,7 +56,7 @@ public class BellBlockEntityRenderer implements BlockEntityRenderer<BellBlockEnt
             bellBlockEntityRenderState.ringTicks, bellBlockEntityRenderState.shakeDirection
         );
         this.bellBody.setAngles(bellModelState);
-        RenderLayer renderLayer = BELL_BODY_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid);
+        RenderLayer renderLayer = BELL_BODY_TEXTURE.getRenderLayer(RenderLayers::entitySolid);
         orderedRenderCommandQueue.submitModel(
             this.bellBody,
             bellModelState,

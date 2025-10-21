@@ -25,6 +25,7 @@ import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
 import net.minecraft.client.texture.NativeImage;
+import net.minecraft.network.NetworkingBackend;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
@@ -299,7 +300,8 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                                                         : ServerInfo.Status.INCOMPATIBLE
                                                 );
                                             this.client.execute(this::update);
-                                        }
+                                        },
+                                        NetworkingBackend.remote(this.client.options.shouldUseNativeTransport())
                                     );
                             } catch (UnknownHostException unknownHostException) {
                                 this.server.setStatus(ServerInfo.Status.UNREACHABLE);

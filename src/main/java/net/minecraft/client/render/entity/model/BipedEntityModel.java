@@ -4,7 +4,6 @@ import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.entity.render.state.Lancing;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -12,7 +11,10 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
+import net.minecraft.client.render.entity.state.Lancing;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
@@ -78,7 +80,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
     public final ModelPart leftLeg;
 
     public BipedEntityModel(ModelPart modelPart) {
-        this(modelPart, RenderLayer::getEntityCutoutNoCull);
+        this(modelPart, RenderLayers::entityCutoutNoCull);
     }
 
     public BipedEntityModel(ModelPart modelPart, Function<Identifier, RenderLayer> function) {
@@ -462,8 +464,10 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         BRUSH(false),
         SPEAR(false) {
             @Override
-            public void method_75382(MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
-                Lancing.method_75392(matrixStack, f, arm, itemStack);
+            public <S extends ArmedEntityRenderState> void method_75382(
+                S armedEntityRenderState, MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack
+            ) {
+                Lancing.method_75392(armedEntityRenderState, matrixStack, f, arm, itemStack);
             }
         };
 
@@ -477,7 +481,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
             return this.twoHanded;
         }
 
-        public void method_75382(MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
+        public <S extends ArmedEntityRenderState> void method_75382(S armedEntityRenderState, MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
         }
     }
 }

@@ -22,6 +22,7 @@ public class LivingEntityRenderState extends EntityRenderState {
     public float limbSwingAmplitude;
     public float baseScale = 1.0F;
     public float ageScale = 1.0F;
+    public float field_63974;
     public boolean flipUpsideDown;
     public boolean shaking;
     public boolean baby;

@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.FishingBobberEntityState;
@@ -23,7 +24,7 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEntity, FishingBobberEntityState> {
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/fishing_hook.png");
-    private static final RenderLayer LAYER = RenderLayer.getEntityCutout(TEXTURE);
+    private static final RenderLayer LAYER = RenderLayers.entityCutout(TEXTURE);
     private static final double field_33632 = 960.0;
 
     public FishingBobberEntityRenderer(EntityRendererFactory.Context context) {
@@ -44,25 +45,25 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         matrixStack.push();
         matrixStack.scale(0.5F, 0.5F, 0.5F);
         matrixStack.multiply(cameraRenderState.orientation);
-        orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
-            vertex(vertexConsumer, entry, fishingBobberEntityState.light, 0.0F, 0, 0, 1);
-            vertex(vertexConsumer, entry, fishingBobberEntityState.light, 1.0F, 0, 1, 1);
-            vertex(vertexConsumer, entry, fishingBobberEntityState.light, 1.0F, 1, 1, 0);
-            vertex(vertexConsumer, entry, fishingBobberEntityState.light, 0.0F, 1, 0, 0);
+        orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (matricesEntry, vertexConsumer) -> {
+            vertex(vertexConsumer, matricesEntry, fishingBobberEntityState.light, 0.0F, 0, 0, 1);
+            vertex(vertexConsumer, matricesEntry, fishingBobberEntityState.light, 1.0F, 0, 1, 1);
+            vertex(vertexConsumer, matricesEntry, fishingBobberEntityState.light, 1.0F, 1, 1, 0);
+            vertex(vertexConsumer, matricesEntry, fishingBobberEntityState.light, 0.0F, 1, 0, 0);
         });
         matrixStack.pop();
         float f = (float)fishingBobberEntityState.pos.x;
         float g = (float)fishingBobberEntityState.pos.y;
         float h = (float)fishingBobberEntityState.pos.z;
-        float i = MinecraftClient.getInstance().getWindow().method_75291();
-        orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayer.getLines(), (entry, vertexConsumer) -> {
+        float i = MinecraftClient.getInstance().getWindow().getMinimumLineWidth();
+        orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayers.lines(), (matricesEntry, vertexConsumer) -> {
             int j = 16;
 
             for (int k = 0; k < 16; k++) {
                 float l = percentage(k, 16);
                 float m = percentage(k + 1, 16);
-                renderFishingLine(f, g, h, vertexConsumer, entry, l, m, i);
-                renderFishingLine(f, g, h, vertexConsumer, entry, m, l, i);
+                renderFishingLine(f, g, h, vertexConsumer, matricesEntry, l, m, i);
+                renderFishingLine(f, g, h, vertexConsumer, matricesEntry, m, l, i);
             }
         });
         matrixStack.pop();
@@ -73,21 +74,27 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         return player.getMainHandStack().getItem() instanceof FishingRodItem ? player.getMainArm() : player.getMainArm().getOpposite();
     }
 
-    private Vec3d getHandPos(PlayerEntity player, float f, float tickProgress) {
+    private Vec3d getHandPos(PlayerEntity player, float handRotation, float tickProgress) {
         int i = getArmHoldingRod(player) == Arm.RIGHT ? 1 : -1;
         if (this.dispatcher.gameOptions.getPerspective().isFirstPerson() && player == MinecraftClient.getInstance().player) {
-            double m = 960.0 / this.dispatcher.gameOptions.getFov().getValue().intValue();
-            Vec3d vec3d = this.dispatcher.camera.getProjection().getPosition(i * 0.525F, -0.1F).multiply(m).rotateY(f * 0.5F).rotateX(-f * 0.7F);
+            double l = 960.0 / this.dispatcher.gameOptions.getFov().getValue().intValue();
+            Vec3d vec3d = this.dispatcher
+                .camera
+                .getProjection()
+                .getPosition(i * 0.525F, -0.1F)
+                .multiply(l)
+                .rotateY(handRotation * 0.5F)
+                .rotateX(-handRotation * 0.7F);
             return player.getCameraPosVec(tickProgress).add(vec3d);
         } else {
-            float g = MathHelper.lerp(tickProgress, player.lastBodyYaw, player.bodyYaw) * (float) (Math.PI / 180.0);
-            double d = MathHelper.sin(g);
-            double e = MathHelper.cos(g);
-            float h = player.getScale();
-            double j = i * 0.35 * h;
-            double k = 0.8 * h;
-            float l = player.isInSneakingPose() ? -0.1875F : 0.0F;
-            return player.getCameraPosVec(tickProgress).add(-e * j - d * k, l - 0.45 * h, -d * j + e * k);
+            float f = MathHelper.lerp(tickProgress, player.lastBodyYaw, player.bodyYaw) * (float) (Math.PI / 180.0);
+            double d = MathHelper.sin(f);
+            double e = MathHelper.cos(f);
+            float g = player.getScale();
+            double h = i * 0.35 * g;
+            double j = 0.8 * g;
+            float k = player.isInSneakingPose() ? -0.1875F : 0.0F;
+            return player.getCameraPosVec(tickProgress).add(-e * h - d * j, k - 0.45 * g, -d * h + e * j);
         }
     }
 
@@ -105,19 +112,19 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
     }
 
     private static void renderFishingLine(
-        float x, float y, float z, VertexConsumer buffer, MatrixStack.Entry matrices, float segmentStart, float segmentEnd, float f
+        float x, float y, float z, VertexConsumer buffer, MatrixStack.Entry matrices, float segmentStart, float segmentEnd, float getMinimumLineWidth
     ) {
-        float g = x * segmentStart;
-        float h = y * (segmentStart * segmentStart + segmentStart) * 0.5F + 0.25F;
-        float i = z * segmentStart;
-        float j = x * segmentEnd - g;
-        float k = y * (segmentEnd * segmentEnd + segmentEnd) * 0.5F + 0.25F - h;
-        float l = z * segmentEnd - i;
-        float m = MathHelper.sqrt(j * j + k * k + l * l);
-        j /= m;
-        k /= m;
-        l /= m;
-        buffer.vertex(matrices, g, h, i).color(Colors.BLACK).normal(matrices, j, k, l).lineWidth(f);
+        float f = x * segmentStart;
+        float g = y * (segmentStart * segmentStart + segmentStart) * 0.5F + 0.25F;
+        float h = z * segmentStart;
+        float i = x * segmentEnd - f;
+        float j = y * (segmentEnd * segmentEnd + segmentEnd) * 0.5F + 0.25F - g;
+        float k = z * segmentEnd - h;
+        float l = MathHelper.sqrt(i * i + j * j + k * k);
+        i /= l;
+        j /= l;
+        k /= l;
+        buffer.vertex(matrices, f, g, h).color(Colors.BLACK).normal(matrices, i, j, k).lineWidth(getMinimumLineWidth);
     }
 
     public FishingBobberEntityState createRenderState() {

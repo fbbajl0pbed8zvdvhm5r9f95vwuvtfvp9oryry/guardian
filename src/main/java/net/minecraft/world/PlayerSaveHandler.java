@@ -6,8 +6,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.ZonedDateTime;
 import java.util.Optional;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.entity.player.PlayerEntity;
@@ -28,7 +27,6 @@ public class PlayerSaveHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final File playerDataDir;
     protected final DataFixer dataFixer;
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatters.create();
 
     public PlayerSaveHandler(LevelStorage.Session session, DataFixer dataFixer) {
         this.dataFixer = dataFixer;
@@ -56,7 +54,7 @@ public class PlayerSaveHandler {
         Path path = this.playerDataDir.toPath();
         String string = playerConfigEntry.id().toString();
         Path path2 = path.resolve(string + extension);
-        Path path3 = path.resolve(string + "_corrupted_" + LocalDateTime.now().format(DATE_TIME_FORMATTER) + extension);
+        Path path3 = path.resolve(string + "_corrupted_" + ZonedDateTime.now().format(DateTimeFormatters.MINUTES) + extension);
         if (Files.isRegularFile(path2)) {
             try {
                 Files.copy(path2, path3, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
@@ -86,7 +84,7 @@ public class PlayerSaveHandler {
         }
 
         return optional.or(() -> this.loadPlayerData(playerConfigEntry, ".dat_old")).map(nbtCompound -> {
-            int i = NbtHelper.getDataVersion(nbtCompound, -1);
+            int i = NbtHelper.getDataVersion(nbtCompound);
             return DataFixTypes.PLAYER.update(this.dataFixer, nbtCompound, i);
         });
     }

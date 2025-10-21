@@ -1,7 +1,7 @@
 package net.minecraft.client.realms.util;
 
 import com.mojang.logging.LogUtils;
-import java.util.Date;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -49,8 +49,8 @@ public class RealmsUtil {
         }
     }
 
-    public static Text convertToAgePresentation(Date date) {
-        return convertToAgePresentation(System.currentTimeMillis() - date.getTime());
+    public static Text convertToAgePresentation(Instant instant) {
+        return convertToAgePresentation(System.currentTimeMillis() - instant.toEpochMilli());
     }
 
     public static void drawPlayerHead(DrawContext context, int x, int y, int size, UUID playerUuid) {

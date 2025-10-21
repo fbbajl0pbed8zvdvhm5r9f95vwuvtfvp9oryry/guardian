@@ -15,9 +15,9 @@ import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.BlockRenderLayer;
+import net.minecraft.client.render.BlockRenderLayers;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
@@ -69,13 +69,13 @@ public class SectionBuilder {
 
             FluidState fluidState = blockState.getFluidState();
             if (!fluidState.isEmpty()) {
-                BlockRenderLayer blockRenderLayer = RenderLayers.getFluidLayer(fluidState);
+                BlockRenderLayer blockRenderLayer = BlockRenderLayers.getFluidLayer(fluidState);
                 BufferBuilder bufferBuilder = this.beginBufferBuilding(map, allocatorStorage, blockRenderLayer);
                 this.blockRenderManager.renderFluid(blockPos3, renderRegion, bufferBuilder, blockState, fluidState);
             }
 
             if (blockState.getRenderType() == BlockRenderType.MODEL) {
-                BlockRenderLayer blockRenderLayer2 = RenderLayers.getBlockLayer(blockState);
+                BlockRenderLayer blockRenderLayer2 = BlockRenderLayers.getBlockLayer(blockState);
                 BufferBuilder bufferBuilder2 = this.beginBufferBuilding(map, allocatorStorage, blockRenderLayer2);
                 random.setSeed(blockState.getRenderingSeed(blockPos3));
                 this.blockRenderManager.getModel(blockState).addParts(random, list);

@@ -20,20 +20,20 @@ import net.minecraft.world.debug.gizmo.TextGizmo;
 @Environment(EnvType.CLIENT)
 public class SkyLightDebugRenderer implements DebugRenderer.Renderer {
     private final MinecraftClient client;
-    private final boolean field_63590;
-    private final boolean field_63591;
+    private final boolean visualizeBlockLightLevels;
+    private final boolean visualizeSkyLightLevels;
     private static final int RANGE = 10;
 
-    public SkyLightDebugRenderer(MinecraftClient client, boolean bl, boolean bl2) {
+    public SkyLightDebugRenderer(MinecraftClient client, boolean visualizeBlockLightLevels, boolean visualizeSkyLightLevels) {
         this.client = client;
-        this.field_63590 = bl;
-        this.field_63591 = bl2;
+        this.visualizeBlockLightLevels = visualizeBlockLightLevels;
+        this.visualizeSkyLightLevels = visualizeSkyLightLevels;
     }
 
     @Override
-    public void render(double d, double cameraX, double cameraY, DebugDataStore store, Frustum frustum, float tickDelta) {
+    public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         World world = this.client.world;
-        BlockPos blockPos = BlockPos.ofFloored(d, cameraX, cameraY);
+        BlockPos blockPos = BlockPos.ofFloored(cameraX, cameraY, cameraZ);
         LongSet longSet = new LongOpenHashSet();
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
@@ -51,12 +51,12 @@ public class SkyLightDebugRenderer implements DebugRenderer.Renderer {
                 );
             }
 
-            if (i != 15 && this.field_63591) {
+            if (i != 15 && this.visualizeSkyLightLevels) {
                 int j = ColorHelper.lerp(i / 15.0F, Colors.BLUE, -16711681);
                 GizmoDrawing.text(String.valueOf(i), Vec3d.add(blockPos2, 0.5, 0.25, 0.5), TextGizmo.Style.left(j));
             }
 
-            if (this.field_63590) {
+            if (this.visualizeBlockLightLevels) {
                 int k = world.getLightLevel(LightType.BLOCK, blockPos2);
                 if (k != 0) {
                     int m = ColorHelper.lerp(k / 15.0F, -5636096, Colors.YELLOW);

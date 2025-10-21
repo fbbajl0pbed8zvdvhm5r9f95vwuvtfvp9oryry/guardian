@@ -5,7 +5,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.block.entity.ConduitBlockEntityRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -31,7 +31,7 @@ public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
         queue.submitModelPart(
             this.shell,
             matrices,
-            ConduitBlockEntityRenderer.BASE_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
+            ConduitBlockEntityRenderer.BASE_TEXTURE.getRenderLayer(RenderLayers::entitySolid),
             light,
             overlay,
             this.spriteHolder.getSprite(ConduitBlockEntityRenderer.BASE_TEXTURE),

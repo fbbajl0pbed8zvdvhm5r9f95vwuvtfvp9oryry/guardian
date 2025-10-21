@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import java.io.DataOutput;
 import java.io.IOException;
+import net.minecraft.util.annotation.SuppressLinter;
 
 public class DelegatingDataOutput implements DataOutput {
     private final DataOutput delegate;
@@ -65,6 +66,7 @@ public class DelegatingDataOutput implements DataOutput {
         this.delegate.writeDouble(v);
     }
 
+    @SuppressLinter(a = "Delegation is not use")
     @Override
     public void writeBytes(String s) throws IOException {
         this.delegate.writeBytes(s);

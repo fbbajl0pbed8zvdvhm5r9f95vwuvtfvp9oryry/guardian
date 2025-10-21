@@ -29,12 +29,12 @@ public record DrawStyle(int stroke, float strokeWidth, int fill) {
         return this.stroke != 0 && this.strokeWidth > 0.0F;
     }
 
-    public int method_75853(float f) {
-        return ColorHelper.scaleAlpha(this.stroke, f);
+    public int stroke(float opacity) {
+        return ColorHelper.scaleAlpha(this.stroke, opacity);
     }
 
-    public int method_75854(float f) {
-        return ColorHelper.scaleAlpha(this.fill, f);
+    public int fill(float opacity) {
+        return ColorHelper.scaleAlpha(this.fill, opacity);
     }
 }
 

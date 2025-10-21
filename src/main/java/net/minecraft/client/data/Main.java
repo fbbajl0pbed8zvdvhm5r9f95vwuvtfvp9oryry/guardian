@@ -14,12 +14,12 @@ import net.minecraft.client.ClientBootstrap;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.util.Util;
-import net.minecraft.util.annotation.UsesSystemOut;
+import net.minecraft.util.annotation.SuppressLinter;
 
 @Environment(EnvType.CLIENT)
 public class Main {
     @DontObfuscate
-    @UsesSystemOut(a = "System.out needed before bootstrap")
+    @SuppressLinter(a = "System.out needed before bootstrap")
     public static void main(String[] args) throws IOException {
         SharedConstants.createGameVersion();
         OptionParser optionParser = new OptionParser();

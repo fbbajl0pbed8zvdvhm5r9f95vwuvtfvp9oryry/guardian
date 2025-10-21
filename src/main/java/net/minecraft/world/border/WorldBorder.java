@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.Util;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -21,10 +20,12 @@ import net.minecraft.world.PersistentStateType;
 public class WorldBorder extends PersistentState {
     public static final double STATIC_AREA_SIZE = 5.999997E7F;
     public static final double MAX_CENTER_COORDINATES = 2.9999984E7;
-    public static final Codec<WorldBorder> CODEC = WorldBorder.Properties.CODEC.xmap(WorldBorder.Properties::toWorldBorder, WorldBorder.Properties::new);
+    public static final Codec<WorldBorder> CODEC = WorldBorder.Properties.CODEC.xmap(WorldBorder::new, WorldBorder.Properties::new);
     public static final PersistentStateType<WorldBorder> TYPE = new PersistentStateType<>(
-        "world_border", WorldBorder.Properties.DEFAULT::toWorldBorder, CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER
+        "world_border", WorldBorder::new, CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER
     );
+    private final WorldBorder.Properties properties;
+    private boolean initialized;
     private final List<WorldBorderListener> listeners = Lists.newArrayList();
     double damagePerBlock = 0.2;
     double safeZone = 5.0;
@@ -34,6 +35,14 @@ public class WorldBorder extends PersistentState {
     double centerZ;
     int maxRadius = 29999984;
     WorldBorder.Area area = new WorldBorder.StaticArea(5.999997E7F);
+
+    public WorldBorder() {
+        this(WorldBorder.Properties.DEFAULT);
+    }
+
+    public WorldBorder(WorldBorder.Properties properties) {
+        this.properties = properties;
+    }
 
     public boolean contains(BlockPos pos) {
         return this.contains(pos.getX(), pos.getZ());
@@ -115,19 +124,35 @@ public class WorldBorder extends PersistentState {
     }
 
     public double getBoundWest() {
-        return this.area.getBoundWest();
+        return this.getBoundWest(0.0F);
+    }
+
+    public double getBoundWest(float tickProgress) {
+        return this.area.getBoundWest(tickProgress);
     }
 
     public double getBoundNorth() {
-        return this.area.getBoundNorth();
+        return this.getBoundNorth(0.0F);
+    }
+
+    public double getBoundNorth(float tickProgress) {
+        return this.area.getBoundNorth(tickProgress);
     }
 
     public double getBoundEast() {
-        return this.area.getBoundEast();
+        return this.getBoundEast(0.0F);
+    }
+
+    public double getBoundEast(float tickProgress) {
+        return this.area.getBoundEast(tickProgress);
     }
 
     public double getBoundSouth() {
-        return this.area.getBoundSouth();
+        return this.getBoundSouth(0.0F);
+    }
+
+    public double getBoundSouth(float tickProgress) {
+        return this.area.getBoundSouth(tickProgress);
     }
 
     public double getCenterX() {
@@ -178,12 +203,12 @@ public class WorldBorder extends PersistentState {
         }
     }
 
-    public void interpolateSize(double fromSize, double toSize, long time) {
-        this.area = fromSize == toSize ? new WorldBorder.StaticArea(toSize) : new WorldBorder.MovingArea(fromSize, toSize, time);
+    public void interpolateSize(double fromSize, double toSize, long timeDuration, long timeStart) {
+        this.area = fromSize == toSize ? new WorldBorder.StaticArea(toSize) : new WorldBorder.MovingArea(fromSize, toSize, timeDuration, timeStart);
         this.markDirty();
 
         for (WorldBorderListener worldBorderListener : this.getListeners()) {
-            worldBorderListener.onInterpolateSize(this, fromSize, toSize, time);
+            worldBorderListener.onInterpolateSize(this, fromSize, toSize, timeDuration, timeStart);
         }
     }
 
@@ -316,27 +341,31 @@ public class WorldBorder extends PersistentState {
         this.area = this.area.getAreaInstance();
     }
 
-    public void load(WorldBorder.Properties properties) {
-        this.setCenter(properties.centerX(), properties.centerZ());
-        this.setDamagePerBlock(properties.damagePerBlock());
-        this.setSafeZone(properties.safeZone());
-        this.setWarningBlocks(properties.warningBlocks());
-        this.setWarningTime(properties.warningTime());
-        if (properties.lerpTime() > 0L) {
-            this.interpolateSize(properties.size(), properties.lerpTarget(), properties.lerpTime());
-        } else {
-            this.setSize(properties.size());
+    public void ensureInitialized(long time) {
+        if (!this.initialized) {
+            this.setCenter(this.properties.centerX(), this.properties.centerZ());
+            this.setDamagePerBlock(this.properties.damagePerBlock());
+            this.setSafeZone(this.properties.safeZone());
+            this.setWarningBlocks(this.properties.warningBlocks());
+            this.setWarningTime(this.properties.warningTime());
+            if (this.properties.lerpTime() > 0L) {
+                this.interpolateSize(this.properties.size(), this.properties.lerpTarget(), this.properties.lerpTime(), time);
+            } else {
+                this.setSize(this.properties.size());
+            }
+
+            this.initialized = true;
         }
     }
 
     interface Area {
-        double getBoundWest();
+        double getBoundWest(float tickProgress);
 
-        double getBoundEast();
+        double getBoundEast(float tickProgress);
 
-        double getBoundNorth();
+        double getBoundNorth(float tickProgress);
 
-        double getBoundSouth();
+        double getBoundSouth(float tickProgress);
 
         double getSize();
 
@@ -363,38 +392,69 @@ public class WorldBorder extends PersistentState {
         private final long timeEnd;
         private final long timeStart;
         private final double timeDuration;
+        private long remainingTimeDuration;
+        private double currentSize;
+        private double lastSize;
 
-        MovingArea(final double oldSize, final double newSize, final long timeDuration) {
+        MovingArea(final double oldSize, final double newSize, final long timeDuration, final long timeStart) {
             this.oldSize = oldSize;
             this.newSize = newSize;
             this.timeDuration = timeDuration;
-            this.timeStart = Util.getMeasuringTimeMs();
+            this.remainingTimeDuration = timeDuration;
+            this.timeStart = timeStart;
             this.timeEnd = this.timeStart + timeDuration;
+            double d = this.currentSize();
+            this.currentSize = d;
+            this.lastSize = d;
         }
 
         @Override
-        public double getBoundWest() {
-            return MathHelper.clamp(WorldBorder.this.getCenterX() - this.getSize() / 2.0, -WorldBorder.this.maxRadius, WorldBorder.this.maxRadius);
+        public double getBoundWest(float tickProgress) {
+            return MathHelper.clamp(
+                WorldBorder.this.getCenterX() - MathHelper.lerp(tickProgress, this.getLastSize(), this.getSize()) / 2.0,
+                -WorldBorder.this.maxRadius,
+                WorldBorder.this.maxRadius
+            );
         }
 
         @Override
-        public double getBoundNorth() {
-            return MathHelper.clamp(WorldBorder.this.getCenterZ() - this.getSize() / 2.0, -WorldBorder.this.maxRadius, WorldBorder.this.maxRadius);
+        public double getBoundNorth(float tickProgress) {
+            return MathHelper.clamp(
+                WorldBorder.this.getCenterZ() - MathHelper.lerp(tickProgress, this.getLastSize(), this.getSize()) / 2.0,
+                -WorldBorder.this.maxRadius,
+                WorldBorder.this.maxRadius
+            );
         }
 
         @Override
-        public double getBoundEast() {
-            return MathHelper.clamp(WorldBorder.this.getCenterX() + this.getSize() / 2.0, -WorldBorder.this.maxRadius, WorldBorder.this.maxRadius);
+        public double getBoundEast(float tickProgress) {
+            return MathHelper.clamp(
+                WorldBorder.this.getCenterX() + MathHelper.lerp(tickProgress, this.getLastSize(), this.getSize()) / 2.0,
+                -WorldBorder.this.maxRadius,
+                WorldBorder.this.maxRadius
+            );
         }
 
         @Override
-        public double getBoundSouth() {
-            return MathHelper.clamp(WorldBorder.this.getCenterZ() + this.getSize() / 2.0, -WorldBorder.this.maxRadius, WorldBorder.this.maxRadius);
+        public double getBoundSouth(float tickProgress) {
+            return MathHelper.clamp(
+                WorldBorder.this.getCenterZ() + MathHelper.lerp(tickProgress, this.getLastSize(), this.getSize()) / 2.0,
+                -WorldBorder.this.maxRadius,
+                WorldBorder.this.maxRadius
+            );
         }
 
         @Override
         public double getSize() {
-            double d = (Util.getMeasuringTimeMs() - this.timeStart) / this.timeDuration;
+            return this.currentSize;
+        }
+
+        public double getLastSize() {
+            return this.lastSize;
+        }
+
+        private double currentSize() {
+            double d = (this.timeDuration - this.remainingTimeDuration) / this.timeDuration;
             return d < 1.0 ? MathHelper.lerp(d, this.oldSize, this.newSize) : this.newSize;
         }
 
@@ -405,7 +465,7 @@ public class WorldBorder extends PersistentState {
 
         @Override
         public long getSizeLerpTime() {
-            return this.timeEnd - Util.getMeasuringTimeMs();
+            return this.remainingTimeDuration;
         }
 
         @Override
@@ -428,7 +488,10 @@ public class WorldBorder extends PersistentState {
 
         @Override
         public WorldBorder.Area getAreaInstance() {
-            if (this.getSizeLerpTime() <= 0L) {
+            this.remainingTimeDuration--;
+            this.lastSize = this.currentSize;
+            this.currentSize = this.currentSize();
+            if (this.remainingTimeDuration <= 0L) {
                 WorldBorder.this.markDirty();
                 return WorldBorder.this.new StaticArea(this.newSize);
             } else {
@@ -441,12 +504,12 @@ public class WorldBorder extends PersistentState {
             return VoxelShapes.combineAndSimplify(
                 VoxelShapes.UNBOUNDED,
                 VoxelShapes.cuboid(
-                    Math.floor(this.getBoundWest()),
+                    Math.floor(this.getBoundWest(0.0F)),
                     Double.NEGATIVE_INFINITY,
-                    Math.floor(this.getBoundNorth()),
-                    Math.ceil(this.getBoundEast()),
+                    Math.floor(this.getBoundNorth(0.0F)),
+                    Math.ceil(this.getBoundEast(0.0F)),
                     Double.POSITIVE_INFINITY,
-                    Math.ceil(this.getBoundSouth())
+                    Math.ceil(this.getBoundSouth(0.0F))
                 ),
                 BooleanBiFunction.ONLY_FIRST
             );
@@ -493,12 +556,6 @@ public class WorldBorder extends PersistentState {
                 worldBorder.area.getSizeLerpTarget()
             );
         }
-
-        public WorldBorder toWorldBorder() {
-            WorldBorder worldBorder = new WorldBorder();
-            worldBorder.load(this);
-            return worldBorder;
-        }
     }
 
     class StaticArea implements WorldBorder.Area {
@@ -515,22 +572,22 @@ public class WorldBorder extends PersistentState {
         }
 
         @Override
-        public double getBoundWest() {
+        public double getBoundWest(float tickProgress) {
             return this.boundWest;
         }
 
         @Override
-        public double getBoundEast() {
+        public double getBoundEast(float tickProgress) {
             return this.boundEast;
         }
 
         @Override
-        public double getBoundNorth() {
+        public double getBoundNorth(float tickProgress) {
             return this.boundNorth;
         }
 
         @Override
-        public double getBoundSouth() {
+        public double getBoundSouth(float tickProgress) {
             return this.boundSouth;
         }
 
@@ -567,12 +624,12 @@ public class WorldBorder extends PersistentState {
             this.shape = VoxelShapes.combineAndSimplify(
                 VoxelShapes.UNBOUNDED,
                 VoxelShapes.cuboid(
-                    Math.floor(this.getBoundWest()),
+                    Math.floor(this.getBoundWest(0.0F)),
                     Double.NEGATIVE_INFINITY,
-                    Math.floor(this.getBoundNorth()),
-                    Math.ceil(this.getBoundEast()),
+                    Math.floor(this.getBoundNorth(0.0F)),
+                    Math.ceil(this.getBoundEast(0.0F)),
                     Double.POSITIVE_INFINITY,
-                    Math.ceil(this.getBoundSouth())
+                    Math.ceil(this.getBoundSouth(0.0F))
                 ),
                 BooleanBiFunction.ONLY_FIRST
             );

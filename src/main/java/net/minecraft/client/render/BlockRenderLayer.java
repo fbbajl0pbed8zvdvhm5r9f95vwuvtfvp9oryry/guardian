@@ -45,7 +45,7 @@ public enum BlockRenderLayer {
         return this.translucent;
     }
 
-    public AbstractTexture method_75424() {
+    public AbstractTexture getBlockAtlasTexture() {
         TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
         return textureManager.getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
     }

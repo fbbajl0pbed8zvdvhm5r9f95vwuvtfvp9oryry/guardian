@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.model.ChestBlockModel;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -46,7 +46,7 @@ public class ChestModelRenderer implements SimpleSpecialModelRenderer {
             this.model,
             this.openness,
             matrices,
-            this.textureId.getRenderLayer(RenderLayer::getEntitySolid),
+            this.textureId.getRenderLayer(RenderLayers::entitySolid),
             light,
             overlay,
             -1,

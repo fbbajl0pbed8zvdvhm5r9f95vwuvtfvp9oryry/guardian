@@ -31,12 +31,11 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.spi.FileSystemProvider;
-import java.security.AccessController;
-import java.security.PrivilegedActionException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Iterator;
@@ -78,6 +77,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.registry.Registry;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.annotation.SuppressLinter;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -514,6 +514,11 @@ public class Util {
      */
     public static int nextCapacity(int current, int min) {
         return (int)Math.max(Math.min((long)current + (current >> 1), 2147483639L), min);
+    }
+
+    @SuppressLinter(a = "Intentional use of default locale for user-visible date")
+    public static DateTimeFormatter getDefaultLocaleFormatter(FormatStyle style) {
+        return DateTimeFormatter.ofLocalizedDateTime(style);
     }
 
     /**
@@ -1398,12 +1403,12 @@ public class Util {
          */
         public void open(URI uri) {
             try {
-                Process process = AccessController.doPrivileged(() -> Runtime.getRuntime().exec(this.getURIOpenCommand(uri)));
+                Process process = Runtime.getRuntime().exec(this.getURIOpenCommand(uri));
                 process.getInputStream().close();
                 process.getErrorStream().close();
                 process.getOutputStream().close();
-            } catch (PrivilegedActionException | IOException exception) {
-                Util.LOGGER.error("Couldn't open location '{}'", uri, exception);
+            } catch (IOException iOException) {
+                Util.LOGGER.error("Couldn't open location '{}'", uri, iOException);
             }
         }
 

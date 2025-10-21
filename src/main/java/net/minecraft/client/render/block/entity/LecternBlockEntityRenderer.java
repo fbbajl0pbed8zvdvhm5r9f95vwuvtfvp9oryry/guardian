@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.LecternBlock;
 import net.minecraft.block.entity.LecternBlockEntity;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.block.entity.state.LecternBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -64,7 +64,7 @@ public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBl
                 this.book,
                 this.bookModelState,
                 matrixStack,
-                EnchantingTableBlockEntityRenderer.BOOK_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
+                EnchantingTableBlockEntityRenderer.BOOK_TEXTURE.getRenderLayer(RenderLayers::entitySolid),
                 lecternBlockEntityRenderState.lightmapCoordinates,
                 OverlayTexture.DEFAULT_UV,
                 -1,

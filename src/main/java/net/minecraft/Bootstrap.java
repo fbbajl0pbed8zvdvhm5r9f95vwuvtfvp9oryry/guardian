@@ -25,13 +25,13 @@ import net.minecraft.registry.Registries;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.util.Language;
-import net.minecraft.util.annotation.UsesSystemOut;
+import net.minecraft.util.annotation.SuppressLinter;
 import net.minecraft.util.logging.DebugLoggerPrintStream;
 import net.minecraft.util.logging.LoggerPrintStream;
 import net.minecraft.world.GameRules;
 import org.slf4j.Logger;
 
-@UsesSystemOut(a = "System.out setup")
+@SuppressLinter(a = "System.out setup")
 public class Bootstrap {
     public static final PrintStream SYSOUT = System.out;
     private static volatile boolean initialized;

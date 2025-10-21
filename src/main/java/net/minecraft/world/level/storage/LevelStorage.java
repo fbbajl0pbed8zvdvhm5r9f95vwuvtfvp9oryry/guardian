@@ -18,8 +18,7 @@ import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -82,7 +81,6 @@ import org.slf4j.Logger;
 
 public class LevelStorage {
     static final Logger LOGGER = LogUtils.getLogger();
-    static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatters.create();
     public static final String DATA_KEY = "Data";
     private static final PathMatcher DEFAULT_ALLOWED_SYMLINK_MATCHER = path -> false;
     public static final String ALLOWED_SYMLINKS_FILE_NAME = "allowed_symlinks.txt";
@@ -218,10 +216,10 @@ public class LevelStorage {
     static Dynamic<?> readLevelProperties(Path path, DataFixer dataFixer) throws IOException {
         NbtCompound nbtCompound = readLevelProperties(path);
         NbtCompound nbtCompound2 = nbtCompound.getCompoundOrEmpty("Data");
-        int i = NbtHelper.getDataVersion(nbtCompound2, -1);
+        int i = NbtHelper.getDataVersion(nbtCompound2);
         Dynamic<?> dynamic = DataFixTypes.LEVEL.update(dataFixer, new Dynamic<>(NbtOps.INSTANCE, nbtCompound2), i);
-        dynamic = dynamic.update("Player", dynamicx -> DataFixTypes.PLAYER.update(dataFixer, dynamicx, i));
-        return dynamic.update("WorldGenSettings", dynamicx -> DataFixTypes.WORLD_GEN_SETTINGS.update(dataFixer, dynamicx, i));
+        dynamic = dynamic.update("Player", player -> DataFixTypes.PLAYER.update(dataFixer, player, i));
+        return dynamic.update("WorldGenSettings", worldGenSettings -> DataFixTypes.WORLD_GEN_SETTINGS.update(dataFixer, worldGenSettings, i));
     }
 
     private LevelSummary readSummary(LevelStorage.LevelSave save, boolean locked) {
@@ -238,7 +236,7 @@ public class LevelStorage {
 
                 if (loadCompactLevelData(path) instanceof NbtCompound nbtCompound) {
                     NbtCompound nbtCompound2 = nbtCompound.getCompoundOrEmpty("Data");
-                    int i = NbtHelper.getDataVersion(nbtCompound2, -1);
+                    int i = NbtHelper.getDataVersion(nbtCompound2);
                     Dynamic<?> dynamic = DataFixTypes.LEVEL_SUMMARY.update(this.dataFixer, new Dynamic<>(NbtOps.INSTANCE, nbtCompound2), i);
                     return this.parseSummary(dynamic, save, locked);
                 }
@@ -382,12 +380,12 @@ public class LevelStorage {
             return this.getPath(WorldSavePath.LEVEL_DAT_OLD);
         }
 
-        public Path getCorruptedLevelDatPath(LocalDateTime dateTime) {
-            return this.path.resolve(WorldSavePath.LEVEL_DAT.getRelativePath() + "_corrupted_" + dateTime.format(LevelStorage.TIME_FORMATTER));
+        public Path getCorruptedLevelDatPath(ZonedDateTime dateTime) {
+            return this.path.resolve(WorldSavePath.LEVEL_DAT.getRelativePath() + "_corrupted_" + dateTime.format(DateTimeFormatters.MINUTES));
         }
 
-        public Path getRawLevelDatPath(LocalDateTime dateTime) {
-            return this.path.resolve(WorldSavePath.LEVEL_DAT.getRelativePath() + "_raw_" + dateTime.format(LevelStorage.TIME_FORMATTER));
+        public Path getRawLevelDatPath(ZonedDateTime dateTime) {
+            return this.path.resolve(WorldSavePath.LEVEL_DAT.getRelativePath() + "_raw_" + dateTime.format(DateTimeFormatters.MINUTES));
         }
 
         public Path getIconPath() {
@@ -582,7 +580,7 @@ public class LevelStorage {
 
         public long createBackup() throws IOException {
             this.checkValid();
-            String string = LocalDateTime.now().format(LevelStorage.TIME_FORMATTER) + "_" + this.directoryName;
+            String string = DateTimeFormatters.MINUTES.format(ZonedDateTime.now()) + "_" + this.directoryName;
             Path path = LevelStorage.this.getBackupsDirectory();
 
             try {
@@ -625,7 +623,7 @@ public class LevelStorage {
 
         public boolean tryRestoreBackup() {
             return Util.backupAndReplace(
-                this.directory.getLevelDatPath(), this.directory.getLevelDatOldPath(), this.directory.getCorruptedLevelDatPath(LocalDateTime.now()), true
+                this.directory.getLevelDatPath(), this.directory.getLevelDatOldPath(), this.directory.getCorruptedLevelDatPath(ZonedDateTime.now()), true
             );
         }
 

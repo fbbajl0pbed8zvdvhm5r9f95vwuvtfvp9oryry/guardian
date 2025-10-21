@@ -4,7 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.HorseEntityModel;
@@ -45,7 +45,7 @@ public class HorseMarkingFeatureRenderer extends FeatureRenderer<HorseEntityRend
                     this.getContextModel(),
                     horseEntityRenderState,
                     matrixStack,
-                    RenderLayer.getEntityTranslucent(identifier),
+                    RenderLayers.entityTranslucent(identifier),
                     i,
                     LivingEntityRenderer.getOverlay(horseEntityRenderState, 0.0F),
                     -1,

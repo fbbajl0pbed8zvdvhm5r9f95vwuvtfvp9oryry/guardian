@@ -51,7 +51,7 @@ public class CubemapTexture extends ReloadableTexture {
                 }
             }
 
-            return new TextureContents(nativeImage, new TextureResourceMetadata(true, false, false));
+            return new TextureContents(nativeImage, new TextureResourceMetadata(true, false, MipmapStrategy.MEAN));
         }
     }
 

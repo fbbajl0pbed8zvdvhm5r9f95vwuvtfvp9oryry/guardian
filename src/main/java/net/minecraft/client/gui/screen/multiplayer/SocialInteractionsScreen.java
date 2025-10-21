@@ -119,27 +119,28 @@ public class SocialInteractionsScreen extends Screen {
                 .build()
         );
         String string = this.searchBox != null ? this.searchBox.getText() : "";
-        this.searchBox = new TextFieldWidget(this.textRenderer, this.getSearchBoxX() + 28, 74, 200, 15, SEARCH_TEXT) {
-            @Override
-            protected MutableText getNarrationMessage() {
-                return !SocialInteractionsScreen.this.searchBox.getText().isEmpty() && SocialInteractionsScreen.this.playerList.isEmpty()
-                    ? super.getNarrationMessage().append(", ").append(SocialInteractionsScreen.EMPTY_SEARCH_TEXT)
-                    : super.getNarrationMessage();
+        this.searchBox = this.addDrawableChild(
+            new TextFieldWidget(this.textRenderer, this.getSearchBoxX() + 28, 74, 200, 15, SEARCH_TEXT) {
+                @Override
+                protected MutableText getNarrationMessage() {
+                    return !SocialInteractionsScreen.this.searchBox.getText().isEmpty() && SocialInteractionsScreen.this.playerList.isEmpty()
+                        ? super.getNarrationMessage().append(", ").append(SocialInteractionsScreen.EMPTY_SEARCH_TEXT)
+                        : super.getNarrationMessage();
+                }
             }
-        };
+        );
         this.searchBox.setMaxLength(16);
         this.searchBox.setVisible(true);
         this.searchBox.setEditableColor(-1);
         this.searchBox.setText(string);
         this.searchBox.setPlaceholder(SEARCH_TEXT);
         this.searchBox.setChangedListener(this::onSearchChange);
-        this.addDrawableChild(this.searchBox);
-        this.addSelectableChild(this.playerList);
         this.blockingButton = this.addDrawableChild(
             ButtonWidget.builder(BLOCKING_TEXT, ConfirmLinkScreen.opening(this, Urls.JAVA_BLOCKING))
                 .dimensions(this.width / 2 - 100, 64 + this.getScreenHeight(), 200, 20)
                 .build()
         );
+        this.addSelectableChild(this.playerList);
         this.setCurrentTab(this.currentTab);
         this.layout.addFooter(ButtonWidget.builder(ScreenTexts.DONE, button -> this.close()).width(200).build());
         this.layout.forEachChild(child -> {

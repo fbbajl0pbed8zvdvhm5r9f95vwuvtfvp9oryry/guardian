@@ -7,7 +7,6 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelException;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
-import io.netty.channel.socket.nio.NioSocketChannel;
 import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -21,6 +20,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
+import net.minecraft.network.NetworkingBackend;
 import net.minecraft.network.listener.ClientQueryPacketListener;
 import net.minecraft.network.packet.c2s.query.QueryPingC2SPacket;
 import net.minecraft.network.packet.c2s.query.QueryRequestC2SPacket;
@@ -43,14 +43,14 @@ public class MultiplayerServerListPinger {
     private static final Text CANNOT_CONNECT_TEXT = Text.translatable("multiplayer.status.cannot_connect").withColor(Colors.RED);
     private final List<ClientConnection> clientConnections = Collections.synchronizedList(Lists.newArrayList());
 
-    public void add(final ServerInfo entry, final Runnable saver, final Runnable pingCallback) throws UnknownHostException {
+    public void add(final ServerInfo entry, final Runnable saver, final Runnable pingCallback, final NetworkingBackend backend) throws UnknownHostException {
         final ServerAddress serverAddress = ServerAddress.parse(entry.address);
         Optional<InetSocketAddress> optional = AllowedAddressResolver.DEFAULT.resolve(serverAddress).map(Address::getInetSocketAddress);
         if (optional.isEmpty()) {
             this.showError(ConnectScreen.UNKNOWN_HOST_TEXT, entry);
         } else {
             final InetSocketAddress inetSocketAddress = optional.get();
-            final ClientConnection clientConnection = ClientConnection.connect(inetSocketAddress, false, (MultiValueDebugSampleLogImpl)null);
+            final ClientConnection clientConnection = ClientConnection.connect(inetSocketAddress, backend, (MultiValueDebugSampleLogImpl)null);
             this.clientConnections.add(clientConnection);
             entry.label = Text.translatable("multiplayer.status.pinging");
             entry.playerListSummary = Collections.emptyList();
@@ -125,7 +125,7 @@ public class MultiplayerServerListPinger {
                 public void onDisconnected(DisconnectionInfo info) {
                     if (!this.sentQuery) {
                         MultiplayerServerListPinger.this.showError(info.reason(), entry);
-                        MultiplayerServerListPinger.this.ping(inetSocketAddress, serverAddress, entry);
+                        MultiplayerServerListPinger.this.ping(inetSocketAddress, serverAddress, entry, backend);
                     }
                 }
 
@@ -150,8 +150,8 @@ public class MultiplayerServerListPinger {
         info.playerCountLabel = ScreenTexts.EMPTY;
     }
 
-    void ping(InetSocketAddress socketAddress, final ServerAddress address, final ServerInfo serverInfo) {
-        new Bootstrap().group(ClientConnection.CLIENT_IO_GROUP.get()).handler(new ChannelInitializer<Channel>() {
+    void ping(InetSocketAddress socketAddress, final ServerAddress address, final ServerInfo serverInfo, NetworkingBackend backend) {
+        new Bootstrap().group(backend.getEventLoopGroup()).handler(new ChannelInitializer<Channel>() {
             @Override
             protected void initChannel(Channel channel) {
                 try {
@@ -167,7 +167,7 @@ public class MultiplayerServerListPinger {
                     serverInfo.players = new ServerMetadata.Players(maxPlayers, currentPlayers, List.of());
                 }));
             }
-        }).channel(NioSocketChannel.class).connect(socketAddress.getAddress(), socketAddress.getPort());
+        }).channel(backend.getChannelClass()).connect(socketAddress.getAddress(), socketAddress.getPort());
     }
 
     public static Text createPlayerCountText(int current, int max) {

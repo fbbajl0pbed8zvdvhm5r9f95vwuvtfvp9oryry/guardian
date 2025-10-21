@@ -10,7 +10,7 @@ import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.command.RenderCommandQueue;
 import net.minecraft.client.render.entity.state.BlockDisplayEntityRenderState;
@@ -266,7 +266,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
             matrix4f.translate(1.0F - n / 2.0F, -o, 0.0F);
             if (j != 0) {
                 orderedRenderCommandQueue.submitCustom(
-                    matrixStack, bl ? RenderLayer.getTextBackgroundSeeThrough() : RenderLayer.getTextBackground(), (matricesEntry, vertexConsumer) -> {
+                    matrixStack, bl ? RenderLayers.textBackgroundSeeThrough() : RenderLayers.textBackground(), (matricesEntry, vertexConsumer) -> {
                         vertexConsumer.vertex(matricesEntry, -1.0F, -1.0F, 0.0F).color(j).light(i);
                         vertexConsumer.vertex(matricesEntry, -1.0F, o, 0.0F).color(j).light(i);
                         vertexConsumer.vertex(matricesEntry, n, o, 0.0F).color(j).light(i);

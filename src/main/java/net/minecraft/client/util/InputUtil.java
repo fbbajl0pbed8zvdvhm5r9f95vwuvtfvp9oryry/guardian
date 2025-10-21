@@ -151,8 +151,8 @@ public class InputUtil {
     public static final int GLFW_KEY_PAUSE = 284;
     public static final int GLFW_KEY_SCROLL_LOCK = 281;
     public static final int GLFW_KEY_PRINT_SCREEN = 283;
-    public static final int GLFW_RELEASE = 1;
-    public static final int GLFW_PRESS = 0;
+    public static final int GLFW_PRESS = 1;
+    public static final int GLFW_RELEASE = 0;
     public static final int GLFW_REPEAT = 2;
     public static final int GLFW_MOUSE_BUTTON_LEFT = 0;
     public static final int GLFW_MOUSE_BUTTON_RIGHT = 1;
@@ -198,7 +198,7 @@ public class InputUtil {
     }
 
     public static boolean isKeyPressed(Window window, int code) {
-        return GLFW.glfwGetKey(window.getHandle(), code) == GLFW_RELEASE;
+        return GLFW.glfwGetKey(window.getHandle(), code) == GLFW_PRESS;
     }
 
     public static void setKeyboardCallbacks(Window window, GLFWKeyCallbackI keyCallback, GLFWCharModsCallbackI charModsCallback) {

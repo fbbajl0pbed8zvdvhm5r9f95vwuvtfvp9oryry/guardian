@@ -17,7 +17,7 @@ public class BufferAllocator implements AutoCloseable {
     private static final MemoryPool MEMORY_POOL = TracyClient.createMemoryPool("ByteBufferBuilder");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final MemoryAllocator ALLOCATOR = MemoryUtil.getAllocator(false);
-    private static final long field_61052 = 4294967295L;
+    private static final long MAX_SIZE = 4294967295L;
     private static final int MIN_GROWTH = 2097152;
     private static final int CLOSED = -1;
     long pointer;

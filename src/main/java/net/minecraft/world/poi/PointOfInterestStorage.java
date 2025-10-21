@@ -36,9 +36,9 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.debug.data.PoiDebugData;
-import net.minecraft.world.storage.ChunkPosKeyedStorage;
 import net.minecraft.world.storage.SerializingRegionBasedStorage;
 import net.minecraft.world.storage.StorageKey;
+import net.minecraft.world.storage.VersionedChunkStorage;
 
 public class PointOfInterestStorage extends SerializingRegionBasedStorage<PointOfInterestSet, PointOfInterestSet.Serialized> {
     public static final int field_30265 = 6;
@@ -56,7 +56,7 @@ public class PointOfInterestStorage extends SerializingRegionBasedStorage<PointO
         HeightLimitView world
     ) {
         super(
-            new ChunkPosKeyedStorage(storageKey, directory, dataFixer, dsync, DataFixTypes.POI_CHUNK),
+            new VersionedChunkStorage(storageKey, directory, dataFixer, dsync, DataFixTypes.POI_CHUNK),
             PointOfInterestSet.Serialized.CODEC,
             PointOfInterestSet::toSerialized,
             PointOfInterestSet.Serialized::toPointOfInterestSet,

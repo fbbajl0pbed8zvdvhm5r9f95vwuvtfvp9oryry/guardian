@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.ShulkerBulletEntityModel;
@@ -19,7 +20,7 @@ import net.minecraft.util.math.RotationAxis;
 @Environment(EnvType.CLIENT)
 public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEntity, ShulkerBulletEntityRenderState> {
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/shulker/spark.png");
-    private static final RenderLayer LAYER = RenderLayer.getEntityTranslucent(TEXTURE);
+    private static final RenderLayer LAYER = RenderLayers.entityTranslucent(TEXTURE);
     private final ShulkerBulletEntityModel model;
 
     public ShulkerBulletEntityRenderer(EntityRendererFactory.Context context) {

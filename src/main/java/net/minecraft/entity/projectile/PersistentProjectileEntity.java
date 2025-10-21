@@ -466,8 +466,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                     && entity2 instanceof ServerPlayerEntity serverPlayerEntity
                     && !this.isSilent()
                     && livingEntity2 != serverPlayerEntity) {
-                    serverPlayerEntity.networkHandler
-                        .sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.PROJECTILE_HIT_PLAYER, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));
+                    serverPlayerEntity.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.PROJECTILE_HIT_PLAYER, 0.0F));
                 }
 
                 if (!entity.isAlive() && this.piercingKilledEntities != null) {

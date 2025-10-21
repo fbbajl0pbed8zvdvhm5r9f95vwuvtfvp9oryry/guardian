@@ -117,6 +117,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
 
 public abstract class PlayerEntity extends PlayerLikeEntity implements ContainerUser {
@@ -254,7 +255,11 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
                 this.sleepTimer = 100;
             }
 
-            if (!this.getEntityWorld().isClient() && this.getEntityWorld().isDay()) {
+            if (!this.getEntityWorld().isClient()
+                && !this.getEntityWorld()
+                    .getEnvironmentAttributes()
+                    .getAttributeValue(EnvironmentAttributes.BED_RULE_GAMEPLAY, this.getEntityPos())
+                    .canSleep(this.getEntityWorld())) {
                 this.wakeUp(false, true);
             }
         } else if (this.sleepTimer > 0) {
@@ -1057,7 +1062,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
                     }
                 }
 
-                this.onAttack();
+                this.useAttackEnchantmentEffects();
             }
         }
     }
@@ -1665,6 +1670,13 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
             if (!this.getEntityWorld().isClient()) {
                 this.hungerManager.addExhaustion(exhaustion);
             }
+        }
+    }
+
+    @Override
+    public void useAttackEnchantmentEffects() {
+        if (this.hungerManager.canSprint()) {
+            super.useAttackEnchantmentEffects();
         }
     }
 

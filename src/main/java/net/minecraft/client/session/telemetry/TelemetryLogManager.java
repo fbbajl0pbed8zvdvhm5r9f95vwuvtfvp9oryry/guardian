@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -31,7 +32,7 @@ public class TelemetryLogManager implements AutoCloseable {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 LogFileCompressor logFileCompressor = LogFileCompressor.create(directory, ".json");
-                logFileCompressor.getAll().removeExpired(LocalDate.now(), 7).compressAll();
+                logFileCompressor.getAll().removeExpired(LocalDate.now(Clock.systemDefaultZone()), 7).compressAll();
                 return Optional.of(new TelemetryLogManager(logFileCompressor));
             } catch (Exception exception) {
                 LOGGER.error("Failed to create telemetry log manager", exception);
@@ -44,7 +45,7 @@ public class TelemetryLogManager implements AutoCloseable {
         if (this.writer == null) {
             this.writer = CompletableFuture.supplyAsync(() -> {
                 try {
-                    LogFileCompressor.Uncompressed uncompressed = this.compressor.createLogFile(LocalDate.now());
+                    LogFileCompressor.Uncompressed uncompressed = this.compressor.createLogFile(LocalDate.now(Clock.systemDefaultZone()));
                     FileChannel fileChannel = uncompressed.open();
                     return Optional.of(new ThreadedLogWriter(fileChannel, Util.getMainWorkerExecutor()));
                 } catch (IOException iOException) {

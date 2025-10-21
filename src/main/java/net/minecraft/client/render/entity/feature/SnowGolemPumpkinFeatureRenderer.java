@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.render.BlockRenderLayers;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.block.BlockRenderManager;
@@ -48,8 +49,8 @@ public class SnowGolemPumpkinFeatureRenderer extends FeatureRenderer<SnowGolemEn
                 int j = LivingEntityRenderer.getOverlay(snowGolemEntityRenderState, 0.0F);
                 matrixStack.translate(-0.5F, -0.5F, -0.5F);
                 RenderLayer renderLayer = snowGolemEntityRenderState.hasOutline() && snowGolemEntityRenderState.invisible
-                    ? RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
-                    : RenderLayers.getEntityBlockLayer(blockState);
+                    ? RenderLayers.outlineNoCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
+                    : BlockRenderLayers.getEntityBlockLayer(blockState);
                 orderedRenderCommandQueue.submitBlockStateModel(
                     matrixStack, renderLayer, blockStateModel, 0.0F, 0.0F, 0.0F, i, j, snowGolemEntityRenderState.outlineColor
                 );

@@ -5,7 +5,6 @@ import com.google.common.base.MoreObjects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.entity.render.state.Lancing;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -13,9 +12,11 @@ import net.minecraft.client.render.MapRenderState;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.client.render.entity.state.Lancing;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
@@ -40,8 +41,8 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class HeldItemRenderer {
-    private static final RenderLayer MAP_BACKGROUND = RenderLayer.getText(Identifier.ofVanilla("textures/map/map_background.png"));
-    private static final RenderLayer MAP_BACKGROUND_CHECKERBOARD = RenderLayer.getText(Identifier.ofVanilla("textures/map/map_background_checkerboard.png"));
+    private static final RenderLayer MAP_BACKGROUND = RenderLayers.text(Identifier.ofVanilla("textures/map/map_background.png"));
+    private static final RenderLayer MAP_BACKGROUND_CHECKERBOARD = RenderLayers.text(Identifier.ofVanilla("textures/map/map_background_checkerboard.png"));
     private static final float field_32735 = -0.4F;
     private static final float field_32736 = 0.2F;
     private static final float field_32737 = -0.2F;
@@ -542,7 +543,7 @@ public class HeldItemRenderer {
                         case SPEAR:
                             matrices.translate(l * 0.56F, -0.52F, -0.72F);
                             float w = item.getMaxUseTime(player) - (player.getItemUseTimeLeft() - tickProgress + 1.0F);
-                            Lancing.method_75396(matrices, w, arm, item);
+                            Lancing.method_75396(player.getTimeSinceLastKineticAttack(tickProgress), matrices, w, arm, item);
                     }
                 } else if (player.isUsingRiptide()) {
                     this.applyEquipOffset(matrices, arm, equipProgress);

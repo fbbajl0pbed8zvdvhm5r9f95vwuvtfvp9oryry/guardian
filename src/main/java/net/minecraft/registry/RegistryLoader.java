@@ -221,9 +221,9 @@ public class RegistryLoader {
             .stream()
             .collect(Collectors.groupingBy(entry -> entry.getKey().getRegistry(), Collectors.toMap(entry -> entry.getKey().getValue(), Map.Entry::getValue)));
         map.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> {
-            printWriter.printf("> Errors in registry %s:%n", entry.getKey());
+            printWriter.printf(Locale.ROOT, "> Errors in registry %s:%n", entry.getKey());
             entry.getValue().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(element -> {
-                printWriter.printf(">> Errors in element %s:%n", element.getKey());
+                printWriter.printf(Locale.ROOT, ">> Errors in element %s:%n", element.getKey());
                 element.getValue().printStackTrace(printWriter);
             });
         });

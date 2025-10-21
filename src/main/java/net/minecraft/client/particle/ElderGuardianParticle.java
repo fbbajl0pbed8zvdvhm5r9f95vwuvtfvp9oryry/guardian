@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ElderGuardianParticleModel;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.entity.ElderGuardianEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.world.ClientWorld;
@@ -14,7 +15,7 @@ import net.minecraft.util.math.random.Random;
 @Environment(EnvType.CLIENT)
 public class ElderGuardianParticle extends Particle {
     protected final ElderGuardianParticleModel model;
-    protected final RenderLayer renderLayer = RenderLayer.getEntityTranslucent(ElderGuardianEntityRenderer.TEXTURE);
+    protected final RenderLayer renderLayer = RenderLayers.entityTranslucent(ElderGuardianEntityRenderer.TEXTURE);
 
     ElderGuardianParticle(ClientWorld clientWorld, double d, double e, double f) {
         super(clientWorld, d, e, f);

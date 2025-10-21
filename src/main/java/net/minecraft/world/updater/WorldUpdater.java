@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ThreadFactory;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -25,11 +26,13 @@ import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.world.ServerChunkLoadingManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
@@ -40,8 +43,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.level.storage.LevelStorage;
-import net.minecraft.world.storage.ChunkPosKeyedStorage;
-import net.minecraft.world.storage.RecreatedChunkStorage;
 import net.minecraft.world.storage.RecreationStorage;
 import net.minecraft.world.storage.RegionFile;
 import net.minecraft.world.storage.StorageKey;
@@ -165,37 +166,40 @@ public class WorldUpdater implements AutoCloseable {
         return current.resolveSibling("new_" + current.getFileName().toString());
     }
 
-    abstract class ChunkPosKeyedStorageUpdate extends WorldUpdater.Update<ChunkPosKeyedStorage> {
+    abstract class ChunkPosKeyedStorageUpdate extends WorldUpdater.Update {
         ChunkPosKeyedStorageUpdate(final DataFixTypes dataFixTypes, final String targetName, final Text upgradingText, final Text finishedText) {
             super(dataFixTypes, targetName, targetName, upgradingText, finishedText);
         }
 
-        protected ChunkPosKeyedStorage openStorage(StorageKey storageKey, Path path) {
+        @Override
+        protected VersionedChunkStorage openStorage(StorageKey storageKey, Path directory) {
             return WorldUpdater.this.recreateRegionFiles
                 ? new RecreationStorage(
                     storageKey.withSuffix("source"),
-                    path,
+                    directory,
                     storageKey.withSuffix("target"),
-                    WorldUpdater.getNewDirectoryPath(path),
+                    WorldUpdater.getNewDirectoryPath(directory),
                     WorldUpdater.this.dataFixer,
                     true,
-                    this.dataFixTypes
+                    this.dataFixTypes,
+                    ChunkUpdater.PASSTHROUGH_FACTORY
                 )
-                : new ChunkPosKeyedStorage(storageKey, path, WorldUpdater.this.dataFixer, true, this.dataFixTypes);
+                : new VersionedChunkStorage(storageKey, directory, WorldUpdater.this.dataFixer, true, this.dataFixTypes);
         }
 
-        protected boolean update(ChunkPosKeyedStorage chunkPosKeyedStorage, ChunkPos chunkPos, RegistryKey<World> registryKey) {
-            NbtCompound nbtCompound = chunkPosKeyedStorage.read(chunkPos).join().orElse(null);
+        @Override
+        protected boolean update(VersionedChunkStorage storage, ChunkPos chunkPos, RegistryKey<World> worldKey) {
+            NbtCompound nbtCompound = storage.getNbt(chunkPos).join().orElse(null);
             if (nbtCompound != null) {
-                int i = VersionedChunkStorage.getDataVersion(nbtCompound);
-                NbtCompound nbtCompound2 = this.updateNbt(chunkPosKeyedStorage, nbtCompound);
+                int i = NbtHelper.getDataVersion(nbtCompound);
+                NbtCompound nbtCompound2 = this.updateNbt(storage, nbtCompound);
                 boolean bl = i < SharedConstants.getGameVersion().dataVersion().id();
                 if (bl || WorldUpdater.this.recreateRegionFiles) {
                     if (this.pendingUpdateFuture != null) {
                         this.pendingUpdateFuture.join();
                     }
 
-                    this.pendingUpdateFuture = chunkPosKeyedStorage.set(chunkPos, nbtCompound2);
+                    this.pendingUpdateFuture = storage.setNbt(chunkPos, nbtCompound2);
                     return true;
                 }
             }
@@ -203,7 +207,7 @@ public class WorldUpdater implements AutoCloseable {
             return false;
         }
 
-        protected abstract NbtCompound updateNbt(ChunkPosKeyedStorage storage, NbtCompound nbt);
+        protected abstract NbtCompound updateNbt(VersionedChunkStorage storage, NbtCompound nbt);
     }
 
     class EntitiesUpdate extends WorldUpdater.ChunkPosKeyedStorageUpdate {
@@ -212,8 +216,8 @@ public class WorldUpdater implements AutoCloseable {
         }
 
         @Override
-        protected NbtCompound updateNbt(ChunkPosKeyedStorage storage, NbtCompound nbt) {
-            return storage.update(nbt, -1);
+        protected NbtCompound updateNbt(VersionedChunkStorage storage, NbtCompound nbt) {
+            return storage.updateChunkNbt(nbt, -1);
         }
     }
 
@@ -223,28 +227,29 @@ public class WorldUpdater implements AutoCloseable {
         }
 
         @Override
-        protected NbtCompound updateNbt(ChunkPosKeyedStorage storage, NbtCompound nbt) {
-            return storage.update(nbt, 1945);
+        protected NbtCompound updateNbt(VersionedChunkStorage storage, NbtCompound nbt) {
+            return storage.updateChunkNbt(nbt, 1945);
         }
     }
 
     record Region(RegionFile file, List<ChunkPos> chunksToUpgrade) {
     }
 
-    class RegionUpdate extends WorldUpdater.Update<VersionedChunkStorage> {
+    class RegionUpdate extends WorldUpdater.Update {
         RegionUpdate() {
             super(DataFixTypes.CHUNK, "chunk", "region", WorldUpdater.UPGRADING_CHUNKS_TEXT, WorldUpdater.FINISHED_CHUNKS_TEXT);
         }
 
-        protected boolean update(VersionedChunkStorage versionedChunkStorage, ChunkPos chunkPos, RegistryKey<World> registryKey) {
-            NbtCompound nbtCompound = versionedChunkStorage.getNbt(chunkPos).join().orElse(null);
+        @Override
+        protected boolean update(VersionedChunkStorage storage, ChunkPos chunkPos, RegistryKey<World> worldKey) {
+            NbtCompound nbtCompound = storage.getNbt(chunkPos).join().orElse(null);
             if (nbtCompound != null) {
-                int i = VersionedChunkStorage.getDataVersion(nbtCompound);
+                int i = NbtHelper.getDataVersion(nbtCompound);
                 ChunkGenerator chunkGenerator = WorldUpdater.this.dimensionOptionsRegistry
-                    .getValueOrThrow(RegistryKeys.toDimensionKey(registryKey))
+                    .getValueOrThrow(RegistryKeys.toDimensionKey(worldKey))
                     .chunkGenerator();
-                NbtCompound nbtCompound2 = versionedChunkStorage.updateChunkNbt(
-                    registryKey, () -> WorldUpdater.this.persistentStateManager, nbtCompound, chunkGenerator.getCodecKey()
+                NbtCompound nbtCompound2 = storage.updateChunkNbt(
+                    nbtCompound, -1, ServerChunkLoadingManager.getContextNbt(worldKey, chunkGenerator.getCodecKey())
                 );
                 ChunkPos chunkPos2 = new ChunkPos(nbtCompound2.getInt("xPos", 0), nbtCompound2.getInt("zPos", 0));
                 if (!chunkPos2.equals(chunkPos)) {
@@ -276,7 +281,7 @@ public class WorldUpdater implements AutoCloseable {
                         this.pendingUpdateFuture.join();
                     }
 
-                    this.pendingUpdateFuture = versionedChunkStorage.setNbt(chunkPos, () -> nbtCompound2);
+                    this.pendingUpdateFuture = storage.setNbt(chunkPos, nbtCompound2);
                     return true;
                 }
             }
@@ -284,21 +289,27 @@ public class WorldUpdater implements AutoCloseable {
             return false;
         }
 
-        protected VersionedChunkStorage openStorage(StorageKey storageKey, Path path) {
+        @Override
+        protected VersionedChunkStorage openStorage(StorageKey storageKey, Path directory) {
+            Supplier<ChunkUpdater> supplier = () -> FeatureUpdater.create(
+                storageKey.dimension(), WorldUpdater.this.persistentStateManager, WorldUpdater.this.dataFixer
+            );
             return WorldUpdater.this.recreateRegionFiles
-                ? new RecreatedChunkStorage(
+                ? new RecreationStorage(
                     storageKey.withSuffix("source"),
-                    path,
+                    directory,
                     storageKey.withSuffix("target"),
-                    WorldUpdater.getNewDirectoryPath(path),
+                    WorldUpdater.getNewDirectoryPath(directory),
                     WorldUpdater.this.dataFixer,
-                    true
+                    true,
+                    DataFixTypes.CHUNK,
+                    supplier
                 )
-                : new VersionedChunkStorage(storageKey, path, WorldUpdater.this.dataFixer, true);
+                : new VersionedChunkStorage(storageKey, directory, WorldUpdater.this.dataFixer, true, DataFixTypes.CHUNK, supplier);
         }
     }
 
-    abstract class Update<T extends AutoCloseable> {
+    abstract class Update {
         private final Text upgradingText;
         private final Text finishedText;
         private final String name;
@@ -320,7 +331,7 @@ public class WorldUpdater implements AutoCloseable {
             WorldUpdater.this.totalChunkCount = 0;
             WorldUpdater.this.upgradedChunkCount = 0;
             WorldUpdater.this.skippedChunkCount = 0;
-            List<WorldUpdater.WorldData<T>> list = this.listWoldData();
+            List<WorldUpdater.WorldData> list = this.listWoldData();
             if (WorldUpdater.this.totalChunkCount != 0) {
                 float f = WorldUpdater.this.totalRegionCount;
                 WorldUpdater.this.status = this.upgradingText;
@@ -329,16 +340,16 @@ public class WorldUpdater implements AutoCloseable {
                     boolean bl = false;
                     float g = 0.0F;
 
-                    for (WorldUpdater.WorldData<T> worldData : list) {
+                    for (WorldUpdater.WorldData worldData : list) {
                         RegistryKey<World> registryKey = worldData.dimensionKey;
                         ListIterator<WorldUpdater.Region> listIterator = worldData.files;
-                        T autoCloseable = worldData.storage;
+                        VersionedChunkStorage versionedChunkStorage = worldData.storage;
                         if (listIterator.hasNext()) {
                             WorldUpdater.Region region = listIterator.next();
                             boolean bl2 = true;
 
                             for (ChunkPos chunkPos : region.chunksToUpgrade) {
-                                bl2 = bl2 && this.update(registryKey, autoCloseable, chunkPos);
+                                bl2 = bl2 && this.update(registryKey, versionedChunkStorage, chunkPos);
                                 bl = true;
                             }
 
@@ -364,7 +375,7 @@ public class WorldUpdater implements AutoCloseable {
 
                 WorldUpdater.this.status = this.finishedText;
 
-                for (WorldUpdater.WorldData<T> worldData2 : list) {
+                for (WorldUpdater.WorldData worldData2 : list) {
                     try {
                         worldData2.storage.close();
                     } catch (Exception exception) {
@@ -374,21 +385,21 @@ public class WorldUpdater implements AutoCloseable {
             }
         }
 
-        private List<WorldUpdater.WorldData<T>> listWoldData() {
-            List<WorldUpdater.WorldData<T>> list = Lists.newArrayList();
+        private List<WorldUpdater.WorldData> listWoldData() {
+            List<WorldUpdater.WorldData> list = Lists.newArrayList();
 
             for (RegistryKey<World> registryKey : WorldUpdater.this.worldKeys) {
                 StorageKey storageKey = new StorageKey(WorldUpdater.this.session.getDirectoryName(), registryKey, this.name);
                 Path path = WorldUpdater.this.session.getWorldDirectory(registryKey).resolve(this.targetName);
-                T autoCloseable = this.openStorage(storageKey, path);
+                VersionedChunkStorage versionedChunkStorage = this.openStorage(storageKey, path);
                 ListIterator<WorldUpdater.Region> listIterator = this.enumerateRegions(storageKey, path);
-                list.add(new WorldUpdater.WorldData<>(registryKey, autoCloseable, listIterator));
+                list.add(new WorldUpdater.WorldData(registryKey, versionedChunkStorage, listIterator));
             }
 
             return list;
         }
 
-        protected abstract T openStorage(StorageKey key, Path worldDirectory);
+        protected abstract VersionedChunkStorage openStorage(StorageKey storageKey, Path directory);
 
         private ListIterator<WorldUpdater.Region> enumerateRegions(StorageKey key, Path regionDirectory) {
             List<WorldUpdater.Region> list = listRegions(key, regionDirectory);
@@ -434,7 +445,7 @@ public class WorldUpdater implements AutoCloseable {
             return list;
         }
 
-        private boolean update(RegistryKey<World> worldKey, T storage, ChunkPos chunkPos) {
+        private boolean update(RegistryKey<World> worldKey, VersionedChunkStorage storage, ChunkPos chunkPos) {
             boolean bl = false;
 
             try {
@@ -457,7 +468,7 @@ public class WorldUpdater implements AutoCloseable {
             return bl;
         }
 
-        protected abstract boolean update(T storage, ChunkPos chunkPos, RegistryKey<World> worldKey);
+        protected abstract boolean update(VersionedChunkStorage storage, ChunkPos chunkPos, RegistryKey<World> worldKey);
 
         private void recreate(RegionFile regionFile) {
             if (WorldUpdater.this.recreateRegionFiles) {
@@ -483,7 +494,7 @@ public class WorldUpdater implements AutoCloseable {
         }
     }
 
-    record WorldData<T>(RegistryKey<World> dimensionKey, T storage, ListIterator<WorldUpdater.Region> files) {
+    record WorldData(RegistryKey<World> dimensionKey, VersionedChunkStorage storage, ListIterator<WorldUpdater.Region> files) {
     }
 }
 

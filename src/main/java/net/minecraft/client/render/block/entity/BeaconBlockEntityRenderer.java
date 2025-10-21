@@ -9,7 +9,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.block.entity.state.BeaconBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
@@ -120,7 +120,7 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
         float t = maxHeight * beamHeight * (0.5F / innerScale) + s;
         queue.submitCustom(
             matrices,
-            RenderLayer.getBeaconBeam(textureId, false),
+            RenderLayers.beaconBeam(textureId, false),
             (matricesEntry, vertexConsumer) -> renderBeamLayer(
                 matricesEntry, vertexConsumer, color, minHeight, i, 0.0F, j, k, 0.0F, m, 0.0F, 0.0F, p, 0.0F, 1.0F, t, s
             )
@@ -140,7 +140,7 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
         t = maxHeight * beamHeight + s;
         queue.submitCustom(
             matrices,
-            RenderLayer.getBeaconBeam(textureId, true),
+            RenderLayers.beaconBeam(textureId, true),
             (matricesEntry, vertexConsumer) -> renderBeamLayer(
                 matricesEntry, vertexConsumer, ColorHelper.withAlpha(32, color), minHeight, i, h, j, k, l, m, n, o, p, 0.0F, 1.0F, t, s
             )

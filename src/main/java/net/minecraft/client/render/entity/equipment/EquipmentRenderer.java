@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.texture.Sprite;
@@ -77,10 +78,10 @@ public class EquipmentRenderer {
                         ? identifier
                         : this.layerTextures.apply(new EquipmentRenderer.LayerTextureKey(layerType, layer));
                     orderedRenderCommandQueue.getBatchingQueue(m++)
-                        .submitModel(model, object, matrixStack, RenderLayer.getArmorCutoutNoCull(identifier2), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
+                        .submitModel(model, object, matrixStack, RenderLayers.armorCutoutNoCull(identifier2), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
                     if (bl) {
                         orderedRenderCommandQueue.getBatchingQueue(m++)
-                            .submitModel(model, object, matrixStack, RenderLayer.getArmorEntityGlint(), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
+                            .submitModel(model, object, matrixStack, RenderLayers.armorEntityGlint(), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
                     }
 
                     bl = false;

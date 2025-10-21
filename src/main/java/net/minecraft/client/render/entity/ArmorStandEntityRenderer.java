@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.ElytraFeatureRenderer;
@@ -98,9 +99,9 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
         } else {
             Identifier identifier = this.getTexture(armorStandEntityRenderState);
             if (bl2) {
-                return RenderLayer.getEntityTranslucent(identifier, false);
+                return RenderLayers.entityTranslucent(identifier, false);
             } else {
-                return bl ? RenderLayer.getEntityCutoutNoCull(identifier, false) : null;
+                return bl ? RenderLayers.entityCutoutNoCull(identifier, false) : null;
             }
         }
     }

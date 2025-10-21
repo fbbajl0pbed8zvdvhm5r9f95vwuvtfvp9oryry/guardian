@@ -1,7 +1,5 @@
 package net.minecraft.entity.mob;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoField;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -40,6 +38,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
+import net.minecraft.util.Holidays;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
@@ -118,14 +117,9 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
         this.updateEnchantments(world, random, difficulty);
         this.updateAttackType();
         this.setCanPickUpLoot(random.nextFloat() < 0.55F * difficulty.getClampedLocalDifficulty());
-        if (this.getEquippedStack(EquipmentSlot.HEAD).isEmpty()) {
-            LocalDate localDate = LocalDate.now();
-            int i = localDate.get(ChronoField.DAY_OF_MONTH);
-            int j = localDate.get(ChronoField.MONTH_OF_YEAR);
-            if (j == 10 && i == 31 && random.nextFloat() < 0.25F) {
-                this.equipStack(EquipmentSlot.HEAD, new ItemStack(random.nextFloat() < 0.1F ? Blocks.JACK_O_LANTERN : Blocks.CARVED_PUMPKIN));
-                this.setEquipmentDropChance(EquipmentSlot.HEAD, 0.0F);
-            }
+        if (this.getEquippedStack(EquipmentSlot.HEAD).isEmpty() && Holidays.isHalloween() && random.nextFloat() < 0.25F) {
+            this.equipStack(EquipmentSlot.HEAD, new ItemStack(random.nextFloat() < 0.1F ? Blocks.JACK_O_LANTERN : Blocks.CARVED_PUMPKIN));
+            this.setEquipmentDropChance(EquipmentSlot.HEAD, 0.0F);
         }
 
         return entityData;

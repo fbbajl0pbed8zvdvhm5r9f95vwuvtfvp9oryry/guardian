@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 public class EntityStatuses {
     public static final byte ADD_SPRINTING_PARTICLES_OR_RESET_SPAWNER_MINECART_SPAWN_DELAY = 1;
+    public static final byte KINETIC_ATTACK = 2;
     public static final byte PLAY_DEATH_SOUND_OR_ADD_PROJECTILE_HIT_PARTICLES = 3;
     public static final byte PLAY_ATTACK_SOUND = 4;
     public static final byte field_30030 = 5;

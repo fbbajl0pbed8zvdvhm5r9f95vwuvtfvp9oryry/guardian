@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.state.CameraRenderState;
@@ -98,7 +98,7 @@ public class GizmoDrawerImpl implements GizmoDrawer {
     }
 
     private void method_75480(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState, Matrix4f matrix4f) {
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayers.lines());
         MatrixStack.Entry entry = matrices.peek();
         Vector4f vector4f = new Vector4f();
         Vector4f vector4f2 = new Vector4f();
@@ -151,7 +151,7 @@ public class GizmoDrawerImpl implements GizmoDrawer {
         double f = cameraRenderState.pos.getZ();
 
         for (GizmoDrawerImpl.Polygon polygon : this.polygons) {
-            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugTriangleFan());
+            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayers.debugTriangleFan());
 
             for (Vec3d vec3d : polygon.points()) {
                 vertexConsumer.vertex(entry, (float)(vec3d.getX() - d), (float)(vec3d.getY() - e), (float)(vec3d.getZ() - f)).color(polygon.color());
@@ -160,7 +160,7 @@ public class GizmoDrawerImpl implements GizmoDrawer {
     }
 
     private void drawQuads(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState) {
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugFilledBox());
+        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayers.debugFilledBox());
         MatrixStack.Entry entry = matrices.peek();
         double d = cameraRenderState.pos.getX();
         double e = cameraRenderState.pos.getY();
@@ -175,7 +175,7 @@ public class GizmoDrawerImpl implements GizmoDrawer {
     }
 
     private void drawPoints(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState) {
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugPoints());
+        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayers.debugPoint());
         MatrixStack.Entry entry = matrices.peek();
         double d = cameraRenderState.pos.getX();
         double e = cameraRenderState.pos.getY();

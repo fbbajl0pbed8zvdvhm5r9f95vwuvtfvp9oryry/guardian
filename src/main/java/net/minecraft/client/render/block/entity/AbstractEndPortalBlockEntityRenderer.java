@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.block.entity.state.EndPortalBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
@@ -92,7 +93,7 @@ public abstract class AbstractEndPortalBlockEntityRenderer<T extends EndPortalBl
     }
 
     protected RenderLayer getLayer() {
-        return RenderLayer.getEndPortal();
+        return RenderLayers.endPortal();
     }
 }
 

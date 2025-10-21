@@ -32,7 +32,6 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int field_63616 = 2;
     final Identifier id;
     final int width;
     final int height;
@@ -41,10 +40,10 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
     @Nullable
     private final SpriteContents.Animation animation;
     private final List<ResourceMetadataSerializer.Value<?>> additionalMetadata;
-    private final boolean darkenedCutoutMipmap;
+    private final MipmapStrategy field_64084;
 
     public SpriteContents(Identifier id, SpriteDimensions dimensions, NativeImage image) {
-        this(id, dimensions, image, Optional.empty(), List.of(), false);
+        this(id, dimensions, image, Optional.empty(), List.of(), MipmapStrategy.AUTO);
     }
 
     public SpriteContents(
@@ -53,7 +52,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         NativeImage image,
         Optional<AnimationResourceMetadata> animationResourceMetadata,
         List<ResourceMetadataSerializer.Value<?>> additionalMetadata,
-        boolean darkenedCutoutMipmap
+        MipmapStrategy mipmapStrategy
     ) {
         this.id = id;
         this.width = dimensions.width();
@@ -65,12 +64,12 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
             .orElse(null);
         this.image = image;
         this.mipmapLevelsImages = new NativeImage[]{this.image};
-        this.darkenedCutoutMipmap = darkenedCutoutMipmap;
+        this.field_64084 = mipmapStrategy;
     }
 
     public void generateMipmaps(int mipmapLevels) {
         try {
-            this.mipmapLevelsImages = MipmapHelper.getMipmapLevelsImages(this.mipmapLevelsImages, mipmapLevels, this.darkenedCutoutMipmap);
+            this.mipmapLevelsImages = MipmapHelper.getMipmapLevelsImages(this.mipmapLevelsImages, mipmapLevels, this.field_64084);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Generating mipmaps for frame");
             CrashReportSection crashReportSection = crashReport.addElement("Frame being iterated");
@@ -144,8 +143,8 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         return list.size() <= 1 ? null : new SpriteContents.Animation(List.copyOf(list), i, metadata.interpolate());
     }
 
-    void upload(int x, int y, int unpackSkipPixels, int unpackSkipRows, NativeImage[] images, GpuTexture texture, int maxMipmapLevels) {
-        for (int i = 0; i < Math.min(this.mipmapLevelsImages.length, maxMipmapLevels); i++) {
+    void upload(int x, int y, int unpackSkipPixels, int unpackSkipRows, NativeImage[] images, GpuTexture texture) {
+        for (int i = 0; i < this.mipmapLevelsImages.length; i++) {
             RenderSystem.getDevice()
                 .createCommandEncoder()
                 .writeToTexture(texture, images[i], i, 0, x >> i, y >> i, this.width >> i, this.height >> i, unpackSkipPixels >> i, unpackSkipRows >> i);
@@ -214,7 +213,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         if (this.animation != null) {
             this.animation.upload(x, y, texture);
         } else {
-            this.upload(x, y, 0, 0, this.mipmapLevelsImages, texture, this.mipmapLevelsImages.length);
+            this.upload(x, y, 0, 0, this.mipmapLevelsImages, texture);
         }
     }
 
@@ -238,10 +237,10 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
             return frame / this.frameCount;
         }
 
-        void upload(int x, int y, int frame, GpuTexture texture, int maxMipmapLevels) {
+        void upload(int x, int y, int frame, GpuTexture texture) {
             int i = this.getFrameX(frame) * SpriteContents.this.width;
             int j = this.getFrameY(frame) * SpriteContents.this.height;
-            SpriteContents.this.upload(x, y, i, j, SpriteContents.this.mipmapLevelsImages, texture, maxMipmapLevels);
+            SpriteContents.this.upload(x, y, i, j, SpriteContents.this.mipmapLevelsImages, texture);
         }
 
         public Animator createAnimator() {
@@ -249,7 +248,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         }
 
         public void upload(int x, int y, GpuTexture texture) {
-            this.upload(x, y, this.frames.get(0).index, texture, texture.getMipLevels());
+            this.upload(x, y, this.frames.get(0).index, texture);
         }
 
         public IntStream getDistinctFrameCount() {
@@ -284,7 +283,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
                 this.currentTime = 0;
                 int j = this.animation.frames.get(this.frame).index;
                 if (i != j) {
-                    this.animation.upload(x, y, j, texture, 2);
+                    this.animation.upload(x, y, j, texture);
                 }
             } else if (this.interpolation != null) {
                 this.interpolation.upload(x, y, this, texture);
@@ -332,7 +331,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
                     }
                 }
 
-                SpriteContents.this.upload(x, y, 0, 0, this.images, gpuTexture, 2);
+                SpriteContents.this.upload(x, y, 0, 0, this.images, gpuTexture);
                 if (SharedConstants.DUMP_INTERPOLATED_TEXTURE_FRAMES) {
                     try {
                         Path path = TextureUtil.getDebugTexturePath();

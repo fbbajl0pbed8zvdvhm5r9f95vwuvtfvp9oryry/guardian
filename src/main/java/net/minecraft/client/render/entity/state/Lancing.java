@@ -1,11 +1,9 @@
-package net.minecraft.client.entity.render.state;
+package net.minecraft.client.render.entity.state;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
-import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.KineticWeaponComponent;
@@ -49,14 +47,15 @@ public class Lancing {
         }
     }
 
-    public static void method_75392(MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
+    public static <S extends ArmedEntityRenderState> void method_75392(S armedEntityRenderState, MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
         KineticWeaponComponent kineticWeaponComponent = itemStack.get(DataComponentTypes.KINETIC_WEAPON);
         if (kineticWeaponComponent != null && f != 0.0F) {
             Lancing.class_12153 record = Lancing.class_12153.method_75397(kineticWeaponComponent, f);
             int i = arm == Arm.RIGHT ? 1 : -1;
             float g = 1.0F - Easing.method_75044(1.0F - record.raiseProgress());
             float h = 0.125F;
-            matrixStack.translate(0.0F, 0.0F, -kineticWeaponComponent.forwardMovement() * (g - record.raiseBackProgress()));
+            float j = method_75916(armedEntityRenderState.field_63974);
+            matrixStack.translate(0.0, -j * 0.4, -kineticWeaponComponent.forwardMovement() * (g - record.raiseBackProgress()) + j);
             matrixStack.multiply(
                 RotationAxis.NEGATIVE_X.rotationDegrees(record.raiseProgress() * 70.0F - record.raiseBackProgress() * 70.0F), 0.0F, -0.03125F, 0.125F
             );
@@ -91,40 +90,48 @@ public class Lancing {
         }
     }
 
-    public static void method_75396(MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {
+    private static float method_75916(float f) {
+        return f >= 10.0F ? 0.0F : 0.4F * (Easing.method_75045(method_75390(f, 1.0F, 3.0F)) - Easing.inOutSine(method_75390(f, 3.0F, 10.0F)));
+    }
+
+    public static void method_75396(float f, MatrixStack matrixStack, float g, Arm arm, ItemStack itemStack) {
         KineticWeaponComponent kineticWeaponComponent = itemStack.get(DataComponentTypes.KINETIC_WEAPON);
         if (kineticWeaponComponent != null) {
-            Lancing.class_12153 record = Lancing.class_12153.method_75397(kineticWeaponComponent, f);
+            Lancing.class_12153 record = Lancing.class_12153.method_75397(kineticWeaponComponent, g);
             int i = arm == Arm.RIGHT ? 1 : -1;
             matrixStack.translate(
-                i * (record.raiseProgress() * 0.05F + record.raiseProgressEnd() * -0.05F + record.swayScaleSlow() * 0.005F),
+                i * (record.raiseProgress() * 0.15F + record.raiseProgressEnd() * -0.05F + record.swayProgress() * -0.1F + record.swayScaleSlow() * 0.005F),
                 record.raiseProgress() * -0.075F + record.raiseProgressMiddle() * 0.075F + record.swayScaleFast() * 0.01F,
                 record.raiseProgressStart() * 0.05 + record.raiseProgressEnd() * -0.05 + record.swayScaleSlow() * 0.005F
             );
             matrixStack.multiply(
                 RotationAxis.POSITIVE_X
                     .rotationDegrees(
-                        -60.0F * Easing.method_75052(record.raiseProgress())
-                            - 25.0F * record.lowerProgress()
-                            + 85.0F * record.raiseBackProgress()
+                        -65.0F * Easing.method_75052(record.raiseProgress())
+                            - 35.0F * record.lowerProgress()
+                            + 100.0F * record.raiseBackProgress()
                             + -0.5F * record.swayScaleFast()
                     ),
                 0.0F,
-                0.0F,
+                0.1F,
                 0.0F
             );
             matrixStack.multiply(
                 RotationAxis.NEGATIVE_Y
                     .rotationDegrees(
-                        -90.0F * method_75390(record.raiseProgress(), 0.5F, 0.55F)
-                            + 60.0F * record.swayProgress()
-                            + 30.0F * record.raiseBackProgress()
-                            + 0.5F * record.swayScaleSlow()
+                        i
+                            * (
+                                -90.0F * method_75390(record.raiseProgress(), 0.5F, 0.55F)
+                                    + 60.0F * record.swayProgress()
+                                    + 30.0F * record.raiseBackProgress()
+                                    + 2.0F * record.swayScaleSlow()
+                            )
                     ),
-                0.0F,
+                0.15F,
                 0.0F,
                 0.0F
             );
+            matrixStack.translate(0.0F, -method_75916(f), 0.0F);
         }
     }
 

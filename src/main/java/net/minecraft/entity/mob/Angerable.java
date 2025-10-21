@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -67,7 +66,7 @@ public interface Angerable {
         if (livingEntity != null
             && livingEntity.isDead()
             && lazyEntityReference != null
-            && lazyEntityReference.getUuid().equals(livingEntity.getUuid())
+            && lazyEntityReference.uuidEquals(livingEntity)
             && livingEntity instanceof MobEntity) {
             this.stopAnger();
         } else {
@@ -76,12 +75,14 @@ public interface Angerable {
                 this.chooseRandomAngerTime();
             }
 
-            if (lazyEntityReference != null
-                && !this.hasAngerTime()
-                && (livingEntity == null || livingEntity.getType() != EntityType.PLAYER || !angerPersistent)) {
+            if (lazyEntityReference != null && !this.hasAngerTime() && (livingEntity == null || !canAngerAt(livingEntity) || !angerPersistent)) {
                 this.stopAnger();
             }
         }
+    }
+
+    private static boolean canAngerAt(LivingEntity target) {
+        return target instanceof PlayerEntity playerEntity && !playerEntity.isCreative() && !playerEntity.isSpectator();
     }
 
     default boolean shouldAngerAt(LivingEntity target, ServerWorld world) {
@@ -89,7 +90,7 @@ public interface Angerable {
             return false;
         }
 
-        if (target.getType() == EntityType.PLAYER && this.isUniversallyAngry(world)) {
+        if (canAngerAt(target) && this.isUniversallyAngry(world)) {
             return true;
         }
 

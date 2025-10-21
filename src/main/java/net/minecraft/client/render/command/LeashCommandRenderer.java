@@ -3,7 +3,7 @@ package net.minecraft.client.render.command;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -29,7 +29,7 @@ public class LeashCommandRenderer {
         float j = h * i;
         float k = f * i;
         matrix.translate((float)data.offset.x, (float)data.offset.y, (float)data.offset.z);
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLeash());
+        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayers.leash());
 
         for (int l = 0; l <= 24; l++) {
             render(vertexConsumer, matrix, f, g, h, 0.05F, j, k, l, false, data);

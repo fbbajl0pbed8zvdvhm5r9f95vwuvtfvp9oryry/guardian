@@ -33,7 +33,7 @@ public class MapRenderer {
     }
 
     public void draw(MapRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, boolean bl, int light) {
-        queue.submitCustom(matrices, RenderLayer.getText(state.texture), (entry, vertexConsumer) -> {
+        queue.submitCustom(matrices, RenderLayers.text(state.texture), (entry, vertexConsumer) -> {
             vertexConsumer.vertex(entry, 0.0F, 128.0F, -0.01F).color(Colors.WHITE).texture(0.0F, 1.0F).light(light);
             vertexConsumer.vertex(entry, 128.0F, 128.0F, -0.01F).color(Colors.WHITE).texture(1.0F, 1.0F).light(light);
             vertexConsumer.vertex(entry, 128.0F, 0.0F, -0.01F).color(Colors.WHITE).texture(1.0F, 0.0F).light(light);
@@ -51,7 +51,7 @@ public class MapRenderer {
                 Sprite sprite = decoration.sprite;
                 if (sprite != null) {
                     float f = i * -0.001F;
-                    queue.submitCustom(matrices, RenderLayer.getText(sprite.getAtlasId()), (entry, vertexConsumer) -> {
+                    queue.submitCustom(matrices, RenderLayers.text(sprite.getAtlasId()), (entry, vertexConsumer) -> {
                         vertexConsumer.vertex(entry, -1.0F, 1.0F, f).color(Colors.WHITE).texture(sprite.getMinU(), sprite.getMinV()).light(light);
                         vertexConsumer.vertex(entry, 1.0F, 1.0F, f).color(Colors.WHITE).texture(sprite.getMaxU(), sprite.getMinV()).light(light);
                         vertexConsumer.vertex(entry, 1.0F, -1.0F, f).color(Colors.WHITE).texture(sprite.getMaxU(), sprite.getMaxV()).light(light);

@@ -94,27 +94,27 @@ public class WorldBorderRendering {
         }
     }
 
-    public void updateRenderState(WorldBorder worldBorder, Vec3d vec3d, double d, WorldBorderRenderState worldBorderRenderState) {
-        worldBorderRenderState.minX = worldBorder.getBoundWest();
-        worldBorderRenderState.maxX = worldBorder.getBoundEast();
-        worldBorderRenderState.minZ = worldBorder.getBoundNorth();
-        worldBorderRenderState.maxZ = worldBorder.getBoundSouth();
+    public void updateRenderState(WorldBorder border, float tickProgress, Vec3d cameraPos, double viewDistanceBlocks, WorldBorderRenderState state) {
+        state.minX = border.getBoundWest(tickProgress);
+        state.maxX = border.getBoundEast(tickProgress);
+        state.minZ = border.getBoundNorth(tickProgress);
+        state.maxZ = border.getBoundSouth(tickProgress);
         if ((
-                !(vec3d.x < worldBorderRenderState.maxX - d)
-                    || !(vec3d.x > worldBorderRenderState.minX + d)
-                    || !(vec3d.z < worldBorderRenderState.maxZ - d)
-                    || !(vec3d.z > worldBorderRenderState.minZ + d)
+                !(cameraPos.x < state.maxX - viewDistanceBlocks)
+                    || !(cameraPos.x > state.minX + viewDistanceBlocks)
+                    || !(cameraPos.z < state.maxZ - viewDistanceBlocks)
+                    || !(cameraPos.z > state.minZ + viewDistanceBlocks)
             )
-            && !(vec3d.x < worldBorderRenderState.minX - d)
-            && !(vec3d.x > worldBorderRenderState.maxX + d)
-            && !(vec3d.z < worldBorderRenderState.minZ - d)
-            && !(vec3d.z > worldBorderRenderState.maxZ + d)) {
-            worldBorderRenderState.alpha = 1.0 - worldBorder.getDistanceInsideBorder(vec3d.x, vec3d.z) / d;
-            worldBorderRenderState.alpha = Math.pow(worldBorderRenderState.alpha, 4.0);
-            worldBorderRenderState.alpha = MathHelper.clamp(worldBorderRenderState.alpha, 0.0, 1.0);
-            worldBorderRenderState.tint = worldBorder.getStage().getColor();
+            && !(cameraPos.x < state.minX - viewDistanceBlocks)
+            && !(cameraPos.x > state.maxX + viewDistanceBlocks)
+            && !(cameraPos.z < state.minZ - viewDistanceBlocks)
+            && !(cameraPos.z > state.maxZ + viewDistanceBlocks)) {
+            state.alpha = 1.0 - border.getDistanceInsideBorder(cameraPos.x, cameraPos.z) / viewDistanceBlocks;
+            state.alpha = Math.pow(state.alpha, 4.0);
+            state.alpha = MathHelper.clamp(state.alpha, 0.0, 1.0);
+            state.tint = border.getStage().getColor();
         } else {
-            worldBorderRenderState.alpha = 0.0;
+            state.alpha = 0.0;
         }
     }
 

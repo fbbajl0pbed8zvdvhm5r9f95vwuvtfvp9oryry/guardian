@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -16,7 +17,7 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShadowPiecesCommandRenderer {
-    private static final RenderLayer renderLayer = RenderLayer.getEntityShadow(Identifier.ofVanilla("textures/misc/shadow.png"));
+    private static final RenderLayer renderLayer = RenderLayers.entityShadow(Identifier.ofVanilla("textures/misc/shadow.png"));
 
     public void render(BatchingRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers) {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(renderLayer);

@@ -461,7 +461,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
                 try {
                     serverWorld.addDetailsToCrashReport(crashReport);
-                } catch (Throwable var26) {
+                } catch (Throwable var27) {
                 }
 
                 throw new CrashException(crashReport);
@@ -520,7 +520,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                         properties.lerpTime(),
                         properties.lerpTarget()
                     );
-                    persistentStateManager2.set(WorldBorder.TYPE, properties2.toWorldBorder());
+                    WorldBorder worldBorder = new WorldBorder(properties2);
+                    worldBorder.ensureInitialized(serverWorld2.getTime());
+                    persistentStateManager2.set(WorldBorder.TYPE, worldBorder);
                 }
 
                 bl2 = true;

@@ -13,6 +13,7 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.block.entity.state.ConduitBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -117,7 +118,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             orderedRenderCommandQueue.submitModelPart(
                 this.conduitShell,
                 matrixStack,
-                BASE_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
+                BASE_TEXTURE.getRenderLayer(RenderLayers::entitySolid),
                 conduitBlockEntityRenderState.lightmapCoordinates,
                 OverlayTexture.DEFAULT_UV,
                 this.materials.getSprite(BASE_TEXTURE),
@@ -136,7 +137,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             orderedRenderCommandQueue.submitModelPart(
                 this.conduit,
                 matrixStack,
-                CAGE_TEXTURE.getRenderLayer(RenderLayer::getEntityCutoutNoCull),
+                CAGE_TEXTURE.getRenderLayer(RenderLayers::entityCutoutNoCull),
                 conduitBlockEntityRenderState.lightmapCoordinates,
                 OverlayTexture.DEFAULT_UV,
                 this.materials.getSprite(CAGE_TEXTURE),
@@ -153,7 +154,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             }
 
             SpriteIdentifier spriteIdentifier = conduitBlockEntityRenderState.rotationPhase == 1 ? WIND_VERTICAL_TEXTURE : WIND_TEXTURE;
-            RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutoutNoCull);
+            RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayers::entityCutoutNoCull);
             Sprite sprite = this.materials.getSprite(spriteIdentifier);
             orderedRenderCommandQueue.submitModelPart(
                 this.conduitWind, matrixStack, renderLayer, conduitBlockEntityRenderState.lightmapCoordinates, OverlayTexture.DEFAULT_UV, sprite
@@ -178,7 +179,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             orderedRenderCommandQueue.submitModelPart(
                 this.conduitEye,
                 matrixStack,
-                spriteIdentifier2.getRenderLayer(RenderLayer::getEntityCutoutNoCull),
+                spriteIdentifier2.getRenderLayer(RenderLayers::entityCutoutNoCull),
                 conduitBlockEntityRenderState.lightmapCoordinates,
                 OverlayTexture.DEFAULT_UV,
                 this.materials.getSprite(spriteIdentifier2)

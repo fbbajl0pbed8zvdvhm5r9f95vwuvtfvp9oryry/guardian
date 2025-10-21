@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.WolfEntityModel;
 import net.minecraft.client.render.entity.state.WolfEntityRenderState;
@@ -30,7 +30,7 @@ public class WolfCollarFeatureRenderer extends FeatureRenderer<WolfEntityRenderS
                     this.getContextModel(),
                     wolfEntityRenderState,
                     matrixStack,
-                    RenderLayer.getEntityCutoutNoCull(SKIN),
+                    RenderLayers.entityCutoutNoCull(SKIN),
                     i,
                     OverlayTexture.DEFAULT_UV,
                     j,

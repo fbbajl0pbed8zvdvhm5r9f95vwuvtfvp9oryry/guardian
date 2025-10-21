@@ -9,7 +9,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
@@ -21,7 +21,7 @@ public class BannerBlockModel extends Model<Unit> {
     private static final String BAR = "bar";
 
     public BannerBlockModel(ModelPart root) {
-        super(root, RenderLayer::getEntitySolid);
+        super(root, RenderLayers::entitySolid);
     }
 
     public static TexturedModelData getTexturedModelData(boolean standing) {
