@@ -8,10 +8,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BeaconRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -106,7 +106,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         float ab = j * f * (0.5F / h) + z;
         submitNodeCollector.submitCustomGeometry(
             poseStack,
-            RenderType.beaconBeam(resourceLocation, false),
+            RenderTypes.beaconBeam(resourceLocation, false),
             (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, k, i, m, 0.0F, q, r, 0.0F, t, 0.0F, 0.0F, w, 0.0F, 1.0F, ab, z)
         );
         poseStack.popPose();
@@ -124,7 +124,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         ab = j * f + z;
         submitNodeCollector.submitCustomGeometry(
             poseStack,
-            RenderType.beaconBeam(resourceLocation, true),
+            RenderTypes.beaconBeam(resourceLocation, true),
             (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, ARGB.color(32, k), i, m, p, q, r, s, t, u, v, w, 0.0F, 1.0F, ab, z)
         );
         poseStack.popPose();

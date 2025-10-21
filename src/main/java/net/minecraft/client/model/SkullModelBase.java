@@ -3,12 +3,12 @@ package net.minecraft.client.model;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 @Environment(EnvType.CLIENT)
 public abstract class SkullModelBase extends Model<SkullModelBase.State> {
     public SkullModelBase(ModelPart modelPart) {
-        super(modelPart, RenderType::entityTranslucent);
+        super(modelPart, RenderTypes::entityTranslucent);
     }
 
     @Environment(EnvType.CLIENT)

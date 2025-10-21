@@ -6,6 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -104,7 +106,6 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.SPAWNER, chunkSectionLayer2);
         hashMap.put(Blocks.TRIAL_SPAWNER, chunkSectionLayer2);
         hashMap.put(Blocks.VAULT, chunkSectionLayer2);
-        hashMap.put(Blocks.REDSTONE_WIRE, chunkSectionLayer2);
         hashMap.put(Blocks.WHEAT, chunkSectionLayer2);
         hashMap.put(Blocks.OAK_DOOR, chunkSectionLayer2);
         hashMap.put(Blocks.LADDER, chunkSectionLayer2);
@@ -148,7 +149,6 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.NETHER_WART, chunkSectionLayer2);
         hashMap.put(Blocks.BREWING_STAND, chunkSectionLayer2);
         hashMap.put(Blocks.COCOA, chunkSectionLayer2);
-        hashMap.put(Blocks.BEACON, chunkSectionLayer2);
         hashMap.put(Blocks.FLOWER_POT, chunkSectionLayer2);
         hashMap.put(Blocks.POTTED_OAK_SAPLING, chunkSectionLayer2);
         hashMap.put(Blocks.POTTED_SPRUCE_SAPLING, chunkSectionLayer2);
@@ -313,6 +313,7 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.FIREFLY_BUSH, chunkSectionLayer2);
         hashMap.put(Blocks.CACTUS_FLOWER, chunkSectionLayer2);
         ChunkSectionLayer chunkSectionLayer3 = ChunkSectionLayer.TRANSLUCENT;
+        hashMap.put(Blocks.BEACON, chunkSectionLayer3);
         hashMap.put(Blocks.ICE, chunkSectionLayer3);
         hashMap.put(Blocks.NETHER_PORTAL, chunkSectionLayer3);
         hashMap.put(Blocks.GLASS, chunkSectionLayer3);
@@ -331,6 +332,7 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.BLUE_STAINED_GLASS, chunkSectionLayer3);
         hashMap.put(Blocks.BROWN_STAINED_GLASS, chunkSectionLayer3);
         hashMap.put(Blocks.GREEN_STAINED_GLASS, chunkSectionLayer3);
+        hashMap.put(Blocks.REDSTONE_WIRE, chunkSectionLayer3);
         hashMap.put(Blocks.RED_STAINED_GLASS, chunkSectionLayer3);
         hashMap.put(Blocks.BLACK_STAINED_GLASS, chunkSectionLayer3);
         hashMap.put(Blocks.WHITE_STAINED_GLASS_PANE, chunkSectionLayer3);
@@ -374,19 +376,19 @@ public class ItemBlockRenderTypes {
     public static RenderType getMovingBlockRenderType(BlockState blockState) {
         Block block = blockState.getBlock();
         if (block instanceof LeavesBlock) {
-            return cutoutLeaves ? RenderType.cutout() : RenderType.solid();
+            return cutoutLeaves ? RenderTypes.cutout() : RenderTypes.solid();
         }
 
         ChunkSectionLayer chunkSectionLayer = TYPE_BY_BLOCK.get(block);
         if (chunkSectionLayer != null) {
             return switch (chunkSectionLayer) {
-                case SOLID -> RenderType.solid();
-                case CUTOUT -> RenderType.cutout();
-                case TRANSLUCENT -> RenderType.translucentMovingBlock();
-                case TRIPWIRE -> RenderType.tripwire();
+                case SOLID -> RenderTypes.solid();
+                case CUTOUT -> RenderTypes.cutout();
+                case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+                case TRIPWIRE -> RenderTypes.tripwire();
             };
         } else {
-            return RenderType.solid();
+            return RenderTypes.solid();
         }
     }
 

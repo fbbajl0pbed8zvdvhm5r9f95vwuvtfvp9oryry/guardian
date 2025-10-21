@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.MaterialSet;
@@ -152,7 +153,7 @@ public class ScreenEffectRenderer {
         float o = textureAtlasSprite.getV0();
         float p = textureAtlasSprite.getV1();
         Matrix4f matrix4f = poseStack.last().pose();
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.blockScreenEffect(textureAtlasSprite.atlasLocation()));
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.blockScreenEffect(textureAtlasSprite.atlasLocation()));
         vertexConsumer.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(n, p).setColor(i);
         vertexConsumer.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(m, p).setColor(i);
         vertexConsumer.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(m, o).setColor(i);
@@ -172,7 +173,7 @@ public class ScreenEffectRenderer {
         float n = -minecraft.player.getYRot() / 64.0F;
         float o = minecraft.player.getXRot() / 64.0F;
         Matrix4f matrix4f = poseStack.last().pose();
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.blockScreenEffect(UNDERWATER_LOCATION));
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.blockScreenEffect(UNDERWATER_LOCATION));
         vertexConsumer.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(4.0F + n, 4.0F + o).setColor(i);
         vertexConsumer.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(0.0F + n, 4.0F + o).setColor(i);
         vertexConsumer.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(0.0F + n, 0.0F + o).setColor(i);
@@ -180,7 +181,7 @@ public class ScreenEffectRenderer {
     }
 
     private static void renderFire(PoseStack poseStack, MultiBufferSource multiBufferSource, TextureAtlasSprite textureAtlasSprite) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.fireScreenEffect(textureAtlasSprite.atlasLocation()));
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.fireScreenEffect(textureAtlasSprite.atlasLocation()));
         float f = textureAtlasSprite.getU0();
         float g = textureAtlasSprite.getU1();
         float h = (f + g) / 2.0F;

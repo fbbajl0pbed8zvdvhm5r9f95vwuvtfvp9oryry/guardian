@@ -9,10 +9,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CopperGolemStatueModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.CopperGolemStatueRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -61,7 +62,7 @@ public class CopperGolemStatueBlockRenderer implements BlockEntityRenderer<Coppe
             poseStack.translate(0.5F, 0.0F, 0.5F);
             CopperGolemStatueModel copperGolemStatueModel = this.models.get(copperGolemStatueRenderState.pose);
             Direction direction = copperGolemStatueRenderState.direction;
-            RenderType renderType = RenderType.entityCutoutNoCull(
+            RenderType renderType = RenderTypes.entityCutoutNoCull(
                 CopperGolemOxidationLevels.getOxidationLevel(copperGolemStatueBlock.getWeatheringState()).texture()
             );
             submitNodeCollector.submitModel(

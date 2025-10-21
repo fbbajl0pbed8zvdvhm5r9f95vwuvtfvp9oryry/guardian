@@ -1377,7 +1377,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     @Override
     public WorldBorder getWorldBorder() {
-        return this.getDataStorage().computeIfAbsent(WorldBorder.TYPE);
+        WorldBorder worldBorder = this.getDataStorage().computeIfAbsent(WorldBorder.TYPE);
+        worldBorder.applyInitialSettings(this.levelData.getGameTime());
+        return worldBorder;
     }
 
     public RecipeManager recipeAccess() {

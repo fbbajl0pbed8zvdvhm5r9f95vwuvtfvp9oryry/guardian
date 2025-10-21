@@ -8,20 +8,24 @@ import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public class MipmapGenerator {
-    private static final float LINEAR_ALPHA_CUTOFF = 0.3F;
+    private static final float ALPHA_CUTOFF = 0.2F;
+    private static final float STRICT_ALPHA_CUTOFF = 0.6F;
     private static final int ALPHA_CUTOUT_CUTOFF = 96;
 
     private MipmapGenerator() {
     }
 
-    public static NativeImage[] generateMipLevels(NativeImage[] nativeImages, int i, boolean bl) {
+    public static NativeImage[] generateMipLevels(NativeImage[] nativeImages, int i, MipmapStrategy mipmapStrategy) {
         if (i + 1 <= nativeImages.length) {
             return nativeImages;
         }
 
         NativeImage[] nativeImages2 = new NativeImage[i + 1];
-        boolean bl2 = hasTransparentPixel(nativeImages[0]);
-        if (nativeImages.length == 1 && bl2 && !bl) {
+        if (mipmapStrategy == MipmapStrategy.AUTO) {
+            mipmapStrategy = hasTransparentPixel(nativeImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
+        }
+
+        if (nativeImages.length == 1 && (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT)) {
             TextureUtil.solidify(nativeImages[0]);
         }
 
@@ -38,22 +42,22 @@ public class MipmapGenerator {
 
                 for (int m = 0; m < k; m++) {
                     for (int n = 0; n < l; n++) {
-                        int o = nativeImage.getPixel(m * 2 + 0, n * 2 + 0);
-                        int p = nativeImage.getPixel(m * 2 + 1, n * 2 + 0);
-                        int q = nativeImage.getPixel(m * 2 + 0, n * 2 + 1);
-                        int r = nativeImage.getPixel(m * 2 + 1, n * 2 + 1);
-                        int s;
-                        if (bl2) {
-                            if (bl) {
-                                s = darkenedAlphaBlend(o, p, q, r);
-                            } else {
-                                s = alphaBlend(o, p, q, r);
-                            }
+                        int u;
+                        if (mipmapStrategy != MipmapStrategy.MEAN && mipmapStrategy != MipmapStrategy.DARK_CUTOUT) {
+                            u = alphaBlend(m, n, nativeImages2[0], j, mipmapStrategy);
                         } else {
-                            s = ARGB.meanLinear(o, p, q, r);
+                            int o = nativeImage.getPixel(m * 2 + 0, n * 2 + 0);
+                            int p = nativeImage.getPixel(m * 2 + 1, n * 2 + 0);
+                            int q = nativeImage.getPixel(m * 2 + 0, n * 2 + 1);
+                            int r = nativeImage.getPixel(m * 2 + 1, n * 2 + 1);
+                            if (mipmapStrategy == MipmapStrategy.DARK_CUTOUT) {
+                                u = darkenedAlphaBlend(o, p, q, r);
+                            } else {
+                                u = ARGB.meanLinear(o, p, q, r);
+                            }
                         }
 
-                        nativeImage2.setPixel(m, n, s);
+                        nativeImage2.setPixel(m, n, u);
                     }
                 }
 
@@ -121,28 +125,32 @@ public class MipmapGenerator {
         return ARGB.color(n, ARGB.linearToSrgbChannel(g), ARGB.linearToSrgbChannel(h), ARGB.linearToSrgbChannel(m));
     }
 
-    private static int alphaBlend(int i, int j, int k, int l) {
+    private static int alphaBlend(int i, int j, NativeImage nativeImage, int k, MipmapStrategy mipmapStrategy) {
         float[] fs = new float[7];
-        accumulate(i, fs);
-        accumulate(j, fs);
-        accumulate(k, fs);
-        accumulate(l, fs);
+        int l = 1 << k;
+
+        for (int m = i * l; m < i * l + l; m++) {
+            for (int n = j * l; n < j * l + l; n++) {
+                accumulate(nativeImage.getPixel(m, n), fs);
+            }
+        }
+
         float f = fs[0];
         float g = fs[1] / f;
         float h = fs[2] / f;
-        float m = fs[3] / f;
-        f /= 4.0F;
-        float n;
-        if (f < 0.3F) {
-            n = 0.0F;
-            g = fs[4] / 4.0F;
-            h = fs[5] / 4.0F;
-            m = fs[6] / 4.0F;
+        float o = fs[3] / f;
+        f /= l * l;
+        float p;
+        if (f < (mipmapStrategy == MipmapStrategy.STRICT_CUTOUT ? 0.6F : 0.2F)) {
+            p = 0.0F;
+            g = fs[4] / (l * l);
+            h = fs[5] / (l * l);
+            o = fs[6] / (l * l);
         } else {
-            n = 1.0F;
+            p = 1.0F;
         }
 
-        return ARGB.color(n, ARGB.color(ARGB.linearToSrgbChannel(g), ARGB.linearToSrgbChannel(h), ARGB.linearToSrgbChannel(m)));
+        return ARGB.color(p, ARGB.color(ARGB.linearToSrgbChannel(g), ARGB.linearToSrgbChannel(h), ARGB.linearToSrgbChannel(o)));
     }
 
     private static void accumulate(int i, float[] fs) {

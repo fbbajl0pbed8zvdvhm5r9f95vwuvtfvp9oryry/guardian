@@ -9,9 +9,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ChestModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.resources.ResourceLocation;
@@ -43,7 +43,7 @@ public class ChestSpecialRenderer implements NoDataSpecialModelRenderer {
     @Override
     public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
         submitNodeCollector.submitModel(
-            this.model, this.openness, poseStack, this.material.renderType(RenderType::entitySolid), i, j, -1, this.materials.get(this.material), k, null
+            this.model, this.openness, poseStack, this.material.renderType(RenderTypes::entitySolid), i, j, -1, this.materials.get(this.material), k, null
         );
     }
 

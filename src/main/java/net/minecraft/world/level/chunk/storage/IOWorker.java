@@ -27,6 +27,7 @@ import net.minecraft.world.level.ChunkPos;
 import org.slf4j.Logger;
 
 public class IOWorker implements ChunkScanAccess, AutoCloseable {
+    public static final Supplier<CompoundTag> STORE_EMPTY = () -> null;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final AtomicBoolean shutdownRequested = new AtomicBoolean();
     private final PriorityConsecutiveExecutor consecutiveExecutor;
@@ -121,7 +122,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         return compoundTag.getIntOr("DataVersion", 0) < 4295 ? true : compoundTag.getCompound("blending_data").isPresent();
     }
 
-    public CompletableFuture<Void> store(ChunkPos chunkPos, @Nullable CompoundTag compoundTag) {
+    public CompletableFuture<Void> store(ChunkPos chunkPos, CompoundTag compoundTag) {
         return this.store(chunkPos, () -> compoundTag);
     }
 

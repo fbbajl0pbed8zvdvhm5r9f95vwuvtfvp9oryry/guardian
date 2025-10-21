@@ -1051,9 +1051,7 @@ public class Gui {
         float f = 0.0F;
         if (entity != null) {
             float g = (float)worldBorder.getDistanceToBorder(entity);
-            double d = Math.min(
-                worldBorder.getLerpSpeed() * worldBorder.getWarningTime() * 1000.0, Math.abs(worldBorder.getLerpTarget() - worldBorder.getSize())
-            );
+            double d = Math.min(worldBorder.getLerpSpeed() * worldBorder.getWarningTime() * 20.0, Math.abs(worldBorder.getLerpTarget() - worldBorder.getSize()));
             double e = Math.max(worldBorder.getWarningBlocks(), d);
             if (g < e) {
                 f = 1.0F - (float)(g / e);

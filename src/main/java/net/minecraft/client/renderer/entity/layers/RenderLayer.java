@@ -5,12 +5,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
@@ -51,7 +51,7 @@ public abstract class RenderLayer<S extends EntityRenderState, M extends EntityM
                 model,
                 livingEntityRenderState,
                 poseStack,
-                RenderType.entityCutoutNoCull(resourceLocation),
+                RenderTypes.entityCutoutNoCull(resourceLocation),
                 i,
                 LivingEntityRenderer.getOverlayCoords(livingEntityRenderState, 0.0F),
                 j,

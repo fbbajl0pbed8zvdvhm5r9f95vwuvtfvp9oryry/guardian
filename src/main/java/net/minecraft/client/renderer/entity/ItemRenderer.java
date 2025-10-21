@@ -10,10 +10,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -58,7 +59,7 @@ public class ItemRenderer {
     private static VertexConsumer getSpecialFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, PoseStack.Pose pose) {
         return VertexMultiConsumer.create(
             new SheetedDecalTextureGenerator(
-                multiBufferSource.getBuffer(useTransparentGlint(renderType) ? RenderType.glintTranslucent() : RenderType.glint()), pose, 0.0078125F
+                multiBufferSource.getBuffer(useTransparentGlint(renderType) ? RenderTypes.glintTranslucent() : RenderTypes.glint()), pose, 0.0078125F
             ),
             multiBufferSource.getBuffer(renderType)
         );
@@ -67,9 +68,9 @@ public class ItemRenderer {
     public static VertexConsumer getFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl, boolean bl2) {
         if (bl2) {
             return useTransparentGlint(renderType)
-                ? VertexMultiConsumer.create(multiBufferSource.getBuffer(RenderType.glintTranslucent()), multiBufferSource.getBuffer(renderType))
+                ? VertexMultiConsumer.create(multiBufferSource.getBuffer(RenderTypes.glintTranslucent()), multiBufferSource.getBuffer(renderType))
                 : VertexMultiConsumer.create(
-                    multiBufferSource.getBuffer(bl ? RenderType.glint() : RenderType.entityGlint()), multiBufferSource.getBuffer(renderType)
+                    multiBufferSource.getBuffer(bl ? RenderTypes.glint() : RenderTypes.entityGlint()), multiBufferSource.getBuffer(renderType)
                 );
         } else {
             return multiBufferSource.getBuffer(renderType);
@@ -79,8 +80,8 @@ public class ItemRenderer {
     public static List<RenderType> getFoilRenderTypes(RenderType renderType, boolean bl, boolean bl2) {
         if (bl2) {
             return useTransparentGlint(renderType)
-                ? List.of(renderType, RenderType.glintTranslucent())
-                : List.of(renderType, bl ? RenderType.glint() : RenderType.entityGlint());
+                ? List.of(renderType, RenderTypes.glintTranslucent())
+                : List.of(renderType, bl ? RenderTypes.glint() : RenderTypes.entityGlint());
         } else {
             return List.of(renderType);
         }

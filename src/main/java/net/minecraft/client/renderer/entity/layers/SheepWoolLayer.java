@@ -8,11 +8,11 @@ import net.minecraft.client.model.SheepFurModel;
 import net.minecraft.client.model.SheepModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
@@ -36,7 +36,7 @@ public class SheepWoolLayer extends RenderLayer<SheepRenderState, SheepModel> {
                         entityModel,
                         sheepRenderState,
                         poseStack,
-                        RenderType.outline(SHEEP_WOOL_LOCATION),
+                        RenderTypes.outline(SHEEP_WOOL_LOCATION),
                         i,
                         LivingEntityRenderer.getOverlayCoords(sheepRenderState, 0.0F),
                         -16777216,

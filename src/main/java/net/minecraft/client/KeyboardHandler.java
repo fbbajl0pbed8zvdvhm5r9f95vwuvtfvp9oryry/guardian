@@ -8,7 +8,6 @@ import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
 import java.nio.file.Path;
-import java.text.MessageFormat;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -23,7 +22,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.debug.DebugOptionsScreen;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
@@ -84,11 +82,11 @@ public class KeyboardHandler {
                 }
 
                 boolean bl = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_SECTION_PATHS);
-                this.debugFeedbackFormatted("SectionPath: {0}", bl ? "shown" : "hidden");
+                this.debugFeedback("SectionPath: " + (bl ? "shown" : "hidden"));
                 return true;
             case 70:
                 boolean bl3 = FogRenderer.toggleFog();
-                this.debugFeedbackFormatted("Fog: {0}", bl3 ? "enabled" : "disabled");
+                this.debugFeedbackEnabledStatus("Fog: ", bl3);
                 return true;
             case 71:
             case 72:
@@ -106,7 +104,7 @@ public class KeyboardHandler {
                 return false;
             case 76:
                 this.minecraft.smartCull = !this.minecraft.smartCull;
-                this.debugFeedbackFormatted("SmartCull: {0}", this.minecraft.smartCull ? "enabled" : "disabled");
+                this.debugFeedbackEnabledStatus("SmartCull: ", this.minecraft.smartCull);
                 return true;
             case 79:
                 if (this.minecraft.player == null) {
@@ -114,15 +112,15 @@ public class KeyboardHandler {
                 }
 
                 boolean bl2 = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_SECTION_OCTREE);
-                this.debugFeedbackFormatted("Frustum culling Octree: {0}", bl2 ? "enabled" : "disabled");
+                this.debugFeedbackEnabledStatus("Frustum culling Octree: ", bl2);
                 return true;
             case 85:
                 if (keyEvent.hasShiftDown()) {
                     this.minecraft.levelRenderer.killFrustum();
-                    this.debugFeedbackFormatted("Killed frustum");
+                    this.debugFeedback("Killed frustum");
                 } else {
                     this.minecraft.levelRenderer.captureFrustum();
-                    this.debugFeedbackFormatted("Captured frustum");
+                    this.debugFeedback("Captured frustum");
                 }
 
                 return true;
@@ -132,13 +130,17 @@ public class KeyboardHandler {
                 }
 
                 boolean bl4 = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
-                this.debugFeedbackFormatted("SectionVisibility: {0}", bl4 ? "enabled" : "disabled");
+                this.debugFeedbackEnabledStatus("SectionVisibility: ", bl4);
                 return true;
             case 87:
                 this.minecraft.wireframe = !this.minecraft.wireframe;
-                this.debugFeedbackFormatted("WireFrame: {0}", this.minecraft.wireframe ? "enabled" : "disabled");
+                this.debugFeedbackEnabledStatus("WireFrame: ", this.minecraft.wireframe);
                 return true;
         }
+    }
+
+    private void debugFeedbackEnabledStatus(String string, boolean bl) {
+        this.debugFeedback(string + (bl ? "enabled" : "disabled"));
     }
 
     private void showDebugChat(Component component) {
@@ -165,8 +167,8 @@ public class KeyboardHandler {
         this.debugFeedbackComponent(Component.translatable(string, objects));
     }
 
-    private void debugFeedbackFormatted(String string, Object... objects) {
-        this.debugFeedbackComponent(Component.literal(MessageFormat.format(string, objects)));
+    private void debugFeedback(String string) {
+        this.debugFeedbackComponent(Component.literal(string));
     }
 
     private boolean handleDebugKeys(KeyEvent keyEvent) {
@@ -242,11 +244,11 @@ public class KeyboardHandler {
             bl = true;
         }
 
-        if (options.keyDebugSwitchGameMode.matches(keyEvent)) {
-            if (!this.minecraft.canSwitchGameMode() || !GameModeCommand.PERMISSION_CHECK.check(this.minecraft.player.permissions())) {
-                this.debugFeedbackTranslated("debug.gamemodes.error");
-            } else if (!(this.minecraft.screen instanceof WinScreen)) {
+        if (options.keyDebugSwitchGameMode.matches(keyEvent) && this.minecraft.level != null && this.minecraft.screen == null) {
+            if (this.minecraft.canSwitchGameMode() && GameModeCommand.PERMISSION_CHECK.check(this.minecraft.player.permissions())) {
                 this.minecraft.setScreen(new GameModeSwitcherScreen());
+            } else {
+                this.debugFeedbackTranslated("debug.gamemodes.error");
             }
 
             bl = true;
@@ -505,6 +507,10 @@ public class KeyboardHandler {
                 try {
                     if (i != 1 && i != 2) {
                         if (i == 0 && screen.keyReleased(keyEvent)) {
+                            if (options.keyDebugModifier.matches(keyEvent)) {
+                                this.usedDebugKeyAsModifier = false;
+                            }
+
                             return;
                         }
                     } else {

@@ -32,12 +32,11 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.spi.FileSystemProvider;
-import java.security.AccessController;
-import java.security.PrivilegedActionException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Iterator;
@@ -456,6 +455,11 @@ public class Util {
 
     public static int growByHalf(int i, int j) {
         return (int)Math.max(Math.min((long)i + (i >> 1), 2147483639L), j);
+    }
+
+    @SuppressForbidden(a = "Intentional use of default locale for user-visible date")
+    public static DateTimeFormatter localizedDateFormatter(FormatStyle formatStyle) {
+        return DateTimeFormatter.ofLocalizedDateTime(formatStyle);
     }
 
     public static Util.OS getPlatform() {
@@ -1109,12 +1113,12 @@ public class Util {
 
         public void openUri(URI uRI) {
             try {
-                Process process = AccessController.doPrivileged(() -> Runtime.getRuntime().exec(this.getOpenUriArguments(uRI)));
+                Process process = Runtime.getRuntime().exec(this.getOpenUriArguments(uRI));
                 process.getInputStream().close();
                 process.getErrorStream().close();
                 process.getOutputStream().close();
-            } catch (PrivilegedActionException | IOException exception) {
-                Util.LOGGER.error("Couldn't open location '{}'", uRI, exception);
+            } catch (IOException iOException) {
+                Util.LOGGER.error("Couldn't open location '{}'", uRI, iOException);
             }
         }
 

@@ -509,7 +509,7 @@ public class Item implements FeatureElement, ItemLike {
                         .add(
                             Attributes.ATTACK_DAMAGE,
                             new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 0.0F + toolMaterial.attackDamageBonus(), AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.HAND
+                            EquipmentSlotGroup.MAINHAND
                         )
                         .add(
                             Attributes.ATTACK_SPEED,

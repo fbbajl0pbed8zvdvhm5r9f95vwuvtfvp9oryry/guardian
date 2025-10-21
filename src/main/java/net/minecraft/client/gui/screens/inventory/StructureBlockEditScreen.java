@@ -70,12 +70,11 @@ public class StructureBlockEditScreen extends Screen {
     private CycleButton<Mirror> mirrorButton;
     private CycleButton<Boolean> toggleAirButton;
     private CycleButton<Boolean> toggleBoundingBox;
-    private final DecimalFormat decimalFormat = new DecimalFormat("0.0###");
+    private final DecimalFormat decimalFormat = new DecimalFormat("0.0###", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
     public StructureBlockEditScreen(StructureBlockEntity structureBlockEntity) {
         super(Component.translatable(Blocks.STRUCTURE_BLOCK.getDescriptionId()));
         this.structure = structureBlockEntity;
-        this.decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
     }
 
     private void onDone() {

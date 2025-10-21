@@ -7,6 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.WeatherRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -91,14 +93,14 @@ public class WeatherEffectRenderer {
 
     public void render(MultiBufferSource multiBufferSource, Vec3 vec3, WeatherRenderState weatherRenderState) {
         if (!weatherRenderState.rainColumns.isEmpty()) {
-            RenderType renderType = RenderType.weather(RAIN_LOCATION, Minecraft.useShaderTransparency());
+            RenderType renderType = RenderTypes.weather(RAIN_LOCATION, Minecraft.useShaderTransparency());
             this.renderInstances(
                 multiBufferSource.getBuffer(renderType), weatherRenderState.rainColumns, vec3, 1.0F, weatherRenderState.radius, weatherRenderState.intensity
             );
         }
 
         if (!weatherRenderState.snowColumns.isEmpty()) {
-            RenderType renderType2 = RenderType.weather(SNOW_LOCATION, Minecraft.useShaderTransparency());
+            RenderType renderType2 = RenderTypes.weather(SNOW_LOCATION, Minecraft.useShaderTransparency());
             this.renderInstances(
                 multiBufferSource.getBuffer(renderType2), weatherRenderState.snowColumns, vec3, 0.8F, weatherRenderState.radius, weatherRenderState.intensity
             );

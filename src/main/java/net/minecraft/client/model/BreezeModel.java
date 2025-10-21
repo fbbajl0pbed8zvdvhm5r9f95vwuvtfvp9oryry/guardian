@@ -12,8 +12,8 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.state.BreezeRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 @Environment(EnvType.CLIENT)
 public class BreezeModel extends EntityModel<BreezeRenderState> {
@@ -35,7 +35,7 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
     private final KeyframeAnimation jumpAnimation;
 
     public BreezeModel(ModelPart modelPart) {
-        super(modelPart, RenderType::entityTranslucent);
+        super(modelPart, RenderTypes::entityTranslucent);
         this.wind = modelPart.getChild("wind_body");
         this.windBottom = this.wind.getChild("wind_bottom");
         this.windMid = this.windBottom.getChild("wind_mid");

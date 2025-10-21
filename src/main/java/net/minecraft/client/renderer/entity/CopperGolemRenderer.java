@@ -6,13 +6,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CopperGolemModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.BlockDecorationLayer;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.CopperGolemRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
@@ -30,7 +30,7 @@ public class CopperGolemRenderer extends MobRenderer<CopperGolem, CopperGolemRen
                 getEyeTextureLocationProvider(),
                 (copperGolemRenderState, f) -> 1.0F,
                 new CopperGolemModel(context.bakeLayer(ModelLayers.COPPER_GOLEM)),
-                RenderType::eyes,
+                RenderTypes::eyes,
                 false
             )
         );

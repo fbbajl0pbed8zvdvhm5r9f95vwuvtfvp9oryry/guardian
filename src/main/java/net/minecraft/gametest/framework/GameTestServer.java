@@ -32,6 +32,8 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gizmos.GizmoCollector;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.Services;
@@ -161,6 +163,7 @@ public class GameTestServer extends MinecraftServer {
     @Override
     public boolean initServer() {
         this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, new EmptyNotificationService()) {});
+        Gizmos.withCollector(GizmoCollector.NOOP);
         this.loadLevel();
         ServerLevel serverLevel = this.overworld();
         this.testBatches = this.evaluateTestsToRun(serverLevel);
@@ -339,7 +342,7 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isEpollEnabled() {
+    public boolean useNativeTransport() {
         return false;
     }
 

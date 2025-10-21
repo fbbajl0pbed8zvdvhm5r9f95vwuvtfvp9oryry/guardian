@@ -10,6 +10,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
@@ -68,8 +69,8 @@ public interface SpriteResourceLoader {
                 frameSize = new FrameSize(nativeImage.getWidth(), nativeImage.getHeight());
             }
 
-            boolean bl = optional2.map(TextureMetadataSection::darkenedCutoutMipmap).orElse(false);
-            return new SpriteContents(resourceLocation, frameSize, nativeImage, optional, list, bl);
+            MipmapStrategy mipmapStrategy = optional2.map(TextureMetadataSection::mipmapStrategy).orElse(MipmapStrategy.AUTO);
+            return new SpriteContents(resourceLocation, frameSize, nativeImage, optional, list, mipmapStrategy);
         };
     }
 

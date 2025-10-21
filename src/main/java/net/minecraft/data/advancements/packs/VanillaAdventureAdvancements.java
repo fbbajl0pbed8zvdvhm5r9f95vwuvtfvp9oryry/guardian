@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -1213,8 +1214,8 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         Set<MobCategory> set3 = Sets.symmetricDifference(EXCEPTIONS_BY_EXPECTED_CATEGORIES.keySet(), set2);
         if (!set3.isEmpty()) {
             list2.add(
-                "Found EntityType with MobCategory only in either expected exceptions or kill_all_mobs advancement: %s"
-                    .formatted(set3.stream().map(Object::toString).sorted().collect(Collectors.joining(", ")))
+                "Found EntityType with MobCategory only in either expected exceptions or kill_all_mobs advancement: "
+                    + set3.stream().map(Object::toString).sorted().collect(Collectors.joining(", "))
             );
         }
 
@@ -1223,8 +1224,8 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         );
         if (!set4.isEmpty()) {
             list2.add(
-                "Found EntityType in both expected exceptions and kill_all_mobs advancement: %s"
-                    .formatted(set4.stream().map(Object::toString).sorted().collect(Collectors.joining(", ")))
+                "Found EntityType in both expected exceptions and kill_all_mobs advancement: "
+                    + set4.stream().map(Object::toString).sorted().collect(Collectors.joining(", "))
             );
         }
 
@@ -1237,8 +1238,12 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 Set<EntityType<?>> set2x = Sets.difference(map.getOrDefault(mobCategory, Set.of()), setx);
                 if (!set2x.isEmpty()) {
                     list2.add(
-                        "Found (new?) EntityType with MobCategory %s which are in neither expected exceptions nor kill_all_mobs advancement: %s"
-                            .formatted(mobCategory, set2x.stream().map(Object::toString).sorted().collect(Collectors.joining(", ")))
+                        String.format(
+                            Locale.ROOT,
+                            "Found (new?) EntityType with MobCategory %s which are in neither expected exceptions nor kill_all_mobs advancement: %s",
+                            mobCategory,
+                            set2x.stream().map(Object::toString).sorted().collect(Collectors.joining(", "))
+                        )
                     );
                 }
             }

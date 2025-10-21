@@ -26,8 +26,8 @@ public class AuthenticationHandler extends ChannelDuplexHandler {
     private final Logger LOGGER = LogUtils.getLogger();
     private static final AttributeKey<Boolean> AUTHENTICATED_KEY = AttributeKey.valueOf("authenticated");
     private static final AttributeKey<Boolean> ATTR_WEBSOCKET_ALLOWED = AttributeKey.valueOf("websocket_auth_allowed");
-    private static final CharSequence SUBPROTOCOL_VALUE = "minecraft-v1";
-    private static final String SUBPROTOCOL_HEADER_PREFIX = String.format("%s,", SUBPROTOCOL_VALUE);
+    private static final String SUBPROTOCOL_VALUE = "minecraft-v1";
+    private static final String SUBPROTOCOL_HEADER_PREFIX = "minecraft-v1,";
     public static final String BEARER_PREFIX = "Bearer ";
     private final SecurityConfig securityConfig;
     private final Set<String> allowedOrigins;
@@ -70,7 +70,7 @@ public class AuthenticationHandler extends ChannelDuplexHandler {
             && httpResponse.status().code() == HttpResponseStatus.SWITCHING_PROTOCOLS.code()
             && channelHandlerContext.channel().attr(ATTR_WEBSOCKET_ALLOWED).get() != null
             && channelHandlerContext.channel().attr(ATTR_WEBSOCKET_ALLOWED).get().equals(Boolean.TRUE)) {
-            httpResponse.headers().set(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL, SUBPROTOCOL_VALUE);
+            httpResponse.headers().set(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL, "minecraft-v1");
         }
 
         super.write(channelHandlerContext, object, channelPromise);
@@ -112,7 +112,7 @@ public class AuthenticationHandler extends ChannelDuplexHandler {
     @Nullable
     private String parseTokenInSecWebsocketProtocolHeader(HttpRequest httpRequest) {
         String string = httpRequest.headers().get(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL);
-        return string != null && string.startsWith(SUBPROTOCOL_HEADER_PREFIX) ? string.substring(SUBPROTOCOL_HEADER_PREFIX.length()).trim() : null;
+        return string != null && string.startsWith("minecraft-v1,") ? string.substring("minecraft-v1,".length()).trim() : null;
     }
 
     public boolean isValidApiKey(String string) {

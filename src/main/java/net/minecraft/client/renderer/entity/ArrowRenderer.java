@@ -6,9 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ArrowModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ArrowRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -31,7 +31,7 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
             this.model,
             arrowRenderState,
             poseStack,
-            RenderType.entityCutout(this.getTextureLocation(arrowRenderState)),
+            RenderTypes.entityCutout(this.getTextureLocation(arrowRenderState)),
             arrowRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
             arrowRenderState.outlineColor,

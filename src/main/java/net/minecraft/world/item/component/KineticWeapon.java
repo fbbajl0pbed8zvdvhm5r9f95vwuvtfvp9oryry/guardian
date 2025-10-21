@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
@@ -117,6 +118,7 @@ public record KineticWeapon(
             double d = vec3.dot(getMotion(livingEntity));
             float f = livingEntity instanceof Player ? 1.0F : 0.2F;
             float g = livingEntity instanceof Player ? 1.0F : 0.5F;
+            double e = livingEntity.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
             boolean bl = false;
 
             for (EntityHitResult entityHitResult : ProjectileUtil.getHitEntitiesAlong(
@@ -126,19 +128,21 @@ public record KineticWeapon(
                 boolean bl2 = livingEntity.wasRecentlyStabbed(entity, this.contactCooldownTicks);
                 livingEntity.rememberStabbedEntity(entity);
                 if (!bl2) {
-                    double e = vec3.dot(getMotion(entity));
-                    double h = Math.max(0.0, d - e);
-                    boolean bl3 = this.dismountConditions.isPresent() && this.dismountConditions.get().test(j, d, h, f);
-                    boolean bl4 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().test(j, d, h, f);
-                    boolean bl5 = this.damageConditions.isPresent() && this.damageConditions.get().test(j, d, h, f);
+                    double h = vec3.dot(getMotion(entity));
+                    double k = Math.max(0.0, d - h);
+                    boolean bl3 = this.dismountConditions.isPresent() && this.dismountConditions.get().test(j, d, k, f);
+                    boolean bl4 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().test(j, d, k, f);
+                    boolean bl5 = this.damageConditions.isPresent() && this.damageConditions.get().test(j, d, k, f);
                     if (bl3 || bl4 || bl5) {
-                        bl |= livingEntity.stabAttack(equipmentSlot, entity, Mth.floor(h * this.damageMultiplier), bl5, bl4, bl3);
+                        float l = (float)e + Mth.floor(k * this.damageMultiplier);
+                        bl |= livingEntity.stabAttack(equipmentSlot, entity, l, bl5, bl4, bl3);
                     }
                 }
             }
 
             if (bl) {
                 this.makeHitSound(livingEntity);
+                livingEntity.level().broadcastEntityEvent(livingEntity, (byte)2);
             }
         }
     }

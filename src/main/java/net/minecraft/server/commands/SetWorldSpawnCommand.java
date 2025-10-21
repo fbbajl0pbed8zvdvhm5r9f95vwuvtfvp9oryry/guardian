@@ -49,10 +49,17 @@ public class SetWorldSpawnCommand {
         Vec2 vec2 = coordinates.getRotation(commandSourceStack);
         float f = vec2.y;
         float g = vec2.x;
-        serverLevel.setRespawnData(LevelData.RespawnData.of(serverLevel.dimension(), blockPos, f, g));
+        LevelData.RespawnData respawnData = LevelData.RespawnData.of(serverLevel.dimension(), blockPos, f, g);
+        serverLevel.setRespawnData(respawnData);
         commandSourceStack.sendSuccess(
             () -> Component.translatable(
-                "commands.setworldspawn.success", blockPos.getX(), blockPos.getY(), blockPos.getZ(), f, g, serverLevel.dimension().location().toString()
+                "commands.setworldspawn.success",
+                blockPos.getX(),
+                blockPos.getY(),
+                blockPos.getZ(),
+                respawnData.yaw(),
+                respawnData.pitch(),
+                serverLevel.dimension().location().toString()
             ),
             true
         );

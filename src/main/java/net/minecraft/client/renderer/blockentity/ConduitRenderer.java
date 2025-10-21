@@ -13,10 +13,11 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MaterialMapper;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.CondiutRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -109,7 +110,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             submitNodeCollector.submitModelPart(
                 this.shell,
                 poseStack,
-                SHELL_TEXTURE.renderType(RenderType::entitySolid),
+                SHELL_TEXTURE.renderType(RenderTypes::entitySolid),
                 condiutRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 this.materials.get(SHELL_TEXTURE),
@@ -128,7 +129,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             submitNodeCollector.submitModelPart(
                 this.cage,
                 poseStack,
-                ACTIVE_SHELL_TEXTURE.renderType(RenderType::entityCutoutNoCull),
+                ACTIVE_SHELL_TEXTURE.renderType(RenderTypes::entityCutoutNoCull),
                 condiutRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 this.materials.get(ACTIVE_SHELL_TEXTURE),
@@ -145,7 +146,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             }
 
             Material material = condiutRenderState.animationPhase == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE;
-            RenderType renderType = material.renderType(RenderType::entityCutoutNoCull);
+            RenderType renderType = material.renderType(RenderTypes::entityCutoutNoCull);
             TextureAtlasSprite textureAtlasSprite = this.materials.get(material);
             submitNodeCollector.submitModelPart(this.wind, poseStack, renderType, condiutRenderState.lightCoords, OverlayTexture.NO_OVERLAY, textureAtlasSprite);
             poseStack.popPose();
@@ -166,7 +167,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             submitNodeCollector.submitModelPart(
                 this.eye,
                 poseStack,
-                material2.renderType(RenderType::entityCutoutNoCull),
+                material2.renderType(RenderTypes::entityCutoutNoCull),
                 condiutRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 this.materials.get(material2)

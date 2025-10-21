@@ -6,8 +6,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.ZonedDateTime;
 import java.util.Optional;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +23,6 @@ public class PlayerDataStorage {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final File playerDir;
     protected final DataFixer fixerUpper;
-    private static final DateTimeFormatter FORMATTER = FileNameDateFormatter.create();
 
     public PlayerDataStorage(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer) {
         this.fixerUpper = dataFixer;
@@ -52,7 +50,7 @@ public class PlayerDataStorage {
         Path path = this.playerDir.toPath();
         String string2 = nameAndId.id().toString();
         Path path2 = path.resolve(string2 + string);
-        Path path3 = path.resolve(string2 + "_corrupted_" + LocalDateTime.now().format(FORMATTER) + string);
+        Path path3 = path.resolve(string2 + "_corrupted_" + ZonedDateTime.now().format(FileNameDateFormatter.FORMATTER) + string);
         if (Files.isRegularFile(path2)) {
             try {
                 Files.copy(path2, path3, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
@@ -82,7 +80,7 @@ public class PlayerDataStorage {
         }
 
         return optional.or(() -> this.load(nameAndId, ".dat_old")).map(compoundTag -> {
-            int i = NbtUtils.getDataVersion(compoundTag, -1);
+            int i = NbtUtils.getDataVersion(compoundTag);
             return DataFixTypes.PLAYER.updateToCurrentVersion(this.fixerUpper, compoundTag, i);
         });
     }

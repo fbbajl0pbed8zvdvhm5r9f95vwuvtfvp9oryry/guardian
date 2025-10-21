@@ -14,6 +14,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -174,7 +175,7 @@ public class LoadingOverlay extends Overlay {
             ResourceProvider resourceProvider = Minecraft.getInstance().getVanillaPackResources().asProvider();
 
             try (InputStream inputStream = resourceProvider.open(LoadingOverlay.MOJANG_STUDIOS_LOGO_LOCATION)) {
-                return new TextureContents(NativeImage.read(inputStream), new TextureMetadataSection(true, true, false));
+                return new TextureContents(NativeImage.read(inputStream), new TextureMetadataSection(true, true, MipmapStrategy.MEAN));
             }
         }
     }

@@ -60,8 +60,8 @@ public class ExperimentsScreen extends Screen {
         SwitchGrid.Builder builder = SwitchGrid.builder(299).withInfoUnderneath(2, true).withRowSpacing(4);
         this.packs
             .forEach(
-                (pack, boolean_) -> builder.addSwitch(
-                        getHumanReadableTitle(pack), () -> this.packs.getBoolean(pack), boolean_x -> this.packs.put(pack, boolean_x.booleanValue())
+                (pack, bl) -> builder.addSwitch(
+                        getHumanReadableTitle(pack), () -> this.packs.getBoolean(pack), boolean_ -> this.packs.put(pack, boolean_.booleanValue())
                     )
                     .withInfo(pack.getDescription())
             );
@@ -104,9 +104,9 @@ public class ExperimentsScreen extends Screen {
     private void onDone() {
         List<Pack> list = new ArrayList<>(this.packRepository.getSelectedPacks());
         List<Pack> list2 = new ArrayList<>();
-        this.packs.forEach((pack, boolean_) -> {
+        this.packs.forEach((pack, bl) -> {
             list.remove(pack);
-            if (boolean_) {
+            if (bl) {
                 list2.add(pack);
             }
         });

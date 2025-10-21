@@ -469,7 +469,6 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                 && !bl
                 && !this.minecraft.options.hideGui
                 && this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR) {
-                this.lightTexture.turnOnLightLayer();
                 this.itemInHandRenderer
                     .renderHandsWithItems(
                         f,
@@ -478,7 +477,6 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                         this.minecraft.player,
                         this.minecraft.getEntityRenderDispatcher().getPackedLightCoords(this.minecraft.player, f)
                     );
-                this.lightTexture.turnOffLightLayer();
             }
 
             matrix4fStack.popMatrix();
@@ -533,7 +531,6 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                 this.tryTakeScreenshotIfNeeded();
                 this.minecraft.levelRenderer.doEntityOutline();
                 if (this.postEffectId != null && this.effectActive) {
-                    RenderSystem.resetTextureMatrix();
                     PostChain postChain = this.minecraft.getShaderManager().getPostChain(this.postEffectId, LevelTargetBundle.MAIN_TARGETS);
                     if (postChain != null) {
                         postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool);

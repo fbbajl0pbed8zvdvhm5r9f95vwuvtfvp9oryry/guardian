@@ -6,11 +6,11 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HorseModel;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HorseRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.horse.Markings;
 
@@ -44,7 +44,7 @@ public class HorseMarkingLayer extends RenderLayer<HorseRenderState, HorseModel>
                     this.getParentModel(),
                     horseRenderState,
                     poseStack,
-                    RenderType.entityTranslucent(resourceLocation),
+                    RenderTypes.entityTranslucent(resourceLocation),
                     i,
                     LivingEntityRenderer.getOverlayCoords(horseRenderState, 0.0F),
                     -1,

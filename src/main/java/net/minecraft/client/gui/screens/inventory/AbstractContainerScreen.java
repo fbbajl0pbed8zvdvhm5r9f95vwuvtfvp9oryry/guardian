@@ -625,7 +625,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
         }
 
-        return true;
+        return false;
     }
 
     protected boolean checkHotbarKeyPressed(KeyEvent keyEvent) {

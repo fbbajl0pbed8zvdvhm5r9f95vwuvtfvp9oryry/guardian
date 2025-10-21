@@ -2,8 +2,7 @@ package net.minecraft.client.resources;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.util.Calendar;
-import java.util.Date;
+import java.time.MonthDay;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
@@ -18,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.SpecialDates;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 @Environment(EnvType.CLIENT)
@@ -53,13 +53,12 @@ public class SplashManager extends SimplePreparableReloadListener<List<Component
 
     @Nullable
     public SplashRenderer getSplash() {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(new Date());
-        if (calendar.get(2) + 1 == 12 && calendar.get(5) == 24) {
+        MonthDay monthDay = SpecialDates.dayNow();
+        if (monthDay.equals(SpecialDates.CHRISTMAS)) {
             return SplashRenderer.CHRISTMAS;
-        } else if (calendar.get(2) + 1 == 1 && calendar.get(5) == 1) {
+        } else if (monthDay.equals(SpecialDates.NEW_YEAR)) {
             return SplashRenderer.NEW_YEAR;
-        } else if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31) {
+        } else if (monthDay.equals(SpecialDates.HALLOWEEN)) {
             return SplashRenderer.HALLOWEEN;
         } else if (this.splashes.isEmpty()) {
             return null;

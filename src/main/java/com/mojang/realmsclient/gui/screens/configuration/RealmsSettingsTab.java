@@ -193,17 +193,14 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
     }
 
     public void save() {
+        String string = this.nameEdit.getValue().trim();
         if (this.serverData.regionSelectionPreference == null
-            || !Objects.equals(this.nameEdit.getValue(), this.serverData.name)
+            || !Objects.equals(string, this.serverData.name)
             || !Objects.equals(this.descEdit.getValue(), this.serverData.motd)
             || this.preferredRegionSelection.preference() != this.serverData.regionSelectionPreference.regionSelectionPreference
             || this.preferredRegionSelection.region() != this.serverData.regionSelectionPreference.preferredRegion) {
-            if (this.isRealmNameValid()) {
-                this.configurationScreen
-                    .saveSettings(
-                        this.nameEdit.getValue(), this.descEdit.getValue(), this.preferredRegionSelection.preference(), this.preferredRegionSelection.region()
-                    );
-            }
+            this.configurationScreen
+                .saveSettings(string, this.descEdit.getValue(), this.preferredRegionSelection.preference(), this.preferredRegionSelection.region());
         }
     }
 

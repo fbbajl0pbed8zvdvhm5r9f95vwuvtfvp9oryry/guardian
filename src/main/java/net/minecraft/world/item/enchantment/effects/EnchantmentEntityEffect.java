@@ -23,6 +23,7 @@ public interface EnchantmentEntityEffect extends EnchantmentLocationBasedEffect 
         Registry.register(registry, "explode", ExplodeEffect.CODEC);
         Registry.register(registry, "ignite", Ignite.CODEC);
         Registry.register(registry, "apply_impulse", ApplyEntityImpulse.CODEC);
+        Registry.register(registry, "apply_exhaustion", ApplyExhaustion.CODEC);
         Registry.register(registry, "play_sound", PlaySoundEffect.CODEC);
         Registry.register(registry, "replace_block", ReplaceBlock.CODEC);
         Registry.register(registry, "replace_disk", ReplaceDisk.CODEC);

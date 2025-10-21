@@ -1892,7 +1892,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         worldBorder.setCenter(clientboundInitializeBorderPacket.getNewCenterX(), clientboundInitializeBorderPacket.getNewCenterZ());
         long l = clientboundInitializeBorderPacket.getLerpTime();
         if (l > 0L) {
-            worldBorder.lerpSizeBetween(clientboundInitializeBorderPacket.getOldSize(), clientboundInitializeBorderPacket.getNewSize(), l);
+            worldBorder.lerpSizeBetween(
+                clientboundInitializeBorderPacket.getOldSize(), clientboundInitializeBorderPacket.getNewSize(), l, this.level.getGameTime()
+            );
         } else {
             worldBorder.setSize(clientboundInitializeBorderPacket.getNewSize());
         }
@@ -1916,7 +1918,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             .lerpSizeBetween(
                 clientboundSetBorderLerpSizePacket.getOldSize(),
                 clientboundSetBorderLerpSizePacket.getNewSize(),
-                clientboundSetBorderLerpSizePacket.getLerpTime()
+                clientboundSetBorderLerpSizePacket.getLerpTime(),
+                this.level.getGameTime()
             );
     }
 

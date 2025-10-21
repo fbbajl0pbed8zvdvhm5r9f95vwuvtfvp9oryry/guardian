@@ -12,9 +12,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Ease;
 import net.minecraft.util.Mth;
@@ -46,7 +48,7 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
     public final ModelPart leftLeg;
 
     public HumanoidModel(ModelPart modelPart) {
-        this(modelPart, RenderType::entityCutoutNoCull);
+        this(modelPart, RenderTypes::entityCutoutNoCull);
     }
 
     public HumanoidModel(ModelPart modelPart, Function<ResourceLocation, RenderType> function) {
@@ -438,8 +440,10 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         BRUSH(false),
         SPEAR(false) {
             @Override
-            public void animateUseItem(PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack) {
-                SpearAnimations.thirdPersonUseItem(poseStack, f, humanoidArm, itemStack);
+            public <S extends ArmedEntityRenderState> void animateUseItem(
+                S armedEntityRenderState, PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack
+            ) {
+                SpearAnimations.thirdPersonUseItem(armedEntityRenderState, poseStack, f, humanoidArm, itemStack);
             }
         };
 
@@ -453,7 +457,9 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
             return this.twoHanded;
         }
 
-        public void animateUseItem(PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack) {
+        public <S extends ArmedEntityRenderState> void animateUseItem(
+            S armedEntityRenderState, PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack
+        ) {
         }
     }
 }

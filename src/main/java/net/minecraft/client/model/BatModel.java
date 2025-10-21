@@ -10,8 +10,8 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.state.BatRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 @Environment(EnvType.CLIENT)
 public class BatModel extends EntityModel<BatRenderState> {
@@ -26,7 +26,7 @@ public class BatModel extends EntityModel<BatRenderState> {
     private final KeyframeAnimation restingAnimation;
 
     public BatModel(ModelPart modelPart) {
-        super(modelPart, RenderType::entityCutout);
+        super(modelPart, RenderTypes::entityCutout);
         this.body = modelPart.getChild("body");
         this.head = modelPart.getChild("head");
         this.rightWing = this.body.getChild("right_wing");

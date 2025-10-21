@@ -11,11 +11,11 @@ import net.minecraft.client.model.BannerModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BannerRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -157,7 +157,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         Material material = ModelBakery.BANNER_BASE;
         submitNodeCollector.submitModel(
-            bannerModel, Unit.INSTANCE, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, materialSet.get(material), k, crumblingOverlay
+            bannerModel, Unit.INSTANCE, poseStack, material.renderType(RenderTypes::entitySolid), i, j, -1, materialSet.get(material), k, crumblingOverlay
         );
         submitPatterns(
             materialSet, poseStack, submitNodeCollector, i, j, bannerFlagModel, g, material, true, dyeColor, bannerPatternLayers, false, crumblingOverlay, k
@@ -182,10 +182,10 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         int k
     ) {
         submitNodeCollector.submitModel(
-            model, object, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, materialSet.get(material), k, crumblingOverlay
+            model, object, poseStack, material.renderType(RenderTypes::entitySolid), i, j, -1, materialSet.get(material), k, crumblingOverlay
         );
         if (bl2) {
-            submitNodeCollector.submitModel(model, object, poseStack, RenderType.entityGlint(), i, j, -1, materialSet.get(material), 0, crumblingOverlay);
+            submitNodeCollector.submitModel(model, object, poseStack, RenderTypes.entityGlint(), i, j, -1, materialSet.get(material), 0, crumblingOverlay);
         }
 
         submitPatternLayer(
@@ -213,7 +213,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
     ) {
         int k = dyeColor.getTextureDiffuseColor();
         submitNodeCollector.submitModel(
-            model, object, poseStack, material.renderType(RenderType::entityNoOutline), i, j, k, materialSet.get(material), 0, crumblingOverlay
+            model, object, poseStack, material.renderType(RenderTypes::entityNoOutline), i, j, k, materialSet.get(material), 0, crumblingOverlay
         );
     }
 

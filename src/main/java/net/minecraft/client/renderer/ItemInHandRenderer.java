@@ -15,6 +15,8 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponentType;
@@ -38,8 +40,8 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 @Environment(EnvType.CLIENT)
 public class ItemInHandRenderer {
-    private static final RenderType MAP_BACKGROUND = RenderType.text(ResourceLocation.withDefaultNamespace("textures/map/map_background.png"));
-    private static final RenderType MAP_BACKGROUND_CHECKERBOARD = RenderType.text(
+    private static final RenderType MAP_BACKGROUND = RenderTypes.text(ResourceLocation.withDefaultNamespace("textures/map/map_background.png"));
+    private static final RenderType MAP_BACKGROUND_CHECKERBOARD = RenderTypes.text(
         ResourceLocation.withDefaultNamespace("textures/map/map_background_checkerboard.png")
     );
     private static final float ITEM_SWING_X_POS_SCALE = -0.4F;
@@ -553,7 +555,7 @@ public class ItemInHandRenderer {
                         case SPEAR:
                             poseStack.translate(q * 0.56F, -0.52F, -0.72F);
                             float bb = itemStack.getUseDuration(abstractClientPlayer) - (abstractClientPlayer.getUseItemRemainingTicks() - f + 1.0F);
-                            SpearAnimations.firstPersonUse(poseStack, bb, humanoidArm, itemStack);
+                            SpearAnimations.firstPersonUse(abstractClientPlayer.getTicksSinceEnemyHit(f), poseStack, bb, humanoidArm, itemStack);
                     }
                 } else if (abstractClientPlayer.isAutoSpinAttack()) {
                     this.applyItemArmTransform(poseStack, humanoidArm, i);

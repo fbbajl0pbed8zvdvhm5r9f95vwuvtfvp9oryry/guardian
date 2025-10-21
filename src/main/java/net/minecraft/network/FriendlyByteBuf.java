@@ -32,7 +32,6 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collection;
-import java.util.Date;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -631,15 +630,6 @@ public class FriendlyByteBuf extends ByteBuf {
     public <T> ResourceKey<? extends Registry<T>> readRegistryKey() {
         ResourceLocation resourceLocation = this.readResourceLocation();
         return ResourceKey.createRegistryKey(resourceLocation);
-    }
-
-    public Date readDate() {
-        return new Date(this.readLong());
-    }
-
-    public FriendlyByteBuf writeDate(Date date) {
-        this.writeLong(date.getTime());
-        return this;
     }
 
     public Instant readInstant() {
@@ -1318,6 +1308,11 @@ public class FriendlyByteBuf extends ByteBuf {
     @Override
     public CharSequence readCharSequence(int i, Charset charset) {
         return this.source.readCharSequence(i, charset);
+    }
+
+    @Override
+    public String readString(int i, Charset charset) {
+        return this.source.readString(i, charset);
     }
 
     @Override

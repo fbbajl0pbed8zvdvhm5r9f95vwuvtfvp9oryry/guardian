@@ -237,8 +237,8 @@ public class SectionStorage<R, P> implements AutoCloseable {
         RegistryOps<Tag> registryOps = this.registryAccess.createSerializationContext(NbtOps.INSTANCE);
         Dynamic<Tag> dynamic = this.writeChunk(chunkPos, registryOps);
         Tag tag = dynamic.getValue();
-        if (tag instanceof CompoundTag) {
-            this.simpleRegionStorage.write(chunkPos, (CompoundTag)tag).exceptionally(throwable -> {
+        if (tag instanceof CompoundTag compoundTag) {
+            this.simpleRegionStorage.write(chunkPos, compoundTag).exceptionally(throwable -> {
                 this.errorReporter.reportChunkSaveFailure(throwable, this.simpleRegionStorage.storageInfo(), chunkPos);
                 return null;
             });

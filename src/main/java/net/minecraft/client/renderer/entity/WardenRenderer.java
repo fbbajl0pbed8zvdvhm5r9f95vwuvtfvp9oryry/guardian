@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.WardenModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
 import net.minecraft.client.renderer.entity.state.WardenRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.warden.Warden;
@@ -37,7 +37,7 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 wardenRenderState -> BIOLUMINESCENT_LAYER_TEXTURE,
                 (wardenRenderState, f) -> 1.0F,
                 wardenModel,
-                RenderType::entityTranslucentEmissive,
+                RenderTypes::entityTranslucentEmissive,
                 false
             )
         );
@@ -47,7 +47,7 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 wardenRenderState -> PULSATING_SPOTS_TEXTURE_1,
                 (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F) * 0.25F),
                 wardenModel2,
-                RenderType::entityTranslucentEmissive,
+                RenderTypes::entityTranslucentEmissive,
                 false
             )
         );
@@ -57,7 +57,7 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 wardenRenderState -> PULSATING_SPOTS_TEXTURE_2,
                 (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F + (float) Math.PI) * 0.25F),
                 wardenModel2,
-                RenderType::entityTranslucentEmissive,
+                RenderTypes::entityTranslucentEmissive,
                 false
             )
         );
@@ -67,7 +67,7 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 wardenRenderState -> TEXTURE,
                 (wardenRenderState, f) -> wardenRenderState.tendrilAnimation,
                 wardenModel3,
-                RenderType::entityTranslucentEmissive,
+                RenderTypes::entityTranslucentEmissive,
                 false
             )
         );
@@ -77,7 +77,7 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 wardenRenderState -> HEART_TEXTURE,
                 (wardenRenderState, f) -> wardenRenderState.heartAnimation,
                 wardenModel4,
-                RenderType::entityTranslucentEmissive,
+                RenderTypes::entityTranslucentEmissive,
                 false
             )
         );

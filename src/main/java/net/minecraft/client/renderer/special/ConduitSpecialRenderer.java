@@ -7,9 +7,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.ConduitRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;
@@ -31,7 +31,7 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
         submitNodeCollector.submitModelPart(
             this.model,
             poseStack,
-            ConduitRenderer.SHELL_TEXTURE.renderType(RenderType::entitySolid),
+            ConduitRenderer.SHELL_TEXTURE.renderType(RenderTypes::entitySolid),
             i,
             j,
             this.materials.get(ConduitRenderer.SHELL_TEXTURE),

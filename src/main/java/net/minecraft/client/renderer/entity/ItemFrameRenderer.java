@@ -6,12 +6,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MapRenderer;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -78,7 +78,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             poseStack.translate(-0.5F, -0.5F, -0.5F);
             submitNodeCollector.submitBlockModel(
                 poseStack,
-                RenderType.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS),
+                RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS),
                 blockStateModel,
                 1.0F,
                 1.0F,

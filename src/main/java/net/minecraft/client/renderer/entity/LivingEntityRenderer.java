@@ -10,12 +10,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -140,11 +141,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
     protected RenderType getRenderType(S livingEntityRenderState, boolean bl, boolean bl2, boolean bl3) {
         ResourceLocation resourceLocation = this.getTextureLocation(livingEntityRenderState);
         if (bl2) {
-            return RenderType.itemEntityTranslucentCull(resourceLocation);
+            return RenderTypes.itemEntityTranslucentCull(resourceLocation);
         } else if (bl) {
             return this.model.renderType(resourceLocation);
         } else {
-            return bl3 ? RenderType.outline(resourceLocation) : null;
+            return bl3 ? RenderTypes.outline(resourceLocation) : null;
         }
     }
 
@@ -303,6 +304,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.isBaby = livingEntity.isBaby();
         livingEntityRenderState.isInWater = livingEntity.isInWater();
         livingEntityRenderState.isAutoSpinAttack = livingEntity.isAutoSpinAttack();
+        livingEntityRenderState.ticksSinceEnemyHit = livingEntity.getTicksSinceEnemyHit(f);
         livingEntityRenderState.hasRedOverlay = livingEntity.hurtTime > 0 || livingEntity.deathTime > 0;
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.HEAD);
         if (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock abstractSkullBlock) {

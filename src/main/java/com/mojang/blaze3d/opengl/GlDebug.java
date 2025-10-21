@@ -6,6 +6,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.DebugMemoryUntracker;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.logging.LogUtils;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
@@ -32,7 +33,7 @@ public class GlDebug {
     private static final List<Integer> DEBUG_LEVELS_ARB = ImmutableList.of(37190, 37191, 37192);
 
     private static String printUnknownToken(int i) {
-        return "Unknown (0x" + Integer.toHexString(i).toUpperCase() + ")";
+        return "Unknown (0x" + HexFormat.of().withUpperCase().toHexDigits(i) + ")";
     }
 
     public static String sourceToString(int i) {

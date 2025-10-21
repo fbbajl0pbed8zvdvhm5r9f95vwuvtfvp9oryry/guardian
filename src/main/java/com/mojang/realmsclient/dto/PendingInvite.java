@@ -3,7 +3,7 @@ package com.mojang.realmsclient.dto;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
-import java.util.Date;
+import java.time.Instant;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -12,7 +12,7 @@ import net.minecraft.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public record PendingInvite(String invitationId, String realmName, String realmOwnerName, UUID realmOwnerUuid, Date date) {
+public record PendingInvite(String invitationId, String realmName, String realmOwnerName, UUID realmOwnerUuid, Instant date) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     @Nullable

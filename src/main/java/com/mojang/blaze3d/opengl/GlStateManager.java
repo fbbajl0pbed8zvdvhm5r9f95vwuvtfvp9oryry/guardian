@@ -37,6 +37,7 @@ public class GlStateManager {
     private static final GlStateManager.ColorLogicState COLOR_LOGIC = new GlStateManager.ColorLogicState();
     private static final GlStateManager.ScissorState SCISSOR = new GlStateManager.ScissorState();
     private static int activeTexture;
+    private static final int TEXTURE_COUNT = 12;
     private static final GlStateManager.TextureState[] TEXTURES = IntStream.range(0, 12)
         .mapToObj(i -> new GlStateManager.TextureState())
         .toArray(GlStateManager.TextureState[]::new);

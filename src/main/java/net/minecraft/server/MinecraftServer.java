@@ -426,7 +426,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
                 try {
                     serverLevel.fillReportDetails(crashReport);
-                } catch (Throwable var26) {
+                } catch (Throwable var27) {
                 }
 
                 throw new ReportedException(crashReport);
@@ -485,7 +485,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                         settings.lerpTime(),
                         settings.lerpTarget()
                     );
-                    dimensionDataStorage2.set(WorldBorder.TYPE, settings2.toWorldBorder());
+                    WorldBorder worldBorder = new WorldBorder(settings2);
+                    worldBorder.applyInitialSettings(serverLevel2.getGameTime());
+                    dimensionDataStorage2.set(WorldBorder.TYPE, worldBorder);
                 }
 
                 bl2 = true;
@@ -1384,7 +1386,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.preventProxyConnections = bl;
     }
 
-    public abstract boolean isEpollEnabled();
+    public abstract boolean useNativeTransport();
 
     public boolean allowFlight() {
         return true;

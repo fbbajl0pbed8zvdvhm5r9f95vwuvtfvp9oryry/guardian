@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.render.state.pip.GuiProfilerChartRenderState;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ResultField;
@@ -30,7 +30,7 @@ public class GuiProfilerChartRenderer extends PictureInPictureRenderer<GuiProfil
 
         for (ResultField resultField : guiProfilerChartRenderState.chartData()) {
             int i = Mth.floor(resultField.percentage / 4.0) + 1;
-            VertexConsumer vertexConsumer = this.bufferSource.getBuffer(RenderType.debugTriangleFan());
+            VertexConsumer vertexConsumer = this.bufferSource.getBuffer(RenderTypes.debugTriangleFan());
             int j = ARGB.opaque(resultField.getColor());
             int k = ARGB.multiply(j, -8355712);
             vertexConsumer.addVertex(matrix4f, 0.0F, 0.0F, 0.0F).setColor(j);
@@ -42,7 +42,7 @@ public class GuiProfilerChartRenderer extends PictureInPictureRenderer<GuiProfil
                 vertexConsumer.addVertex(matrix4f, g, h, 0.0F).setColor(j);
             }
 
-            vertexConsumer = this.bufferSource.getBuffer(RenderType.debugQuads());
+            vertexConsumer = this.bufferSource.getBuffer(RenderTypes.debugQuads());
 
             for (int m = i; m > 0; m--) {
                 float n = (float)((d + resultField.percentage * m / i) * (float) (Math.PI * 2) / 100.0);

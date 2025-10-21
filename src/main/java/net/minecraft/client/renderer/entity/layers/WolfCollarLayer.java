@@ -4,10 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.WolfModel;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
@@ -29,7 +29,7 @@ public class WolfCollarLayer extends RenderLayer<WolfRenderState, WolfModel> {
                     this.getParentModel(),
                     wolfRenderState,
                     poseStack,
-                    RenderType.entityCutoutNoCull(WOLF_COLLAR_LOCATION),
+                    RenderTypes.entityCutoutNoCull(WOLF_COLLAR_LOCATION),
                     i,
                     OverlayTexture.NO_OVERLAY,
                     j,

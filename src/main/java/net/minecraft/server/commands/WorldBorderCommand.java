@@ -11,6 +11,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.Vec2Argument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec2;
@@ -61,14 +62,14 @@ public class WorldBorderCommand {
                                     )
                                 )
                                 .then(
-                                    Commands.argument("time", IntegerArgumentType.integer(0))
+                                    Commands.argument("ticks", IntegerArgumentType.integer(0))
                                         .executes(
                                             commandContext -> setSize(
                                                 commandContext.getSource(),
                                                 commandContext.getSource().getLevel().getWorldBorder().getSize()
                                                     + DoubleArgumentType.getDouble(commandContext, "distance"),
                                                 commandContext.getSource().getLevel().getWorldBorder().getLerpTime()
-                                                    + IntegerArgumentType.getInteger(commandContext, "time") * 1000L
+                                                    + IntegerArgumentType.getInteger(commandContext, "ticks")
                                             )
                                         )
                                 )
@@ -80,12 +81,12 @@ public class WorldBorderCommand {
                             Commands.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
                                 .executes(commandContext -> setSize(commandContext.getSource(), DoubleArgumentType.getDouble(commandContext, "distance"), 0L))
                                 .then(
-                                    Commands.argument("time", IntegerArgumentType.integer(0))
+                                    Commands.argument("ticks", IntegerArgumentType.integer(0))
                                         .executes(
                                             commandContext -> setSize(
                                                 commandContext.getSource(),
                                                 DoubleArgumentType.getDouble(commandContext, "distance"),
-                                                IntegerArgumentType.getInteger(commandContext, "time") * 1000L
+                                                IntegerArgumentType.getInteger(commandContext, "ticks")
                                             )
                                         )
                                 )
@@ -219,7 +220,8 @@ public class WorldBorderCommand {
     }
 
     private static int setSize(CommandSourceStack commandSourceStack, double d, long l) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        WorldBorder worldBorder = serverLevel.getWorldBorder();
         double e = worldBorder.getSize();
         if (e == d) {
             throw ERROR_SAME_SIZE.create();
@@ -234,14 +236,14 @@ public class WorldBorderCommand {
         }
 
         if (l > 0L) {
-            worldBorder.lerpSizeBetween(e, d, l);
+            worldBorder.lerpSizeBetween(e, d, l, serverLevel.getGameTime());
             if (d > e) {
                 commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", d), Long.toString(l / 1000L)), true
+                    () -> Component.translatable("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", d), Long.toString(l / 20L)), true
                 );
             } else {
                 commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", d), Long.toString(l / 1000L)), true
+                    () -> Component.translatable("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", d), Long.toString(l / 20L)), true
                 );
             }
         } else {

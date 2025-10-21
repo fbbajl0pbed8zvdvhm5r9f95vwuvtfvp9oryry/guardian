@@ -4,7 +4,7 @@ import com.mojang.datafixers.DataFixer;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
@@ -21,16 +21,18 @@ public class RecreatingSimpleRegionStorage extends SimpleRegionStorage {
         Path path2,
         DataFixer dataFixer,
         boolean bl,
-        DataFixTypes dataFixTypes
+        DataFixTypes dataFixTypes,
+        Supplier<LegacyTagFixer> supplier
     ) {
-        super(regionStorageInfo, path, dataFixer, bl, dataFixTypes);
+        super(regionStorageInfo, path, dataFixer, bl, dataFixTypes, supplier);
         this.writeFolder = path2;
         this.writeWorker = new IOWorker(regionStorageInfo2, path2, bl);
     }
 
     @Override
-    public CompletableFuture<Void> write(ChunkPos chunkPos, @Nullable CompoundTag compoundTag) {
-        return this.writeWorker.store(chunkPos, compoundTag);
+    public CompletableFuture<Void> write(ChunkPos chunkPos, Supplier<CompoundTag> supplier) {
+        this.markChunkDone(chunkPos);
+        return this.writeWorker.store(chunkPos, supplier);
     }
 
     @Override

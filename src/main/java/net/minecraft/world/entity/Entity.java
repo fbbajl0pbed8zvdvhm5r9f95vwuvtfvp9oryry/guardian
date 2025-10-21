@@ -278,6 +278,9 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     private float crystalSoundIntensity;
     private int lastCrystalSoundPlayTick;
     private boolean hasVisualFire;
+    private Vec3 lastKnownMovement = Vec3.ZERO;
+    @Nullable
+    private Vec3 lastKnownPosition;
     @Nullable
     private BlockState inBlockState = null;
     public static final int MAX_MOVEMENTS_HANDELED_PER_TICK = 100;
@@ -486,6 +489,13 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     public void baseTick() {
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("entityBaseTick");
+        if (this.lastKnownPosition == null) {
+            this.lastKnownPosition = this.position();
+        }
+
+        Vec3 vec3 = this.position();
+        this.lastKnownMovement = vec3.subtract(this.lastKnownPosition);
+        this.lastKnownPosition = vec3;
         this.inBlockState = null;
         if (this.isPassenger() && this.getVehicle().isRemoved()) {
             this.stopRiding();
@@ -3947,7 +3957,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     }
 
     public Vec3 getKnownMovement() {
-        return this.getControllingPassenger() instanceof Player player && this.isAlive() ? player.getKnownMovement() : this.getDeltaMovement();
+        return this.getControllingPassenger() instanceof Player player && this.isAlive() ? player.getKnownMovement() : this.lastKnownMovement;
     }
 
     @Nullable

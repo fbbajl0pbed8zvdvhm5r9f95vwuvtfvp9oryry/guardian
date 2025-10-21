@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
@@ -20,7 +20,7 @@ public class BannerModel extends Model<Unit> {
     private static final String BAR = "bar";
 
     public BannerModel(ModelPart modelPart) {
-        super(modelPart, RenderType::entitySolid);
+        super(modelPart, RenderTypes::entitySolid);
     }
 
     public static LayerDefinition createBodyLayer(boolean bl) {

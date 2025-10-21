@@ -68,7 +68,7 @@ public class ItemInHandLayer<S extends ArmedEntityRenderState, M extends EntityM
             float f = armedEntityRenderState.ticksUsingItem(humanoidArm);
             if (f != 0.0F) {
                 (humanoidArm == HumanoidArm.RIGHT ? armedEntityRenderState.rightArmPose : armedEntityRenderState.leftArmPose)
-                    .animateUseItem(poseStack, f, humanoidArm, itemStack);
+                    .animateUseItem(armedEntityRenderState, poseStack, f, humanoidArm, itemStack);
             }
 
             itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, armedEntityRenderState.outlineColor);

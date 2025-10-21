@@ -33,6 +33,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.util.FormattedCharSequence;
 import org.slf4j.Logger;
 
@@ -296,7 +297,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                                                         : ServerData.State.INCOMPATIBLE
                                                 );
                                             this.minecraft.execute(this::refreshStatus);
-                                        }
+                                        },
+                                        EventLoopGroupHolder.remote(this.minecraft.options.useNativeTransport())
                                     );
                             } catch (UnknownHostException unknownHostException) {
                                 this.serverData.setState(ServerData.State.UNREACHABLE);
