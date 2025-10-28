@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -20,11 +19,11 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractMinecartContainer extends AbstractMinecart implements ContainerEntity {
     private NonNullList<ItemStack> itemStacks = NonNullList.withSize(36, ItemStack.EMPTY);
-    @Nullable
-    private ResourceKey<LootTable> lootTable;
+    private @Nullable ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
 
     protected AbstractMinecartContainer(EntityType<?> entityType, Level level) {
@@ -122,9 +121,8 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         this.lootTableSeed = l;
     }
 
-    @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
         if (this.lootTable != null && player.isSpectator()) {
             return null;
         }
@@ -135,9 +133,8 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
 
     protected abstract AbstractContainerMenu createMenu(int i, Inventory inventory);
 
-    @Nullable
     @Override
-    public ResourceKey<LootTable> getContainerLootTable() {
+    public @Nullable ResourceKey<LootTable> getContainerLootTable() {
         return this.lootTable;
     }
 

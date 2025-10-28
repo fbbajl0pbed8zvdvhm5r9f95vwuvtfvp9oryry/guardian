@@ -16,13 +16,13 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -146,10 +146,9 @@ public class ModelDiscovery {
         private static final int SLOT_COUNT = 7;
         private final ResourceLocation id;
         boolean valid;
-        @Nullable
-        ModelDiscovery.ModelWrapper parent;
+        ModelDiscovery.@Nullable ModelWrapper parent;
         final UnbakedModel wrapped;
-        private final AtomicReferenceArray<Object> fixedSlots = new AtomicReferenceArray<>(7);
+        private final AtomicReferenceArray<@Nullable Object> fixedSlots = new AtomicReferenceArray<>(7);
         private final Map<ModelState, QuadCollection> modelBakeCache = new ConcurrentHashMap<>();
 
         private static <T> ModelDiscovery.Slot<T> slot(int i) {
@@ -168,9 +167,8 @@ public class ModelDiscovery {
             return this.wrapped;
         }
 
-        @Nullable
         @Override
-        public ResolvedModel parent() {
+        public @Nullable ResolvedModel parent() {
             return this.parent;
         }
 
@@ -179,8 +177,7 @@ public class ModelDiscovery {
             return this.id.toString();
         }
 
-        @Nullable
-        private <T> T getSlot(ModelDiscovery.Slot<T> slot) {
+        private <T> @Nullable T getSlot(ModelDiscovery.Slot<T> slot) {
             return (T)this.fixedSlots.get(slot.index);
         }
 

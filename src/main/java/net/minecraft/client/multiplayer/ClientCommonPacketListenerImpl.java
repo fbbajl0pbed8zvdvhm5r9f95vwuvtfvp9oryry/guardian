@@ -18,7 +18,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -74,6 +73,7 @@ import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.server.dialog.Dialog;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -82,13 +82,10 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     private static final Logger LOGGER = LogUtils.getLogger();
     protected final Minecraft minecraft;
     protected final Connection connection;
-    @Nullable
-    protected final ServerData serverData;
-    @Nullable
-    protected String serverBrand;
+    protected final @Nullable ServerData serverData;
+    protected @Nullable String serverBrand;
     protected final WorldSessionTelemetryManager telemetryManager;
-    @Nullable
-    protected final Screen postDisconnectScreen;
+    protected final @Nullable Screen postDisconnectScreen;
     protected boolean isTransferring;
     private final List<ClientCommonPacketListenerImpl.DeferredPacket> deferredPackets = new ArrayList<>();
     protected final Map<ResourceLocation, byte[]> serverCookies;
@@ -207,8 +204,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         return component2 == null ? component : Component.translatable("multiplayer.texturePrompt.serverPrompt", component, component2);
     }
 
-    @Nullable
-    private static URL parseResourcePackUrl(String string) {
+    private static @Nullable URL parseResourcePackUrl(String string) {
         try {
             URL uRL = new URL(string);
             String string2 = uRL.getProtocol();
@@ -384,8 +380,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             : new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, disconnectionDetails);
     }
 
-    @Nullable
-    public String serverBrand() {
+    public @Nullable String serverBrand() {
         return this.serverBrand;
     }
 
@@ -437,15 +432,14 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Environment(EnvType.CLIENT)
     class PackConfirmScreen extends ConfirmScreen {
         private final List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> requests;
-        @Nullable
-        private final Screen parentScreen;
+        private final @Nullable Screen parentScreen;
 
         PackConfirmScreen(
             final Minecraft minecraft,
-            @Nullable final Screen screen,
+            final @Nullable Screen screen,
             final List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> list,
             final boolean bl,
-            @Nullable final Component component
+            final @Nullable Component component
         ) {
             super(
                 bl2 -> {

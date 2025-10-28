@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -23,6 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SetNameFunction extends LootItemConditionalFunction {
@@ -60,12 +60,12 @@ public class SetNameFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return this.resolutionContext.<Set<ContextKey<?>>>map(entityTarget -> Set.of(entityTarget.getParam())).orElse(Set.of());
+        return this.resolutionContext.<Set<ContextKey<?>>>map(entityTarget -> Set.of(entityTarget.contextParam())).orElse(Set.of());
     }
 
-    public static UnaryOperator<Component> createResolver(LootContext lootContext, @Nullable LootContext.EntityTarget entityTarget) {
+    public static UnaryOperator<Component> createResolver(LootContext lootContext, LootContext.@Nullable EntityTarget entityTarget) {
         if (entityTarget != null) {
-            Entity entity = lootContext.getOptionalParameter(entityTarget.getParam());
+            Entity entity = lootContext.getOptionalParameter(entityTarget.contextParam());
             if (entity != null) {
                 CommandSourceStack commandSourceStack = entity.createCommandSourceStackForNameResolution(lootContext.getLevel())
                     .withPermission(LevelBasedPermissionSet.GAMEMASTER);

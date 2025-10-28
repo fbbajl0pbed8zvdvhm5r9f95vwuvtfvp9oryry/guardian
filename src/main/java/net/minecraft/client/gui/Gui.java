@@ -7,7 +7,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -78,6 +77,7 @@ import net.minecraft.world.scores.PlayerScoreEntry;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Gui {
@@ -151,8 +151,7 @@ public class Gui {
     private final Minecraft minecraft;
     private final ChatComponent chat;
     private int tickCount;
-    @Nullable
-    private Component overlayMessageString;
+    private @Nullable Component overlayMessageString;
     private int overlayMessageTime;
     private boolean animateOverlayMessageColor;
     private boolean chatDisabledByPlayerShown;
@@ -165,10 +164,8 @@ public class Gui {
     private final PlayerTabOverlay tabList;
     private final BossHealthOverlay bossOverlay;
     private int titleTime;
-    @Nullable
-    private Component title;
-    @Nullable
-    private Component subtitle;
+    private @Nullable Component title;
+    private @Nullable Component subtitle;
     private int titleFadeInTime;
     private int titleStayTime;
     private int titleFadeOutTime;
@@ -177,8 +174,7 @@ public class Gui {
     private long lastHealthTime;
     private long healthBlinkTime;
     private int lastBubblePopSoundPlayed;
-    @Nullable
-    private Runnable deferredSubtitles;
+    private @Nullable Runnable deferredSubtitles;
     private float autosaveIndicatorValue;
     private float lastAutosaveIndicatorValue;
     private Pair<Gui.ContextualInfo, ContextualBarRenderer> contextualInfoBar = Pair.of(Gui.ContextualInfo.EMPTY, ContextualBarRenderer.EMPTY);
@@ -724,13 +720,11 @@ public class Gui {
         }
     }
 
-    @Nullable
-    private Player getCameraPlayer() {
+    private @Nullable Player getCameraPlayer() {
         return this.minecraft.getCameraEntity() instanceof Player player ? player : null;
     }
 
-    @Nullable
-    private LivingEntity getPlayerVehicleWithHealth() {
+    private @Nullable LivingEntity getPlayerVehicleWithHealth() {
         Player player = this.getCameraPlayer();
         if (player != null) {
             Entity entity = player.getVehicle();
@@ -1051,7 +1045,7 @@ public class Gui {
         float f = 0.0F;
         if (entity != null) {
             float g = (float)worldBorder.getDistanceToBorder(entity);
-            double d = Math.min(worldBorder.getLerpSpeed() * worldBorder.getWarningTime() * 20.0, Math.abs(worldBorder.getLerpTarget() - worldBorder.getSize()));
+            double d = Math.min(worldBorder.getLerpSpeed() * worldBorder.getWarningTime(), Math.abs(worldBorder.getLerpTarget() - worldBorder.getSize()));
             double e = Math.max(worldBorder.getWarningBlocks(), d);
             if (g < e) {
                 f = 1.0F - (float)(g / e);

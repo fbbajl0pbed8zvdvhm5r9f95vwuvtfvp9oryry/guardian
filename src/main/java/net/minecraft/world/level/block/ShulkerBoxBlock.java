@@ -2,13 +2,10 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.Containers;
@@ -31,13 +28,12 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class ShulkerBoxBlock extends BaseEntityBlock {
     public static final MapCodec<ShulkerBoxBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -48,9 +44,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     );
     public static final Map<Direction, VoxelShape> SHAPES_OPEN_SUPPORT = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
-    public static final ResourceLocation CONTENTS = ResourceLocation.withDefaultNamespace("contents");
-    @Nullable
-    private final DyeColor color;
+    private final @Nullable DyeColor color;
 
     @Override
     public MapCodec<ShulkerBoxBlock> codec() {
@@ -68,9 +62,8 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         return new ShulkerBoxBlockEntity(this.color, blockPos, blockState);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
         return createTickerHelper(blockEntityType, BlockEntityType.SHULKER_BOX, ShulkerBoxBlockEntity::tick);
     }
 
@@ -122,20 +115,6 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         }
 
         return super.playerWillDestroy(level, blockPos, blockState, player);
-    }
-
-    @Override
-    protected List<ItemStack> getDrops(BlockState blockState, LootParams.Builder builder) {
-        BlockEntity blockEntity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
-        if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
-            builder = builder.withDynamicDrop(CONTENTS, consumer -> {
-                for (int i = 0; i < shulkerBoxBlockEntity.getContainerSize(); i++) {
-                    consumer.accept(shulkerBoxBlockEntity.getItem(i));
-                }
-            });
-        }
-
-        return super.getDrops(blockState, builder);
     }
 
     @Override
@@ -197,8 +176,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         };
     }
 
-    @Nullable
-    public DyeColor getColor() {
+    public @Nullable DyeColor getColor() {
         return this.color;
     }
 

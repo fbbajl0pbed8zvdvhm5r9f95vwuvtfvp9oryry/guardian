@@ -5,18 +5,17 @@ import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
 import java.time.Instant;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public record PendingInvite(String invitationId, String realmName, String realmOwnerName, UUID realmOwnerUuid, Instant date) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    @Nullable
-    public static PendingInvite parse(JsonObject jsonObject) {
+    public static @Nullable PendingInvite parse(JsonObject jsonObject) {
         try {
             return new PendingInvite(
                 JsonUtils.getStringOr("invitationId", jsonObject, ""),

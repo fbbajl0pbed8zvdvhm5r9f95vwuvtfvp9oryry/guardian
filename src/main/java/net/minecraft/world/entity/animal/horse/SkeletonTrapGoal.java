@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
@@ -15,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProviders;
+import org.jspecify.annotations.Nullable;
 
 public class SkeletonTrapGoal extends Goal {
     private final SkeletonHorse horse;
@@ -60,8 +60,7 @@ public class SkeletonTrapGoal extends Goal {
         }
     }
 
-    @Nullable
-    private AbstractHorse createHorse(DifficultyInstance difficultyInstance) {
+    private @Nullable AbstractHorse createHorse(DifficultyInstance difficultyInstance) {
         SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(this.horse.level(), EntitySpawnReason.TRIGGERED);
         if (skeletonHorse != null) {
             skeletonHorse.finalizeSpawn((ServerLevel)this.horse.level(), difficultyInstance, EntitySpawnReason.TRIGGERED, null);
@@ -75,8 +74,7 @@ public class SkeletonTrapGoal extends Goal {
         return skeletonHorse;
     }
 
-    @Nullable
-    private Skeleton createSkeleton(DifficultyInstance difficultyInstance, AbstractHorse abstractHorse) {
+    private @Nullable Skeleton createSkeleton(DifficultyInstance difficultyInstance, AbstractHorse abstractHorse) {
         Skeleton skeleton = EntityType.SKELETON.create(abstractHorse.level(), EntitySpawnReason.TRIGGERED);
         if (skeleton != null) {
             skeleton.finalizeSpawn((ServerLevel)abstractHorse.level(), difficultyInstance, EntitySpawnReason.TRIGGERED, null);

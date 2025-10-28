@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -27,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.ticks.TickPriority;
+import org.jspecify.annotations.Nullable;
 
 public class ComparatorBlock extends DiodeBlock implements EntityBlock {
     public static final MapCodec<ComparatorBlock> CODEC = simpleCodec(ComparatorBlock::new);
@@ -118,12 +118,11 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
         return i;
     }
 
-    @Nullable
-    private ItemFrame getItemFrame(Level level, Direction direction, BlockPos blockPos) {
+    private @Nullable ItemFrame getItemFrame(Level level, Direction direction, BlockPos blockPos) {
         List<ItemFrame> list = level.getEntitiesOfClass(
             ItemFrame.class,
             new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1),
-            itemFrame -> itemFrame != null && itemFrame.getDirection() == direction
+            itemFrame -> itemFrame.getDirection() == direction
         );
         return list.size() == 1 ? list.get(0) : null;
     }

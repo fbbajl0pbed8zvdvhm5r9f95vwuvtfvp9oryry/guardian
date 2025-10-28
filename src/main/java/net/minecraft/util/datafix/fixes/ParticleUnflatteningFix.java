@@ -14,10 +14,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ParticleUnflatteningFix extends DataFix {
@@ -75,8 +75,7 @@ public class ParticleUnflatteningFix extends DataFix {
         return dynamic.set("item", dynamic2);
     }
 
-    @Nullable
-    private static <T> Dynamic<T> parseTag(DynamicOps<T> dynamicOps, String string) {
+    private static <T> @Nullable Dynamic<T> parseTag(DynamicOps<T> dynamicOps, String string) {
         try {
             return new Dynamic<>(dynamicOps, TagParser.create(dynamicOps).parseFully(string));
         } catch (Exception exception) {

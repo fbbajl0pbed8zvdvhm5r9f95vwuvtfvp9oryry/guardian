@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.input.KeyEvent;
@@ -17,6 +16,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class KeyMapping implements Comparable<KeyMapping> {
@@ -194,8 +194,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
         MAP.computeIfAbsent(key, keyx -> new ArrayList<>()).add(this);
     }
 
-    @Nullable
-    public static KeyMapping get(String string) {
+    public static @Nullable KeyMapping get(String string) {
         return ALL.get(string);
     }
 

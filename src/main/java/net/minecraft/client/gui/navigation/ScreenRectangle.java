@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.navigation;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3x2fc;
 import org.joml.Vector2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record ScreenRectangle(ScreenPosition position, int width, int height) {
@@ -68,8 +68,7 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
         return (this.getBoundInDirection(screenAxis.getPositive()) + this.getBoundInDirection(screenAxis.getNegative())) / 2;
     }
 
-    @Nullable
-    public ScreenRectangle intersection(ScreenRectangle screenRectangle) {
+    public @Nullable ScreenRectangle intersection(ScreenRectangle screenRectangle) {
         int i = Math.max(this.left(), screenRectangle.left());
         int j = Math.max(this.top(), screenRectangle.top());
         int k = Math.min(this.right(), screenRectangle.right());

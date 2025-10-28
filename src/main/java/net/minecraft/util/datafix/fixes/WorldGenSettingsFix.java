@@ -305,13 +305,13 @@ public class WorldGenSettingsFix extends DataFix {
                                         mutableBoolean.setTrue();
                                         switch (string2) {
                                             case "distance":
-                                                mutableInt.setValue(getInt(string3, mutableInt.getValue(), 1));
+                                                mutableInt.setValue(getInt(string3, mutableInt.intValue(), 1));
                                                 return;
                                             case "spread":
-                                                mutableInt2.setValue(getInt(string3, mutableInt2.getValue(), 1));
+                                                mutableInt2.setValue(getInt(string3, mutableInt2.intValue(), 1));
                                                 return;
                                             case "count":
-                                                mutableInt3.setValue(getInt(string3, mutableInt3.getValue(), 1));
+                                                mutableInt3.setValue(getInt(string3, mutableInt3.intValue(), 1));
                                                 return;
                                         }
                                     } else {
@@ -380,11 +380,11 @@ public class WorldGenSettingsFix extends DataFix {
                 optionalDynamic.createMap(
                     ImmutableMap.of(
                         optionalDynamic.createString("distance"),
-                        optionalDynamic.createInt(mutableInt.getValue()),
+                        optionalDynamic.createInt(mutableInt.intValue()),
                         optionalDynamic.createString("spread"),
-                        optionalDynamic.createInt(mutableInt2.getValue()),
+                        optionalDynamic.createInt(mutableInt2.intValue()),
                         optionalDynamic.createString("count"),
-                        optionalDynamic.createInt(mutableInt3.getValue())
+                        optionalDynamic.createInt(mutableInt3.intValue())
                     )
                 )
             );

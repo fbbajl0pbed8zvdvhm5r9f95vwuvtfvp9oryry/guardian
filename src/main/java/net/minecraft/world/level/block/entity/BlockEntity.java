@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.HashSet;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -34,14 +33,14 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class BlockEntity implements DebugValueSource {
     private static final Codec<BlockEntityType<?>> TYPE_CODEC = BuiltInRegistries.BLOCK_ENTITY_TYPE.byNameCodec();
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockEntityType<?> type;
-    @Nullable
-    protected Level level;
+    protected @Nullable Level level;
     protected final BlockPos worldPosition;
     protected boolean remove;
     private BlockState blockState;
@@ -79,8 +78,7 @@ public abstract class BlockEntity implements DebugValueSource {
         return new BlockPos(i, j, k);
     }
 
-    @Nullable
-    public Level getLevel() {
+    public @Nullable Level getLevel() {
         return this.level;
     }
 
@@ -165,8 +163,7 @@ public abstract class BlockEntity implements DebugValueSource {
         valueOutput.putInt("z", this.worldPosition.getZ());
     }
 
-    @Nullable
-    public static BlockEntity loadStatic(BlockPos blockPos, BlockState blockState, CompoundTag compoundTag, HolderLookup.Provider provider) {
+    public static @Nullable BlockEntity loadStatic(BlockPos blockPos, BlockState blockState, CompoundTag compoundTag, HolderLookup.Provider provider) {
         BlockEntityType<?> blockEntityType = compoundTag.read("id", TYPE_CODEC).orElse(null);
         if (blockEntityType == null) {
             LOGGER.error("Skipping block entity with invalid type: {}", compoundTag.get("id"));
@@ -211,8 +208,7 @@ public abstract class BlockEntity implements DebugValueSource {
         return this.blockState;
     }
 
-    @Nullable
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
         return null;
     }
 
@@ -280,9 +276,8 @@ public abstract class BlockEntity implements DebugValueSource {
         set.add(DataComponents.BLOCK_STATE);
         final DataComponentMap dataComponentMap2 = PatchedDataComponentMap.fromPatch(dataComponentMap, dataComponentPatch);
         this.applyImplicitComponents(new DataComponentGetter() {
-            @Nullable
             @Override
-            public <T> T get(DataComponentType<? extends T> dataComponentType) {
+            public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
                 set.add(dataComponentType);
                 return dataComponentMap2.get(dataComponentType);
             }
@@ -319,8 +314,7 @@ public abstract class BlockEntity implements DebugValueSource {
         this.components = dataComponentMap;
     }
 
-    @Nullable
-    public static Component parseCustomNameSafe(ValueInput valueInput, String string) {
+    public static @Nullable Component parseCustomNameSafe(ValueInput valueInput, String string) {
         return valueInput.read(string, ComponentSerialization.CODEC).orElse(null);
     }
 

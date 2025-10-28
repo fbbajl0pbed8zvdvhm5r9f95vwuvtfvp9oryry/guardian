@@ -28,7 +28,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -77,6 +76,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
@@ -149,9 +149,10 @@ import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Team;
 import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-public abstract class Entity implements SyncedDataHolder, DebugValueSource, Nameable, ItemOwner, EntityAccess, ScoreHolder, DataComponentGetter {
+public abstract class Entity implements SyncedDataHolder, DebugValueSource, Nameable, ItemOwner, SlotProvider, EntityAccess, ScoreHolder, DataComponentGetter {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String TAG_ID = "id";
     public static final String TAG_UUID = "UUID";
@@ -195,8 +196,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     public boolean blocksBuilding;
     private ImmutableList<Entity> passengers = ImmutableList.of();
     protected int boardingCooldown;
-    @Nullable
-    private Entity vehicle;
+    private @Nullable Entity vehicle;
     private Level level;
     public double xo;
     public double yo;
@@ -217,8 +217,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     public boolean minorHorizontalCollision;
     public boolean hurtMarked;
     protected Vec3 stuckSpeedMultiplier = Vec3.ZERO;
-    @Nullable
-    private Entity.RemovalReason removalReason;
+    private Entity.@Nullable RemovalReason removalReason;
     public static final float DEFAULT_BB_WIDTH = 0.6F;
     public static final float DEFAULT_BB_HEIGHT = 1.8F;
     public float moveDist;
@@ -259,8 +258,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     private EntityInLevelCallback levelCallback = EntityInLevelCallback.NULL;
     private final VecDeltaCodec packetPositionCodec = new VecDeltaCodec();
     public boolean hasImpulse;
-    @Nullable
-    public PortalProcessor portalProcess;
+    public @Nullable PortalProcessor portalProcess;
     private int portalCooldown;
     private boolean invulnerable;
     protected UUID uuid = Mth.createInsecureUUID(this.random);
@@ -279,10 +277,8 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     private int lastCrystalSoundPlayTick;
     private boolean hasVisualFire;
     private Vec3 lastKnownMovement = Vec3.ZERO;
-    @Nullable
-    private Vec3 lastKnownPosition;
-    @Nullable
-    private BlockState inBlockState = null;
+    private @Nullable Vec3 lastKnownPosition;
+    private @Nullable BlockState inBlockState = null;
     public static final int MAX_MOVEMENTS_HANDELED_PER_TICK = 100;
     private final ArrayDeque<Entity.Movement> movementThisTick = new ArrayDeque<>(100);
     private final List<Entity.Movement> finalMovementsThisTick = new ObjectArrayList<>();
@@ -1476,18 +1472,17 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     }
 
     public boolean isInClouds() {
-        float f = this.level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_OPACITY, this.position());
-        if (f < 1.0E-5F) {
+        if (ARGB.alpha(this.level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_COLOR, this.position())) == 0) {
             return false;
         }
 
-        float g = this.level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, this.position());
-        if (this.getY() + this.getBbHeight() < g) {
+        float f = this.level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, this.position());
+        if (this.getY() + this.getBbHeight() < f) {
             return false;
         }
 
-        float h = g + 4.0F;
-        return this.getY() <= h;
+        float g = f + 4.0F;
+        return this.getY() <= g;
     }
 
     public void updateSwimming() {
@@ -2064,8 +2059,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return true;
     }
 
-    @Nullable
-    protected final String getEncodeId() {
+    protected final @Nullable String getEncodeId() {
         EntityType<?> entityType = this.getType();
         ResourceLocation resourceLocation = EntityType.getKey(entityType);
         return !entityType.canSerialize() ? null : resourceLocation.toString();
@@ -2075,18 +2069,15 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
 
     protected abstract void addAdditionalSaveData(ValueOutput valueOutput);
 
-    @Nullable
-    public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemLike itemLike) {
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemLike itemLike) {
         return this.spawnAtLocation(serverLevel, new ItemStack(itemLike), 0.0F);
     }
 
-    @Nullable
-    public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack) {
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack) {
         return this.spawnAtLocation(serverLevel, itemStack, 0.0F);
     }
 
-    @Nullable
-    public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, Vec3 vec3) {
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, Vec3 vec3) {
         if (itemStack.isEmpty()) {
             return null;
         }
@@ -2097,8 +2088,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return itemEntity;
     }
 
-    @Nullable
-    public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, float f) {
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, float f) {
         return this.spawnAtLocation(serverLevel, itemStack, new Vec3(0.0, f, 0.0));
     }
 
@@ -2442,8 +2432,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         }
     }
 
-    @Nullable
-    public InterpolationHandler getInterpolation() {
+    public @Nullable InterpolationHandler getInterpolation() {
         return null;
     }
 
@@ -2647,8 +2636,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> biConsumer) {
     }
 
-    @Nullable
-    public PlayerTeam getTeam() {
+    public @Nullable PlayerTeam getTeam() {
         return this.level().getScoreboard().getPlayersTeam(this.getScoreboardName());
     }
 
@@ -2941,8 +2929,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         this.portalProcess = entity.portalProcess;
     }
 
-    @Nullable
-    public Entity teleport(TeleportTransition teleportTransition) {
+    public @Nullable Entity teleport(TeleportTransition teleportTransition) {
         if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved()) {
             ServerLevel serverLevel3 = teleportTransition.newLevel();
             boolean bl = serverLevel3.dimension() != serverLevel.dimension();
@@ -2975,8 +2962,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return this;
     }
 
-    @Nullable
-    private Entity teleportCrossDimension(ServerLevel serverLevel, ServerLevel serverLevel2, TeleportTransition teleportTransition) {
+    private @Nullable Entity teleportCrossDimension(ServerLevel serverLevel, ServerLevel serverLevel2, TeleportTransition teleportTransition) {
         List<Entity> list = this.getPassengers();
         List<Entity> list2 = new ArrayList<>(list.size());
         this.ejectPassengers();
@@ -3195,9 +3181,8 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         this.entityData.set(DATA_CUSTOM_NAME, Optional.ofNullable(component));
     }
 
-    @Nullable
     @Override
-    public Component getCustomName() {
+    public @Nullable Component getCustomName() {
         return this.entityData.get(DATA_CUSTOM_NAME).orElse(null);
     }
 
@@ -3342,8 +3327,9 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return this.eyeHeight;
     }
 
-    public SlotAccess getSlot(int i) {
-        return SlotAccess.NULL;
+    @Override
+    public @Nullable SlotAccess getSlot(int i) {
+        return null;
     }
 
     public InteractionResult interactAt(Player player, Vec3 vec3, InteractionHand interactionHand) {
@@ -3385,8 +3371,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return this.getType().is(EntityTypeTags.DEFLECTS_PROJECTILES) ? ProjectileDeflection.REVERSE : ProjectileDeflection.NONE;
     }
 
-    @Nullable
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return null;
     }
 
@@ -3398,8 +3383,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return this.passengers;
     }
 
-    @Nullable
-    public Entity getFirstPassenger() {
+    public @Nullable Entity getFirstPassenger() {
         return this.passengers.isEmpty() ? null : this.passengers.get(0);
     }
 
@@ -3500,13 +3484,11 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return new Vec3(this.getX(), this.getBoundingBox().maxY, this.getZ());
     }
 
-    @Nullable
-    public Entity getVehicle() {
+    public @Nullable Entity getVehicle() {
         return this.vehicle;
     }
 
-    @Nullable
-    public Entity getControlledVehicle() {
+    public @Nullable Entity getControlledVehicle() {
         return this.vehicle != null && this.vehicle.getControllingPassenger() == this ? this.vehicle : null;
     }
 
@@ -3811,8 +3793,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         this.setDeltaMovement(clientboundAddEntityPacket.getMovement());
     }
 
-    @Nullable
-    public ItemStack getPickResult() {
+    public @Nullable ItemStack getPickResult() {
         return null;
     }
 
@@ -3873,8 +3854,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return this.removalReason != null;
     }
 
-    @Nullable
-    public Entity.RemovalReason getRemovalReason() {
+    public Entity.@Nullable RemovalReason getRemovalReason() {
         return this.removalReason;
     }
 
@@ -3960,8 +3940,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         return this.getControllingPassenger() instanceof Player player && this.isAlive() ? player.getKnownMovement() : this.lastKnownMovement;
     }
 
-    @Nullable
-    public ItemStack getWeaponItem() {
+    public @Nullable ItemStack getWeaponItem() {
         return null;
     }
 
@@ -3978,9 +3957,8 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         this.applyImplicitComponents(itemStack.getComponents());
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         if (dataComponentType == DataComponents.CUSTOM_NAME) {
             return castComponentValue((DataComponentType<T>)dataComponentType, this.getCustomName());
         } else {
@@ -3988,9 +3966,8 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         }
     }
 
-    @Nullable
     @Contract("_,!null->!null;_,_->_")
-    protected static <T> T castComponentValue(DataComponentType<T> dataComponentType, @Nullable Object object) {
+    protected static <T> @Nullable T castComponentValue(DataComponentType<T> dataComponentType, @Nullable Object object) {
         return (T)object;
     }
 

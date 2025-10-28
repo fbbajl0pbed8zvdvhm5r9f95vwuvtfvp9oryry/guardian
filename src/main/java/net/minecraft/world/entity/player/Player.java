@@ -11,8 +11,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -101,7 +99,6 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.trading.MerchantOffers;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
@@ -114,12 +111,14 @@ import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Player extends Avatar implements ContainerUser {
     public static final int MAX_HEALTH = 20;
@@ -172,13 +171,10 @@ public abstract class Player extends Avatar implements ContainerUser {
     private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     private final ItemCooldowns cooldowns = this.createItemCooldowns();
     private Optional<GlobalPos> lastDeathLocation = Optional.empty();
-    @Nullable
-    public FishingHook fishing;
+    public @Nullable FishingHook fishing;
     protected float hurtDir;
-    @Nullable
-    public Vec3 currentImpulseImpactPos;
-    @Nullable
-    public Entity currentExplosionCause;
+    public @Nullable Vec3 currentImpulseImpactPos;
+    public @Nullable Entity currentExplosionCause;
     private boolean ignoreFallDamageFromCurrentImpulse = false;
     private int currentImpulseContextResetGraceTime = 0;
 
@@ -535,7 +531,6 @@ public abstract class Player extends Avatar implements ContainerUser {
         }
     }
 
-    @Nonnull
     @Override
     public ItemStack getWeaponItem() {
         return this.isAutoSpinAttack() && this.autoSpinAttackItemStack != null ? this.autoSpinAttackItemStack : super.getWeaponItem();
@@ -570,7 +565,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     @Override
     protected void dropEquipment(ServerLevel serverLevel) {
         super.dropEquipment(serverLevel);
-        if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+        if (!serverLevel.getGameRules().get(GameRules.KEEP_INVENTORY)) {
             this.destroyVanishingCursedItems();
             this.inventory.dropAll();
         }
@@ -598,8 +593,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     public void handleCreativeModeItemDrop(ItemStack itemStack) {
     }
 
-    @Nullable
-    public ItemEntity drop(ItemStack itemStack, boolean bl) {
+    public @Nullable ItemEntity drop(ItemStack itemStack, boolean bl) {
         return this.drop(itemStack, false, bl);
     }
 
@@ -691,13 +685,13 @@ public abstract class Player extends Avatar implements ContainerUser {
         if (super.isInvulnerableTo(serverLevel, damageSource)) {
             return true;
         } else if (damageSource.is(DamageTypeTags.IS_DROWNING)) {
-            return !serverLevel.getGameRules().getBoolean(GameRules.RULE_DROWNING_DAMAGE);
+            return !serverLevel.getGameRules().get(GameRules.DROWNING_DAMAGE);
         } else if (damageSource.is(DamageTypeTags.IS_FALL)) {
-            return !serverLevel.getGameRules().getBoolean(GameRules.RULE_FALL_DAMAGE);
+            return !serverLevel.getGameRules().get(GameRules.FALL_DAMAGE);
         } else if (damageSource.is(DamageTypeTags.IS_FIRE)) {
-            return !serverLevel.getGameRules().getBoolean(GameRules.RULE_FIRE_DAMAGE);
+            return !serverLevel.getGameRules().get(GameRules.FIRE_DAMAGE);
         } else {
-            return damageSource.is(DamageTypeTags.IS_FREEZING) ? !serverLevel.getGameRules().getBoolean(GameRules.RULE_FREEZE_DAMAGE) : false;
+            return damageSource.is(DamageTypeTags.IS_FREEZING) ? !serverLevel.getGameRules().get(GameRules.FREEZE_DAMAGE) : false;
         }
     }
 
@@ -1603,7 +1597,7 @@ public abstract class Player extends Avatar implements ContainerUser {
 
     @Override
     protected int getBaseExperienceReward(ServerLevel serverLevel) {
-        return !serverLevel.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !this.isSpectator() ? Math.min(this.experienceLevel * 7, 100) : 0;
+        return !serverLevel.getGameRules().get(GameRules.KEEP_INVENTORY) && !this.isSpectator() ? Math.min(this.experienceLevel * 7, 100) : 0;
     }
 
     @Override
@@ -1647,8 +1641,7 @@ public abstract class Player extends Avatar implements ContainerUser {
         return this.inventory.add(itemStack);
     }
 
-    @Nullable
-    public abstract GameType gameMode();
+    public abstract @Nullable GameType gameMode();
 
     @Override
     public boolean isSpectator() {
@@ -1703,7 +1696,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
+    public @Nullable SlotAccess getSlot(int i) {
         if (i == 499) {
             return new SlotAccess() {
                 @Override
@@ -1737,11 +1730,11 @@ public abstract class Player extends Avatar implements ContainerUser {
         }
 
         if (i >= 0 && i < this.inventory.getNonEquipmentItems().size()) {
-            return SlotAccess.forContainer(this.inventory, i);
+            return this.inventory.getSlot(i);
         }
 
         int k = i - 200;
-        return k >= 0 && k < this.enderChestInventory.getContainerSize() ? SlotAccess.forContainer(this.enderChestInventory, k) : super.getSlot(i);
+        return k >= 0 && k < this.enderChestInventory.getContainerSize() ? this.enderChestInventory.getSlot(k) : super.getSlot(i);
     }
 
     public boolean isReducedDebugInfo() {

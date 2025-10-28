@@ -4,7 +4,6 @@ import com.google.common.annotations.VisibleForTesting;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,6 +37,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class VaultBlockEntity extends BlockEntity {
     private final VaultServerData serverData = new VaultServerData();
@@ -49,9 +49,8 @@ public class VaultBlockEntity extends BlockEntity {
         super(BlockEntityType.VAULT, blockPos, blockState);
     }
 
-    @Nullable
     @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
@@ -79,8 +78,7 @@ public class VaultBlockEntity extends BlockEntity {
         valueInput.read("shared_data", VaultSharedData.CODEC).ifPresent(this.sharedData::set);
     }
 
-    @Nullable
-    public VaultServerData getServerData() {
+    public @Nullable VaultServerData getServerData() {
         return this.level != null && !this.level.isClientSide() ? this.serverData : null;
     }
 

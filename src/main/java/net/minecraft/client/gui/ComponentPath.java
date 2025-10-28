@@ -1,10 +1,10 @@
 package net.minecraft.client.gui;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface ComponentPath {
@@ -12,8 +12,7 @@ public interface ComponentPath {
         return new ComponentPath.Leaf(guiEventListener);
     }
 
-    @Nullable
-    static ComponentPath path(ContainerEventHandler containerEventHandler, @Nullable ComponentPath componentPath) {
+    static @Nullable ComponentPath path(ContainerEventHandler containerEventHandler, @Nullable ComponentPath componentPath) {
         return componentPath == null ? null : new ComponentPath.Path(containerEventHandler, componentPath);
     }
 

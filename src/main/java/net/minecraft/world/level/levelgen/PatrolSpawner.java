@@ -10,10 +10,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class PatrolSpawner implements CustomSpawner {
     private int nextTick;
@@ -21,7 +21,7 @@ public class PatrolSpawner implements CustomSpawner {
     @Override
     public void tick(ServerLevel serverLevel, boolean bl) {
         if (bl) {
-            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)) {
+            if (serverLevel.getGameRules().get(GameRules.SPAWN_PATROLS)) {
                 RandomSource randomSource = serverLevel.random;
                 this.nextTick--;
                 if (this.nextTick <= 0) {

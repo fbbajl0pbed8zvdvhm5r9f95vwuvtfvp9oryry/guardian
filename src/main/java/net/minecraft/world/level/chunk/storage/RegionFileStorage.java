@@ -5,7 +5,6 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
-import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
@@ -14,6 +13,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.util.ExceptionCollector;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 public final class RegionFileStorage implements AutoCloseable {
     public static final String ANVIL_EXTENSION = ".mca";
@@ -47,8 +47,7 @@ public final class RegionFileStorage implements AutoCloseable {
         return regionFile2;
     }
 
-    @Nullable
-    public CompoundTag read(ChunkPos chunkPos) throws IOException {
+    public @Nullable CompoundTag read(ChunkPos chunkPos) throws IOException {
         RegionFile regionFile = this.getRegionFile(chunkPos);
 
         try (DataInputStream dataInputStream = regionFile.getChunkDataInputStream(chunkPos)) {

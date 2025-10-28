@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -49,6 +48,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class PolarBear extends Animal implements NeutralMob {
     private static final EntityDataAccessor<Boolean> DATA_STANDING_ID = SynchedEntityData.defineId(PolarBear.class, EntityDataSerializers.BOOLEAN);
@@ -58,16 +58,14 @@ public class PolarBear extends Animal implements NeutralMob {
     private int warningSoundTicks;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private long persistentAngerEndTime;
-    @Nullable
-    private EntityReference<LivingEntity> persistentAngerTarget;
+    private @Nullable EntityReference<LivingEntity> persistentAngerTarget;
 
     public PolarBear(EntityType<? extends PolarBear> entityType, Level level) {
         super(entityType, level);
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.POLAR_BEAR.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
@@ -145,9 +143,8 @@ public class PolarBear extends Animal implements NeutralMob {
         this.persistentAngerTarget = entityReference;
     }
 
-    @Nullable
     @Override
-    public EntityReference<LivingEntity> getPersistentAngerTarget() {
+    public @Nullable EntityReference<LivingEntity> getPersistentAngerTarget() {
         return this.persistentAngerTarget;
     }
 

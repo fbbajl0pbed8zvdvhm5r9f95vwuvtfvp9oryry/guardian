@@ -1,6 +1,5 @@
 package net.minecraft.world.phys.shapes;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -10,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.jspecify.annotations.Nullable;
 
 public class EntityCollisionContext implements CollisionContext {
     private final boolean descending;
@@ -17,8 +17,7 @@ public class EntityCollisionContext implements CollisionContext {
     private final boolean placement;
     private final ItemStack heldItem;
     private final boolean alwaysCollideWithFluid;
-    @Nullable
-    private final Entity entity;
+    private final @Nullable Entity entity;
 
     protected EntityCollisionContext(boolean bl, boolean bl2, double d, ItemStack itemStack, boolean bl3, @Nullable Entity entity) {
         this.descending = bl;
@@ -73,8 +72,7 @@ public class EntityCollisionContext implements CollisionContext {
         return this.entityBottom > blockPos.getY() + voxelShape.max(Direction.Axis.Y) - 1.0E-5F;
     }
 
-    @Nullable
-    public Entity getEntity() {
+    public @Nullable Entity getEntity() {
         return this.entity;
     }
 

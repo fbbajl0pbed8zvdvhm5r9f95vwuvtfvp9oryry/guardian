@@ -1,6 +1,5 @@
 package net.minecraft.client.sounds;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -8,13 +7,12 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class SoundPreviewHandler {
-    @Nullable
-    private static SoundInstance activePreview;
-    @Nullable
-    private static SoundSource previousCategory;
+    private static @Nullable SoundInstance activePreview;
+    private static @Nullable SoundSource previousCategory;
 
     public static void preview(SoundManager soundManager, SoundSource soundSource, float f) {
         stopOtherCategoryPreview(soundManager, soundSource);

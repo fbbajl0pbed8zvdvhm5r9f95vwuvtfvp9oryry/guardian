@@ -75,7 +75,7 @@ public class AccessibilityOptionsScreen extends OptionsSubScreen {
         OptionInstance<?>[] optionInstances = options(this.options);
         Button button = Button.builder(OptionsScreen.CONTROLS, buttonx -> this.minecraft.setScreen(new ControlsScreen(this, this.options))).build();
         OptionInstance<?> optionInstance = optionInstances[0];
-        this.list.addSmall(optionInstance.createButton(this.options), button);
+        this.list.addSmall(optionInstance.createButton(this.options), this.options.narrator(), button);
         this.list.addSmall(Arrays.stream(optionInstances).filter(optionInstance2 -> optionInstance2 != optionInstance).toArray(OptionInstance[]::new));
     }
 

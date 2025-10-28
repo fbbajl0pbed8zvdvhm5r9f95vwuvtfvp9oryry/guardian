@@ -12,7 +12,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -35,6 +34,7 @@ import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StructureCheck {
@@ -116,8 +116,7 @@ public class StructureCheck {
             .isPresent();
     }
 
-    @Nullable
-    private StructureCheckResult tryLoadFromStorage(ChunkPos chunkPos, Structure structure, boolean bl, long l) {
+    private @Nullable StructureCheckResult tryLoadFromStorage(ChunkPos chunkPos, Structure structure, boolean bl, long l) {
         CollectFields collectFields = new CollectFields(
             new FieldSelector(IntTag.TYPE, "DataVersion"),
             new FieldSelector("Level", "Structures", CompoundTag.TYPE, "Starts"),
@@ -161,8 +160,7 @@ public class StructureCheck {
         }
     }
 
-    @Nullable
-    private Object2IntMap<Structure> loadStructures(CompoundTag compoundTag) {
+    private @Nullable Object2IntMap<Structure> loadStructures(CompoundTag compoundTag) {
         Optional<CompoundTag> optional = compoundTag.getCompound("structures").flatMap(compoundTagx -> compoundTagx.getCompound("starts"));
         if (optional.isEmpty()) {
             return null;

@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import javax.annotation.Nullable;
 import jdk.jfr.Configuration;
 import jdk.jfr.Event;
 import jdk.jfr.FlightRecorder;
@@ -49,6 +48,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.storage.RegionFileVersion;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class JfrProfiler implements JvmProfiler {
@@ -76,8 +76,7 @@ public class JfrProfiler implements JvmProfiler {
         .toFormatter(Locale.ROOT)
         .withZone(ZoneId.systemDefault());
     private static final JfrProfiler INSTANCE = new JfrProfiler();
-    @Nullable
-    Recording recording;
+    @Nullable Recording recording;
     private int currentFPS;
     private float currentAverageTickTimeServer;
     private final Map<String, NetworkSummaryEvent.SumAggregation> networkTrafficByAddress = new ConcurrentHashMap<>();
@@ -272,9 +271,8 @@ public class JfrProfiler implements JvmProfiler {
         }
     }
 
-    @Nullable
     @Override
-    public ProfiledDuration onWorldLoadedStarted() {
+    public @Nullable ProfiledDuration onWorldLoadedStarted() {
         if (!WorldLoadFinishedEvent.TYPE.isEnabled()) {
             return null;
         }
@@ -284,9 +282,8 @@ public class JfrProfiler implements JvmProfiler {
         return bl -> worldLoadFinishedEvent.commit();
     }
 
-    @Nullable
     @Override
-    public ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> resourceKey, String string) {
+    public @Nullable ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> resourceKey, String string) {
         if (!ChunkGenerationEvent.TYPE.isEnabled()) {
             return null;
         }
@@ -296,9 +293,8 @@ public class JfrProfiler implements JvmProfiler {
         return bl -> chunkGenerationEvent.commit();
     }
 
-    @Nullable
     @Override
-    public ProfiledDuration onStructureGenerate(ChunkPos chunkPos, ResourceKey<Level> resourceKey, Holder<Structure> holder) {
+    public @Nullable ProfiledDuration onStructureGenerate(ChunkPos chunkPos, ResourceKey<Level> resourceKey, Holder<Structure> holder) {
         if (!StructureGenerationEvent.TYPE.isEnabled()) {
             return null;
         }

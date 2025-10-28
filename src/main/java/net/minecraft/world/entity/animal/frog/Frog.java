@@ -5,7 +5,6 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -68,6 +67,7 @@ import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Frog extends Animal {
     protected static final ImmutableList<SensorType<? extends Sensor<? super Frog>>> SENSOR_TYPES = ImmutableList.of(
@@ -167,9 +167,8 @@ public class Frog extends Animal {
         this.entityData.set(DATA_VARIANT_ID, holder);
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.FROG_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
             : super.get(dataComponentType);
@@ -267,9 +266,8 @@ public class Frog extends Animal {
         this.level().playSound(null, this, SoundEvents.FROG_EAT, SoundSource.NEUTRAL, 2.0F, 1.0F);
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Frog frog = EntityType.FROG.create(serverLevel, EntitySpawnReason.BREEDING);
         if (frog != null) {
             FrogAi.initMemories(frog, serverLevel.getRandom());
@@ -313,21 +311,18 @@ public class Frog extends Animal {
             .add(Attributes.STEP_HEIGHT, 1.0);
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return SoundEvents.FROG_AMBIENT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.FROG_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.FROG_DEATH;
     }
 
@@ -347,14 +342,10 @@ public class Frog extends Animal {
     }
 
     @Override
-    public void travel(Vec3 vec3) {
-        if (this.isInWater()) {
-            this.moveRelative(this.getSpeed(), vec3);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
-        } else {
-            super.travel(vec3);
-        }
+    protected void travelInWater(Vec3 vec3, double d, boolean bl, double e) {
+        this.moveRelative(this.getSpeed(), vec3);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
     }
 
     public static boolean canEat(LivingEntity livingEntity) {
@@ -366,9 +357,8 @@ public class Frog extends Animal {
         return new Frog.FrogPathNavigation(this, level);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.getTargetFromBrain();
     }
 

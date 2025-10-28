@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
@@ -27,6 +26,7 @@ import net.minecraft.util.debug.DebugHiveInfo;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -50,8 +50,7 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int GRAY = -3355444;
     private static final int PINK = -98404;
     private final Minecraft minecraft;
-    @Nullable
-    private UUID lastLookedAtUuid;
+    private @Nullable UUID lastLookedAtUuid;
 
     public BeeDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;

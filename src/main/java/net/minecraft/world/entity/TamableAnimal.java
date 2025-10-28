@@ -1,7 +1,6 @@
 package net.minecraft.world.entity;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -17,15 +16,16 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.scores.PlayerTeam;
+import org.jspecify.annotations.Nullable;
 
 public abstract class TamableAnimal extends Animal implements OwnableEntity {
     public static final int TELEPORT_WHEN_DISTANCE_IS_SQ = 144;
@@ -141,9 +141,8 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         }
     }
 
-    @Nullable
     @Override
-    public EntityReference<LivingEntity> getOwnerReference() {
+    public @Nullable EntityReference<LivingEntity> getOwnerReference() {
         return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
     }
 
@@ -176,9 +175,8 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return true;
     }
 
-    @Nullable
     @Override
-    public PlayerTeam getTeam() {
+    public @Nullable PlayerTeam getTeam() {
         PlayerTeam playerTeam = super.getTeam();
         if (playerTeam != null) {
             return playerTeam;
@@ -213,7 +211,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     @Override
     public void die(DamageSource damageSource) {
         if (this.level() instanceof ServerLevel serverLevel
-            && serverLevel.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES)
+            && serverLevel.getGameRules().get(GameRules.SHOW_DEATH_MESSAGES)
             && this.getOwner() instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(this.getCombatTracker().getDeathMessage());
         }

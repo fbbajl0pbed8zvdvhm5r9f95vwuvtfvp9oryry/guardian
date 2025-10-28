@@ -5,7 +5,7 @@ import java.nio.file.FileStore;
 import java.nio.file.attribute.BasicFileAttributeView;
 import java.nio.file.attribute.FileAttributeView;
 import java.nio.file.attribute.FileStoreAttributeView;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 class LinkFSFileStore extends FileStore {
     private final String name;
@@ -54,9 +54,8 @@ class LinkFSFileStore extends FileStore {
         return "basic".equals(string);
     }
 
-    @Nullable
     @Override
-    public <V extends FileStoreAttributeView> V getFileStoreAttributeView(Class<V> class_) {
+    public <V extends FileStoreAttributeView> @Nullable V getFileStoreAttributeView(Class<V> class_) {
         return null;
     }
 

@@ -11,7 +11,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -44,6 +43,7 @@ import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class EnchantmentHelper {
     public static int getItemEnchantmentLevel(Holder<Enchantment> holder, ItemStack itemStack) {
@@ -465,18 +465,17 @@ public class EnchantmentHelper {
         }
     }
 
-    @Nullable
     public static <T> Pair<T, Integer> getHighestLevel(ItemStack itemStack, DataComponentType<T> dataComponentType) {
         MutableObject<Pair<T, Integer>> mutableObject = new MutableObject<>();
         runIterationOnItem(itemStack, (holder, i) -> {
-            if (mutableObject.getValue() == null || mutableObject.getValue().getSecond() < i) {
+            if (mutableObject.get() == null || mutableObject.get().getSecond() < i) {
                 T object = holder.value().effects().get(dataComponentType);
                 if (object != null) {
                     mutableObject.setValue(Pair.of(object, i));
                 }
             }
         });
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     public static Optional<EnchantedItemInUse> getRandomItemWith(
@@ -560,7 +559,7 @@ public class EnchantmentHelper {
 
             while (randomSource.nextInt(50) <= i) {
                 if (!list.isEmpty()) {
-                    filterCompatibleEnchantments(list2, Util.lastOf(list));
+                    filterCompatibleEnchantments(list2, list.getLast());
                 }
 
                 if (list2.isEmpty()) {

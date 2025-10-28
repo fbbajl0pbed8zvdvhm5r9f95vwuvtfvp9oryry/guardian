@@ -15,7 +15,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -83,6 +82,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public abstract class BlockBehaviour implements FeatureElement {
     protected static final Direction[] UPDATE_SHAPE_ORDER = new Direction[]{
@@ -306,8 +306,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
     }
 
-    @Nullable
-    protected MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
+    protected @Nullable MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
         return null;
     }
 
@@ -443,13 +442,11 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final BlockBehaviour.StatePredicate isViewBlocking;
         private final BlockBehaviour.StatePredicate hasPostProcess;
         private final BlockBehaviour.StatePredicate emissiveRendering;
-        @Nullable
-        private final BlockBehaviour.OffsetFunction offsetFunction;
+        private final BlockBehaviour.@Nullable OffsetFunction offsetFunction;
         private final boolean spawnTerrainParticles;
         private final NoteBlockInstrument instrument;
         private final boolean replaceable;
-        @Nullable
-        private BlockBehaviour.BlockStateBase.Cache cache;
+        private BlockBehaviour.BlockStateBase.@Nullable Cache cache;
         private FluidState fluidState = Fluids.EMPTY.defaultFluidState();
         private boolean isRandomlyTicking;
         private boolean solidRender;
@@ -832,8 +829,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.hasPostProcess.test(this.asState(), blockGetter, blockPos);
         }
 
-        @Nullable
-        public MenuProvider getMenuProvider(Level level, BlockPos blockPos) {
+        public @Nullable MenuProvider getMenuProvider(Level level, BlockPos blockPos) {
             return this.getBlock().getMenuProvider(this.asState(), level, blockPos);
         }
 
@@ -865,8 +861,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().shouldChangedStateKeepBlockEntity(blockState);
         }
 
-        @Nullable
-        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockEntityType<T> blockEntityType) {
+        public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockEntityType<T> blockEntityType) {
             return this.getBlock() instanceof EntityBlock ? ((EntityBlock)this.getBlock()).getTicker(level, this.asState(), blockEntityType) : null;
         }
 
@@ -1000,8 +995,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         float friction = 0.6F;
         float speedFactor = 1.0F;
         float jumpFactor = 1.0F;
-        @Nullable
-        private ResourceKey<Block> id;
+        private @Nullable ResourceKey<Block> id;
         private DependantName<Block, Optional<ResourceKey<LootTable>>> drops = resourceKey -> Optional.of(
             ResourceKey.create(Registries.LOOT_TABLE, resourceKey.location().withPrefix("blocks/"))
         );
@@ -1030,8 +1024,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         BlockBehaviour.StatePredicate emissiveRendering = (blockState, blockGetter, blockPos) -> false;
         boolean dynamicShape;
         FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
-        @Nullable
-        BlockBehaviour.OffsetFunction offsetFunction;
+        BlockBehaviour.@Nullable OffsetFunction offsetFunction;
 
         private Properties() {
         }

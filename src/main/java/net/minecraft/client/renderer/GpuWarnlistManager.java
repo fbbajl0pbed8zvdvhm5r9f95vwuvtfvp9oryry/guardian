@@ -14,7 +14,6 @@ import java.io.Reader;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
@@ -23,6 +22,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -58,23 +58,19 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
         this.warningDismissed = false;
     }
 
-    @Nullable
-    public String getRendererWarnings() {
+    public @Nullable String getRendererWarnings() {
         return this.warnings.get("renderer");
     }
 
-    @Nullable
-    public String getVersionWarnings() {
+    public @Nullable String getVersionWarnings() {
         return this.warnings.get("version");
     }
 
-    @Nullable
-    public String getVendorWarnings() {
+    public @Nullable String getVendorWarnings() {
         return this.warnings.get("vendor");
     }
 
-    @Nullable
-    public String getAllWarnings() {
+    public @Nullable String getAllWarnings() {
         StringBuilder stringBuilder = new StringBuilder();
         this.warnings.forEach((string, string2) -> stringBuilder.append(string).append(": ").append(string2));
         return stringBuilder.length() == 0 ? null : stringBuilder.toString();
@@ -104,8 +100,7 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
         jsonArray.forEach(jsonElement -> list.add(Pattern.compile(jsonElement.getAsString(), 2)));
     }
 
-    @Nullable
-    private static JsonObject parseJson(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    private static @Nullable JsonObject parseJson(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         try (
             Zone zone = profilerFiller.zone("parse_json");
             Reader reader = resourceManager.openAsReader(GPU_WARNLIST_LOCATION);

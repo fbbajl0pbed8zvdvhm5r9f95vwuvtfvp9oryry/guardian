@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,6 +15,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TheEndGatewayRenderer extends AbstractEndPortalRenderer<TheEndGatewayBlockEntity, EndGatewayRenderState> {
@@ -30,7 +30,7 @@ public class TheEndGatewayRenderer extends AbstractEndPortalRenderer<TheEndGatew
         EndGatewayRenderState endGatewayRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         super.extractRenderState(theEndGatewayBlockEntity, endGatewayRenderState, f, vec3, crumblingOverlay);
         Level level = theEndGatewayBlockEntity.getLevel();

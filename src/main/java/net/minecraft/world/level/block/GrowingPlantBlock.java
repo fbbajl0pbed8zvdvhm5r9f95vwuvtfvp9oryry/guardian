@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GrowingPlantBlock extends Block {
     protected final Direction growthDirection;
@@ -29,9 +29,8 @@ public abstract class GrowingPlantBlock extends Block {
     @Override
     protected abstract MapCodec<? extends GrowingPlantBlock> codec();
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().relative(this.growthDirection));
         return !blockState.is(this.getHeadBlock()) && !blockState.is(this.getBodyBlock())
             ? this.getStateForPlacement(blockPlaceContext.getLevel().random)

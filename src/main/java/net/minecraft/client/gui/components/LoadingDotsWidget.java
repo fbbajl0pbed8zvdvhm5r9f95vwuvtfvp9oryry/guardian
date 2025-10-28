@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -12,6 +11,7 @@ import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LoadingDotsWidget extends AbstractWidget {
@@ -45,9 +45,8 @@ public class LoadingDotsWidget extends AbstractWidget {
         return false;
     }
 
-    @Nullable
     @Override
-    public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
         return null;
     }
 }

@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.dto.RealmsServer;
 import java.net.InetSocketAddress;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -21,6 +20,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.server.network.EventLoopGroupHolder;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -28,8 +28,7 @@ public class RealmsConnect {
     static final Logger LOGGER = LogUtils.getLogger();
     final Screen onlineScreen;
     volatile boolean aborted;
-    @Nullable
-    Connection connection;
+    @Nullable Connection connection;
 
     public RealmsConnect(Screen screen) {
         this.onlineScreen = screen;

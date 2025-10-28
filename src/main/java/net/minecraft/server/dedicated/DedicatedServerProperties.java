@@ -17,7 +17,6 @@ import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -44,6 +43,7 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DedicatedServerProperties extends Settings<DedicatedServerProperties> {
@@ -78,8 +78,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final String managementServerTlsKeystore = this.get("management-server-tls-keystore", "");
     public final String managementServerTlsKeystorePassword = this.get("management-server-tls-keystore-password", "");
     public final String managementServerAllowedOrigins = this.get("management-server-allowed-origins", "");
-    @Nullable
-    public final Boolean announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
+    public final @Nullable Boolean announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
     public final boolean enableQuery = this.get("enable-query", false);
     public final int queryPort = this.get("query.port", 25565);
     public final boolean enableRcon = this.get("enable-rcon", false);
@@ -161,8 +160,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         return new DedicatedServerProperties(properties);
     }
 
-    @Nullable
-    private static Component parseResourcePackPrompt(String string) {
+    private static @Nullable Component parseResourcePackPrompt(String string) {
         if (!Strings.isNullOrEmpty(string)) {
             try {
                 JsonElement jsonElement = StrictJsonParser.parse(string);
@@ -229,8 +227,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         return new DataPackConfig(list, list2);
     }
 
-    @Nullable
-    public static LevelBasedPermissionSet deserializePermission(String string) {
+    public static @Nullable LevelBasedPermissionSet deserializePermission(String string) {
         try {
             PermissionLevel permissionLevel = PermissionLevel.byId(Integer.parseInt(string));
             return LevelBasedPermissionSet.forLevel(permissionLevel);

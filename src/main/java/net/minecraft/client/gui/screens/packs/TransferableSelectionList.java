@@ -1,29 +1,26 @@
 package net.minecraft.client.gui.screens.packs;
 
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.TextAlignment;
-import net.minecraft.client.gui.components.MultiLineLabel;
+import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.components.SelectableEntry;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.repository.PackCompatibility;
-import net.minecraft.util.FormattedCharSequence;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TransferableSelectionList extends ObjectSelectionList<TransferableSelectionList.Entry> {
@@ -63,7 +60,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         return this.getSelected() != null ? this.getSelected().keyPressed(keyEvent) : super.keyPressed(keyEvent);
     }
 
-    public void updateList(Stream<PackSelectionModel.Entry> stream, @Nullable PackSelectionModel.EntryBase entryBase) {
+    public void updateList(Stream<PackSelectionModel.Entry> stream, PackSelectionModel.@Nullable EntryBase entryBase) {
         this.clearEntries();
         Component component = Component.empty().append(this.title).withStyle(ChatFormatting.UNDERLINE, ChatFormatting.BOLD);
         this.addEntry(new TransferableSelectionList.HeaderEntry(this.minecraft.font, component), (int)(9.0F * 1.5F));
@@ -116,42 +113,24 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     }
 
     @Environment(EnvType.CLIENT)
-    public class PackEntry extends TransferableSelectionList.Entry {
+    public class PackEntry extends TransferableSelectionList.Entry implements SelectableEntry {
         private static final int MAX_DESCRIPTION_WIDTH_PIXELS = 157;
-        private static final int MAX_NAME_WIDTH_PIXELS = 157;
-        private static final String TOO_LONG_NAME_SUFFIX = "...";
+        public static final int ICON_SIZE = 32;
         private final TransferableSelectionList parent;
         protected final Minecraft minecraft;
         private final PackSelectionModel.Entry pack;
-        private final FormattedCharSequence nameDisplayCache;
-        private final MultiLineLabel descriptionDisplayCache;
-        private final FormattedCharSequence incompatibleNameDisplayCache;
-        private final MultiLineLabel incompatibleDescriptionDisplayCache;
+        private final StringWidget nameWidget;
+        private final MultiLineTextWidget descriptionWidget;
 
         public PackEntry(final Minecraft minecraft, final TransferableSelectionList transferableSelectionList2, final PackSelectionModel.Entry entry) {
             this.minecraft = minecraft;
             this.pack = entry;
             this.parent = transferableSelectionList2;
-            this.nameDisplayCache = cacheName(minecraft, entry.getTitle());
-            this.descriptionDisplayCache = cacheDescription(minecraft, entry.getExtendedDescription());
-            this.incompatibleNameDisplayCache = cacheName(minecraft, TransferableSelectionList.INCOMPATIBLE_TITLE);
-            this.incompatibleDescriptionDisplayCache = cacheDescription(minecraft, entry.getCompatibility().getDescription());
-        }
-
-        private static FormattedCharSequence cacheName(Minecraft minecraft, Component component) {
-            int i = minecraft.font.width(component);
-            if (i > 157) {
-                FormattedText formattedText = FormattedText.composite(
-                    minecraft.font.substrByWidth(component, 157 - minecraft.font.width("...")), FormattedText.of("...")
-                );
-                return Language.getInstance().getVisualOrder(formattedText);
-            } else {
-                return component.getVisualOrderText();
-            }
-        }
-
-        private static MultiLineLabel cacheDescription(Minecraft minecraft, Component component) {
-            return MultiLineLabel.create(minecraft.font, 157, 2, ComponentUtils.mergeStyles(component, Style.EMPTY.withColor(-8355712)));
+            this.nameWidget = new StringWidget(entry.getTitle(), minecraft.font);
+            this.descriptionWidget = new MultiLineTextWidget(
+                ComponentUtils.mergeStyles(entry.getExtendedDescription(), Style.EMPTY.withColor(-8355712)), minecraft.font
+            );
+            this.descriptionWidget.setMaxRows(2);
         }
 
         @Override
@@ -171,22 +150,29 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             }
 
             guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.pack.getIconTexture(), this.getContentX(), this.getContentY(), 0.0F, 0.0F, 32, 32, 32, 32);
-            FormattedCharSequence formattedCharSequence = this.nameDisplayCache;
-            MultiLineLabel multiLineLabel = this.descriptionDisplayCache;
+            if (!this.nameWidget.getMessage().equals(this.pack.getTitle())) {
+                this.nameWidget.setMessage(this.pack.getTitle());
+            }
+
+            if (!this.descriptionWidget.getMessage().getContents().equals(this.pack.getExtendedDescription().getContents())) {
+                this.descriptionWidget.setMessage(ComponentUtils.mergeStyles(this.pack.getExtendedDescription(), Style.EMPTY.withColor(-8355712)));
+            }
+
             if (this.showHoverOverlay() && (this.minecraft.options.touchscreen().get() || bl || this.parent.getSelected() == this && this.parent.isFocused())) {
                 guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
                 int o = i - this.getContentX();
                 int p = j - this.getContentY();
                 if (!this.pack.getCompatibility().isCompatible()) {
-                    formattedCharSequence = this.incompatibleNameDisplayCache;
-                    multiLineLabel = this.incompatibleDescriptionDisplayCache;
+                    this.nameWidget.setMessage(TransferableSelectionList.INCOMPATIBLE_TITLE);
+                    this.descriptionWidget.setMessage(this.pack.getCompatibility().getDescription());
                 }
 
                 if (this.pack.canSelect()) {
-                    if (o < 32) {
+                    if (this.mouseOverIcon(o, p, 32)) {
                         guiGraphics.blitSprite(
                             RenderPipelines.GUI_TEXTURED, TransferableSelectionList.SELECT_HIGHLIGHTED_SPRITE, this.getContentX(), this.getContentY(), 32, 32
                         );
+                        TransferableSelectionList.this.handleCursor(guiGraphics);
                     } else {
                         guiGraphics.blitSprite(
                             RenderPipelines.GUI_TEXTURED, TransferableSelectionList.SELECT_SPRITE, this.getContentX(), this.getContentY(), 32, 32
@@ -194,7 +180,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                     }
                 } else {
                     if (this.pack.canUnselect()) {
-                        if (o < 16) {
+                        if (this.mouseOverLeftHalf(o, p, 32)) {
                             guiGraphics.blitSprite(
                                 RenderPipelines.GUI_TEXTURED,
                                 TransferableSelectionList.UNSELECT_HIGHLIGHTED_SPRITE,
@@ -203,6 +189,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                                 32,
                                 32
                             );
+                            TransferableSelectionList.this.handleCursor(guiGraphics);
                         } else {
                             guiGraphics.blitSprite(
                                 RenderPipelines.GUI_TEXTURED, TransferableSelectionList.UNSELECT_SPRITE, this.getContentX(), this.getContentY(), 32, 32
@@ -211,7 +198,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                     }
 
                     if (this.pack.canMoveUp()) {
-                        if (o < 32 && o > 16 && p < 16) {
+                        if (this.mouseOverTopRightQuarter(o, p, 32)) {
                             guiGraphics.blitSprite(
                                 RenderPipelines.GUI_TEXTURED,
                                 TransferableSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE,
@@ -220,6 +207,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                                 32,
                                 32
                             );
+                            TransferableSelectionList.this.handleCursor(guiGraphics);
                         } else {
                             guiGraphics.blitSprite(
                                 RenderPipelines.GUI_TEXTURED, TransferableSelectionList.MOVE_UP_SPRITE, this.getContentX(), this.getContentY(), 32, 32
@@ -228,7 +216,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                     }
 
                     if (this.pack.canMoveDown()) {
-                        if (o < 32 && o > 16 && p > 16) {
+                        if (this.mouseOverBottomRightQuarter(o, p, 32)) {
                             guiGraphics.blitSprite(
                                 RenderPipelines.GUI_TEXTURED,
                                 TransferableSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE,
@@ -237,6 +225,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                                 32,
                                 32
                             );
+                            TransferableSelectionList.this.handleCursor(guiGraphics);
                         } else {
                             guiGraphics.blitSprite(
                                 RenderPipelines.GUI_TEXTURED, TransferableSelectionList.MOVE_DOWN_SPRITE, this.getContentX(), this.getContentY(), 32, 32
@@ -246,18 +235,41 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                 }
             }
 
-            ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
-            guiGraphics.drawString(this.minecraft.font, formattedCharSequence, this.getContentX() + 32 + 2, this.getContentY() + 1, -1);
-            multiLineLabel.visitLines(TextAlignment.LEFT, this.getContentX() + 32 + 2, this.getContentY() + 12, 10, activeTextCollector);
+            this.nameWidget.setMaxWidth(157 - (TransferableSelectionList.this.scrollbarVisible() ? 6 : 0));
+            this.nameWidget.setPosition(this.getContentX() + 32 + 2, this.getContentY() + 1);
+            this.nameWidget.render(guiGraphics, i, j, f);
+            this.descriptionWidget.setMaxWidth(157 - (TransferableSelectionList.this.scrollbarVisible() ? 6 : 0));
+            this.descriptionWidget.setPosition(this.getContentX() + 32 + 2, this.getContentY() + 12);
+            this.descriptionWidget.render(guiGraphics, i, j, f);
         }
 
         @Override
-        public String getPackId() {
-            return this.pack.getId();
-        }
+        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+            if (this.showHoverOverlay()) {
+                int i = (int)mouseButtonEvent.x() - this.getContentX();
+                int j = (int)mouseButtonEvent.y() - this.getContentY();
+                if (this.pack.canSelect() && this.mouseOverIcon(i, j, 32)) {
+                    this.handlePackSelection();
+                    return true;
+                }
 
-        private boolean showHoverOverlay() {
-            return !this.pack.isFixedPosition() || !this.pack.isRequired();
+                if (this.pack.canUnselect() && this.mouseOverLeftHalf(i, j, 32)) {
+                    this.pack.unselect();
+                    return true;
+                }
+
+                if (this.pack.canMoveUp() && this.mouseOverTopRightQuarter(i, j, 32)) {
+                    this.pack.moveUp();
+                    return true;
+                }
+
+                if (this.pack.canMoveDown() && this.mouseOverBottomRightQuarter(i, j, 32)) {
+                    this.pack.moveDown();
+                    return true;
+                }
+            }
+
+            return super.mouseClicked(mouseButtonEvent, bl);
         }
 
         @Override
@@ -280,6 +292,10 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             }
 
             return super.keyPressed(keyEvent);
+        }
+
+        private boolean showHoverOverlay() {
+            return !this.pack.isFixedPosition() || !this.pack.isRequired();
         }
 
         public void keyboardSelection() {
@@ -317,38 +333,13 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         }
 
         @Override
-        public boolean shouldTakeFocusAfterInteraction() {
-            return TransferableSelectionList.this.children().stream().anyMatch(entry -> entry.getPackId().equals(this.getPackId()));
+        public String getPackId() {
+            return this.pack.getId();
         }
 
         @Override
-        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-            double d = mouseButtonEvent.x() - this.getX();
-            double e = mouseButtonEvent.y() - this.getY();
-            if (this.showHoverOverlay() && d <= 32.0) {
-                this.parent.screen.clearSelected();
-                if (this.pack.canSelect()) {
-                    this.handlePackSelection();
-                    return true;
-                }
-
-                if (d < 16.0 && this.pack.canUnselect()) {
-                    this.pack.unselect();
-                    return true;
-                }
-
-                if (d > 16.0 && e < 16.0 && this.pack.canMoveUp()) {
-                    this.pack.moveUp();
-                    return true;
-                }
-
-                if (d > 16.0 && e > 16.0 && this.pack.canMoveDown()) {
-                    this.pack.moveDown();
-                    return true;
-                }
-            }
-
-            return super.mouseClicked(mouseButtonEvent, bl);
+        public boolean shouldTakeFocusAfterInteraction() {
+            return TransferableSelectionList.this.children().stream().anyMatch(entry -> entry.getPackId().equals(this.getPackId()));
         }
     }
 }

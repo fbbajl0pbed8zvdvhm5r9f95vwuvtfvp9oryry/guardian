@@ -29,7 +29,6 @@ import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -51,6 +50,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.DependencySorter;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -294,7 +294,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     record BuilderResult(FontManager.BuilderId id, FontOption.Filter filter, Either<CompletableFuture<Optional<GlyphProvider>>, ResourceLocation> result) {
-        public Optional<List<GlyphProvider.Conditional>> resolve(Function<ResourceLocation, List<GlyphProvider.Conditional>> function) {
+        public Optional<List<GlyphProvider.Conditional>> resolve(Function<ResourceLocation, @Nullable List<GlyphProvider.Conditional>> function) {
             return this.result
                 .map(
                     completableFuture -> completableFuture.join().map(glyphProvider -> List.of(new GlyphProvider.Conditional(glyphProvider, this.filter))),
@@ -323,10 +323,8 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     @Environment(EnvType.CLIENT)
     class CachedFontProvider implements Font.Provider, AutoCloseable {
         private final boolean nonFishyOnly;
-        @Nullable
-        private volatile FontManager.CachedFontProvider.CachedEntry lastEntry;
-        @Nullable
-        private volatile EffectGlyph whiteGlyph;
+        private volatile FontManager.CachedFontProvider.@Nullable CachedEntry lastEntry;
+        private volatile @Nullable EffectGlyph whiteGlyph;
 
         CachedFontProvider(final boolean bl) {
             this.nonFishyOnly = bl;

@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -40,6 +39,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class LecternBlock extends BaseEntityBlock {
     public static final MapCodec<LecternBlock> CODEC = simpleCodec(LecternBlock::new);
@@ -242,9 +242,8 @@ public class LecternBlock extends BaseEntityBlock {
         }
     }
 
-    @Nullable
     @Override
-    protected MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
+    protected @Nullable MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
         return !blockState.getValue(HAS_BOOK) ? null : super.getMenuProvider(blockState, level, blockPos);
     }
 

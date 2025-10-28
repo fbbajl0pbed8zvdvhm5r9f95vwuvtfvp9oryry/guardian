@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class AdvancementTree {
@@ -18,8 +18,7 @@ public class AdvancementTree {
     private final Map<ResourceLocation, AdvancementNode> nodes = new Object2ObjectOpenHashMap<>();
     private final Set<AdvancementNode> roots = new ObjectLinkedOpenHashSet<>();
     private final Set<AdvancementNode> tasks = new ObjectLinkedOpenHashSet<>();
-    @Nullable
-    private AdvancementTree.Listener listener;
+    private AdvancementTree.@Nullable Listener listener;
 
     private void remove(AdvancementNode advancementNode) {
         for (AdvancementNode advancementNode2 : advancementNode.children()) {
@@ -110,17 +109,15 @@ public class AdvancementTree {
         return this.nodes.values();
     }
 
-    @Nullable
-    public AdvancementNode get(ResourceLocation resourceLocation) {
+    public @Nullable AdvancementNode get(ResourceLocation resourceLocation) {
         return this.nodes.get(resourceLocation);
     }
 
-    @Nullable
-    public AdvancementNode get(AdvancementHolder advancementHolder) {
+    public @Nullable AdvancementNode get(AdvancementHolder advancementHolder) {
         return this.nodes.get(advancementHolder.id());
     }
 
-    public void setListener(@Nullable AdvancementTree.Listener listener) {
+    public void setListener(AdvancementTree.@Nullable Listener listener) {
         this.listener = listener;
         if (listener != null) {
             for (AdvancementNode advancementNode : this.roots) {

@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBlockEntity, SignRenderState> {
@@ -70,7 +70,7 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
         SignBlock signBlock,
         WoodType woodType,
         Model.Simple simple,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         SubmitNodeCollector submitNodeCollector
     ) {
         poseStack.pushPose();
@@ -86,7 +86,7 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
         int i,
         WoodType woodType,
         Model.Simple simple,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         SubmitNodeCollector submitNodeCollector
     ) {
         poseStack.pushPose();
@@ -167,7 +167,7 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
     }
 
     public void extractRenderState(
-        SignBlockEntity signBlockEntity, SignRenderState signRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        SignBlockEntity signBlockEntity, SignRenderState signRenderState, float f, Vec3 vec3, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(signBlockEntity, signRenderState, f, vec3, crumblingOverlay);
         signRenderState.maxTextLineWidth = signBlockEntity.getMaxTextLineWidth();

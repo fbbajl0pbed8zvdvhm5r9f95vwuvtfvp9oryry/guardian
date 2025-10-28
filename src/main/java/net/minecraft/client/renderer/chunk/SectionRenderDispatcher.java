@@ -14,7 +14,6 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -38,6 +37,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SectionRenderDispatcher {
@@ -177,19 +177,23 @@ public class SectionRenderDispatcher {
         public static final int SIZE = 16;
         public final int index;
         public final AtomicReference<SectionMesh> sectionMesh = new AtomicReference<>(CompiledSectionMesh.UNCOMPILED);
-        @Nullable
-        private SectionRenderDispatcher.RenderSection.RebuildTask lastRebuildTask;
-        @Nullable
-        private SectionRenderDispatcher.RenderSection.ResortTransparencyTask lastResortTransparencyTask;
+        private SectionRenderDispatcher.RenderSection.@Nullable RebuildTask lastRebuildTask;
+        private SectionRenderDispatcher.RenderSection.@Nullable ResortTransparencyTask lastResortTransparencyTask;
         private AABB bb;
         private boolean dirty = true;
         volatile long sectionNode = SectionPos.asLong(-1, -1, -1);
         final BlockPos.MutableBlockPos renderOrigin = new BlockPos.MutableBlockPos(-1, -1, -1);
         private boolean playerChanged;
+        private long uploadedTime;
 
         public RenderSection(final int i, final long l) {
             this.index = i;
             this.setSectionNode(l);
+        }
+
+        public float getVisibility(long l, long m) {
+            long n = l - this.uploadedTime;
+            return n >= m ? 1.0F : (float)n / (float)m;
         }
 
         private boolean doesChunkExistAt(long l) {
@@ -221,6 +225,10 @@ public class SectionRenderDispatcher {
                     try (Zone zone = Profiler.get().zone("Upload Section Layer")) {
                         compiledSectionMesh.uploadMeshLayer(chunkSectionLayer, meshData, this.sectionNode);
                         meshData.close();
+                    }
+
+                    if (this.uploadedTime == 0L) {
+                        this.uploadedTime = System.currentTimeMillis();
                     }
                 }), SectionRenderDispatcher.this.mainThreadUploadExecutor);
             }
@@ -260,6 +268,7 @@ public class SectionRenderDispatcher {
             this.cancelTasks();
             this.sectionMesh.getAndSet(CompiledSectionMesh.UNCOMPILED).close();
             this.dirty = true;
+            this.uploadedTime = 0L;
         }
 
         public BlockPos getRenderOrigin() {

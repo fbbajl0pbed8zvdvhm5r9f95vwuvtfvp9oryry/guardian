@@ -7,13 +7,13 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Base64;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -46,8 +46,7 @@ public class RealmsTextureManager {
         }
     }
 
-    @Nullable
-    private static NativeImage loadImage(String string) {
+    private static @Nullable NativeImage loadImage(String string) {
         byte[] bs = Base64.getDecoder().decode(string);
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(bs.length);
 

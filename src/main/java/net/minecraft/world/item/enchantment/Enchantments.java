@@ -1033,7 +1033,8 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.POST_PIERCING_ATTACK,
                     AllOf.entityEffects(
-                        new ApplyExhaustion(LevelBasedValue.perLevel(12.0F, 4.0F)),
+                        new ChangeItemDamage(new LevelBasedValue.Constant(1.0F)),
+                        new ApplyExhaustion(LevelBasedValue.perLevel(4.0F)),
                         new ApplyEntityImpulse(new Vec3(0.0, 0.0, 1.0), new Vec3(1.0, 0.0, 1.0), LevelBasedValue.perLevel(0.458F)),
                         new PlaySoundEffect(
                             List.of(SoundEvents.LUNGE_1, SoundEvents.LUNGE_2, SoundEvents.LUNGE_3), ConstantFloat.of(1.0F), ConstantFloat.of(1.0F)

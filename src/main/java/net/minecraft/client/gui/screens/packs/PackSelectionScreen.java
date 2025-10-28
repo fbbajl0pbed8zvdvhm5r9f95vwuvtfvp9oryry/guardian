@@ -24,7 +24,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -54,6 +53,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -72,18 +72,13 @@ public class PackSelectionScreen extends Screen {
     private static final ResourceLocation DEFAULT_ICON = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final PackSelectionModel model;
-    @Nullable
-    private PackSelectionScreen.Watcher watcher;
+    private PackSelectionScreen.@Nullable Watcher watcher;
     private long ticksToReload;
-    @Nullable
-    private TransferableSelectionList availablePackList;
-    @Nullable
-    private TransferableSelectionList selectedPackList;
-    @Nullable
-    private EditBox search;
+    private @Nullable TransferableSelectionList availablePackList;
+    private @Nullable TransferableSelectionList selectedPackList;
+    private @Nullable EditBox search;
     private final Path packDir;
-    @Nullable
-    private Button doneButton;
+    private @Nullable Button doneButton;
     private final Map<String, ResourceLocation> packIcons = Maps.newHashMap();
 
     public PackSelectionScreen(PackRepository packRepository, Consumer<PackRepository> consumer, Path path, Component component) {
@@ -119,8 +114,8 @@ public class PackSelectionScreen extends Screen {
         this.search = linearLayout.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
         this.search.setHint(SEARCH);
         this.search.setResponder(this::updateFilteredEntries);
-        this.availablePackList = this.addRenderableWidget(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, AVAILABLE_TITLE));
-        this.selectedPackList = this.addRenderableWidget(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, SELECTED_TITLE));
+        this.availablePackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, AVAILABLE_TITLE));
+        this.selectedPackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, SELECTED_TITLE));
         LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         linearLayout2.addChild(
             Button.builder(OPEN_PACK_FOLDER_TITLE, button -> Util.getPlatform().openPath(this.packDir))
@@ -184,7 +179,7 @@ public class PackSelectionScreen extends Screen {
         }
     }
 
-    private void populateLists(@Nullable PackSelectionModel.EntryBase entryBase) {
+    private void populateLists(PackSelectionModel.@Nullable EntryBase entryBase) {
         if (this.selectedPackList != null) {
             this.selectedPackList.updateList(this.model.getSelected(), entryBase);
         }
@@ -199,16 +194,6 @@ public class PackSelectionScreen extends Screen {
 
         if (this.doneButton != null) {
             this.doneButton.active = !this.selectedPackList.children().isEmpty();
-        }
-    }
-
-    public void clearSelected() {
-        if (this.selectedPackList != null) {
-            this.selectedPackList.setSelected(null);
-        }
-
-        if (this.availablePackList != null) {
-            this.availablePackList.setSelected(null);
         }
     }
 
@@ -364,8 +349,7 @@ public class PackSelectionScreen extends Screen {
             }
         }
 
-        @Nullable
-        public static PackSelectionScreen.Watcher create(Path path) {
+        public static PackSelectionScreen.@Nullable Watcher create(Path path) {
             try {
                 return new PackSelectionScreen.Watcher(path);
             } catch (IOException iOException) {

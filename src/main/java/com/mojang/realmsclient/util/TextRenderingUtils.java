@@ -5,9 +5,9 @@ import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TextRenderingUtils {
@@ -112,10 +112,8 @@ public class TextRenderingUtils {
     @Environment(EnvType.CLIENT)
     public static class LineSegment {
         private final String fullText;
-        @Nullable
-        private final String linkTitle;
-        @Nullable
-        private final String linkUrl;
+        private final @Nullable String linkTitle;
+        private final @Nullable String linkUrl;
 
         private LineSegment(String string) {
             this.fullText = string;

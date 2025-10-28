@@ -17,7 +17,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BinaryOperator;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -42,11 +41,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.TaskChainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class CommandSourceStack implements ExecutionCommandSource<CommandSourceStack>, SharedSuggestionProvider {
     public static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(Component.translatable("permissions.requires.player"));
@@ -59,8 +59,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     private final Component displayName;
     private final MinecraftServer server;
     private final boolean silent;
-    @Nullable
-    private final Entity entity;
+    private final @Nullable Entity entity;
     private final CommandResultCallback resultCallback;
     private final EntityAnchorArgument.Anchor anchor;
     private final Vec2 rotation;
@@ -387,8 +386,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         return this.level;
     }
 
-    @Nullable
-    public Entity getEntity() {
+    public @Nullable Entity getEntity() {
         return this.entity;
     }
 
@@ -408,8 +406,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         }
     }
 
-    @Nullable
-    public ServerPlayer getPlayer() {
+    public @Nullable ServerPlayer getPlayer() {
         return this.entity instanceof ServerPlayer serverPlayer ? serverPlayer : null;
     }
 
@@ -483,7 +480,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         Component component2 = Component.translatable("chat.type.admin", this.getDisplayName(), component)
             .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         GameRules gameRules = this.level.getGameRules();
-        if (gameRules.getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
+        if (gameRules.get(GameRules.SEND_COMMAND_FEEDBACK)) {
             for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
                 if (serverPlayer.commandSource() != this.source && this.server.getPlayerList().isOp(serverPlayer.nameAndId())) {
                     serverPlayer.sendSystemMessage(component2);
@@ -491,7 +488,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             }
         }
 
-        if (this.source != this.server && gameRules.getBoolean(GameRules.RULE_LOGADMINCOMMANDS)) {
+        if (this.source != this.server && gameRules.get(GameRules.LOG_ADMIN_COMMANDS)) {
             this.server.sendSystemMessage(component2);
         }
     }

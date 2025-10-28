@@ -21,13 +21,13 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 public class MappedRegistry<T> implements WritableRegistry<T> {
     private final ResourceKey<? extends Registry<T>> key;
@@ -43,8 +43,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     private final Map<TagKey<T>, HolderSet.Named<T>> frozenTags = new IdentityHashMap<>();
     MappedRegistry.TagSet<T> allTags = MappedRegistry.TagSet.unbound();
     private boolean frozen;
-    @Nullable
-    private Map<T, Holder.Reference<T>> unregisteredIntrusiveHolders;
+    private @Nullable Map<T, Holder.Reference<T>> unregisteredIntrusiveHolders;
 
     @Override
     public Stream<HolderSet.Named<T>> listTags() {
@@ -121,9 +120,8 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return reference;
     }
 
-    @Nullable
     @Override
-    public ResourceLocation getKey(T object) {
+    public @Nullable ResourceLocation getKey(T object) {
         Holder.Reference<T> reference = this.byValue.get(object);
         return reference != null ? reference.key().location() : null;
     }
@@ -138,15 +136,13 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return this.toId.getInt(object);
     }
 
-    @Nullable
     @Override
-    public T getValue(@Nullable ResourceKey<T> resourceKey) {
+    public @Nullable T getValue(@Nullable ResourceKey<T> resourceKey) {
         return getValueFromNullable(this.byKey.get(resourceKey));
     }
 
-    @Nullable
     @Override
-    public T byId(int i) {
+    public @Nullable T byId(int i) {
         return i >= 0 && i < this.byId.size() ? this.byId.get(i).value() : null;
     }
 
@@ -207,15 +203,13 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return Iterators.transform(this.byId.iterator(), Holder::value);
     }
 
-    @Nullable
     @Override
-    public T getValue(@Nullable ResourceLocation resourceLocation) {
+    public @Nullable T getValue(@Nullable ResourceLocation resourceLocation) {
         Holder.Reference<T> reference = this.byLocation.get(resourceLocation);
         return getValueFromNullable(reference);
     }
 
-    @Nullable
-    private static <T> T getValueFromNullable(@Nullable Holder.Reference<T> reference) {
+    private static <T> @Nullable T getValueFromNullable(Holder.@Nullable Reference<T> reference) {
         return reference != null ? reference.value() : null;
     }
 

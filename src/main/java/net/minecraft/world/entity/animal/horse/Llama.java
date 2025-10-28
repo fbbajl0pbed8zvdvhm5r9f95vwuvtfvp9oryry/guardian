@@ -3,7 +3,6 @@ package net.minecraft.world.entity.animal.horse;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
@@ -64,6 +63,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     private static final int MAX_STRENGTH = 5;
@@ -74,10 +74,8 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.LLAMA.getHeight() - 0.8125F, -0.3F))
         .scale(0.5F);
     boolean didSpit;
-    @Nullable
-    private Llama caravanHead;
-    @Nullable
-    private Llama caravanTail;
+    private @Nullable Llama caravanHead;
+    private @Nullable Llama caravanTail;
 
     public Llama(EntityType<? extends Llama> entityType, Level level) {
         super(entityType, level);
@@ -151,9 +149,8 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         this.entityData.set(DATA_VARIANT_ID, variant.id);
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.LLAMA_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
             : super.get(dataComponentType);
@@ -243,9 +240,8 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return this.isDeadOrDying() || this.isEating();
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -290,7 +286,6 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return SoundEvents.LLAMA_DEATH;
     }
 
-    @Nullable
     @Override
     protected SoundEvent getEatingSound() {
         return SoundEvents.LLAMA_EAT;
@@ -326,8 +321,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return animal != this && animal instanceof Llama && this.canParent() && ((Llama)animal).canParent();
     }
 
-    @Nullable
-    public Llama getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Llama getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Llama llama = this.makeNewLlama();
         if (llama != null) {
             this.setOffspringAttributes(ageableMob, llama);
@@ -344,8 +338,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return llama;
     }
 
-    @Nullable
-    protected Llama makeNewLlama() {
+    protected @Nullable Llama makeNewLlama() {
         return EntityType.LLAMA.create(this.level(), EntitySpawnReason.BREEDING);
     }
 
@@ -417,8 +410,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return this.caravanHead != null;
     }
 
-    @Nullable
-    public Llama getCaravanHead() {
+    public @Nullable Llama getCaravanHead() {
         return this.caravanHead;
     }
 

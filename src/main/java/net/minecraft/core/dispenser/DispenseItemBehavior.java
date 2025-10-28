@@ -16,6 +16,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -30,7 +31,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -54,6 +54,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 
@@ -144,10 +145,13 @@ public interface DispenseItemBehavior {
                             new AABB(blockPos),
                             abstractChestedHorsex -> abstractChestedHorsex.isAlive() && !abstractChestedHorsex.hasChest()
                         )) {
-                        if (abstractChestedHorse.isTamed() && abstractChestedHorse.getSlot(499).set(itemStack)) {
-                            itemStack.shrink(1);
-                            this.setSuccess(true);
-                            return itemStack;
+                        if (abstractChestedHorse.isTamed()) {
+                            SlotAccess slotAccess = abstractChestedHorse.getSlot(499);
+                            if (slotAccess != null && slotAccess.set(itemStack)) {
+                                itemStack.shrink(1);
+                                this.setSuccess(true);
+                                return itemStack;
+                            }
                         }
                     }
 
@@ -270,7 +274,7 @@ public interface DispenseItemBehavior {
             @Override
             protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
                 ServerLevel serverLevel = blockSource.level();
-                if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
+                if (!serverLevel.getGameRules().get(GameRules.TNT_EXPLODES)) {
                     this.setSuccess(false);
                     return itemStack;
                 } else {

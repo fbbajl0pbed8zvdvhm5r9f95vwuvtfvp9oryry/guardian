@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.wolf;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -86,6 +85,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Wolf extends TamableAnimal implements NeutralMob {
     private static final EntityDataAccessor<Boolean> DATA_INTERESTED_ID = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.BOOLEAN);
@@ -111,8 +111,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     private float shakeAnim;
     private float shakeAnimO;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
-    @Nullable
-    private EntityReference<LivingEntity> persistentAngerTarget;
+    private @Nullable EntityReference<LivingEntity> persistentAngerTarget;
 
     public Wolf(EntityType<? extends Wolf> entityType, Level level) {
         super(entityType, level);
@@ -170,9 +169,8 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         this.entityData.set(DATA_SOUND_VARIANT_ID, holder);
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         if (dataComponentType == DataComponents.WOLF_VARIANT) {
             return castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant());
         } else if (dataComponentType == DataComponents.WOLF_SOUND_VARIANT) {
@@ -252,9 +250,8 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             .ifPresent(this::setSoundVariant);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -580,9 +577,8 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         this.setTimeToRemainAngry(PERSISTENT_ANGER_TIME.sample(this.random));
     }
 
-    @Nullable
     @Override
-    public EntityReference<LivingEntity> getPersistentAngerTarget() {
+    public @Nullable EntityReference<LivingEntity> getPersistentAngerTarget() {
         return this.persistentAngerTarget;
     }
 
@@ -599,8 +595,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         this.entityData.set(DATA_COLLAR_COLOR, dyeColor.getId());
     }
 
-    @Nullable
-    public Wolf getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Wolf getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Wolf wolf = EntityType.WOLF.create(serverLevel, EntitySpawnReason.BREEDING);
         if (wolf != null && ageableMob instanceof Wolf wolf2) {
             if (this.random.nextBoolean()) {

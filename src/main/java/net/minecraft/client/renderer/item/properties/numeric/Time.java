@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.item.properties.numeric;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -12,6 +11,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.MoonPhase;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Time extends NeedleDirectionHelper implements RangeSelectItemModelProperty {

@@ -5,7 +5,6 @@ import com.mojang.math.MatrixUtil;
 import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.FaceInfo;
@@ -16,6 +15,7 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FaceBakery {
@@ -78,10 +78,7 @@ public class FaceBakery {
         float g = uVs.minV();
         float h = uVs.maxU();
         float i = uVs.maxV();
-        float j = textureAtlasSprite.uvShrinkRatio();
-        float k = (f + f + h + h) / 4.0F;
-        float l = (g + g + i + i) / 4.0F;
-        return new BlockElementFace.UVs(Mth.lerp(j, f, k), Mth.lerp(j, g, l), Mth.lerp(j, h, k), Mth.lerp(j, i, l));
+        return new BlockElementFace.UVs(f, g, h, i);
     }
 
     private static int[] makeVertices(

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -40,6 +39,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Raider extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
@@ -48,8 +48,7 @@ public abstract class Raider extends PatrollingMonster {
         && ItemStack.matches(itemEntity.getItem(), Raid.getOminousBannerInstance(itemEntity.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
     private static final int DEFAULT_WAVE = 0;
     private static final boolean DEFAULT_CAN_JOIN_RAID = false;
-    @Nullable
-    protected Raid raid;
+    protected @Nullable Raid raid;
     private int wave = 0;
     private boolean canJoinRaid = false;
     private int ticksOutsideRaid;
@@ -142,8 +141,7 @@ public abstract class Raider extends PatrollingMonster {
         this.raid = raid;
     }
 
-    @Nullable
-    public Raid getCurrentRaid() {
+    public @Nullable Raid getCurrentRaid() {
         return this.raid;
     }
 
@@ -261,9 +259,8 @@ public abstract class Raider extends PatrollingMonster {
         return super.hurtServer(serverLevel, damageSource, f);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -348,10 +345,8 @@ public abstract class Raider extends PatrollingMonster {
     public class ObtainRaidLeaderBannerGoal<T extends Raider> extends Goal {
         private final T mob;
         private Int2LongOpenHashMap unreachableBannerCache = new Int2LongOpenHashMap();
-        @Nullable
-        private Path pathToBanner;
-        @Nullable
-        private ItemEntity pursuedBannerItemEntity;
+        private @Nullable Path pathToBanner;
+        private @Nullable ItemEntity pursuedBannerItemEntity;
 
         public ObtainRaidLeaderBannerGoal(final T raider2) {
             this.mob = raider2;

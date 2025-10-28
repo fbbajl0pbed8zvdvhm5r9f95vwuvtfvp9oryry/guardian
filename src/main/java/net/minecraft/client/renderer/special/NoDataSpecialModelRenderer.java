@@ -1,17 +1,16 @@
 package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface NoDataSpecialModelRenderer extends SpecialModelRenderer<Void> {
-    @Nullable
-    default Void extractArgument(ItemStack itemStack) {
+    default @Nullable Void extractArgument(ItemStack itemStack) {
         return null;
     }
 

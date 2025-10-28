@@ -2,7 +2,6 @@ package net.minecraft.server.jsonrpc;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,6 +10,7 @@ import net.minecraft.server.jsonrpc.api.MethodInfo;
 import net.minecraft.server.jsonrpc.api.ParamInfo;
 import net.minecraft.server.jsonrpc.api.ResultInfo;
 import net.minecraft.server.jsonrpc.api.Schema;
+import org.jspecify.annotations.Nullable;
 
 public interface OutgoingRpcMethod<Params, Result> {
     String NOTIFICATION_PREFIX = "notification/";
@@ -19,13 +19,11 @@ public interface OutgoingRpcMethod<Params, Result> {
 
     OutgoingRpcMethod.Attributes attributes();
 
-    @Nullable
-    default JsonElement encodeParams(Params object) {
+    default @Nullable JsonElement encodeParams(Params object) {
         return null;
     }
 
-    @Nullable
-    default Result decodeResult(JsonElement jsonElement) {
+    default @Nullable Result decodeResult(JsonElement jsonElement) {
         return null;
     }
 
@@ -54,9 +52,8 @@ public interface OutgoingRpcMethod<Params, Result> {
     }
 
     record Method<Params, Result>(MethodInfo<Params, Result> info, OutgoingRpcMethod.Attributes attributes) implements OutgoingRpcMethod<Params, Result> {
-        @Nullable
         @Override
-        public JsonElement encodeParams(Params object) {
+        public @Nullable JsonElement encodeParams(Params object) {
             if (this.info.params().isEmpty()) {
                 throw new IllegalStateException("Method defined as having no parameters");
             } else {
@@ -75,9 +72,8 @@ public interface OutgoingRpcMethod<Params, Result> {
     }
 
     record Notification<Params>(MethodInfo<Params, Void> info, OutgoingRpcMethod.Attributes attributes) implements OutgoingRpcMethod<Params, Void> {
-        @Nullable
         @Override
-        public JsonElement encodeParams(Params object) {
+        public @Nullable JsonElement encodeParams(Params object) {
             if (this.info.params().isEmpty()) {
                 throw new IllegalStateException("Method defined as having no parameters");
             } else {
@@ -90,10 +86,8 @@ public interface OutgoingRpcMethod<Params, Result> {
         public static final OutgoingRpcMethod.Attributes DEFAULT_ATTRIBUTES = new OutgoingRpcMethod.Attributes(true);
         private final OutgoingRpcMethod.Factory<Params, Result> method;
         private String description = "";
-        @Nullable
-        private ParamInfo<Params> paramInfo;
-        @Nullable
-        private ResultInfo<Result> resultInfo;
+        private @Nullable ParamInfo<Params> paramInfo;
+        private @Nullable ResultInfo<Result> resultInfo;
 
         public OutgoingRpcMethodBuilder(OutgoingRpcMethod.Factory<Params, Result> factory) {
             this.method = factory;

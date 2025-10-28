@@ -5,9 +5,9 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -45,8 +45,7 @@ public enum RealmsRegion {
         this.translationKey = string2;
     }
 
-    @Nullable
-    public static RealmsRegion findByNameId(String string) {
+    public static @Nullable RealmsRegion findByNameId(String string) {
         for (RealmsRegion realmsRegion : values()) {
             if (realmsRegion.nameId.equals(string)) {
                 return realmsRegion;

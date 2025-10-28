@@ -13,8 +13,8 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Slime;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 
 class OozingMobEffect extends MobEffect {
     private static final int RADIUS_TO_CHECK_SLIMES = 2;
@@ -35,7 +35,7 @@ class OozingMobEffect extends MobEffect {
     public void onMobRemoved(ServerLevel serverLevel, LivingEntity livingEntity, int i, Entity.RemovalReason removalReason) {
         if (removalReason == Entity.RemovalReason.KILLED) {
             int j = this.spawnedCount.applyAsInt(livingEntity.getRandom());
-            int k = serverLevel.getGameRules().getInt(GameRules.RULE_MAX_ENTITY_CRAMMING);
+            int k = serverLevel.getGameRules().get(GameRules.MAX_ENTITY_CRAMMING);
             int l = numberOfSlimesToSpawn(k, OozingMobEffect.NearbySlimes.closeTo(livingEntity), j);
 
             for (int m = 0; m < l; m++) {

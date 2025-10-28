@@ -4,13 +4,13 @@ import com.google.common.annotations.VisibleForTesting;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class RandomPos {
     private static final int RANDOM_POS_ATTEMPTS = 10;
@@ -22,8 +22,9 @@ public class RandomPos {
         return new BlockPos(k, l, m);
     }
 
-    @Nullable
-    public static BlockPos generateRandomDirectionWithinRadians(RandomSource randomSource, double d, double e, int i, int j, double f, double g, double h) {
+    public static @Nullable BlockPos generateRandomDirectionWithinRadians(
+        RandomSource randomSource, double d, double e, int i, int j, double f, double g, double h
+    ) {
         double k = Mth.atan2(g, f) - (float) (Math.PI / 2);
         double l = k + (2.0F * randomSource.nextFloat() - 1.0F) * h;
         double m = Mth.lerp(Math.sqrt(randomSource.nextDouble()), d, e) * Mth.SQRT_OF_TWO;
@@ -81,13 +82,11 @@ public class RandomPos {
         return mutableBlockPos.immutable();
     }
 
-    @Nullable
-    public static Vec3 generateRandomPos(PathfinderMob pathfinderMob, Supplier<BlockPos> supplier) {
+    public static @Nullable Vec3 generateRandomPos(PathfinderMob pathfinderMob, Supplier<@Nullable BlockPos> supplier) {
         return generateRandomPos(supplier, pathfinderMob::getWalkTargetValue);
     }
 
-    @Nullable
-    public static Vec3 generateRandomPos(Supplier<BlockPos> supplier, ToDoubleFunction<BlockPos> toDoubleFunction) {
+    public static @Nullable Vec3 generateRandomPos(Supplier<@Nullable BlockPos> supplier, ToDoubleFunction<BlockPos> toDoubleFunction) {
         double d = Double.NEGATIVE_INFINITY;
         BlockPos blockPos = null;
 

@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -12,8 +11,10 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Quaternionf;
@@ -105,53 +106,38 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     ) {
         float n = (i + k) / 2.0F;
         float o = (j + l) / 2.0F;
-        guiGraphics.enableScissor(i, j, k, l);
         float p = (float)Math.atan((n - g) / 40.0F);
         float q = (float)Math.atan((o - h) / 40.0F);
         Quaternionf quaternionf = new Quaternionf().rotateZ((float) Math.PI);
         Quaternionf quaternionf2 = new Quaternionf().rotateX(q * 20.0F * (float) (Math.PI / 180.0));
         quaternionf.mul(quaternionf2);
-        float r = livingEntity.yBodyRot;
-        float s = livingEntity.getYRot();
-        float t = livingEntity.getXRot();
-        float u = livingEntity.yHeadRotO;
-        float v = livingEntity.yHeadRot;
-        livingEntity.yBodyRot = 180.0F + p * 20.0F;
-        livingEntity.setYRot(180.0F + p * 40.0F);
-        livingEntity.setXRot(-q * 20.0F);
-        livingEntity.yHeadRot = livingEntity.getYRot();
-        livingEntity.yHeadRotO = livingEntity.getYRot();
-        float w = livingEntity.getScale();
-        Vector3f vector3f = new Vector3f(0.0F, livingEntity.getBbHeight() / 2.0F + f * w, 0.0F);
-        float x = m / w;
-        renderEntityInInventory(guiGraphics, i, j, k, l, x, vector3f, quaternionf, quaternionf2, livingEntity);
-        livingEntity.yBodyRot = r;
-        livingEntity.setYRot(s);
-        livingEntity.setXRot(t);
-        livingEntity.yHeadRotO = u;
-        livingEntity.yHeadRot = v;
-        guiGraphics.disableScissor();
+        EntityRenderState entityRenderState = extractRenderState(livingEntity);
+        if (entityRenderState instanceof LivingEntityRenderState livingEntityRenderState) {
+            livingEntityRenderState.bodyRot = 180.0F + p * 20.0F;
+            livingEntityRenderState.yRot = p * 20.0F;
+            if (livingEntityRenderState.pose != Pose.FALL_FLYING) {
+                livingEntityRenderState.xRot = -q * 20.0F;
+            } else {
+                livingEntityRenderState.xRot = 0.0F;
+            }
+
+            livingEntityRenderState.boundingBoxWidth = livingEntityRenderState.boundingBoxWidth / livingEntityRenderState.scale;
+            livingEntityRenderState.boundingBoxHeight = livingEntityRenderState.boundingBoxHeight / livingEntityRenderState.scale;
+            livingEntityRenderState.scale = 1.0F;
+        }
+
+        Vector3f vector3f = new Vector3f(0.0F, entityRenderState.boundingBoxHeight / 2.0F + f, 0.0F);
+        guiGraphics.submitEntityRenderState(entityRenderState, m, vector3f, quaternionf, quaternionf2, i, j, k, l);
     }
 
-    public static void renderEntityInInventory(
-        GuiGraphics guiGraphics,
-        int i,
-        int j,
-        int k,
-        int l,
-        float f,
-        Vector3f vector3f,
-        Quaternionf quaternionf,
-        @Nullable Quaternionf quaternionf2,
-        LivingEntity livingEntity
-    ) {
+    private static EntityRenderState extractRenderState(LivingEntity livingEntity) {
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderDispatcher.getRenderer(livingEntity);
         EntityRenderState entityRenderState = entityRenderer.createRenderState(livingEntity, 1.0F);
         entityRenderState.lightCoords = 15728880;
         entityRenderState.shadowPieces.clear();
         entityRenderState.outlineColor = 0;
-        guiGraphics.submitEntityRenderState(entityRenderState, f, vector3f, quaternionf, quaternionf2, i, j, k, l);
+        return entityRenderState;
     }
 
     @Override

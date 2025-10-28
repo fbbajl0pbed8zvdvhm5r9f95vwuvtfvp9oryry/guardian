@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -21,6 +20,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.LenientJsonParser;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -98,15 +98,14 @@ public class RealmsNotification {
         private final RealmsText title;
         private final RealmsText message;
         private final ResourceLocation image;
-        @Nullable
-        private final RealmsNotification.UrlButton urlButton;
+        private final RealmsNotification.@Nullable UrlButton urlButton;
 
         private InfoPopup(
             RealmsNotification realmsNotification,
             RealmsText realmsText,
             RealmsText realmsText2,
             ResourceLocation resourceLocation,
-            @Nullable RealmsNotification.UrlButton urlButton
+            RealmsNotification.@Nullable UrlButton urlButton
         ) {
             super(realmsNotification.uuid, realmsNotification.dismissable, realmsNotification.seen, realmsNotification.type);
             this.title = realmsText;
@@ -123,8 +122,7 @@ public class RealmsNotification {
             return new RealmsNotification.InfoPopup(realmsNotification, realmsText, realmsText2, resourceLocation, urlButton);
         }
 
-        @Nullable
-        public PopupScreen buildScreen(Screen screen, Consumer<UUID> consumer) {
+        public @Nullable PopupScreen buildScreen(Screen screen, Consumer<UUID> consumer) {
             Component component = this.title.createComponent();
             if (component == null) {
                 RealmsNotification.LOGGER.warn("Realms info popup had title with no available translation: {}", this.title);

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Squid extends AgeableWaterCreature {
     public float xBodyRot;
@@ -94,9 +94,8 @@ public class Squid extends AgeableWaterCreature {
         return Entity.MovementEmission.EVENTS;
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.SQUID.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
@@ -220,9 +219,8 @@ public class Squid extends AgeableWaterCreature {
         return this.movementVector.lengthSqr() > 1.0E-5F;
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,

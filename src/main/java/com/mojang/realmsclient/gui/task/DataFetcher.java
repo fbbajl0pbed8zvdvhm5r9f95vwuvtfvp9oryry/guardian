@@ -10,10 +10,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.TimeSource;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -123,10 +123,8 @@ public class DataFetcher {
         private final Callable<T> updater;
         private final long period;
         private final RepeatedDelayStrategy repeatStrategy;
-        @Nullable
-        private CompletableFuture<DataFetcher.ComputationResult<T>> pendingTask;
-        @Nullable
-        DataFetcher.SuccessfulComputationResult<T> lastResult;
+        private @Nullable CompletableFuture<DataFetcher.ComputationResult<T>> pendingTask;
+        DataFetcher.@Nullable SuccessfulComputationResult<T> lastResult;
         private long nextUpdate = -1L;
 
         Task(final String string, final Callable<T> callable, final long l, final RepeatedDelayStrategy repeatedDelayStrategy) {

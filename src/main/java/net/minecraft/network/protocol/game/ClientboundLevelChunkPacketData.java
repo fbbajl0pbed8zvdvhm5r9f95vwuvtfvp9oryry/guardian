@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 public class ClientboundLevelChunkPacketData {
     private static final StreamCodec<ByteBuf, Map<Heightmap.Types, long[]>> HEIGHTMAPS_STREAM_CODEC = ByteBufCodecs.map(
@@ -127,8 +127,7 @@ public class ClientboundLevelChunkPacketData {
         final int packedXZ;
         final int y;
         final BlockEntityType<?> type;
-        @Nullable
-        final CompoundTag tag;
+        final @Nullable CompoundTag tag;
 
         private BlockEntityInfo(int i, int j, BlockEntityType<?> blockEntityType, @Nullable CompoundTag compoundTag) {
             this.packedXZ = i;

@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer<T extends Entity, S extends EntityRenderState> {
@@ -134,8 +134,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         }
     }
 
-    @Nullable
-    protected Component getNameTag(T entity) {
+    protected @Nullable Component getNameTag(T entity) {
         return entity.getDisplayName();
     }
 
@@ -312,8 +311,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         }
     }
 
-    @Nullable
-    private static Entity getServerSideEntity(Entity entity) {
+    private static @Nullable Entity getServerSideEntity(Entity entity) {
         IntegratedServer integratedServer = Minecraft.getInstance().getSingleplayerServer();
         if (integratedServer != null) {
             ServerLevel serverLevel = integratedServer.getLevel(entity.level().dimension());

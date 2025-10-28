@@ -2,7 +2,6 @@ package net.minecraft.client.resources.sounds;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.player.LocalPlayer;
@@ -19,6 +18,7 @@ import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
@@ -29,8 +29,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
     private final RandomSource random;
     private final Object2ObjectArrayMap<Holder<SoundEvent>, BiomeAmbientSoundsHandler.LoopSoundInstance> loopSounds = new Object2ObjectArrayMap<>();
     private float moodiness;
-    @Nullable
-    private Holder<SoundEvent> previousLoopSound;
+    private @Nullable Holder<SoundEvent> previousLoopSound;
 
     public BiomeAmbientSoundsHandler(LocalPlayer localPlayer, SoundManager soundManager) {
         this.random = localPlayer.level().getRandom();

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.nautilus;
 
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -13,6 +12,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 public class Nautilus extends AbstractNautilus {
     private static final int NAUTILUS_TOTAL_AIR_SUPPLY = 300;
@@ -36,8 +36,7 @@ public class Nautilus extends AbstractNautilus {
         return (Brain<Nautilus>)super.getBrain();
     }
 
-    @Nullable
-    public Nautilus getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Nautilus getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Nautilus nautilus = EntityType.NAUTILUS.create(serverLevel, EntitySpawnReason.BREEDING);
         if (nautilus != null && this.isTame()) {
             nautilus.setOwnerReference(this.getOwnerReference());

@@ -19,8 +19,8 @@ import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.core.RegistryAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class Settings<T extends Settings<T>> {
@@ -64,7 +64,7 @@ public abstract class Settings<T extends Settings<T>> {
         }
     }
 
-    private static <V extends Number> Function<String, V> wrapNumberDeserializer(Function<String, V> function) {
+    private static <V extends Number> Function<String, @Nullable V> wrapNumberDeserializer(Function<String, V> function) {
         return string -> {
             try {
                 return function.apply(string);
@@ -74,7 +74,7 @@ public abstract class Settings<T extends Settings<T>> {
         };
     }
 
-    protected static <V> Function<String, V> dispatchNumberOrString(IntFunction<V> intFunction, Function<String, V> function) {
+    protected static <V> Function<String, @Nullable V> dispatchNumberOrString(IntFunction<@Nullable V> intFunction, Function<String, @Nullable V> function) {
         return string -> {
             try {
                 return intFunction.apply(Integer.parseInt(string));
@@ -84,13 +84,11 @@ public abstract class Settings<T extends Settings<T>> {
         };
     }
 
-    @Nullable
-    private String getStringRaw(String string) {
+    private @Nullable String getStringRaw(String string) {
         return (String)this.properties.get(string);
     }
 
-    @Nullable
-    protected <V> V getLegacy(String string, Function<String, V> function) {
+    protected <V> @Nullable V getLegacy(String string, Function<String, V> function) {
         String string2 = this.getStringRaw(string);
         if (string2 == null) {
             return null;
@@ -100,21 +98,21 @@ public abstract class Settings<T extends Settings<T>> {
         return function.apply(string2);
     }
 
-    protected <V> V get(String string, Function<String, V> function, Function<V, String> function2, V object) {
+    protected <V> V get(String string, Function<String, @Nullable V> function, Function<V, String> function2, V object) {
         String string2 = this.getStringRaw(string);
         V object2 = MoreObjects.firstNonNull(string2 != null ? function.apply(string2) : null, object);
         this.properties.put(string, function2.apply(object2));
         return object2;
     }
 
-    protected <V> Settings<T>.MutableValue<V> getMutable(String string, Function<String, V> function, Function<V, String> function2, V object) {
+    protected <V> Settings<T>.MutableValue<V> getMutable(String string, Function<String, @Nullable V> function, Function<V, String> function2, V object) {
         String string2 = this.getStringRaw(string);
         V object2 = MoreObjects.firstNonNull(string2 != null ? function.apply(string2) : null, object);
         this.properties.put(string, function2.apply(object2));
         return new Settings.MutableValue<>(string, object2, function2);
     }
 
-    protected <V> V get(String string, Function<String, V> function, UnaryOperator<V> unaryOperator, Function<V, String> function2, V object) {
+    protected <V> V get(String string, Function<String, @Nullable V> function, UnaryOperator<V> unaryOperator, Function<V, String> function2, V object) {
         return this.get(string, stringx -> {
             V objectx = function.apply(stringx);
             return objectx != null ? unaryOperator.apply(objectx) : null;
@@ -133,8 +131,7 @@ public abstract class Settings<T extends Settings<T>> {
         return this.get(string, Function.identity(), Function.identity(), string2);
     }
 
-    @Nullable
-    protected String getLegacyString(String string) {
+    protected @Nullable String getLegacyString(String string) {
         return this.getLegacy(string, Function.identity());
     }
 
@@ -166,8 +163,7 @@ public abstract class Settings<T extends Settings<T>> {
         return this.getMutable(string, Boolean::valueOf, bl);
     }
 
-    @Nullable
-    protected Boolean getLegacyBoolean(String string) {
+    protected @Nullable Boolean getLegacyBoolean(String string) {
         return this.getLegacy(string, Boolean::valueOf);
     }
 

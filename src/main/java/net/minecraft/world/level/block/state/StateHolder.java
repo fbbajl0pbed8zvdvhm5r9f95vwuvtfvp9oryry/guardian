@@ -12,8 +12,8 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.block.state.properties.Property;
+import org.jspecify.annotations.Nullable;
 
 public abstract class StateHolder<O, S> {
     public static final String NAME_TAG = "Name";
@@ -100,8 +100,7 @@ public abstract class StateHolder<O, S> {
         return Objects.requireNonNullElse(this.getNullableValue(property), comparable);
     }
 
-    @Nullable
-    private <T extends Comparable<T>> T getNullableValue(Property<T> property) {
+    private <T extends Comparable<T>> @Nullable T getNullableValue(Property<T> property) {
         Comparable<?> comparable = this.values.get(property);
         return comparable == null ? null : property.getValueClass().cast(comparable);
     }

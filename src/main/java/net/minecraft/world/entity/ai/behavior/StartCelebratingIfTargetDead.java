@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class StartCelebratingIfTargetDead {
     public static BehaviorControl<LivingEntity> create(int i, BiPredicate<LivingEntity, LivingEntity> biPredicate) {
@@ -27,7 +27,7 @@ public class StartCelebratingIfTargetDead {
                     }
 
                     memoryAccessor3.setWithExpiry(livingEntity2.blockPosition(), i);
-                    if (livingEntity2.getType() != EntityType.PLAYER || serverLevel.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)) {
+                    if (livingEntity2.getType() != EntityType.PLAYER || serverLevel.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS)) {
                         memoryAccessor.erase();
                         memoryAccessor2.erase();
                     }

@@ -11,7 +11,6 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -37,6 +36,7 @@ import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import org.jspecify.annotations.Nullable;
 
 public class FunctionCommand {
     private static final DynamicCommandExceptionType ERROR_ARGUMENT_NOT_COMPOUND = new DynamicCommandExceptionType(
@@ -82,9 +82,8 @@ public class FunctionCommand {
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("name", FunctionArgument.functions()).suggests(SUGGEST_FUNCTION).executes(new FunctionCommand.FunctionCustomExecutor() {
-                        @Nullable
                         @Override
-                        protected CompoundTag arguments(CommandContext<CommandSourceStack> commandContext) {
+                        protected @Nullable CompoundTag arguments(CommandContext<CommandSourceStack> commandContext) {
                             return null;
                         }
                     }).then(Commands.argument("arguments", CompoundTagArgument.compoundTag()).executes(new FunctionCommand.FunctionCustomExecutor() {
@@ -263,8 +262,7 @@ public class FunctionCommand {
     abstract static class FunctionCustomExecutor
         extends CustomCommandExecutor.WithErrorHandling<CommandSourceStack>
         implements CustomCommandExecutor.CommandAdapter<CommandSourceStack> {
-        @Nullable
-        protected abstract CompoundTag arguments(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
+        protected abstract @Nullable CompoundTag arguments(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
 
         public void runGuarded(
             CommandSourceStack commandSourceStack,

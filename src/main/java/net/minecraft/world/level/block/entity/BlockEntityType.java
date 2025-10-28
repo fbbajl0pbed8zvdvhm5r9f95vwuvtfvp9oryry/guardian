@@ -2,7 +2,6 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -16,6 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.vault.VaultBlockEntity;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class BlockEntityType<T extends BlockEntity> {
@@ -277,8 +277,7 @@ public class BlockEntityType<T extends BlockEntity> {
     private final Set<Block> validBlocks;
     private final Holder.Reference<BlockEntityType<?>> builtInRegistryHolder = BuiltInRegistries.BLOCK_ENTITY_TYPE.createIntrusiveHolder(this);
 
-    @Nullable
-    public static ResourceLocation getKey(BlockEntityType<?> blockEntityType) {
+    public static @Nullable ResourceLocation getKey(BlockEntityType<?> blockEntityType) {
         return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntityType);
     }
 
@@ -311,8 +310,7 @@ public class BlockEntityType<T extends BlockEntity> {
         return this.builtInRegistryHolder;
     }
 
-    @Nullable
-    public T getBlockEntity(BlockGetter blockGetter, BlockPos blockPos) {
+    public @Nullable T getBlockEntity(BlockGetter blockGetter, BlockPos blockPos) {
         BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
         return (T)(blockEntity != null && blockEntity.getType() == this ? blockEntity : null);
     }

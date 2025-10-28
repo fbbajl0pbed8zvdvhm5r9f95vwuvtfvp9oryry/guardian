@@ -3,10 +3,10 @@ package net.minecraft.client.renderer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LevelTargetBundle implements PostChain.TargetBundle {
@@ -23,18 +23,12 @@ public class LevelTargetBundle implements PostChain.TargetBundle {
         MAIN_TARGET_ID, TRANSLUCENT_TARGET_ID, ITEM_ENTITY_TARGET_ID, PARTICLES_TARGET_ID, WEATHER_TARGET_ID, CLOUDS_TARGET_ID
     );
     public ResourceHandle<RenderTarget> main = ResourceHandle.invalid();
-    @Nullable
-    public ResourceHandle<RenderTarget> translucent;
-    @Nullable
-    public ResourceHandle<RenderTarget> itemEntity;
-    @Nullable
-    public ResourceHandle<RenderTarget> particles;
-    @Nullable
-    public ResourceHandle<RenderTarget> weather;
-    @Nullable
-    public ResourceHandle<RenderTarget> clouds;
-    @Nullable
-    public ResourceHandle<RenderTarget> entityOutline;
+    public @Nullable ResourceHandle<RenderTarget> translucent;
+    public @Nullable ResourceHandle<RenderTarget> itemEntity;
+    public @Nullable ResourceHandle<RenderTarget> particles;
+    public @Nullable ResourceHandle<RenderTarget> weather;
+    public @Nullable ResourceHandle<RenderTarget> clouds;
+    public @Nullable ResourceHandle<RenderTarget> entityOutline;
 
     @Override
     public void replace(ResourceLocation resourceLocation, ResourceHandle<RenderTarget> resourceHandle) {
@@ -59,9 +53,8 @@ public class LevelTargetBundle implements PostChain.TargetBundle {
         }
     }
 
-    @Nullable
     @Override
-    public ResourceHandle<RenderTarget> get(ResourceLocation resourceLocation) {
+    public @Nullable ResourceHandle<RenderTarget> get(ResourceLocation resourceLocation) {
         if (resourceLocation.equals(MAIN_TARGET_ID)) {
             return this.main;
         } else if (resourceLocation.equals(TRANSLUCENT_TARGET_ID)) {

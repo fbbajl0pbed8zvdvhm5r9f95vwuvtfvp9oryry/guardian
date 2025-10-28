@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -47,6 +46,7 @@ import net.minecraft.sounds.Music;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -77,10 +77,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     private final ScreenNarrationCollector narrationState = new ScreenNarrationCollector();
     private long narrationSuppressTime = Long.MIN_VALUE;
     private long nextNarrationTime = Long.MAX_VALUE;
-    @Nullable
-    protected CycleButton<NarratorStatus> narratorButton;
-    @Nullable
-    private NarratableEntry lastNarratable;
+    protected @Nullable CycleButton<NarratorStatus> narratorButton;
+    private @Nullable NarratableEntry lastNarratable;
     protected final Executor screenExecutor;
 
     protected Screen(Component component) {
@@ -566,8 +564,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return Component.translatable("narration.component_list.usage");
     }
 
-    @Nullable
-    public static Screen.NarratableSearchResult findNarratableWidget(List<? extends NarratableEntry> list, @Nullable NarratableEntry narratableEntry) {
+    public static Screen.@Nullable NarratableSearchResult findNarratableWidget(List<? extends NarratableEntry> list, @Nullable NarratableEntry narratableEntry) {
         Screen.NarratableSearchResult narratableSearchResult = null;
         Screen.NarratableSearchResult narratableSearchResult2 = null;
         int i = 0;
@@ -617,8 +614,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return new ScreenRectangle(0, 0, this.width, this.height);
     }
 
-    @Nullable
-    public Music getBackgroundMusic() {
+    public @Nullable Music getBackgroundMusic() {
         return null;
     }
 

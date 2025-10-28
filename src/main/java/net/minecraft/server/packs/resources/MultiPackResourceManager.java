@@ -10,10 +10,10 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class MultiPackResourceManager implements CloseableResourceManager {
@@ -57,8 +57,7 @@ public class MultiPackResourceManager implements CloseableResourceManager {
         this.namespacedManagers = map;
     }
 
-    @Nullable
-    private ResourceFilterSection getPackFilterSection(PackResources packResources) {
+    private @Nullable ResourceFilterSection getPackFilterSection(PackResources packResources) {
         try {
             return packResources.getMetadataSection(ResourceFilterSection.TYPE);
         } catch (IOException iOException) {

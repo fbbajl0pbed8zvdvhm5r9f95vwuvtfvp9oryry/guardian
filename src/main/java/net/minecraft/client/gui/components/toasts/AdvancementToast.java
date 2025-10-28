@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components.toasts;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementHolder;
@@ -17,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementToast implements Toast {
@@ -44,9 +44,8 @@ public class AdvancementToast implements Toast {
         }
     }
 
-    @Nullable
     @Override
-    public SoundEvent getSoundEvent() {
+    public @Nullable SoundEvent getSoundEvent() {
         return this.isChallengeAdvancement() ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : null;
     }
 

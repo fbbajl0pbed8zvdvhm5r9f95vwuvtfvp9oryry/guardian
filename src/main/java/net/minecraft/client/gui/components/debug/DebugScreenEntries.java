@@ -2,10 +2,10 @@ package net.minecraft.client.gui.components.debug;
 
 import java.util.HashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugScreenEntries {
@@ -64,8 +64,7 @@ public class DebugScreenEntries {
         return Map.copyOf(ENTRIES_BY_LOCATION);
     }
 
-    @Nullable
-    public static DebugScreenEntry getEntry(ResourceLocation resourceLocation) {
+    public static @Nullable DebugScreenEntry getEntry(ResourceLocation resourceLocation) {
         return ENTRIES_BY_LOCATION.get(resourceLocation);
     }
 

@@ -5,7 +5,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -27,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.CommonLinks;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsScreen extends Screen {
@@ -54,10 +54,8 @@ public class SocialInteractionsScreen extends Screen {
     private static final int BUTTON_HEIGHT = 20;
     private static final int ITEM_HEIGHT = 36;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    @Nullable
-    private final Screen lastScreen;
-    @Nullable
-    SocialInteractionsPlayerList socialInteractionsPlayerList;
+    private final @Nullable Screen lastScreen;
+    @Nullable SocialInteractionsPlayerList socialInteractionsPlayerList;
     EditBox searchBox;
     private String lastSearch = "";
     private SocialInteractionsScreen.Page page = SocialInteractionsScreen.Page.ALL;
@@ -65,8 +63,7 @@ public class SocialInteractionsScreen extends Screen {
     private Button hiddenButton;
     private Button blockedButton;
     private Button blockingHintButton;
-    @Nullable
-    private Component serverLabel;
+    private @Nullable Component serverLabel;
     private int playerCount;
 
     public SocialInteractionsScreen() {

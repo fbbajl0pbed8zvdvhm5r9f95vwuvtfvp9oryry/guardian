@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,6 +60,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StructureTemplate {
@@ -867,8 +867,7 @@ public class StructureTemplate {
     public static final class Palette {
         private final List<StructureTemplate.StructureBlockInfo> blocks;
         private final Map<Block, List<StructureTemplate.StructureBlockInfo>> cache = Maps.newHashMap();
-        @Nullable
-        private List<StructureTemplate.JigsawBlockInfo> cachedJigsaws;
+        private @Nullable List<StructureTemplate.JigsawBlockInfo> cachedJigsaws;
 
         Palette(List<StructureTemplate.StructureBlockInfo> list) {
             this.blocks = list;
@@ -909,8 +908,7 @@ public class StructureTemplate {
             return i;
         }
 
-        @Nullable
-        public BlockState stateFor(int i) {
+        public @Nullable BlockState stateFor(int i) {
             BlockState blockState = this.ids.byId(i);
             return blockState == null ? DEFAULT_BLOCK_STATE : blockState;
         }

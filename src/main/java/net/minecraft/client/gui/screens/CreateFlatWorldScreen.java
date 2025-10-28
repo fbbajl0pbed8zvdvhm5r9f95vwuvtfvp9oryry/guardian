@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens;
 
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -25,6 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CreateFlatWorldScreen extends Screen {
@@ -40,10 +40,8 @@ public class CreateFlatWorldScreen extends Screen {
     protected final CreateWorldScreen parent;
     private final Consumer<FlatLevelGeneratorSettings> applySettings;
     FlatLevelGeneratorSettings generator;
-    @Nullable
-    private CreateFlatWorldScreen.DetailsList list;
-    @Nullable
-    private Button deleteLayerButton;
+    private CreateFlatWorldScreen.@Nullable DetailsList list;
+    private @Nullable Button deleteLayerButton;
 
     public CreateFlatWorldScreen(
         CreateWorldScreen createWorldScreen, Consumer<FlatLevelGeneratorSettings> consumer, FlatLevelGeneratorSettings flatLevelGeneratorSettings
@@ -142,7 +140,7 @@ public class CreateFlatWorldScreen extends Screen {
             }
         }
 
-        public void setSelected(@Nullable CreateFlatWorldScreen.DetailsList.Entry entry) {
+        public void setSelected(CreateFlatWorldScreen.DetailsList.@Nullable Entry entry) {
             super.setSelected(entry);
             CreateFlatWorldScreen.this.updateButtonValidity();
         }

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.vehicle;
 
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -26,12 +25,12 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractChestBoat extends AbstractBoat implements HasCustomInventoryScreen, ContainerEntity {
     private static final int CONTAINER_SIZE = 27;
     private NonNullList<ItemStack> itemStacks = NonNullList.withSize(27, ItemStack.EMPTY);
-    @Nullable
-    private ResourceKey<LootTable> lootTable;
+    private @Nullable ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
 
     public AbstractChestBoat(EntityType<? extends AbstractChestBoat> entityType, Level level, Supplier<Item> supplier) {
@@ -148,9 +147,8 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
         return this.isChestVehicleStillValid(player);
     }
 
-    @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
         if (this.lootTable != null && player.isSpectator()) {
             return null;
         }
@@ -163,9 +161,8 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
         this.unpackChestVehicleLootTable(player);
     }
 
-    @Nullable
     @Override
-    public ResourceKey<LootTable> getContainerLootTable() {
+    public @Nullable ResourceKey<LootTable> getContainerLootTable() {
         return this.lootTable;
     }
 

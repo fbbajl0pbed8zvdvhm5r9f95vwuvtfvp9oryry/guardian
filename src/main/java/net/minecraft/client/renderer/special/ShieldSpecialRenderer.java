@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import java.util.Objects;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ShieldModel;
@@ -22,6 +21,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponentMap> {
@@ -33,8 +33,7 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         this.model = shieldModel;
     }
 
-    @Nullable
-    public DataComponentMap extractArgument(ItemStack itemStack) {
+    public @Nullable DataComponentMap extractArgument(ItemStack itemStack) {
         return itemStack.immutableComponents();
     }
 

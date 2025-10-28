@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import java.util.Iterator;
 import java.util.List;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -22,12 +21,13 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Raids extends SavedData {
     private static final String RAID_FILE_ID = "raids";
@@ -65,8 +65,7 @@ public class Raids extends SavedData {
         this.tick = j;
     }
 
-    @Nullable
-    public Raid get(int i) {
+    public @Nullable Raid get(int i) {
         return this.raidMap.get(i);
     }
 
@@ -86,7 +85,7 @@ public class Raids extends SavedData {
 
         while (iterator.hasNext()) {
             Raid raid = iterator.next();
-            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DISABLE_RAIDS)) {
+            if (!serverLevel.getGameRules().get(GameRules.RAIDS)) {
                 raid.stop();
             }
 
@@ -107,14 +106,13 @@ public class Raids extends SavedData {
         return raider.isAlive() && raider.canJoinRaid() && raider.getNoActionTime() <= 2400;
     }
 
-    @Nullable
-    public Raid createOrExtendRaid(ServerPlayer serverPlayer, BlockPos blockPos) {
+    public @Nullable Raid createOrExtendRaid(ServerPlayer serverPlayer, BlockPos blockPos) {
         if (serverPlayer.isSpectator()) {
             return null;
         }
 
         ServerLevel serverLevel = serverPlayer.level();
-        if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DISABLE_RAIDS)) {
+        if (!serverLevel.getGameRules().get(GameRules.RAIDS)) {
             return null;
         }
 
@@ -168,8 +166,7 @@ public class Raids extends SavedData {
         return ++this.nextId;
     }
 
-    @Nullable
-    public Raid getNearbyRaid(BlockPos blockPos, int i) {
+    public @Nullable Raid getNearbyRaid(BlockPos blockPos, int i) {
         Raid raid = null;
         double d = i;
 

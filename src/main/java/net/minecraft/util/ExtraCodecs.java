@@ -80,6 +80,7 @@ import org.joml.Vector3i;
 import org.joml.Vector3ic;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
+import org.jspecify.annotations.Nullable;
 
 public class ExtraCodecs {
     public static final Codec<JsonElement> JSON = converter(JsonOps.INSTANCE);
@@ -309,9 +310,7 @@ public class ExtraCodecs {
             public <T> DataResult<Pair<A, T>> apply(DynamicOps<T> dynamicOps, T objectx, DataResult<Pair<A, T>> dataResult) {
                 MutableObject<String> mutableObject = new MutableObject<>();
                 Optional<Pair<A, T>> optional = dataResult.resultOrPartial(mutableObject::setValue);
-                return optional.isPresent()
-                    ? dataResult
-                    : DataResult.error(() -> "(" + mutableObject.getValue() + " -> using default)", Pair.of(object, object));
+                return optional.isPresent() ? dataResult : DataResult.error(() -> "(" + mutableObject.get() + " -> using default)", Pair.of(object, object));
             }
 
             @Override
@@ -326,7 +325,7 @@ public class ExtraCodecs {
         };
     }
 
-    public static <E> Codec<E> idResolverCodec(ToIntFunction<E> toIntFunction, IntFunction<E> intFunction, int i) {
+    public static <E> Codec<E> idResolverCodec(ToIntFunction<E> toIntFunction, IntFunction<@Nullable E> intFunction, int i) {
         return Codec.INT
             .flatXmap(
                 integer -> Optional.ofNullable(intFunction.apply(integer))
@@ -339,7 +338,7 @@ public class ExtraCodecs {
             );
     }
 
-    public static <I, E> Codec<E> idResolverCodec(Codec<I> codec, Function<I, E> function, Function<E, I> function2) {
+    public static <I, E> Codec<E> idResolverCodec(Codec<I> codec, Function<I, @Nullable E> function, Function<E, @Nullable I> function2) {
         return codec.flatXmap(object -> {
             E object2 = function.apply((I)object);
             return object2 == null ? DataResult.error(() -> "Unknown element id: " + object) : DataResult.success(object2);

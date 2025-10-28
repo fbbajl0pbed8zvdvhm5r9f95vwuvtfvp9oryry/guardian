@@ -1,10 +1,10 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.base.Charsets;
 import com.google.common.hash.HashFunction;
 import com.google.common.hash.Hashing;
 import com.google.common.primitives.Longs;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class RandomSupport {
@@ -31,7 +31,7 @@ public final class RandomSupport {
     }
 
     public static RandomSupport.Seed128bit seedFromHashOf(String string) {
-        byte[] bs = MD5_128.hashString(string, Charsets.UTF_8).asBytes();
+        byte[] bs = MD5_128.hashString(string, StandardCharsets.UTF_8).asBytes();
         long l = Longs.fromBytes(bs[0], bs[1], bs[2], bs[3], bs[4], bs[5], bs[6], bs[7]);
         long m = Longs.fromBytes(bs[8], bs[9], bs[10], bs[11], bs[12], bs[13], bs[14], bs[15]);
         return new RandomSupport.Seed128bit(l, m);

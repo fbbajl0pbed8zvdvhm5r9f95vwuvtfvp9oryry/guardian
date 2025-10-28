@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -35,6 +34,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.scores.Team;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>>
@@ -137,8 +137,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
 
     public abstract ResourceLocation getTextureLocation(S livingEntityRenderState);
 
-    @Nullable
-    protected RenderType getRenderType(S livingEntityRenderState, boolean bl, boolean bl2, boolean bl3) {
+    protected @Nullable RenderType getRenderType(S livingEntityRenderState, boolean bl, boolean bl2, boolean bl3) {
         ResourceLocation resourceLocation = this.getTextureLocation(livingEntityRenderState);
         if (bl2) {
             return RenderTypes.itemEntityTranslucentCull(resourceLocation);

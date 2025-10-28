@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -24,6 +24,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import org.jspecify.annotations.Nullable;
 
 public class NetherFortressPieces {
     private static final int MAX_DEPTH = 30;
@@ -47,7 +48,7 @@ public class NetherFortressPieces {
         new NetherFortressPieces.PieceWeight(NetherFortressPieces.CastleStalkRoom.class, 5, 2)
     };
 
-    static NetherFortressPieces.NetherBridgePiece findAndCreateBridgePieceFactory(
+    static NetherFortressPieces.@Nullable NetherBridgePiece findAndCreateBridgePieceFactory(
         NetherFortressPieces.PieceWeight pieceWeight,
         StructurePieceAccessor structurePieceAccessor,
         RandomSource randomSource,
@@ -120,7 +121,7 @@ public class NetherFortressPieces {
             this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 3, 8, false);
         }
 
-        public static NetherFortressPieces.BridgeCrossing createPiece(
+        public static NetherFortressPieces.@Nullable BridgeCrossing createPiece(
             StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -8, -3, 0, 19, 10, 19, direction);
@@ -230,7 +231,7 @@ public class NetherFortressPieces {
             this.selfSeed = compoundTag.getIntOr("Seed", 0);
         }
 
-        public static NetherFortressPieces.BridgeEndFiller createPiece(
+        public static NetherFortressPieces.@Nullable BridgeEndFiller createPiece(
             StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, -3, 0, 5, 10, 8, direction);
@@ -312,7 +313,7 @@ public class NetherFortressPieces {
             this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 1, 3, false);
         }
 
-        public static NetherFortressPieces.BridgeStraight createPiece(
+        public static NetherFortressPieces.@Nullable BridgeStraight createPiece(
             StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, -3, 0, 5, 10, 19, direction);
@@ -394,7 +395,7 @@ public class NetherFortressPieces {
             this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 1, 0, true);
         }
 
-        public static NetherFortressPieces.CastleCorridorStairsPiece createPiece(
+        public static NetherFortressPieces.@Nullable CastleCorridorStairsPiece createPiece(
             StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, -7, 0, 5, 14, 10, direction);
@@ -497,7 +498,7 @@ public class NetherFortressPieces {
             this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, i, randomSource.nextInt(8) > 0);
         }
 
-        public static NetherFortressPieces.CastleCorridorTBalconyPiece createPiece(
+        public static NetherFortressPieces.@Nullable CastleCorridorTBalconyPiece createPiece(
             StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -3, 0, 0, 9, 7, 9, direction);
@@ -599,7 +600,7 @@ public class NetherFortressPieces {
             this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 5, 3, true);
         }
 
-        public static NetherFortressPieces.CastleEntrance createPiece(
+        public static NetherFortressPieces.@Nullable CastleEntrance createPiece(
             StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -5, -3, 0, 13, 14, 13, direction);
@@ -811,7 +812,7 @@ public class NetherFortressPieces {
             this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 1, true);
         }
 
-        public static NetherFortressPieces.CastleSmallCorridorCrossingPiece createPiece(
+        public static NetherFortressPieces.@Nullable CastleSmallCorridorCrossingPiece createPiece(
             StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
@@ -886,7 +887,7 @@ public class NetherFortressPieces {
             this.generateChildLeft((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 1, true);
         }
 
-        public static NetherFortressPieces.CastleSmallCorridorLeftTurnPiece createPiece(
+        public static NetherFortressPieces.@Nullable CastleSmallCorridorLeftTurnPiece createPiece(
             StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
@@ -960,7 +961,7 @@ public class NetherFortressPieces {
             this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 1, 0, true);
         }
 
-        public static NetherFortressPieces.CastleSmallCorridorPiece createPiece(
+        public static NetherFortressPieces.@Nullable CastleSmallCorridorPiece createPiece(
             StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
@@ -1034,7 +1035,7 @@ public class NetherFortressPieces {
             this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 1, true);
         }
 
-        public static NetherFortressPieces.CastleSmallCorridorRightTurnPiece createPiece(
+        public static NetherFortressPieces.@Nullable CastleSmallCorridorRightTurnPiece createPiece(
             StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -1, 0, 0, 5, 7, 5, direction);
@@ -1109,7 +1110,7 @@ public class NetherFortressPieces {
             this.generateChildForward((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 5, 11, true);
         }
 
-        public static NetherFortressPieces.CastleStalkRoom createPiece(
+        public static NetherFortressPieces.@Nullable CastleStalkRoom createPiece(
             StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -5, -3, 0, 13, 14, 13, direction);
@@ -1365,7 +1366,7 @@ public class NetherFortressPieces {
             compoundTag.putBoolean("Mob", this.hasPlacedSpawner);
         }
 
-        public static NetherFortressPieces.MonsterThrone createPiece(
+        public static NetherFortressPieces.@Nullable MonsterThrone createPiece(
             StructurePieceAccessor structurePieceAccessor, int i, int j, int k, int l, Direction direction
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -2, 0, 0, 7, 8, 9, direction);
@@ -1510,7 +1511,7 @@ public class NetherFortressPieces {
             return bl ? i : -1;
         }
 
-        private NetherFortressPieces.NetherBridgePiece generatePiece(
+        private NetherFortressPieces.@Nullable NetherBridgePiece generatePiece(
             NetherFortressPieces.StartPiece startPiece,
             List<NetherFortressPieces.PieceWeight> list,
             StructurePieceAccessor structurePieceAccessor,
@@ -1555,14 +1556,14 @@ public class NetherFortressPieces {
             return NetherFortressPieces.BridgeEndFiller.createPiece(structurePieceAccessor, randomSource, i, j, k, direction, l);
         }
 
-        private StructurePiece generateAndAddPiece(
+        private @Nullable StructurePiece generateAndAddPiece(
             NetherFortressPieces.StartPiece startPiece,
             StructurePieceAccessor structurePieceAccessor,
             RandomSource randomSource,
             int i,
             int j,
             int k,
-            @Nullable Direction direction,
+            Direction direction,
             int l,
             boolean bl
         ) {
@@ -1584,8 +1585,7 @@ public class NetherFortressPieces {
             }
         }
 
-        @Nullable
-        protected StructurePiece generateChildForward(
+        protected @Nullable StructurePiece generateChildForward(
             NetherFortressPieces.StartPiece startPiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, boolean bl
         ) {
             Direction direction = this.getOrientation();
@@ -1645,8 +1645,7 @@ public class NetherFortressPieces {
             return null;
         }
 
-        @Nullable
-        protected StructurePiece generateChildLeft(
+        protected @Nullable StructurePiece generateChildLeft(
             NetherFortressPieces.StartPiece startPiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, boolean bl
         ) {
             Direction direction = this.getOrientation();
@@ -1706,8 +1705,7 @@ public class NetherFortressPieces {
             return null;
         }
 
-        @Nullable
-        protected StructurePiece generateChildRight(
+        protected @Nullable StructurePiece generateChildRight(
             NetherFortressPieces.StartPiece startPiece, StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, boolean bl
         ) {
             Direction direction = this.getOrientation();
@@ -1768,7 +1766,7 @@ public class NetherFortressPieces {
         }
 
         protected static boolean isOkBox(BoundingBox boundingBox) {
-            return boundingBox != null && boundingBox.minY() > 10;
+            return boundingBox.minY() > 10;
         }
     }
 
@@ -1820,7 +1818,7 @@ public class NetherFortressPieces {
             this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 0, 2, false);
         }
 
-        public static NetherFortressPieces.RoomCrossing createPiece(
+        public static NetherFortressPieces.@Nullable RoomCrossing createPiece(
             StructurePieceAccessor structurePieceAccessor, int i, int j, int k, Direction direction, int l
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -2, 0, 0, 7, 9, 7, direction);
@@ -1913,7 +1911,7 @@ public class NetherFortressPieces {
             this.generateChildRight((NetherFortressPieces.StartPiece)structurePiece, structurePieceAccessor, randomSource, 6, 2, false);
         }
 
-        public static NetherFortressPieces.StairsRoom createPiece(
+        public static NetherFortressPieces.@Nullable StairsRoom createPiece(
             StructurePieceAccessor structurePieceAccessor, int i, int j, int k, int l, Direction direction
         ) {
             BoundingBox boundingBox = BoundingBox.orientBox(i, j, k, -2, 0, 0, 7, 11, 7, direction);
@@ -1987,21 +1985,18 @@ public class NetherFortressPieces {
     }
 
     public static class StartPiece extends NetherFortressPieces.BridgeCrossing {
-        public NetherFortressPieces.PieceWeight previousPiece;
-        public List<NetherFortressPieces.PieceWeight> availableBridgePieces;
-        public List<NetherFortressPieces.PieceWeight> availableCastlePieces;
+        NetherFortressPieces.@Nullable PieceWeight previousPiece;
+        final List<NetherFortressPieces.PieceWeight> availableBridgePieces = new ArrayList<>();
+        final List<NetherFortressPieces.PieceWeight> availableCastlePieces = new ArrayList<>();
         public final List<StructurePiece> pendingChildren = Lists.newArrayList();
 
         public StartPiece(RandomSource randomSource, int i, int j) {
             super(i, j, getRandomHorizontalDirection(randomSource));
-            this.availableBridgePieces = Lists.newArrayList();
 
             for (NetherFortressPieces.PieceWeight pieceWeight : NetherFortressPieces.BRIDGE_PIECE_WEIGHTS) {
                 pieceWeight.placeCount = 0;
                 this.availableBridgePieces.add(pieceWeight);
             }
-
-            this.availableCastlePieces = Lists.newArrayList();
 
             for (NetherFortressPieces.PieceWeight pieceWeight2 : NetherFortressPieces.CASTLE_PIECE_WEIGHTS) {
                 pieceWeight2.placeCount = 0;

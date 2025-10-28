@@ -21,6 +21,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectLists;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceImmutableList;
@@ -72,7 +73,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
@@ -82,6 +82,7 @@ import net.minecraft.util.SingleKeyCache;
 import net.minecraft.util.TimeSource;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.level.block.state.properties.Property;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Util {
@@ -162,7 +163,7 @@ public class Util {
                     }
 
                     @Override
-                    protected void onTermination(Throwable throwable) {
+                    protected void onTermination(@Nullable Throwable throwable) {
                         if (throwable != null) {
                             Util.LOGGER.warn("{} died", this.getName(), throwable);
                         } else {
@@ -247,16 +248,14 @@ public class Util {
             System.exit(-1);
         }
 
-        LOGGER.error(String.format(Locale.ROOT, "Caught exception in thread %s", thread), throwable);
+        LOGGER.error("Caught exception in thread {}", thread, throwable);
     }
 
-    @Nullable
-    public static Type<?> fetchChoiceType(TypeReference typeReference, String string) {
+    public static @Nullable Type<?> fetchChoiceType(TypeReference typeReference, String string) {
         return !SharedConstants.CHECK_DATA_FIXER_SCHEMA ? null : doFetchChoiceType(typeReference, string);
     }
 
-    @Nullable
-    private static Type<?> doFetchChoiceType(TypeReference typeReference, String string) {
+    private static @Nullable Type<?> doFetchChoiceType(TypeReference typeReference, String string) {
         Type<?> type = null;
 
         try {
@@ -499,10 +498,6 @@ public class Util {
         }
     }
 
-    public static <T> T lastOf(List<T> list) {
-        return list.get(list.size() - 1);
-    }
-
     public static <T> T findNextInIterable(Iterable<T> iterable, @Nullable T object) {
         Iterator<T> iterator = iterable.iterator();
         T object2 = iterator.next();
@@ -575,7 +570,7 @@ public class Util {
         }
 
         if (list.size() == 1) {
-            return list.get(0).thenApply(List::of);
+            return list.getFirst().thenApply(ObjectLists::singleton);
         }
 
         CompletableFuture<Void> completableFuture = CompletableFuture.allOf(list.toArray(new CompletableFuture[0]));
@@ -599,20 +594,22 @@ public class Util {
     }
 
     private static <V> CompletableFuture<List<V>> fallibleSequence(List<? extends CompletableFuture<? extends V>> list, Consumer<Throwable> consumer) {
-        List<V> list2 = Lists.newArrayListWithCapacity(list.size());
+        ObjectArrayList<V> objectArrayList = new ObjectArrayList<>();
+        objectArrayList.size(list.size());
         CompletableFuture<?>[] completableFutures = new CompletableFuture[list.size()];
-        list.forEach(completableFuture -> {
-            int i = list2.size();
-            list2.add(null);
-            completableFutures[i] = completableFuture.whenComplete((object, throwable) -> {
+
+        for (int i = 0; i < list.size(); i++) {
+            int j = i;
+            completableFutures[i] = list.get(i).whenComplete((object, throwable) -> {
                 if (throwable != null) {
                     consumer.accept(throwable);
                 } else {
-                    list2.set(i, (V)object);
+                    objectArrayList.set(j, (V)object);
                 }
             });
-        });
-        return CompletableFuture.allOf(completableFutures).thenApply(void_ -> list2);
+        }
+
+        return CompletableFuture.allOf(completableFutures).thenApply(void_ -> objectArrayList);
     }
 
     public static <T> Optional<T> ifElse(Optional<T> optional, Consumer<T> consumer, Runnable runnable) {

@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementNode;
@@ -21,6 +20,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementWidget {
@@ -47,11 +47,9 @@ public class AdvancementWidget {
     private final int width;
     private final List<FormattedCharSequence> description;
     private final Minecraft minecraft;
-    @Nullable
-    private AdvancementWidget parent;
+    private @Nullable AdvancementWidget parent;
     private final List<AdvancementWidget> children = Lists.newArrayList();
-    @Nullable
-    private AdvancementProgress progress;
+    private @Nullable AdvancementProgress progress;
     private final int x;
     private final int y;
 
@@ -114,8 +112,7 @@ public class AdvancementWidget {
         return list;
     }
 
-    @Nullable
-    private AdvancementWidget getFirstVisibleParent(AdvancementNode advancementNode) {
+    private @Nullable AdvancementWidget getFirstVisibleParent(AdvancementNode advancementNode) {
         do {
             advancementNode = advancementNode.parent();
         } while (advancementNode != null && advancementNode.advancement().display().isEmpty());

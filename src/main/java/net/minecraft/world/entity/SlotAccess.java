@@ -1,23 +1,15 @@
 package net.minecraft.world.entity;
 
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 public interface SlotAccess {
-    SlotAccess NULL = new SlotAccess() {
-        @Override
-        public ItemStack get() {
-            return ItemStack.EMPTY;
-        }
+    ItemStack get();
 
-        @Override
-        public boolean set(ItemStack itemStack) {
-            return false;
-        }
-    };
+    boolean set(ItemStack itemStack);
 
     static SlotAccess of(final Supplier<ItemStack> supplier, final Consumer<ItemStack> consumer) {
         return new SlotAccess() {
@@ -32,29 +24,6 @@ public interface SlotAccess {
                 return true;
             }
         };
-    }
-
-    static SlotAccess forContainer(final Container container, final int i, final Predicate<ItemStack> predicate) {
-        return new SlotAccess() {
-            @Override
-            public ItemStack get() {
-                return container.getItem(i);
-            }
-
-            @Override
-            public boolean set(ItemStack itemStack) {
-                if (!predicate.test(itemStack)) {
-                    return false;
-                }
-
-                container.setItem(i, itemStack);
-                return true;
-            }
-        };
-    }
-
-    static SlotAccess forContainer(Container container, int i) {
-        return forContainer(container, i, itemStack -> true);
     }
 
     static SlotAccess forEquipmentSlot(final LivingEntity livingEntity, final EquipmentSlot equipmentSlot, final Predicate<ItemStack> predicate) {
@@ -80,8 +49,19 @@ public interface SlotAccess {
         return forEquipmentSlot(livingEntity, equipmentSlot, itemStack -> true);
     }
 
-    ItemStack get();
+    static SlotAccess forListElement(final List<ItemStack> list, final int i) {
+        return new SlotAccess() {
+            @Override
+            public ItemStack get() {
+                return list.get(i);
+            }
 
-    boolean set(ItemStack itemStack);
+            @Override
+            public boolean set(ItemStack itemStack) {
+                list.set(i, itemStack);
+                return true;
+            }
+        };
+    }
 }
 

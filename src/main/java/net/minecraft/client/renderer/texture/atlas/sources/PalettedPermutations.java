@@ -17,7 +17,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -28,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -129,9 +129,9 @@ public record PalettedPermutations(List<ResourceLocation> textures, ResourceLoca
 
     @Environment(EnvType.CLIENT)
     record PalettedSpriteSupplier(LazyLoadedImage baseImage, Supplier<IntUnaryOperator> palette, ResourceLocation permutationLocation)
-        implements SpriteSource.SpriteSupplier {
-        @Nullable
-        public SpriteContents apply(SpriteResourceLoader spriteResourceLoader) {
+        implements SpriteSource.DiscardableLoader {
+        @Override
+        public @Nullable SpriteContents get(SpriteResourceLoader spriteResourceLoader) {
             try {
                 NativeImage nativeImage = this.baseImage.get().mappedCopy(this.palette.get());
                 return new SpriteContents(this.permutationLocation, new FrameSize(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage);

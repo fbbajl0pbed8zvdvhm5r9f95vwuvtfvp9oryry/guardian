@@ -19,13 +19,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -44,9 +44,8 @@ public class BitmapProvider implements GlyphProvider {
         this.image.close();
     }
 
-    @Nullable
     @Override
-    public UnbakedGlyph getGlyph(int i) {
+    public @Nullable UnbakedGlyph getGlyph(int i) {
         return this.glyphs.get(i);
     }
 

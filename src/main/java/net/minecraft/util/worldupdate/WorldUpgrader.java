@@ -22,7 +22,6 @@ import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -49,6 +48,7 @@ import net.minecraft.world.level.levelgen.structure.LegacyStructureDataHandler;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class WorldUpgrader implements AutoCloseable {
@@ -173,8 +173,7 @@ public class WorldUpgrader implements AutoCloseable {
         private final Component finishedStatus;
         private final String type;
         private final String folderName;
-        @Nullable
-        protected CompletableFuture<Void> previousWriteFuture;
+        protected @Nullable CompletableFuture<Void> previousWriteFuture;
         protected final DataFixTypes dataFixType;
 
         AbstractUpgrader(final DataFixTypes dataFixTypes, final String string, final String string2, final Component component, final Component component2) {
@@ -408,8 +407,8 @@ public class WorldUpgrader implements AutoCloseable {
 
         @Override
         protected SimpleRegionStorage createStorage(RegionStorageInfo regionStorageInfo, Path path) {
-            Supplier<LegacyTagFixer> supplier = () -> LegacyStructureDataHandler.getLegacyStructureHandler(
-                regionStorageInfo.dimension(), WorldUpgrader.this.overworldDataStorage, WorldUpgrader.this.dataFixer
+            Supplier<LegacyTagFixer> supplier = LegacyStructureDataHandler.getLegacyTagFixer(
+                regionStorageInfo.dimension(), () -> WorldUpgrader.this.overworldDataStorage, WorldUpgrader.this.dataFixer
             );
             return WorldUpgrader.this.recreateRegionFiles
                 ? new RecreatingSimpleRegionStorage(

@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -24,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState, GuardianModel> {
@@ -177,8 +177,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
         }
     }
 
-    @Nullable
-    private static Entity getEntityToLookAt(Guardian guardian) {
+    private static @Nullable Entity getEntityToLookAt(Guardian guardian) {
         Entity entity = Minecraft.getInstance().getCameraEntity();
         return guardian.hasActiveAttackTarget() ? guardian.getActiveAttackTarget() : entity;
     }

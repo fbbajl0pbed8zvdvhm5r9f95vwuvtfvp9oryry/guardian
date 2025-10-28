@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -29,6 +28,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entry<E>> extends AbstractContainerWidget {
@@ -39,10 +39,8 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     protected final int defaultEntryHeight;
     private final List<E> children = new AbstractSelectionList.TrackedList();
     protected boolean centerListVertically = true;
-    @Nullable
-    private E selected;
-    @Nullable
-    private E hovered;
+    private @Nullable E selected;
+    private @Nullable E hovered;
 
     public AbstractSelectionList(Minecraft minecraft, int i, int j, int k, int l) {
         super(0, k, i, j, CommonComponents.EMPTY);
@@ -50,8 +48,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.defaultEntryHeight = l;
     }
 
-    @Nullable
-    public E getSelected() {
+    public @Nullable E getSelected() {
         return this.selected;
     }
 
@@ -66,8 +63,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
-    @Nullable
-    public E getFocused() {
+    public @Nullable E getFocused() {
         return (E)super.getFocused();
     }
 
@@ -171,8 +167,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return true;
     }
 
-    @Nullable
-    protected final E getEntryAtPosition(double d, double e) {
+    protected final @Nullable E getEntryAtPosition(double d, double e) {
         for (E entry : this.children) {
             if (entry.isMouseOver(d, e)) {
                 return entry;
@@ -325,18 +320,15 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
-    @Nullable
-    protected E nextEntry(ScreenDirection screenDirection) {
+    protected @Nullable E nextEntry(ScreenDirection screenDirection) {
         return this.nextEntry(screenDirection, entry -> true);
     }
 
-    @Nullable
-    protected E nextEntry(ScreenDirection screenDirection, Predicate<E> predicate) {
+    protected @Nullable E nextEntry(ScreenDirection screenDirection, Predicate<E> predicate) {
         return this.nextEntry(screenDirection, predicate, this.getSelected());
     }
 
-    @Nullable
-    protected E nextEntry(ScreenDirection screenDirection, Predicate<E> predicate, @Nullable E entry) {
+    protected @Nullable E nextEntry(ScreenDirection screenDirection, Predicate<E> predicate, @Nullable E entry) {
         int i = switch (screenDirection) {
             case RIGHT, LEFT -> 0;
             case UP -> -1;
@@ -431,8 +423,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
-    @Nullable
-    protected E getHovered() {
+    protected @Nullable E getHovered() {
         return this.hovered;
     }
 

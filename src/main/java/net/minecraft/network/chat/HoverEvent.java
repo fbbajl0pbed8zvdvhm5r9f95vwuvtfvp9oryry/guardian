@@ -9,12 +9,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 public interface HoverEvent {
     Codec<HoverEvent> CODEC = HoverEvent.Action.CODEC.dispatch("action", HoverEvent::action, action -> action.codec);
@@ -69,8 +69,7 @@ public interface HoverEvent {
         public final EntityType<?> type;
         public final UUID uuid;
         public final Optional<Component> name;
-        @Nullable
-        private List<Component> linesCache;
+        private @Nullable List<Component> linesCache;
 
         public EntityTooltipInfo(EntityType<?> entityType, UUID uUID, @Nullable Component component) {
             this(entityType, uUID, Optional.ofNullable(component));

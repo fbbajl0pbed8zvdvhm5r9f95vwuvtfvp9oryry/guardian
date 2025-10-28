@@ -12,8 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class GameModeCommand {
     public static final PermissionCheck PERMISSION_CHECK = new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
@@ -50,7 +50,7 @@ public class GameModeCommand {
         if (commandSourceStack.getEntity() == serverPlayer) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.gamemode.success.self", component), true);
         } else {
-            if (commandSourceStack.getLevel().getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
+            if (commandSourceStack.getLevel().getGameRules().get(GameRules.SEND_COMMAND_FEEDBACK)) {
                 serverPlayer.sendSystemMessage(Component.translatable("gameMode.changed", component));
             }
 

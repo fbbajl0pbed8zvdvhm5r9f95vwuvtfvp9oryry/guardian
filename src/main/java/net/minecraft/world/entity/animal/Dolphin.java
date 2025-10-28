@@ -4,7 +4,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -62,6 +61,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Dolphin extends AgeableWaterCreature {
     private static final EntityDataAccessor<Boolean> GOT_FISH = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BOOLEAN);
@@ -72,8 +72,7 @@ public class Dolphin extends AgeableWaterCreature {
     public static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.isInWater();
     public static final float BABY_SCALE = 0.65F;
     private static final boolean DEFAULT_GOT_FISH = false;
-    @Nullable
-    BlockPos treasurePos;
+    @Nullable BlockPos treasurePos;
 
     public Dolphin(EntityType<? extends Dolphin> entityType, Level level) {
         super(entityType, level);
@@ -82,9 +81,8 @@ public class Dolphin extends AgeableWaterCreature {
         this.setCanPickUpLoot(true);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -96,8 +94,7 @@ public class Dolphin extends AgeableWaterCreature {
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData2);
     }
 
-    @Nullable
-    public Dolphin getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Dolphin getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.DOLPHIN.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
@@ -312,15 +309,13 @@ public class Dolphin extends AgeableWaterCreature {
         return SoundEvents.DOLPHIN_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.DOLPHIN_DEATH;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return this.isInWater() ? SoundEvents.DOLPHIN_AMBIENT_WATER : SoundEvents.DOLPHIN_AMBIENT;
     }
 
@@ -340,16 +335,12 @@ public class Dolphin extends AgeableWaterCreature {
     }
 
     @Override
-    public void travel(Vec3 vec3) {
-        if (this.isInWater()) {
-            this.moveRelative(this.getSpeed(), vec3);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
-            if (this.getTarget() == null) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.005, 0.0));
-            }
-        } else {
-            super.travel(vec3);
+    protected void travelInWater(Vec3 vec3, double d, boolean bl, double e) {
+        this.moveRelative(this.getSpeed(), vec3);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+        if (this.getTarget() == null) {
+            this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.005, 0.0));
         }
     }
 
@@ -450,8 +441,7 @@ public class Dolphin extends AgeableWaterCreature {
     static class DolphinSwimWithPlayerGoal extends Goal {
         private final Dolphin dolphin;
         private final double speedModifier;
-        @Nullable
-        private Player player;
+        private @Nullable Player player;
 
         DolphinSwimWithPlayerGoal(Dolphin dolphin, double d) {
             this.dolphin = dolphin;

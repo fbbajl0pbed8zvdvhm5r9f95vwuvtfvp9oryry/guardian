@@ -18,7 +18,6 @@ import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -34,7 +33,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.LocalMobCapCalculator;
@@ -49,10 +47,12 @@ import net.minecraft.world.level.chunk.LightChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.storage.ChunkScanAccess;
 import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerChunkCache extends ChunkSource {
@@ -69,13 +69,12 @@ public class ServerChunkCache extends ChunkSource {
     private boolean spawnEnemies = true;
     private static final int CACHE_SIZE = 4;
     private final long[] lastChunkPos = new long[4];
-    private final ChunkStatus[] lastChunkStatus = new ChunkStatus[4];
-    private final ChunkAccess[] lastChunk = new ChunkAccess[4];
+    private final @Nullable ChunkStatus[] lastChunkStatus = new ChunkStatus[4];
+    private final @Nullable ChunkAccess[] lastChunk = new ChunkAccess[4];
     private final List<LevelChunk> spawningChunks = new ObjectArrayList<>();
     private final Set<ChunkHolder> chunkHoldersToBroadcast = new ReferenceOpenHashSet<>();
-    @Nullable
     @VisibleForDebug
-    private NaturalSpawner.SpawnState lastSpawnState;
+    private NaturalSpawner.@Nullable SpawnState lastSpawnState;
 
     public ServerChunkCache(
         ServerLevel serverLevel,
@@ -128,8 +127,7 @@ public class ServerChunkCache extends ChunkSource {
         return this.lightEngine;
     }
 
-    @Nullable
-    private ChunkHolder getVisibleChunkIfPresent(long l) {
+    private @Nullable ChunkHolder getVisibleChunkIfPresent(long l) {
         return this.chunkMap.getVisibleChunkIfPresent(l);
     }
 
@@ -145,9 +143,8 @@ public class ServerChunkCache extends ChunkSource {
         this.lastChunk[0] = chunkAccess;
     }
 
-    @Nullable
     @Override
-    public ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
+    public @Nullable ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         if (Thread.currentThread() != this.mainThread) {
             return CompletableFuture.<ChunkAccess>supplyAsync(() -> this.getChunk(i, j, chunkStatus, bl), this.mainThreadProcessor).join();
         }
@@ -178,9 +175,8 @@ public class ServerChunkCache extends ChunkSource {
         return chunkAccess2;
     }
 
-    @Nullable
     @Override
-    public LevelChunk getChunkNow(int i, int j) {
+    public @Nullable LevelChunk getChunkNow(int i, int j) {
         if (Thread.currentThread() != this.mainThread) {
             return null;
         }
@@ -268,9 +264,8 @@ public class ServerChunkCache extends ChunkSource {
         return !this.chunkAbsent(chunkHolder, k);
     }
 
-    @Nullable
     @Override
-    public LightChunk getChunkForLighting(int i, int j) {
+    public @Nullable LightChunk getChunkForLighting(int i, int j) {
         long l = ChunkPos.asLong(i, j);
         ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(l);
         return chunkHolder == null ? null : chunkHolder.getChunkIfPresentUnchecked(ChunkStatus.INITIALIZE_LIGHT.getParent());
@@ -378,8 +373,8 @@ public class ServerChunkCache extends ChunkSource {
             i, this.level.getAllEntities(), this::getFullChunk, new LocalMobCapCalculator(this.chunkMap)
         );
         this.lastSpawnState = spawnState;
-        boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);
-        int j = this.level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
+        boolean bl = this.level.getGameRules().get(GameRules.SPAWN_MOBS);
+        int j = this.level.getGameRules().get(GameRules.RANDOM_TICK_SPEED);
         List<MobCategory> list;
         if (bl) {
             boolean bl2 = this.level.getGameTime() % 400L == 0L;
@@ -577,9 +572,8 @@ public class ServerChunkCache extends ChunkSource {
         return this.chunkMap.chunkScanner();
     }
 
-    @Nullable
     @VisibleForDebug
-    public NaturalSpawner.SpawnState getLastSpawnState() {
+    public NaturalSpawner.@Nullable SpawnState getLastSpawnState() {
         return this.lastSpawnState;
     }
 

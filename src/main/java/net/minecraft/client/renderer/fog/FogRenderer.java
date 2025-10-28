@@ -20,7 +20,6 @@ import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment;
 import net.minecraft.client.renderer.fog.environment.BlindnessFogEnvironment;
 import net.minecraft.client.renderer.fog.environment.DarknessFogEnvironment;
-import net.minecraft.client.renderer.fog.environment.DimensionOrBossFogEnvironment;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.renderer.fog.environment.LavaFogEnvironment;
 import net.minecraft.client.renderer.fog.environment.PowderedSnowFogEnvironment;
@@ -43,7 +42,6 @@ public class FogRenderer implements AutoCloseable {
         new BlindnessFogEnvironment(),
         new DarknessFogEnvironment(),
         new WaterFogEnvironment(),
-        new DimensionOrBossFogEnvironment(),
         new AtmosphericFogEnvironment()
     );
     private static boolean fogEnabled = true;
@@ -86,8 +84,8 @@ public class FogRenderer implements AutoCloseable {
         };
     }
 
-    private Vector4f computeFogColor(Camera camera, float f, ClientLevel clientLevel, int i, float g, boolean bl) {
-        FogType fogType = this.getFogType(camera, bl);
+    private Vector4f computeFogColor(Camera camera, float f, ClientLevel clientLevel, int i, float g) {
+        FogType fogType = this.getFogType(camera);
         Entity entity = camera.entity();
         FogEnvironment fogEnvironment = null;
         FogEnvironment fogEnvironment2 = null;
@@ -161,11 +159,11 @@ public class FogRenderer implements AutoCloseable {
         return fogEnabled = !fogEnabled;
     }
 
-    public Vector4f setupFog(Camera camera, int i, boolean bl, DeltaTracker deltaTracker, float f, ClientLevel clientLevel) {
+    public Vector4f setupFog(Camera camera, int i, DeltaTracker deltaTracker, float f, ClientLevel clientLevel) {
         float g = deltaTracker.getGameTimeDeltaPartialTick(false);
-        Vector4f vector4f = this.computeFogColor(camera, g, clientLevel, i, f, bl);
+        Vector4f vector4f = this.computeFogColor(camera, g, clientLevel, i, f);
         float h = i * 16;
-        FogType fogType = this.getFogType(camera, bl);
+        FogType fogType = this.getFogType(camera);
         Entity entity = camera.entity();
         FogData fogData = new FogData();
 
@@ -197,13 +195,9 @@ public class FogRenderer implements AutoCloseable {
         return vector4f;
     }
 
-    private FogType getFogType(Camera camera, boolean bl) {
+    private FogType getFogType(Camera camera) {
         FogType fogType = camera.getFluidInCamera();
-        if (fogType == FogType.NONE) {
-            return bl ? FogType.DIMENSION_OR_BOSS : FogType.ATMOSPHERIC;
-        } else {
-            return fogType;
-        }
+        return fogType == FogType.NONE ? FogType.ATMOSPHERIC : fogType;
     }
 
     private void updateBuffer(ByteBuffer byteBuffer, int i, Vector4f vector4f, float f, float g, float h, float j, float k, float l) {

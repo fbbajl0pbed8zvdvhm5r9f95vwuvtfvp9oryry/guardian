@@ -236,6 +236,8 @@ public class LayerDefinitions {
         builder.put(ModelLayers.CAMEL_BABY, layerDefinition32.apply(CamelModel.BABY_TRANSFORMER));
         builder.put(ModelLayers.CAMEL_SADDLE, layerDefinition33);
         builder.put(ModelLayers.CAMEL_BABY_SADDLE, layerDefinition33.apply(CamelModel.BABY_TRANSFORMER));
+        builder.put(ModelLayers.CAMEL_HUSK_SADDLE, layerDefinition33);
+        builder.put(ModelLayers.CAMEL_HUSK_BABY_SADDLE, layerDefinition33.apply(CamelModel.BABY_TRANSFORMER));
         builder.put(ModelLayers.CAVE_SPIDER, layerDefinition30.apply(MeshTransformer.scaling(0.7F)));
         builder.put(ModelLayers.CHEST, ChestModel.createSingleBodyLayer());
         builder.put(ModelLayers.CHEST_MINECART, layerDefinition2);
@@ -356,6 +358,9 @@ public class LayerDefinitions {
         builder.put(ModelLayers.OCELOT_BABY, layerDefinition17);
         builder.put(ModelLayers.PANDA, layerDefinition36);
         builder.put(ModelLayers.PANDA_BABY, layerDefinition36.apply(PandaModel.BABY_TRANSFORMER));
+        builder.put(ModelLayers.PARCHED, SkeletonModel.createSingleModelDualBodyLayer());
+        ModelLayers.PARCHED_ARMOR.putFrom(armorModelSet, builder);
+        builder.put(ModelLayers.PARCHED_OUTER_LAYER, LayerDefinition.create(HumanoidModel.createMesh(new CubeDeformation(0.25F), 0.0F), 64, 32));
         builder.put(ModelLayers.PARROT, ParrotModel.createBodyLayer());
         builder.put(ModelLayers.PHANTOM, PhantomModel.createBodyLayer());
         builder.put(ModelLayers.PIG, layerDefinition37);

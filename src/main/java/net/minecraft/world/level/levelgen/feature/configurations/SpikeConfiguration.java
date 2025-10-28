@@ -4,9 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
+import org.jspecify.annotations.Nullable;
 
 public class SpikeConfiguration implements FeatureConfiguration {
     public static final Codec<SpikeConfiguration> CODEC = RecordCodecBuilder.create(
@@ -21,8 +21,7 @@ public class SpikeConfiguration implements FeatureConfiguration {
     );
     private final boolean crystalInvulnerable;
     private final List<SpikeFeature.EndSpike> spikes;
-    @Nullable
-    private final BlockPos crystalBeamTarget;
+    private final @Nullable BlockPos crystalBeamTarget;
 
     public SpikeConfiguration(boolean bl, List<SpikeFeature.EndSpike> list, @Nullable BlockPos blockPos) {
         this(bl, list, Optional.ofNullable(blockPos));
@@ -42,8 +41,7 @@ public class SpikeConfiguration implements FeatureConfiguration {
         return this.spikes;
     }
 
-    @Nullable
-    public BlockPos getCrystalBeamTarget() {
+    public @Nullable BlockPos getCrystalBeamTarget() {
         return this.crystalBeamTarget;
     }
 }

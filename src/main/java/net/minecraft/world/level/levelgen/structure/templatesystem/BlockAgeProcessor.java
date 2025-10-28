@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
+import org.jspecify.annotations.Nullable;
 
 public class BlockAgeProcessor extends StructureProcessor {
     public static final MapCodec<BlockAgeProcessor> CODEC = Codec.FLOAT
@@ -31,9 +31,8 @@ public class BlockAgeProcessor extends StructureProcessor {
         this.mossiness = f;
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
         LevelReader levelReader,
         BlockPos blockPos,
         BlockPos blockPos2,
@@ -60,8 +59,7 @@ public class BlockAgeProcessor extends StructureProcessor {
         return blockState2 != null ? new StructureTemplate.StructureBlockInfo(blockPos3, blockState2, structureBlockInfo2.nbt()) : structureBlockInfo2;
     }
 
-    @Nullable
-    private BlockState maybeReplaceFullStoneBlock(RandomSource randomSource) {
+    private @Nullable BlockState maybeReplaceFullStoneBlock(RandomSource randomSource) {
         if (randomSource.nextFloat() >= 0.5F) {
             return null;
         }
@@ -75,8 +73,7 @@ public class BlockAgeProcessor extends StructureProcessor {
         return this.getRandomBlock(randomSource, blockStates, blockStates2);
     }
 
-    @Nullable
-    private BlockState maybeReplaceStairs(BlockState blockState, RandomSource randomSource) {
+    private @Nullable BlockState maybeReplaceStairs(BlockState blockState, RandomSource randomSource) {
         if (randomSource.nextFloat() >= 0.5F) {
             return null;
         }
@@ -87,18 +84,15 @@ public class BlockAgeProcessor extends StructureProcessor {
         return this.getRandomBlock(randomSource, NON_MOSSY_REPLACEMENTS, blockStates);
     }
 
-    @Nullable
-    private BlockState maybeReplaceSlab(BlockState blockState, RandomSource randomSource) {
+    private @Nullable BlockState maybeReplaceSlab(BlockState blockState, RandomSource randomSource) {
         return randomSource.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_SLAB.withPropertiesOf(blockState) : null;
     }
 
-    @Nullable
-    private BlockState maybeReplaceWall(BlockState blockState, RandomSource randomSource) {
+    private @Nullable BlockState maybeReplaceWall(BlockState blockState, RandomSource randomSource) {
         return randomSource.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_WALL.withPropertiesOf(blockState) : null;
     }
 
-    @Nullable
-    private BlockState maybeReplaceObsidian(RandomSource randomSource) {
+    private @Nullable BlockState maybeReplaceObsidian(RandomSource randomSource) {
         return randomSource.nextFloat() < 0.15F ? Blocks.CRYING_OBSIDIAN.defaultBlockState() : null;
     }
 

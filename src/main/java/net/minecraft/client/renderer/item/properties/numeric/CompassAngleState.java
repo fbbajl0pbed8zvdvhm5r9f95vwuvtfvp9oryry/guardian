@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.item.properties.numeric;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CompassAngleState extends NeedleDirectionHelper {
@@ -102,16 +102,14 @@ public class CompassAngleState extends NeedleDirectionHelper {
     @Environment(EnvType.CLIENT)
     public enum CompassTarget implements StringRepresentable {
         NONE("none") {
-            @Nullable
             @Override
-            public GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner) {
+            public @Nullable GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner) {
                 return null;
             }
         },
         LODESTONE("lodestone") {
-            @Nullable
             @Override
-            public GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner) {
+            public @Nullable GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner) {
                 LodestoneTracker lodestoneTracker = itemStack.get(DataComponents.LODESTONE_TRACKER);
                 return lodestoneTracker != null ? lodestoneTracker.target().orElse(null) : null;
             }
@@ -123,9 +121,8 @@ public class CompassAngleState extends NeedleDirectionHelper {
             }
         },
         RECOVERY("recovery") {
-            @Nullable
             @Override
-            public GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner) {
+            public @Nullable GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner) {
                 return (itemOwner == null ? null : itemOwner.asLivingEntity()) instanceof Player player ? player.getLastDeathLocation().orElse(null) : null;
             }
         };
@@ -142,8 +139,7 @@ public class CompassAngleState extends NeedleDirectionHelper {
             return this.name;
         }
 
-        @Nullable
-        abstract GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner);
+        abstract @Nullable GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner);
     }
 }
 

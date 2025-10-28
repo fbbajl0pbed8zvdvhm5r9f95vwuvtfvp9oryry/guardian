@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -32,6 +31,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class SculkSpreader {
     public static final int MAX_GROWTH_RATE_RADIUS = 24;
@@ -189,8 +189,7 @@ public class SculkSpreader {
         int charge;
         private int updateDelay;
         private int decayDelay;
-        @Nullable
-        private Set<Direction> facings;
+        private @Nullable Set<Direction> facings;
         private static final Codec<Set<Direction>> DIRECTION_SET = Direction.CODEC
             .listOf()
             .xmap(list -> Sets.newEnumSet(list, Direction.class), Lists::newArrayList);
@@ -233,8 +232,7 @@ public class SculkSpreader {
             return this.decayDelay;
         }
 
-        @Nullable
-        public Set<Direction> getFacingData() {
+        public @Nullable Set<Direction> getFacingData() {
             return this.facings;
         }
 
@@ -305,8 +303,7 @@ public class SculkSpreader {
             return Util.shuffledCopy(NON_CORNER_NEIGHBOURS, randomSource);
         }
 
-        @Nullable
-        private static BlockPos getValidMovementPos(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource) {
+        private static @Nullable BlockPos getValidMovementPos(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource) {
             BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
             BlockPos.MutableBlockPos mutableBlockPos2 = blockPos.mutable();
 

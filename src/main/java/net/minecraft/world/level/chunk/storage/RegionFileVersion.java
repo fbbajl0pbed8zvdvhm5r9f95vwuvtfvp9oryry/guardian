@@ -13,10 +13,10 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import java.util.zip.InflaterInputStream;
-import javax.annotation.Nullable;
 import net.jpountz.lz4.LZ4BlockInputStream;
 import net.jpountz.lz4.LZ4BlockOutputStream;
 import net.minecraft.util.FastBufferedInputStream;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class RegionFileVersion {
@@ -56,8 +56,7 @@ public class RegionFileVersion {
     public static final RegionFileVersion DEFAULT = VERSION_DEFLATE;
     private static volatile RegionFileVersion selected = DEFAULT;
     private final int id;
-    @Nullable
-    private final String optionName;
+    private final @Nullable String optionName;
     private final RegionFileVersion.StreamWrapper<InputStream> inputWrapper;
     private final RegionFileVersion.StreamWrapper<OutputStream> outputWrapper;
 
@@ -82,8 +81,7 @@ public class RegionFileVersion {
         return regionFileVersion;
     }
 
-    @Nullable
-    public static RegionFileVersion fromId(int i) {
+    public static @Nullable RegionFileVersion fromId(int i) {
         return VERSIONS.get(i);
     }
 

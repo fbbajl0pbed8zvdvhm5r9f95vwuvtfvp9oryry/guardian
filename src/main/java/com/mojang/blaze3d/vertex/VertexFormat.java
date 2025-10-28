@@ -14,9 +14,9 @@ import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 @DontObfuscate
@@ -27,10 +27,8 @@ public class VertexFormat {
     private final int vertexSize;
     private final int elementsMask;
     private final int[] offsetsByElement = new int[32];
-    @Nullable
-    private GpuBuffer immediateDrawVertexBuffer;
-    @Nullable
-    private GpuBuffer immediateDrawIndexBuffer;
+    private @Nullable GpuBuffer immediateDrawVertexBuffer;
+    private @Nullable GpuBuffer immediateDrawIndexBuffer;
 
     VertexFormat(List<VertexFormatElement> list, List<String> list2, IntList intList, int i) {
         this.elements = list;

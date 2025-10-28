@@ -25,7 +25,6 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -36,6 +35,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.components.SelectableEntry;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -68,6 +68,7 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.level.validation.ContentValidationException;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -92,16 +93,13 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
     static final Component WORLD_EXPERIMENTAL = Component.translatable("selectWorld.experimental");
     private final Screen screen;
     private CompletableFuture<List<LevelSummary>> pendingLevels;
-    @Nullable
-    private List<LevelSummary> currentlyDisplayedLevels;
+    private @Nullable List<LevelSummary> currentlyDisplayedLevels;
     private final WorldSelectionList.LoadingHeader loadingHeader;
     final WorldSelectionList.EntryType entryType;
     private String filter;
     private boolean hasPolled;
-    @Nullable
-    private final Consumer<LevelSummary> onEntrySelect;
-    @Nullable
-    final Consumer<WorldSelectionList.WorldListEntry> onEntryInteract;
+    private final @Nullable Consumer<LevelSummary> onEntrySelect;
+    final @Nullable Consumer<WorldSelectionList.WorldListEntry> onEntryInteract;
 
     WorldSelectionList(
         Screen screen,
@@ -137,8 +135,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         super.clearEntries();
     }
 
-    @Nullable
-    private List<LevelSummary> pollLevelsIgnoreErrors() {
+    private @Nullable List<LevelSummary> pollLevelsIgnoreErrors() {
         try {
             List<LevelSummary> list = this.pendingLevels.getNow(null);
             if (this.entryType == WorldSelectionList.EntryType.UPLOAD_WORLD) {
@@ -254,7 +251,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         return 270;
     }
 
-    public void setSelected(@Nullable WorldSelectionList.Entry entry) {
+    public void setSelected(WorldSelectionList.@Nullable Entry entry) {
         super.setSelected(entry);
         if (this.onEntrySelect != null) {
             this.onEntrySelect.accept(entry instanceof WorldSelectionList.WorldListEntry worldListEntry ? worldListEntry.summary : null);
@@ -292,12 +289,9 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         private int height;
         private String filter = "";
         private WorldSelectionList.EntryType type = WorldSelectionList.EntryType.SINGLEPLAYER;
-        @Nullable
-        private WorldSelectionList oldList = null;
-        @Nullable
-        private Consumer<LevelSummary> onEntrySelect = null;
-        @Nullable
-        private Consumer<WorldSelectionList.WorldListEntry> onEntryInteract = null;
+        private @Nullable WorldSelectionList oldList = null;
+        private @Nullable Consumer<LevelSummary> onEntrySelect = null;
+        private @Nullable Consumer<WorldSelectionList.WorldListEntry> onEntryInteract = null;
 
         public Builder(Minecraft minecraft, Screen screen) {
             this.minecraft = minecraft;
@@ -352,8 +346,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         public void close() {
         }
 
-        @Nullable
-        public LevelSummary getLevelSummary() {
+        public @Nullable LevelSummary getLevelSummary() {
             return null;
         }
     }
@@ -412,9 +405,8 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class WorldListEntry extends WorldSelectionList.Entry {
-        private static final int ICON_WIDTH = 32;
-        private static final int ICON_HEIGHT = 32;
+    public final class WorldListEntry extends WorldSelectionList.Entry implements SelectableEntry {
+        private static final int ICON_SIZE = 32;
         private final WorldSelectionList list;
         private final Minecraft minecraft;
         private final Screen screen;
@@ -423,17 +415,16 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         private final StringWidget worldNameText;
         private final StringWidget idAndLastPlayedText;
         private final StringWidget infoText;
-        @Nullable
-        private Path iconFile;
+        private @Nullable Path iconFile;
 
-        public WorldListEntry(WorldSelectionList worldSelectionList, LevelSummary levelSummary) {
-            this.list = worldSelectionList;
-            this.minecraft = worldSelectionList.minecraft;
-            this.screen = worldSelectionList.getScreen();
+        public WorldListEntry(final WorldSelectionList worldSelectionList2, final LevelSummary levelSummary) {
+            this.list = worldSelectionList2;
+            this.minecraft = worldSelectionList2.minecraft;
+            this.screen = worldSelectionList2.getScreen();
             this.summary = levelSummary;
             this.icon = FaviconTexture.forWorld(this.minecraft.getTextureManager(), levelSummary.getLevelId());
             this.iconFile = levelSummary.getIcon();
-            int i = worldSelectionList.getRowWidth() - this.getTextX() - 2;
+            int i = worldSelectionList2.getRowWidth() - this.getTextX() - 2;
             Component component = Component.literal(levelSummary.getLevelName());
             this.worldNameText = new StringWidget(component, this.minecraft.font);
             this.worldNameText.setMaxWidth(i);
@@ -524,7 +515,8 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             if (this.list.entryType == WorldSelectionList.EntryType.SINGLEPLAYER && (this.minecraft.options.touchscreen().get() || bl)) {
                 guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
                 int l = i - this.getContentX();
-                boolean bl2 = l < 32;
+                int m = j - this.getContentY();
+                boolean bl2 = this.mouseOverIcon(l, m, 32);
                 ResourceLocation resourceLocation = bl2 ? WorldSelectionList.JOIN_HIGHLIGHTED_SPRITE : WorldSelectionList.JOIN_SPRITE;
                 ResourceLocation resourceLocation2 = bl2 ? WorldSelectionList.WARNING_HIGHLIGHTED_SPRITE : WorldSelectionList.WARNING_SPRITE;
                 ResourceLocation resourceLocation3 = bl2 ? WorldSelectionList.ERROR_HIGHLIGHTED_SPRITE : WorldSelectionList.ERROR_SPRITE;
@@ -575,8 +567,15 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                             );
                         }
                     }
+
+                    if (bl2) {
+                        WorldSelectionList.this.handleCursor(guiGraphics);
+                    }
                 } else {
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getContentX(), this.getContentY(), 32, 32);
+                    if (bl2) {
+                        WorldSelectionList.this.handleCursor(guiGraphics);
+                    }
                 }
             }
         }
@@ -587,13 +586,16 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
 
         @Override
         public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-            if (this.canInteract()
-                && (bl || mouseButtonEvent.x() - this.list.getRowLeft() <= 32.0 && this.list.entryType == WorldSelectionList.EntryType.SINGLEPLAYER)) {
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                Consumer<WorldSelectionList.WorldListEntry> consumer = this.list.onEntryInteract;
-                if (consumer != null) {
-                    consumer.accept(this);
-                    return true;
+            if (this.canInteract()) {
+                int i = (int)mouseButtonEvent.x() - this.getContentX();
+                int j = (int)mouseButtonEvent.y() - this.getContentY();
+                if (bl || this.mouseOverIcon(i, j, 32) && this.list.entryType == WorldSelectionList.EntryType.SINGLEPLAYER) {
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    Consumer<WorldSelectionList.WorldListEntry> consumer = this.list.onEntryInteract;
+                    if (consumer != null) {
+                        consumer.accept(this);
+                        return true;
+                    }
                 }
             }
 

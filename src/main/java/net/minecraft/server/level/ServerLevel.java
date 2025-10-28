@@ -32,8 +32,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportType;
@@ -115,7 +113,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.ServerExplosion;
@@ -150,6 +147,8 @@ import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventDispatcher;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -175,6 +174,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.LevelTicks;
 import net.minecraft.world.waypoints.WaypointTransmitter;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLevel {
@@ -208,8 +208,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     private final List<BlockEventData> blockEventsToReschedule = new ArrayList<>(64);
     private boolean handlingTick;
     private final List<CustomSpawner> customSpawners;
-    @Nullable
-    private EndDragonFight dragonFight;
+    private @Nullable EndDragonFight dragonFight;
     final Int2ObjectMap<EnderDragonPart> dragonParts = new Int2ObjectOpenHashMap<>();
     private final StructureManager structureManager;
     private final StructureCheck structureCheck;
@@ -334,15 +333,15 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             profilerFiller.pop();
         }
 
-        int i = this.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
+        int i = this.getGameRules().get(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
         if (this.sleepStatus.areEnoughSleeping(i) && this.sleepStatus.areEnoughDeepSleeping(i, this.players)) {
-            if (this.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
+            if (this.getGameRules().get(GameRules.ADVANCE_TIME)) {
                 long l = this.levelData.getDayTime() + 24000L;
                 this.setDayTime(l - l % 24000L);
             }
 
             this.wakeUpAllPlayers();
-            if (this.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE) && this.isRaining()) {
+            if (this.getGameRules().get(GameRules.ADVANCE_WEATHER) && this.isRaining()) {
                 this.resetWeatherCycle();
             }
         }
@@ -452,7 +451,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             Profiler.get().push("scheduledFunctions");
             this.serverLevelData.getScheduledEvents().tick(this.server, l);
             Profiler.get().pop();
-            if (this.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
+            if (this.getGameRules().get(GameRules.ADVANCE_TIME)) {
                 this.setDayTime(this.levelData.getDayTime() + 1L);
             }
         }
@@ -533,7 +532,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             BlockPos blockPos = this.findLightningTargetAround(this.getBlockRandomPos(i, 0, j, 15));
             if (this.isRainingAt(blockPos)) {
                 DifficultyInstance difficultyInstance = this.getCurrentDifficultyAt(blockPos);
-                boolean bl2 = this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+                boolean bl2 = this.getGameRules().get(GameRules.SPAWN_MOBS)
                     && this.random.nextDouble() < difficultyInstance.getEffectiveDifficulty() * 0.01
                     && !this.getBlockState(blockPos.below()).is(BlockTags.LIGHTNING_RODS);
                 if (bl2) {
@@ -568,7 +567,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         }
 
         if (this.isRaining()) {
-            int i = this.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT);
+            int i = this.getGameRules().get(GameRules.MAX_SNOW_ACCUMULATION_HEIGHT);
             if (i > 0 && biome.shouldSnow(this, blockPos2)) {
                 BlockState blockState = this.getBlockState(blockPos2);
                 if (blockState.is(Blocks.SNOW)) {
@@ -612,7 +611,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
         AABB aABB = AABB.encapsulatingFullBlocks(blockPos2, blockPos2.atY(this.getMaxY() + 1)).inflate(3.0);
         List<LivingEntity> list = this.getEntitiesOfClass(
-            LivingEntity.class, aABB, livingEntity -> livingEntity != null && livingEntity.isAlive() && this.canSeeSky(livingEntity.blockPosition())
+            LivingEntity.class, aABB, livingEntity -> livingEntity.isAlive() && this.canSeeSky(livingEntity.blockPosition())
         );
         if (!list.isEmpty()) {
             return list.get(this.random.nextInt(list.size())).blockPosition();
@@ -630,13 +629,13 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     public boolean canSleepThroughNights() {
-        return this.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE) <= 100;
+        return this.getGameRules().get(GameRules.PLAYERS_SLEEPING_PERCENTAGE) <= 100;
     }
 
     private void announceSleepStatus() {
         if (this.canSleepThroughNights()) {
             if (!this.getServer().isSingleplayer() || this.getServer().isPublished()) {
-                int i = this.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
+                int i = this.getGameRules().get(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
                 Component component;
                 if (this.sleepStatus.areEnoughSleeping(i)) {
                     component = Component.translatable("sleep.skipping_night");
@@ -683,7 +682,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     private void advanceWeatherCycle() {
         boolean bl = this.isRaining();
         if (this.dimensionType().hasSkyLight()) {
-            if (this.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)) {
+            if (this.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
                 int i = this.serverLevelData.getClearWeatherTime();
                 int j = this.serverLevelData.getThunderTime();
                 int k = this.serverLevelData.getRainTime();
@@ -926,8 +925,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return list;
     }
 
-    @Nullable
-    public ServerPlayer getRandomPlayer() {
+    public @Nullable ServerPlayer getRandomPlayer() {
         List<ServerPlayer> list = this.getPlayers(LivingEntity::isAlive);
         return list.isEmpty() ? null : list.get(this.random.nextInt(list.size()));
     }
@@ -999,7 +997,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     @Override
     public void destroyBlockProgress(int i, BlockPos blockPos, int j) {
         for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
-            if (serverPlayer != null && serverPlayer.level() == this && serverPlayer.getId() != i) {
+            if (serverPlayer.level() == this && serverPlayer.getId() != i) {
                 double d = blockPos.getX() - serverPlayer.getX();
                 double e = blockPos.getY() - serverPlayer.getY();
                 double f = blockPos.getZ() - serverPlayer.getZ();
@@ -1044,7 +1042,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     @Override
     public void globalLevelEvent(int i, BlockPos blockPos, int j) {
-        if (this.getGameRules().getBoolean(GameRules.RULE_GLOBAL_SOUND_EVENTS)) {
+        if (this.getGameRules().get(GameRules.GLOBAL_SOUND_EVENTS)) {
             this.server.getPlayerList().getPlayers().forEach(serverPlayer -> {
                 Vec3 vec32;
                 if (serverPlayer.level() == this) {
@@ -1180,11 +1178,11 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     ) {
         Explosion.BlockInteraction blockInteraction = switch (explosionInteraction) {
             case NONE -> Explosion.BlockInteraction.KEEP;
-            case BLOCK -> this.getDestroyType(GameRules.RULE_BLOCK_EXPLOSION_DROP_DECAY);
-            case MOB -> this.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
-                ? this.getDestroyType(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY)
+            case BLOCK -> this.getDestroyType(GameRules.BLOCK_EXPLOSION_DROP_DECAY);
+            case MOB -> this.getGameRules().get(GameRules.MOB_GRIEFING)
+                ? this.getDestroyType(GameRules.MOB_EXPLOSION_DROP_DECAY)
                 : Explosion.BlockInteraction.KEEP;
-            case TNT -> this.getDestroyType(GameRules.RULE_TNT_EXPLOSION_DROP_DECAY);
+            case TNT -> this.getDestroyType(GameRules.TNT_EXPLOSION_DROP_DECAY);
             case TRIGGER -> Explosion.BlockInteraction.TRIGGER_BLOCK;
         };
         Vec3 vec3 = new Vec3(d, e, f);
@@ -1200,8 +1198,8 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         }
     }
 
-    private Explosion.BlockInteraction getDestroyType(GameRules.Key<GameRules.BooleanValue> key) {
-        return this.getGameRules().getBoolean(key) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY;
+    private Explosion.BlockInteraction getDestroyType(GameRule<Boolean> gameRule) {
+        return this.getGameRules().get(gameRule) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY;
     }
 
     @Override
@@ -1251,7 +1249,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.fluidTicks;
     }
 
-    @Nonnull
     @Override
     public MinecraftServer getServer() {
         return this.server;
@@ -1308,15 +1305,13 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         }
     }
 
-    @Nullable
     @Override
-    public Entity getEntity(int i) {
+    public @Nullable Entity getEntity(int i) {
         return this.getEntities().get(i);
     }
 
-    @Nullable
     @Override
-    public Entity getEntityInAnyDimension(UUID uUID) {
+    public @Nullable Entity getEntityInAnyDimension(UUID uUID) {
         Entity entity = this.getEntity(uUID);
         if (entity != null) {
             return entity;
@@ -1334,15 +1329,13 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return null;
     }
 
-    @Nullable
     @Override
-    public Player getPlayerInAnyDimension(UUID uUID) {
+    public @Nullable Player getPlayerInAnyDimension(UUID uUID) {
         return this.getServer().getPlayerList().getPlayer(uUID);
     }
 
     @Deprecated
-    @Nullable
-    public Entity getEntityOrPart(int i) {
+    public @Nullable Entity getEntityOrPart(int i) {
         Entity entity = this.getEntities().get(i);
         return entity != null ? entity : this.dragonParts.get(i);
     }
@@ -1352,8 +1345,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.dragonParts.values();
     }
 
-    @Nullable
-    public BlockPos findNearestMapStructure(TagKey<Structure> tagKey, BlockPos blockPos, int i, boolean bl) {
+    public @Nullable BlockPos findNearestMapStructure(TagKey<Structure> tagKey, BlockPos blockPos, int i, boolean bl) {
         if (!this.server.getWorldData().worldGenOptions().generateStructures()) {
             return null;
         }
@@ -1367,8 +1359,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return pair != null ? pair.getFirst() : null;
     }
 
-    @Nullable
-    public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(Predicate<Holder<Biome>> predicate, BlockPos blockPos, int i, int j, int k) {
+    public @Nullable Pair<BlockPos, Holder<Biome>> findClosestBiome3d(Predicate<Holder<Biome>> predicate, BlockPos blockPos, int i, int j, int k) {
         return this.getChunkSource()
             .getGenerator()
             .getBiomeSource()
@@ -1400,9 +1391,8 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.getChunkSource().getDataStorage();
     }
 
-    @Nullable
     @Override
-    public MapItemSavedData getMapData(MapId mapId) {
+    public @Nullable MapItemSavedData getMapData(MapId mapId) {
         return this.getServer().overworld().getDataStorage().get(MapItemSavedData.type(mapId));
     }
 
@@ -1485,8 +1475,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.raids;
     }
 
-    @Nullable
-    public Raid getRaidAt(BlockPos blockPos) {
+    public @Nullable Raid getRaidAt(BlockPos blockPos) {
         return this.raids.getNearbyRaid(blockPos, 9216);
     }
 
@@ -1615,8 +1604,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.server.getWorldData().worldGenOptions().seed();
     }
 
-    @Nullable
-    public EndDragonFight getDragonFight() {
+    public @Nullable EndDragonFight getDragonFight() {
         return this.dragonFight;
     }
 
@@ -1703,8 +1691,8 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     public boolean isSpawningMonsters() {
         return this.getLevelData().getDifficulty() != Difficulty.PEACEFUL
-            && this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
-            && this.getGameRules().getBoolean(GameRules.RULE_SPAWN_MONSTERS);
+            && this.getGameRules().get(GameRules.SPAWN_MOBS)
+            && this.getGameRules().get(GameRules.SPAWN_MONSTERS);
     }
 
     @Override
@@ -1740,6 +1728,11 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     public boolean anyPlayerCloseEnoughForSpawning(ChunkPos chunkPos) {
         return this.chunkSource.chunkMap.anyPlayerCloseEnoughForSpawning(chunkPos);
+    }
+
+    public boolean canSpreadFireAround(BlockPos blockPos) {
+        int i = this.getGameRules().get(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER);
+        return i == -1 || this.chunkSource.chunkMap.anyPlayerCloseEnoughTo(blockPos, i);
     }
 
     public boolean canSpawnEntitiesInChunk(ChunkPos chunkPos) {
@@ -1796,19 +1789,19 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     public boolean isAllowedToEnterPortal(Level level) {
-        return level.dimension() == Level.NETHER ? this.getGameRules().getBoolean(GameRules.RULE_ALLOW_NETHER) : true;
+        return level.dimension() == Level.NETHER ? this.getGameRules().get(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS) : true;
     }
 
     public boolean isPvpAllowed() {
-        return this.getGameRules().getBoolean(GameRules.RULE_PVP);
+        return this.getGameRules().get(GameRules.PVP);
     }
 
     public boolean isCommandBlockEnabled() {
-        return this.getGameRules().getBoolean(GameRules.RULE_COMMAND_BLOCKS_ENABLED);
+        return this.getGameRules().get(GameRules.COMMAND_BLOCKS_WORK);
     }
 
     public boolean isSpawnerBlockEnabled() {
-        return this.getGameRules().getBoolean(GameRules.RULE_SPAWNER_BLOCKS_ENABLED);
+        return this.getGameRules().get(GameRules.SPAWNER_BLOCKS_WORK);
     }
 
     final class EntityCallbacks implements LevelCallback<Entity> {

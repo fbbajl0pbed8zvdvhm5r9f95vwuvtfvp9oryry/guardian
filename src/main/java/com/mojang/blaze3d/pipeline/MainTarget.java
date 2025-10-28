@@ -7,9 +7,9 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MainTarget extends RenderTarget {
@@ -74,8 +74,7 @@ public class MainTarget extends RenderTarget {
         );
     }
 
-    @Nullable
-    private GpuTexture allocateColorAttachment(MainTarget.Dimension dimension) {
+    private @Nullable GpuTexture allocateColorAttachment(MainTarget.Dimension dimension) {
         try {
             return RenderSystem.getDevice().createTexture(() -> this.label + " / Color", 15, TextureFormat.RGBA8, dimension.width, dimension.height, 1, 1);
         } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {
@@ -83,8 +82,7 @@ public class MainTarget extends RenderTarget {
         }
     }
 
-    @Nullable
-    private GpuTexture allocateDepthAttachment(MainTarget.Dimension dimension) {
+    private @Nullable GpuTexture allocateDepthAttachment(MainTarget.Dimension dimension) {
         try {
             return RenderSystem.getDevice().createTexture(() -> this.label + " / Depth", 15, TextureFormat.DEPTH32, dimension.width, dimension.height, 1, 1);
         } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {

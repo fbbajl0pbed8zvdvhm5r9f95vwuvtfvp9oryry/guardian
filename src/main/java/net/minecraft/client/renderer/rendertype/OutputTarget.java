@@ -5,11 +5,12 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OutputTarget {
     private final String name;
-    private final Supplier<RenderTarget> renderTargetSupplier;
+    private final Supplier<@Nullable RenderTarget> renderTargetSupplier;
     public static final OutputTarget MAIN_TARGET = new OutputTarget("main_target", () -> Minecraft.getInstance().getMainRenderTarget());
     public static final OutputTarget OUTLINE_TARGET = new OutputTarget("outline_target", () -> Minecraft.getInstance().levelRenderer.entityOutlineTarget());
     public static final OutputTarget WEATHER_TARGET = new OutputTarget("weather_target", () -> Minecraft.getInstance().levelRenderer.getWeatherTarget());
@@ -17,7 +18,7 @@ public class OutputTarget {
         "item_entity_target", () -> Minecraft.getInstance().levelRenderer.getItemEntityTarget()
     );
 
-    public OutputTarget(String string, Supplier<RenderTarget> supplier) {
+    public OutputTarget(String string, Supplier<@Nullable RenderTarget> supplier) {
         this.name = string;
         this.renderTargetSupplier = supplier;
     }

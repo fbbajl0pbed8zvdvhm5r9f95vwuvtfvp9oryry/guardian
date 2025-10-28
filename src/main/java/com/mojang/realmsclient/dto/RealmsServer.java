@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -24,6 +23,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -33,19 +33,16 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
     public static final Component WORLD_CLOSED_COMPONENT = Component.translatable("mco.play.button.realm.closed");
     @SerializedName("id")
     public long id = -1L;
-    @Nullable
     @SerializedName("remoteSubscriptionId")
-    public String remoteSubscriptionId;
-    @Nullable
+    public @Nullable String remoteSubscriptionId;
     @SerializedName("name")
-    public String name;
+    public @Nullable String name;
     @SerializedName("motd")
     public String motd = "";
     @SerializedName("state")
     public RealmsServer.State state = RealmsServer.State.CLOSED;
-    @Nullable
     @SerializedName("owner")
-    public String owner;
+    public @Nullable String owner;
     @SerializedName("ownerUUID")
     @JsonAdapter(UUIDTypeAdapter.class)
     public UUID ownerUUID = Util.NIL_UUID;
@@ -69,38 +66,32 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
     public int gameMode = -1;
     @SerializedName("activeSlot")
     public int activeSlot = -1;
-    @Nullable
     @SerializedName("minigameName")
-    public String minigameName;
+    public @Nullable String minigameName;
     @SerializedName("minigameId")
     public int minigameId = -1;
-    @Nullable
     @SerializedName("minigameImage")
-    public String minigameImage;
+    public @Nullable String minigameImage;
     @SerializedName("parentWorldId")
     public long parentRealmId = -1L;
-    @Nullable
     @SerializedName("parentWorldName")
-    public String parentWorldName;
+    public @Nullable String parentWorldName;
     @SerializedName("activeVersion")
     public String activeVersion = "";
     @SerializedName("compatibility")
     public RealmsServer.Compatibility compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
-    @Nullable
     @SerializedName("regionSelectionPreference")
-    public RegionSelectionPreferenceDto regionSelectionPreference;
+    public @Nullable RegionSelectionPreferenceDto regionSelectionPreference;
 
     public String getDescription() {
         return this.motd;
     }
 
-    @Nullable
-    public String getName() {
+    public @Nullable String getName() {
         return this.name;
     }
 
-    @Nullable
-    public String getMinigameName() {
+    public @Nullable String getMinigameName() {
         return this.minigameName;
     }
 

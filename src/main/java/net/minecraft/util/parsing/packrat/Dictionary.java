@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class Dictionary<S> {
     private final Map<Atom<?>, Dictionary.Entry<S, ?>> terms = new IdentityHashMap<>();
@@ -29,7 +29,7 @@ public class Dictionary<S> {
     }
 
     public void checkAllBound() {
-        List<? extends Atom<?>> list = this.terms.entrySet().stream().filter(entry -> entry.getValue() == null).map(Map.Entry::getKey).toList();
+        List<? extends Atom<?>> list = this.terms.entrySet().stream().filter(entry -> entry.getValue().value == null).map(Map.Entry::getKey).toList();
         if (!list.isEmpty()) {
             throw new IllegalStateException("Unbound names: " + list);
         }
@@ -57,8 +57,7 @@ public class Dictionary<S> {
 
     static class Entry<S, T> implements NamedRule<S, T>, Supplier<String> {
         private final Atom<T> name;
-        @Nullable
-        Rule<S, T> value;
+        @Nullable Rule<S, T> value;
 
         private Entry(Atom<T> atom) {
             this.name = atom;

@@ -24,7 +24,7 @@ public class TryFindWater {
                         return false;
                     }
 
-                    if (l < mutableLong.getValue()) {
+                    if (l < mutableLong.longValue()) {
                         mutableLong.setValue(l + 20L + 2L);
                         return true;
                     }

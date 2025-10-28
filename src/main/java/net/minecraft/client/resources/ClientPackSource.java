@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -26,6 +25,7 @@ import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.level.validation.DirectoryValidator;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ClientPackSource extends BuiltInPackSource {
@@ -46,8 +46,7 @@ public class ClientPackSource extends BuiltInPackSource {
     private static final PackSelectionConfig VANILLA_SELECTION_CONFIG = new PackSelectionConfig(true, Pack.Position.BOTTOM, false);
     private static final PackSelectionConfig BUILT_IN_SELECTION_CONFIG = new PackSelectionConfig(false, Pack.Position.TOP, false);
     private static final ResourceLocation PACKS_DIR = ResourceLocation.withDefaultNamespace("resourcepacks");
-    @Nullable
-    private final Path externalAssetDir;
+    private final @Nullable Path externalAssetDir;
 
     public ClientPackSource(Path path, DirectoryValidator directoryValidator) {
         super(PackType.CLIENT_RESOURCES, createVanillaPackSource(path), PACKS_DIR, directoryValidator);
@@ -58,8 +57,7 @@ public class ClientPackSource extends BuiltInPackSource {
         return new PackLocationInfo(string, component, PackSource.BUILT_IN, Optional.of(KnownPack.vanilla(string)));
     }
 
-    @Nullable
-    private Path findExplodedAssetPacks(Path path) {
+    private @Nullable Path findExplodedAssetPacks(Path path) {
         if (SharedConstants.IS_RUNNING_IN_IDE && path.getFileSystem() == FileSystems.getDefault()) {
             Path path2 = path.getParent().resolve("resourcepacks");
             if (Files.isDirectory(path2)) {
@@ -83,15 +81,13 @@ public class ClientPackSource extends BuiltInPackSource {
         return component != null ? component : Component.literal(string);
     }
 
-    @Nullable
     @Override
-    protected Pack createVanillaPack(PackResources packResources) {
+    protected @Nullable Pack createVanillaPack(PackResources packResources) {
         return Pack.readMetaAndCreate(VANILLA_PACK_INFO, fixedResources(packResources), PackType.CLIENT_RESOURCES, VANILLA_SELECTION_CONFIG);
     }
 
-    @Nullable
     @Override
-    protected Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component) {
+    protected @Nullable Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component) {
         return Pack.readMetaAndCreate(createBuiltInPackLocation(string, component), resourcesSupplier, PackType.CLIENT_RESOURCES, BUILT_IN_SELECTION_CONFIG);
     }
 

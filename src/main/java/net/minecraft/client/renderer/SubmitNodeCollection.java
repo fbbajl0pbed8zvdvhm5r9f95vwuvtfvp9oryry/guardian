@@ -3,7 +3,6 @@ package net.minecraft.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
@@ -107,7 +107,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         int k,
         @Nullable TextureAtlasSprite textureAtlasSprite,
         int l,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         this.wasUsed = true;
         SubmitNodeStorage.ModelSubmit<S> modelSubmit = new SubmitNodeStorage.ModelSubmit<>(
@@ -127,7 +127,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         boolean bl,
         boolean bl2,
         int k,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int l
     ) {
         this.wasUsed = true;

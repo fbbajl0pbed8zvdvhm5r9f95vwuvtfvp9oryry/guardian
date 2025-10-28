@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public final class ListTag extends AbstractList<Tag> implements CollectionTag {
     private static final String WRAPPER_MARKER = "";
@@ -315,8 +315,7 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
         return this.getNullable(i) instanceof StringTag(String var8) ? var8 : string;
     }
 
-    @Nullable
-    private Tag getNullable(int i) {
+    private @Nullable Tag getNullable(int i) {
         return i >= 0 && i < this.list.size() ? this.list.get(i) : null;
     }
 

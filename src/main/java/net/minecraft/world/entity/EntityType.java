@@ -6,10 +6,8 @@ import com.mojang.serialization.Codec;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,6 +58,7 @@ import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.animal.camel.CamelHusk;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.frog.Tadpole;
@@ -103,6 +102,7 @@ import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Illusioner;
 import net.minecraft.world.entity.monster.MagmaCube;
+import net.minecraft.world.entity.monster.Parched;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.Ravager;
@@ -184,6 +184,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EntityType<T extends Entity> implements FeatureElement, EntityTypeTest<Entity, T> {
@@ -303,6 +304,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Camel> CAMEL = register(
         "camel", EntityType.Builder.of(Camel::new, MobCategory.CREATURE).sized(1.7F, 2.375F).eyeHeight(2.275F).clientTrackingRange(10)
+    );
+    public static final EntityType<CamelHusk> CAMEL_HUSK = register(
+        "camel_husk", EntityType.Builder.of(CamelHusk::new, MobCategory.MONSTER).sized(1.7F, 2.375F).eyeHeight(2.275F).clientTrackingRange(10)
     );
     public static final EntityType<Cat> CAT = register(
         "cat", EntityType.Builder.of(Cat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).eyeHeight(0.35F).passengerAttachments(0.5125F).clientTrackingRange(8)
@@ -784,6 +788,10 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     public static final EntityType<Panda> PANDA = register(
         "panda", EntityType.Builder.of(Panda::new, MobCategory.CREATURE).sized(1.3F, 1.25F).clientTrackingRange(10)
     );
+    public static final EntityType<Parched> PARCHED = register(
+        "parched",
+        EntityType.Builder.of(Parched::new, MobCategory.MONSTER).sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F).clientTrackingRange(8).notInPeaceful()
+    );
     public static final EntityType<Parrot> PARROT = register(
         "parrot",
         EntityType.Builder.of(Parrot::new, MobCategory.CREATURE).sized(0.5F, 0.9F).eyeHeight(0.54F).passengerAttachments(0.4625F).clientTrackingRange(8)
@@ -1211,8 +1219,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     private final int clientTrackingRange;
     private final int updateInterval;
     private final String descriptionId;
-    @Nullable
-    private Component description;
+    private @Nullable Component description;
     private final Optional<ResourceKey<LootTable>> lootTable;
     private final EntityDimensions dimensions;
     private final float spawnDimensionsScale;
@@ -1273,8 +1280,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         this.allowedInPeaceful = bl5;
     }
 
-    @Nullable
-    public T spawn(
+    public @Nullable T spawn(
         ServerLevel serverLevel,
         @Nullable ItemStack itemStack,
         @Nullable LivingEntity livingEntity,
@@ -1314,13 +1320,13 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return typedEntityData != null ? consumer.andThen(entity -> updateCustomEntityTag(level, livingEntity, entity, typedEntityData)) : consumer;
     }
 
-    @Nullable
-    public T spawn(ServerLevel serverLevel, BlockPos blockPos, EntitySpawnReason entitySpawnReason) {
+    public @Nullable T spawn(ServerLevel serverLevel, BlockPos blockPos, EntitySpawnReason entitySpawnReason) {
         return this.spawn(serverLevel, null, blockPos, entitySpawnReason, false, false);
     }
 
-    @Nullable
-    public T spawn(ServerLevel serverLevel, @Nullable Consumer<T> consumer, BlockPos blockPos, EntitySpawnReason entitySpawnReason, boolean bl, boolean bl2) {
+    public @Nullable T spawn(
+        ServerLevel serverLevel, @Nullable Consumer<T> consumer, BlockPos blockPos, EntitySpawnReason entitySpawnReason, boolean bl, boolean bl2
+    ) {
         T entity = this.create(serverLevel, consumer, blockPos, entitySpawnReason, bl, bl2);
         if (entity != null) {
             serverLevel.addFreshEntityWithPassengers(entity);
@@ -1332,8 +1338,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return entity;
     }
 
-    @Nullable
-    public T create(ServerLevel serverLevel, @Nullable Consumer<T> consumer, BlockPos blockPos, EntitySpawnReason entitySpawnReason, boolean bl, boolean bl2) {
+    public @Nullable T create(
+        ServerLevel serverLevel, @Nullable Consumer<T> consumer, BlockPos blockPos, EntitySpawnReason entitySpawnReason, boolean bl, boolean bl2
+    ) {
         T entity = this.create(serverLevel, entitySpawnReason);
         if (entity == null) {
             return null;
@@ -1445,8 +1452,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return this.requiredFeatures;
     }
 
-    @Nullable
-    public T create(Level level, EntitySpawnReason entitySpawnReason) {
+    public @Nullable T create(Level level, EntitySpawnReason entitySpawnReason) {
         return !this.isEnabled(level.enabledFeatures()) ? null : this.factory.create(this, level);
     }
 
@@ -1491,47 +1497,45 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return valueInput.read("id", CODEC);
     }
 
-    @Nullable
-    public static Entity loadEntityRecursive(CompoundTag compoundTag, Level level, EntitySpawnReason entitySpawnReason, Function<Entity, Entity> function) {
+    public static @Nullable Entity loadEntityRecursive(
+        CompoundTag compoundTag, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor
+    ) {
         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-            return loadEntityRecursive(TagValueInput.create(scopedCollector, level.registryAccess(), compoundTag), level, entitySpawnReason, function);
+            return loadEntityRecursive(TagValueInput.create(scopedCollector, level.registryAccess(), compoundTag), level, entitySpawnReason, entityProcessor);
         }
     }
 
-    @Nullable
-    public static Entity loadEntityRecursive(
-        EntityType<?> entityType, CompoundTag compoundTag, Level level, EntitySpawnReason entitySpawnReason, Function<Entity, Entity> function
+    public static @Nullable Entity loadEntityRecursive(
+        EntityType<?> entityType, CompoundTag compoundTag, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor
     ) {
         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
             return loadEntityRecursive(
-                entityType, TagValueInput.create(scopedCollector, level.registryAccess(), compoundTag), level, entitySpawnReason, function
+                entityType, TagValueInput.create(scopedCollector, level.registryAccess(), compoundTag), level, entitySpawnReason, entityProcessor
             );
         }
     }
 
-    @Nullable
-    public static Entity loadEntityRecursive(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, Function<Entity, Entity> function) {
+    public static @Nullable Entity loadEntityRecursive(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor) {
         return loadStaticEntity(valueInput, level, entitySpawnReason)
-            .map(function)
-            .map(entity -> loadPassengersRecursive(entity, valueInput, level, entitySpawnReason, function))
+            .map(entityProcessor::process)
+            .map(entity -> loadPassengersRecursive(entity, valueInput, level, entitySpawnReason, entityProcessor))
             .orElse(null);
     }
 
-    @Nullable
-    public static Entity loadEntityRecursive(
-        EntityType<?> entityType, ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, Function<Entity, Entity> function
+    public static @Nullable Entity loadEntityRecursive(
+        EntityType<?> entityType, ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor
     ) {
         return loadStaticEntity(entityType, valueInput, level, entitySpawnReason)
-            .map(function)
-            .map(entity -> loadPassengersRecursive(entity, valueInput, level, entitySpawnReason, function))
+            .map(entityProcessor::process)
+            .map(entity -> loadPassengersRecursive(entity, valueInput, level, entitySpawnReason, entityProcessor))
             .orElse(null);
     }
 
     private static Entity loadPassengersRecursive(
-        Entity entity, ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, Function<Entity, Entity> function
+        Entity entity, ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, EntityProcessor entityProcessor
     ) {
         for (ValueInput valueInput2 : valueInput.childrenListOrEmpty("Passengers")) {
-            Entity entity2 = loadEntityRecursive(valueInput2, level, entitySpawnReason, function);
+            Entity entity2 = loadEntityRecursive(valueInput2, level, entitySpawnReason, entityProcessor);
             if (entity2 != null) {
                 entity2.startRiding(entity, true, false);
             }
@@ -1594,8 +1598,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return holderSet.contains(this.builtInRegistryHolder);
     }
 
-    @Nullable
-    public T tryCast(Entity entity) {
+    public @Nullable T tryCast(Entity entity) {
         return (T)(entity.getType() == this ? entity : null);
     }
 
@@ -1797,8 +1800,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
 
     @FunctionalInterface
     public interface EntityFactory<T extends Entity> {
-        @Nullable
-        T create(EntityType<T> entityType, Level level);
+        @Nullable T create(EntityType<T> entityType, Level level);
     }
 }
 

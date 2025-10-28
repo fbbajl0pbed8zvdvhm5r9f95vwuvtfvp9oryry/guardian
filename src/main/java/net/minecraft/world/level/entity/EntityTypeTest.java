@@ -1,13 +1,12 @@
 package net.minecraft.world.level.entity;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface EntityTypeTest<B, T extends B> {
     static <B, T extends B> EntityTypeTest<B, T> forClass(final Class<T> class_) {
         return new EntityTypeTest<B, T>() {
-            @Nullable
             @Override
-            public T tryCast(B object) {
+            public @Nullable T tryCast(B object) {
                 return (T)(class_.isInstance(object) ? object : null);
             }
 
@@ -20,9 +19,8 @@ public interface EntityTypeTest<B, T extends B> {
 
     static <B, T extends B> EntityTypeTest<B, T> forExactClass(final Class<T> class_) {
         return new EntityTypeTest<B, T>() {
-            @Nullable
             @Override
-            public T tryCast(B object) {
+            public @Nullable T tryCast(B object) {
                 return (T)(class_.equals(object.getClass()) ? object : null);
             }
 
@@ -33,8 +31,7 @@ public interface EntityTypeTest<B, T extends B> {
         };
     }
 
-    @Nullable
-    T tryCast(B object);
+    @Nullable T tryCast(B object);
 
     Class<? extends B> getBaseClass();
 }

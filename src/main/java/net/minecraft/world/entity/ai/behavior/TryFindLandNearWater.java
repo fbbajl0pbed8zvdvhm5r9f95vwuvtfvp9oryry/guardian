@@ -27,7 +27,7 @@ public class TryFindLandNearWater {
                             return false;
                         }
 
-                        if (l < mutableLong.getValue()) {
+                        if (l < mutableLong.longValue()) {
                             mutableLong.setValue(l + 40L);
                             return true;
                         }

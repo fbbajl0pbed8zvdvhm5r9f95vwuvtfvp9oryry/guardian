@@ -358,7 +358,7 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         applyEffects(
             this.getEffects(dataComponentType),
             itemContext(serverLevel, i, itemStack),
-            enchantmentValueEffect -> mutableFloat.setValue(enchantmentValueEffect.process(i, serverLevel.getRandom(), mutableFloat.getValue()))
+            enchantmentValueEffect -> mutableFloat.setValue(enchantmentValueEffect.process(i, serverLevel.getRandom(), mutableFloat.floatValue()))
         );
     }
 

@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class EntityAttachments {
     private final Map<EntityAttachment, List<Vec3>> attachments;
@@ -36,8 +36,7 @@ public class EntityAttachments {
         }));
     }
 
-    @Nullable
-    public Vec3 getNullable(EntityAttachment entityAttachment, int i, float f) {
+    public @Nullable Vec3 getNullable(EntityAttachment entityAttachment, int i, float f) {
         List<Vec3> list = this.attachments.get(entityAttachment);
         return i >= 0 && i < list.size() ? transformPoint(list.get(i), f) : null;
     }

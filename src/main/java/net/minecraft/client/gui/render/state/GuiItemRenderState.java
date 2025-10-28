@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.render.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -8,6 +7,7 @@ import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class GuiItemRenderState implements ScreenArea {
@@ -16,12 +16,9 @@ public final class GuiItemRenderState implements ScreenArea {
     private final TrackingItemStackRenderState itemStackRenderState;
     private final int x;
     private final int y;
-    @Nullable
-    private final ScreenRectangle scissorArea;
-    @Nullable
-    private final ScreenRectangle oversizedItemBounds;
-    @Nullable
-    private final ScreenRectangle bounds;
+    private final @Nullable ScreenRectangle scissorArea;
+    private final @Nullable ScreenRectangle oversizedItemBounds;
+    private final @Nullable ScreenRectangle bounds;
 
     public GuiItemRenderState(
         String string,
@@ -41,8 +38,7 @@ public final class GuiItemRenderState implements ScreenArea {
         this.bounds = this.calculateBounds(this.oversizedItemBounds != null ? this.oversizedItemBounds : new ScreenRectangle(this.x, this.y, 16, 16));
     }
 
-    @Nullable
-    private ScreenRectangle calculateOversizedItemBounds() {
+    private @Nullable ScreenRectangle calculateOversizedItemBounds() {
         AABB aABB = this.itemStackRenderState.getModelBoundingBox();
         int i = Mth.ceil(aABB.getXsize() * 16.0);
         int j = Mth.ceil(aABB.getYsize() * 16.0);
@@ -59,8 +55,7 @@ public final class GuiItemRenderState implements ScreenArea {
         return new ScreenRectangle(m, n, i, j);
     }
 
-    @Nullable
-    private ScreenRectangle calculateBounds(ScreenRectangle screenRectangle) {
+    private @Nullable ScreenRectangle calculateBounds(ScreenRectangle screenRectangle) {
         ScreenRectangle screenRectangle2 = screenRectangle.transformMaxBounds(this.pose);
         return this.scissorArea != null ? this.scissorArea.intersection(screenRectangle2) : screenRectangle2;
     }
@@ -85,19 +80,16 @@ public final class GuiItemRenderState implements ScreenArea {
         return this.y;
     }
 
-    @Nullable
-    public ScreenRectangle scissorArea() {
+    public @Nullable ScreenRectangle scissorArea() {
         return this.scissorArea;
     }
 
-    @Nullable
-    public ScreenRectangle oversizedItemBounds() {
+    public @Nullable ScreenRectangle oversizedItemBounds() {
         return this.oversizedItemBounds;
     }
 
-    @Nullable
     @Override
-    public ScreenRectangle bounds() {
+    public @Nullable ScreenRectangle bounds() {
         return this.bounds;
     }
 }

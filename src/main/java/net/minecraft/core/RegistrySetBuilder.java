@@ -14,13 +14,13 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class RegistrySetBuilder {
     private final List<RegistrySetBuilder.RegistryStub<?>> entries = new ArrayList<>();
@@ -182,7 +182,7 @@ public class RegistrySetBuilder {
         registryLookup.listElements().forEach(reference -> {
             ResourceKey<T> resourceKeyx = reference.key();
             RegistrySetBuilder.LazyHolder<T> lazyHolder = new RegistrySetBuilder.LazyHolder<>(holderOwner, resourceKeyx);
-            lazyHolder.supplier = () -> cloner.clone((T)reference.value(), provider, mutableObject.getValue());
+            lazyHolder.supplier = () -> cloner.clone((T)reference.value(), provider, mutableObject.get());
             map.put(resourceKeyx, lazyHolder);
         });
         HolderLookup.RegistryLookup<T> registryLookup2 = provider2.lookupOrThrow(resourceKey);
@@ -190,7 +190,7 @@ public class RegistrySetBuilder {
             ResourceKey<T> resourceKeyx = reference.key();
             map.computeIfAbsent(resourceKeyx, resourceKey2 -> {
                 RegistrySetBuilder.LazyHolder<T> lazyHolder = new RegistrySetBuilder.LazyHolder<>(holderOwner, resourceKeyx);
-                lazyHolder.supplier = () -> cloner.clone((T)reference.value(), provider2, mutableObject.getValue());
+                lazyHolder.supplier = () -> cloner.clone((T)reference.value(), provider2, mutableObject.get());
                 return lazyHolder;
             });
         });
@@ -327,8 +327,7 @@ public class RegistrySetBuilder {
     }
 
     static class LazyHolder<T> extends Holder.Reference<T> {
-        @Nullable
-        Supplier<T> supplier;
+        @Nullable Supplier<T> supplier;
 
         protected LazyHolder(HolderOwner<T> holderOwner, @Nullable ResourceKey<T> resourceKey) {
             super(Holder.Reference.Type.STAND_ALONE, holderOwner, resourceKey, null);

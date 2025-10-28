@@ -3,7 +3,6 @@ package net.minecraft.server.packs.repository;
 import com.google.common.annotations.VisibleForTesting;
 import java.nio.file.Path;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -20,6 +19,7 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.validation.DirectoryValidator;
+import org.jspecify.annotations.Nullable;
 
 public class ServerPacksSource extends BuiltInPackSource {
     private static final PackMetadataSection VERSION_METADATA_SECTION = new PackMetadataSection(
@@ -59,15 +59,13 @@ public class ServerPacksSource extends BuiltInPackSource {
         return Component.literal(string);
     }
 
-    @Nullable
     @Override
-    protected Pack createVanillaPack(PackResources packResources) {
+    protected @Nullable Pack createVanillaPack(PackResources packResources) {
         return Pack.readMetaAndCreate(VANILLA_PACK_INFO, fixedResources(packResources), PackType.SERVER_DATA, VANILLA_SELECTION_CONFIG);
     }
 
-    @Nullable
     @Override
-    protected Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component) {
+    protected @Nullable Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component) {
         return Pack.readMetaAndCreate(createBuiltInPackLocation(string, component), resourcesSupplier, PackType.SERVER_DATA, FEATURE_SELECTION_CONFIG);
     }
 

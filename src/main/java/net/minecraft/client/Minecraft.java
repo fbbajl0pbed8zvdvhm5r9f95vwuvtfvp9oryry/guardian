@@ -58,7 +58,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -253,6 +252,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.apache.commons.io.FileUtils;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import org.slf4j.Logger;
 
@@ -271,7 +271,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public static final String UPDATE_DRIVERS_ADVICE = "Please make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).";
     private final long canary = Double.doubleToLongBits(Math.PI);
     private final Path resourcePackDirectory;
-    private final CompletableFuture<ProfileResult> profileFuture;
+    private final CompletableFuture<@Nullable ProfileResult> profileFuture;
     private final TextureManager textureManager;
     private final ShaderManager shaderManager;
     private final DataFixer fixerUpper;
@@ -313,8 +313,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final LanguageManager languageManager;
     private final BlockColors blockColors;
     private final RenderTarget mainRenderTarget;
-    @Nullable
-    private final TracyFrameCapture tracyFrameCapture;
+    private final @Nullable TracyFrameCapture tracyFrameCapture;
     private final SoundManager soundManager;
     private final MusicManager musicManager;
     private final FontManager fontManager;
@@ -339,23 +338,15 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final QuickPlayLog quickPlayLog;
     private final Services services;
     private final PlayerSkinRenderCache playerSkinRenderCache;
-    @Nullable
-    public MultiPlayerGameMode gameMode;
-    @Nullable
-    public ClientLevel level;
-    @Nullable
-    public LocalPlayer player;
-    @Nullable
-    private IntegratedServer singleplayerServer;
-    @Nullable
-    private Connection pendingConnection;
+    public @Nullable MultiPlayerGameMode gameMode;
+    public @Nullable ClientLevel level;
+    public @Nullable LocalPlayer player;
+    private @Nullable IntegratedServer singleplayerServer;
+    private @Nullable Connection pendingConnection;
     private boolean isLocalServer;
-    @Nullable
-    private Entity cameraEntity;
-    @Nullable
-    public Entity crosshairPickEntity;
-    @Nullable
-    public HitResult hitResult;
+    private @Nullable Entity cameraEntity;
+    public @Nullable Entity crosshairPickEntity;
+    public @Nullable HitResult hitResult;
     private int rightClickDelay;
     protected int missTime;
     private volatile boolean pause;
@@ -363,33 +354,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private long lastTime;
     private int frames;
     public boolean noRender;
-    @Nullable
-    public Screen screen;
-    @Nullable
-    private Overlay overlay;
+    public @Nullable Screen screen;
+    private @Nullable Overlay overlay;
     private boolean clientLevelTeardownInProgress;
     Thread gameThread;
     private volatile boolean running;
-    @Nullable
-    private Supplier<CrashReport> delayedCrash;
+    private @Nullable Supplier<CrashReport> delayedCrash;
     private static int fps;
     private long frameTimeNs;
     private final FramerateLimitTracker framerateLimitTracker;
     public boolean wireframe;
     public boolean smartCull = true;
     private boolean windowActive;
-    @Nullable
-    private CompletableFuture<Void> pendingReload;
-    @Nullable
-    private TutorialToast socialInteractionsToast;
+    private @Nullable CompletableFuture<Void> pendingReload;
+    private @Nullable TutorialToast socialInteractionsToast;
     private int fpsPieRenderTicks;
     private final ContinuousProfiler fpsPieProfiler;
     private MetricsRecorder metricsRecorder = InactiveMetricsRecorder.INSTANCE;
     private final ResourceLoadStateTracker reloadStateTracker = new ResourceLoadStateTracker();
     private long savedCpuDuration;
     private double gpuUtilization;
-    @Nullable
-    private TimerQuery.FrameProfile currentFrameProfile;
+    private TimerQuery.@Nullable FrameProfile currentFrameProfile;
     private final GameNarrator narrator;
     private final ChatListener chatListener;
     private ReportingContext reportingContext;
@@ -717,14 +702,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return InputConstants.isKeyDown(window, 342) || InputConstants.isKeyDown(window, 346);
     }
 
-    private void onResourceLoadFinished(@Nullable Minecraft.GameLoadCookie gameLoadCookie) {
+    private void onResourceLoadFinished(Minecraft.@Nullable GameLoadCookie gameLoadCookie) {
         if (!this.gameLoadFinished) {
             this.gameLoadFinished = true;
             this.onGameLoadFinished(gameLoadCookie);
         }
     }
 
-    private void onGameLoadFinished(@Nullable Minecraft.GameLoadCookie gameLoadCookie) {
+    private void onGameLoadFinished(Minecraft.@Nullable GameLoadCookie gameLoadCookie) {
         Runnable runnable = this.buildInitialScreens(gameLoadCookie);
         GameLoadTimesEvent.INSTANCE.endStep(TelemetryProperty.LOAD_TIME_LOADING_OVERLAY_MS);
         GameLoadTimesEvent.INSTANCE.endStep(TelemetryProperty.LOAD_TIME_TOTAL_TIME_MS);
@@ -738,7 +723,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.gameLoadFinished;
     }
 
-    private Runnable buildInitialScreens(@Nullable Minecraft.GameLoadCookie gameLoadCookie) {
+    private Runnable buildInitialScreens(Minecraft.@Nullable GameLoadCookie gameLoadCookie) {
         List<Function<Runnable, Screen>> list = new ArrayList<>();
         boolean bl = this.addInitialScreens(list);
         Runnable runnable = () -> {
@@ -843,7 +828,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return ModCheck.identify("vanilla", ClientBrandRetriever::getClientModName, "Client", Minecraft.class);
     }
 
-    private void rollbackResourcePacks(Throwable throwable, @Nullable Minecraft.GameLoadCookie gameLoadCookie) {
+    private void rollbackResourcePacks(Throwable throwable, Minecraft.@Nullable GameLoadCookie gameLoadCookie) {
         if (this.resourcePackRepository.getSelectedIds().size() > 1) {
             this.clearResourcePacksOnError(throwable, null, gameLoadCookie);
         } else {
@@ -851,7 +836,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    public void clearResourcePacksOnError(Throwable throwable, @Nullable Component component, @Nullable Minecraft.GameLoadCookie gameLoadCookie) {
+    public void clearResourcePacksOnError(Throwable throwable, @Nullable Component component, Minecraft.@Nullable GameLoadCookie gameLoadCookie) {
         LOGGER.info("Caught error loading resourcepacks, removing all selected resourcepacks", throwable);
         this.reloadStateTracker.startRecovery(throwable);
         this.downloadedPackSource.onRecovery();
@@ -1014,7 +999,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.reloadResourcePacks(false, null);
     }
 
-    private CompletableFuture<Void> reloadResourcePacks(boolean bl, @Nullable Minecraft.GameLoadCookie gameLoadCookie) {
+    private CompletableFuture<Void> reloadResourcePacks(boolean bl, Minecraft.@Nullable GameLoadCookie gameLoadCookie) {
         if (this.pendingReload != null) {
             return this.pendingReload;
         }
@@ -1268,6 +1253,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             profilerFiller.popPush("tick");
             if (i > 0) {
                 this.perTickGizmos.drainGizmos();
+                if (this.isLevelRunningNormally()) {
+                    profilerFiller.push("textures");
+                    this.textureManager.tick();
+                    profilerFiller.pop();
+                }
             }
 
             for (int j = 0; j < Math.min(10, i); j++) {
@@ -1762,11 +1752,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.gameMode.tick();
         }
 
-        profilerFiller.popPush("textures");
-        if (this.isLevelRunningNormally()) {
-            this.textureManager.tick();
-        }
-
+        profilerFiller.popPush("screen");
         if (this.screen != null || this.player == null) {
             if (this.screen instanceof InBedChatScreen inBedChatScreen && !this.player.isSleeping()) {
                 inBedChatScreen.onPlayerWokeUp();
@@ -2245,8 +2231,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.userProperties().flag(UserFlag.REALMS_ALLOWED) && this.multiplayerBan() == null;
     }
 
-    @Nullable
-    public BanDetails multiplayerBan() {
+    public @Nullable BanDetails multiplayerBan() {
         return this.userProperties().bannedScopes().get("MULTIPLAYER");
     }
 
@@ -2279,8 +2264,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.player != null && this.gameMode != null;
     }
 
-    @Nullable
-    public ClientPacketListener getConnection() {
+    public @Nullable ClientPacketListener getConnection() {
         return this.player == null ? null : this.player.connection;
     }
 
@@ -2417,8 +2401,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    @Nullable
-    public ServerData getCurrentServer() {
+    public @Nullable ServerData getCurrentServer() {
         return Optionull.map(this.getConnection(), ClientPacketListener::getServerData);
     }
 
@@ -2430,8 +2413,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.isLocalServer && this.singleplayerServer != null;
     }
 
-    @Nullable
-    public IntegratedServer getSingleplayerServer() {
+    public @Nullable IntegratedServer getSingleplayerServer() {
         return this.singleplayerServer;
     }
 
@@ -2501,8 +2483,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.soundManager;
     }
 
-    @Nullable
-    public Music getSituationalMusic() {
+    public @Nullable Music getSituationalMusic() {
         Music music = Optionull.map(this.screen, Screen::getBackgroundMusic);
         if (music != null) {
             return music;
@@ -2541,8 +2522,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.skinManager;
     }
 
-    @Nullable
-    public Entity getCameraEntity() {
+    public @Nullable Entity getCameraEntity() {
         return this.cameraEntity;
     }
 
@@ -2693,6 +2673,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                 this.player.yRotO = this.player.getYRot();
                 this.player.xRotO = this.player.getXRot();
+                this.gameRenderer.updateCamera(DeltaTracker.ONE);
                 this.gameRenderer.renderLevel(DeltaTracker.ONE);
 
                 try {
@@ -2727,8 +2708,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.splashManager;
     }
 
-    @Nullable
-    public Overlay getOverlay() {
+    public @Nullable Overlay getOverlay() {
         return this.overlay;
     }
 
@@ -2828,8 +2808,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return (this.screen == null || this.screen.canInterruptWithAnotherScreen()) && !this.clientLevelTeardownInProgress;
     }
 
-    @Nullable
-    public static String getLauncherBrand() {
+    public static @Nullable String getLauncherBrand() {
         return System.getProperty("minecraft.launcher.brand");
     }
 

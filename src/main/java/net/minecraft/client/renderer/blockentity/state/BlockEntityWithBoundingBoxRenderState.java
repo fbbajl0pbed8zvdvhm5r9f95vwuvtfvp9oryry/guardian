@@ -1,19 +1,17 @@
 package net.minecraft.client.renderer.blockentity.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.level.block.entity.BoundingBoxRenderable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityWithBoundingBoxRenderState extends BlockEntityRenderState {
     public boolean isVisible;
     public BoundingBoxRenderable.Mode mode;
     public BoundingBoxRenderable.RenderableBox box;
-    @Nullable
-    public BlockEntityWithBoundingBoxRenderState.InvisibleBlockType[] invisibleBlocks;
-    @Nullable
-    public boolean[] structureVoids;
+    public BlockEntityWithBoundingBoxRenderState.@Nullable InvisibleBlockType @Nullable [] invisibleBlocks;
+    public boolean @Nullable [] structureVoids;
 
     @Environment(EnvType.CLIENT)
     public enum InvisibleBlockType {

@@ -8,9 +8,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -51,7 +51,7 @@ public class SmallFireball extends Fireball {
         super.onHitBlock(blockHitResult);
         if (this.level() instanceof ServerLevel serverLevel) {
             Entity entity = this.getOwner();
-            if (!(entity instanceof Mob) || serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            if (!(entity instanceof Mob) || serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
                 BlockPos blockPos = blockHitResult.getBlockPos().relative(blockHitResult.getDirection());
                 if (this.level().isEmptyBlock(blockPos)) {
                     this.level().setBlockAndUpdate(blockPos, BaseFireBlock.getState(this.level(), blockPos));

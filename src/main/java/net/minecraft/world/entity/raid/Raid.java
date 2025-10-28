@@ -15,7 +15,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -59,6 +58,7 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Raid {
     public static final SpawnPlacementType RAVAGER_SPAWN_PLACEMENT_TYPE = SpawnPlacements.getPlacementType(EntityType.RAVAGER);
@@ -628,13 +628,11 @@ public class Raid {
         return itemStack;
     }
 
-    @Nullable
-    public Raider getLeader(int i) {
+    public @Nullable Raider getLeader(int i) {
         return this.groupToLeaderMap.get(i);
     }
 
-    @Nullable
-    private BlockPos findRandomSpawnPos(ServerLevel serverLevel, int i) {
+    private @Nullable BlockPos findRandomSpawnPos(ServerLevel serverLevel, int i) {
         int j = this.raidCooldownTicks / 20;
         float f = 0.22F * j - 0.24F;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();

@@ -3,9 +3,9 @@ package net.minecraft.world.entity.ai.attributes;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 public class AttributeSupplier {
     private final Map<Holder<Attribute>, AttributeInstance> instances;
@@ -40,8 +40,7 @@ public class AttributeSupplier {
         }
     }
 
-    @Nullable
-    public AttributeInstance createInstance(Consumer<AttributeInstance> consumer, Holder<Attribute> holder) {
+    public @Nullable AttributeInstance createInstance(Consumer<AttributeInstance> consumer, Holder<Attribute> holder) {
         AttributeInstance attributeInstance = this.instances.get(holder);
         if (attributeInstance == null) {
             return null;

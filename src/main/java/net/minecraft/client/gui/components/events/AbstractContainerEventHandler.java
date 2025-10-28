@@ -1,13 +1,12 @@
 package net.minecraft.client.gui.components.events;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractContainerEventHandler implements ContainerEventHandler {
-    @Nullable
-    private GuiEventListener focused;
+    private @Nullable GuiEventListener focused;
     private boolean isDragging;
 
     @Override
@@ -20,9 +19,8 @@ public abstract class AbstractContainerEventHandler implements ContainerEventHan
         this.isDragging = bl;
     }
 
-    @Nullable
     @Override
-    public GuiEventListener getFocused() {
+    public @Nullable GuiEventListener getFocused() {
         return this.focused;
     }
 

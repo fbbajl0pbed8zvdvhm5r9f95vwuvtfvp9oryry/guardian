@@ -1,14 +1,14 @@
 package net.minecraft.network.protocol.cookie;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.network.protocol.common.ClientboundStoreCookiePacket;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
-public record ServerboundCookieResponsePacket(ResourceLocation key, @Nullable byte[] payload) implements Packet<ServerCookiePacketListener> {
+public record ServerboundCookieResponsePacket(ResourceLocation key, byte @Nullable [] payload) implements Packet<ServerCookiePacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ServerboundCookieResponsePacket> STREAM_CODEC = Packet.codec(
         ServerboundCookieResponsePacket::write, ServerboundCookieResponsePacket::new
     );

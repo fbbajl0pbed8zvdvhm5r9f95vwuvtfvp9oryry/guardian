@@ -3,7 +3,6 @@ package net.minecraft.client.gui.components;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -15,6 +14,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PopupScreen extends Screen {
@@ -26,12 +26,10 @@ public class PopupScreen extends Screen {
     private static final int IMAGE_SIZE_Y = 64;
     private static final int POPUP_DEFAULT_WIDTH = 250;
     private final Screen backgroundScreen;
-    @Nullable
-    private final ResourceLocation image;
+    private final @Nullable ResourceLocation image;
     private final Component message;
     private final List<PopupScreen.ButtonOption> buttons;
-    @Nullable
-    private final Runnable onClose;
+    private final @Nullable Runnable onClose;
     private final int contentWidth;
     private final LinearLayout layout = LinearLayout.vertical();
 
@@ -134,11 +132,9 @@ public class PopupScreen extends Screen {
         private final Component title;
         private Component message = CommonComponents.EMPTY;
         private int width = 250;
-        @Nullable
-        private ResourceLocation image;
+        private @Nullable ResourceLocation image;
         private final List<PopupScreen.ButtonOption> buttons = new ArrayList<>();
-        @Nullable
-        private Runnable onClose = null;
+        private @Nullable Runnable onClose = null;
 
         public Builder(Screen screen, Component component) {
             this.backgroundScreen = screen;

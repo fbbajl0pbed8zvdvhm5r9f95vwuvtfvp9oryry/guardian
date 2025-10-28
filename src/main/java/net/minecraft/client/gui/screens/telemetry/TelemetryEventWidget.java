@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.DoubleConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -22,6 +21,7 @@ import net.minecraft.client.telemetry.TelemetryEventType;
 import net.minecraft.client.telemetry.TelemetryProperty;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TelemetryEventWidget extends AbstractTextAreaWidget {
@@ -32,8 +32,7 @@ public class TelemetryEventWidget extends AbstractTextAreaWidget {
     private static final Component PROPERTY_TITLE = Component.translatable("telemetry_info.property_title").withStyle(ChatFormatting.UNDERLINE);
     private final Font font;
     private TelemetryEventWidget.Content content;
-    @Nullable
-    private DoubleConsumer onScrolledListener;
+    private @Nullable DoubleConsumer onScrolledListener;
 
     public TelemetryEventWidget(int i, int j, int k, int l, Font font) {
         super(i, j, k, l, Component.empty());

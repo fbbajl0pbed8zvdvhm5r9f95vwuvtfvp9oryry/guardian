@@ -14,9 +14,10 @@ import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
+import org.jspecify.annotations.Nullable;
 
 public class ItemSpawnEggFix extends DataFix {
-    private static final String[] ID_TO_ENTITY = DataFixUtils.make(new String[256], strings -> {
+    private static final @Nullable String[] ID_TO_ENTITY = DataFixUtils.make(new String[256], strings -> {
         strings[1] = "Item";
         strings[2] = "XPOrb";
         strings[7] = "ThrownEgg";

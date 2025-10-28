@@ -3,7 +3,6 @@ package net.minecraft.server.level;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -17,13 +16,14 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CollisionGetter;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class PlayerSpawnFinder {
     private static final EntityDimensions PLAYER_DIMENSIONS = EntityType.PLAYER.getDimensions();
@@ -49,7 +49,7 @@ public class PlayerSpawnFinder {
 
     public static CompletableFuture<Vec3> findSpawn(ServerLevel serverLevel, BlockPos blockPos) {
         if (serverLevel.dimensionType().hasSkyLight() && serverLevel.getServer().getWorldData().getGameType() != GameType.ADVENTURE) {
-            int i = Math.max(0, serverLevel.getGameRules().getInt(GameRules.RULE_SPAWN_RADIUS));
+            int i = Math.max(0, serverLevel.getGameRules().get(GameRules.RESPAWN_RADIUS));
             int j = Mth.floor(serverLevel.getWorldBorder().getDistanceToBorder(blockPos.getX(), blockPos.getZ()));
             if (j < i) {
                 i = j;
@@ -142,8 +142,7 @@ public class PlayerSpawnFinder {
         }
     }
 
-    @Nullable
-    protected static BlockPos getOverworldRespawnPos(ServerLevel serverLevel, int i, int j) {
+    protected static @Nullable BlockPos getOverworldRespawnPos(ServerLevel serverLevel, int i, int j) {
         boolean bl = serverLevel.dimensionType().hasCeiling();
         LevelChunk levelChunk = serverLevel.getChunk(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(j));
         int k = bl
@@ -175,8 +174,7 @@ public class PlayerSpawnFinder {
         return null;
     }
 
-    @Nullable
-    public static BlockPos getSpawnPosInChunk(ServerLevel serverLevel, ChunkPos chunkPos) {
+    public static @Nullable BlockPos getSpawnPosInChunk(ServerLevel serverLevel, ChunkPos chunkPos) {
         if (SharedConstants.debugVoidTerrain(chunkPos)) {
             return null;
         }

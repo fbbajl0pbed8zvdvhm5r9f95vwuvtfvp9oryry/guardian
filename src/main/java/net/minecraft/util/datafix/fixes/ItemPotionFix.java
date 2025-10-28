@@ -13,10 +13,11 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
+import org.jspecify.annotations.Nullable;
 
 public class ItemPotionFix extends DataFix {
     private static final int SPLASH = 16384;
-    private static final String[] POTIONS = DataFixUtils.make(new String[128], strings -> {
+    private static final @Nullable String[] POTIONS = DataFixUtils.make(new String[128], strings -> {
         strings[0] = "minecraft:water";
         strings[1] = "minecraft:regeneration";
         strings[2] = "minecraft:swiftness";

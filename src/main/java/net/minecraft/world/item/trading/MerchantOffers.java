@@ -5,11 +5,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 public class MerchantOffers extends ArrayList<MerchantOffer> {
     public static final Codec<MerchantOffers> CODEC = MerchantOffer.CODEC
@@ -31,8 +31,7 @@ public class MerchantOffers extends ArrayList<MerchantOffer> {
         super(collection);
     }
 
-    @Nullable
-    public MerchantOffer getRecipeFor(ItemStack itemStack, ItemStack itemStack2, int i) {
+    public @Nullable MerchantOffer getRecipeFor(ItemStack itemStack, ItemStack itemStack2, int i) {
         if (i > 0 && i < this.size()) {
             MerchantOffer merchantOffer = this.get(i);
             return merchantOffer.satisfiedBy(itemStack, itemStack2) ? merchantOffer : null;

@@ -3,17 +3,18 @@ package net.minecraft.world.level.levelgen.feature.treedecorators;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.VegetationFeatures;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HangingMossBlock;
-import org.apache.commons.lang3.mutable.Mutable;
-import org.apache.commons.lang3.mutable.MutableObject;
 
 public class PaleMossDecorator extends TreeDecorator {
     public static final MapCodec<PaleMossDecorator> CODEC = RecordCodecBuilder.mapCodec(
@@ -45,13 +46,7 @@ public class PaleMossDecorator extends TreeDecorator {
         WorldGenLevel worldGenLevel = (WorldGenLevel)context.level();
         List<BlockPos> list = Util.shuffledCopy(context.logs(), randomSource);
         if (!list.isEmpty()) {
-            Mutable<BlockPos> mutable = new MutableObject<>(list.getFirst());
-            list.forEach(blockPosx -> {
-                if (blockPosx.getY() < mutable.getValue().getY()) {
-                    mutable.setValue(blockPosx);
-                }
-            });
-            BlockPos blockPos = mutable.getValue();
+            BlockPos blockPos = Collections.min(list, Comparator.comparingInt(Vec3i::getY));
             if (randomSource.nextFloat() < this.groundProbability) {
                 worldGenLevel.registryAccess()
                     .lookup(Registries.CONFIGURED_FEATURE)

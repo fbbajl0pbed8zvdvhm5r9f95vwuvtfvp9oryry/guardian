@@ -2,9 +2,9 @@ package com.mojang.realmsclient.dto;
 
 import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RegionSelectionPreferenceDto implements ReflectionBasedSerialization {
@@ -14,8 +14,7 @@ public class RegionSelectionPreferenceDto implements ReflectionBasedSerializatio
     public final RegionSelectionPreference regionSelectionPreference;
     @SerializedName("preferredRegion")
     @JsonAdapter(RealmsRegion.RealmsRegionJsonAdapter.class)
-    @Nullable
-    public RealmsRegion preferredRegion;
+    public @Nullable RealmsRegion preferredRegion;
 
     public RegionSelectionPreferenceDto(RegionSelectionPreference regionSelectionPreference, @Nullable RealmsRegion realmsRegion) {
         this.regionSelectionPreference = regionSelectionPreference;

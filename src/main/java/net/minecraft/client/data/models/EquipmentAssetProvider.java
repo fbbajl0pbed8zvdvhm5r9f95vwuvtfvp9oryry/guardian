@@ -81,6 +81,7 @@ public class EquipmentAssetProvider implements DataProvider {
                 .addLayers(EquipmentClientInfo.LayerType.PIG_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.STRIDER_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.CAMEL_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.CAMEL_HUSK_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.HORSE_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.DONKEY_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.MULE_SADDLE, layer)

@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -22,6 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public final class ProjectileUtil {
     public static final float DEFAULT_ENTITY_HIT_RESULT_MARGIN = 0.3F;
@@ -37,7 +37,8 @@ public final class ProjectileUtil {
         Vec3 vec3 = livingEntity.getHeadLookAngle();
         Vec3 vec32 = livingEntity.getEyePosition();
         Vec3 vec33 = vec32.add(vec3.scale(f));
-        Vec3 vec34 = vec32.add(vec3.scale(g));
+        double d = livingEntity.getKnownMovement().dot(vec3);
+        Vec3 vec34 = vec32.add(vec3.scale(g + Math.max(0.0, d)));
         return getHitEntitiesAlong(livingEntity, vec32, vec33, predicate, vec34, h, ClipContext.Block.COLLIDER)
             .map(blockHitResult -> List.of(), collection -> collection);
     }
@@ -84,12 +85,11 @@ public final class ProjectileUtil {
         }
 
         AABB aABB = AABB.ofSize(vec32, f, f, f).expandTowards(vec33.subtract(vec32)).inflate(1.0);
-        Collection<EntityHitResult> collection = getManyEntityHitResult(level, entity, vec32, vec33, aABB, predicate, f);
+        Collection<EntityHitResult> collection = getManyEntityHitResult(level, entity, vec32, vec33, aABB, predicate, f, true);
         return !collection.isEmpty() ? Either.right(collection) : Either.left(blockHitResult);
     }
 
-    @Nullable
-    public static EntityHitResult getEntityHitResult(Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, double d) {
+    public static @Nullable EntityHitResult getEntityHitResult(Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, double d) {
         Level level = entity.level();
         double e = d;
         Entity entity2 = null;
@@ -125,8 +125,9 @@ public final class ProjectileUtil {
         return entity2 == null ? null : new EntityHitResult(entity2, vec33);
     }
 
-    @Nullable
-    public static EntityHitResult getEntityHitResult(Level level, Projectile projectile, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate) {
+    public static @Nullable EntityHitResult getEntityHitResult(
+        Level level, Projectile projectile, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate
+    ) {
         return getEntityHitResult(level, projectile, vec3, vec32, aABB, predicate, computeMargin(projectile));
     }
 
@@ -134,8 +135,9 @@ public final class ProjectileUtil {
         return Math.max(0.0F, Math.min(0.3F, (entity.tickCount - 2) / 20.0F));
     }
 
-    @Nullable
-    public static EntityHitResult getEntityHitResult(Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f) {
+    public static @Nullable EntityHitResult getEntityHitResult(
+        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f
+    ) {
         double d = Double.MAX_VALUE;
         Optional<Vec3> optional = Optional.empty();
         Entity entity2 = null;
@@ -156,18 +158,20 @@ public final class ProjectileUtil {
         return entity2 == null ? null : new EntityHitResult(entity2, optional.get());
     }
 
-    public static Collection<EntityHitResult> getManyEntityHitResult(Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate) {
-        return getManyEntityHitResult(level, entity, vec3, vec32, aABB, predicate, computeMargin(entity));
+    public static Collection<EntityHitResult> getManyEntityHitResult(
+        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, boolean bl
+    ) {
+        return getManyEntityHitResult(level, entity, vec3, vec32, aABB, predicate, computeMargin(entity), bl);
     }
 
     public static Collection<EntityHitResult> getManyEntityHitResult(
-        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f
+        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f, boolean bl
     ) {
         List<EntityHitResult> list = new ArrayList<>();
 
         for (Entity entity2 : level.getEntities(entity, aABB, predicate)) {
             AABB aABB2 = entity2.getBoundingBox().inflate(f);
-            if (aABB2.contains(vec3)) {
+            if (bl && aABB2.contains(vec3)) {
                 list.add(new EntityHitResult(entity2, vec3));
             } else {
                 Optional<Vec3> optional = aABB2.clip(vec3, vec32);

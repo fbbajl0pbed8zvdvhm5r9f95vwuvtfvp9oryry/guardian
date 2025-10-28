@@ -37,6 +37,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkHeightAndBiomeFix extends DataFix {
     public static final String DATAFIXER_CONTEXT_TAG = "__context";
@@ -180,7 +181,7 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                             dynamicx = this.predictChunkStatusBeforeSurface(dynamicx, set);
                         }
 
-                        return updateChunkTag(dynamicx, bl, mutableBoolean.booleanValue(), "minecraft:noise".equals(string2), mutableObject.getValue());
+                        return updateChunkTag(dynamicx, bl, mutableBoolean.booleanValue(), "minecraft:noise".equals(string2), mutableObject.get());
                     });
                 }
             )
@@ -249,7 +250,7 @@ public class ChunkHeightAndBiomeFix extends DataFix {
     }
 
     private static Dynamic<?> updateChunkTag(
-        Dynamic<?> dynamic, boolean bl, boolean bl2, boolean bl3, Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier
+        Dynamic<?> dynamic, boolean bl, boolean bl2, boolean bl3, Supplier<ChunkProtoTickListFix.@Nullable PoorMansPalettedContainer> supplier
     ) {
         dynamic = dynamic.remove("Biomes");
         if (!bl) {

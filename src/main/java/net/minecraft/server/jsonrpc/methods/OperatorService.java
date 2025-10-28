@@ -75,7 +75,7 @@ public class OperatorService {
                     )
             )
             .toList();
-        Set<OperatorService.Op> set = Util.sequence(list2).join().stream().filter(Optional::isPresent).map(Optional::get).collect(Collectors.toSet());
+        Set<OperatorService.Op> set = Util.sequence(list2).join().stream().flatMap(Optional::stream).collect(Collectors.toSet());
         Set<OperatorService.Op> set2 = minecraftApi.operatorListService()
             .getEntries()
             .stream()

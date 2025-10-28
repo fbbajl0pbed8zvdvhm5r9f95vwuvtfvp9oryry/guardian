@@ -62,7 +62,7 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.detail, this.width / 2, 80, -1);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 80, -1);
         ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
         this.splitDetail.visitLines(TextAlignment.CENTER, this.width / 2, 100, 9, activeTextCollector);
     }

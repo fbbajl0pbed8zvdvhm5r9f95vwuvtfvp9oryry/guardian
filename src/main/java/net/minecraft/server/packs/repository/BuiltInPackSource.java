@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -18,6 +17,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
 import net.minecraft.world.level.validation.DirectoryValidator;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class BuiltInPackSource implements RepositorySource {
@@ -49,8 +49,7 @@ public abstract class BuiltInPackSource implements RepositorySource {
         this.listBundledPacks(consumer);
     }
 
-    @Nullable
-    protected abstract Pack createVanillaPack(PackResources packResources);
+    protected abstract @Nullable Pack createVanillaPack(PackResources packResources);
 
     protected abstract Component getPackTitle(String string);
 
@@ -73,7 +72,7 @@ public abstract class BuiltInPackSource implements RepositorySource {
         this.vanillaPack.listRawPaths(this.packType, this.packDir, path -> this.discoverPacksInPath(path, biConsumer));
     }
 
-    protected void discoverPacksInPath(@Nullable Path path, BiConsumer<String, Function<String, Pack>> biConsumer) {
+    protected void discoverPacksInPath(@Nullable Path path, BiConsumer<String, Function<String, @Nullable Pack>> biConsumer) {
         if (path != null && Files.isDirectory(path)) {
             try {
                 FolderRepositorySource.discoverPacks(
@@ -93,8 +92,7 @@ public abstract class BuiltInPackSource implements RepositorySource {
         return StringUtils.removeEnd(path.getFileName().toString(), ".zip");
     }
 
-    @Nullable
-    protected abstract Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component);
+    protected abstract @Nullable Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component);
 
     protected static Pack.ResourcesSupplier fixedResources(final PackResources packResources) {
         return new Pack.ResourcesSupplier() {

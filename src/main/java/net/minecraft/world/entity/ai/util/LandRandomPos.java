@@ -1,19 +1,17 @@
 package net.minecraft.world.entity.ai.util;
 
 import java.util.function.ToDoubleFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class LandRandomPos {
-    @Nullable
-    public static Vec3 getPos(PathfinderMob pathfinderMob, int i, int j) {
+    public static @Nullable Vec3 getPos(PathfinderMob pathfinderMob, int i, int j) {
         return getPos(pathfinderMob, i, j, pathfinderMob::getWalkTargetValue);
     }
 
-    @Nullable
-    public static Vec3 getPos(PathfinderMob pathfinderMob, int i, int j, ToDoubleFunction<BlockPos> toDoubleFunction) {
+    public static @Nullable Vec3 getPos(PathfinderMob pathfinderMob, int i, int j, ToDoubleFunction<BlockPos> toDoubleFunction) {
         boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
         return RandomPos.generateRandomPos(() -> {
             BlockPos blockPos = RandomPos.generateRandomDirection(pathfinderMob.getRandom(), i, j);
@@ -22,27 +20,23 @@ public class LandRandomPos {
         }, toDoubleFunction);
     }
 
-    @Nullable
-    public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
+    public static @Nullable Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
         Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
         boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
         return getPosInDirection(pathfinderMob, 0.0, i, j, vec32, bl);
     }
 
-    @Nullable
-    public static Vec3 getPosAway(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
+    public static @Nullable Vec3 getPosAway(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
         return getPosAway(pathfinderMob, 0.0, i, j, vec3);
     }
 
-    @Nullable
-    public static Vec3 getPosAway(PathfinderMob pathfinderMob, double d, double e, int i, Vec3 vec3) {
+    public static @Nullable Vec3 getPosAway(PathfinderMob pathfinderMob, double d, double e, int i, Vec3 vec3) {
         Vec3 vec32 = pathfinderMob.position().subtract(vec3);
         boolean bl = GoalUtils.mobRestricted(pathfinderMob, e);
         return getPosInDirection(pathfinderMob, d, e, i, vec32, bl);
     }
 
-    @Nullable
-    private static Vec3 getPosInDirection(PathfinderMob pathfinderMob, double d, double e, int i, Vec3 vec3, boolean bl) {
+    private static @Nullable Vec3 getPosInDirection(PathfinderMob pathfinderMob, double d, double e, int i, Vec3 vec3, boolean bl) {
         return RandomPos.generateRandomPos(pathfinderMob, () -> {
             BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), d, e, i, 0, vec3.x, vec3.z, (float) (Math.PI / 2));
             if (blockPos == null) {
@@ -54,14 +48,12 @@ public class LandRandomPos {
         });
     }
 
-    @Nullable
-    public static BlockPos movePosUpOutOfSolid(PathfinderMob pathfinderMob, BlockPos blockPos) {
+    public static @Nullable BlockPos movePosUpOutOfSolid(PathfinderMob pathfinderMob, BlockPos blockPos) {
         blockPos = RandomPos.moveUpOutOfSolid(blockPos, pathfinderMob.level().getMaxY(), blockPosx -> GoalUtils.isSolid(pathfinderMob, blockPosx));
         return !GoalUtils.isWater(pathfinderMob, blockPos) && !GoalUtils.hasMalus(pathfinderMob, blockPos) ? blockPos : null;
     }
 
-    @Nullable
-    public static BlockPos generateRandomPosTowardDirection(PathfinderMob pathfinderMob, double d, boolean bl, BlockPos blockPos) {
+    public static @Nullable BlockPos generateRandomPosTowardDirection(PathfinderMob pathfinderMob, double d, boolean bl, BlockPos blockPos) {
         BlockPos blockPos2 = RandomPos.generateRandomPosTowardDirection(pathfinderMob, d, pathfinderMob.getRandom(), blockPos);
         return !GoalUtils.isOutsideLimits(blockPos2, pathfinderMob)
                 && !GoalUtils.isRestricted(bl, pathfinderMob, blockPos2)

@@ -1,16 +1,15 @@
 package net.minecraft.client.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.FocusableTextWidget;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GenericMessageScreen extends Screen {
-    @Nullable
-    private FocusableTextWidget textWidget;
+    private @Nullable FocusableTextWidget textWidget;
 
     public GenericMessageScreen(Component component) {
         super(component);

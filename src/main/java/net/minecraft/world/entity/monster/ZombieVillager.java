@@ -3,7 +3,6 @@ package net.minecraft.world.entity.monster;
 import com.google.common.annotations.VisibleForTesting;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -48,6 +47,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final EntityDataAccessor<Boolean> DATA_CONVERTING_ID = SynchedEntityData.defineId(ZombieVillager.class, EntityDataSerializers.BOOLEAN);
@@ -61,12 +61,9 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final int NOT_CONVERTING = -1;
     private static final int DEFAULT_XP = 0;
     private int villagerConversionTime;
-    @Nullable
-    private UUID conversionStarter;
-    @Nullable
-    private GossipContainer gossips;
-    @Nullable
-    private MerchantOffers tradeOffers;
+    private @Nullable UUID conversionStarter;
+    private @Nullable GossipContainer gossips;
+    private @Nullable MerchantOffers tradeOffers;
     private int villagerXp = 0;
 
     public ZombieVillager(EntityType<? extends ZombieVillager> entityType, Level level) {
@@ -206,7 +203,9 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
                     serverLevel, itemStack -> !EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)
                 )) {
                     SlotAccess slotAccess = villager.getSlot(equipmentSlot.getIndex() + 300);
-                    slotAccess.set(this.getItemBySlot(equipmentSlot));
+                    if (slotAccess != null) {
+                        slotAccess.set(this.getItemBySlot(equipmentSlot));
+                    }
                 }
 
                 villager.setVillagerData(this.getVillagerData());
@@ -325,9 +324,8 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         this.villagerXp = i;
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.VILLAGER_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVillagerData().type())
             : super.get(dataComponentType);

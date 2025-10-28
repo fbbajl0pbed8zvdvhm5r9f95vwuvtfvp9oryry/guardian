@@ -2,7 +2,6 @@ package net.minecraft.client.multiplayer;
 
 import com.mojang.logging.LogUtils;
 import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -15,6 +14,7 @@ import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.server.level.progress.LevelLoadProgressTracker;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -23,12 +23,9 @@ public class LevelLoadTracker implements LevelLoadListener {
     private static final long CLIENT_WAIT_TIMEOUT_MS = TimeUnit.SECONDS.toMillis(30L);
     public static final long LEVEL_LOAD_CLOSE_DELAY_MS = 500L;
     private final LevelLoadProgressTracker serverProgressTracker = new LevelLoadProgressTracker(true);
-    @Nullable
-    private ChunkLoadStatusView serverChunkStatusView;
-    @Nullable
-    private volatile LevelLoadListener.Stage serverStage;
-    @Nullable
-    private LevelLoadTracker.ClientState clientState;
+    private @Nullable ChunkLoadStatusView serverChunkStatusView;
+    private volatile LevelLoadListener.@Nullable Stage serverStage;
+    private LevelLoadTracker.@Nullable ClientState clientState;
     private final long closeDelayMs;
 
     public LevelLoadTracker() {
@@ -86,8 +83,7 @@ public class LevelLoadTracker implements LevelLoadListener {
         }
     }
 
-    @Nullable
-    public ChunkLoadStatusView statusView() {
+    public @Nullable ChunkLoadStatusView statusView() {
         return this.serverChunkStatusView;
     }
 

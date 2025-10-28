@@ -4,12 +4,12 @@ import com.mojang.blaze3d.font.GlyphBitmap;
 import com.mojang.blaze3d.font.GlyphInfo;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlyphStitcher implements AutoCloseable {
@@ -36,8 +36,7 @@ public class GlyphStitcher implements AutoCloseable {
         this.reset();
     }
 
-    @Nullable
-    public BakedSheetGlyph stitch(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
+    public @Nullable BakedSheetGlyph stitch(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
         for (FontTexture fontTexture : this.textures) {
             BakedSheetGlyph bakedSheetGlyph = fontTexture.add(glyphInfo, glyphBitmap);
             if (bakedSheetGlyph != null) {

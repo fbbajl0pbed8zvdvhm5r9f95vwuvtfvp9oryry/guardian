@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.entity.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -8,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.SkullBlock;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LivingEntityRenderState extends EntityRenderState {
@@ -27,15 +27,12 @@ public class LivingEntityRenderState extends EntityRenderState {
     public boolean isAutoSpinAttack;
     public boolean hasRedOverlay;
     public boolean isInvisibleToPlayer;
-    @Nullable
-    public Direction bedOrientation;
+    public @Nullable Direction bedOrientation;
     public Pose pose = Pose.STANDING;
     public final ItemStackRenderState headItem = new ItemStackRenderState();
     public float wornHeadAnimationPos;
-    @Nullable
-    public SkullBlock.Type wornHeadType;
-    @Nullable
-    public ResolvableProfile wornHeadProfile;
+    public SkullBlock.@Nullable Type wornHeadType;
+    public @Nullable ResolvableProfile wornHeadProfile;
 
     public boolean hasPose(Pose pose) {
         return this.pose == pose;

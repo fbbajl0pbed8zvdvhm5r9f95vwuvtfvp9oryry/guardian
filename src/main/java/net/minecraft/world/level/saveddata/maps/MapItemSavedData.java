@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -39,6 +38,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class MapItemSavedData extends SavedData {
@@ -286,8 +286,7 @@ public class MapItemSavedData extends SavedData {
         }
     }
 
-    @Nullable
-    private MapItemSavedData.MapDecorationLocation calculateDecorationLocationAndType(
+    private MapItemSavedData.@Nullable MapDecorationLocation calculateDecorationLocationAndType(
         Holder<MapDecorationType> holder, @Nullable LevelAccessor levelAccessor, double d, float f, float g
     ) {
         byte b = clampMapCoordinate(f);
@@ -302,8 +301,7 @@ public class MapItemSavedData extends SavedData {
         }
     }
 
-    @Nullable
-    private Pair<Holder<MapDecorationType>, Byte> playerDecorationTypeAndRotation(
+    private @Nullable Pair<Holder<MapDecorationType>, Byte> playerDecorationTypeAndRotation(
         Holder<MapDecorationType> holder, @Nullable LevelAccessor levelAccessor, double d, float f, float g
     ) {
         if (isInsideMap(f, g)) {
@@ -329,8 +327,7 @@ public class MapItemSavedData extends SavedData {
         return f >= -63.0F && g >= -63.0F && f <= 63.0F && g <= 63.0F;
     }
 
-    @Nullable
-    private Holder<MapDecorationType> decorationTypeForPlayerOutsideMap(float f, float g) {
+    private @Nullable Holder<MapDecorationType> decorationTypeForPlayerOutsideMap(float f, float g) {
         int i = 320;
         boolean bl = Math.abs(f) < 320.0F && Math.abs(g) < 320.0F;
         if (bl) {
@@ -349,8 +346,7 @@ public class MapItemSavedData extends SavedData {
         }
     }
 
-    @Nullable
-    public Packet<?> getUpdatePacket(MapId mapId, Player player) {
+    public @Nullable Packet<?> getUpdatePacket(MapId mapId, Player player) {
         MapItemSavedData.HoldingPlayer holdingPlayer = this.carriedByPlayers.get(player);
         return holdingPlayer == null ? null : holdingPlayer.nextUpdatePacket(mapId);
     }
@@ -515,8 +511,7 @@ public class MapItemSavedData extends SavedData {
             return new MapItemSavedData.MapPatch(i, j, k, l, bs);
         }
 
-        @Nullable
-        Packet<?> nextUpdatePacket(MapId mapId) {
+        @Nullable Packet<?> nextUpdatePacket(MapId mapId) {
             MapItemSavedData.MapPatch mapPatch;
             if (this.dirtyData) {
                 this.dirtyData = false;

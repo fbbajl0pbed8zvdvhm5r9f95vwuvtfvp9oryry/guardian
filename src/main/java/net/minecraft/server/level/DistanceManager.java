@@ -20,7 +20,6 @@ import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.TriState;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.TicketStorage;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class DistanceManager {
@@ -57,11 +57,9 @@ public abstract class DistanceManager {
 
     protected abstract boolean isChunkToRemove(long l);
 
-    @Nullable
-    protected abstract ChunkHolder getChunk(long l);
+    protected abstract @Nullable ChunkHolder getChunk(long l);
 
-    @Nullable
-    protected abstract ChunkHolder updateChunkScheduling(long l, int i, @Nullable ChunkHolder chunkHolder, int j);
+    protected abstract @Nullable ChunkHolder updateChunkScheduling(long l, int i, @Nullable ChunkHolder chunkHolder, int j);
 
     public boolean runAllUpdates(ChunkMap chunkMap) {
         this.naturalSpawnChunkCounter.runAllUpdates();

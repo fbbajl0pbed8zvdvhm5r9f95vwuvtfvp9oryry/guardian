@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -29,6 +28,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BookViewScreen extends Screen {
@@ -268,8 +268,7 @@ public class BookViewScreen extends Screen {
             return i >= 0 && i < this.getPageCount() ? this.pages.get(i) : CommonComponents.EMPTY;
         }
 
-        @Nullable
-        public static BookViewScreen.BookAccess fromItem(ItemStack itemStack) {
+        public static BookViewScreen.@Nullable BookAccess fromItem(ItemStack itemStack) {
             boolean bl = Minecraft.getInstance().isTextFilteringEnabled();
             WrittenBookContent writtenBookContent = itemStack.get(DataComponents.WRITTEN_BOOK_CONTENT);
             if (writtenBookContent != null) {

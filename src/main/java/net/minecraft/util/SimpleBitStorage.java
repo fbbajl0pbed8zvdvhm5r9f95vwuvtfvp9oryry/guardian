@@ -1,8 +1,8 @@
 package net.minecraft.util;
 
 import java.util.function.IntConsumer;
-import javax.annotation.Nullable;
 import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.Nullable;
 
 public class SimpleBitStorage implements BitStorage {
     private static final int[] MAGIC = new int[]{
@@ -241,7 +241,7 @@ public class SimpleBitStorage implements BitStorage {
         this(i, j, (long[])null);
     }
 
-    public SimpleBitStorage(int i, int j, @Nullable long[] ls) {
+    public SimpleBitStorage(int i, int j, long @Nullable [] ls) {
         Validate.inclusiveBetween(1L, 32L, i);
         this.size = j;
         this.bits = i;

@@ -30,7 +30,7 @@ public class TryFindLand {
                             return false;
                         }
 
-                        if (l < mutableLong.getValue()) {
+                        if (l < mutableLong.longValue()) {
                             mutableLong.setValue(l + 60L);
                             return true;
                         }

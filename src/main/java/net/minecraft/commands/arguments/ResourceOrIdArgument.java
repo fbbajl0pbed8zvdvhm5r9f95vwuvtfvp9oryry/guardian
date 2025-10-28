@@ -15,7 +15,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -40,6 +39,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jspecify.annotations.Nullable;
 
 public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
     private static final Collection<String> EXAMPLES = List.of("foo", "foo:bar", "012", "{}", "true");
@@ -122,13 +122,11 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
         return commandContext.getArgument(string, Holder.class);
     }
 
-    @Nullable
-    public Holder<T> parse(StringReader stringReader) throws CommandSyntaxException {
+    public @Nullable Holder<T> parse(StringReader stringReader) throws CommandSyntaxException {
         return this.parse(stringReader, this.grammar, OPS);
     }
 
-    @Nullable
-    private <O> Holder<T> parse(StringReader stringReader, Grammar<ResourceOrIdArgument.Result<T, O>> grammar, DynamicOps<O> dynamicOps) throws CommandSyntaxException {
+    private <O> @Nullable Holder<T> parse(StringReader stringReader, Grammar<ResourceOrIdArgument.Result<T, O>> grammar, DynamicOps<O> dynamicOps) throws CommandSyntaxException {
         ResourceOrIdArgument.Result<T, O> result = grammar.parseForCommands(stringReader);
         return this.elementLookup.isEmpty()
             ? null

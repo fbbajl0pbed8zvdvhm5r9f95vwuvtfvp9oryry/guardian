@@ -10,12 +10,12 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
+import org.jspecify.annotations.Nullable;
 
 public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>> {
     private final LightLayer layer;
@@ -44,18 +44,15 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         return this.getDataLayer(l, true) != null;
     }
 
-    @Nullable
-    protected DataLayer getDataLayer(long l, boolean bl) {
+    protected @Nullable DataLayer getDataLayer(long l, boolean bl) {
         return this.getDataLayer(bl ? this.updatingSectionData : this.visibleSectionData, l);
     }
 
-    @Nullable
-    protected DataLayer getDataLayer(M dataLayerStorageMap, long l) {
+    protected @Nullable DataLayer getDataLayer(M dataLayerStorageMap, long l) {
         return dataLayerStorageMap.getLayer(l);
     }
 
-    @Nullable
-    protected DataLayer getDataLayerToWrite(long l) {
+    protected @Nullable DataLayer getDataLayerToWrite(long l) {
         DataLayer dataLayer = this.updatingSectionData.getLayer(l);
         if (dataLayer == null) {
             return null;
@@ -70,8 +67,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         return dataLayer;
     }
 
-    @Nullable
-    public DataLayer getDataLayerData(long l) {
+    public @Nullable DataLayer getDataLayerData(long l) {
         DataLayer dataLayer = this.queuedSections.get(l);
         return dataLayer != null ? dataLayer : this.getDataLayer(l, false);
     }

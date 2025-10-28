@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -49,6 +48,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen {
@@ -68,8 +68,7 @@ public class StatsScreen extends Screen {
     private final TabManager tabManager = new TabManager(guiEventListener -> {
         AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
     }, guiEventListener -> this.removeWidget(guiEventListener));
-    @Nullable
-    private TabNavigationBar tabNavigationBar;
+    private @Nullable TabNavigationBar tabNavigationBar;
     final StatsCounter stats;
     private boolean isLoading = true;
 
@@ -251,8 +250,7 @@ public class StatsScreen extends Screen {
         protected final List<StatType<Block>> blockColumns;
         protected final List<StatType<Item>> itemColumns;
         protected final Comparator<StatsScreen.ItemStatisticsList.ItemRow> itemStatSorter = new StatsScreen.ItemStatisticsList.ItemRowComparator();
-        @Nullable
-        protected StatType<?> sortColumn;
+        protected @Nullable StatType<?> sortColumn;
         protected int sortOrder;
 
         public ItemStatisticsList(final Minecraft minecraft) {

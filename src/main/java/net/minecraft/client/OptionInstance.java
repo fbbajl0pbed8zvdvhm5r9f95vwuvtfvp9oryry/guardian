@@ -17,7 +17,6 @@ import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -33,6 +32,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.OptionEnum;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -375,8 +375,7 @@ public final class OptionInstance<T> {
         private final OptionInstance.SliderableValueSet<N> values;
         private final OptionInstance.TooltipSupplier<N> tooltipSupplier;
         private final Consumer<N> onValueChanged;
-        @Nullable
-        private Long delayedApplyAt;
+        private @Nullable Long delayedApplyAt;
         private final boolean applyValueImmediately;
 
         OptionInstanceSliderButton(
@@ -574,8 +573,7 @@ public final class OptionInstance<T> {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface TooltipSupplier<T> {
-        @Nullable
-        Tooltip apply(T object);
+        @Nullable Tooltip apply(T object);
     }
 
     @Environment(EnvType.CLIENT)

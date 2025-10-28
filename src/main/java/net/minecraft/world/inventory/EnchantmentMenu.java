@@ -111,7 +111,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                     for (int k = 0; k < 3; k++) {
                         if (this.costs[k] > 0) {
                             List<EnchantmentInstance> list = this.getEnchantmentList(level.registryAccess(), itemStack, k, this.costs[k]);
-                            if (list != null && !list.isEmpty()) {
+                            if (!list.isEmpty()) {
                                 EnchantmentInstance enchantmentInstance = list.get(this.random.nextInt(list.size()));
                                 this.enchantClue[k] = idMap.getId(enchantmentInstance.enchantment());
                                 this.levelClue[k] = enchantmentInstance.level();

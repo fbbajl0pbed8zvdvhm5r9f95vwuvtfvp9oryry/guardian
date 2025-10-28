@@ -14,7 +14,6 @@ import com.mojang.realmsclient.util.task.ResettingTemplateWorldTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -34,6 +33,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -67,8 +67,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     WorldTemplatePaginatedList experiences;
     WorldTemplatePaginatedList inspirations;
     public final int slot;
-    @Nullable
-    private final RealmCreationTask realmCreationTask;
+    private final @Nullable RealmCreationTask realmCreationTask;
     private final Runnable resetWorldRunnable;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 

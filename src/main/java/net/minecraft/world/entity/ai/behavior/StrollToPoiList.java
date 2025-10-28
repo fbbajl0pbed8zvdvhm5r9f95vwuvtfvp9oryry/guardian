@@ -26,7 +26,7 @@ public class StrollToPoiList {
 
                     GlobalPos globalPos2 = list.get(serverLevel.getRandom().nextInt(list.size()));
                     if (globalPos2 != null && serverLevel.dimension() == globalPos2.dimension() && globalPos.pos().closerToCenterThan(villager.position(), j)) {
-                        if (l > mutableLong.getValue()) {
+                        if (l > mutableLong.longValue()) {
                             memoryAccessor.set(new WalkTarget(globalPos2.pos(), f, i));
                             mutableLong.setValue(l + 100L);
                         }

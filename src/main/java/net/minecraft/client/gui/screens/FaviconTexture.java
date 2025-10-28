@@ -2,13 +2,13 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FaviconTexture implements AutoCloseable {
@@ -17,8 +17,7 @@ public class FaviconTexture implements AutoCloseable {
     private static final int HEIGHT = 64;
     private final TextureManager textureManager;
     private final ResourceLocation textureLocation;
-    @Nullable
-    private DynamicTexture texture;
+    private @Nullable DynamicTexture texture;
     private boolean closed;
 
     private FaviconTexture(TextureManager textureManager, ResourceLocation resourceLocation) {

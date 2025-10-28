@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import org.jspecify.annotations.Nullable;
 
 public final class TextColor {
     private static final String CUSTOM_COLOR_PREFIX = "#";
@@ -22,8 +22,7 @@ public final class TextColor {
         .stream()
         .collect(ImmutableMap.toImmutableMap(textColor -> textColor.name, Function.identity()));
     private final int value;
-    @Nullable
-    private final String name;
+    private final @Nullable String name;
 
     private TextColor(int i, String string) {
         this.value = i & 16777215;
@@ -69,8 +68,7 @@ public final class TextColor {
         return this.serialize();
     }
 
-    @Nullable
-    public static TextColor fromLegacyFormat(ChatFormatting chatFormatting) {
+    public static @Nullable TextColor fromLegacyFormat(ChatFormatting chatFormatting) {
         return LEGACY_FORMAT_TO_COLOR.get(chatFormatting);
     }
 

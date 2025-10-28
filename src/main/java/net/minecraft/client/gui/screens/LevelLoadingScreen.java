@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -25,6 +24,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LevelLoadingScreen extends Screen {
@@ -36,8 +36,7 @@ public class LevelLoadingScreen extends Screen {
     private float smoothedProgress;
     private long lastNarration = -1L;
     private LevelLoadingScreen.Reason reason;
-    @Nullable
-    private TextureAtlasSprite cachedNetherPortalSprite;
+    private @Nullable TextureAtlasSprite cachedNetherPortalSprite;
     private static final Object2IntMap<ChunkStatus> COLORS = Util.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
         object2IntOpenHashMap.defaultReturnValue(0);
         object2IntOpenHashMap.put(ChunkStatus.EMPTY, 5526612);

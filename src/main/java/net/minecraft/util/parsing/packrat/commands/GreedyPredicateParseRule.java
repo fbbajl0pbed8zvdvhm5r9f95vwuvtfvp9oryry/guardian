@@ -2,10 +2,10 @@ package net.minecraft.util.parsing.packrat.commands;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
 import net.minecraft.util.parsing.packrat.DelayedException;
 import net.minecraft.util.parsing.packrat.ParseState;
 import net.minecraft.util.parsing.packrat.Rule;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GreedyPredicateParseRule implements Rule<StringReader, String> {
     private final int minSize;
@@ -22,8 +22,7 @@ public abstract class GreedyPredicateParseRule implements Rule<StringReader, Str
         this.error = delayedException;
     }
 
-    @Nullable
-    public String parse(ParseState<StringReader> parseState) {
+    public @Nullable String parse(ParseState<StringReader> parseState) {
         StringReader stringReader = parseState.input();
         String string = stringReader.getString();
         int i = stringReader.getCursor();

@@ -2,7 +2,6 @@ package net.minecraft.world.level;
 
 import com.google.common.collect.AbstractIterator;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
 import net.minecraft.core.SectionPos;
@@ -15,6 +14,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class BlockCollisions<T> extends AbstractIterator<T> {
     private final AABB box;
@@ -24,8 +24,7 @@ public class BlockCollisions<T> extends AbstractIterator<T> {
     private final VoxelShape entityShape;
     private final CollisionGetter collisionGetter;
     private final boolean onlySuffocatingBlocks;
-    @Nullable
-    private BlockGetter cachedBlockGetter;
+    private @Nullable BlockGetter cachedBlockGetter;
     private long cachedBlockGetterPos;
     private final BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> resultProvider;
 
@@ -58,8 +57,7 @@ public class BlockCollisions<T> extends AbstractIterator<T> {
         this.cursor = new Cursor3D(i, k, m, j, l, n);
     }
 
-    @Nullable
-    private BlockGetter getChunk(int i, int j) {
+    private @Nullable BlockGetter getChunk(int i, int j) {
         int k = SectionPos.blockToSectionCoord(i);
         int l = SectionPos.blockToSectionCoord(j);
         long m = ChunkPos.asLong(k, l);

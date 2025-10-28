@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -25,17 +24,18 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PrimaryLevelData implements ServerLevelData, WorldData {
@@ -50,8 +50,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private LevelData.RespawnData respawnData;
     private long gameTime;
     private long dayTime;
-    @Nullable
-    private final CompoundTag loadedPlayerTag;
+    private final @Nullable CompoundTag loadedPlayerTag;
     private final int version;
     private int clearWeatherTime;
     private boolean raining;
@@ -63,12 +62,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     @Deprecated
     private Optional<WorldBorder.Settings> legacyWorldBorderSettings;
     private EndDragonFight.Data endDragonFightData;
-    @Nullable
-    private CompoundTag customBossEvents;
+    private @Nullable CompoundTag customBossEvents;
     private int wanderingTraderSpawnDelay;
     private int wanderingTraderSpawnChance;
-    @Nullable
-    private UUID wanderingTraderId;
+    private @Nullable UUID wanderingTraderId;
     private final Set<String> knownServerBrands;
     private boolean wasModded;
     private final Set<String> removedFeatureFlags;
@@ -251,7 +248,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.legacyWorldBorderSettings.ifPresent(settings -> compoundTag.store("world_border", WorldBorder.Settings.CODEC, settings));
         compoundTag.putByte("Difficulty", (byte)this.settings.difficulty().getId());
         compoundTag.putBoolean("DifficultyLocked", this.difficultyLocked);
-        compoundTag.put("GameRules", this.settings.gameRules().createTag());
+        compoundTag.store("game_rules", GameRules.codec(this.enabledFeatures()), this.settings.gameRules());
         compoundTag.store("DragonFight", EndDragonFight.Data.CODEC, this.endDragonFightData);
         if (compoundTag2 != null) {
             compoundTag.put("Player", compoundTag2);
@@ -289,9 +286,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         return this.dayTime;
     }
 
-    @Nullable
     @Override
-    public CompoundTag getLoadedPlayerTag() {
+    public @Nullable CompoundTag getLoadedPlayerTag() {
         return this.loadedPlayerTag;
     }
 
@@ -486,9 +482,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.settings = this.settings.withDataConfiguration(worldDataConfiguration);
     }
 
-    @Nullable
     @Override
-    public CompoundTag getCustomBossEvents() {
+    public @Nullable CompoundTag getCustomBossEvents() {
         return this.customBossEvents;
     }
 
@@ -517,9 +512,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.wanderingTraderSpawnChance = i;
     }
 
-    @Nullable
     @Override
-    public UUID getWanderingTraderId() {
+    public @Nullable UUID getWanderingTraderId() {
         return this.wanderingTraderId;
     }
 

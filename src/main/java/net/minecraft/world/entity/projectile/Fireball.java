@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Fireball extends AbstractHurtingProjectile implements ItemSupplier {
     private static final float MIN_CAMERA_DISTANCE_SQUARED = 12.25F;
@@ -68,7 +69,7 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
+    public @Nullable SlotAccess getSlot(int i) {
         return i == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(i);
     }
 

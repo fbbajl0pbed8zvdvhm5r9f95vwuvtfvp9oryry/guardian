@@ -18,7 +18,6 @@ import java.nio.ByteBuffer;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.CloudStatus;
@@ -34,13 +33,13 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class CloudRenderer extends SimplePreparableReloadListener<Optional<CloudRenderer.TextureData>> implements AutoCloseable {
     private static final int FLAG_INSIDE_FACE = 16;
     private static final int FLAG_USE_TOP_COLOR = 32;
-    private static final int MAX_RADIUS_CHUNKS = 128;
     private static final float CELL_SIZE_IN_BLOCKS = 12.0F;
     private static final int UBO_SIZE = new Std140SizeCalculator().putVec4().putVec3().putVec3().get();
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -56,15 +55,12 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     private int prevCellX = Integer.MIN_VALUE;
     private int prevCellZ = Integer.MIN_VALUE;
     private CloudRenderer.RelativeCameraPos prevRelativeCameraPos = CloudRenderer.RelativeCameraPos.INSIDE_CLOUDS;
-    @Nullable
-    private CloudStatus prevType;
-    @Nullable
-    private CloudRenderer.TextureData texture;
+    private @Nullable CloudStatus prevType;
+    private CloudRenderer.@Nullable TextureData texture;
     private int quadCount = 0;
     private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
     private final MappableRingBuffer ubo = new MappableRingBuffer(() -> "Cloud UBO", 130, UBO_SIZE);
-    @Nullable
-    private MappableRingBuffer utb;
+    private @Nullable MappableRingBuffer utb;
 
     protected Optional<CloudRenderer.TextureData> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         try (
@@ -135,7 +131,7 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
 
     public void render(int i, CloudStatus cloudStatus, float f, Vec3 vec3, float g) {
         if (this.texture != null) {
-            int j = Math.min(Minecraft.getInstance().options.cloudRange().get(), 128) * 16;
+            int j = Minecraft.getInstance().options.cloudRange().get() * 16;
             int k = Mth.ceil(j / 12.0F);
             int l = getSizeForCloudDistance(k);
             if (this.utb == null || this.utb.currentBuffer().size() != l) {

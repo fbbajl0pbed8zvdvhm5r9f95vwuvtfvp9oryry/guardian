@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.ai.goal.target;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,13 +9,13 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetGoal {
     private static final int DEFAULT_RANDOM_INTERVAL = 10;
     protected final Class<T> targetType;
     protected final int randomInterval;
-    @Nullable
-    protected LivingEntity target;
+    protected @Nullable LivingEntity target;
     protected TargetingConditions targetConditions;
 
     public NearestAttackableTargetGoal(Mob mob, Class<T> class_, boolean bl) {
@@ -31,7 +30,7 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
         this(mob, class_, 10, bl, bl2, null);
     }
 
-    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable TargetingConditions.Selector selector) {
+    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, int i, boolean bl, boolean bl2, TargetingConditions.@Nullable Selector selector) {
         super(mob, bl, bl2);
         this.targetType = class_;
         this.randomInterval = reducedTickDelay(i);

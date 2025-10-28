@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import com.mojang.serialization.Dynamic;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -47,7 +46,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class HappyGhast extends Animal {
     public static final float BABY_SCALE = 0.2375F;
@@ -61,7 +60,6 @@ public class HappyGhast extends Animal {
     private static final int STILL_TIMEOUT_ON_LOAD_GRACE_PERIOD = 60;
     private static final int MAX_STILL_TIMEOUT = 10;
     public static final float SPEED_MULTIPLIER_WHEN_PANICKING = 2.0F;
-    public static final Predicate<ItemStack> IS_FOOD = itemStack -> itemStack.is(ItemTags.HAPPY_GHAST_FOOD);
     private int leashHolderTime = 0;
     private int serverStillTimeout;
     private static final EntityDataAccessor<Boolean> IS_LEASH_HOLDER = SynchedEntityData.defineId(HappyGhast.class, EntityDataSerializers.BOOLEAN);
@@ -97,7 +95,9 @@ public class HappyGhast extends Animal {
                 new TemptGoal.ForNonPathfinders(
                     this,
                     1.0,
-                    itemStack -> !this.isWearingBodyArmor() && !this.isBaby() ? itemStack.is(ItemTags.HAPPY_GHAST_TEMPT_ITEMS) : IS_FOOD.test(itemStack),
+                    itemStack -> !this.isWearingBodyArmor() && !this.isBaby()
+                        ? itemStack.is(ItemTags.HAPPY_GHAST_TEMPT_ITEMS)
+                        : itemStack.is(ItemTags.HAPPY_GHAST_FOOD),
                     false,
                     7.0
                 )
@@ -230,9 +230,8 @@ public class HappyGhast extends Animal {
         return 1;
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.HAPPY_GHAST.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
@@ -248,7 +247,7 @@ public class HappyGhast extends Animal {
 
     @Override
     public boolean isFood(ItemStack itemStack) {
-        return IS_FOOD.test(itemStack);
+        return itemStack.is(ItemTags.HAPPY_GHAST_FOOD);
     }
 
     @Override
@@ -323,9 +322,8 @@ public class HappyGhast extends Animal {
         return this.getPassengers().size() < 4;
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.isWearingBodyArmor() && !this.isOnStillTimeout() && this.getFirstPassenger() instanceof Player player
             ? player
             : super.getControllingPassenger();

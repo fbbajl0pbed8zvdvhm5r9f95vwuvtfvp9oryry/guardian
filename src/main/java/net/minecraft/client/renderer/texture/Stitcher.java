@@ -4,11 +4,11 @@ import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Stitcher<T extends Stitcher.Entry> {
@@ -22,11 +22,13 @@ public class Stitcher<T extends Stitcher.Entry> {
     private int storageY;
     private final int maxWidth;
     private final int maxHeight;
+    private final int padding;
 
-    public Stitcher(int i, int j, int k) {
+    public Stitcher(int i, int j, int k, int l) {
         this.mipLevel = k;
         this.maxWidth = i;
         this.maxHeight = j;
+        this.padding = 1 << k << Mth.clamp(l - 1, 0, 4);
     }
 
     public int getWidth() {
@@ -38,7 +40,11 @@ public class Stitcher<T extends Stitcher.Entry> {
     }
 
     public void registerSprite(T entry) {
-        Stitcher.Holder<T> holder = new Stitcher.Holder<>(entry, this.mipLevel);
+        Stitcher.Holder<T> holder = new Stitcher.Holder<>(
+            entry,
+            smallestFittingMinTexel(entry.width() + this.padding * 2, this.mipLevel),
+            smallestFittingMinTexel(entry.height() + this.padding * 2, this.mipLevel)
+        );
         this.texturesToBeStitched.add(holder);
     }
 
@@ -55,11 +61,11 @@ public class Stitcher<T extends Stitcher.Entry> {
 
     public void gatherSprites(Stitcher.SpriteLoader<T> spriteLoader) {
         for (Stitcher.Region<T> region : this.storage) {
-            region.walk(spriteLoader);
+            region.walk(spriteLoader, this.padding);
         }
     }
 
-    static int smallestFittingMinTexel(int i, int j) {
+    private static int smallestFittingMinTexel(int i, int j) {
         return (i >> j) + ((i & (1 << j) - 1) == 0 ? 0 : 1) << j;
     }
 
@@ -122,9 +128,6 @@ public class Stitcher<T extends Stitcher.Entry> {
 
     @Environment(EnvType.CLIENT)
     record Holder<T extends Stitcher.Entry>(T entry, int width, int height) {
-        public Holder(T entry, int i) {
-            this(entry, Stitcher.smallestFittingMinTexel(entry.width(), i), Stitcher.smallestFittingMinTexel(entry.height(), i));
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -133,10 +136,8 @@ public class Stitcher<T extends Stitcher.Entry> {
         private final int originY;
         private final int width;
         private final int height;
-        @Nullable
-        private List<Stitcher.Region<T>> subSlots;
-        @Nullable
-        private Stitcher.Holder<T> holder;
+        private @Nullable List<Stitcher.Region<T>> subSlots;
+        private Stitcher.@Nullable Holder<T> holder;
 
         public Region(int i, int j, int k, int l) {
             this.originX = i;
@@ -200,12 +201,12 @@ public class Stitcher<T extends Stitcher.Entry> {
             }
         }
 
-        public void walk(Stitcher.SpriteLoader<T> spriteLoader) {
+        public void walk(Stitcher.SpriteLoader<T> spriteLoader, int i) {
             if (this.holder != null) {
-                spriteLoader.load(this.holder.entry, this.getX(), this.getY());
+                spriteLoader.load(this.holder.entry, this.getX(), this.getY(), i);
             } else if (this.subSlots != null) {
                 for (Stitcher.Region<T> region : this.subSlots) {
-                    region.walk(spriteLoader);
+                    region.walk(spriteLoader, i);
                 }
             }
         }
@@ -230,7 +231,7 @@ public class Stitcher<T extends Stitcher.Entry> {
 
     @Environment(EnvType.CLIENT)
     public interface SpriteLoader<T extends Stitcher.Entry> {
-        void load(T entry, int i, int j);
+        void load(T entry, int i, int j, int k);
     }
 }
 

@@ -2,7 +2,6 @@ package net.minecraft.world.entity.item;
 
 import java.util.Objects;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
@@ -27,13 +26,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class ItemEntity extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemEntity.class, EntityDataSerializers.ITEM_STACK);
@@ -48,10 +48,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
     private int age = 0;
     private int pickupDelay = 0;
     private int health = 5;
-    @Nullable
-    private EntityReference<Entity> thrower;
-    @Nullable
-    private UUID target;
+    private @Nullable EntityReference<Entity> thrower;
+    private @Nullable UUID target;
     public final float bobOffs = this.random.nextFloat() * (float) Math.PI * 2.0F;
 
     public ItemEntity(EntityType<? extends ItemEntity> entityType, Level level) {
@@ -75,9 +73,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
         return this.getItem().is(ItemTags.DAMPENS_VIBRATIONS);
     }
 
-    @Nullable
     @Override
-    public Entity getOwner() {
+    public @Nullable Entity getOwner() {
         return EntityReference.getEntity(this.thrower, this.level());
     }
 
@@ -275,7 +272,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
             return false;
         }
 
-        if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && damageSource.getEntity() instanceof Mob) {
+        if (!serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) && damageSource.getEntity() instanceof Mob) {
             return false;
         }
 
@@ -354,9 +351,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
         return false;
     }
 
-    @Nullable
     @Override
-    public Entity teleport(TeleportTransition teleportTransition) {
+    public @Nullable Entity teleport(TeleportTransition teleportTransition) {
         Entity entity = super.teleport(teleportTransition);
         if (!this.level().isClientSide() && entity instanceof ItemEntity itemEntity) {
             itemEntity.mergeWithNeighbours();
@@ -441,7 +437,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
+    public @Nullable SlotAccess getSlot(int i) {
         return i == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(i);
     }
 }

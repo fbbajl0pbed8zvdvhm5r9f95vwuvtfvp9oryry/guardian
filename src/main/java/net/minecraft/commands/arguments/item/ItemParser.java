@@ -89,7 +89,7 @@ public class ItemParser {
                 builder.remove(dataComponentType);
             }
         });
-        Holder<Item> holder = Objects.requireNonNull(mutableObject.getValue(), "Parser gave no item");
+        Holder<Item> holder = Objects.requireNonNull(mutableObject.get(), "Parser gave no item");
         DataComponentPatch dataComponentPatch = builder.build();
         validateComponents(stringReader, holder, dataComponentPatch);
         return new ItemParser.ItemResult(holder, dataComponentPatch);

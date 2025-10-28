@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.commands.PublishCommand;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.world.level.GameType;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShareToLanScreen extends Screen {
@@ -29,8 +29,7 @@ public class ShareToLanScreen extends Screen {
     private GameType gameMode = GameType.SURVIVAL;
     private boolean commands;
     private int port = HttpUtil.getAvailablePort();
-    @Nullable
-    private EditBox portEdit;
+    private @Nullable EditBox portEdit;
 
     public ShareToLanScreen(Screen screen) {
         super(Component.translatable("lanServer.title"));
@@ -91,8 +90,7 @@ public class ShareToLanScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    @Nullable
-    private Component tryParsePort(String string) {
+    private @Nullable Component tryParsePort(String string) {
         if (string.isBlank()) {
             this.port = HttpUtil.getAvailablePort();
             return null;

@@ -6,7 +6,6 @@ import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.FormattedText;
@@ -16,6 +15,7 @@ import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.StringDecomposer;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class StringSplitter {
@@ -294,8 +294,7 @@ public class StringSplitter {
             return componentCollector.getResultOrEmpty();
         }
 
-        @Nullable
-        public FormattedText getRemainder() {
+        public @Nullable FormattedText getRemainder() {
             ComponentCollector componentCollector = new ComponentCollector();
             this.parts.forEach(componentCollector::append);
             this.parts.clear();

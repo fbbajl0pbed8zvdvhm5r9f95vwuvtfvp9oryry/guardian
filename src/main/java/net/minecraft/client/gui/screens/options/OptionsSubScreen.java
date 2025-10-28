@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.options;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.OptionInstance;
@@ -13,13 +12,13 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class OptionsSubScreen extends Screen {
     protected final Screen lastScreen;
     protected final Options options;
-    @Nullable
-    protected OptionsList list;
+    protected @Nullable OptionsList list;
     public final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
     public OptionsSubScreen(Screen screen, Options options, Component component) {

@@ -5,20 +5,18 @@ import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
 import java.nio.ByteBuffer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlBuffer extends GpuBuffer {
     protected static final MemoryPool MEMORY_POOl = TracyClient.createMemoryPool("GPU Buffers");
     protected boolean closed;
-    @Nullable
-    protected final Supplier<String> label;
+    protected final @Nullable Supplier<String> label;
     private final DirectStateAccess dsa;
     protected final int handle;
-    @Nullable
-    protected ByteBuffer persistentBuffer;
+    protected @Nullable ByteBuffer persistentBuffer;
 
     protected GlBuffer(
         @Nullable Supplier<String> supplier, DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, int j, int k, @Nullable ByteBuffer byteBuffer

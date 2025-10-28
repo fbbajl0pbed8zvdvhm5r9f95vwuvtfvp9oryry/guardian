@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import com.google.common.math.DoubleMath;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.BlockPos;
@@ -15,11 +15,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public abstract class VoxelShape {
     protected final DiscreteVoxelShape shape;
-    @Nullable
-    private VoxelShape[] faces;
+    private @Nullable VoxelShape @Nullable [] faces;
 
     protected VoxelShape(DiscreteVoxelShape discreteVoxelShape) {
         this.shape = discreteVoxelShape;
@@ -159,8 +160,7 @@ public abstract class VoxelShape {
         return Mth.binarySearch(0, this.shape.getSize(axis) + 1, i -> d < this.get(axis, i)) - 1;
     }
 
-    @Nullable
-    public BlockHitResult clip(Vec3 vec3, Vec3 vec32, BlockPos blockPos) {
+    public @Nullable BlockHitResult clip(Vec3 vec3, Vec3 vec32, BlockPos blockPos) {
         if (this.isEmpty()) {
             return null;
         }
@@ -186,16 +186,17 @@ public abstract class VoxelShape {
             return Optional.empty();
         }
 
-        Vec3[] vec3s = new Vec3[1];
+        MutableObject<Vec3> mutableObject = new MutableObject<>();
         this.forAllBoxes((d, e, f, g, h, i) -> {
             double j = Mth.clamp(vec3.x(), d, g);
             double k = Mth.clamp(vec3.y(), e, h);
             double l = Mth.clamp(vec3.z(), f, i);
-            if (vec3s[0] == null || vec3.distanceToSqr(j, k, l) < vec3.distanceToSqr(vec3s[0])) {
-                vec3s[0] = new Vec3(j, k, l);
+            Vec3 vec32 = mutableObject.get();
+            if (vec32 == null || vec3.distanceToSqr(j, k, l) < vec3.distanceToSqr(vec32)) {
+                mutableObject.setValue(new Vec3(j, k, l));
             }
         });
-        return Optional.of(vec3s[0]);
+        return Optional.of(Objects.requireNonNull(mutableObject.get()));
     }
 
     public VoxelShape getFaceShape(Direction direction) {

@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.ticks.BlackholeTickAccess;
 import net.minecraft.world.ticks.TickContainerAccess;
+import org.jspecify.annotations.Nullable;
 
 public class ImposterProtoChunk extends ProtoChunk {
     private final LevelChunk wrapped;
@@ -45,9 +45,8 @@ public class ImposterProtoChunk extends ProtoChunk {
         this.allowWrites = bl;
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos blockPos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
         return this.wrapped.getBlockEntity(blockPos);
     }
 
@@ -66,9 +65,8 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.allowWrites ? this.wrapped.getSection(i) : super.getSection(i);
     }
 
-    @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
+    public @Nullable BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
         return this.allowWrites ? this.wrapped.setBlockState(blockPos, blockState, i) : null;
     }
 
@@ -130,9 +128,8 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getPos();
     }
 
-    @Nullable
     @Override
-    public StructureStart getStartForStructure(Structure structure) {
+    public @Nullable StructureStart getStartForStructure(Structure structure) {
         return this.wrapped.getStartForStructure(structure);
     }
 
@@ -204,15 +201,13 @@ public class ImposterProtoChunk extends ProtoChunk {
     public void setBlockEntityNbt(CompoundTag compoundTag) {
     }
 
-    @Nullable
     @Override
-    public CompoundTag getBlockEntityNbt(BlockPos blockPos) {
+    public @Nullable CompoundTag getBlockEntityNbt(BlockPos blockPos) {
         return this.wrapped.getBlockEntityNbt(blockPos);
     }
 
-    @Nullable
     @Override
-    public CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos, HolderLookup.Provider provider) {
+    public @Nullable CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos, HolderLookup.Provider provider) {
         return this.wrapped.getBlockEntityNbtForSaving(blockPos, provider);
     }
 
@@ -236,9 +231,8 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getTicksForSerialization(l);
     }
 
-    @Nullable
     @Override
-    public BlendingData getBlendingData() {
+    public @Nullable BlendingData getBlendingData() {
         return this.wrapped.getBlendingData();
     }
 

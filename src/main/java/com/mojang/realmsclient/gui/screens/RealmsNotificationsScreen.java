@@ -6,7 +6,6 @@ import com.mojang.realmsclient.gui.RealmsDataFetcher;
 import com.mojang.realmsclient.gui.task.DataFetcher;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
@@ -15,6 +14,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsNotificationsScreen extends RealmsScreen {
@@ -23,10 +23,8 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     private static final ResourceLocation INVITE_SPRITE = ResourceLocation.withDefaultNamespace("icon/invite");
     private static final ResourceLocation TRIAL_AVAILABLE_SPRITE = ResourceLocation.withDefaultNamespace("icon/trial_available");
     private final CompletableFuture<Boolean> validClient = RealmsAvailability.get().thenApply(result -> result.type() == RealmsAvailability.Type.SUCCESS);
-    @Nullable
-    private DataFetcher.Subscription realmsDataSubscription;
-    @Nullable
-    private RealmsNotificationsScreen.DataFetcherConfiguration currentConfiguration;
+    private DataFetcher.@Nullable Subscription realmsDataSubscription;
+    private RealmsNotificationsScreen.@Nullable DataFetcherConfiguration currentConfiguration;
     private volatile int numberOfPendingInvites;
     private static boolean trialAvailable;
     private static boolean hasUnreadNews;
@@ -76,8 +74,7 @@ public class RealmsNotificationsScreen extends RealmsScreen {
         this.minecraft.realmsDataFetcher().notificationsTask.reset();
     }
 
-    @Nullable
-    private RealmsNotificationsScreen.DataFetcherConfiguration getConfiguration() {
+    private RealmsNotificationsScreen.@Nullable DataFetcherConfiguration getConfiguration() {
         boolean bl = this.inTitleScreen() && this.validClient.getNow(false);
         if (!bl) {
             return null;

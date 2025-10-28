@@ -16,7 +16,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkLevel;
@@ -27,6 +26,7 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TicketStorage extends SavedData {
@@ -41,10 +41,8 @@ public class TicketStorage extends SavedData {
     private final Long2ObjectOpenHashMap<List<Ticket>> tickets;
     private final Long2ObjectOpenHashMap<List<Ticket>> deactivatedTickets;
     private LongSet chunksWithForcedTickets = new LongOpenHashSet();
-    @Nullable
-    private TicketStorage.ChunkUpdated loadingChunkUpdatedListener;
-    @Nullable
-    private TicketStorage.ChunkUpdated simulationChunkUpdatedListener;
+    private TicketStorage.@Nullable ChunkUpdated loadingChunkUpdatedListener;
+    private TicketStorage.@Nullable ChunkUpdated simulationChunkUpdatedListener;
 
     private TicketStorage(Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap, Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap2) {
         this.tickets = long2ObjectOpenHashMap;
@@ -103,11 +101,11 @@ public class TicketStorage extends SavedData {
         this.deactivatedTickets.clear();
     }
 
-    public void setLoadingChunkUpdatedListener(@Nullable TicketStorage.ChunkUpdated chunkUpdated) {
+    public void setLoadingChunkUpdatedListener(TicketStorage.@Nullable ChunkUpdated chunkUpdated) {
         this.loadingChunkUpdatedListener = chunkUpdated;
     }
 
-    public void setSimulationChunkUpdatedListener(@Nullable TicketStorage.ChunkUpdated chunkUpdated) {
+    public void setSimulationChunkUpdatedListener(TicketStorage.@Nullable ChunkUpdated chunkUpdated) {
         this.simulationChunkUpdatedListener = chunkUpdated;
     }
 
@@ -191,8 +189,7 @@ public class TicketStorage extends SavedData {
         return ticket == null ? ChunkLevel.MAX_LEVEL + 1 : ticket.getTicketLevel();
     }
 
-    @Nullable
-    private static Ticket getLowestTicket(@Nullable List<Ticket> list, boolean bl) {
+    private static @Nullable Ticket getLowestTicket(@Nullable List<Ticket> list, boolean bl) {
         if (list == null) {
             return null;
         }

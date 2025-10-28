@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
@@ -28,6 +27,7 @@ import net.minecraft.util.debug.DebugHiveInfo;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityProcessor;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Bee;
@@ -43,6 +43,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class BeehiveBlockEntity extends BlockEntity {
@@ -82,8 +83,7 @@ public class BeehiveBlockEntity extends BlockEntity {
     private static final int MIN_OCCUPATION_TICKS_NECTAR = 2400;
     public static final int MIN_OCCUPATION_TICKS_NECTARLESS = 600;
     private final List<BeehiveBlockEntity.BeeData> stored = Lists.newArrayList();
-    @Nullable
-    private BlockPos savedFlowerPos;
+    private @Nullable BlockPos savedFlowerPos;
 
     public BeehiveBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.BEEHIVE, blockPos, blockState);
@@ -392,11 +392,10 @@ public class BeehiveBlockEntity extends BlockEntity {
             return new BeehiveBlockEntity.Occupant(TypedEntityData.of(EntityType.BEE, new CompoundTag()), i, 600);
         }
 
-        @Nullable
-        public Entity createEntity(Level level, BlockPos blockPos) {
+        public @Nullable Entity createEntity(Level level, BlockPos blockPos) {
             CompoundTag compoundTag = this.entityData.copyTagWithoutId();
             BeehiveBlockEntity.IGNORED_BEE_TAGS.forEach(compoundTag::remove);
-            Entity entity = EntityType.loadEntityRecursive(this.entityData.type(), compoundTag, level, EntitySpawnReason.LOAD, entityx -> entityx);
+            Entity entity = EntityType.loadEntityRecursive(this.entityData.type(), compoundTag, level, EntitySpawnReason.LOAD, EntityProcessor.NOP);
             if (entity != null && entity.getType().is(EntityTypeTags.BEEHIVE_INHABITORS)) {
                 entity.setNoGravity(true);
                 if (entity instanceof Bee bee) {

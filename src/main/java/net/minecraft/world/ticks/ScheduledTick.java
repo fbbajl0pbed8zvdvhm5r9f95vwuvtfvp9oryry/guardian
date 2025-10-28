@@ -2,8 +2,8 @@ package net.minecraft.world.ticks;
 
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import java.util.Comparator;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public record ScheduledTick<T>(T type, BlockPos pos, long triggerTick, TickPriority priority, long subTickOrder) {
     public static final Comparator<ScheduledTick<?>> DRAIN_ORDER = (scheduledTick, scheduledTick2) -> {

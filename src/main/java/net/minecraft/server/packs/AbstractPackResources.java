@@ -8,10 +8,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import javax.annotation.Nullable;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.util.GsonHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class AbstractPackResources implements PackResources {
@@ -22,9 +22,8 @@ public abstract class AbstractPackResources implements PackResources {
         this.location = packLocationInfo;
     }
 
-    @Nullable
     @Override
-    public <T> T getMetadataSection(MetadataSectionType<T> metadataSectionType) throws IOException {
+    public <T> @Nullable T getMetadataSection(MetadataSectionType<T> metadataSectionType) throws IOException {
         IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
         if (ioSupplier == null) {
             return null;
@@ -35,8 +34,7 @@ public abstract class AbstractPackResources implements PackResources {
         }
     }
 
-    @Nullable
-    public static <T> T getMetadataFromStream(MetadataSectionType<T> metadataSectionType, InputStream inputStream, PackLocationInfo packLocationInfo) {
+    public static <T> @Nullable T getMetadataFromStream(MetadataSectionType<T> metadataSectionType, InputStream inputStream, PackLocationInfo packLocationInfo) {
         JsonObject jsonObject;
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             jsonObject = GsonHelper.parse(bufferedReader);

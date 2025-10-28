@@ -1,11 +1,9 @@
 package net.minecraft.client.gui.screens.telemetry;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -19,6 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TelemetryInfoScreen extends Screen {
@@ -35,10 +34,9 @@ public class TelemetryInfoScreen extends Screen {
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(
         this, 16 + 9 * 5 + 20, EXTRA_TELEMETRY_AVAILABLE ? 33 + Checkbox.getBoxSize(Minecraft.getInstance().font) : 33
     );
-    @Nullable
-    private TelemetryEventWidget telemetryEventWidget;
-    @Nullable
-    private MultiLineTextWidget description;
+    private @Nullable TelemetryEventWidget telemetryEventWidget;
+    private @Nullable MultiLineTextWidget description;
+    private @Nullable Checkbox checkbox;
     private double savedScroll;
 
     public TelemetryInfoScreen(Screen screen, Options options) {
@@ -62,8 +60,15 @@ public class TelemetryInfoScreen extends Screen {
         linearLayout2.addChild(Button.builder(BUTTON_PRIVACY_STATEMENT, this::openPrivacyStatementLink).build());
         linearLayout2.addChild(Button.builder(BUTTON_GIVE_FEEDBACK, this::openFeedbackLink).build());
         LinearLayout linearLayout3 = this.layout.addToFooter(LinearLayout.vertical().spacing(4));
+        linearLayout3.defaultCellSetting().alignHorizontallyCenter();
         if (EXTRA_TELEMETRY_AVAILABLE) {
-            linearLayout3.addChild(this.createTelemetryCheckbox());
+            this.checkbox = linearLayout3.addChild(
+                Checkbox.builder(CHECKBOX_OPT_IN, this.font)
+                    .maxWidth(this.width - 40)
+                    .selected(this.options.telemetryOptInExtra())
+                    .onValueChange(this::onOptInChanged)
+                    .build()
+            );
         }
 
         LinearLayout linearLayout4 = linearLayout3.addChild(LinearLayout.horizontal().spacing(8));
@@ -91,6 +96,10 @@ public class TelemetryInfoScreen extends Screen {
             this.description.setMaxWidth(this.width - 16);
         }
 
+        if (this.checkbox != null) {
+            this.checkbox.adjustWidth(this.width - 40, this.font);
+        }
+
         this.layout.arrangeElements();
     }
 
@@ -99,11 +108,6 @@ public class TelemetryInfoScreen extends Screen {
         if (this.telemetryEventWidget != null) {
             this.setInitialFocus(this.telemetryEventWidget);
         }
-    }
-
-    private AbstractWidget createTelemetryCheckbox() {
-        OptionInstance<Boolean> optionInstance = this.options.telemetryOptInExtra();
-        return Checkbox.builder(CHECKBOX_OPT_IN, this.font).selected(optionInstance).onValueChange(this::onOptInChanged).build();
     }
 
     private void onOptInChanged(AbstractWidget abstractWidget, boolean bl) {

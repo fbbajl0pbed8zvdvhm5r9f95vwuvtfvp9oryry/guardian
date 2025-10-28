@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -57,16 +56,17 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Panda extends Animal {
     private static final EntityDataAccessor<Integer> UNHAPPY_COUNTER = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.INT);
@@ -241,9 +241,8 @@ public class Panda extends Animal {
         this.setHiddenGene(valueInput.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Panda panda = EntityType.PANDA.create(serverLevel, EntitySpawnReason.BREEDING);
         if (panda != null) {
             if (ageableMob instanceof Panda panda2) {
@@ -522,7 +521,7 @@ public class Panda extends Animal {
             }
         }
 
-        if (this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+        if (this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.MOB_DROPS)) {
             this.dropFromGiftLootTable(serverLevel, BuiltInLootTables.PANDA_SNEEZE, this::spawnAtLocation);
         }
     }
@@ -545,9 +544,8 @@ public class Panda extends Animal {
         return super.hurtServer(serverLevel, damageSource, f);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -657,9 +655,8 @@ public class Panda extends Animal {
         }
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         if (this.isAggressive()) {
             return SoundEvents.PANDA_AGGRESSIVE_AMBIENT;
         } else {
@@ -677,15 +674,13 @@ public class Panda extends Animal {
         return itemStack.is(ItemTags.PANDA_FOOD);
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.PANDA_DEATH;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.PANDA_HURT;
     }
 
@@ -785,7 +780,7 @@ public class Panda extends Animal {
         private final Panda panda;
 
         public PandaAvoidGoal(Panda panda, Class<T> class_, float f, double d, double e) {
-            super(panda, class_, f, d, e, EntitySelector.NO_SPECTATORS::test);
+            super(panda, class_, f, d, e, EntitySelector.NO_SPECTATORS);
             this.panda = panda;
         }
 

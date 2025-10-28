@@ -1,7 +1,6 @@
 package net.minecraft.world.item;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class BoatItem extends Item {
     private final EntityType<? extends AbstractBoat> entityType;
@@ -73,8 +73,7 @@ public class BoatItem extends Item {
         }
     }
 
-    @Nullable
-    private AbstractBoat getBoat(Level level, HitResult hitResult, ItemStack itemStack, Player player) {
+    private @Nullable AbstractBoat getBoat(Level level, HitResult hitResult, ItemStack itemStack, Player player) {
         AbstractBoat abstractBoat = this.entityType.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         if (abstractBoat != null) {
             Vec3 vec3 = hitResult.getLocation();

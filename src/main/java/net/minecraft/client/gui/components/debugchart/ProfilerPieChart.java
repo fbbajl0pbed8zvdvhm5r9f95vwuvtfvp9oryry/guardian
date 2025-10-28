@@ -4,13 +4,13 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.ResultField;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ProfilerPieChart {
@@ -18,8 +18,7 @@ public class ProfilerPieChart {
     public static final int PIE_CHART_THICKNESS = 10;
     private static final int MARGIN = 5;
     private final Font font;
-    @Nullable
-    private ProfileResults profilerPieChartResults;
+    private @Nullable ProfileResults profilerPieChartResults;
     private String profilerTreePath = "root";
     private int bottomOffset = 0;
 

@@ -17,7 +17,7 @@ public class SetHiddenState {
                 .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
                     long m = instance.<Long>get(memoryAccessor2);
                     boolean bl = m + 300L <= l;
-                    if (mutableInt.getValue() <= k && !bl) {
+                    if (mutableInt.intValue() <= k && !bl) {
                         BlockPos blockPos = instance.get(memoryAccessor).pos();
                         if (blockPos.closerThan(livingEntity.blockPosition(), j)) {
                             mutableInt.increment();

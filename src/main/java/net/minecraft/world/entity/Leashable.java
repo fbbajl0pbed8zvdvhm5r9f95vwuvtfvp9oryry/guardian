@@ -9,7 +9,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
@@ -18,12 +17,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public interface Leashable {
     String LEASH_TAG = "leash";
@@ -40,10 +40,9 @@ public interface Leashable {
         new Vec3(-0.5, 0.5, 0.5), new Vec3(-0.5, 0.5, -0.5), new Vec3(0.5, 0.5, -0.5), new Vec3(0.5, 0.5, 0.5)
     );
 
-    @Nullable
-    Leashable.LeashData getLeashData();
+    Leashable.@Nullable LeashData getLeashData();
 
-    void setLeashData(@Nullable Leashable.LeashData leashData);
+    void setLeashData(Leashable.@Nullable LeashData leashData);
 
     default boolean isLeashed() {
         return this.getLeashData() != null && this.getLeashData().leashHolder != null;
@@ -83,7 +82,7 @@ public interface Leashable {
         this.setLeashData(leashData);
     }
 
-    default void writeLeashData(ValueOutput valueOutput, @Nullable Leashable.LeashData leashData) {
+    default void writeLeashData(ValueOutput valueOutput, Leashable.@Nullable LeashData leashData) {
         valueOutput.storeNullable("leash", Leashable.LeashData.CODEC, leashData);
     }
 
@@ -147,7 +146,7 @@ public interface Leashable {
 
         if (leashData != null && leashData.leashHolder != null) {
             if (!entity.canInteractWithLevel() || !leashData.leashHolder.canInteractWithLevel()) {
-                if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                if (serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
                     entity.dropLeash();
                 } else {
                     entity.removeLeash();
@@ -319,13 +318,11 @@ public interface Leashable {
         }
     }
 
-    @Nullable
-    default Entity getLeashHolder() {
+    default @Nullable Entity getLeashHolder() {
         return getLeashHolder((Entity & Leashable)this);
     }
 
-    @Nullable
-    private static <E extends Entity & Leashable> Entity getLeashHolder(E entity) {
+    private static <E extends Entity & Leashable> @Nullable Entity getLeashHolder(E entity) {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData == null) {
             return null;
@@ -372,10 +369,8 @@ public interface Leashable {
                 }
             );
         int delayedLeashHolderId;
-        @Nullable
-        public Entity leashHolder;
-        @Nullable
-        public Either<UUID, BlockPos> delayedLeashInfo;
+        public @Nullable Entity leashHolder;
+        public @Nullable Either<UUID, BlockPos> delayedLeashInfo;
         public double angularMomentum;
 
         private LeashData(Either<UUID, BlockPos> either) {

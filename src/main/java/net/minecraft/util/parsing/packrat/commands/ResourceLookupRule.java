@@ -3,12 +3,12 @@ package net.minecraft.util.parsing.packrat.commands;
 import com.mojang.brigadier.ImmutableStringReader;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.parsing.packrat.DelayedException;
 import net.minecraft.util.parsing.packrat.NamedRule;
 import net.minecraft.util.parsing.packrat.ParseState;
 import net.minecraft.util.parsing.packrat.Rule;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ResourceLookupRule<C, V> implements Rule<StringReader, V>, ResourceSuggestion {
     private final NamedRule<StringReader, ResourceLocation> idParser;
@@ -21,9 +21,8 @@ public abstract class ResourceLookupRule<C, V> implements Rule<StringReader, V>,
         this.error = DelayedException.create(ResourceLocation.ERROR_INVALID);
     }
 
-    @Nullable
     @Override
-    public V parse(ParseState<StringReader> parseState) {
+    public @Nullable V parse(ParseState<StringReader> parseState) {
         parseState.input().skipWhitespace();
         int i = parseState.mark();
         ResourceLocation resourceLocation = parseState.parse(this.idParser);

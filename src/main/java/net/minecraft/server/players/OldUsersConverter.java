@@ -18,13 +18,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.notifications.EmptyNotificationService;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.storage.LevelResource;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class OldUsersConverter {
@@ -241,8 +241,7 @@ public class OldUsersConverter {
         }
     }
 
-    @Nullable
-    public static UUID convertMobOwnerIfNecessary(final MinecraftServer minecraftServer, String string) {
+    public static @Nullable UUID convertMobOwnerIfNecessary(final MinecraftServer minecraftServer, String string) {
         if (!StringUtil.isNullOrEmpty(string) && string.length() <= 16) {
             Optional<UUID> optional = minecraftServer.services().nameToIdCache().get(string).map(NameAndId::id);
             if (optional.isPresent()) {

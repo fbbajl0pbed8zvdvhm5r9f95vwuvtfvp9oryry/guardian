@@ -10,7 +10,6 @@ import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -29,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -72,8 +72,7 @@ public class QuickPlay {
         }
     }
 
-    @Nullable
-    private static String getLatestSingleplayerWorld(LevelStorageSource levelStorageSource) {
+    private static @Nullable String getLatestSingleplayerWorld(LevelStorageSource levelStorageSource) {
         try {
             List<LevelSummary> list = levelStorageSource.loadLevelSummaries(levelStorageSource.findLevelCandidates()).get();
             if (list.isEmpty()) {

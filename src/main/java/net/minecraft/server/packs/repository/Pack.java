@@ -3,7 +3,6 @@ package net.minecraft.server.packs.repository;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.FeatureFlagsMetadataSection;
@@ -15,6 +14,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.world.flag.FeatureFlagSet;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Pack {
@@ -24,8 +24,7 @@ public class Pack {
     private final Pack.Metadata metadata;
     private final PackSelectionConfig selectionConfig;
 
-    @Nullable
-    public static Pack readMetaAndCreate(
+    public static @Nullable Pack readMetaAndCreate(
         PackLocationInfo packLocationInfo, Pack.ResourcesSupplier resourcesSupplier, PackType packType, PackSelectionConfig packSelectionConfig
     ) {
         PackFormat packFormat = SharedConstants.getCurrentVersion().packVersion(packType);
@@ -40,8 +39,7 @@ public class Pack {
         this.selectionConfig = packSelectionConfig;
     }
 
-    @Nullable
-    public static Pack.Metadata readPackMetadata(
+    public static Pack.@Nullable Metadata readPackMetadata(
         PackLocationInfo packLocationInfo, Pack.ResourcesSupplier resourcesSupplier, PackFormat packFormat, PackType packType
     ) {
         try (PackResources packResources = resourcesSupplier.openPrimary(packLocationInfo)) {

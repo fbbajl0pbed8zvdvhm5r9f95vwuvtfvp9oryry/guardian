@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
@@ -12,6 +11,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
@@ -19,10 +19,8 @@ public class ConfirmScreen extends Screen {
     protected LinearLayout layout = LinearLayout.vertical().spacing(8);
     protected Component yesButtonComponent;
     protected Component noButtonComponent;
-    @Nullable
-    protected Button yesButton;
-    @Nullable
-    protected Button noButton;
+    protected @Nullable Button yesButton;
+    protected @Nullable Button noButton;
     private int delayTicker;
     protected final BooleanConsumer callback;
 

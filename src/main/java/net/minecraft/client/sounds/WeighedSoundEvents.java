@@ -2,7 +2,6 @@ package net.minecraft.client.sounds;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -12,12 +11,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WeighedSoundEvents implements Weighted<Sound> {
     private final List<Weighted<Sound>> list = Lists.newArrayList();
-    @Nullable
-    private final Component subtitle;
+    private final @Nullable Component subtitle;
 
     public WeighedSoundEvents(ResourceLocation resourceLocation, @Nullable String string) {
         if (SharedConstants.DEBUG_SUBTITLES) {
@@ -65,8 +64,7 @@ public class WeighedSoundEvents implements Weighted<Sound> {
         this.list.add(weighted);
     }
 
-    @Nullable
-    public Component getSubtitle() {
+    public @Nullable Component getSubtitle() {
         return this.subtitle;
     }
 

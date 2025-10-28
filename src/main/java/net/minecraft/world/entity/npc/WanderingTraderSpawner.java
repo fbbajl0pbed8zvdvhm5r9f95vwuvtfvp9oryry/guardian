@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.npc;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -17,10 +16,11 @@ import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CustomSpawner;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ServerLevelData;
+import org.jspecify.annotations.Nullable;
 
 public class WanderingTraderSpawner implements CustomSpawner {
     private static final int DEFAULT_TICK_DELAY = 1200;
@@ -51,7 +51,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
 
     @Override
     public void tick(ServerLevel serverLevel, boolean bl) {
-        if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DO_TRADER_SPAWNING)) {
+        if (serverLevel.getGameRules().get(GameRules.SPAWN_WANDERING_TRADERS)) {
             if (--this.tickDelay <= 0) {
                 this.tickDelay = 1200;
                 this.spawnDelay -= 1200;
@@ -119,8 +119,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
         }
     }
 
-    @Nullable
-    private BlockPos findSpawnPositionNear(LevelReader levelReader, BlockPos blockPos, int i) {
+    private @Nullable BlockPos findSpawnPositionNear(LevelReader levelReader, BlockPos blockPos, int i) {
         BlockPos blockPos2 = null;
         SpawnPlacementType spawnPlacementType = SpawnPlacements.getPlacementType(EntityType.WANDERING_TRADER);
 

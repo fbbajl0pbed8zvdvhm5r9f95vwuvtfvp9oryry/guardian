@@ -19,12 +19,12 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PostChain implements AutoCloseable {
@@ -187,9 +187,8 @@ public class PostChain implements AutoCloseable {
                     }
                 }
 
-                @Nullable
                 @Override
-                public ResourceHandle<RenderTarget> get(ResourceLocation resourceLocationx) {
+                public @Nullable ResourceHandle<RenderTarget> get(ResourceLocation resourceLocationx) {
                     return resourceLocation.equals(resourceLocation) ? this.handle : null;
                 }
             };
@@ -197,8 +196,7 @@ public class PostChain implements AutoCloseable {
 
         void replace(ResourceLocation resourceLocation, ResourceHandle<RenderTarget> resourceHandle);
 
-        @Nullable
-        ResourceHandle<RenderTarget> get(ResourceLocation resourceLocation);
+        @Nullable ResourceHandle<RenderTarget> get(ResourceLocation resourceLocation);
 
         default ResourceHandle<RenderTarget> getOrThrow(ResourceLocation resourceLocation) {
             ResourceHandle<RenderTarget> resourceHandle = this.get(resourceLocation);

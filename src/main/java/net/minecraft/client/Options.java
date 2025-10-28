@@ -1,6 +1,5 @@
 package net.minecraft.client;
 
-import com.google.common.base.Charsets;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
@@ -12,6 +11,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -36,7 +36,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -71,6 +70,7 @@ import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.PlayerModelPart;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -220,6 +220,18 @@ public class Options {
         Minecraft.getInstance().levelRenderer.allChanged();
         this.setGraphicsPresetToCustom();
     });
+    private static final Component GRAPHICS_TOOLTIP_CHUNK_FADE = Component.translatable("options.chunkFade.tooltip");
+    private final OptionInstance<Double> chunkSectionFadeInTime = new OptionInstance<>(
+        "options.chunkFade",
+        OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_CHUNK_FADE),
+        (component, double_) -> double_ <= 0.0
+            ? Component.translatable("options.chunkFade.none")
+            : Component.translatable("options.chunkFade.seconds", String.format(Locale.ROOT, "%.2f", double_)),
+        new OptionInstance.IntRange(0, 40).xmap(i -> i / 20.0, double_ -> (int)(double_ * 20.0), true),
+        Codec.doubleRange(0.0, 2.0),
+        0.75,
+        double_ -> {}
+    );
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_NONE = Component.translatable("options.prioritizeChunkUpdates.none.tooltip");
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = Component.translatable("options.prioritizeChunkUpdates.byPlayer.tooltip");
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_NEARBY = Component.translatable("options.prioritizeChunkUpdates.nearby.tooltip");
@@ -306,8 +318,7 @@ public class Options {
         ),
         true
     );
-    @Nullable
-    public String fullscreenVideoModeString;
+    public @Nullable String fullscreenVideoModeString;
     public boolean hideServerAddress;
     public boolean advancedItemTooltips;
     public boolean pauseOnLostFocus = true;
@@ -383,7 +394,21 @@ public class Options {
         4,
         integer -> this.setGraphicsPresetToCustom()
     );
-    public boolean useNativeTransport = true;
+    private static final Component GRAPHICS_TOOLTIP_ANISOTROPIC_FILTERING = Component.translatable("options.maxAnisotropy.tooltip");
+    private final OptionInstance<Integer> maxAnisotropyBit = new OptionInstance<>(
+        "options.maxAnisotropy",
+        OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_ANISOTROPIC_FILTERING),
+        (component, integer) -> integer == 0
+            ? CommonComponents.optionStatus(component, false)
+            : genericValueLabel(component, Component.translatable("options.multiplier", Integer.toString(1 << integer))),
+        new OptionInstance.IntRange(0, 3),
+        2,
+        integer -> {
+            this.setGraphicsPresetToCustom();
+            Minecraft.getInstance().levelRenderer.onChangeMaxAnisotropy();
+        }
+    );
+    private boolean useNativeTransport = true;
     private final OptionInstance<AttackIndicatorStatus> attackIndicator = new OptionInstance<>(
         "options.attackIndicator",
         OptionInstance.noTooltip(),
@@ -952,6 +977,10 @@ public class Options {
         return this.ambientOcclusion;
     }
 
+    public OptionInstance<Double> chunkSectionFadeInTime() {
+        return this.chunkSectionFadeInTime;
+    }
+
     public OptionInstance<PrioritizeChunkUpdates> prioritizeChunkUpdates() {
         return this.prioritizeChunkUpdates;
     }
@@ -1047,6 +1076,14 @@ public class Options {
 
     public OptionInstance<Integer> mipmapLevels() {
         return this.mipmapLevels;
+    }
+
+    public OptionInstance<Integer> maxAnisotropyBit() {
+        return this.maxAnisotropyBit;
+    }
+
+    public int maxAnisotropyValue() {
+        return Math.min(1 << this.maxAnisotropyBit.get(), RenderSystem.getDevice().getMaxSupportedAnisotropy());
     }
 
     public OptionInstance<AttackIndicatorStatus> attackIndicator() {
@@ -1358,6 +1395,7 @@ public class Options {
     private void processDumpedOptions(Options.OptionAccess optionAccess) {
         optionAccess.process("ao", this.ambientOcclusion);
         optionAccess.process("biomeBlendRadius", this.biomeBlendRadius);
+        optionAccess.process("chunkSectionFadeInTime", this.chunkSectionFadeInTime);
         optionAccess.process("cutoutLeaves", this.cutoutLeaves);
         optionAccess.process("enableVsync", this.enableVsync);
         optionAccess.process("entityDistanceScaling", this.entityDistanceScaling);
@@ -1374,6 +1412,7 @@ public class Options {
         optionAccess.process("fullscreen", this.fullscreen);
         optionAccess.process("gamma", this.gamma);
         optionAccess.process("guiScale", this.guiScale);
+        optionAccess.process("maxAnisotropyBit", this.maxAnisotropyBit);
         optionAccess.process("maxFps", this.framerateLimit);
         optionAccess.process("improvedTransparency", this.improvedTransparency);
         optionAccess.process("inactivityFpsLimit", this.inactivityFpsLimit);
@@ -1496,7 +1535,7 @@ public class Options {
 
             CompoundTag compoundTag = new CompoundTag();
 
-            try (BufferedReader bufferedReader = Files.newReader(this.optionsFile, Charsets.UTF_8)) {
+            try (BufferedReader bufferedReader = Files.newReader(this.optionsFile, StandardCharsets.UTF_8)) {
                 bufferedReader.lines().forEach(string -> {
                     try {
                         Iterator<String> iterator = OPTION_SPLITTER.split(string).iterator();
@@ -1510,8 +1549,7 @@ public class Options {
             final CompoundTag compoundTag2 = this.dataFix(compoundTag);
             this.processOptions(
                 new Options.FieldAccess() {
-                    @Nullable
-                    private String getValue(String string) {
+                    private @Nullable String getValue(String string) {
                         Tag tag = compoundTag2.get(string);
                         if (tag == null) {
                             return null;
@@ -1685,8 +1723,7 @@ public class Options {
         this.broadcastOptions();
     }
 
-    @Nullable
-    private String getFullscreenVideoModeString() {
+    private @Nullable String getFullscreenVideoModeString() {
         Window window = this.minecraft.getWindow();
         if (window == null) {
             return this.fullscreenVideoModeString;

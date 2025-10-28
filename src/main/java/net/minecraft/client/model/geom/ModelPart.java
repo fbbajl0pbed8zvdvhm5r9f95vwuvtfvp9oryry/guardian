@@ -20,6 +20,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class ModelPart {
@@ -210,7 +211,7 @@ public final class ModelPart {
         return List.copyOf(list);
     }
 
-    public Function<String, ModelPart> createPartLookup() {
+    public Function<String, @Nullable ModelPart> createPartLookup() {
         Map<String, ModelPart> map = new HashMap<>();
         map.put("root", this);
         this.addAllChildren(map::putIfAbsent);

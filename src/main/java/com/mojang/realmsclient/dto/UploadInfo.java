@@ -8,10 +8,10 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.LenientJsonParser;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -21,8 +21,7 @@ public record UploadInfo(boolean worldClosed, @Nullable String token, URI upload
     private static final int DEFAULT_PORT = 8080;
     private static final Pattern URI_SCHEMA_PATTERN = Pattern.compile("^[a-zA-Z][-a-zA-Z0-9+.]+:");
 
-    @Nullable
-    public static UploadInfo parse(String string) {
+    public static @Nullable UploadInfo parse(String string) {
         try {
             JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
             String string2 = JsonUtils.getStringOr("uploadEndpoint", jsonObject, null);
@@ -42,9 +41,8 @@ public record UploadInfo(boolean worldClosed, @Nullable String token, URI upload
         return null;
     }
 
-    @Nullable
     @VisibleForTesting
-    public static URI assembleUri(String string, int i) {
+    public static @Nullable URI assembleUri(String string, int i) {
         Matcher matcher = URI_SCHEMA_PATTERN.matcher(string);
         String string2 = ensureEndpointSchema(string, matcher);
 

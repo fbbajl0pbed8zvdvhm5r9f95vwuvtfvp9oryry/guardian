@@ -17,13 +17,13 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.IntUnaryOperator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.providers.FreeTypeUtil;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.PngInfo;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageResize;
@@ -102,7 +102,7 @@ public final class NativeImage implements AutoCloseable {
         return read(NativeImage.Format.RGBA, inputStream);
     }
 
-    public static NativeImage read(@Nullable NativeImage.Format format, InputStream inputStream) throws IOException {
+    public static NativeImage read(NativeImage.@Nullable Format format, InputStream inputStream) throws IOException {
         ByteBuffer byteBuffer = null;
 
         try {
@@ -144,7 +144,7 @@ public final class NativeImage implements AutoCloseable {
         return read(byteBuffer);
     }
 
-    public static NativeImage read(@Nullable NativeImage.Format format, ByteBuffer byteBuffer) throws IOException {
+    public static NativeImage read(NativeImage.@Nullable Format format, ByteBuffer byteBuffer) throws IOException {
         if (format != null && !format.supportedByStb()) {
             throw new UnsupportedOperationException("Don't know how to read format " + format);
         }
@@ -431,7 +431,7 @@ public final class NativeImage implements AutoCloseable {
         }
 
         int m = this.format.components();
-        STBImageResize.nstbir_resize_uint8_linear(
+        STBImageResize.nstbir_resize_uint8(
             this.pixels + (i + j * this.getWidth()) * m, k, l, this.getWidth() * m, nativeImage.pixels, nativeImage.getWidth(), nativeImage.getHeight(), 0, m
         );
     }
@@ -590,8 +590,7 @@ public final class NativeImage implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     static class WriteCallback extends STBIWriteCallback {
         private final WritableByteChannel output;
-        @Nullable
-        private IOException exception;
+        private @Nullable IOException exception;
 
         WriteCallback(WritableByteChannel writableByteChannel) {
             this.output = writableByteChannel;

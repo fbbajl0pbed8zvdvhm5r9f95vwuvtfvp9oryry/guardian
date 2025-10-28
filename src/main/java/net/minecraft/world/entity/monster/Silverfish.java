@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,17 +22,17 @@ import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.InfestedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class Silverfish extends Monster {
-    @Nullable
-    private Silverfish.SilverfishWakeUpFriendsGoal friendsGoal;
+    private Silverfish.@Nullable SilverfishWakeUpFriendsGoal friendsGoal;
 
     public Silverfish(EntityType<? extends Silverfish> entityType, Level level) {
         super(entityType, level);
@@ -126,8 +125,7 @@ public class Silverfish extends Monster {
     }
 
     static class SilverfishMergeWithStoneGoal extends RandomStrollGoal {
-        @Nullable
-        private Direction selectedDirection;
+        private @Nullable Direction selectedDirection;
         private boolean doMerge;
 
         public SilverfishMergeWithStoneGoal(Silverfish silverfish) {
@@ -146,7 +144,7 @@ public class Silverfish extends Monster {
             }
 
             RandomSource randomSource = this.mob.getRandom();
-            if (getServerLevel(this.mob).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && randomSource.nextInt(reducedTickDelay(10)) == 0) {
+            if (getServerLevel(this.mob).getGameRules().get(GameRules.MOB_GRIEFING) && randomSource.nextInt(reducedTickDelay(10)) == 0) {
                 this.selectedDirection = Direction.getRandom(randomSource);
                 BlockPos blockPos = BlockPos.containing(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).relative(this.selectedDirection);
                 BlockState blockState = this.mob.level().getBlockState(blockPos);
@@ -216,7 +214,7 @@ public class Silverfish extends Monster {
                             BlockState blockState = level.getBlockState(blockPos2);
                             Block block = blockState.getBlock();
                             if (block instanceof InfestedBlock) {
-                                if (getServerLevel(level).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                                if (getServerLevel(level).getGameRules().get(GameRules.MOB_GRIEFING)) {
                                     level.destroyBlock(blockPos2, true, this.silverfish);
                                 } else {
                                     level.setBlock(blockPos2, ((InfestedBlock)block).hostStateByInfested(level.getBlockState(blockPos2)), 3);

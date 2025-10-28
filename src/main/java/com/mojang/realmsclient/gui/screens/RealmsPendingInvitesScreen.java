@@ -10,7 +10,6 @@ import com.mojang.realmsclient.util.RealmsUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -33,6 +32,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -49,8 +49,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }, Util.ioPool());
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    @Nullable
-    RealmsPendingInvitesScreen.PendingInvitationSelectionList pendingInvitationSelectionList;
+    RealmsPendingInvitesScreen.@Nullable PendingInvitationSelectionList pendingInvitationSelectionList;
 
     public RealmsPendingInvitesScreen(Screen screen, Component component) {
         super(component);

@@ -4,56 +4,28 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.OptionalInt;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 
-public class BiomeSpecialEffects {
+public record BiomeSpecialEffects(
+    int waterColor,
+    Optional<Integer> foliageColorOverride,
+    Optional<Integer> dryFoliageColorOverride,
+    Optional<Integer> grassColorOverride,
+    BiomeSpecialEffects.GrassColorModifier grassColorModifier
+) {
     public static final Codec<BiomeSpecialEffects> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.INT.fieldOf("water_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.waterColor),
-                Codec.INT.optionalFieldOf("foliage_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.foliageColorOverride),
-                Codec.INT.optionalFieldOf("dry_foliage_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.dryFoliageColorOverride),
-                Codec.INT.optionalFieldOf("grass_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.grassColorOverride),
+                ExtraCodecs.STRING_RGB_COLOR.fieldOf("water_color").forGetter(BiomeSpecialEffects::waterColor),
+                ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("foliage_color").forGetter(BiomeSpecialEffects::foliageColorOverride),
+                ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("dry_foliage_color").forGetter(BiomeSpecialEffects::dryFoliageColorOverride),
+                ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("grass_color").forGetter(BiomeSpecialEffects::grassColorOverride),
                 BiomeSpecialEffects.GrassColorModifier.CODEC
                     .optionalFieldOf("grass_color_modifier", BiomeSpecialEffects.GrassColorModifier.NONE)
-                    .forGetter(biomeSpecialEffects -> biomeSpecialEffects.grassColorModifier)
+                    .forGetter(BiomeSpecialEffects::grassColorModifier)
             )
             .apply(instance, BiomeSpecialEffects::new)
     );
-    private final int waterColor;
-    private final Optional<Integer> foliageColorOverride;
-    private final Optional<Integer> dryFoliageColorOverride;
-    private final Optional<Integer> grassColorOverride;
-    private final BiomeSpecialEffects.GrassColorModifier grassColorModifier;
-
-    BiomeSpecialEffects(
-        int i, Optional<Integer> optional, Optional<Integer> optional2, Optional<Integer> optional3, BiomeSpecialEffects.GrassColorModifier grassColorModifier
-    ) {
-        this.waterColor = i;
-        this.foliageColorOverride = optional;
-        this.dryFoliageColorOverride = optional2;
-        this.grassColorOverride = optional3;
-        this.grassColorModifier = grassColorModifier;
-    }
-
-    public int getWaterColor() {
-        return this.waterColor;
-    }
-
-    public Optional<Integer> getFoliageColorOverride() {
-        return this.foliageColorOverride;
-    }
-
-    public Optional<Integer> getDryFoliageColorOverride() {
-        return this.dryFoliageColorOverride;
-    }
-
-    public Optional<Integer> getGrassColorOverride() {
-        return this.grassColorOverride;
-    }
-
-    public BiomeSpecialEffects.GrassColorModifier getGrassColorModifier() {
-        return this.grassColorModifier;
-    }
 
     public static class Builder {
         private OptionalInt waterColor = OptionalInt.empty();

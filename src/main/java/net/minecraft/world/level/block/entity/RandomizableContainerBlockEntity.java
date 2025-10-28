@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -15,19 +14,18 @@ import net.minecraft.world.item.component.SeededContainerLoot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jspecify.annotations.Nullable;
 
 public abstract class RandomizableContainerBlockEntity extends BaseContainerBlockEntity implements RandomizableContainer {
-    @Nullable
-    protected ResourceKey<LootTable> lootTable;
+    protected @Nullable ResourceKey<LootTable> lootTable;
     protected long lootTableSeed = 0L;
 
     protected RandomizableContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
     }
 
-    @Nullable
     @Override
-    public ResourceKey<LootTable> getLootTable() {
+    public @Nullable ResourceKey<LootTable> getLootTable() {
         return this.lootTable;
     }
 
@@ -81,9 +79,8 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
         return super.canOpen(player) && (this.lootTable == null || !player.isSpectator());
     }
 
-    @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
         if (this.canOpen(player)) {
             this.unpackLootTable(inventory.player);
             return this.createMenu(i, inventory);

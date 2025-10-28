@@ -26,13 +26,13 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 public class GsonHelper {
     private static final Gson GSON = new GsonBuilder().create();
@@ -102,9 +102,8 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static String getAsString(JsonObject jsonObject, String string, @Nullable String string2) {
+    public static @Nullable String getAsString(JsonObject jsonObject, String string, @Nullable String string2) {
         return jsonObject.has(string) ? convertToString(jsonObject.get(string), string) : string2;
     }
 
@@ -127,9 +126,8 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static Holder<Item> getAsItem(JsonObject jsonObject, String string, @Nullable Holder<Item> holder) {
+    public static @Nullable Holder<Item> getAsItem(JsonObject jsonObject, String string, @Nullable Holder<Item> holder) {
         return jsonObject.has(string) ? convertToItem(jsonObject.get(string), string) : holder;
     }
 
@@ -349,9 +347,8 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static JsonObject getAsJsonObject(JsonObject jsonObject, String string, @Nullable JsonObject jsonObject2) {
+    public static @Nullable JsonObject getAsJsonObject(JsonObject jsonObject, String string, @Nullable JsonObject jsonObject2) {
         return jsonObject.has(string) ? convertToJsonObject(jsonObject.get(string), string) : jsonObject2;
     }
 
@@ -371,9 +368,8 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static JsonArray getAsJsonArray(JsonObject jsonObject, String string, @Nullable JsonArray jsonArray) {
+    public static @Nullable JsonArray getAsJsonArray(JsonObject jsonObject, String string, @Nullable JsonArray jsonArray) {
         return jsonObject.has(string) ? convertToJsonArray(jsonObject.get(string), string) : jsonArray;
     }
 
@@ -395,9 +391,8 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null,_,_->!null;_,_,null,_,_->_")
-    public static <T> T getAsObject(
+    public static <T> @Nullable T getAsObject(
         JsonObject jsonObject, String string, @Nullable T object, JsonDeserializationContext jsonDeserializationContext, Class<? extends T> class_
     ) {
         return jsonObject.has(string) ? convertToObject(jsonObject.get(string), string, jsonDeserializationContext, class_) : object;
@@ -450,8 +445,7 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
-    public static <T> T fromNullableJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
+    public static <T> @Nullable T fromNullableJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
             jsonReader.setStrictness(Strictness.STRICT);
@@ -470,8 +464,7 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
-    public static <T> T fromNullableJson(Gson gson, String string, TypeToken<T> typeToken) {
+    public static <T> @Nullable T fromNullableJson(Gson gson, String string, TypeToken<T> typeToken) {
         return fromNullableJson(gson, new StringReader(string), typeToken);
     }
 

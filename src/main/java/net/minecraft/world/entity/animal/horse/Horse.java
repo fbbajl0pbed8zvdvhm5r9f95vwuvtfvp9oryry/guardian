@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -34,6 +33,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class Horse extends AbstractHorse {
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Horse.class, EntityDataSerializers.INT);
@@ -92,9 +92,8 @@ public class Horse extends AbstractHorse {
         this.setTypeVariant(variant.getId() & 0xFF | this.getTypeVariant() & -256);
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.HORSE_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
             : super.get(dataComponentType);
@@ -138,7 +137,6 @@ public class Horse extends AbstractHorse {
         return SoundEvents.HORSE_DEATH;
     }
 
-    @Nullable
     @Override
     protected SoundEvent getEatingSound() {
         return SoundEvents.HORSE_EAT;
@@ -185,9 +183,8 @@ public class Horse extends AbstractHorse {
         }
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         if (ageableMob instanceof Donkey) {
             Mule mule = EntityType.MULE.create(serverLevel, EntitySpawnReason.BREEDING);
             if (mule != null) {
@@ -237,9 +234,8 @@ public class Horse extends AbstractHorse {
         this.doHurtEquipment(damageSource, f, EquipmentSlot.BODY);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,

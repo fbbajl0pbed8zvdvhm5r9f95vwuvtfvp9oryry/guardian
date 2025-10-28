@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -83,6 +82,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registries.DIMENSION);
@@ -155,9 +155,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.isClientSide;
     }
 
-    @Nullable
     @Override
-    public MinecraftServer getServer() {
+    public @Nullable MinecraftServer getServer() {
         return null;
     }
 
@@ -185,9 +184,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return (LevelChunk)this.getChunk(i, j, ChunkStatus.FULL);
     }
 
-    @Nullable
     @Override
-    public ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
+    public @Nullable ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         ChunkAccess chunkAccess = this.getChunkSource().getChunk(i, j, chunkStatus, bl);
         if (chunkAccess == null && bl) {
             throw new IllegalStateException("Should always be able to create a chunk!");
@@ -590,9 +588,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract String gatherChunkSourceStats();
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos blockPos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
         if (this.isOutsideBuildHeight(blockPos)) {
             return null;
         } else {
@@ -677,9 +674,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.getChunkSource().close();
     }
 
-    @Nullable
     @Override
-    public BlockGetter getChunkForCollisions(int i, int j) {
+    public @Nullable BlockGetter getChunkForCollisions(int i, int j) {
         return this.getChunk(i, j, ChunkStatus.FULL, false);
     }
 
@@ -770,21 +766,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.getEntities(entity, aABB, EntitySelector.pushableBy(entity));
     }
 
-    @Nullable
-    public abstract Entity getEntity(int i);
+    public abstract @Nullable Entity getEntity(int i);
 
-    @Nullable
-    public Entity getEntity(UUID uUID) {
+    public @Nullable Entity getEntity(UUID uUID) {
         return this.getEntities().get(uUID);
     }
 
-    @Nullable
-    public Entity getEntityInAnyDimension(UUID uUID) {
+    public @Nullable Entity getEntityInAnyDimension(UUID uUID) {
         return this.getEntity(uUID);
     }
 
-    @Nullable
-    public Player getPlayerInAnyDimension(UUID uUID) {
+    public @Nullable Player getPlayerInAnyDimension(UUID uUID) {
         return this.getPlayerByUUID(uUID);
     }
 
@@ -877,8 +869,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return biome.getPrecipitationAt(blockPos, this.getSeaLevel());
     }
 
-    @Nullable
-    public abstract MapItemSavedData getMapData(MapId mapId);
+    public abstract @Nullable MapItemSavedData getMapData(MapId mapId);
 
     public void globalLevelEvent(int i, BlockPos blockPos, int j) {
     }

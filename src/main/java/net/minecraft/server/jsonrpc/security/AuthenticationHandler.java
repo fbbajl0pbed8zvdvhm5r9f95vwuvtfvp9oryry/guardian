@@ -18,7 +18,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Set;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Sharable
@@ -103,14 +103,12 @@ public class AuthenticationHandler extends ChannelDuplexHandler {
         return string != null && !string.isEmpty() ? this.allowedOrigins.contains(string) : false;
     }
 
-    @Nullable
-    private String parseTokenInAuthorizationHeader(HttpRequest httpRequest) {
+    private @Nullable String parseTokenInAuthorizationHeader(HttpRequest httpRequest) {
         String string = httpRequest.headers().get(HttpHeaderNames.AUTHORIZATION);
         return string != null && string.startsWith("Bearer ") ? string.substring("Bearer ".length()).trim() : null;
     }
 
-    @Nullable
-    private String parseTokenInSecWebsocketProtocolHeader(HttpRequest httpRequest) {
+    private @Nullable String parseTokenInSecWebsocketProtocolHeader(HttpRequest httpRequest) {
         String string = httpRequest.headers().get(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL);
         return string != null && string.startsWith("minecraft-v1,") ? string.substring("minecraft-v1,".length()).trim() : null;
     }

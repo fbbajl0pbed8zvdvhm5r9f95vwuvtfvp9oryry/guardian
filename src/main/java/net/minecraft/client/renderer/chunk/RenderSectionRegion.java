@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.chunk;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RenderSectionRegion implements BlockAndTintGetter {
@@ -63,9 +63,8 @@ public class RenderSectionRegion implements BlockAndTintGetter {
         return this.level.getLightEngine();
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos blockPos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
         return this.getSection(
                 SectionPos.blockToSectionCoord(blockPos.getX()),
                 SectionPos.blockToSectionCoord(blockPos.getY()),

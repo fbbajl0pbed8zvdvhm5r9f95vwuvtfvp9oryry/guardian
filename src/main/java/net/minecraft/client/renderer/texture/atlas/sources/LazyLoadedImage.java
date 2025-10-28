@@ -9,12 +9,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LazyLoadedImage {
     private final ResourceLocation id;
     private final Resource resource;
-    private final AtomicReference<NativeImage> image = new AtomicReference<>();
+    private final AtomicReference<@Nullable NativeImage> image = new AtomicReference<>();
     private final AtomicInteger referenceCount;
 
     public LazyLoadedImage(ResourceLocation resourceLocation, Resource resource, int i) {

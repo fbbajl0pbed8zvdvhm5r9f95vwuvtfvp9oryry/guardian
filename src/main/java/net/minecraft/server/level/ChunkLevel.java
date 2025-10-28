@@ -1,10 +1,10 @@
 package net.minecraft.server.level;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.status.ChunkStep;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkLevel {
     private static final int FULL_CHUNK_LEVEL = 33;
@@ -14,14 +14,12 @@ public class ChunkLevel {
     public static final int RADIUS_AROUND_FULL_CHUNK = FULL_CHUNK_STEP.accumulatedDependencies().getRadius();
     public static final int MAX_LEVEL = 33 + RADIUS_AROUND_FULL_CHUNK;
 
-    @Nullable
-    public static ChunkStatus generationStatus(int i) {
+    public static @Nullable ChunkStatus generationStatus(int i) {
         return getStatusAroundFullChunk(i - 33, null);
     }
 
-    @Nullable
     @Contract("_,!null->!null;_,_->_")
-    public static ChunkStatus getStatusAroundFullChunk(int i, @Nullable ChunkStatus chunkStatus) {
+    public static @Nullable ChunkStatus getStatusAroundFullChunk(int i, @Nullable ChunkStatus chunkStatus) {
         if (i > RADIUS_AROUND_FULL_CHUNK) {
             return chunkStatus;
         } else {

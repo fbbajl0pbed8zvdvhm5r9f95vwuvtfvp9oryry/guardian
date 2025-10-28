@@ -1,13 +1,12 @@
 package net.minecraft.world.entity.ai.util;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class HoverRandomPos {
-    @Nullable
-    public static Vec3 getPos(PathfinderMob pathfinderMob, int i, int j, double d, double e, float f, int k, int l) {
+    public static @Nullable Vec3 getPos(PathfinderMob pathfinderMob, int i, int j, double d, double e, float f, int k, int l) {
         boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
         return RandomPos.generateRandomPos(
             pathfinderMob,

@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -24,6 +24,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.storage.LegacyTagFixer;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+import org.jspecify.annotations.Nullable;
 
 public class LegacyStructureDataHandler implements LegacyTagFixer {
     public static final int LAST_MONOLYTH_STRUCTURE_DATA_VERSION = 1493;
@@ -244,24 +245,24 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
         }
     }
 
-    public static LegacyStructureDataHandler getLegacyStructureHandler(
-        ResourceKey<Level> resourceKey, @Nullable DimensionDataStorage dimensionDataStorage, DataFixer dataFixer
+    public static Supplier<LegacyTagFixer> getLegacyTagFixer(
+        ResourceKey<Level> resourceKey, Supplier<@Nullable DimensionDataStorage> supplier, DataFixer dataFixer
     ) {
         if (resourceKey == Level.OVERWORLD) {
-            return new LegacyStructureDataHandler(
-                dimensionDataStorage,
+            return () -> new LegacyStructureDataHandler(
+                supplier.get(),
                 ImmutableList.of("Monument", "Stronghold", "Village", "Mineshaft", "Temple", "Mansion"),
                 ImmutableList.of("Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument"),
                 dataFixer
             );
         } else if (resourceKey == Level.NETHER) {
             List<String> list = ImmutableList.of("Fortress");
-            return new LegacyStructureDataHandler(dimensionDataStorage, list, list, dataFixer);
+            return () -> new LegacyStructureDataHandler(supplier.get(), list, list, dataFixer);
         } else if (resourceKey == Level.END) {
             List<String> list2 = ImmutableList.of("EndCity");
-            return new LegacyStructureDataHandler(dimensionDataStorage, list2, list2, dataFixer);
+            return () -> new LegacyStructureDataHandler(supplier.get(), list2, list2, dataFixer);
         } else {
-            throw new RuntimeException(String.format(Locale.ROOT, "Unknown dimension type : %s", resourceKey));
+            return LegacyTagFixer.EMPTY;
         }
     }
 }

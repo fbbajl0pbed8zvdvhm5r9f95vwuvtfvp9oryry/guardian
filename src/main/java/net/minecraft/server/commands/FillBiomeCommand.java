@@ -24,11 +24,11 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.apache.commons.lang3.mutable.MutableInt;
 
@@ -67,7 +67,7 @@ public class FillBiomeCommand {
                                                                 BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
                                                                 BlockPosArgument.getLoadedBlockPos(commandContext, "to"),
                                                                 ResourceArgument.getResource(commandContext, "biome", Registries.BIOME),
-                                                                ResourceOrTagArgument.getResourceOrTag(commandContext, "filter", Registries.BIOME)::test
+                                                                ResourceOrTagArgument.getResourceOrTag(commandContext, "filter", Registries.BIOME)
                                                             )
                                                         )
                                                 )
@@ -119,7 +119,7 @@ public class FillBiomeCommand {
         BlockPos blockPos4 = quantize(blockPos2);
         BoundingBox boundingBox = BoundingBox.fromCorners(blockPos3, blockPos4);
         int i = boundingBox.getXSpan() * boundingBox.getYSpan() * boundingBox.getZSpan();
-        int j = serverLevel.getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
+        int j = serverLevel.getGameRules().get(GameRules.MAX_BLOCK_MODIFICATIONS);
         if (i > j) {
             return Either.right(ERROR_VOLUME_TOO_LARGE.create(j, i));
         }
@@ -150,7 +150,7 @@ public class FillBiomeCommand {
         consumer.accept(
             () -> Component.translatable(
                 "commands.fillbiome.success.count",
-                mutableInt.getValue(),
+                mutableInt.intValue(),
                 boundingBox.minX(),
                 boundingBox.minY(),
                 boundingBox.minZ(),
@@ -159,7 +159,7 @@ public class FillBiomeCommand {
                 boundingBox.maxZ()
             )
         );
-        return Either.left(mutableInt.getValue());
+        return Either.left(mutableInt.intValue());
     }
 
     private static int fill(

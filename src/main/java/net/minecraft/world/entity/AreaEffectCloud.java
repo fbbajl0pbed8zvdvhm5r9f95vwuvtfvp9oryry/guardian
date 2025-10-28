@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -24,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final int TIME_BETWEEN_APPLICATIONS = 5;
@@ -45,8 +45,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final int DEFAULT_WAIT_TIME = 20;
     private static final int DEFAULT_REAPPLICATION_DELAY = 20;
     private static final ColorParticleOption DEFAULT_PARTICLE = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1);
-    @Nullable
-    private ParticleOptions customParticle;
+    private @Nullable ParticleOptions customParticle;
     private PotionContents potionContents = PotionContents.EMPTY;
     private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> victims = Maps.newHashMap();
@@ -56,8 +55,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private int durationOnUse = 0;
     private float radiusOnUse = 0.0F;
     private float radiusPerTick = 0.0F;
-    @Nullable
-    private EntityReference<LivingEntity> owner;
+    private @Nullable EntityReference<LivingEntity> owner;
 
     public AreaEffectCloud(EntityType<? extends AreaEffectCloud> entityType, Level level) {
         super(entityType, level);
@@ -307,8 +305,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         this.owner = EntityReference.of(livingEntity);
     }
 
-    @Nullable
-    public LivingEntity getOwner() {
+    public @Nullable LivingEntity getOwner() {
         return EntityReference.getLivingEntity(this.owner, this.level());
     }
 
@@ -373,9 +370,8 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         return false;
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         if (dataComponentType == DataComponents.POTION_CONTENTS) {
             return castComponentValue((DataComponentType<T>)dataComponentType, this.potionContents);
         } else {

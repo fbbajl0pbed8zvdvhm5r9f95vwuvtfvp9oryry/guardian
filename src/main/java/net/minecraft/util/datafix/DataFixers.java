@@ -147,6 +147,7 @@ import net.minecraft.util.datafix.fixes.FoodToConsumableFix;
 import net.minecraft.util.datafix.fixes.ForcePoiRebuild;
 import net.minecraft.util.datafix.fixes.ForcedChunkToTicketFix;
 import net.minecraft.util.datafix.fixes.FurnaceRecipeFix;
+import net.minecraft.util.datafix.fixes.GameRuleRegistryFix;
 import net.minecraft.util.datafix.fixes.GoatHornIdFix;
 import net.minecraft.util.datafix.fixes.GossipUUIDFix;
 import net.minecraft.util.datafix.fixes.HeightmapRenamingFix;
@@ -267,6 +268,7 @@ import net.minecraft.util.datafix.fixes.VillagerSetCanPickUpLootFix;
 import net.minecraft.util.datafix.fixes.VillagerTradeFix;
 import net.minecraft.util.datafix.fixes.WallPropertyFix;
 import net.minecraft.util.datafix.fixes.WeaponSmithChestLootTableFix;
+import net.minecraft.util.datafix.fixes.WorldBorderWarningTimeFix;
 import net.minecraft.util.datafix.fixes.WorldGenSettingsDisallowOldCustomWorldsFix;
 import net.minecraft.util.datafix.fixes.WorldGenSettingsFix;
 import net.minecraft.util.datafix.fixes.WorldGenSettingsHeightAndBiomeFix;
@@ -379,6 +381,7 @@ import net.minecraft.util.datafix.schemas.V4532;
 import net.minecraft.util.datafix.schemas.V4533;
 import net.minecraft.util.datafix.schemas.V4543;
 import net.minecraft.util.datafix.schemas.V4648;
+import net.minecraft.util.datafix.schemas.V4656;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -1610,6 +1613,12 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new OptionsGraphicsModeSplitFix(schema283, "vignette", "false", "true", "true"));
         dataFixerBuilder.addFixer(new OptionsGraphicsModeSplitFix(schema283, "improvedTransparency", "false", "false", "true"));
         dataFixerBuilder.addFixer(new OptionsSetGraphicsPresetToCustomFix(schema283));
+        Schema schema284 = dataFixerBuilder.addSchema(4656, V4656::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema284, "Added Parched and Camel Husk", References.ENTITY));
+        Schema schema285 = dataFixerBuilder.addSchema(4657, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new WorldBorderWarningTimeFix(schema285));
+        Schema schema286 = dataFixerBuilder.addSchema(4658, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new GameRuleRegistryFix(schema286));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

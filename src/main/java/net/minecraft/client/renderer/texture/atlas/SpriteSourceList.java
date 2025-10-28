@@ -13,12 +13,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -36,23 +34,23 @@ public class SpriteSourceList {
         this.sources = list;
     }
 
-    public List<Function<SpriteResourceLoader, SpriteContents>> list(ResourceManager resourceManager) {
-        final Map<ResourceLocation, SpriteSource.SpriteSupplier> map = new HashMap<>();
+    public List<SpriteSource.Loader> list(ResourceManager resourceManager) {
+        final Map<ResourceLocation, SpriteSource.DiscardableLoader> map = new HashMap<>();
         SpriteSource.Output output = new SpriteSource.Output() {
             @Override
-            public void add(ResourceLocation resourceLocation, SpriteSource.SpriteSupplier spriteSupplier) {
-                SpriteSource.SpriteSupplier spriteSupplier2 = map.put(resourceLocation, spriteSupplier);
-                if (spriteSupplier2 != null) {
-                    spriteSupplier2.discard();
+            public void add(ResourceLocation resourceLocation, SpriteSource.DiscardableLoader discardableLoader) {
+                SpriteSource.DiscardableLoader discardableLoader2 = map.put(resourceLocation, discardableLoader);
+                if (discardableLoader2 != null) {
+                    discardableLoader2.discard();
                 }
             }
 
             @Override
             public void removeAll(Predicate<ResourceLocation> predicate) {
-                Iterator<Entry<ResourceLocation, SpriteSource.SpriteSupplier>> iterator = map.entrySet().iterator();
+                Iterator<Entry<ResourceLocation, SpriteSource.DiscardableLoader>> iterator = map.entrySet().iterator();
 
                 while (iterator.hasNext()) {
-                    Entry<ResourceLocation, SpriteSource.SpriteSupplier> entry = iterator.next();
+                    Entry<ResourceLocation, SpriteSource.DiscardableLoader> entry = iterator.next();
                     if (predicate.test(entry.getKey())) {
                         entry.getValue().discard();
                         iterator.remove();
@@ -61,7 +59,7 @@ public class SpriteSourceList {
             }
         };
         this.sources.forEach(spriteSource -> spriteSource.run(resourceManager, output));
-        Builder<Function<SpriteResourceLoader, SpriteContents>> builder = ImmutableList.builder();
+        Builder<SpriteSource.Loader> builder = ImmutableList.builder();
         builder.add(spriteResourceLoader -> MissingTextureAtlasSprite.create());
         builder.addAll(map.values());
         return builder.build();

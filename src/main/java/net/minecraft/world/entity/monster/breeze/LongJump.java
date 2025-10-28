@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class LongJump extends Behavior<Breeze> {
     private static final int REQUIRED_AIR_BLOCKS_ABOVE = 4;
@@ -189,8 +189,7 @@ public class LongJump extends Behavior<Breeze> {
         return bl && (bl2 || bl3);
     }
 
-    @Nullable
-    private static BlockPos snapToSurface(LivingEntity livingEntity, Vec3 vec3) {
+    private static @Nullable BlockPos snapToSurface(LivingEntity livingEntity, Vec3 vec3) {
         ClipContext clipContext = new ClipContext(vec3, vec3.relative(Direction.DOWN, 10.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, livingEntity);
         HitResult hitResult = livingEntity.level().clip(clipContext);
         if (hitResult.getType() == HitResult.Type.BLOCK) {

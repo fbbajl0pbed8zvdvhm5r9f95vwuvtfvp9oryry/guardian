@@ -20,13 +20,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public abstract class Monster extends PathfinderMob implements Enemy {
     protected Monster(EntityType<? extends Monster> entityType, Level level) {
@@ -122,6 +122,17 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         return levelAccessor.getDifficulty() != Difficulty.PEACEFUL && checkMobSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource);
     }
 
+    public static boolean checkSurfaceMonstersSpawnRules(
+        EntityType<? extends Mob> entityType,
+        ServerLevelAccessor serverLevelAccessor,
+        EntitySpawnReason entitySpawnReason,
+        BlockPos blockPos,
+        RandomSource randomSource
+    ) {
+        return checkMonsterSpawnRules(entityType, serverLevelAccessor, entitySpawnReason, blockPos, randomSource)
+            && (EntitySpawnReason.isSpawner(entitySpawnReason) || serverLevelAccessor.canSeeSky(blockPos));
+    }
+
     public static AttributeSupplier.Builder createMonsterAttributes() {
         return Mob.createMobAttributes().add(Attributes.ATTACK_DAMAGE);
     }
@@ -133,7 +144,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
 
     @Override
     protected boolean shouldDropLoot(ServerLevel serverLevel) {
-        return serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT);
+        return serverLevel.getGameRules().get(GameRules.MOB_DROPS);
     }
 
     public boolean isPreventingPlayerRest(ServerLevel serverLevel, Player player) {

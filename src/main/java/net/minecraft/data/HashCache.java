@@ -27,9 +27,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.minecraft.WorldVersion;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class HashCache {
@@ -184,8 +184,7 @@ public class HashCache {
     }
 
     record ProviderCache(String version, ImmutableMap<Path, HashCode> data) {
-        @Nullable
-        public HashCode get(Path path) {
+        public @Nullable HashCode get(Path path) {
             return this.data.get(path);
         }
 

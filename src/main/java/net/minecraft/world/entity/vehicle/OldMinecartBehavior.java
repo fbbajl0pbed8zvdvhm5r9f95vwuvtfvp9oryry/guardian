@@ -2,7 +2,6 @@ package net.minecraft.world.entity.vehicle;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class OldMinecartBehavior extends MinecartBehavior {
     private static final double MINECART_RIDABLE_THRESHOLD = 0.01;
@@ -273,8 +273,7 @@ public class OldMinecartBehavior extends MinecartBehavior {
         }
     }
 
-    @Nullable
-    public Vec3 getPosOffs(double d, double e, double f, double g) {
+    public @Nullable Vec3 getPosOffs(double d, double e, double f, double g) {
         int i = Mth.floor(d);
         int j = Mth.floor(e);
         int k = Mth.floor(f);
@@ -312,8 +311,7 @@ public class OldMinecartBehavior extends MinecartBehavior {
         }
     }
 
-    @Nullable
-    public Vec3 getPos(double d, double e, double f) {
+    public @Nullable Vec3 getPos(double d, double e, double f) {
         int i = Mth.floor(d);
         int j = Mth.floor(e);
         int k = Mth.floor(f);

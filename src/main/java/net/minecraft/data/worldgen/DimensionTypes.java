@@ -5,6 +5,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.data.worldgen.biome.OverworldBiomes;
 import net.minecraft.sounds.Musics;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.attribute.AmbientSounds;
@@ -20,7 +21,7 @@ public class DimensionTypes {
         EnvironmentAttributeMap environmentAttributeMap = EnvironmentAttributeMap.builder()
             .set(EnvironmentAttributes.FOG_COLOR, -4138753)
             .set(EnvironmentAttributes.SKY_COLOR, OverworldBiomes.calculateSkyColor(0.8F))
-            .set(EnvironmentAttributes.CLOUD_OPACITY, 0.8F)
+            .set(EnvironmentAttributes.CLOUD_COLOR, ARGB.white(0.8F))
             .set(EnvironmentAttributes.CLOUD_HEIGHT, 192.33F)
             .set(EnvironmentAttributes.BACKGROUND_MUSIC, BackgroundMusic.OVERWORLD)
             .set(EnvironmentAttributes.BED_RULE, BedRule.CAN_SLEEP_WHEN_DARK)
@@ -62,7 +63,8 @@ public class DimensionTypes {
                 0.1F,
                 new DimensionType.MonsterSettings(ConstantInt.of(7), 15),
                 EnvironmentAttributeMap.builder()
-                    .set(EnvironmentAttributes.EXTRA_FOG, true)
+                    .set(EnvironmentAttributes.FOG_START_DISTANCE, 10.0F)
+                    .set(EnvironmentAttributes.FOG_END_DISTANCE, 96.0F)
                     .set(EnvironmentAttributes.DEFAULT_DRIPSTONE_PARTICLE, ParticleTypes.DRIPPING_DRIPSTONE_LAVA)
                     .set(EnvironmentAttributes.BED_RULE, BedRule.EXPLODES)
                     .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, true)

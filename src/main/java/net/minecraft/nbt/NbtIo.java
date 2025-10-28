@@ -16,12 +16,12 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.Util;
 import net.minecraft.util.DelegateDataOutput;
 import net.minecraft.util.FastBufferedInputStream;
+import org.jspecify.annotations.Nullable;
 
 public class NbtIo {
     private static final OpenOption[] SYNC_OUTPUT_OPTIONS = new OpenOption[]{
@@ -91,8 +91,7 @@ public class NbtIo {
         }
     }
 
-    @Nullable
-    public static CompoundTag read(Path path) throws IOException {
+    public static @Nullable CompoundTag read(Path path) throws IOException {
         if (!Files.exists(path)) {
             return null;
         }

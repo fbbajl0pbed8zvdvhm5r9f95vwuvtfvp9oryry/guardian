@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -12,7 +13,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -60,6 +60,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.TickContainerAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class LevelChunk extends ChunkAccess implements DebugValueSource {
@@ -87,10 +88,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
     private final Map<BlockPos, LevelChunk.RebindableTickingBlockEntityWrapper> tickersInLevel = Maps.newHashMap();
     private boolean loaded;
     final Level level;
-    @Nullable
-    private Supplier<FullChunkStatus> fullStatus;
-    @Nullable
-    private LevelChunk.PostLoadProcessor postLoad;
+    private @Nullable Supplier<FullChunkStatus> fullStatus;
+    private LevelChunk.@Nullable PostLoadProcessor postLoad;
     private final Int2ObjectMap<GameEventListenerRegistry> gameEventListenerRegistrySections;
     private final LevelChunkTicks<Block> blockTicks;
     private final LevelChunkTicks<Fluid> fluidTicks;
@@ -107,8 +106,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
         LevelChunkTicks<Block> levelChunkTicks,
         LevelChunkTicks<Fluid> levelChunkTicks2,
         long l,
-        @Nullable LevelChunkSection[] levelChunkSections,
-        @Nullable LevelChunk.PostLoadProcessor postLoadProcessor,
+        LevelChunkSection @Nullable [] levelChunkSections,
+        LevelChunk.@Nullable PostLoadProcessor postLoadProcessor,
         @Nullable BlendingData blendingData
     ) {
         super(chunkPos, upgradeData, level, level.palettedContainerFactory(), l, levelChunkSections, blendingData);
@@ -126,7 +125,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
         this.fluidTicks = levelChunkTicks2;
     }
 
-    public LevelChunk(ServerLevel serverLevel, ProtoChunk protoChunk, @Nullable LevelChunk.PostLoadProcessor postLoadProcessor) {
+    public LevelChunk(ServerLevel serverLevel, ProtoChunk protoChunk, LevelChunk.@Nullable PostLoadProcessor postLoadProcessor) {
         this(
             serverLevel,
             protoChunk.getPos(),
@@ -265,9 +264,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
         }
     }
 
-    @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
+    public @Nullable BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
         int j = blockPos.getY();
         LevelChunkSection levelChunkSection = this.getSection(this.getSectionIndex(j));
         boolean bl = levelChunkSection.hasOnlyAir();
@@ -362,20 +360,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
     public void addEntity(Entity entity) {
     }
 
-    @Nullable
-    private BlockEntity createBlockEntity(BlockPos blockPos) {
+    private @Nullable BlockEntity createBlockEntity(BlockPos blockPos) {
         BlockState blockState = this.getBlockState(blockPos);
         return !blockState.hasBlockEntity() ? null : ((EntityBlock)blockState.getBlock()).newBlockEntity(blockPos, blockState);
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos blockPos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
         return this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.CHECK);
     }
 
-    @Nullable
-    public BlockEntity getBlockEntity(BlockPos blockPos, LevelChunk.EntityCreationType entityCreationType) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos, LevelChunk.EntityCreationType entityCreationType) {
         BlockEntity blockEntity = this.blockEntities.get(blockPos);
         if (blockEntity == null) {
             CompoundTag compoundTag = this.pendingBlockEntities.remove(blockPos);
@@ -458,9 +453,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
         }
     }
 
-    @Nullable
     @Override
-    public CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos, HolderLookup.Provider provider) {
+    public @Nullable CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos, HolderLookup.Provider provider) {
         BlockEntity blockEntity = this.getBlockEntity(blockPos);
         if (blockEntity != null && !blockEntity.isRemoved()) {
             CompoundTag compoundTag = blockEntity.saveWithFullMetadata(this.level.registryAccess());
@@ -576,8 +570,9 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
         ChunkPos chunkPos = this.getPos();
 
         for (int i = 0; i < this.postProcessing.length; i++) {
-            if (this.postProcessing[i] != null) {
-                for (Short short_ : this.postProcessing[i]) {
+            ShortList shortList = this.postProcessing[i];
+            if (shortList != null) {
+                for (Short short_ : shortList) {
                     BlockPos blockPos = ProtoChunk.unpackOffsetCoordinates(short_, this.getSectionYFromSectionIndex(i), chunkPos);
                     BlockState blockState = this.getBlockState(blockPos);
                     FluidState fluidState = blockState.getFluidState();
@@ -593,7 +588,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
                     }
                 }
 
-                this.postProcessing[i].clear();
+                shortList.clear();
             }
         }
 
@@ -605,8 +600,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
         this.upgradeData.upgrade(this);
     }
 
-    @Nullable
-    private BlockEntity promotePendingBlockEntity(BlockPos blockPos, CompoundTag compoundTag) {
+    private @Nullable BlockEntity promotePendingBlockEntity(BlockPos blockPos, CompoundTag compoundTag) {
         BlockState blockState = this.getBlockState(blockPos);
         BlockEntity blockEntity;
         if ("DUMMY".equals(compoundTag.getStringOr("id", ""))) {

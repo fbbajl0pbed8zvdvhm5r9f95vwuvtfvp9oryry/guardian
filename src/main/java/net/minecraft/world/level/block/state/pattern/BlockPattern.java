@@ -6,11 +6,11 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.LevelReader;
+import org.jspecify.annotations.Nullable;
 
 public class BlockPattern {
     private final Predicate<BlockInWorld>[][][] pattern;
@@ -51,15 +51,13 @@ public class BlockPattern {
         return this.pattern;
     }
 
-    @Nullable
     @VisibleForTesting
-    public BlockPattern.BlockPatternMatch matches(LevelReader levelReader, BlockPos blockPos, Direction direction, Direction direction2) {
+    public BlockPattern.@Nullable BlockPatternMatch matches(LevelReader levelReader, BlockPos blockPos, Direction direction, Direction direction2) {
         LoadingCache<BlockPos, BlockInWorld> loadingCache = createLevelCache(levelReader, false);
         return this.matches(blockPos, direction, direction2, loadingCache);
     }
 
-    @Nullable
-    private BlockPattern.BlockPatternMatch matches(
+    private BlockPattern.@Nullable BlockPatternMatch matches(
         BlockPos blockPos, Direction direction, Direction direction2, LoadingCache<BlockPos, BlockInWorld> loadingCache
     ) {
         for (int i = 0; i < this.width; i++) {
@@ -75,8 +73,7 @@ public class BlockPattern {
         return new BlockPattern.BlockPatternMatch(blockPos, direction, direction2, loadingCache, this.width, this.height, this.depth);
     }
 
-    @Nullable
-    public BlockPattern.BlockPatternMatch find(LevelReader levelReader, BlockPos blockPos) {
+    public BlockPattern.@Nullable BlockPatternMatch find(LevelReader levelReader, BlockPos blockPos) {
         LoadingCache<BlockPos, BlockInWorld> loadingCache = createLevelCache(levelReader, false);
         int i = Math.max(Math.max(this.width, this.height), this.depth);
 

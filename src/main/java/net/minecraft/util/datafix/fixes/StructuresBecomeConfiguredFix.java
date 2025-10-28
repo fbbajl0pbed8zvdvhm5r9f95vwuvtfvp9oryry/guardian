@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.Function;
 import java.util.stream.LongStream;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StructuresBecomeConfiguredFix extends DataFix {
@@ -175,8 +175,7 @@ public class StructuresBecomeConfiguredFix extends DataFix {
         return dynamic2.createMap(hashMap);
     }
 
-    @Nullable
-    private Dynamic<?> findUpdatedStructureType(Dynamic<?> dynamic, Dynamic<?> dynamic2) {
+    private @Nullable Dynamic<?> findUpdatedStructureType(Dynamic<?> dynamic, Dynamic<?> dynamic2) {
         String string = dynamic.asString("UNKNOWN").toLowerCase(Locale.ROOT);
         StructuresBecomeConfiguredFix.Conversion conversion = CONVERSION_MAP.get(string);
         if (conversion == null) {

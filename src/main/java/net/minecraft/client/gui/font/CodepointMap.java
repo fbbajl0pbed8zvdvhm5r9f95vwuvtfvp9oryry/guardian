@@ -4,9 +4,9 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Arrays;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CodepointMap<T> {
@@ -16,7 +16,7 @@ public class CodepointMap<T> {
     private static final int MAX_BLOCK = 4351;
     private static final int BLOCK_COUNT = 4352;
     private final T[] empty;
-    private final T[][] blockMap;
+    private final @Nullable T[][] blockMap;
     private final IntFunction<T[]> blockConstructor;
 
     public CodepointMap(IntFunction<T[]> intFunction, IntFunction<T[][]> intFunction2) {
@@ -30,15 +30,13 @@ public class CodepointMap<T> {
         Arrays.fill(this.blockMap, this.empty);
     }
 
-    @Nullable
-    public T get(int i) {
+    public @Nullable T get(int i) {
         int j = i >> 8;
         int k = i & 0xFF;
         return this.blockMap[j][k];
     }
 
-    @Nullable
-    public T put(int i, T object) {
+    public @Nullable T put(int i, T object) {
         int j = i >> 8;
         int k = i & 0xFF;
         T[] objects = this.blockMap[j];
@@ -73,8 +71,7 @@ public class CodepointMap<T> {
         return object2;
     }
 
-    @Nullable
-    public T remove(int i) {
+    public @Nullable T remove(int i) {
         int j = i >> 8;
         int k = i & 0xFF;
         T[] objects = this.blockMap[j];

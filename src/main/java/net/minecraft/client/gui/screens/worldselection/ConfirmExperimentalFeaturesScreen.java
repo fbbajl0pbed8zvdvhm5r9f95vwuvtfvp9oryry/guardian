@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.worldselection;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.Collection;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -26,6 +25,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.world.flag.FeatureFlags;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmExperimentalFeaturesScreen extends Screen {
@@ -85,8 +85,7 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
     class DetailsScreen extends Screen {
         private static final Component TITLE = Component.translatable("selectWorld.experimental.details.title");
         final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-        @Nullable
-        private ConfirmExperimentalFeaturesScreen.DetailsScreen.PackList list;
+        private ConfirmExperimentalFeaturesScreen.DetailsScreen.@Nullable PackList list;
 
         DetailsScreen() {
             super(TITLE);

@@ -613,7 +613,7 @@ public class OverworldBiomes {
         builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, AquaticPlacements.SEAGRASS_SWAMP);
         return baseBiome(0.8F, 0.9F)
             .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, -14474473)
-            .modifyAttribute(EnvironmentAttributes.WATER_FOG_RADIUS, FloatModifier.MULTIPLY, 0.85F)
+            .modifyAttribute(EnvironmentAttributes.WATER_FOG_END_DISTANCE, FloatModifier.MULTIPLY, 0.85F)
             .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_BIOME_SWAMP))
             .setAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT, true)
             .specialEffects(
@@ -643,7 +643,7 @@ public class OverworldBiomes {
         return baseBiome(0.8F, 0.9F)
             .setAttribute(EnvironmentAttributes.FOG_COLOR, -4138753)
             .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, -11699616)
-            .modifyAttribute(EnvironmentAttributes.WATER_FOG_RADIUS, FloatModifier.MULTIPLY, 0.85F)
+            .modifyAttribute(EnvironmentAttributes.WATER_FOG_END_DISTANCE, FloatModifier.MULTIPLY, 0.85F)
             .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_BIOME_SWAMP))
             .setAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT, true)
             .specialEffects(

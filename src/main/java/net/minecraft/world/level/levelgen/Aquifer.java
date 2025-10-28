@@ -1,7 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
 import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.apache.commons.lang3.mutable.MutableDouble;
+import org.jspecify.annotations.Nullable;
 
 public interface Aquifer {
     static Aquifer create(
@@ -29,9 +29,8 @@ public interface Aquifer {
 
     static Aquifer createDisabled(final Aquifer.FluidPicker fluidPicker) {
         return new Aquifer() {
-            @Nullable
             @Override
-            public BlockState computeSubstance(DensityFunction.FunctionContext functionContext, double d) {
+            public @Nullable BlockState computeSubstance(DensityFunction.FunctionContext functionContext, double d) {
                 return d > 0.0
                     ? null
                     : fluidPicker.computeFluid(functionContext.blockX(), functionContext.blockY(), functionContext.blockZ()).at(functionContext.blockY());
@@ -44,8 +43,7 @@ public interface Aquifer {
         };
     }
 
-    @Nullable
-    BlockState computeSubstance(DensityFunction.FunctionContext functionContext, double d);
+    @Nullable BlockState computeSubstance(DensityFunction.FunctionContext functionContext, double d);
 
     boolean shouldScheduleFluidUpdate();
 
@@ -88,7 +86,7 @@ public interface Aquifer {
         private final DensityFunction fluidLevelSpreadNoise;
         private final DensityFunction lavaNoise;
         private final PositionalRandomFactory positionalRandomFactory;
-        private final Aquifer.FluidStatus[] aquiferCache;
+        private final Aquifer.@Nullable FluidStatus[] aquiferCache;
         private final long[] aquiferLocationCache;
         private final Aquifer.FluidPicker globalFluidPicker;
         private final DensityFunction erosion;
@@ -149,9 +147,8 @@ public interface Aquifer {
             return (m * this.gridSizeZ + n) * this.gridSizeX + l;
         }
 
-        @Nullable
         @Override
-        public BlockState computeSubstance(DensityFunction.FunctionContext functionContext, double d) {
+        public @Nullable BlockState computeSubstance(DensityFunction.FunctionContext functionContext, double d) {
             if (d > 0.0) {
                 this.shouldScheduleFluidUpdate = false;
                 return null;
@@ -348,7 +345,7 @@ public interface Aquifer {
                 double v = 2.0;
                 double z;
                 if (!(q < -2.0) && !(q > 2.0)) {
-                    double x = mutableDouble.getValue();
+                    double x = mutableDouble.doubleValue();
                     if (Double.isNaN(x)) {
                         double y = this.barrierNoise.compute(functionContext);
                         mutableDouble.setValue(y);

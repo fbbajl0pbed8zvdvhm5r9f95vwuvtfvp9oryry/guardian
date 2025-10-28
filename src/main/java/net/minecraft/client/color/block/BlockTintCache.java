@@ -5,13 +5,13 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.util.Arrays;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockTintCache {
@@ -160,8 +160,7 @@ public class BlockTintCache {
     static class LatestCacheInfo {
         public int x = Integer.MIN_VALUE;
         public int z = Integer.MIN_VALUE;
-        @Nullable
-        BlockTintCache.CacheData cache;
+        BlockTintCache.@Nullable CacheData cache;
 
         private LatestCacheInfo() {
         }

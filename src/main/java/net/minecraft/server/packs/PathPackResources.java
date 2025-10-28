@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -25,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PathPackResources extends AbstractPackResources {
@@ -37,9 +37,8 @@ public class PathPackResources extends AbstractPackResources {
         this.root = path;
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... strings) {
+    public @Nullable IoSupplier<InputStream> getRootResource(String... strings) {
         FileUtil.validatePath(strings);
         Path path = FileUtil.resolvePath(this.root, List.of(strings));
         return Files.exists(path) ? IoSupplier.create(path) : null;
@@ -62,15 +61,13 @@ public class PathPackResources extends AbstractPackResources {
         }
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
+    public @Nullable IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
         Path path = this.root.resolve(packType.getDirectory()).resolve(resourceLocation.getNamespace());
         return getResource(resourceLocation, path);
     }
 
-    @Nullable
-    public static IoSupplier<InputStream> getResource(ResourceLocation resourceLocation, Path path) {
+    public static @Nullable IoSupplier<InputStream> getResource(ResourceLocation resourceLocation, Path path) {
         return FileUtil.decomposePath(resourceLocation.getPath()).mapOrElse(list -> {
             Path path2 = FileUtil.resolvePath(path, (List<String>)list);
             return returnFileIfExists(path2);
@@ -80,8 +77,7 @@ public class PathPackResources extends AbstractPackResources {
         });
     }
 
-    @Nullable
-    private static IoSupplier<InputStream> returnFileIfExists(Path path) {
+    private static @Nullable IoSupplier<InputStream> returnFileIfExists(Path path) {
         return Files.exists(path) && validatePath(path) ? IoSupplier.create(path) : null;
     }
 

@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -47,6 +46,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Nameable, BeaconBeamOwner {
     private static final int MAX_LEVELS = 4;
@@ -69,12 +69,9 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     private List<BeaconBeamOwner.Section> checkingBeamSections = new ArrayList<>();
     int levels;
     private int lastCheckY;
-    @Nullable
-    Holder<MobEffect> primaryPower;
-    @Nullable
-    Holder<MobEffect> secondaryPower;
-    @Nullable
-    private Component name;
+    @Nullable Holder<MobEffect> primaryPower;
+    @Nullable Holder<MobEffect> secondaryPower;
+    private @Nullable Component name;
     private LockCode lockKey = LockCode.NO_LOCK;
     private final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -111,8 +108,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         }
     };
 
-    @Nullable
-    static Holder<MobEffect> filterEffect(@Nullable Holder<MobEffect> holder) {
+    static @Nullable Holder<MobEffect> filterEffect(@Nullable Holder<MobEffect> holder) {
         return VALID_EFFECTS.contains(holder) ? holder : null;
     }
 
@@ -280,8 +276,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         }
     }
 
-    @Nullable
-    private static Holder<MobEffect> loadEffect(ValueInput valueInput, String string) {
+    private static @Nullable Holder<MobEffect> loadEffect(ValueInput valueInput, String string) {
         return valueInput.read(string, BuiltInRegistries.MOB_EFFECT.holderByNameCodec()).filter(VALID_EFFECTS::contains).orElse(null);
     }
 
@@ -308,15 +303,13 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         this.name = component;
     }
 
-    @Nullable
     @Override
-    public Component getCustomName() {
+    public @Nullable Component getCustomName() {
         return this.name;
     }
 
-    @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
         return BaseContainerBlockEntity.canUnlock(player, this.lockKey, this.getDisplayName())
             ? new BeaconMenu(i, inventory, this.dataAccess, ContainerLevelAccess.create(this.level, this.getBlockPos()))
             : null;

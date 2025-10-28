@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableList.Builder;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
@@ -14,6 +13,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public interface EntityGetter {
     List<Entity> getEntities(@Nullable Entity entity, AABB aABB, Predicate<? super Entity> predicate);
@@ -71,8 +71,7 @@ public interface EntityGetter {
         return builder.build();
     }
 
-    @Nullable
-    default Player getNearestPlayer(double d, double e, double f, double g, @Nullable Predicate<Entity> predicate) {
+    default @Nullable Player getNearestPlayer(double d, double e, double f, double g, @Nullable Predicate<Entity> predicate) {
         double h = -1.0;
         Player player = null;
 
@@ -89,13 +88,11 @@ public interface EntityGetter {
         return player;
     }
 
-    @Nullable
-    default Player getNearestPlayer(Entity entity, double d) {
+    default @Nullable Player getNearestPlayer(Entity entity, double d) {
         return this.getNearestPlayer(entity.getX(), entity.getY(), entity.getZ(), d, false);
     }
 
-    @Nullable
-    default Player getNearestPlayer(double d, double e, double f, double g, boolean bl) {
+    default @Nullable Player getNearestPlayer(double d, double e, double f, double g, boolean bl) {
         Predicate<Entity> predicate = bl ? EntitySelector.NO_CREATIVE_OR_SPECTATOR : EntitySelector.NO_SPECTATORS;
         return this.getNearestPlayer(d, e, f, g, predicate);
     }
@@ -113,8 +110,7 @@ public interface EntityGetter {
         return false;
     }
 
-    @Nullable
-    default Player getPlayerByUUID(UUID uUID) {
+    default @Nullable Player getPlayerByUUID(UUID uUID) {
         for (int i = 0; i < this.players().size(); i++) {
             Player player = this.players().get(i);
             if (uUID.equals(player.getUUID())) {

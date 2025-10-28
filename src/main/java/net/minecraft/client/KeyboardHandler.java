@@ -9,7 +9,6 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
 import java.nio.file.Path;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -57,6 +56,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -499,7 +499,7 @@ public class KeyboardHandler {
                         }
                     }
 
-                    LocalPlayer var20 = this.minecraft.player;
+                    LocalPlayer var21 = this.minecraft.player;
                 }
             }
 
@@ -559,6 +559,12 @@ public class KeyboardHandler {
                     bl9 = bl2;
                 } else if (bl2) {
                     bl9 = this.handleDebugKeys(keyEvent);
+                    if (bl9 && screen instanceof DebugOptionsScreen debugOptionsScreen) {
+                        DebugOptionsScreen.OptionList optionList = debugOptionsScreen.getOptionList();
+                        if (optionList != null) {
+                            optionList.children().forEach(DebugOptionsScreen.AbstractOptionEntry::refreshEntry);
+                        }
+                    }
                 } else if (bl8 && options.keyToggleGui.matches(keyEvent)) {
                     options.hideGui = !options.hideGui;
                 } else if (bl8 && options.keyToggleSpectatorShaderEffects.matches(keyEvent)) {

@@ -26,7 +26,7 @@ public class RenderTypes {
     );
     private static final RenderType SOLID = RenderType.create(
         "solid",
-        RenderSetup.builder(RenderPipelines.SOLID)
+        RenderSetup.builder(RenderPipelines.SOLID_BLOCK)
             .useLightmap()
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
             .affectsCrumbling()
@@ -35,7 +35,7 @@ public class RenderTypes {
     );
     private static final RenderType CUTOUT = RenderType.create(
         "cutout",
-        RenderSetup.builder(RenderPipelines.CUTOUT)
+        RenderSetup.builder(RenderPipelines.CUTOUT_BLOCK)
             .useLightmap()
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
             .affectsCrumbling()
@@ -338,7 +338,7 @@ public class RenderTypes {
     );
     private static final RenderType TRIPWIRE = RenderType.create(
         "tripwire",
-        RenderSetup.builder(RenderPipelines.TRIPWIRE)
+        RenderSetup.builder(RenderPipelines.TRIPWIRE_BLOCK)
             .useLightmap()
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
             .setOutputTarget(OutputTarget.WEATHER_TARGET)

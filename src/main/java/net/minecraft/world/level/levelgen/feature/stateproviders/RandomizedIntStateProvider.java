@@ -5,13 +5,13 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
+import org.jspecify.annotations.Nullable;
 
 public class RandomizedIntStateProvider extends BlockStateProvider {
     public static final MapCodec<RandomizedIntStateProvider> CODEC = RecordCodecBuilder.mapCodec(
@@ -24,8 +24,7 @@ public class RandomizedIntStateProvider extends BlockStateProvider {
     );
     private final BlockStateProvider source;
     private final String propertyName;
-    @Nullable
-    private IntegerProperty property;
+    private @Nullable IntegerProperty property;
     private final IntProvider values;
 
     public RandomizedIntStateProvider(BlockStateProvider blockStateProvider, IntegerProperty integerProperty, IntProvider intProvider) {
@@ -68,8 +67,7 @@ public class RandomizedIntStateProvider extends BlockStateProvider {
         return blockState.setValue(this.property, this.values.sample(randomSource));
     }
 
-    @Nullable
-    private static IntegerProperty findProperty(BlockState blockState, String string) {
+    private static @Nullable IntegerProperty findProperty(BlockState blockState, String string) {
         Collection<Property<?>> collection = blockState.getProperties();
         Optional<IntegerProperty> optional = collection.stream()
             .filter(property -> property.getName().equals(string))

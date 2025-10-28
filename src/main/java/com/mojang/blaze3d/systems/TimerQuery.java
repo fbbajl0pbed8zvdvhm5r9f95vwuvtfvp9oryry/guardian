@@ -1,16 +1,14 @@
 package com.mojang.blaze3d.systems;
 
 import java.util.OptionalLong;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TimerQuery {
-    @Nullable
-    private CommandEncoder activeEncoder;
-    @Nullable
-    private GpuQuery activeGpuQuery;
+    private @Nullable CommandEncoder activeEncoder;
+    private @Nullable GpuQuery activeGpuQuery;
 
     public static TimerQuery getInstance() {
         return TimerQuery.TimerQueryLazyLoader.INSTANCE;

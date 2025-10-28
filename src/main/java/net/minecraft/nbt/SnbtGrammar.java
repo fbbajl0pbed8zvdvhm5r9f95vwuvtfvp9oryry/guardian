@@ -23,7 +23,6 @@ import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.parsing.packrat.Atom;
 import net.minecraft.util.parsing.packrat.DelayedException;
@@ -38,6 +37,7 @@ import net.minecraft.util.parsing.packrat.commands.GreedyPredicateParseRule;
 import net.minecraft.util.parsing.packrat.commands.NumberRunParseRule;
 import net.minecraft.util.parsing.packrat.commands.StringReaderTerms;
 import net.minecraft.util.parsing.packrat.commands.UnquotedStringParseRule;
+import org.jspecify.annotations.Nullable;
 
 public class SnbtGrammar {
     private static final DynamicCommandExceptionType ERROR_NUMBER_PARSE_FAILURE = new DynamicCommandExceptionType(
@@ -146,8 +146,7 @@ public class SnbtGrammar {
         return DelayedException.create(ERROR_NUMBER_PARSE_FAILURE, numberFormatException.getMessage());
     }
 
-    @Nullable
-    public static String escapeControlCharacters(char c) {
+    public static @Nullable String escapeControlCharacters(char c) {
         return switch (c) {
             case '\b' -> "b";
             case '\t' -> "t";
@@ -198,14 +197,13 @@ public class SnbtGrammar {
         }
     }
 
-    @Nullable
-    private static <T> T createFloat(
+    private static <T> @Nullable T createFloat(
         DynamicOps<T> dynamicOps,
         SnbtGrammar.Sign sign,
         @Nullable String string,
         @Nullable String string2,
-        @Nullable SnbtGrammar.Signed<String> signed,
-        @Nullable SnbtGrammar.TypeSuffix typeSuffix,
+        SnbtGrammar.@Nullable Signed<String> signed,
+        SnbtGrammar.@Nullable TypeSuffix typeSuffix,
         ParseState<?> parseState
     ) {
         StringBuilder stringBuilder = new StringBuilder();
@@ -243,8 +241,7 @@ public class SnbtGrammar {
         }
     }
 
-    @Nullable
-    private static <T> T convertFloat(DynamicOps<T> dynamicOps, ParseState<?> parseState, String string) {
+    private static <T> @Nullable T convertFloat(DynamicOps<T> dynamicOps, ParseState<?> parseState, String string) {
         float f = Float.parseFloat(string);
         if (!Float.isFinite(f)) {
             parseState.errorCollector().store(parseState.mark(), ERROR_INFINITY_NOT_ALLOWED);
@@ -254,8 +251,7 @@ public class SnbtGrammar {
         }
     }
 
-    @Nullable
-    private static <T> T convertDouble(DynamicOps<T> dynamicOps, ParseState<?> parseState, String string) {
+    private static <T> @Nullable T convertDouble(DynamicOps<T> dynamicOps, ParseState<?> parseState, String string) {
         double d = Double.parseDouble(string);
         if (!Double.isFinite(d)) {
             parseState.errorCollector().store(parseState.mark(), ERROR_INFINITY_NOT_ALLOWED);
@@ -673,9 +669,8 @@ public class SnbtGrammar {
                 return dynamicOps.createByteList(EMPTY_BUFFER);
             }
 
-            @Nullable
             @Override
-            public <T> T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState) {
+            public <T> @Nullable T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState) {
                 ByteList byteList = new ByteArrayList();
 
                 for (SnbtGrammar.IntegerLiteral integerLiteral : list) {
@@ -696,9 +691,8 @@ public class SnbtGrammar {
                 return dynamicOps.createIntList(IntStream.empty());
             }
 
-            @Nullable
             @Override
-            public <T> T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState) {
+            public <T> @Nullable T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState) {
                 java.util.stream.IntStream.Builder builder = IntStream.builder();
 
                 for (SnbtGrammar.IntegerLiteral integerLiteral : list) {
@@ -719,9 +713,8 @@ public class SnbtGrammar {
                 return dynamicOps.createLongList(LongStream.empty());
             }
 
-            @Nullable
             @Override
-            public <T> T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState) {
+            public <T> @Nullable T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState) {
                 java.util.stream.LongStream.Builder builder = LongStream.builder();
 
                 for (SnbtGrammar.IntegerLiteral integerLiteral : list) {
@@ -751,11 +744,9 @@ public class SnbtGrammar {
 
         public abstract <T> T create(DynamicOps<T> dynamicOps);
 
-        @Nullable
-        public abstract <T> T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState);
+        public abstract <T> @Nullable T create(DynamicOps<T> dynamicOps, List<SnbtGrammar.IntegerLiteral> list, ParseState<?> parseState);
 
-        @Nullable
-        protected Number buildNumber(SnbtGrammar.IntegerLiteral integerLiteral, ParseState<?> parseState) {
+        protected @Nullable Number buildNumber(SnbtGrammar.IntegerLiteral integerLiteral, ParseState<?> parseState) {
             SnbtGrammar.TypeSuffix typeSuffix = this.computeType(integerLiteral.suffix);
             if (typeSuffix == null) {
                 parseState.errorCollector().store(parseState.mark(), SnbtGrammar.ERROR_INVALID_ARRAY_ELEMENT_TYPE);
@@ -765,8 +756,7 @@ public class SnbtGrammar {
             }
         }
 
-        @Nullable
-        private SnbtGrammar.TypeSuffix computeType(SnbtGrammar.IntegerSuffix integerSuffix) {
+        private SnbtGrammar.@Nullable TypeSuffix computeType(SnbtGrammar.IntegerSuffix integerSuffix) {
             SnbtGrammar.TypeSuffix typeSuffix = integerSuffix.type();
             if (typeSuffix == null) {
                 return this.defaultType;
@@ -806,13 +796,11 @@ public class SnbtGrammar {
             return stringBuilder.toString();
         }
 
-        @Nullable
-        public <T> T create(DynamicOps<T> dynamicOps, ParseState<?> parseState) {
+        public <T> @Nullable T create(DynamicOps<T> dynamicOps, ParseState<?> parseState) {
             return this.create(dynamicOps, Objects.requireNonNullElse(this.suffix.type, SnbtGrammar.TypeSuffix.INT), parseState);
         }
 
-        @Nullable
-        public <T> T create(DynamicOps<T> dynamicOps, SnbtGrammar.TypeSuffix typeSuffix, ParseState<?> parseState) {
+        public <T> @Nullable T create(DynamicOps<T> dynamicOps, SnbtGrammar.TypeSuffix typeSuffix, ParseState<?> parseState) {
             boolean bl = this.signedOrDefault() == SnbtGrammar.SignedPrefix.SIGNED;
             if (!bl && this.sign == SnbtGrammar.Sign.MINUS) {
                 parseState.errorCollector().store(parseState.mark(), SnbtGrammar.ERROR_EXPECTED_NON_NEGATIVE_NUMBER);
@@ -858,7 +846,7 @@ public class SnbtGrammar {
         }
     }
 
-    record IntegerSuffix(@Nullable SnbtGrammar.SignedPrefix signed, @Nullable SnbtGrammar.TypeSuffix type) {
+    record IntegerSuffix(SnbtGrammar.@Nullable SignedPrefix signed, SnbtGrammar.@Nullable TypeSuffix type) {
         public static final SnbtGrammar.IntegerSuffix EMPTY = new SnbtGrammar.IntegerSuffix(null, null);
     }
 

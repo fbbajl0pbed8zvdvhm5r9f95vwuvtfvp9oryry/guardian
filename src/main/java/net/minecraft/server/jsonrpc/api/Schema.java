@@ -1,6 +1,7 @@
 package net.minecraft.server.jsonrpc.api;
 
 import com.mojang.datafixers.kinds.App;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -30,6 +31,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.gamerules.GameRuleType;
 
 public record Schema<T>(
     Optional<URI> reference, List<String> type, Optional<Schema<?>> items, Map<String, Schema<?>> properties, List<String> enumValues, Codec<T> codec
@@ -55,6 +57,7 @@ public record Schema<T>(
     private static final List<SchemaComponent<?>> SCHEMA_REGISTRY = new ArrayList<>();
     public static final Schema<Boolean> BOOL_SCHEMA = ofType("boolean", Codec.BOOL);
     public static final Schema<Integer> INT_SCHEMA = ofType("integer", Codec.INT);
+    public static final Schema<Either<Boolean, Integer>> BOOL_OR_INT_SCHEMA = ofTypes(List.of("boolean", "integer"), Codec.either(Codec.BOOL, Codec.INT));
     public static final Schema<Float> NUMBER_SCHEMA = ofType("number", Codec.FLOAT);
     public static final Schema<String> STRING_SCHEMA = ofType("string", Codec.STRING);
     public static final Schema<UUID> UUID_SCHEMA = ofType("string", UUIDUtil.CODEC);
@@ -75,13 +78,16 @@ public record Schema<T>(
             .withField("players", PLAYER_SCHEMA.asRef().asArray())
             .withField("version", VERSION_SCHEMA.asRef())
     );
-    public static final Schema<GameRulesService.RuleType> RULE_TYPE_SCHEMA = ofEnum(GameRulesService.RuleType::values);
-    public static final SchemaComponent<GameRulesService.TypedRule> TYPED_GAME_RULE_SCHEMA = registerSchema(
+    public static final Schema<GameRuleType> RULE_TYPE_SCHEMA = ofEnum(GameRuleType::values);
+    public static final SchemaComponent<GameRulesService.GameRuleUpdate<?>> TYPED_GAME_RULE_SCHEMA = registerSchema(
         "typed_game_rule",
-        record(GameRulesService.TypedRule.CODEC.codec()).withField("key", STRING_SCHEMA).withField("value", STRING_SCHEMA).withField("type", RULE_TYPE_SCHEMA)
+        record(GameRulesService.GameRuleUpdate.TYPED_CODEC)
+            .withField("key", STRING_SCHEMA)
+            .withField("value", BOOL_OR_INT_SCHEMA)
+            .withField("type", RULE_TYPE_SCHEMA)
     );
-    public static final SchemaComponent<GameRulesService.UntypedRule> UNTYPED_GAME_RULE_SCHEMA = registerSchema(
-        "untyped_game_rule", record(GameRulesService.UntypedRule.CODEC.codec()).withField("key", STRING_SCHEMA).withField("value", STRING_SCHEMA)
+    public static final SchemaComponent<GameRulesService.GameRuleUpdate<?>> UNTYPED_GAME_RULE_SCHEMA = registerSchema(
+        "untyped_game_rule", record(GameRulesService.GameRuleUpdate.CODEC).withField("key", STRING_SCHEMA).withField("value", BOOL_OR_INT_SCHEMA)
     );
     public static final SchemaComponent<Message> MESSAGE_SCHEMA = registerSchema(
         "message",
@@ -163,7 +169,11 @@ public record Schema<T>(
     }
 
     public static <T> Schema<T> ofType(String string, Codec<T> codec) {
-        return new Schema<>(Optional.empty(), List.of(string), Optional.empty(), Map.of(), List.of(), codec);
+        return ofTypes(List.of(string), codec);
+    }
+
+    public static <T> Schema<T> ofTypes(List<String> list, Codec<T> codec) {
+        return new Schema<>(Optional.empty(), list, Optional.empty(), Map.of(), List.of(), codec);
     }
 
     public static <E extends Enum<E> & StringRepresentable> Schema<E> ofEnum(Supplier<E[]> supplier) {

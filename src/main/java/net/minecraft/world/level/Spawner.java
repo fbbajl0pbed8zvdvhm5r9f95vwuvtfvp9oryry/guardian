@@ -1,7 +1,6 @@
 package net.minecraft.world.level;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -9,6 +8,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.jspecify.annotations.Nullable;
 
 public interface Spawner {
     void setEntityId(EntityType<?> entityType, RandomSource randomSource);
@@ -24,8 +24,7 @@ public interface Spawner {
         }
     }
 
-    @Nullable
-    static Component getSpawnEntityDisplayName(@Nullable TypedEntityData<BlockEntityType<?>> typedEntityData, String string) {
+    static @Nullable Component getSpawnEntityDisplayName(@Nullable TypedEntityData<BlockEntityType<?>> typedEntityData, String string) {
         return typedEntityData == null
             ? null
             : typedEntityData.getUnsafe()

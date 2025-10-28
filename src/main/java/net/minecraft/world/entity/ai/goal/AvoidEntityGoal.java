@@ -2,7 +2,6 @@ package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -11,28 +10,33 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
     protected final PathfinderMob mob;
     private final double walkSpeedModifier;
     private final double sprintSpeedModifier;
-    @Nullable
-    protected T toAvoid;
+    protected @Nullable T toAvoid;
     protected final float maxDist;
-    @Nullable
-    protected Path path;
+    protected @Nullable Path path;
     protected final PathNavigation pathNav;
     protected final Class<T> avoidClass;
-    protected final Predicate<LivingEntity> avoidPredicate;
-    protected final Predicate<LivingEntity> predicateOnAvoidEntity;
+    protected final Predicate<? super LivingEntity> avoidPredicate;
+    protected final Predicate<? super LivingEntity> predicateOnAvoidEntity;
     private final TargetingConditions avoidEntityTargeting;
 
     public AvoidEntityGoal(PathfinderMob pathfinderMob, Class<T> class_, float f, double d, double e) {
-        this(pathfinderMob, class_, livingEntity -> true, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
+        this(pathfinderMob, class_, livingEntity -> true, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
     }
 
     public AvoidEntityGoal(
-        PathfinderMob pathfinderMob, Class<T> class_, Predicate<LivingEntity> predicate, float f, double d, double e, Predicate<LivingEntity> predicate2
+        PathfinderMob pathfinderMob,
+        Class<T> class_,
+        Predicate<LivingEntity> predicate,
+        float f,
+        double d,
+        double e,
+        Predicate<? super LivingEntity> predicate2
     ) {
         this.mob = pathfinderMob;
         this.avoidClass = class_;
@@ -48,7 +52,7 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
             .selector((livingEntity, serverLevel) -> predicate2.test(livingEntity) && predicate.test(livingEntity));
     }
 
-    public AvoidEntityGoal(PathfinderMob pathfinderMob, Class<T> class_, float f, double d, double e, Predicate<LivingEntity> predicate) {
+    public AvoidEntityGoal(PathfinderMob pathfinderMob, Class<T> class_, float f, double d, double e, Predicate<? super LivingEntity> predicate) {
         this(pathfinderMob, class_, livingEntity -> true, f, d, e, predicate);
     }
 

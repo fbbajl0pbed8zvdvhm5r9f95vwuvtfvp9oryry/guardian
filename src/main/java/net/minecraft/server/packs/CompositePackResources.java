@@ -9,10 +9,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
+import org.jspecify.annotations.Nullable;
 
 public class CompositePackResources implements PackResources {
     private final PackResources primaryPackResources;
@@ -26,15 +26,13 @@ public class CompositePackResources implements PackResources {
         this.packResourcesStack = List.copyOf(list2);
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... strings) {
+    public @Nullable IoSupplier<InputStream> getRootResource(String... strings) {
         return this.primaryPackResources.getRootResource(strings);
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
+    public @Nullable IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
         for (PackResources packResources : this.packResourcesStack) {
             IoSupplier<InputStream> ioSupplier = packResources.getResource(packType, resourceLocation);
             if (ioSupplier != null) {
@@ -67,9 +65,8 @@ public class CompositePackResources implements PackResources {
         return set;
     }
 
-    @Nullable
     @Override
-    public <T> T getMetadataSection(MetadataSectionType<T> metadataSectionType) throws IOException {
+    public <T> @Nullable T getMetadataSection(MetadataSectionType<T> metadataSectionType) throws IOException {
         return this.primaryPackResources.getMetadataSection(metadataSectionType);
     }
 

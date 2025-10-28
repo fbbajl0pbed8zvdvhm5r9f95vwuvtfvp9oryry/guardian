@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
@@ -9,11 +8,11 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractContainerWidget extends AbstractScrollArea implements ContainerEventHandler {
-    @Nullable
-    private GuiEventListener focused;
+    private @Nullable GuiEventListener focused;
     private boolean isDragging;
 
     public AbstractContainerWidget(int i, int j, int k, int l, Component component) {
@@ -30,9 +29,8 @@ public abstract class AbstractContainerWidget extends AbstractScrollArea impleme
         this.isDragging = bl;
     }
 
-    @Nullable
     @Override
-    public GuiEventListener getFocused() {
+    public @Nullable GuiEventListener getFocused() {
         return this.focused;
     }
 
@@ -49,9 +47,8 @@ public abstract class AbstractContainerWidget extends AbstractScrollArea impleme
         this.focused = guiEventListener;
     }
 
-    @Nullable
     @Override
-    public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
         return ContainerEventHandler.super.nextFocusPath(focusNavigationEvent);
     }
 

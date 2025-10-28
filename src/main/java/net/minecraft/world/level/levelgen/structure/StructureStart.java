@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.structure;
 
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +16,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.structures.OceanMonumentStructure;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class StructureStart {
@@ -27,8 +27,7 @@ public final class StructureStart {
     private final PiecesContainer pieceContainer;
     private final ChunkPos chunkPos;
     private int references;
-    @Nullable
-    private volatile BoundingBox cachedBoundingBox;
+    private volatile @Nullable BoundingBox cachedBoundingBox;
 
     public StructureStart(Structure structure, ChunkPos chunkPos, int i, PiecesContainer piecesContainer) {
         this.structure = structure;
@@ -37,8 +36,9 @@ public final class StructureStart {
         this.pieceContainer = piecesContainer;
     }
 
-    @Nullable
-    public static StructureStart loadStaticStart(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag, long l) {
+    public static @Nullable StructureStart loadStaticStart(
+        StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag, long l
+    ) {
         String string = compoundTag.getStringOr("id", "");
         if ("INVALID".equals(string)) {
             return INVALID_START;

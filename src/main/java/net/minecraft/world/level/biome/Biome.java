@@ -6,8 +6,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import java.util.Optional;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -32,6 +30,7 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import org.jspecify.annotations.Nullable;
 
 public final class Biome {
     public static final Codec<Biome> DIRECT_CODEC = RecordCodecBuilder.create(
@@ -71,7 +70,7 @@ public final class Biome {
     private final MobSpawnSettings mobSettings;
     private final EnvironmentAttributeMap attributes;
     private final BiomeSpecialEffects specialEffects;
-    private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> Util.make(() -> {
+    private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> {
         Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
             @Override
             protected void rehash(int i) {
@@ -79,7 +78,7 @@ public final class Biome {
         };
         long2FloatLinkedOpenHashMap.defaultReturnValue(Float.NaN);
         return long2FloatLinkedOpenHashMap;
-    }));
+    });
 
     Biome(
         Biome.ClimateSettings climateSettings,
@@ -203,11 +202,11 @@ public final class Biome {
 
     public int getGrassColor(double d, double e) {
         int i = this.getBaseGrassColor();
-        return this.specialEffects.getGrassColorModifier().modifyColor(d, e, i);
+        return this.specialEffects.grassColorModifier().modifyColor(d, e, i);
     }
 
     private int getBaseGrassColor() {
-        Optional<Integer> optional = this.specialEffects.getGrassColorOverride();
+        Optional<Integer> optional = this.specialEffects.grassColorOverride();
         return optional.isPresent() ? optional.get() : this.getGrassColorFromTexture();
     }
 
@@ -218,7 +217,7 @@ public final class Biome {
     }
 
     public int getFoliageColor() {
-        return this.specialEffects.getFoliageColorOverride().orElseGet(this::getFoliageColorFromTexture);
+        return this.specialEffects.foliageColorOverride().orElseGet(this::getFoliageColorFromTexture);
     }
 
     private int getFoliageColorFromTexture() {
@@ -228,7 +227,7 @@ public final class Biome {
     }
 
     public int getDryFoliageColor() {
-        return this.specialEffects.getDryFoliageColorOverride().orElseGet(this::getDryFoliageColorFromTexture);
+        return this.specialEffects.dryFoliageColorOverride().orElseGet(this::getDryFoliageColorFromTexture);
     }
 
     private int getDryFoliageColorFromTexture() {
@@ -250,23 +249,18 @@ public final class Biome {
     }
 
     public int getWaterColor() {
-        return this.specialEffects.getWaterColor();
+        return this.specialEffects.waterColor();
     }
 
     public static class BiomeBuilder {
         private boolean hasPrecipitation = true;
-        @Nullable
-        private Float temperature;
+        private @Nullable Float temperature;
         private Biome.TemperatureModifier temperatureModifier = Biome.TemperatureModifier.NONE;
-        @Nullable
-        private Float downfall;
+        private @Nullable Float downfall;
         private final EnvironmentAttributeMap.Builder attributes = EnvironmentAttributeMap.builder();
-        @Nullable
-        private BiomeSpecialEffects specialEffects;
-        @Nullable
-        private MobSpawnSettings mobSpawnSettings;
-        @Nullable
-        private BiomeGenerationSettings generationSettings;
+        private @Nullable BiomeSpecialEffects specialEffects;
+        private @Nullable MobSpawnSettings mobSpawnSettings;
+        private @Nullable BiomeGenerationSettings generationSettings;
 
         public Biome.BiomeBuilder hasPrecipitation(boolean bl) {
             this.hasPrecipitation = bl;

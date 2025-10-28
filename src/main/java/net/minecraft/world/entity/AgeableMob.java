@@ -1,7 +1,6 @@
 package net.minecraft.world.entity;
 
 import com.google.common.annotations.VisibleForTesting;
-import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AgeableMob extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(AgeableMob.class, EntityDataSerializers.BOOLEAN);
@@ -28,9 +28,8 @@ public abstract class AgeableMob extends PathfinderMob {
         super(entityType, level);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -51,8 +50,7 @@ public abstract class AgeableMob extends PathfinderMob {
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 
-    @Nullable
-    public abstract AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob);
+    public abstract @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob);
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {

@@ -2,19 +2,22 @@ package net.minecraft.client.gui.screens.inventory;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.equipment.Equippable;
@@ -54,24 +57,21 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     private final CyclingSlotBackground templateIcon = new CyclingSlotBackground(0);
     private final CyclingSlotBackground baseIcon = new CyclingSlotBackground(1);
     private final CyclingSlotBackground additionalIcon = new CyclingSlotBackground(2);
-    @Nullable
-    private ArmorStand armorStandPreview;
+    private final ArmorStandRenderState armorStandPreview = new ArmorStandRenderState();
 
     public SmithingScreen(SmithingMenu smithingMenu, Inventory inventory, Component component) {
         super(smithingMenu, inventory, component, ResourceLocation.withDefaultNamespace("textures/gui/container/smithing.png"));
         this.titleLabelX = 44;
         this.titleLabelY = 15;
+        this.armorStandPreview.entityType = EntityType.ARMOR_STAND;
+        this.armorStandPreview.showBasePlate = false;
+        this.armorStandPreview.showArms = true;
+        this.armorStandPreview.xRot = 25.0F;
+        this.armorStandPreview.bodyRot = 210.0F;
     }
 
     @Override
     protected void subInit() {
-        this.armorStandPreview = new ArmorStand(this.minecraft.level, 0.0, 0.0, 0.0);
-        this.armorStandPreview.setNoBasePlate(true);
-        this.armorStandPreview.setShowArms(true);
-        this.armorStandPreview.yBodyRot = 210.0F;
-        this.armorStandPreview.setXRot(25.0F);
-        this.armorStandPreview.yHeadRot = this.armorStandPreview.getYRot();
-        this.armorStandPreview.yHeadRotO = this.armorStandPreview.getYRot();
         this.updateArmorStandPreview(this.menu.getSlot(3).getItem());
     }
 
@@ -107,7 +107,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         int l = this.topPos + 20;
         int m = this.leftPos + 161;
         int n = this.topPos + 80;
-        InventoryScreen.renderEntityInInventory(guiGraphics, k, l, m, n, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE, null, this.armorStandPreview);
+        guiGraphics.submitEntityRenderState(this.armorStandPreview, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE, null, k, l, m, n);
     }
 
     @Override
@@ -118,15 +118,40 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     }
 
     private void updateArmorStandPreview(ItemStack itemStack) {
-        if (this.armorStandPreview != null) {
-            for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-                this.armorStandPreview.setItemSlot(equipmentSlot, ItemStack.EMPTY);
-            }
-
-            if (!itemStack.isEmpty()) {
-                Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
-                EquipmentSlot equipmentSlot2 = equippable != null ? equippable.slot() : EquipmentSlot.OFFHAND;
-                this.armorStandPreview.setItemSlot(equipmentSlot2, itemStack.copy());
+        this.armorStandPreview.leftHandItemStack = ItemStack.EMPTY;
+        this.armorStandPreview.leftHandItemState.clear();
+        this.armorStandPreview.headEquipment = ItemStack.EMPTY;
+        this.armorStandPreview.headItem.clear();
+        this.armorStandPreview.chestEquipment = ItemStack.EMPTY;
+        this.armorStandPreview.legsEquipment = ItemStack.EMPTY;
+        this.armorStandPreview.feetEquipment = ItemStack.EMPTY;
+        if (!itemStack.isEmpty()) {
+            Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
+            EquipmentSlot equipmentSlot = equippable != null ? equippable.slot() : null;
+            ItemModelResolver itemModelResolver = this.minecraft.getItemModelResolver();
+            switch (equipmentSlot) {
+                case HEAD:
+                    if (HumanoidArmorLayer.shouldRender(itemStack, EquipmentSlot.HEAD)) {
+                        this.armorStandPreview.headEquipment = itemStack.copy();
+                    } else {
+                        itemModelResolver.updateForTopItem(this.armorStandPreview.headItem, itemStack, ItemDisplayContext.HEAD, null, null, 0);
+                    }
+                    break;
+                case CHEST:
+                    this.armorStandPreview.chestEquipment = itemStack.copy();
+                    break;
+                case LEGS:
+                    this.armorStandPreview.legsEquipment = itemStack.copy();
+                    break;
+                case FEET:
+                    this.armorStandPreview.feetEquipment = itemStack.copy();
+                    break;
+                case null:
+                default:
+                    this.armorStandPreview.leftHandItemStack = itemStack.copy();
+                    itemModelResolver.updateForTopItem(
+                        this.armorStandPreview.leftHandItemState, itemStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0
+                    );
             }
         }
     }

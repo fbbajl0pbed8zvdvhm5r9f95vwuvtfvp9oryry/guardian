@@ -19,8 +19,8 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
-import javax.annotation.Nullable;
 import net.minecraft.util.GsonHelper;
+import org.jspecify.annotations.Nullable;
 
 public class PlayerSafetyServiceTextFilter extends ServerTextFilter {
     private final ConfidentialClientApplication client;
@@ -45,8 +45,7 @@ public class PlayerSafetyServiceTextFilter extends ServerTextFilter {
         this.connectionReadTimeoutMs = i;
     }
 
-    @Nullable
-    public static ServerTextFilter createTextFilterFromConfig(String string) {
+    public static @Nullable ServerTextFilter createTextFilterFromConfig(String string) {
         JsonObject jsonObject = GsonHelper.parse(string);
         URI uRI = URI.create(GsonHelper.getAsString(jsonObject, "apiServer"));
         String string2 = GsonHelper.getAsString(jsonObject, "apiPath");

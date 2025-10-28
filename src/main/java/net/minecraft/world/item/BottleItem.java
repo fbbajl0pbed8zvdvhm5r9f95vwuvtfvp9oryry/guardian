@@ -31,7 +31,7 @@ public class BottleItem extends Item {
         List<AreaEffectCloud> list = level.getEntitiesOfClass(
             AreaEffectCloud.class,
             player.getBoundingBox().inflate(2.0),
-            areaEffectCloud -> areaEffectCloud != null && areaEffectCloud.isAlive() && areaEffectCloud.getOwner() instanceof EnderDragon
+            areaEffectCloud -> areaEffectCloud.isAlive() && areaEffectCloud.getOwner() instanceof EnderDragon
         );
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (!list.isEmpty()) {

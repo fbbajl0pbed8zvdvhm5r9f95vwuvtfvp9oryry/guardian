@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class BehaviorUtils {
     private BehaviorUtils() {
@@ -145,8 +145,7 @@ public class BehaviorUtils {
             .map(entity -> entity instanceof LivingEntity livingEntityx ? livingEntityx : null);
     }
 
-    @Nullable
-    public static Vec3 getRandomSwimmablePos(PathfinderMob pathfinderMob, int i, int j) {
+    public static @Nullable Vec3 getRandomSwimmablePos(PathfinderMob pathfinderMob, int i, int j) {
         Vec3 vec3 = DefaultRandomPos.getPos(pathfinderMob, i, j);
         int k = 0;
 

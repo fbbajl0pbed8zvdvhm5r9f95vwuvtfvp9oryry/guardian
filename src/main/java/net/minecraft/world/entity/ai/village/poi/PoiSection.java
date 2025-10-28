@@ -16,13 +16,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.debug.DebugPoiInfo;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PoiSection {
@@ -55,8 +55,7 @@ public class PoiSection {
             .filter(occupancy.getTest());
     }
 
-    @Nullable
-    public PoiRecord add(BlockPos blockPos, Holder<PoiType> holder) {
+    public @Nullable PoiRecord add(BlockPos blockPos, Holder<PoiType> holder) {
         PoiRecord poiRecord = new PoiRecord(blockPos, holder, this.setDirty);
         if (this.add(poiRecord)) {
             LOGGER.debug("Added POI of type {} @ {}", holder.getRegisteredName(), blockPos);

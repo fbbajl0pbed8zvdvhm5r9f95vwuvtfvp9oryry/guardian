@@ -24,7 +24,6 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -149,14 +148,15 @@ import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Commands {
     public static final String COMMAND_PREFIX = "/";
-    private static final ThreadLocal<ExecutionContext<CommandSourceStack>> CURRENT_EXECUTION_CONTEXT = new ThreadLocal<>();
+    private static final ThreadLocal<@Nullable ExecutionContext<CommandSourceStack>> CURRENT_EXECUTION_CONTEXT = new ThreadLocal<>();
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final PermissionCheck LEVEL_ALL = PermissionCheck.AlwaysPass.INSTANCE;
     public static final PermissionCheck LEVEL_MODERATORS = new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR);
@@ -166,9 +166,8 @@ public class Commands {
     private static final ClientboundCommandsPacket.NodeInspector<CommandSourceStack> COMMAND_NODE_INSPECTOR = new ClientboundCommandsPacket.NodeInspector<CommandSourceStack>() {
         private final CommandSourceStack noPermissionSource = Commands.createCompilationContext(PermissionSet.NO_PERMISSIONS);
 
-        @Nullable
         @Override
-        public ResourceLocation suggestionId(ArgumentCommandNode<CommandSourceStack, ?> argumentCommandNode) {
+        public @Nullable ResourceLocation suggestionId(ArgumentCommandNode<CommandSourceStack, ?> argumentCommandNode) {
             SuggestionProvider<CommandSourceStack> suggestionProvider = argumentCommandNode.getCustomSuggestions();
             return suggestionProvider != null ? SuggestionProviders.getName(suggestionProvider) : null;
         }
@@ -357,8 +356,7 @@ public class Commands {
         }
     }
 
-    @Nullable
-    private static ContextChain<CommandSourceStack> finishParsing(
+    private static @Nullable ContextChain<CommandSourceStack> finishParsing(
         ParseResults<CommandSourceStack> parseResults, String string, CommandSourceStack commandSourceStack
     ) {
         try {
@@ -396,8 +394,8 @@ public class Commands {
         boolean bl = executionContext == null;
         if (bl) {
             GameRules gameRules = commandSourceStack.getLevel().getGameRules();
-            int i = Math.max(1, gameRules.getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
-            int j = gameRules.getInt(GameRules.RULE_MAX_COMMAND_FORK_COUNT);
+            int i = Math.max(1, gameRules.get(GameRules.MAX_COMMAND_SEQUENCE_LENGTH));
+            int j = gameRules.get(GameRules.MAX_COMMAND_FORKS);
 
             try (ExecutionContext<CommandSourceStack> executionContext2 = new ExecutionContext<>(i, j, Profiler.get())) {
                 CURRENT_EXECUTION_CONTEXT.set(executionContext2);
@@ -467,8 +465,7 @@ public class Commands {
         }
     }
 
-    @Nullable
-    public static <S> CommandSyntaxException getParseException(ParseResults<S> parseResults) {
+    public static <S> @Nullable CommandSyntaxException getParseException(ParseResults<S> parseResults) {
         if (!parseResults.getReader().canRead()) {
             return null;
         } else if (parseResults.getExceptions().size() == 1) {

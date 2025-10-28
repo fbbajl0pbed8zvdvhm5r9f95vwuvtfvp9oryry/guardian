@@ -7,7 +7,6 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -59,6 +58,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.WorldGenTickAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class WorldGenRegion implements WorldGenLevel {
@@ -74,8 +74,7 @@ public class WorldGenRegion implements WorldGenLevel {
     private final WorldGenTickAccess<Fluid> fluidTicks = new WorldGenTickAccess<>(blockPos -> this.getChunk(blockPos).getFluidTicks());
     private final BiomeManager biomeManager;
     private final ChunkStep generatingStep;
-    @Nullable
-    private Supplier<String> currentlyGenerating;
+    private @Nullable Supplier<String> currentlyGenerating;
     private final AtomicLong subTickCount = new AtomicLong();
     private static final ResourceLocation WORLDGEN_REGION_RANDOM = ResourceLocation.withDefaultNamespace("worldgen_region_random");
 
@@ -109,9 +108,8 @@ public class WorldGenRegion implements WorldGenLevel {
         return this.getChunk(i, j, ChunkStatus.EMPTY);
     }
 
-    @Nullable
     @Override
-    public ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
+    public @Nullable ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         int k = this.center.getPos().getChessboardDistance(i, j);
         ChunkStatus chunkStatus2 = k >= this.generatingStep.directDependencies().size() ? null : this.generatingStep.directDependencies().get(k);
         GenerationChunkHolder generationChunkHolder;
@@ -160,9 +158,8 @@ public class WorldGenRegion implements WorldGenLevel {
         return this.getChunk(blockPos).getFluidState(blockPos);
     }
 
-    @Nullable
     @Override
-    public Player getNearestPlayer(double d, double e, double f, double g, Predicate<Entity> predicate) {
+    public @Nullable Player getNearestPlayer(double d, double e, double f, double g, @Nullable Predicate<Entity> predicate) {
         return null;
     }
 
@@ -206,9 +203,8 @@ public class WorldGenRegion implements WorldGenLevel {
         return this.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 3, i);
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos blockPos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
         ChunkAccess chunkAccess = this.getChunk(blockPos);
         BlockEntity blockEntity = chunkAccess.getBlockEntity(blockPos);
         if (blockEntity != null) {
@@ -369,9 +365,8 @@ public class WorldGenRegion implements WorldGenLevel {
         }
     }
 
-    @Nullable
     @Override
-    public MinecraftServer getServer() {
+    public @Nullable MinecraftServer getServer() {
         return this.level.getServer();
     }
 

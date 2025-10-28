@@ -3,9 +3,9 @@ package com.mojang.realmsclient.dto;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -22,8 +22,7 @@ public record WorldTemplate(
 ) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    @Nullable
-    public static WorldTemplate parse(JsonObject jsonObject) {
+    public static @Nullable WorldTemplate parse(JsonObject jsonObject) {
         try {
             String string = JsonUtils.getStringOr("type", jsonObject, null);
             return new WorldTemplate(

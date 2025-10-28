@@ -3,12 +3,12 @@ package net.minecraft.server.jsonrpc.internalapi;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.jsonrpc.JsonRpcLogger;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
+import org.jspecify.annotations.Nullable;
 
 public class MinecraftPlayerListServiceImpl implements MinecraftPlayerListService {
     private final JsonRpcLogger jsonRpcLogger;
@@ -24,9 +24,8 @@ public class MinecraftPlayerListServiceImpl implements MinecraftPlayerListServic
         return this.server.getPlayerList().getPlayers();
     }
 
-    @Nullable
     @Override
-    public ServerPlayer getPlayer(UUID uUID) {
+    public @Nullable ServerPlayer getPlayer(UUID uUID) {
         return this.server.getPlayerList().getPlayer(uUID);
     }
 
@@ -66,9 +65,8 @@ public class MinecraftPlayerListServiceImpl implements MinecraftPlayerListServic
         this.jsonRpcLogger.log(clientInfo, "Remove player '{}'", serverPlayer.getPlainTextName());
     }
 
-    @Nullable
     @Override
-    public ServerPlayer getPlayerByName(String string) {
+    public @Nullable ServerPlayer getPlayerByName(String string) {
         return this.server.getPlayerList().getPlayerByName(string);
     }
 }

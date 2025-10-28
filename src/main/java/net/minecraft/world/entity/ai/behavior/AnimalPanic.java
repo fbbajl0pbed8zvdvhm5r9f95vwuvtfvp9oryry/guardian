@@ -4,7 +4,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
@@ -22,6 +21,7 @@ import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class AnimalPanic<E extends PathfinderMob> extends Behavior<E> {
     private static final int PANIC_MIN_DURATION = 100;
@@ -89,8 +89,7 @@ public class AnimalPanic<E extends PathfinderMob> extends Behavior<E> {
         }
     }
 
-    @Nullable
-    private Vec3 getPanicPos(E pathfinderMob, ServerLevel serverLevel) {
+    private @Nullable Vec3 getPanicPos(E pathfinderMob, ServerLevel serverLevel) {
         if (pathfinderMob.isOnFire()) {
             Optional<Vec3> optional = this.lookForWater(serverLevel, pathfinderMob).map(Vec3::atBottomCenterOf);
             if (optional.isPresent()) {

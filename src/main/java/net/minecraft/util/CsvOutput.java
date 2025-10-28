@@ -6,8 +6,8 @@ import java.io.Writer;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringEscapeUtils;
+import org.jspecify.annotations.Nullable;
 
 public class CsvOutput {
     private static final String LINE_SEPARATOR = "\r\n";
@@ -25,7 +25,7 @@ public class CsvOutput {
         return new CsvOutput.Builder();
     }
 
-    public void writeRow(Object... objects) throws IOException {
+    public void writeRow(@Nullable Object... objects) throws IOException {
         if (objects.length != this.columnCount) {
             throw new IllegalArgumentException("Invalid number of columns, expected " + this.columnCount + ", but got " + objects.length);
         }
@@ -33,7 +33,7 @@ public class CsvOutput {
         this.writeLine(Stream.of(objects));
     }
 
-    private void writeLine(Stream<?> stream) throws IOException {
+    private void writeLine(Stream<? extends @Nullable Object> stream) throws IOException {
         this.output.write(stream.map(CsvOutput::getStringValue).collect(Collectors.joining(",")) + "\r\n");
     }
 

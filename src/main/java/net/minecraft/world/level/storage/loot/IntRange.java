@@ -10,12 +10,12 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
+import org.jspecify.annotations.Nullable;
 
 public class IntRange {
     private static final Codec<IntRange> RECORD_CODEC = RecordCodecBuilder.create(
@@ -30,10 +30,8 @@ public class IntRange {
             OptionalInt optionalInt = intRange.unpackExact();
             return optionalInt.isPresent() ? Either.left(optionalInt.getAsInt()) : Either.right(intRange);
         });
-    @Nullable
-    private final NumberProvider min;
-    @Nullable
-    private final NumberProvider max;
+    private final @Nullable NumberProvider min;
+    private final @Nullable NumberProvider max;
     private final IntRange.IntLimiter limiter;
     private final IntRange.IntChecker predicate;
 

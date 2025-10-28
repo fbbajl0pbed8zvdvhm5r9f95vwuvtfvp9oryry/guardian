@@ -18,7 +18,7 @@ public class StrollToPoi {
                         return false;
                     }
 
-                    if (l <= mutableLong.getValue()) {
+                    if (l <= mutableLong.longValue()) {
                         return true;
                     }
 

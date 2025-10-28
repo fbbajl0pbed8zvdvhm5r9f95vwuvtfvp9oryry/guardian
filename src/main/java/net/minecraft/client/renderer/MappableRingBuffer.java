@@ -7,12 +7,13 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MappableRingBuffer implements AutoCloseable {
     private static final int BUFFER_COUNT = 3;
     private final GpuBuffer[] buffers = new GpuBuffer[3];
-    private final GpuFence[] fences = new GpuFence[3];
+    private final @Nullable GpuFence[] fences = new GpuFence[3];
     private final int size;
     private int current = 0;
 

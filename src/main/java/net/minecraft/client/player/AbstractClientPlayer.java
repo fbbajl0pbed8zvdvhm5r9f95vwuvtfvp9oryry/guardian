@@ -1,7 +1,6 @@
 package net.minecraft.client.player;
 
 import com.mojang.authlib.GameProfile;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -24,11 +23,11 @@ import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.Scoreboard;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractClientPlayer extends Player implements ClientAvatarEntity {
-    @Nullable
-    private PlayerInfo playerInfo;
+    private @Nullable PlayerInfo playerInfo;
     private final boolean showExtraEars;
     private final ClientAvatarState clientAvatarState = new ClientAvatarState();
 
@@ -37,15 +36,13 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
         this.showExtraEars = "deadmau5".equals(this.getGameProfile().name());
     }
 
-    @Nullable
     @Override
-    public GameType gameMode() {
+    public @Nullable GameType gameMode() {
         PlayerInfo playerInfo = this.getPlayerInfo();
         return playerInfo != null ? playerInfo.getGameMode() : null;
     }
 
-    @Nullable
-    protected PlayerInfo getPlayerInfo() {
+    protected @Nullable PlayerInfo getPlayerInfo() {
         if (this.playerInfo == null) {
             this.playerInfo = Minecraft.getInstance().getConnection().getPlayerInfo(this.getUUID());
         }
@@ -68,9 +65,8 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
         return this.clientAvatarState;
     }
 
-    @Nullable
     @Override
-    public Component belowNameDisplay() {
+    public @Nullable Component belowNameDisplay() {
         Scoreboard scoreboard = this.level().getScoreboard();
         Objective objective = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
         if (objective != null) {
@@ -88,9 +84,8 @@ public abstract class AbstractClientPlayer extends Player implements ClientAvata
         return playerInfo == null ? DefaultPlayerSkin.get(this.getUUID()) : playerInfo.getSkin();
     }
 
-    @Nullable
     @Override
-    public Parrot.Variant getParrotVariantOnShoulder(boolean bl) {
+    public Parrot.@Nullable Variant getParrotVariantOnShoulder(boolean bl) {
         return (bl ? this.getShoulderParrotLeft() : this.getShoulderParrotRight()).orElse(null);
     }
 

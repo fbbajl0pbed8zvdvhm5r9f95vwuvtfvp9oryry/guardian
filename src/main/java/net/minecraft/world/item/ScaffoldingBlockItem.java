@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,15 +11,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 public class ScaffoldingBlockItem extends BlockItem {
     public ScaffoldingBlockItem(Block block, Item.Properties properties) {
         super(block, properties);
     }
 
-    @Nullable
     @Override
-    public BlockPlaceContext updatePlacementContext(BlockPlaceContext blockPlaceContext) {
+    public @Nullable BlockPlaceContext updatePlacementContext(BlockPlaceContext blockPlaceContext) {
         BlockPos blockPos = blockPlaceContext.getClickedPos();
         Level level = blockPlaceContext.getLevel();
         BlockState blockState = level.getBlockState(blockPos);

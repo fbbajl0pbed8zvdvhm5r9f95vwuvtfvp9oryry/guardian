@@ -6,7 +6,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientRecipeBook;
@@ -96,6 +95,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -141,8 +141,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     public float portalEffectIntensity;
     public float oPortalEffectIntensity;
     private boolean startedUsingItem;
-    @Nullable
-    private InteractionHand usingItemHand;
+    private @Nullable InteractionHand usingItemHand;
     private boolean handsBusy;
     private boolean autoJumpEnabled = true;
     private int autoJumpTime;
@@ -581,8 +580,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
-    @Nullable
-    public PlayerRideableJumping jumpableVehicle() {
+    public @Nullable PlayerRideableJumping jumpableVehicle() {
         return this.getControlledVehicle() instanceof PlayerRideableJumping playerRideableJumping && playerRideableJumping.canJump()
             ? playerRideableJumping
             : null;

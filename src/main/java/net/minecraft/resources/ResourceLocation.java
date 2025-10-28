@@ -7,11 +7,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import org.jspecify.annotations.Nullable;
 
 public final class ResourceLocation implements Comparable<ResourceLocation> {
     public static final Codec<ResourceLocation> CODEC = Codec.STRING
@@ -49,13 +49,11 @@ public final class ResourceLocation implements Comparable<ResourceLocation> {
         return new ResourceLocation("minecraft", assertValidPath("minecraft", string));
     }
 
-    @Nullable
-    public static ResourceLocation tryParse(String string) {
+    public static @Nullable ResourceLocation tryParse(String string) {
         return tryBySeparator(string, ':');
     }
 
-    @Nullable
-    public static ResourceLocation tryBuild(String string, String string2) {
+    public static @Nullable ResourceLocation tryBuild(String string, String string2) {
         return isValidNamespace(string) && isValidPath(string2) ? new ResourceLocation(string, string2) : null;
     }
 
@@ -74,8 +72,7 @@ public final class ResourceLocation implements Comparable<ResourceLocation> {
         }
     }
 
-    @Nullable
-    public static ResourceLocation tryBySeparator(String string, char c) {
+    public static @Nullable ResourceLocation tryBySeparator(String string, char c) {
         int i = string.indexOf(c);
         if (i >= 0) {
             String string2 = string.substring(i + 1);
@@ -164,6 +161,10 @@ public final class ResourceLocation implements Comparable<ResourceLocation> {
 
     public String toShortLanguageKey() {
         return this.namespace.equals("minecraft") ? this.path : this.toLanguageKey();
+    }
+
+    public String toShortString() {
+        return this.namespace.equals("minecraft") ? this.path : this.toString();
     }
 
     public String toLanguageKey(String string) {

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.reporting;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -13,18 +12,17 @@ import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.chat.SignedMessageLink;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChatSelectionLogFiller {
     private final ChatLog log;
     private final ChatReportContextBuilder contextBuilder;
     private final Predicate<LoggedChatMessage.Player> canReport;
-    @Nullable
-    private SignedMessageLink previousLink = null;
+    private @Nullable SignedMessageLink previousLink = null;
     private int eventId;
     private int missedCount;
-    @Nullable
-    private PlayerChatMessage lastMessage;
+    private @Nullable PlayerChatMessage lastMessage;
 
     public ChatSelectionLogFiller(ReportingContext reportingContext, Predicate<LoggedChatMessage.Player> predicate) {
         this.log = reportingContext.chatLog();

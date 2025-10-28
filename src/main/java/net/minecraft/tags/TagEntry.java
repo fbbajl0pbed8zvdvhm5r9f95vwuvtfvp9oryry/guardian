@@ -6,9 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
+import org.jspecify.annotations.Nullable;
 
 public class TagEntry {
     private static final Codec<TagEntry> FULL_CODEC = RecordCodecBuilder.create(
@@ -111,11 +111,9 @@ public class TagEntry {
     }
 
     public interface Lookup<T> {
-        @Nullable
-        T element(ResourceLocation resourceLocation, boolean bl);
+        @Nullable T element(ResourceLocation resourceLocation, boolean bl);
 
-        @Nullable
-        Collection<T> tag(ResourceLocation resourceLocation);
+        @Nullable Collection<T> tag(ResourceLocation resourceLocation);
     }
 }
 

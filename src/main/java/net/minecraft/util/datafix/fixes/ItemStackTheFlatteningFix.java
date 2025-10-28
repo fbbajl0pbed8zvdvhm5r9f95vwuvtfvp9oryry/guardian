@@ -16,8 +16,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
+import org.jspecify.annotations.Nullable;
 
 public class ItemStackTheFlatteningFix extends DataFix {
     private static final Map<String, String> MAP = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
@@ -432,8 +432,7 @@ public class ItemStackTheFlatteningFix extends DataFix {
         });
     }
 
-    @Nullable
-    public static String updateItem(@Nullable String string, int i) {
+    public static @Nullable String updateItem(@Nullable String string, int i) {
         if (IDS.contains(string)) {
             String string2 = MAP.get(string + "." + i);
             return string2 == null ? MAP.get(string + ".0") : string2;

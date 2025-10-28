@@ -2,13 +2,13 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.Passthrough;
 import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.RuleBlockEntityModifier;
+import org.jspecify.annotations.Nullable;
 
 public class ProcessorRule {
     public static final Passthrough DEFAULT_BLOCK_ENTITY_MODIFIER = Passthrough.INSTANCE;
@@ -58,8 +58,7 @@ public class ProcessorRule {
         return this.outputState;
     }
 
-    @Nullable
-    public CompoundTag getOutputTag(RandomSource randomSource, @Nullable CompoundTag compoundTag) {
+    public @Nullable CompoundTag getOutputTag(RandomSource randomSource, @Nullable CompoundTag compoundTag) {
         return this.blockEntityModifier.apply(randomSource, compoundTag);
     }
 }

@@ -1,15 +1,15 @@
 package net.minecraft.world.entity.ai.goal.target;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.raid.Raider;
+import org.jspecify.annotations.Nullable;
 
 public class NearestHealableRaiderTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
     private static final int DEFAULT_COOLDOWN = 200;
     private int cooldown = 0;
 
-    public NearestHealableRaiderTargetGoal(Raider raider, Class<T> class_, boolean bl, @Nullable TargetingConditions.Selector selector) {
+    public NearestHealableRaiderTargetGoal(Raider raider, Class<T> class_, boolean bl, TargetingConditions.@Nullable Selector selector) {
         super(raider, class_, 500, bl, false, selector);
     }
 

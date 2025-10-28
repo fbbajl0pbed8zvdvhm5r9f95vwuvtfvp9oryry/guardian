@@ -13,13 +13,13 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, IdMap<T> {
     @Override
@@ -57,19 +57,16 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
         return this.keySet().stream().map(resourceLocation -> dynamicOps.createString(resourceLocation.toString()));
     }
 
-    @Nullable
-    ResourceLocation getKey(T object);
+    @Nullable ResourceLocation getKey(T object);
 
     Optional<ResourceKey<T>> getResourceKey(T object);
 
     @Override
     int getId(@Nullable T object);
 
-    @Nullable
-    T getValue(@Nullable ResourceKey<T> resourceKey);
+    @Nullable T getValue(@Nullable ResourceKey<T> resourceKey);
 
-    @Nullable
-    T getValue(@Nullable ResourceLocation resourceLocation);
+    @Nullable T getValue(@Nullable ResourceLocation resourceLocation);
 
     Optional<RegistrationInfo> registrationInfo(ResourceKey<T> resourceKey);
 
@@ -151,8 +148,7 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
                 return Registry.this.getId(holder.value());
             }
 
-            @Nullable
-            public Holder<T> byId(int i) {
+            public @Nullable Holder<T> byId(int i) {
                 return (Holder<T>)Registry.this.get(i).orElse(null);
             }
 

@@ -34,7 +34,7 @@ public interface AttributeModifier<Subject, Argument> {
         AttributeModifier.OperationId.MAXIMUM,
         FloatModifier.MAXIMUM
     );
-    Map<AttributeModifier.OperationId, AttributeModifier<Integer, ?>> COLOR_LIBRARY = Map.of(
+    Map<AttributeModifier.OperationId, AttributeModifier<Integer, ?>> RGB_COLOR_LIBRARY = Map.of(
         AttributeModifier.OperationId.ALPHA_BLEND,
         ColorModifier.ALPHA_BLEND,
         AttributeModifier.OperationId.ADD,
@@ -43,6 +43,16 @@ public interface AttributeModifier<Subject, Argument> {
         ColorModifier.SUBTRACT,
         AttributeModifier.OperationId.MULTIPLY,
         ColorModifier.MULTIPLY
+    );
+    Map<AttributeModifier.OperationId, AttributeModifier<Integer, ?>> ARGB_COLOR_LIBRARY = Map.of(
+        AttributeModifier.OperationId.ALPHA_BLEND,
+        ColorModifier.ALPHA_BLEND,
+        AttributeModifier.OperationId.ADD,
+        ColorModifier.ADD,
+        AttributeModifier.OperationId.SUBTRACT,
+        ColorModifier.SUBTRACT,
+        AttributeModifier.OperationId.MULTIPLY,
+        ColorModifier.MULTIPLY_ARGB
     );
 
     static <Value> AttributeModifier<Value, Value> override() {

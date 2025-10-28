@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.inventory.tooltip;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -14,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
 import org.apache.commons.lang3.math.Fraction;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ClientBundleTooltip implements ClientTooltipComponent {
@@ -193,8 +193,7 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         return this.contents.weight().compareTo(Fraction.ONE) >= 0 ? PROGRESSBAR_FULL_SPRITE : PROGRESSBAR_FILL_SPRITE;
     }
 
-    @Nullable
-    private Component getProgressBarFillText() {
+    private @Nullable Component getProgressBarFillText() {
         if (this.contents.isEmpty()) {
             return BUNDLE_EMPTY_TEXT;
         } else {

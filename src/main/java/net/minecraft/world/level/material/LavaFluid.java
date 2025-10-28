@@ -1,7 +1,6 @@
 package net.minecraft.world.level.material;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -19,7 +18,6 @@ import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -28,6 +26,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.gamerules.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public abstract class LavaFluid extends FlowingFluid {
     public static final float MIN_LEVEL_CUTOFF = 0.44444445F;
@@ -78,38 +78,36 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     public void randomTick(ServerLevel serverLevel, BlockPos blockPos, FluidState fluidState, RandomSource randomSource) {
-        if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
-            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_ALLOWFIRETICKAWAYFROMPLAYERS) || serverLevel.anyPlayerCloseEnoughForSpawning(blockPos)) {
-                int i = randomSource.nextInt(3);
-                if (i > 0) {
-                    BlockPos blockPos2 = blockPos;
+        if (serverLevel.canSpreadFireAround(blockPos)) {
+            int i = randomSource.nextInt(3);
+            if (i > 0) {
+                BlockPos blockPos2 = blockPos;
 
-                    for (int j = 0; j < i; j++) {
-                        blockPos2 = blockPos2.offset(randomSource.nextInt(3) - 1, 1, randomSource.nextInt(3) - 1);
-                        if (!serverLevel.isLoaded(blockPos2)) {
-                            return;
-                        }
-
-                        BlockState blockState = serverLevel.getBlockState(blockPos2);
-                        if (blockState.isAir()) {
-                            if (this.hasFlammableNeighbours(serverLevel, blockPos2)) {
-                                serverLevel.setBlockAndUpdate(blockPos2, BaseFireBlock.getState(serverLevel, blockPos2));
-                                return;
-                            }
-                        } else if (blockState.blocksMotion()) {
-                            return;
-                        }
+                for (int j = 0; j < i; j++) {
+                    blockPos2 = blockPos2.offset(randomSource.nextInt(3) - 1, 1, randomSource.nextInt(3) - 1);
+                    if (!serverLevel.isLoaded(blockPos2)) {
+                        return;
                     }
-                } else {
-                    for (int k = 0; k < 3; k++) {
-                        BlockPos blockPos3 = blockPos.offset(randomSource.nextInt(3) - 1, 0, randomSource.nextInt(3) - 1);
-                        if (!serverLevel.isLoaded(blockPos3)) {
+
+                    BlockState blockState = serverLevel.getBlockState(blockPos2);
+                    if (blockState.isAir()) {
+                        if (this.hasFlammableNeighbours(serverLevel, blockPos2)) {
+                            serverLevel.setBlockAndUpdate(blockPos2, BaseFireBlock.getState(serverLevel, blockPos2));
                             return;
                         }
+                    } else if (blockState.blocksMotion()) {
+                        return;
+                    }
+                }
+            } else {
+                for (int k = 0; k < 3; k++) {
+                    BlockPos blockPos3 = blockPos.offset(randomSource.nextInt(3) - 1, 0, randomSource.nextInt(3) - 1);
+                    if (!serverLevel.isLoaded(blockPos3)) {
+                        return;
+                    }
 
-                        if (serverLevel.isEmptyBlock(blockPos3.above()) && this.isFlammable(serverLevel, blockPos3)) {
-                            serverLevel.setBlockAndUpdate(blockPos3.above(), BaseFireBlock.getState(serverLevel, blockPos3));
-                        }
+                    if (serverLevel.isEmptyBlock(blockPos3.above()) && this.isFlammable(serverLevel, blockPos3)) {
+                        serverLevel.setBlockAndUpdate(blockPos3.above(), BaseFireBlock.getState(serverLevel, blockPos3));
                     }
                 }
             }
@@ -139,9 +137,8 @@ public abstract class LavaFluid extends FlowingFluid {
             : levelReader.getBlockState(blockPos).ignitedByLava();
     }
 
-    @Nullable
     @Override
-    public ParticleOptions getDripParticle() {
+    public @Nullable ParticleOptions getDripParticle() {
         return ParticleTypes.DRIPPING_LAVA;
     }
 
@@ -201,7 +198,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     protected boolean canConvertToSource(ServerLevel serverLevel) {
-        return serverLevel.getGameRules().getBoolean(GameRules.RULE_LAVA_SOURCE_CONVERSION);
+        return serverLevel.getGameRules().get(GameRules.LAVA_SOURCE_CONVERSION);
     }
 
     @Override

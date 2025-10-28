@@ -4,8 +4,8 @@ import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.SlotProvider;
 import net.minecraft.world.inventory.SlotRange;
 import net.minecraft.world.inventory.SlotRanges;
 
@@ -13,9 +13,9 @@ public record SlotsPredicate(Map<SlotRange, ItemPredicate> slots) {
     public static final Codec<SlotsPredicate> CODEC = Codec.unboundedMap(SlotRanges.CODEC, ItemPredicate.CODEC)
         .xmap(SlotsPredicate::new, SlotsPredicate::slots);
 
-    public boolean matches(Entity entity) {
+    public boolean matches(SlotProvider slotProvider) {
         for (Entry<SlotRange, ItemPredicate> entry : this.slots.entrySet()) {
-            if (!matchSlots(entity, entry.getValue(), entry.getKey().slots())) {
+            if (!matchSlots(slotProvider, entry.getValue(), entry.getKey().slots())) {
                 return false;
             }
         }
@@ -23,11 +23,11 @@ public record SlotsPredicate(Map<SlotRange, ItemPredicate> slots) {
         return true;
     }
 
-    private static boolean matchSlots(Entity entity, ItemPredicate itemPredicate, IntList intList) {
+    private static boolean matchSlots(SlotProvider slotProvider, ItemPredicate itemPredicate, IntList intList) {
         for (int i = 0; i < intList.size(); i++) {
             int j = intList.getInt(i);
-            SlotAccess slotAccess = entity.getSlot(j);
-            if (itemPredicate.test(slotAccess.get())) {
+            SlotAccess slotAccess = slotProvider.getSlot(j);
+            if (slotAccess != null && itemPredicate.test(slotAccess.get())) {
                 return true;
             }
         }

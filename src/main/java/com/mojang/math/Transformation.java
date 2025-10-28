@@ -3,7 +3,6 @@ package com.mojang.math;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.ExtraCodecs;
 import org.apache.commons.lang3.tuple.Triple;
@@ -14,6 +13,7 @@ import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 public final class Transformation {
     private final Matrix4fc matrix;
@@ -30,14 +30,10 @@ public final class Transformation {
         CODEC, ExtraCodecs.MATRIX4F.xmap(Transformation::new, Transformation::getMatrix)
     );
     private boolean decomposed;
-    @Nullable
-    private Vector3fc translation;
-    @Nullable
-    private Quaternionfc leftRotation;
-    @Nullable
-    private Vector3fc scale;
-    @Nullable
-    private Quaternionfc rightRotation;
+    private @Nullable Vector3fc translation;
+    private @Nullable Quaternionfc leftRotation;
+    private @Nullable Vector3fc scale;
+    private @Nullable Quaternionfc rightRotation;
     private static final Transformation IDENTITY = Util.make(() -> {
         Transformation transformation = new Transformation(new Matrix4f());
         transformation.translation = new Vector3f();
@@ -77,8 +73,7 @@ public final class Transformation {
         return new Transformation(matrix4f);
     }
 
-    @Nullable
-    public Transformation inverse() {
+    public @Nullable Transformation inverse() {
         if (this == IDENTITY) {
             return this;
         }

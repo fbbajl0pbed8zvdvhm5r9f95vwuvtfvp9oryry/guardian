@@ -26,7 +26,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -47,6 +46,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CommandSuggestions {
@@ -71,12 +71,9 @@ public class CommandSuggestions {
     private final List<FormattedCharSequence> commandUsage = Lists.newArrayList();
     private int commandUsagePosition;
     private int commandUsageWidth;
-    @Nullable
-    private ParseResults<ClientSuggestionProvider> currentParse;
-    @Nullable
-    private CompletableFuture<Suggestions> pendingSuggestions;
-    @Nullable
-    private CommandSuggestions.SuggestionsList suggestions;
+    private @Nullable ParseResults<ClientSuggestionProvider> currentParse;
+    private @Nullable CompletableFuture<Suggestions> pendingSuggestions;
+    private CommandSuggestions.@Nullable SuggestionsList suggestions;
     private boolean allowSuggestions;
     boolean keepSuggestions;
     private boolean allowHiding = true;
@@ -321,13 +318,11 @@ public class CommandSuggestions {
         }
     }
 
-    @Nullable
-    private FormattedCharSequence formatChat(String string, int i) {
+    private @Nullable FormattedCharSequence formatChat(String string, int i) {
         return this.currentParse != null ? formatText(this.currentParse, string, i) : null;
     }
 
-    @Nullable
-    static String calculateSuggestionSuffix(String string, String string2) {
+    static @Nullable String calculateSuggestionSuffix(String string, String string2) {
         return string2.startsWith(string) ? string2.substring(string.length()) : null;
     }
 

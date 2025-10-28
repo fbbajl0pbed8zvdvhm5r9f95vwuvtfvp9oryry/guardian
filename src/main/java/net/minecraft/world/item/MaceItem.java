@@ -2,7 +2,6 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +21,7 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class MaceItem extends Item {
     private static final int DEFAULT_ATTACK_DAMAGE = 5;
@@ -169,9 +169,8 @@ public class MaceItem extends Item {
         return livingEntity.fallDistance > 1.5 && !livingEntity.isFallFlying();
     }
 
-    @Nullable
     @Override
-    public DamageSource getItemDamageSource(LivingEntity livingEntity) {
+    public @Nullable DamageSource getItemDamageSource(LivingEntity livingEntity) {
         return canSmashAttack(livingEntity) ? livingEntity.damageSources().mace(livingEntity) : super.getItemDamageSource(livingEntity);
     }
 }

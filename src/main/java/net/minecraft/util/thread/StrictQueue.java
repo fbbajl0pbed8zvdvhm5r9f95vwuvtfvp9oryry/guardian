@@ -4,11 +4,10 @@ import com.google.common.collect.Queues;
 import java.util.Locale;
 import java.util.Queue;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface StrictQueue<T extends Runnable> {
-    @Nullable
-    Runnable pop();
+    @Nullable Runnable pop();
 
     boolean push(T runnable);
 
@@ -28,9 +27,8 @@ public interface StrictQueue<T extends Runnable> {
             }
         }
 
-        @Nullable
         @Override
-        public Runnable pop() {
+        public @Nullable Runnable pop() {
             for (Queue<Runnable> queue : this.queues) {
                 Runnable runnable = queue.poll();
                 if (runnable != null) {
@@ -71,9 +69,8 @@ public interface StrictQueue<T extends Runnable> {
             this.queue = queue;
         }
 
-        @Nullable
         @Override
-        public Runnable pop() {
+        public @Nullable Runnable pop() {
             return this.queue.poll();
         }
 

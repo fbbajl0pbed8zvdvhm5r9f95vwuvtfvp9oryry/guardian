@@ -19,7 +19,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -98,6 +97,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class ItemStack implements DataComponentHolder {
@@ -165,11 +165,9 @@ public final class ItemStack implements DataComponentHolder {
     private int count;
     private int popTime;
     @Deprecated
-    @Nullable
-    private final Item item;
+    private final @Nullable Item item;
     final PatchedDataComponentMap components;
-    @Nullable
-    private Entity entityRepresentation;
+    private @Nullable Entity entityRepresentation;
 
     public static DataResult<ItemStack> validateStrict(ItemStack itemStack) {
         DataResult<Unit> dataResult = validateComponents(itemStack.getComponents());
@@ -761,13 +759,11 @@ public final class ItemStack implements DataComponentHolder {
         return this.getItem().useOnRelease(this);
     }
 
-    @Nullable
-    public <T> T set(DataComponentType<T> dataComponentType, @Nullable T object) {
+    public <T> @Nullable T set(DataComponentType<T> dataComponentType, @Nullable T object) {
         return this.components.set(dataComponentType, object);
     }
 
-    @Nullable
-    public <T> T set(TypedDataComponent<T> typedDataComponent) {
+    public <T> @Nullable T set(TypedDataComponent<T> typedDataComponent) {
         return this.components.set(typedDataComponent);
     }
 
@@ -775,19 +771,16 @@ public final class ItemStack implements DataComponentHolder {
         this.set(dataComponentType, dataComponentGetter.get(dataComponentType));
     }
 
-    @Nullable
-    public <T, U> T update(DataComponentType<T> dataComponentType, T object, U object2, BiFunction<T, U, T> biFunction) {
+    public <T, U> @Nullable T update(DataComponentType<T> dataComponentType, T object, U object2, BiFunction<T, U, T> biFunction) {
         return this.set(dataComponentType, biFunction.apply(this.getOrDefault(dataComponentType, object), object2));
     }
 
-    @Nullable
-    public <T> T update(DataComponentType<T> dataComponentType, T object, UnaryOperator<T> unaryOperator) {
+    public <T> @Nullable T update(DataComponentType<T> dataComponentType, T object, UnaryOperator<T> unaryOperator) {
         T object2 = this.getOrDefault(dataComponentType, object);
         return this.set(dataComponentType, unaryOperator.apply(object2));
     }
 
-    @Nullable
-    public <T> T remove(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T remove(DataComponentType<? extends T> dataComponentType) {
         return this.components.remove(dataComponentType);
     }
 
@@ -814,8 +807,7 @@ public final class ItemStack implements DataComponentHolder {
         return component != null ? component : this.getItemName();
     }
 
-    @Nullable
-    public Component getCustomName() {
+    public @Nullable Component getCustomName() {
         Component component = this.get(DataComponents.CUSTOM_NAME);
         if (component != null) {
             return component;
@@ -1019,13 +1011,11 @@ public final class ItemStack implements DataComponentHolder {
         }
     }
 
-    @Nullable
-    public ItemFrame getFrame() {
+    public @Nullable ItemFrame getFrame() {
         return this.entityRepresentation instanceof ItemFrame ? (ItemFrame)this.getEntityRepresentation() : null;
     }
 
-    @Nullable
-    public Entity getEntityRepresentation() {
+    public @Nullable Entity getEntityRepresentation() {
         return !this.isEmpty() ? this.entityRepresentation : null;
     }
 

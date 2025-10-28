@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
@@ -12,6 +11,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.NumberFormatTypes;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+import org.jspecify.annotations.Nullable;
 
 public class Objective {
     private final Scoreboard scoreboard;
@@ -21,8 +21,7 @@ public class Objective {
     private Component formattedDisplayName;
     private ObjectiveCriteria.RenderType renderType;
     private boolean displayAutoUpdate;
-    @Nullable
-    private NumberFormat numberFormat;
+    private @Nullable NumberFormat numberFormat;
 
     public Objective(
         Scoreboard scoreboard,
@@ -67,8 +66,7 @@ public class Objective {
         return this.displayAutoUpdate;
     }
 
-    @Nullable
-    public NumberFormat numberFormat() {
+    public @Nullable NumberFormat numberFormat() {
         return this.numberFormat;
     }
 

@@ -5,7 +5,7 @@ import net.minecraft.server.players.IpBanListEntry;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.server.players.UserBanListEntry;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRule;
 
 public interface NotificationService {
     void playerJoined(ServerPlayer serverPlayer);
@@ -38,7 +38,7 @@ public interface NotificationService {
 
     void playerUnbanned(NameAndId nameAndId);
 
-    void onGameRuleChanged(String string, GameRules.Value<?> value);
+    <T> void onGameRuleChanged(GameRule<T> gameRule, T object);
 
     void statusHeartbeat();
 }

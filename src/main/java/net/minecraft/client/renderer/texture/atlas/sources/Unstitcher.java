@@ -69,7 +69,7 @@ public record Unstitcher(ResourceLocation resource, List<Unstitcher.Region> regi
     }
 
     @Environment(EnvType.CLIENT)
-    static class RegionInstance implements SpriteSource.SpriteSupplier {
+    static class RegionInstance implements SpriteSource.DiscardableLoader {
         private final LazyLoadedImage image;
         private final Unstitcher.Region region;
         private final double xDivisor;
@@ -82,7 +82,8 @@ public record Unstitcher(ResourceLocation resource, List<Unstitcher.Region> regi
             this.yDivisor = e;
         }
 
-        public SpriteContents apply(SpriteResourceLoader spriteResourceLoader) {
+        @Override
+        public SpriteContents get(SpriteResourceLoader spriteResourceLoader) {
             try {
                 NativeImage nativeImage = this.image.get();
                 double d = nativeImage.getWidth() / this.xDivisor;

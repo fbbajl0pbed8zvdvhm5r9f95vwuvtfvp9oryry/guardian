@@ -7,7 +7,6 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.StringSplitter;
@@ -30,6 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringDecomposer;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Font {
@@ -249,8 +249,7 @@ public class Font {
     public interface PreparedText {
         void visit(Font.GlyphVisitor glyphVisitor);
 
-        @Nullable
-        ScreenRectangle bounds();
+        @Nullable ScreenRectangle bounds();
     }
 
     @Environment(EnvType.CLIENT)
@@ -270,10 +269,8 @@ public class Font {
         private float backgroundRight = -Float.MAX_VALUE;
         private float backgroundBottom = -Float.MAX_VALUE;
         final List<TextRenderable.Styled> glyphs = new ArrayList<>();
-        @Nullable
-        private List<TextRenderable> effects;
-        @Nullable
-        private List<EmptyArea> emptyAreas;
+        private @Nullable List<TextRenderable> effects;
+        private @Nullable List<EmptyArea> emptyAreas;
 
         public PreparedTextBuilder(final float f, final float g, final int i, final boolean bl, final boolean bl2) {
             this(f, g, i, 0, bl, bl2);
@@ -414,9 +411,8 @@ public class Font {
             }
         }
 
-        @Nullable
         @Override
-        public ScreenRectangle bounds() {
+        public @Nullable ScreenRectangle bounds() {
             if (!(this.left >= this.right) && !(this.top >= this.bottom)) {
                 int i = Mth.floor(this.left);
                 int j = Mth.floor(this.top);

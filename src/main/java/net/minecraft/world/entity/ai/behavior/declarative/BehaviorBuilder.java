@@ -15,12 +15,12 @@ import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.OneShot;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import org.jspecify.annotations.Nullable;
 
 public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorBuilder.Mu<E>, M> {
     private final BehaviorBuilder.TriggerWithResult<E, M> trigger;
@@ -351,8 +351,7 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
     static final class PureMemory<E extends LivingEntity, F extends K1, Value> extends BehaviorBuilder<E, MemoryAccessor<F, Value>> {
         PureMemory(final MemoryCondition<F, Value> memoryCondition) {
             super(new BehaviorBuilder.TriggerWithResult<E, MemoryAccessor<F, Value>>() {
-                @Nullable
-                public MemoryAccessor<F, Value> tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
+                public @Nullable MemoryAccessor<F, Value> tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
                     Brain<?> brain = livingEntity.getBrain();
                     Optional<Value> optional = brain.getMemoryInternal(memoryCondition.memory());
                     return optional == null ? null : memoryCondition.createAccessor(brain, optional);
@@ -372,8 +371,7 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
     }
 
     interface TriggerWithResult<E extends LivingEntity, R> {
-        @Nullable
-        R tryTrigger(ServerLevel serverLevel, E livingEntity, long l);
+        @Nullable R tryTrigger(ServerLevel serverLevel, E livingEntity, long l);
 
         String debugString();
     }
@@ -381,8 +379,7 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
     static final class TriggerWrapper<E extends LivingEntity> extends BehaviorBuilder<E, Unit> {
         TriggerWrapper(final Trigger<? super E> trigger) {
             super(new BehaviorBuilder.TriggerWithResult<E, Unit>() {
-                @Nullable
-                public Unit tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
+                public @Nullable Unit tryTrigger(ServerLevel serverLevel, E livingEntity, long l) {
                     return trigger.trigger(serverLevel, livingEntity, l) ? Unit.INSTANCE : null;
                 }
 

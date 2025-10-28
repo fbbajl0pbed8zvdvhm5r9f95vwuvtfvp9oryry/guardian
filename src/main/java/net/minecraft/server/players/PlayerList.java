@@ -6,7 +6,9 @@ import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.File;
+import java.io.IOException;
 import java.net.SocketAddress;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -19,7 +21,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.FileUtil;
 import net.minecraft.commands.CommandSourceStack;
@@ -83,12 +84,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
@@ -98,6 +99,7 @@ import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class PlayerList {
@@ -168,9 +170,9 @@ public abstract class PlayerList {
         );
         serverGamePacketListenerImpl.suspendFlushing();
         GameRules gameRules = serverLevel.getGameRules();
-        boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
-        boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
-        boolean bl3 = gameRules.getBoolean(GameRules.RULE_LIMITED_CRAFTING);
+        boolean bl = gameRules.get(GameRules.IMMEDIATE_RESPAWN);
+        boolean bl2 = gameRules.get(GameRules.REDUCED_DEBUG_INFO);
+        boolean bl3 = gameRules.get(GameRules.LIMITED_CRAFTING);
         serverGamePacketListenerImpl.send(
             new ClientboundLoginPacket(
                 serverPlayer.getId(),
@@ -339,8 +341,7 @@ public abstract class PlayerList {
         this.broadcastAll(new ClientboundPlayerInfoRemovePacket(List.of(serverPlayer.getUUID())));
     }
 
-    @Nullable
-    public Component canPlayerLogin(SocketAddress socketAddress, NameAndId nameAndId) {
+    public @Nullable Component canPlayerLogin(SocketAddress socketAddress, NameAndId nameAndId) {
         if (this.bans.isBanned(nameAndId)) {
             UserBanListEntry userBanListEntry = this.bans.get(nameAndId);
             MutableComponent mutableComponent = Component.translatable("multiplayer.disconnect.banned.reason", userBanListEntry.getReasonMessage());
@@ -595,8 +596,7 @@ public abstract class PlayerList {
             || this.allowCommandsForAllPlayers;
     }
 
-    @Nullable
-    public ServerPlayer getPlayerByName(String string) {
+    public @Nullable ServerPlayer getPlayerByName(String string) {
         int i = this.players.size();
 
         for (int j = 0; j < i; j++) {
@@ -652,11 +652,7 @@ public abstract class PlayerList {
         WorldBorder worldBorder = serverLevel.getWorldBorder();
         serverPlayer.connection.send(new ClientboundInitializeBorderPacket(worldBorder));
         serverPlayer.connection
-            .send(
-                new ClientboundSetTimePacket(
-                    serverLevel.getGameTime(), serverLevel.getDayTime(), serverLevel.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)
-                )
-            );
+            .send(new ClientboundSetTimePacket(serverLevel.getGameTime(), serverLevel.getDayTime(), serverLevel.getGameRules().get(GameRules.ADVANCE_TIME)));
         serverPlayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getRespawnData()));
         if (serverLevel.isRaining()) {
             serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0.0F));
@@ -710,8 +706,7 @@ public abstract class PlayerList {
         return this.server;
     }
 
-    @Nullable
-    public CompoundTag getSingleplayerData() {
+    public @Nullable CompoundTag getSingleplayerData() {
         return null;
     }
 
@@ -773,24 +768,33 @@ public abstract class PlayerList {
 
     public ServerStatsCounter getPlayerStats(Player player) {
         GameProfile gameProfile = player.getGameProfile();
-        UUID uUID = gameProfile.id();
-        ServerStatsCounter serverStatsCounter = this.stats.get(uUID);
-        if (serverStatsCounter == null) {
-            File file = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR).toFile();
-            File file2 = new File(file, uUID + ".json");
-            if (!file2.exists()) {
-                File file3 = new File(file, gameProfile.name() + ".json");
-                Path path = file3.toPath();
-                if (FileUtil.isPathNormalized(path) && FileUtil.isPathPortable(path) && path.startsWith(file.getPath()) && file3.isFile()) {
-                    file3.renameTo(file2);
-                }
-            }
+        return this.stats.computeIfAbsent(gameProfile.id(), uUID -> {
+            Path path = this.locateStatsFile(gameProfile);
+            return new ServerStatsCounter(this.server, path);
+        });
+    }
 
-            serverStatsCounter = new ServerStatsCounter(this.server, file2);
-            this.stats.put(uUID, serverStatsCounter);
+    private Path locateStatsFile(GameProfile gameProfile) {
+        Path path = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR);
+        Path path2 = path.resolve(gameProfile.id() + ".json");
+        if (Files.exists(path2)) {
+            return path2;
         }
 
-        return serverStatsCounter;
+        String string = gameProfile.name() + ".json";
+        if (FileUtil.isValidPathSegment(string)) {
+            Path path3 = path.resolve(string);
+            if (Files.isRegularFile(path3)) {
+                try {
+                    return Files.move(path3, path2);
+                } catch (IOException iOException) {
+                    LOGGER.warn("Failed to copy file {} to {}", string, path2);
+                    return path3;
+                }
+            }
+        }
+
+        return path2;
     }
 
     public PlayerAdvancements getPlayerAdvancements(ServerPlayer serverPlayer) {
@@ -811,9 +815,7 @@ public abstract class PlayerList {
         this.broadcastAll(new ClientboundSetChunkCacheRadiusPacket(i));
 
         for (ServerLevel serverLevel : this.server.getAllLevels()) {
-            if (serverLevel != null) {
-                serverLevel.getChunkSource().setViewDistance(i);
-            }
+            serverLevel.getChunkSource().setViewDistance(i);
         }
     }
 
@@ -822,9 +824,7 @@ public abstract class PlayerList {
         this.broadcastAll(new ClientboundSetSimulationDistancePacket(i));
 
         for (ServerLevel serverLevel : this.server.getAllLevels()) {
-            if (serverLevel != null) {
-                serverLevel.getChunkSource().setSimulationDistance(i);
-            }
+            serverLevel.getChunkSource().setSimulationDistance(i);
         }
     }
 
@@ -832,13 +832,11 @@ public abstract class PlayerList {
         return this.players;
     }
 
-    @Nullable
-    public ServerPlayer getPlayer(UUID uUID) {
+    public @Nullable ServerPlayer getPlayer(UUID uUID) {
         return this.playersByUUID.get(uUID);
     }
 
-    @Nullable
-    public ServerPlayer getPlayer(String string) {
+    public @Nullable ServerPlayer getPlayer(String string) {
         for (ServerPlayer serverPlayer : this.players) {
             if (serverPlayer.getGameProfile().name().equalsIgnoreCase(string)) {
                 return serverPlayer;

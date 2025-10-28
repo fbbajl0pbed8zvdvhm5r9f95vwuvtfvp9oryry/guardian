@@ -8,11 +8,9 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -55,6 +53,7 @@ import net.minecraft.util.MemoryReserve;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.gamerules.GameRuleMap;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.storage.LevelDataAndDimensions;
@@ -64,6 +63,7 @@ import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
 import net.minecraft.world.level.validation.ContentValidationException;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -110,8 +110,7 @@ public class WorldOpenFlows {
         }
     }
 
-    @Nullable
-    private LevelStorageSource.LevelStorageAccess createWorldAccess(String string) {
+    private LevelStorageSource.@Nullable LevelStorageAccess createWorldAccess(String string) {
         try {
             return this.levelSource.validateAndCreateAccess(string);
         } catch (IOException iOException) {
@@ -185,7 +184,7 @@ public class WorldOpenFlows {
             (closeableResourceManager, reloadableServerResources, layeredRegistryAccess, data) -> {
                 closeableResourceManager.close();
                 InitialWorldCreationOptions initialWorldCreationOptions = new InitialWorldCreationOptions(
-                    WorldCreationUiState.SelectedGameMode.SURVIVAL, Set.of(), null
+                    WorldCreationUiState.SelectedGameMode.SURVIVAL, GameRuleMap.of(), null
                 );
                 return Pair.of(
                     data.levelSettings,

@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -116,6 +115,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.ticks.BlackholeTickAccess;
 import net.minecraft.world.ticks.LevelTickAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -133,8 +133,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final ClientLevel.ClientLevelData clientLevelData;
     private final DimensionSpecialEffects effects;
     private final TickRateManager tickRateManager;
-    @Nullable
-    private final EndFlashState endFlashState;
+    private final @Nullable EndFlashState endFlashState;
     private final Minecraft minecraft = Minecraft.getInstance();
     final List<AbstractClientPlayer> players = Lists.newArrayList();
     final List<EnderDragonPart> dragonParts = Lists.newArrayList();
@@ -276,8 +275,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.effects;
     }
 
-    @Nullable
-    public EndFlashState endFlashState() {
+    public @Nullable EndFlashState endFlashState() {
         return this.endFlashState;
     }
 
@@ -432,9 +430,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             : List.of();
     }
 
-    @Nullable
     @Override
-    public Entity getEntity(int i) {
+    public @Nullable Entity getEntity(int i) {
         return this.getEntities().get(i);
     }
 
@@ -454,8 +451,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
     }
 
-    @Nullable
-    private Block getMarkerParticleTarget() {
+    private @Nullable Block getMarkerParticleTarget() {
         if (this.minecraft.gameMode.getPlayerMode() == GameType.CREATIVE) {
             ItemStack itemStack = this.minecraft.player.getMainHandItem();
             Item item = itemStack.getItem();
@@ -648,9 +644,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.chunkSource;
     }
 
-    @Nullable
     @Override
-    public MapItemSavedData getMapData(MapId mapId) {
+    public @Nullable MapItemSavedData getMapData(MapId mapId) {
         return this.mapData.get(mapId);
     }
 
@@ -819,8 +814,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return i;
     }
 
-    public int getCloudColor(float f) {
-        int i = -1;
+    public int getCloudColor(float f, Camera camera) {
+        int i = camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_COLOR, f);
         float g = this.getRainLevel(f);
         if (g > 0.0F) {
             int j = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
@@ -837,7 +832,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             i = ARGB.srgbLerp(l * 0.95F, i, m);
         }
 
-        return ARGB.color(0.8F, i);
+        return i;
     }
 
     public float getStarBrightness(float f) {

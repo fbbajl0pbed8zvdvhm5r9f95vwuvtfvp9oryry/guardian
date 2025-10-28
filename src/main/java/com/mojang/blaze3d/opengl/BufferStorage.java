@@ -4,9 +4,9 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import java.nio.ByteBuffer;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryUtil;
 
@@ -48,8 +48,7 @@ public abstract class BufferStorage {
             return new GlBuffer(supplier, directStateAccess, i, k, j, byteBuffer2);
         }
 
-        @Nullable
-        private ByteBuffer tryMapBufferPersistent(DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, int j, int k) {
+        private @Nullable ByteBuffer tryMapBufferPersistent(DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, int j, int k) {
             int l = 0;
             if ((i & 1) != 0) {
                 l |= 1;
