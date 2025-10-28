@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -17,6 +16,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
+import org.jspecify.annotations.Nullable;
 
 public final class SaplingGenerator {
     private static final Map<String, SaplingGenerator> GENERATORS = new Object2ObjectArrayMap<>();
@@ -109,8 +109,7 @@ public final class SaplingGenerator {
         GENERATORS.put(id, this);
     }
 
-    @Nullable
-    private RegistryKey<ConfiguredFeature<?, ?>> getSmallTreeFeature(Random random, boolean flowersNearby) {
+    private @Nullable RegistryKey<ConfiguredFeature<?, ?>> getSmallTreeFeature(Random random, boolean flowersNearby) {
         if (random.nextFloat() < this.rareChance) {
             if (flowersNearby && this.rareBeesVariant.isPresent()) {
                 return this.rareBeesVariant.get();
@@ -124,8 +123,7 @@ public final class SaplingGenerator {
         return flowersNearby && this.beesVariant.isPresent() ? this.beesVariant.get() : this.regularVariant.orElse(null);
     }
 
-    @Nullable
-    private RegistryKey<ConfiguredFeature<?, ?>> getMegaTreeFeature(Random random) {
+    private @Nullable RegistryKey<ConfiguredFeature<?, ?>> getMegaTreeFeature(Random random) {
         return this.rareMegaVariant.isPresent() && random.nextFloat() < this.rareChance ? this.rareMegaVariant.get() : this.megaVariant.orElse(null);
     }
 

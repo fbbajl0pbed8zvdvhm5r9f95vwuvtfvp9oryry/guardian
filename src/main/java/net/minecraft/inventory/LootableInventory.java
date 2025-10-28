@@ -1,6 +1,5 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.loot.LootTable;
@@ -17,6 +16,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An inventory whose contents can be supplied from a loot table.
@@ -28,8 +28,7 @@ public interface LootableInventory extends Inventory {
     String LOOT_TABLE_KEY = "LootTable";
     String LOOT_TABLE_SEED_KEY = "LootTableSeed";
 
-    @Nullable
-    RegistryKey<LootTable> getLootTable();
+    @Nullable RegistryKey<LootTable> getLootTable();
 
     void setLootTable(@Nullable RegistryKey<LootTable> lootTable);
 
@@ -68,8 +67,7 @@ public interface LootableInventory extends Inventory {
 
     BlockPos getPos();
 
-    @Nullable
-    World getWorld();
+    @Nullable World getWorld();
 
     /**
      * Queries the block entity at {@code pos}, checks if it is a {@link LootableInventory},

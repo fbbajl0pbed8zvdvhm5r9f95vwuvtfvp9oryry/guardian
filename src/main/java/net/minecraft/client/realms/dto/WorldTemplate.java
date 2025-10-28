@@ -2,10 +2,10 @@ package net.minecraft.client.realms.dto;
 
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.util.JsonUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -22,8 +22,7 @@ public record WorldTemplate(
 ) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    @Nullable
-    public static WorldTemplate parse(JsonObject node) {
+    public static @Nullable WorldTemplate parse(JsonObject node) {
         try {
             String string = JsonUtils.getNullableStringOr("type", node, null);
             return new WorldTemplate(

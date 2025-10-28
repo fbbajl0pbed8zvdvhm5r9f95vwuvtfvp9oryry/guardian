@@ -14,12 +14,11 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class DebugRecorder implements Recorder {
     public static final int MAX_DURATION_IN_SECONDS = 10;
-    @Nullable
-    private static Consumer<Path> globalDumpConsumer = null;
+    private static @Nullable Consumer<Path> globalDumpConsumer = null;
     private final Map<Sampler, List<Deviation>> deviations = new Object2ObjectOpenHashMap<>();
     private final TickTimeTracker timeTracker;
     private final Executor dumpExecutor;

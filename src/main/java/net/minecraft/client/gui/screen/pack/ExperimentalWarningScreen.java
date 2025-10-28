@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.pack;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.Collection;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -27,6 +26,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ExperimentalWarningScreen extends Screen {
@@ -84,8 +84,7 @@ public class ExperimentalWarningScreen extends Screen {
     class DetailsScreen extends Screen {
         private static final Text TITLE = Text.translatable("selectWorld.experimental.details.title");
         final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
-        @Nullable
-        private ExperimentalWarningScreen.DetailsScreen.PackListWidget packListWidget;
+        private ExperimentalWarningScreen.DetailsScreen.@Nullable PackListWidget packListWidget;
 
         DetailsScreen() {
             super(TITLE);

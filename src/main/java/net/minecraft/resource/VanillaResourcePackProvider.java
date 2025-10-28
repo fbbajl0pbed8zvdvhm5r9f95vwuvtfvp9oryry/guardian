@@ -9,12 +9,12 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.registry.VersionedIdentifier;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.path.SymlinkFinder;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class VanillaResourcePackProvider implements ResourcePackProvider {
@@ -44,8 +44,7 @@ public abstract class VanillaResourcePackProvider implements ResourcePackProvide
         this.forEachProfile(profileAdder);
     }
 
-    @Nullable
-    protected abstract ResourcePackProfile createDefault(ResourcePack pack);
+    protected abstract @Nullable ResourcePackProfile createDefault(ResourcePack pack);
 
     protected abstract Text getDisplayName(String id);
 
@@ -68,7 +67,7 @@ public abstract class VanillaResourcePackProvider implements ResourcePackProvide
         this.resourcePack.forEachNamespacedPath(this.type, this.id, namespacedPath -> this.forEachProfile(namespacedPath, consumer));
     }
 
-    protected void forEachProfile(@Nullable Path namespacedPath, BiConsumer<String, Function<String, ResourcePackProfile>> consumer) {
+    protected void forEachProfile(@Nullable Path namespacedPath, BiConsumer<String, Function<String, @Nullable ResourcePackProfile>> consumer) {
         if (namespacedPath != null && Files.isDirectory(namespacedPath)) {
             try {
                 FileResourcePackProvider.forEachProfile(
@@ -86,8 +85,7 @@ public abstract class VanillaResourcePackProvider implements ResourcePackProvide
         return StringUtils.removeEnd(path.getFileName().toString(), ".zip");
     }
 
-    @Nullable
-    protected abstract ResourcePackProfile create(String fileName, ResourcePackProfile.PackFactory packFactory, Text displayName);
+    protected abstract @Nullable ResourcePackProfile create(String fileName, ResourcePackProfile.PackFactory packFactory, Text displayName);
 
     protected static ResourcePackProfile.PackFactory createPackFactory(final ResourcePack pack) {
         return new ResourcePackProfile.PackFactory() {

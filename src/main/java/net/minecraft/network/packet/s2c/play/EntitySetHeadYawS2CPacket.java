@@ -9,6 +9,7 @@ import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class EntitySetHeadYawS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, EntitySetHeadYawS2CPacket> CODEC = Packet.createCodec(
@@ -41,7 +42,7 @@ public class EntitySetHeadYawS2CPacket implements Packet<ClientPlayPacketListene
         clientPlayPacketListener.onEntitySetHeadYaw(this);
     }
 
-    public Entity getEntity(World world) {
+    public @Nullable Entity getEntity(World world) {
         return world.getEntityById(this.entityId);
     }
 

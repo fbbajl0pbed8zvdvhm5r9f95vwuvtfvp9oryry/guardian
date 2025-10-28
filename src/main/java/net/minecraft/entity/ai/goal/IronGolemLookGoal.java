@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.mob.MobEntity;
@@ -11,14 +10,14 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.util.math.Box;
+import org.jspecify.annotations.Nullable;
 
 public class IronGolemLookGoal extends Goal {
     private static final TargetPredicate CLOSE_VILLAGER_PREDICATE = TargetPredicate.createNonAttackable().setBaseMaxDistance(6.0);
     private static final Item GIFT = Items.POPPY;
     public static final int MAX_LOOK_COOLDOWN = 400;
     private final IronGolemEntity golem;
-    @Nullable
-    private LivingEntity recipient;
+    private @Nullable LivingEntity recipient;
     private int lookCountdown;
 
     public IronGolemLookGoal(IronGolemEntity golem) {

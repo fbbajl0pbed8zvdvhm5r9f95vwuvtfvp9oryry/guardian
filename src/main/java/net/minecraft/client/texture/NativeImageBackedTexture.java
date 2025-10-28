@@ -8,17 +8,16 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class NativeImageBackedTexture extends AbstractTexture implements DynamicTexture {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private NativeImage image;
+    private @Nullable NativeImage image;
 
     public NativeImageBackedTexture(Supplier<String> nameSupplier, NativeImage image) {
         this.image = image;
@@ -58,8 +57,7 @@ public class NativeImageBackedTexture extends AbstractTexture implements Dynamic
         }
     }
 
-    @Nullable
-    public NativeImage getImage() {
+    public @Nullable NativeImage getImage() {
         return this.image;
     }
 

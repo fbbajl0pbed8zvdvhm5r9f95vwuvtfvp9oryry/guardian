@@ -1,6 +1,5 @@
 package net.minecraft.entity.decoration;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Leashable;
@@ -24,6 +23,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class LeashKnotEntity extends BlockAttachedEntity {
     public static final double field_30455 = 0.375;

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.widget;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -18,6 +17,7 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> extends EntryListWidget<E> {
@@ -25,9 +25,8 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
         super(minecraftClient, i, j, k, l);
     }
 
-    @Nullable
     @Override
-    public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+    public @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
         if (this.getEntryCount() == 0) {
             return null;
         } else if (!(navigation instanceof GuiNavigation.Arrow arrow)) {
@@ -108,10 +107,8 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry<E extends ElementListWidget.Entry<E>> extends EntryListWidget.Entry<E> implements ParentElement {
-        @Nullable
-        private Element focused;
-        @Nullable
-        private Selectable focusedSelectable;
+        private @Nullable Element focused;
+        private @Nullable Selectable focusedSelectable;
         private boolean dragging;
 
         @Override
@@ -142,14 +139,12 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
             this.focused = focused;
         }
 
-        @Nullable
         @Override
-        public Element getFocused() {
+        public @Nullable Element getFocused() {
             return this.focused;
         }
 
-        @Nullable
-        public GuiNavigationPath getNavigationPath(GuiNavigation navigation, int index) {
+        public @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation, int index) {
             if (this.children().isEmpty()) {
                 return null;
             }
@@ -158,9 +153,8 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
             return GuiNavigationPath.of(this, guiNavigationPath);
         }
 
-        @Nullable
         @Override
-        public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+        public @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
             if (navigation instanceof GuiNavigation.Arrow arrow) {
                 int i = switch (arrow.direction()) {
                     case LEFT -> -1;

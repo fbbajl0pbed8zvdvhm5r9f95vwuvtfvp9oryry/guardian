@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
@@ -31,6 +30,7 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.Identifier;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BasicItemModel implements ItemModel {

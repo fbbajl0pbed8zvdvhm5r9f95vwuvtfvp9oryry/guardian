@@ -81,12 +81,7 @@ public class OperatorsRpcDispatcher {
                     )
             )
             .toList();
-        Set<OperatorsRpcDispatcher.ConfigEntry> set = Util.combineSafe(list)
-            .join()
-            .stream()
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .collect(Collectors.toSet());
+        Set<OperatorsRpcDispatcher.ConfigEntry> set = Util.combineSafe(list).join().stream().flatMap(Optional::stream).collect(Collectors.toSet());
         Set<OperatorsRpcDispatcher.ConfigEntry> set2 = dispatcher.getOperatorHandler()
             .getOperators()
             .stream()

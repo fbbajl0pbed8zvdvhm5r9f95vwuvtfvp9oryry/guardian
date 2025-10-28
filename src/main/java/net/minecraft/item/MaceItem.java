@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.ToolComponent;
@@ -23,6 +22,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class MaceItem extends Item {
     private static final int ATTACK_DAMAGE_MODIFIER_VALUE = 5;
@@ -168,9 +168,8 @@ public class MaceItem extends Item {
         return attacker.fallDistance > 1.5 && !attacker.isGliding();
     }
 
-    @Nullable
     @Override
-    public DamageSource getDamageSource(LivingEntity user) {
+    public @Nullable DamageSource getDamageSource(LivingEntity user) {
         return shouldDealAdditionalDamage(user) ? user.getDamageSources().maceSmash(user) : super.getDamageSource(user);
     }
 }

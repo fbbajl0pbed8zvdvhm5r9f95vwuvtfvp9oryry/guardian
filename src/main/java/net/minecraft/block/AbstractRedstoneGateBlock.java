@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemPlacementContext;
@@ -20,6 +19,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.tick.TickPriority;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
     public static final BooleanProperty POWERED = Properties.POWERED;
@@ -150,7 +150,7 @@ public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
+    public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
         if (this.hasPower(world, pos, state)) {
             world.scheduleBlockTick(pos, this, 1);
         }

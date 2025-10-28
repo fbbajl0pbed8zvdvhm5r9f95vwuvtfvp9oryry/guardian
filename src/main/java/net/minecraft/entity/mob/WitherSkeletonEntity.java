@@ -1,6 +1,5 @@
 package net.minecraft.entity.mob;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -26,6 +25,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     public WitherSkeletonEntity(EntityType<? extends WitherSkeletonEntity> entityType, World world) {
@@ -78,9 +78,8 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     protected void updateEnchantments(ServerWorldAccess world, Random random, LocalDifficulty localDifficulty) {
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         EntityData entityData2 = super.initialize(world, difficulty, spawnReason, entityData);
         this.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE).setBaseValue(4.0);
         this.updateAttackType();

@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.damage.DamageSource;
@@ -8,6 +7,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class DonkeyEntity extends AbstractDonkeyEntity {
     public DonkeyEntity(EntityType<? extends DonkeyEntity> entityType, World world) {
@@ -29,7 +29,6 @@ public class DonkeyEntity extends AbstractDonkeyEntity {
         return SoundEvents.ENTITY_DONKEY_DEATH;
     }
 
-    @Nullable
     @Override
     protected SoundEvent getEatSound() {
         return SoundEvents.ENTITY_DONKEY_EAT;
@@ -54,9 +53,8 @@ public class DonkeyEntity extends AbstractDonkeyEntity {
         this.playSound(SoundEvents.ENTITY_DONKEY_JUMP, 0.4F, 1.0F);
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         EntityType<? extends AbstractHorseEntity> entityType = entity instanceof HorseEntity ? EntityType.MULE : EntityType.DONKEY;
         AbstractHorseEntity abstractHorseEntity = entityType.create(world, SpawnReason.BREEDING);
         if (abstractHorseEntity != null) {

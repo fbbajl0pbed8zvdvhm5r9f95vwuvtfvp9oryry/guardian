@@ -7,7 +7,7 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 
 public class HungerManager {
     private static final int DEFAULT_FOOD_TICK_TIMER = 0;
@@ -42,7 +42,7 @@ public class HungerManager {
             }
         }
 
-        boolean bl = serverWorld.getGameRules().getBoolean(GameRules.NATURAL_REGENERATION);
+        boolean bl = serverWorld.getGameRules().getValue(GameRules.NATURAL_HEALTH_REGENERATION);
         if (bl && this.saturationLevel > 0.0F && player.canFoodHeal() && this.foodLevel >= 20) {
             this.foodTickTimer++;
             if (this.foodTickTimer >= 10) {

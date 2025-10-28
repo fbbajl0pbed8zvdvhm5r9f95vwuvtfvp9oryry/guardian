@@ -1,6 +1,5 @@
 package net.minecraft.entity.mob;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -16,6 +15,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class CaveSpiderEntity extends SpiderEntity {
     public CaveSpiderEntity(EntityType<? extends CaveSpiderEntity> entityType, World world) {
@@ -48,9 +48,8 @@ public class CaveSpiderEntity extends SpiderEntity {
         }
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         return entityData;
     }
 

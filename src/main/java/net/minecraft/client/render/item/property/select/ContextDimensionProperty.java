@@ -2,7 +2,6 @@ package net.minecraft.client.render.item.property.select;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
@@ -12,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record ContextDimensionProperty() implements SelectProperty<RegistryKey<World>> {
@@ -20,8 +20,7 @@ public record ContextDimensionProperty() implements SelectProperty<RegistryKey<W
         MapCodec.unit(new ContextDimensionProperty()), VALUE_CODEC
     );
 
-    @Nullable
-    public RegistryKey<World> getValue(
+    public @Nullable RegistryKey<World> getValue(
         ItemStack itemStack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
     ) {
         return clientWorld != null ? clientWorld.getRegistryKey() : null;

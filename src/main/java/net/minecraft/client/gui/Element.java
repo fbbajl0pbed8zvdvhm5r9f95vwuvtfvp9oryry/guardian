@@ -1,6 +1,5 @@
 package net.minecraft.client.gui;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.GuiNavigation;
@@ -9,6 +8,7 @@ import net.minecraft.client.gui.navigation.Navigable;
 import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Base GUI interface for handling callbacks related to
@@ -136,8 +136,7 @@ public interface Element extends Navigable {
         return false;
     }
 
-    @Nullable
-    default GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+    default @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
         return null;
     }
 
@@ -162,8 +161,7 @@ public interface Element extends Navigable {
         return true;
     }
 
-    @Nullable
-    default GuiNavigationPath getFocusedPath() {
+    default @Nullable GuiNavigationPath getFocusedPath() {
         return this.isFocused() ? GuiNavigationPath.of(this) : null;
     }
 

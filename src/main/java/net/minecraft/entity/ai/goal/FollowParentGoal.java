@@ -1,16 +1,15 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.passive.AnimalEntity;
+import org.jspecify.annotations.Nullable;
 
 public class FollowParentGoal extends Goal {
     public static final int HORIZONTAL_CHECK_RANGE = 8;
     public static final int VERTICAL_CHECK_RANGE = 4;
     public static final int MIN_DISTANCE = 3;
     private final AnimalEntity animal;
-    @Nullable
-    private AnimalEntity parent;
+    private @Nullable AnimalEntity parent;
     private final double speed;
     private int delay;
 

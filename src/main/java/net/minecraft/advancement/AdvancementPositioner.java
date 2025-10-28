@@ -2,19 +2,16 @@ package net.minecraft.advancement;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class AdvancementPositioner {
     private final PlacedAdvancement advancement;
-    @Nullable
-    private final AdvancementPositioner parent;
-    @Nullable
-    private final AdvancementPositioner previousSibling;
+    private final @Nullable AdvancementPositioner parent;
+    private final @Nullable AdvancementPositioner previousSibling;
     private final int childrenSize;
     private final List<AdvancementPositioner> children = Lists.newArrayList();
     private AdvancementPositioner optionalLast;
-    @Nullable
-    private AdvancementPositioner substituteChild;
+    private @Nullable AdvancementPositioner substituteChild;
     private int depth;
     private float row;
     private float relativeRowInSiblings;
@@ -42,8 +39,7 @@ public class AdvancementPositioner {
         }
     }
 
-    @Nullable
-    private AdvancementPositioner findChildrenRecursively(PlacedAdvancement advancement, @Nullable AdvancementPositioner lastChild) {
+    private @Nullable AdvancementPositioner findChildrenRecursively(PlacedAdvancement advancement, @Nullable AdvancementPositioner lastChild) {
         if (advancement.getAdvancement().display().isPresent()) {
             lastChild = new AdvancementPositioner(advancement, this, lastChild, this.children.size() + 1, this.depth + 1);
             this.children.add(lastChild);
@@ -119,8 +115,7 @@ public class AdvancementPositioner {
         }
     }
 
-    @Nullable
-    private AdvancementPositioner getFirstChild() {
+    private @Nullable AdvancementPositioner getFirstChild() {
         if (this.substituteChild != null) {
             return this.substituteChild;
         } else {
@@ -128,8 +123,7 @@ public class AdvancementPositioner {
         }
     }
 
-    @Nullable
-    private AdvancementPositioner getLastChild() {
+    private @Nullable AdvancementPositioner getLastChild() {
         if (this.substituteChild != null) {
             return this.substituteChild;
         } else {

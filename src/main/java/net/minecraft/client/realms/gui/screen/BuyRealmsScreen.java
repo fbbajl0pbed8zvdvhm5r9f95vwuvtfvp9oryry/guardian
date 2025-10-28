@@ -2,7 +2,6 @@ package net.minecraft.client.realms.gui.screen;
 
 import java.util.Collection;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -18,6 +17,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Urls;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BuyRealmsScreen extends RealmsScreen {
@@ -41,8 +41,7 @@ public class BuyRealmsScreen extends RealmsScreen {
     private static List<Identifier> realmsImages = List.of();
     private final Screen parent;
     private final boolean trialAvailable;
-    @Nullable
-    private ButtonWidget trialButton;
+    private @Nullable ButtonWidget trialButton;
     private int realmsImageIndex;
     private int realmsImageDisplayTime;
 

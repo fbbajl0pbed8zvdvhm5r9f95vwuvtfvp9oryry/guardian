@@ -3,7 +3,6 @@ package net.minecraft.entity.mob;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -48,6 +47,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import org.jspecify.annotations.Nullable;
 
 public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
     private static final TrackedData<Boolean> BABY = DataTracker.registerData(HoglinEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -201,9 +201,8 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
         return !world.getBlockState(pos.down()).isOf(Blocks.NETHER_WART_BLOCK);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (world.getRandom().nextFloat() < 0.2F) {
             this.setBaby(true);
         }
@@ -321,9 +320,8 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
         return this.isAdult() && !this.cannotBeHunted;
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         HoglinEntity hoglinEntity = EntityType.HOGLIN.create(world, SpawnReason.BREEDING);
         if (hoglinEntity != null) {
             hoglinEntity.setPersistent();
@@ -372,9 +370,8 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
         this.playSound(SoundEvents.ENTITY_HOGLIN_STEP, 0.15F, 1.0F);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.getTargetInBrain();
     }
 }

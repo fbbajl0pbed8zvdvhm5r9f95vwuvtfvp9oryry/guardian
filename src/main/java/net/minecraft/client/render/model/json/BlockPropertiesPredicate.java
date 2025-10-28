@@ -7,12 +7,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.state.State;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockPropertiesPredicate {
@@ -52,8 +52,7 @@ public class BlockPropertiesPredicate {
         };
     }
 
-    @Nullable
-    private static <T extends Comparable<T>> T parse(Property<T> property, String value) {
+    private static <T extends Comparable<T>> @Nullable T parse(Property<T> property, String value) {
         return property.parse(value).orElse(null);
     }
 }

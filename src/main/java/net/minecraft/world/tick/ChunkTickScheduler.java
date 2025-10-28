@@ -10,16 +10,14 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkTickScheduler<T> implements SerializableTickScheduler<T>, BasicTickScheduler<T> {
     private final Queue<OrderedTick<T>> tickQueue = new PriorityQueue<>(OrderedTick.TRIGGER_TICK_COMPARATOR);
-    @Nullable
-    private List<Tick<T>> ticks;
+    private @Nullable List<Tick<T>> ticks;
     private final Set<OrderedTick<?>> queuedTicks = new ObjectOpenCustomHashSet<>(OrderedTick.HASH_STRATEGY);
-    @Nullable
-    private BiConsumer<ChunkTickScheduler<T>, OrderedTick<T>> tickConsumer;
+    private @Nullable BiConsumer<ChunkTickScheduler<T>, OrderedTick<T>> tickConsumer;
 
     public ChunkTickScheduler() {
     }
@@ -36,13 +34,11 @@ public class ChunkTickScheduler<T> implements SerializableTickScheduler<T>, Basi
         this.tickConsumer = tickConsumer;
     }
 
-    @Nullable
-    public OrderedTick<T> peekNextTick() {
+    public @Nullable OrderedTick<T> peekNextTick() {
         return this.tickQueue.peek();
     }
 
-    @Nullable
-    public OrderedTick<T> pollNextTick() {
+    public @Nullable OrderedTick<T> pollNextTick() {
         OrderedTick<T> orderedTick = this.tickQueue.poll();
         if (orderedTick != null) {
             this.queuedTicks.remove(orderedTick);

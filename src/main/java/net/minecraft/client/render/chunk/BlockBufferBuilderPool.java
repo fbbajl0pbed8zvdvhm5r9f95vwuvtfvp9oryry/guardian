@@ -5,9 +5,9 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -42,8 +42,7 @@ public class BlockBufferBuilderPool {
         return new BlockBufferBuilderPool(list);
     }
 
-    @Nullable
-    public BlockBufferAllocatorStorage acquire() {
+    public @Nullable BlockBufferAllocatorStorage acquire() {
         BlockBufferAllocatorStorage blockBufferAllocatorStorage = this.availableBuilders.poll();
         if (blockBufferAllocatorStorage != null) {
             this.availableBuilderCount = this.availableBuilders.size();

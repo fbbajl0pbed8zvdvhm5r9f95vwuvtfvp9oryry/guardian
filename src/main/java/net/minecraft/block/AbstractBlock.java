@@ -15,7 +15,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -77,6 +76,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An abstract class that defines some logic for {@link Block blocks}.
@@ -822,8 +822,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
      * @see net.minecraft.screen.SimpleNamedScreenHandlerFactory
      * @see net.minecraft.block.entity.LockableContainerBlockEntity
      */
-    @Nullable
-    protected NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
+    protected @Nullable NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
         return null;
     }
 
@@ -1163,13 +1162,11 @@ public abstract class AbstractBlock implements ToggleableFeature {
         private final AbstractBlock.ContextPredicate blockVisionPredicate;
         private final AbstractBlock.ContextPredicate postProcessPredicate;
         private final AbstractBlock.ContextPredicate emissiveLightingPredicate;
-        @Nullable
-        private final AbstractBlock.Offsetter offsetter;
+        private final AbstractBlock.@Nullable Offsetter offsetter;
         private final boolean blockBreakParticles;
         private final NoteBlockInstrument instrument;
         private final boolean replaceable;
-        @Nullable
-        private AbstractBlock.AbstractBlockState.ShapeCache shapeCache;
+        private AbstractBlock.AbstractBlockState.@Nullable ShapeCache shapeCache;
         private FluidState fluidState = Fluids.EMPTY.getDefaultState();
         private boolean ticksRandomly;
         private boolean opaqueFullCube;
@@ -1560,8 +1557,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
             return this.postProcessPredicate.test(this.asBlockState(), world, pos);
         }
 
-        @Nullable
-        public NamedScreenHandlerFactory createScreenHandlerFactory(World world, BlockPos pos) {
+        public @Nullable NamedScreenHandlerFactory createScreenHandlerFactory(World world, BlockPos pos) {
             return this.getBlock().createScreenHandlerFactory(this.asBlockState(), world, pos);
         }
 
@@ -1593,8 +1589,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
             return this.getBlock().keepBlockEntityWhenReplacedWith(state);
         }
 
-        @Nullable
-        public <T extends BlockEntity> BlockEntityTicker<T> getBlockEntityTicker(World world, BlockEntityType<T> blockEntityType) {
+        public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getBlockEntityTicker(World world, BlockEntityType<T> blockEntityType) {
             return this.getBlock() instanceof BlockEntityProvider
                 ? ((BlockEntityProvider)this.getBlock()).getTicker(world, this.asBlockState(), blockEntityType)
                 : null;
@@ -1733,8 +1728,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
         float slipperiness = 0.6F;
         float velocityMultiplier = 1.0F;
         float jumpVelocityMultiplier = 1.0F;
-        @Nullable
-        private RegistryKey<Block> registryKey;
+        private @Nullable RegistryKey<Block> registryKey;
         private RegistryKeyedValue<Block, Optional<RegistryKey<LootTable>>> lootTable = registryKey -> Optional.of(
             RegistryKey.of(RegistryKeys.LOOT_TABLE, registryKey.getValue().withPrefixedPath("blocks/"))
         );
@@ -1762,8 +1756,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
         AbstractBlock.ContextPredicate emissiveLightingPredicate = (state, world, pos) -> false;
         boolean dynamicBounds;
         FeatureSet requiredFeatures = FeatureFlags.VANILLA_FEATURES;
-        @Nullable
-        AbstractBlock.Offsetter offsetter;
+        AbstractBlock.@Nullable Offsetter offsetter;
 
         private Settings() {
         }

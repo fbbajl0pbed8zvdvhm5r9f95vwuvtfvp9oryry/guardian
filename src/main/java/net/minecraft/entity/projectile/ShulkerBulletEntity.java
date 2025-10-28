@@ -3,7 +3,6 @@ package net.minecraft.entity.projectile;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -32,13 +31,12 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class ShulkerBulletEntity extends ProjectileEntity {
     private static final double field_30666 = 0.15;
-    @Nullable
-    private LazyEntityReference<Entity> target;
-    @Nullable
-    private Direction direction;
+    private @Nullable LazyEntityReference<Entity> target;
+    private @Nullable Direction direction;
     private int stepCount;
     private double targetX;
     private double targetY;
@@ -93,8 +91,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
     }
 
-    @Nullable
-    private Direction getDirection() {
+    private @Nullable Direction getDirection() {
         return this.direction;
     }
 
@@ -102,7 +99,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         this.direction = direction;
     }
 
-    private void changeTargetDirection(@Nullable Direction.Axis axis, @Nullable Entity target) {
+    private void changeTargetDirection(Direction.@Nullable Axis axis, @Nullable Entity target) {
         double d = 0.5;
         BlockPos blockPos;
         if (target == null) {

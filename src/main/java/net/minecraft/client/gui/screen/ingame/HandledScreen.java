@@ -4,7 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -29,6 +28,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Vector2i;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class HandledScreen<T extends ScreenHandler> extends Screen implements ScreenHandlerProvider<T> {
@@ -48,16 +48,11 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     private final List<TooltipSubmenuHandler> tooltipSubmenuHandlers;
     protected final T handler;
     protected final Text playerInventoryTitle;
-    @Nullable
-    protected Slot focusedSlot;
-    @Nullable
-    private Slot touchDragSlotStart;
-    @Nullable
-    private Slot touchHoveredSlot;
-    @Nullable
-    private Slot lastClickedSlot;
-    @Nullable
-    private HandledScreen.LetGoTouchStack letGoTouchStack;
+    protected @Nullable Slot focusedSlot;
+    private @Nullable Slot touchDragSlotStart;
+    private @Nullable Slot touchHoveredSlot;
+    private @Nullable Slot lastClickedSlot;
+    private HandledScreen.@Nullable LetGoTouchStack letGoTouchStack;
     protected int x;
     protected int y;
     private boolean touchIsRightClickDrag;
@@ -303,8 +298,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         }
     }
 
-    @Nullable
-    private Slot getSlotAt(double mouseX, double mouseY) {
+    private @Nullable Slot getSlotAt(double mouseX, double mouseY) {
         for (Slot slot : this.handler.slots) {
             if (slot.isEnabled() && this.isPointOverSlot(slot, mouseX, mouseY)) {
                 return slot;

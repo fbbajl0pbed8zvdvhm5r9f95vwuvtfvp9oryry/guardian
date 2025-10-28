@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -27,6 +26,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.context.ContextParameterMap;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RecipeAlternativesWidget implements Drawable, Element {
@@ -40,8 +40,7 @@ public class RecipeAlternativesWidget implements Drawable, Element {
     private int buttonX;
     private int buttonY;
     private RecipeResultCollection resultCollection = RecipeResultCollection.EMPTY;
-    @Nullable
-    private NetworkRecipeId lastClickedRecipe;
+    private @Nullable NetworkRecipeId lastClickedRecipe;
     final CurrentIndexProvider currentIndexProvider;
     private final boolean furnace;
 
@@ -113,8 +112,7 @@ public class RecipeAlternativesWidget implements Drawable, Element {
         return this.resultCollection;
     }
 
-    @Nullable
-    public NetworkRecipeId getLastClickedRecipe() {
+    public @Nullable NetworkRecipeId getLastClickedRecipe() {
         return this.lastClickedRecipe;
     }
 

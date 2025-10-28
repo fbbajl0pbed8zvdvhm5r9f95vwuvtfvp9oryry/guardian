@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapColorComponent;
 import net.minecraft.component.type.MapDecorationsComponent;
@@ -40,6 +39,7 @@ import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class MapState extends PersistentState {
@@ -327,8 +327,7 @@ public class MapState extends PersistentState {
         }
     }
 
-    @Nullable
-    private MapState.Marker getMarker(RegistryEntry<MapDecorationType> type, @Nullable WorldAccess world, double rotation, float dx, float dz) {
+    private MapState.@Nullable Marker getMarker(RegistryEntry<MapDecorationType> type, @Nullable WorldAccess world, double rotation, float dx, float dz) {
         byte b = offsetToMarkerPosition(dx);
         byte c = offsetToMarkerPosition(dz);
         if (type.matches(MapDecorationTypes.PLAYER)) {
@@ -339,8 +338,7 @@ public class MapState extends PersistentState {
         }
     }
 
-    @Nullable
-    private Pair<RegistryEntry<MapDecorationType>, Byte> getPlayerMarkerAndRotation(
+    private @Nullable Pair<RegistryEntry<MapDecorationType>, Byte> getPlayerMarkerAndRotation(
         RegistryEntry<MapDecorationType> type, @Nullable WorldAccess world, double rotation, float dx, float dz
     ) {
         if (isInBounds(dx, dz)) {
@@ -366,8 +364,7 @@ public class MapState extends PersistentState {
         return dx >= -63.0F && dz >= -63.0F && dx <= 63.0F && dz <= 63.0F;
     }
 
-    @Nullable
-    private RegistryEntry<MapDecorationType> getPlayerMarker(float dx, float dz) {
+    private @Nullable RegistryEntry<MapDecorationType> getPlayerMarker(float dx, float dz) {
         int i = 320;
         boolean bl = Math.abs(dx) < 320.0F && Math.abs(dz) < 320.0F;
         if (bl) {
@@ -386,8 +383,7 @@ public class MapState extends PersistentState {
         }
     }
 
-    @Nullable
-    public Packet<?> getPlayerMarkerPacket(MapIdComponent mapId, PlayerEntity player) {
+    public @Nullable Packet<?> getPlayerMarkerPacket(MapIdComponent mapId, PlayerEntity player) {
         MapState.PlayerUpdateTracker playerUpdateTracker = this.updateTrackersByPlayer.get(player);
         return playerUpdateTracker == null ? null : playerUpdateTracker.getPacket(mapId);
     }
@@ -560,8 +556,7 @@ public class MapState extends PersistentState {
             return new MapState.UpdateData(i, j, k, l, bs);
         }
 
-        @Nullable
-        Packet<?> getPacket(MapIdComponent mapId) {
+        @Nullable Packet<?> getPacket(MapIdComponent mapId) {
             MapState.UpdateData updateData;
             if (this.dirty) {
                 this.dirty = false;

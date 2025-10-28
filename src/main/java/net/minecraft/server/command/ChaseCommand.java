@@ -7,12 +7,12 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import javax.annotation.Nullable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.chase.ChaseClient;
 import net.minecraft.server.chase.ChaseServer;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ChaseCommand {
@@ -22,10 +22,8 @@ public class ChaseCommand {
     private static final int DEFAULT_PORT = 10000;
     private static final int INTERVAL = 100;
     public static BiMap<String, RegistryKey<World>> DIMENSIONS = ImmutableBiMap.of("o", World.OVERWORLD, "n", World.NETHER, "e", World.END);
-    @Nullable
-    private static ChaseServer server;
-    @Nullable
-    private static ChaseClient client;
+    private static @Nullable ChaseServer server;
+    private static @Nullable ChaseClient client;
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(

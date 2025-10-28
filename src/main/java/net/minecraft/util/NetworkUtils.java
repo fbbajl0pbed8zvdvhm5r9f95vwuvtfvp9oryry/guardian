@@ -22,9 +22,9 @@ import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.util.Map;
 import java.util.OptionalLong;
-import javax.annotation.Nullable;
 import net.minecraft.util.path.PathUtil;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**

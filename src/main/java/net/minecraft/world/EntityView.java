@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableList.Builder;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
@@ -14,6 +13,7 @@ import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
+import org.jspecify.annotations.Nullable;
 
 public interface EntityView {
     /**
@@ -106,8 +106,7 @@ public interface EntityView {
         return builder.build();
     }
 
-    @Nullable
-    default PlayerEntity getClosestPlayer(double x, double y, double z, double maxDistance, @Nullable Predicate<Entity> targetPredicate) {
+    default @Nullable PlayerEntity getClosestPlayer(double x, double y, double z, double maxDistance, @Nullable Predicate<Entity> targetPredicate) {
         double d = -1.0;
         PlayerEntity playerEntity = null;
 
@@ -124,13 +123,11 @@ public interface EntityView {
         return playerEntity;
     }
 
-    @Nullable
-    default PlayerEntity getClosestPlayer(Entity entity, double maxDistance) {
+    default @Nullable PlayerEntity getClosestPlayer(Entity entity, double maxDistance) {
         return this.getClosestPlayer(entity.getX(), entity.getY(), entity.getZ(), maxDistance, false);
     }
 
-    @Nullable
-    default PlayerEntity getClosestPlayer(double x, double y, double z, double maxDistance, boolean ignoreCreative) {
+    default @Nullable PlayerEntity getClosestPlayer(double x, double y, double z, double maxDistance, boolean ignoreCreative) {
         Predicate<Entity> predicate = ignoreCreative ? EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR : EntityPredicates.EXCEPT_SPECTATOR;
         return this.getClosestPlayer(x, y, z, maxDistance, predicate);
     }
@@ -148,8 +145,7 @@ public interface EntityView {
         return false;
     }
 
-    @Nullable
-    default PlayerEntity getPlayerByUuid(UUID uuid) {
+    default @Nullable PlayerEntity getPlayerByUuid(UUID uuid) {
         for (int i = 0; i < this.getPlayers().size(); i++) {
             PlayerEntity playerEntity = this.getPlayers().get(i);
             if (uuid.equals(playerEntity.getUuid())) {

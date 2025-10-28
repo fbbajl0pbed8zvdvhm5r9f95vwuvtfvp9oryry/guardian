@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import java.util.Iterator;
 import java.util.List;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.entity.raid.RaiderEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -21,7 +20,6 @@ import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -29,6 +27,8 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.DimensionTypes;
 import net.minecraft.world.poi.PointOfInterest;
 import net.minecraft.world.poi.PointOfInterestStorage;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class RaidManager extends PersistentState {
     private static final String RAIDS = "raids";
@@ -68,8 +68,7 @@ public class RaidManager extends PersistentState {
         this.currentTime = currentTime;
     }
 
-    @Nullable
-    public Raid getRaid(int id) {
+    public @Nullable Raid getRaid(int id) {
         return this.raids.get(id);
     }
 
@@ -89,7 +88,7 @@ public class RaidManager extends PersistentState {
 
         while (iterator.hasNext()) {
             Raid raid = iterator.next();
-            if (world.getGameRules().getBoolean(GameRules.DISABLE_RAIDS)) {
+            if (!world.getGameRules().getValue(GameRules.DISABLE_RAIDS)) {
                 raid.invalidate();
             }
 
@@ -110,14 +109,13 @@ public class RaidManager extends PersistentState {
         return raider.isAlive() && raider.canJoinRaid() && raider.getDespawnCounter() <= 2400;
     }
 
-    @Nullable
-    public Raid startRaid(ServerPlayerEntity player, BlockPos pos) {
+    public @Nullable Raid startRaid(ServerPlayerEntity player, BlockPos pos) {
         if (player.isSpectator()) {
             return null;
         }
 
         ServerWorld serverWorld = player.getEntityWorld();
-        if (serverWorld.getGameRules().getBoolean(GameRules.DISABLE_RAIDS)) {
+        if (!serverWorld.getGameRules().getValue(GameRules.DISABLE_RAIDS)) {
             return null;
         }
 
@@ -171,8 +169,7 @@ public class RaidManager extends PersistentState {
         return ++this.nextAvailableId;
     }
 
-    @Nullable
-    public Raid getRaidAt(BlockPos pos, int searchDistance) {
+    public @Nullable Raid getRaidAt(BlockPos pos, int searchDistance) {
         Raid raid = null;
         double d = searchDistance;
 

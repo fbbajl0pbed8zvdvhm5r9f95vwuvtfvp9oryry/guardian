@@ -11,7 +11,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -31,6 +30,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 public class BlendingData {
     private static final double field_35514 = 0.1;
@@ -63,7 +63,7 @@ public class BlendingData {
     protected static final double field_35513 = Double.MAX_VALUE;
     private boolean initializedBlendingData;
     private final double[] surfaceHeights;
-    private final List<List<RegistryEntry<Biome>>> biomes;
+    private final List<@Nullable List<@Nullable RegistryEntry<Biome>>> biomes;
     private final transient double[][] collidableBlockDensities;
 
     private BlendingData(int oldBottomSectionY, int oldTopSectionY, Optional<double[]> heights) {
@@ -77,8 +77,7 @@ public class BlendingData {
         this.oldHeightLimit = HeightLimitView.create(i, j);
     }
 
-    @Nullable
-    public static BlendingData fromSerialized(@Nullable BlendingData.Serialized serialized) {
+    public static @Nullable BlendingData fromSerialized(BlendingData.@Nullable Serialized serialized) {
         return serialized == null ? null : new BlendingData(serialized.minSection(), serialized.maxSection(), serialized.heights());
     }
 
@@ -99,8 +98,7 @@ public class BlendingData {
         );
     }
 
-    @Nullable
-    public static BlendingData getBlendingData(ChunkRegion chunkRegion, int chunkX, int chunkZ) {
+    public static @Nullable BlendingData getBlendingData(ChunkRegion chunkRegion, int chunkX, int chunkZ) {
         Chunk chunk = chunkRegion.getChunk(chunkX, chunkZ);
         BlendingData blendingData = chunk.getBlendingData();
         if (blendingData != null && !chunk.getMaxStatus().isEarlierThan(ChunkStatus.BIOMES)) {
@@ -286,7 +284,7 @@ public class BlendingData {
         }
     }
 
-    private double getCollidableBlockDensity(@Nullable double[] collidableBlockDensityColumn, int halfSectionY) {
+    private double getCollidableBlockDensity(double @Nullable [] collidableBlockDensityColumn, int halfSectionY) {
         if (collidableBlockDensityColumn == null) {
             return Double.MAX_VALUE;
         }
@@ -312,8 +310,9 @@ public class BlendingData {
             int i = biomeY - BiomeCoords.fromBlock(this.oldHeightLimit.getBottomY());
 
             for (int j = 0; j < this.biomes.size(); j++) {
-                if (this.biomes.get(j) != null) {
-                    RegistryEntry<Biome> registryEntry = this.biomes.get(j).get(i);
+                List<RegistryEntry<Biome>> list = this.biomes.get(j);
+                if (list != null) {
+                    RegistryEntry<Biome> registryEntry = list.get(i);
                     if (registryEntry != null) {
                         consumer.consume(biomeX + getX(j), biomeZ + getZ(j), registryEntry);
                     }

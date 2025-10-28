@@ -3,7 +3,6 @@ package net.minecraft.entity.decoration.painting;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -33,8 +32,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class PaintingEntity extends AbstractDecorationEntity {
     private static final TrackedData<RegistryEntry<PaintingVariant>> VARIANT = DataTracker.registerData(
@@ -68,9 +68,8 @@ public class PaintingEntity extends AbstractDecorationEntity {
         return this.dataTracker.get(VARIANT);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.PAINTING_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
@@ -170,7 +169,7 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     public void onBreak(ServerWorld world, @Nullable Entity breaker) {
-        if (world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+        if (world.getGameRules().getValue(GameRules.ENTITY_DROPS)) {
             this.playSound(SoundEvents.ENTITY_PAINTING_BREAK, 1.0F, 1.0F);
             if (!(breaker instanceof PlayerEntity playerEntity && playerEntity.isInCreativeMode())) {
                 this.dropItem(world, Items.PAINTING);

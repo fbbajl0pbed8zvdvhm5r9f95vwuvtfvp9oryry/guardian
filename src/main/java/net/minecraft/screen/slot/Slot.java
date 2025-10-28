@@ -1,11 +1,11 @@
 package net.minecraft.screen.slot;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A slot of a screen handler that holds an item stack. A slot is temporary
@@ -90,8 +90,7 @@ public class Slot {
         return Math.min(this.getMaxItemCount(), stack.getMaxCount());
     }
 
-    @Nullable
-    public Identifier getBackgroundSprite() {
+    public @Nullable Identifier getBackgroundSprite() {
         return null;
     }
 

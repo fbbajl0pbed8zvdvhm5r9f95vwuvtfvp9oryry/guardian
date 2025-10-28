@@ -2,12 +2,12 @@ package net.minecraft.world;
 
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
+import org.jspecify.annotations.Nullable;
 
 public enum Difficulty implements StringIdentifiable {
     PEACEFUL(0, "peaceful"),
@@ -43,8 +43,7 @@ public enum Difficulty implements StringIdentifiable {
         return BY_ID.apply(id);
     }
 
-    @Nullable
-    public static Difficulty byName(String name) {
+    public static @Nullable Difficulty byName(String name) {
         return CODEC.byId(name);
     }
 

@@ -3,7 +3,6 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.particle.SimpleParticleType;
@@ -20,6 +19,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class WallTorchBlock extends TorchBlock {
     public static final MapCodec<WallTorchBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -60,9 +60,8 @@ public class WallTorchBlock extends TorchBlock {
         return blockState.isSideSolidFullSquare(world, blockPos, facing);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = this.getDefaultState();
         WorldView worldView = ctx.getWorld();
         BlockPos blockPos = ctx.getBlockPos();

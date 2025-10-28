@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.registry.RegistryCodecs;
 import net.minecraft.registry.RegistryKeys;
@@ -14,6 +13,7 @@ import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class BlockRotStructureProcessor extends StructureProcessor {
     public static final MapCodec<BlockRotStructureProcessor> CODEC = RecordCodecBuilder.mapCodec(
@@ -39,9 +39,8 @@ public class BlockRotStructureProcessor extends StructureProcessor {
         this.rottableBlocks = rottableBlocks;
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo process(
+    public StructureTemplate.@Nullable StructureBlockInfo process(
         WorldView world,
         BlockPos pos,
         BlockPos pivot,

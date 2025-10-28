@@ -11,7 +11,6 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.LanguageResourceMetadata;
@@ -19,6 +18,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourcePack;
 import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.util.Language;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -81,8 +81,7 @@ public class LanguageManager implements SynchronousResourceReloader {
         return new TreeMap<>(this.languageDefs);
     }
 
-    @Nullable
-    public LanguageDefinition getLanguage(String code) {
+    public @Nullable LanguageDefinition getLanguage(String code) {
         return this.languageDefs.get(code);
     }
 }

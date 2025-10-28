@@ -3,7 +3,6 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChiseledBookshelfBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -30,6 +29,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class ChiseledBookshelfBlock extends BlockWithEntity implements InteractibleSlotContainer {
     public static final MapCodec<ChiseledBookshelfBlock> CODEC = createCodec(ChiseledBookshelfBlock::new);
@@ -140,9 +140,8 @@ public class ChiseledBookshelfBlock extends BlockWithEntity implements Interacti
         }
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new ChiseledBookshelfBlockEntity(pos, state);
     }
 

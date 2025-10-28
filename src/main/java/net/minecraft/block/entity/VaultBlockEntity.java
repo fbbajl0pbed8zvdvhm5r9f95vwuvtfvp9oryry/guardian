@@ -4,7 +4,6 @@ import com.google.common.annotations.VisibleForTesting;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.VaultBlock;
@@ -42,6 +41,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class VaultBlockEntity extends BlockEntity {
     private final VaultServerData serverData = new VaultServerData();
@@ -53,9 +53,8 @@ public class VaultBlockEntity extends BlockEntity {
         super(BlockEntityType.VAULT, pos, state);
     }
 
-    @Nullable
     @Override
-    public Packet<ClientPlayPacketListener> toUpdatePacket() {
+    public @Nullable Packet<ClientPlayPacketListener> toUpdatePacket() {
         return BlockEntityUpdateS2CPacket.create(this);
     }
 
@@ -80,8 +79,7 @@ public class VaultBlockEntity extends BlockEntity {
         view.read("shared_data", VaultSharedData.codec).ifPresent(this.sharedData::copyFrom);
     }
 
-    @Nullable
-    public VaultServerData getServerData() {
+    public @Nullable VaultServerData getServerData() {
         return this.world != null && !this.world.isClient() ? this.serverData : null;
     }
 

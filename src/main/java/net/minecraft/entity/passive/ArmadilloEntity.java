@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.Entity;
@@ -48,6 +47,7 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class ArmadilloEntity extends AnimalEntity {
     public static final float field_47778 = 0.6F;
@@ -69,9 +69,8 @@ public class ArmadilloEntity extends AnimalEntity {
         this.nextScuteShedCooldown = this.getNextScuteShedCooldown();
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         return EntityType.ARMADILLO.create(world, SpawnReason.BREEDING);
     }
 

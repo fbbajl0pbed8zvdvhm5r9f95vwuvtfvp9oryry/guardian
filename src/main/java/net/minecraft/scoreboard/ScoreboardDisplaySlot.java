@@ -1,10 +1,10 @@
 package net.minecraft.scoreboard;
 
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
+import org.jspecify.annotations.Nullable;
 
 public enum ScoreboardDisplaySlot implements StringIdentifiable {
     LIST(0, "list"),
@@ -48,8 +48,7 @@ public enum ScoreboardDisplaySlot implements StringIdentifiable {
         return this.name;
     }
 
-    @Nullable
-    public static ScoreboardDisplaySlot fromFormatting(Formatting formatting) {
+    public static @Nullable ScoreboardDisplaySlot fromFormatting(Formatting formatting) {
         return switch (formatting) {
             case BLACK -> TEAM_BLACK;
             case DARK_BLUE -> TEAM_DARK_BLUE;

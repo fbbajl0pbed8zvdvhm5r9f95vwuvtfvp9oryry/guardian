@@ -3,13 +3,13 @@ package net.minecraft.util.math;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.Orientation;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
 import org.joml.Matrix3f;
 import org.joml.Matrix3fc;
 import org.joml.Vector3i;
+import org.jspecify.annotations.Nullable;
 
 public enum DirectionTransformation implements StringIdentifiable {
     IDENTITY("identity", AxisTransformation.P123, false, false, false),
@@ -63,8 +63,7 @@ public enum DirectionTransformation implements StringIdentifiable {
 
     private final Matrix3fc matrix;
     private final String name;
-    @Nullable
-    private Map<Direction, Direction> mappings;
+    private @Nullable Map<Direction, Direction> mappings;
     private final boolean flipX;
     private final boolean flipY;
     private final boolean flipZ;

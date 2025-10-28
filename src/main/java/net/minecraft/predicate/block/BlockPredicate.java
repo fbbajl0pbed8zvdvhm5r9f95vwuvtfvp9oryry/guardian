@@ -1,9 +1,9 @@
 package net.minecraft.predicate.block;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import org.jspecify.annotations.Nullable;
 
 public class BlockPredicate implements Predicate<BlockState> {
     private final Block block;

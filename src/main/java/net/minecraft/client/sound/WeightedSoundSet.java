@@ -2,7 +2,6 @@ package net.minecraft.client.sound;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -11,12 +10,12 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WeightedSoundSet implements SoundContainer<Sound> {
     private final List<SoundContainer<Sound>> sounds = Lists.newArrayList();
-    @Nullable
-    private final Text subtitle;
+    private final @Nullable Text subtitle;
 
     public WeightedSoundSet(Identifier id, @Nullable String subtitle) {
         if (SharedConstants.SUBTITLES) {
@@ -64,8 +63,7 @@ public class WeightedSoundSet implements SoundContainer<Sound> {
         this.sounds.add(container);
     }
 
-    @Nullable
-    public Text getSubtitle() {
+    public @Nullable Text getSubtitle() {
         return this.subtitle;
     }
 

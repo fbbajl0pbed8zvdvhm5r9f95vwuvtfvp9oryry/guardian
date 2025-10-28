@@ -1,8 +1,8 @@
 package net.minecraft.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public interface SpawnLocation {
     boolean isSpawnPositionOk(WorldView world, BlockPos pos, @Nullable EntityType<?> entityType);

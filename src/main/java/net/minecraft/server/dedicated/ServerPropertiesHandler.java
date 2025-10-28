@@ -17,7 +17,6 @@ import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.command.permission.PermissionLevel;
 import net.minecraft.network.encryption.BearerToken;
@@ -44,6 +43,7 @@ import net.minecraft.world.gen.WorldPreset;
 import net.minecraft.world.gen.WorldPresets;
 import net.minecraft.world.gen.chunk.FlatChunkGenerator;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorConfig;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPropertiesHandler> {
@@ -80,8 +80,7 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
     public final String managementServerTlsKeystore = this.getString("management-server-tls-keystore", "");
     public final String managementServerKeystorePassword = this.getString("management-server-tls-keystore-password", "");
     public final String managementServerAllowedOrigin = this.getString("management-server-allowed-origins", "");
-    @Nullable
-    public final Boolean announcePlayerAchievements = this.getDeprecatedBoolean("announce-player-achievements");
+    public final @Nullable Boolean announcePlayerAchievements = this.getDeprecatedBoolean("announce-player-achievements");
     public final boolean enableQuery = this.parseBoolean("enable-query", false);
     public final int queryPort = this.getInt("query.port", 25565);
     public final boolean enableRcon = this.parseBoolean("enable-rcon", false);
@@ -174,8 +173,7 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
         return new ServerPropertiesHandler(properties);
     }
 
-    @Nullable
-    private static Text parseResourcePackPrompt(String prompt) {
+    private static @Nullable Text parseResourcePackPrompt(String prompt) {
         if (!Strings.isNullOrEmpty(prompt)) {
             try {
                 JsonElement jsonElement = StrictJsonParser.parse(prompt);
@@ -242,8 +240,7 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
         return new DataPackSettings(list, list2);
     }
 
-    @Nullable
-    public static LeveledPermissionPredicate parsePermissionLevel(String value) {
+    public static @Nullable LeveledPermissionPredicate parsePermissionLevel(String value) {
         try {
             PermissionLevel permissionLevel = PermissionLevel.fromLevel(Integer.parseInt(value));
             return LeveledPermissionPredicate.fromLevel(permissionLevel);

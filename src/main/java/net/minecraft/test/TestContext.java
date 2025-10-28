@@ -14,8 +14,6 @@ import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.LongStream;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -68,6 +66,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.Biome;
+import org.jspecify.annotations.Nullable;
 
 public class TestContext {
     private final GameTestState test;
@@ -319,7 +318,6 @@ public class TestContext {
 
     public PlayerEntity createMockPlayer(final GameMode gameMode) {
         return new PlayerEntity(this.getWorld(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
-            @Nonnull
             @Override
             public GameMode getGameMode() {
                 return gameMode;

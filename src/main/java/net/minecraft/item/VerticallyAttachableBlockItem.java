@@ -1,13 +1,13 @@
 package net.minecraft.item;
 
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An item for a block that can be vertically attached as well as horizontally.
@@ -32,9 +32,8 @@ public class VerticallyAttachableBlockItem extends BlockItem {
         return state.canPlaceAt(world, pos);
     }
 
-    @Nullable
     @Override
-    protected BlockState getPlacementState(ItemPlacementContext context) {
+    protected @Nullable BlockState getPlacementState(ItemPlacementContext context) {
         BlockState blockState = this.wallBlock.getPlacementState(context);
         BlockState blockState2 = null;
         WorldView worldView = context.getWorld();

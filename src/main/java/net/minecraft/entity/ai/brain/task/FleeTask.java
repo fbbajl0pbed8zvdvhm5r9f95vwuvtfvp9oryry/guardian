@@ -4,7 +4,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.NoPenaltySolidTargeting;
@@ -22,6 +21,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
+import org.jspecify.annotations.Nullable;
 
 public class FleeTask<E extends PathAwareEntity> extends MultiTickTask<E> {
     private static final int MIN_RUN_TIME = 100;
@@ -89,8 +89,7 @@ public class FleeTask<E extends PathAwareEntity> extends MultiTickTask<E> {
         }
     }
 
-    @Nullable
-    private Vec3d findTarget(E entity, ServerWorld world) {
+    private @Nullable Vec3d findTarget(E entity, ServerWorld world) {
         if (entity.isOnFire()) {
             Optional<Vec3d> optional = this.findClosestWater(world, entity).map(Vec3d::ofBottomCenter);
             if (optional.isPresent()) {

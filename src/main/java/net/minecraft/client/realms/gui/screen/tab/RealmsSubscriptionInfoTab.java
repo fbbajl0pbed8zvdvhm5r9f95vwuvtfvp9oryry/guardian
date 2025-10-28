@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.FormatStyle;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -31,6 +30,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Urls;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -58,8 +58,7 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
     private RealmsServer serverData;
     private Text daysLeft = UNKNOWN_TEXT;
     private Text startDate = UNKNOWN_TEXT;
-    @Nullable
-    private Subscription.SubscriptionType type;
+    private Subscription.@Nullable SubscriptionType type;
 
     RealmsSubscriptionInfoTab(RealmsConfigureWorldScreen screen, MinecraftClient client, RealmsServer server) {
         super(SUBSCRIPTION_TITLE);

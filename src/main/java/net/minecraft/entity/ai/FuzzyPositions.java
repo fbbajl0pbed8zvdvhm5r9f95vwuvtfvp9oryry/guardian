@@ -4,13 +4,13 @@ import com.google.common.annotations.VisibleForTesting;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
-import javax.annotation.Nullable;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public class FuzzyPositions {
     private static final int GAUSS_RANGE = 10;
@@ -31,8 +31,7 @@ public class FuzzyPositions {
      * range given. It fulfills the constraints given by {@code horizontalRange}
      * and {@code verticalRange} and returns {@code null} if it cannot do so.
      */
-    @Nullable
-    public static BlockPos localFuzz(
+    public static @Nullable BlockPos localFuzz(
         Random random,
         double minHorizontalRange,
         double maxHorizontalRange,
@@ -112,8 +111,7 @@ public class FuzzyPositions {
      * Calls {@link #guessBest(Supplier, ToDoubleFunction)} with the {@code entity}'s
      * path finding favor as the {@code scorer}.
      */
-    @Nullable
-    public static Vec3d guessBestPathTarget(PathAwareEntity entity, Supplier<BlockPos> factory) {
+    public static @Nullable Vec3d guessBestPathTarget(PathAwareEntity entity, Supplier<@Nullable BlockPos> factory) {
         return guessBest(factory, entity::getPathfindingFavor);
     }
 
@@ -122,8 +120,7 @@ public class FuzzyPositions {
      * position, as determined by {@code scorer}, out of 10 tries on positions obtained from
      * {@code factory}.
      */
-    @Nullable
-    public static Vec3d guessBest(Supplier<BlockPos> factory, ToDoubleFunction<BlockPos> scorer) {
+    public static @Nullable Vec3d guessBest(Supplier<@Nullable BlockPos> factory, ToDoubleFunction<BlockPos> scorer) {
         double d = Double.NEGATIVE_INFINITY;
         BlockPos blockPos = null;
 

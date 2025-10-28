@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -23,6 +22,7 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkCache;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
+import org.jspecify.annotations.Nullable;
 
 public abstract class EntityNavigation {
     private static final int RECALCULATE_COOLDOWN = 20;
@@ -30,8 +30,7 @@ public abstract class EntityNavigation {
     private static final float field_41546 = 0.25F;
     protected final MobEntity entity;
     protected final World world;
-    @Nullable
-    protected Path currentPath;
+    protected @Nullable Path currentPath;
     protected double speed;
     protected int tickCount;
     protected int pathStartTime;
@@ -48,8 +47,7 @@ public abstract class EntityNavigation {
     protected boolean inRecalculationCooldown;
     protected long lastRecalculateTime;
     protected PathNodeMaker nodeMaker;
-    @Nullable
-    private BlockPos currentTarget;
+    private @Nullable BlockPos currentTarget;
     private int currentDistance;
     private float rangeMultiplier = 1.0F;
     private final PathNodeNavigator pathNodeNavigator;
@@ -88,8 +86,7 @@ public abstract class EntityNavigation {
         this.rangeMultiplier = rangeMultiplier;
     }
 
-    @Nullable
-    public BlockPos getTargetPos() {
+    public @Nullable BlockPos getTargetPos() {
         return this.currentTarget;
     }
 
@@ -112,43 +109,35 @@ public abstract class EntityNavigation {
         }
     }
 
-    @Nullable
-    public final Path findPathTo(double x, double y, double z, int distance) {
+    public final @Nullable Path findPathTo(double x, double y, double z, int distance) {
         return this.findPathTo(BlockPos.ofFloored(x, y, z), distance);
     }
 
-    @Nullable
-    public Path findPathToAny(Stream<BlockPos> positions, int distance) {
+    public @Nullable Path findPathToAny(Stream<BlockPos> positions, int distance) {
         return this.findPathTo(positions.collect(Collectors.toSet()), 8, false, distance);
     }
 
-    @Nullable
-    public Path findPathTo(Set<BlockPos> positions, int distance) {
+    public @Nullable Path findPathTo(Set<BlockPos> positions, int distance) {
         return this.findPathTo(positions, 8, false, distance);
     }
 
-    @Nullable
-    public Path findPathTo(BlockPos target, int distance) {
+    public @Nullable Path findPathTo(BlockPos target, int distance) {
         return this.findPathTo(ImmutableSet.of(target), 8, false, distance);
     }
 
-    @Nullable
-    public Path findPathTo(BlockPos target, int minDistance, int maxDistance) {
+    public @Nullable Path findPathTo(BlockPos target, int minDistance, int maxDistance) {
         return this.findPathToAny(ImmutableSet.of(target), 8, false, minDistance, maxDistance);
     }
 
-    @Nullable
-    public Path findPathTo(Entity entity, int distance) {
+    public @Nullable Path findPathTo(Entity entity, int distance) {
         return this.findPathTo(ImmutableSet.of(entity.getBlockPos()), 16, true, distance);
     }
 
-    @Nullable
-    protected Path findPathTo(Set<BlockPos> positions, int range, boolean useHeadPos, int distance) {
+    protected @Nullable Path findPathTo(Set<BlockPos> positions, int range, boolean useHeadPos, int distance) {
         return this.findPathToAny(positions, range, useHeadPos, distance, this.getMaxFollowRange());
     }
 
-    @Nullable
-    protected Path findPathToAny(Set<BlockPos> positions, int range, boolean useHeadPos, int distance, float followRange) {
+    protected @Nullable Path findPathToAny(Set<BlockPos> positions, int range, boolean useHeadPos, int distance, float followRange) {
         if (positions.isEmpty()) {
             return null;
         }
@@ -220,8 +209,7 @@ public abstract class EntityNavigation {
         return true;
     }
 
-    @Nullable
-    public Path getCurrentPath() {
+    public @Nullable Path getCurrentPath() {
         return this.currentPath;
     }
 

@@ -161,7 +161,26 @@ public class ColorHelper {
 
     public static int grayscale(int argb) {
         int i = (int)(getRed(argb) * 0.3F + getGreen(argb) * 0.59F + getBlue(argb) * 0.11F);
-        return getArgb(i, i, i);
+        return getArgb(getAlpha(argb), i, i, i);
+    }
+
+    public static int alphaBlend(int a, int b) {
+        int i = getAlpha(a);
+        int j = getAlpha(b);
+        if (j == 255) {
+            return b;
+        }
+
+        if (j == 0) {
+            return a;
+        }
+
+        int k = j + i * (255 - j) / 255;
+        return getArgb(k, blend(k, j, getRed(a), getRed(b)), blend(k, j, getGreen(a), getGreen(b)), blend(k, j, getBlue(a), getBlue(b)));
+    }
+
+    private static int blend(int blendedAlpha, int alpha, int a, int b) {
+        return (b * alpha + a * (blendedAlpha - alpha)) / blendedAlpha;
     }
 
     /**

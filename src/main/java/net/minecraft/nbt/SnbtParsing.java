@@ -23,7 +23,6 @@ import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
-import javax.annotation.Nullable;
 import net.minecraft.text.Text;
 import net.minecraft.util.packrat.CursorExceptionType;
 import net.minecraft.util.packrat.Literals;
@@ -38,6 +37,7 @@ import net.minecraft.util.packrat.Symbol;
 import net.minecraft.util.packrat.Term;
 import net.minecraft.util.packrat.TokenParsingRule;
 import net.minecraft.util.packrat.UnquotedStringParsingRule;
+import org.jspecify.annotations.Nullable;
 
 public class SnbtParsing {
     private static final DynamicCommandExceptionType NUMBER_PARSE_FAILURE_EXCEPTION = new DynamicCommandExceptionType(
@@ -146,8 +146,7 @@ public class SnbtParsing {
         return CursorExceptionType.create(NUMBER_PARSE_FAILURE_EXCEPTION, exception.getMessage());
     }
 
-    @Nullable
-    public static String escapeSpecialChar(char c) {
+    public static @Nullable String escapeSpecialChar(char c) {
         return switch (c) {
             case '\b' -> "b";
             case '\t' -> "t";
@@ -198,14 +197,13 @@ public class SnbtParsing {
         }
     }
 
-    @Nullable
-    private static <T> T decodeFloat(
+    private static <T> @Nullable T decodeFloat(
         DynamicOps<T> ops,
         SnbtParsing.Sign sign,
         @Nullable String intPart,
         @Nullable String fractionalPart,
-        @Nullable SnbtParsing.SignedValue<String> exponent,
-        @Nullable SnbtParsing.NumericType type,
+        SnbtParsing.@Nullable SignedValue<String> exponent,
+        SnbtParsing.@Nullable NumericType type,
         ParsingState<?> state
     ) {
         StringBuilder stringBuilder = new StringBuilder();
@@ -243,8 +241,7 @@ public class SnbtParsing {
         }
     }
 
-    @Nullable
-    private static <T> T parseFiniteFloat(DynamicOps<T> ops, ParsingState<?> state, String value) {
+    private static <T> @Nullable T parseFiniteFloat(DynamicOps<T> ops, ParsingState<?> state, String value) {
         float f = Float.parseFloat(value);
         if (!Float.isFinite(f)) {
             state.getErrors().add(state.getCursor(), INFINITY_NOT_ALLOWED_EXCEPTION);
@@ -254,8 +251,7 @@ public class SnbtParsing {
         }
     }
 
-    @Nullable
-    private static <T> T parseFiniteDouble(DynamicOps<T> ops, ParsingState<?> state, String value) {
+    private static <T> @Nullable T parseFiniteDouble(DynamicOps<T> ops, ParsingState<?> state, String value) {
         double d = Double.parseDouble(value);
         if (!Double.isFinite(d)) {
             state.getErrors().add(state.getCursor(), INFINITY_NOT_ALLOWED_EXCEPTION);
@@ -678,9 +674,8 @@ public class SnbtParsing {
                 return ops.createByteList(EMPTY_BUFFER);
             }
 
-            @Nullable
             @Override
-            public <T> T decode(DynamicOps<T> ops, List<SnbtParsing.IntValue> values, ParsingState<?> state) {
+            public <T> @Nullable T decode(DynamicOps<T> ops, List<SnbtParsing.IntValue> values, ParsingState<?> state) {
                 ByteList byteList = new ByteArrayList();
 
                 for (SnbtParsing.IntValue intValue : values) {
@@ -701,9 +696,8 @@ public class SnbtParsing {
                 return ops.createIntList(IntStream.empty());
             }
 
-            @Nullable
             @Override
-            public <T> T decode(DynamicOps<T> ops, List<SnbtParsing.IntValue> values, ParsingState<?> state) {
+            public <T> @Nullable T decode(DynamicOps<T> ops, List<SnbtParsing.IntValue> values, ParsingState<?> state) {
                 java.util.stream.IntStream.Builder builder = IntStream.builder();
 
                 for (SnbtParsing.IntValue intValue : values) {
@@ -724,9 +718,8 @@ public class SnbtParsing {
                 return ops.createLongList(LongStream.empty());
             }
 
-            @Nullable
             @Override
-            public <T> T decode(DynamicOps<T> ops, List<SnbtParsing.IntValue> values, ParsingState<?> state) {
+            public <T> @Nullable T decode(DynamicOps<T> ops, List<SnbtParsing.IntValue> values, ParsingState<?> state) {
                 java.util.stream.LongStream.Builder builder = LongStream.builder();
 
                 for (SnbtParsing.IntValue intValue : values) {
@@ -756,11 +749,9 @@ public class SnbtParsing {
 
         public abstract <T> T createEmpty(DynamicOps<T> ops);
 
-        @Nullable
-        public abstract <T> T decode(DynamicOps<T> ops, List<SnbtParsing.IntValue> values, ParsingState<?> state);
+        public abstract <T> @Nullable T decode(DynamicOps<T> ops, List<SnbtParsing.IntValue> values, ParsingState<?> state);
 
-        @Nullable
-        protected Number decode(SnbtParsing.IntValue value, ParsingState<?> state) {
+        protected @Nullable Number decode(SnbtParsing.IntValue value, ParsingState<?> state) {
             SnbtParsing.NumericType numericType = this.getType(value.suffix);
             if (numericType == null) {
                 state.getErrors().add(state.getCursor(), SnbtParsing.INVALID_ARRAY_ELEMENT_TYPE_EXCEPTION);
@@ -770,8 +761,7 @@ public class SnbtParsing {
             }
         }
 
-        @Nullable
-        private SnbtParsing.NumericType getType(SnbtParsing.NumberSuffix suffix) {
+        private SnbtParsing.@Nullable NumericType getType(SnbtParsing.NumberSuffix suffix) {
             SnbtParsing.NumericType numericType = suffix.type();
             if (numericType == null) {
                 return this.elementType;
@@ -819,13 +809,11 @@ public class SnbtParsing {
             return stringBuilder.toString();
         }
 
-        @Nullable
-        public <T> T decode(DynamicOps<T> ops, ParsingState<?> state) {
+        public <T> @Nullable T decode(DynamicOps<T> ops, ParsingState<?> state) {
             return this.decode(ops, Objects.requireNonNullElse(this.suffix.type, SnbtParsing.NumericType.INT), state);
         }
 
-        @Nullable
-        public <T> T decode(DynamicOps<T> ops, SnbtParsing.NumericType type, ParsingState<?> state) {
+        public <T> @Nullable T decode(DynamicOps<T> ops, SnbtParsing.NumericType type, ParsingState<?> state) {
             boolean bl = this.getSignedness() == SnbtParsing.Signedness.SIGNED;
             if (!bl && this.sign == SnbtParsing.Sign.MINUS) {
                 state.getErrors().add(state.getCursor(), SnbtParsing.EXPECTED_NON_NEGATIVE_NUMBER_EXCEPTION);
@@ -871,7 +859,7 @@ public class SnbtParsing {
         }
     }
 
-    record NumberSuffix(@Nullable SnbtParsing.Signedness signed, @Nullable SnbtParsing.NumericType type) {
+    record NumberSuffix(SnbtParsing.@Nullable Signedness signed, SnbtParsing.@Nullable NumericType type) {
         public static final SnbtParsing.NumberSuffix DEFAULT = new SnbtParsing.NumberSuffix(null, null);
     }
 

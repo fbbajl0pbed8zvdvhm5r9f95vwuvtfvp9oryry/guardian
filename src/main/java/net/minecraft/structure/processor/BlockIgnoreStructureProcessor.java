@@ -3,7 +3,6 @@ package net.minecraft.structure.processor;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -12,6 +11,7 @@ import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class BlockIgnoreStructureProcessor extends StructureProcessor {
     public static final MapCodec<BlockIgnoreStructureProcessor> CODEC = BlockState.CODEC
@@ -30,9 +30,8 @@ public class BlockIgnoreStructureProcessor extends StructureProcessor {
         this.blocks = ImmutableList.copyOf(blocks);
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo process(
+    public StructureTemplate.@Nullable StructureBlockInfo process(
         WorldView world,
         BlockPos pos,
         BlockPos pivot,

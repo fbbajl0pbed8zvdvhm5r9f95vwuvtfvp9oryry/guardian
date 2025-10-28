@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
-import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An exception that tracks the names of the invalid files and the path to
@@ -54,8 +54,7 @@ public class InvalidHierarchicalFileException extends IOException {
     }
 
     public static class File {
-        @Nullable
-        String name;
+        @Nullable String name;
         private final List<String> keys = Lists.newArrayList();
 
         File() {
@@ -65,8 +64,7 @@ public class InvalidHierarchicalFileException extends IOException {
             this.keys.add(0, key);
         }
 
-        @Nullable
-        public String getName() {
+        public @Nullable String getName() {
             return this.name;
         }
 

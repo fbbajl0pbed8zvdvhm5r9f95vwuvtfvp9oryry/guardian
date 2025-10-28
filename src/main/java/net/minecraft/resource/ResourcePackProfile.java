@@ -3,13 +3,13 @@ package net.minecraft.resource;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.resource.metadata.PackFeatureSetMetadata;
 import net.minecraft.resource.metadata.PackOverlaysMetadata;
 import net.minecraft.resource.metadata.PackResourceMetadata;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -30,8 +30,7 @@ public class ResourcePackProfile {
     private final ResourcePackProfile.Metadata metaData;
     private final ResourcePackPosition position;
 
-    @Nullable
-    public static ResourcePackProfile create(
+    public static @Nullable ResourcePackProfile create(
         ResourcePackInfo info, ResourcePackProfile.PackFactory packFactory, ResourceType type, ResourcePackPosition position
     ) {
         PackVersion packVersion = SharedConstants.getGameVersion().packVersion(type);
@@ -48,8 +47,7 @@ public class ResourcePackProfile {
         this.position = position;
     }
 
-    @Nullable
-    public static ResourcePackProfile.Metadata loadMetadata(
+    public static ResourcePackProfile.@Nullable Metadata loadMetadata(
         ResourcePackInfo info, ResourcePackProfile.PackFactory packFactory, PackVersion version, ResourceType type
     ) {
         try (ResourcePack resourcePack = packFactory.open(info)) {

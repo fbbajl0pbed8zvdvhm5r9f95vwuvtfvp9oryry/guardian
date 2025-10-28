@@ -4,7 +4,6 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -39,6 +38,7 @@ import net.minecraft.resource.ResourceFactory;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -50,10 +50,8 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
     private FeatureSet enabledFeatures;
     private final DynamicRegistryManager.Immutable registryManager;
     private final ClientRegistries clientRegistries = new ClientRegistries();
-    @Nullable
-    private ClientDataPackManager dataPackManager;
-    @Nullable
-    protected ChatHud.ChatState chatState;
+    private @Nullable ClientDataPackManager dataPackManager;
+    protected ChatHud.@Nullable ChatState chatState;
     private boolean receivedCodeOfConduct;
 
     public ClientConfigurationNetworkHandler(MinecraftClient minecraftClient, ClientConnection clientConnection, ClientConnectionState clientConnectionState) {

@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
@@ -21,7 +20,6 @@ import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateAttackTargetTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.passive.NautilusBrain;
-import net.minecraft.world.GameRules;
 
 public class ZombieNautilusBrain {
     private static final float field_63366 = 1.0F;
@@ -31,8 +29,6 @@ public class ZombieNautilusBrain {
     private static final int field_63370 = 80;
     private static final double field_63371 = 12.0;
     private static final double field_63372 = 11.0;
-    private static final TargetPredicate FIGHT_TARGET_PREDICATE = TargetPredicate.createAttackable()
-        .setPredicate((entity, world) -> world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && world.getWorldBorder().contains(entity.getBoundingBox()));
     protected static final ImmutableList<SensorType<? extends Sensor<? super ZombieNautilusEntity>>> SENSORS = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.NAUTILUS_TEMPTATIONS
     );
@@ -106,7 +102,7 @@ public class ZombieNautilusBrain {
     private static void addFightActivities(Brain<ZombieNautilusEntity> brain) {
         brain.setTaskList(
             Activity.FIGHT,
-            ImmutableList.of(Pair.of(0, new DashAttackTask(80, FIGHT_TARGET_PREDICATE, 0.5F, 2.0F, 12.0, 11.0))),
+            ImmutableList.of(Pair.of(0, new DashAttackTask(80, NautilusBrain.FIGHT_TARGET_PREDICATE, 0.5F, 2.0F, 12.0, 11.0))),
             ImmutableSet.of(
                 Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryModuleState.VALUE_PRESENT),
                 Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryModuleState.VALUE_ABSENT),

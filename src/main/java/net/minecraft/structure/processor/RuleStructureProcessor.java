@@ -3,7 +3,6 @@ package net.minecraft.structure.processor;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
@@ -11,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class RuleStructureProcessor extends StructureProcessor {
     public static final MapCodec<RuleStructureProcessor> CODEC = StructureProcessorRule.CODEC
@@ -23,9 +23,8 @@ public class RuleStructureProcessor extends StructureProcessor {
         this.rules = ImmutableList.copyOf(rules);
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo process(
+    public StructureTemplate.@Nullable StructureBlockInfo process(
         WorldView world,
         BlockPos pos,
         BlockPos pivot,

@@ -19,11 +19,11 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.FixUtil;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.datafixer.schema.IdentifierNormalizingSchema;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 public class ItemStackComponentizationFix extends DataFix {
     private static final int HIDE_ENCHANTMENTS_FLAG = 1;
@@ -554,8 +554,7 @@ public class ItemStackComponentizationFix extends DataFix {
         data.setComponent("minecraft:written_book_content", dynamic3);
     }
 
-    @Nullable
-    private static Dynamic<?> fixBookPages(ItemStackComponentizationFix.StackData data, Dynamic<?> dynamic) {
+    private static @Nullable Dynamic<?> fixBookPages(ItemStackComponentizationFix.StackData data, Dynamic<?> dynamic) {
         List<String> list = data.getAndRemove("pages").asList(pagesDynamic -> pagesDynamic.asString(""));
         Map<String, String> map = data.getAndRemove("filtered_pages")
             .asMap(filteredPagesKeyDynamic -> filteredPagesKeyDynamic.asString("0"), filteredPagesValueDynamic -> filteredPagesValueDynamic.asString(""));
@@ -681,8 +680,7 @@ public class ItemStackComponentizationFix extends DataFix {
         return username.length() > 16 ? false : username.chars().filter(c -> c <= 32 || c >= 127).findAny().isEmpty();
     }
 
-    @Nullable
-    private static Dynamic<?> createPropertiesDynamic(OptionalDynamic<?> propertiesDynamic) {
+    private static @Nullable Dynamic<?> createPropertiesDynamic(OptionalDynamic<?> propertiesDynamic) {
         Map<String, List<Pair<String, Optional<String>>>> map = propertiesDynamic.asMap(
             dynamic -> dynamic.asString(""), dynamic -> dynamic.asList(dynamicx -> {
                 String string = dynamicx.get("Value").asString("");

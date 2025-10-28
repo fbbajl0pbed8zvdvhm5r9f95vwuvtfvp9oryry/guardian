@@ -2,7 +2,6 @@ package net.minecraft.entity.passive;
 
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -36,15 +35,14 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class MerchantEntity extends PassiveEntity implements InventoryOwner, Npc, Merchant {
     private static final TrackedData<Integer> HEAD_ROLLING_TIME_LEFT = DataTracker.registerData(MerchantEntity.class, TrackedDataHandlerRegistry.INTEGER);
     public static final int field_30599 = 300;
     private static final int INVENTORY_SIZE = 8;
-    @Nullable
-    private PlayerEntity customer;
-    @Nullable
-    protected TradeOfferList offers;
+    private @Nullable PlayerEntity customer;
+    protected @Nullable TradeOfferList offers;
     private final SimpleInventory inventory = new SimpleInventory(8);
 
     public MerchantEntity(EntityType<? extends MerchantEntity> entityType, World world) {
@@ -54,7 +52,7 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
     }
 
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (entityData == null) {
             entityData = new PassiveEntity.PassiveData(false);
         }
@@ -86,9 +84,8 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
         this.customer = customer;
     }
 
-    @Nullable
     @Override
-    public PlayerEntity getCustomer() {
+    public @Nullable PlayerEntity getCustomer() {
         return this.customer;
     }
 
@@ -176,9 +173,8 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
         this.readInventory(view);
     }
 
-    @Nullable
     @Override
-    public Entity teleportTo(TeleportTarget teleportTarget) {
+    public @Nullable Entity teleportTo(TeleportTarget teleportTarget) {
         this.resetCustomer();
         return super.teleportTo(teleportTarget);
     }
@@ -213,9 +209,9 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        int i = mappedIndex - 300;
-        return i >= 0 && i < this.inventory.size() ? StackReference.of(this.inventory, i) : super.getStackReference(mappedIndex);
+    public @Nullable StackReference getStackReference(int slot) {
+        int i = slot - 300;
+        return i >= 0 && i < this.inventory.size() ? this.inventory.getStackReference(i) : super.getStackReference(slot);
     }
 
     protected abstract void fillRecipes(ServerWorld world);

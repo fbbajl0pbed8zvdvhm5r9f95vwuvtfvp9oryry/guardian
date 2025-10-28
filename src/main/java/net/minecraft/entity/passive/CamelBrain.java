@@ -28,8 +28,6 @@ import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
 import net.minecraft.entity.ai.brain.task.WalkTowardsEntityTask;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.util.math.random.Random;
@@ -42,7 +40,7 @@ public class CamelBrain {
     private static final float BREED_SPEED = 1.0F;
     private static final UniformIntProvider WALK_TOWARD_ADULT_RANGE = UniformIntProvider.create(5, 16);
     private static final ImmutableList<SensorType<? extends Sensor<? super CamelEntity>>> SENSORS = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.CAMEL_TEMPTATIONS, SensorType.NEAREST_ADULT
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FOOD_TEMPTATIONS, SensorType.NEAREST_ADULT
     );
     private static final ImmutableList<MemoryModuleType<?>> MEMORY_MODULES = ImmutableList.of(
         MemoryModuleType.IS_PANICKING,
@@ -131,10 +129,6 @@ public class CamelBrain {
 
     public static void updateActivities(CamelEntity camel) {
         camel.getBrain().resetPossibleActivities(ImmutableList.of(Activity.IDLE));
-    }
-
-    public static Predicate<ItemStack> getTemptItemPredicate() {
-        return stack -> stack.isIn(ItemTags.CAMEL_FOOD);
     }
 
     public static class CamelWalkTask extends FleeTask<CamelEntity> {

@@ -786,6 +786,7 @@ public class ItemModelGenerator {
         this.register(Items.BREEZE_SPAWN_EGG, Models.GENERATED);
         this.register(Items.CAT_SPAWN_EGG, Models.GENERATED);
         this.register(Items.CAMEL_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.CAMEL_HUSK_SPAWN_EGG, Models.GENERATED);
         this.register(Items.CAVE_SPIDER_SPAWN_EGG, Models.GENERATED);
         this.register(Items.CHICKEN_SPAWN_EGG, Models.GENERATED);
         this.register(Items.COD_SPAWN_EGG, Models.GENERATED);
@@ -818,6 +819,7 @@ public class ItemModelGenerator {
         this.register(Items.NAUTILUS_SPAWN_EGG, Models.GENERATED);
         this.register(Items.OCELOT_SPAWN_EGG, Models.GENERATED);
         this.register(Items.PANDA_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.PARCHED_SPAWN_EGG, Models.GENERATED);
         this.register(Items.PARROT_SPAWN_EGG, Models.GENERATED);
         this.register(Items.PHANTOM_SPAWN_EGG, Models.GENERATED);
         this.register(Items.PIG_SPAWN_EGG, Models.GENERATED);

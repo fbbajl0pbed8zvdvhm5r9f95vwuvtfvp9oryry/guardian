@@ -1,17 +1,16 @@
 package net.minecraft.village;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.collection.DefaultedList;
+import org.jspecify.annotations.Nullable;
 
 public class MerchantInventory implements Inventory {
     private final Merchant merchant;
     private final DefaultedList<ItemStack> inventory = DefaultedList.ofSize(3, ItemStack.EMPTY);
-    @Nullable
-    private TradeOffer tradeOffer;
+    private @Nullable TradeOffer tradeOffer;
     private int offerIndex;
     private int merchantRewardedExperience;
 
@@ -121,8 +120,7 @@ public class MerchantInventory implements Inventory {
         }
     }
 
-    @Nullable
-    public TradeOffer getTradeOffer() {
+    public @Nullable TradeOffer getTradeOffer() {
         return this.tradeOffer;
     }
 

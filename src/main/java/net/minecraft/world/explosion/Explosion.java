@@ -1,6 +1,5 @@
 package net.minecraft.world.explosion;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.TntEntity;
@@ -9,14 +8,14 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public interface Explosion {
     static DamageSource createDamageSource(World world, @Nullable Entity source) {
         return world.getDamageSources().explosion(source, getCausingEntity(source));
     }
 
-    @Nullable
-    static LivingEntity getCausingEntity(@Nullable Entity entity) {
+    static @Nullable LivingEntity getCausingEntity(@Nullable Entity entity) {
         return switch (entity) {
             case TntEntity tntEntity -> tntEntity.getOwner();
             case LivingEntity livingEntity -> livingEntity;
@@ -29,11 +28,9 @@ public interface Explosion {
 
     Explosion.DestructionType getDestructionType();
 
-    @Nullable
-    LivingEntity getCausingEntity();
+    @Nullable LivingEntity getCausingEntity();
 
-    @Nullable
-    Entity getEntity();
+    @Nullable Entity getEntity();
 
     float getPower();
 

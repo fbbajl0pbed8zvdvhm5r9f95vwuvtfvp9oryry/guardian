@@ -1,19 +1,18 @@
 package net.minecraft.village;
 
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.MerchantScreenHandler;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 public interface Merchant {
     void setCustomer(@Nullable PlayerEntity customer);
 
-    @Nullable
-    PlayerEntity getCustomer();
+    @Nullable PlayerEntity getCustomer();
 
     TradeOfferList getOffers();
 

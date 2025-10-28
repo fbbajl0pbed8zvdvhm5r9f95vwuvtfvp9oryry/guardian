@@ -1,10 +1,10 @@
 package net.minecraft.util.math.random;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.base.Charsets;
 import com.google.common.hash.HashFunction;
 import com.google.common.hash.Hashing;
 import com.google.common.primitives.Longs;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class RandomSeed {
@@ -31,7 +31,7 @@ public final class RandomSeed {
     }
 
     public static RandomSeed.XoroshiroSeed createXoroshiroSeed(String seed) {
-        byte[] bs = MD5_HASH.hashString(seed, Charsets.UTF_8).asBytes();
+        byte[] bs = MD5_HASH.hashString(seed, StandardCharsets.UTF_8).asBytes();
         long l = Longs.fromBytes(bs[0], bs[1], bs[2], bs[3], bs[4], bs[5], bs[6], bs[7]);
         long m = Longs.fromBytes(bs[8], bs[9], bs[10], bs[11], bs[12], bs[13], bs[14], bs[15]);
         return new RandomSeed.XoroshiroSeed(l, m);

@@ -1,17 +1,16 @@
 package net.minecraft.entity.ai;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Similar to {@link FuzzyTargeting}, but the positions this class' utility methods
  * find never have pathfinding penalties and are always on solid blocks.
  */
 public class NoPenaltySolidTargeting {
-    @Nullable
-    public static Vec3d find(
+    public static @Nullable Vec3d find(
         PathAwareEntity entity, int horizontalRange, int verticalRange, int startHeight, double directionX, double directionZ, double rangeAngle
     ) {
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
@@ -20,8 +19,7 @@ public class NoPenaltySolidTargeting {
         );
     }
 
-    @Nullable
-    public static BlockPos tryMake(
+    public static @Nullable BlockPos tryMake(
         PathAwareEntity entity,
         int horizontalRange,
         int verticalRange,

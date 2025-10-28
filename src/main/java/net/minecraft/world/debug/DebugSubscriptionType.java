@@ -2,18 +2,17 @@ package net.minecraft.world.debug;
 
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class DebugSubscriptionType<T> {
     public static final int DEFAULT_EXPIRY = 0;
-    @Nullable
-    final PacketCodec<? super RegistryByteBuf, T> packetCodec;
+    final @Nullable PacketCodec<? super RegistryByteBuf, T> packetCodec;
     private final int expiry;
 
     public DebugSubscriptionType(@Nullable PacketCodec<? super RegistryByteBuf, T> packetCodec, int expiry) {
@@ -42,8 +41,7 @@ public class DebugSubscriptionType<T> {
         return Util.registryValueToString(Registries.DEBUG_SUBSCRIPTION, this);
     }
 
-    @Nullable
-    public PacketCodec<? super RegistryByteBuf, T> getPacketCodec() {
+    public @Nullable PacketCodec<? super RegistryByteBuf, T> getPacketCodec() {
         return this.packetCodec;
     }
 

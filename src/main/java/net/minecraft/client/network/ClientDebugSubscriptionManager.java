@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -23,6 +22,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.debug.DebugDataStore;
 import net.minecraft.world.debug.DebugSubscriptionType;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ClientDebugSubscriptionManager {
@@ -95,21 +95,18 @@ public class ClientDebugSubscriptionManager {
         this.networkHandler.sendPacket(new DebugSubscriptionRequestC2SPacket(types));
     }
 
-    @Nullable
-    <V> ClientDebugSubscriptionManager.TrackableValueMap<V> getTrackableValueMaps(DebugSubscriptionType<V> type) {
+    <V> ClientDebugSubscriptionManager.@Nullable TrackableValueMap<V> getTrackableValueMaps(DebugSubscriptionType<V> type) {
         return (ClientDebugSubscriptionManager.TrackableValueMap<V>)this.valuesBySubscription.get(type);
     }
 
-    @Nullable
-    private <K, V> ClientDebugSubscriptionManager.TrackableValue<K, V> getValue(
+    private <K, V> ClientDebugSubscriptionManager.@Nullable TrackableValue<K, V> getValue(
         DebugSubscriptionType<V> type, ClientDebugSubscriptionManager.TrackableValueGetter<K, V> getter
     ) {
         ClientDebugSubscriptionManager.TrackableValueMap<V> trackableValueMap = this.getTrackableValueMaps(type);
         return trackableValueMap != null ? getter.get(trackableValueMap) : null;
     }
 
-    @Nullable
-    <K, V> V getValue(DebugSubscriptionType<V> type, K object, ClientDebugSubscriptionManager.TrackableValueGetter<K, V> getter) {
+    <K, V> @Nullable V getValue(DebugSubscriptionType<V> type, K object, ClientDebugSubscriptionManager.TrackableValueGetter<K, V> getter) {
         ClientDebugSubscriptionManager.TrackableValue<K, V> trackableValue = this.getValue(type, getter);
         return trackableValue != null ? trackableValue.get(object) : null;
     }
@@ -121,9 +118,8 @@ public class ClientDebugSubscriptionManager {
                 ClientDebugSubscriptionManager.this.forEachValue(type, ClientDebugSubscriptionManager.forChunks(), action);
             }
 
-            @Nullable
             @Override
-            public <T> T getChunkData(DebugSubscriptionType<T> type, ChunkPos chunkPos) {
+            public <T> @Nullable T getChunkData(DebugSubscriptionType<T> type, ChunkPos chunkPos) {
                 return ClientDebugSubscriptionManager.this.getValue(type, chunkPos, ClientDebugSubscriptionManager.forChunks());
             }
 
@@ -132,9 +128,8 @@ public class ClientDebugSubscriptionManager {
                 ClientDebugSubscriptionManager.this.forEachValue(type, ClientDebugSubscriptionManager.forBlocks(), action);
             }
 
-            @Nullable
             @Override
-            public <T> T getBlockData(DebugSubscriptionType<T> type, BlockPos pos) {
+            public <T> @Nullable T getBlockData(DebugSubscriptionType<T> type, BlockPos pos) {
                 return ClientDebugSubscriptionManager.this.getValue(type, pos, ClientDebugSubscriptionManager.forBlocks());
             }
 
@@ -148,9 +143,8 @@ public class ClientDebugSubscriptionManager {
                 });
             }
 
-            @Nullable
             @Override
-            public <T> T getEntityData(DebugSubscriptionType<T> type, Entity entity) {
+            public <T> @Nullable T getEntityData(DebugSubscriptionType<T> type, Entity entity) {
                 return ClientDebugSubscriptionManager.this.getValue(type, entity.getUuid(), ClientDebugSubscriptionManager.forEntities());
             }
 
@@ -256,8 +250,7 @@ public class ClientDebugSubscriptionManager {
             this.trackableValues.keySet().removeIf(predicate);
         }
 
-        @Nullable
-        public V get(K object) {
+        public @Nullable V get(K object) {
             ClientDebugSubscriptionManager.ValueWithExpiry<V> valueWithExpiry = this.trackableValues.get(object);
             return valueWithExpiry != null ? valueWithExpiry.value() : null;
         }

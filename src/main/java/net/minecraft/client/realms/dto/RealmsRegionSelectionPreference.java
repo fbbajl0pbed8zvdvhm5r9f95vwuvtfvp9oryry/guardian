@@ -2,10 +2,10 @@ package net.minecraft.client.realms.dto;
 
 import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsSerializable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsRegionSelectionPreference implements RealmsSerializable {
@@ -15,8 +15,7 @@ public class RealmsRegionSelectionPreference implements RealmsSerializable {
     public final RegionSelectionMethod selectionMethod;
     @SerializedName("preferredRegion")
     @JsonAdapter(RealmsRegion.RegionTypeAdapter.class)
-    @Nullable
-    public RealmsRegion preferredRegion;
+    public @Nullable RealmsRegion preferredRegion;
 
     public RealmsRegionSelectionPreference(RegionSelectionMethod regionSelectionMethod, @Nullable RealmsRegion realmsRegion) {
         this.selectionMethod = regionSelectionMethod;

@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.RegistryByteBuf;
@@ -14,14 +13,14 @@ import net.minecraft.recipe.display.SlotDisplay;
 import net.minecraft.recipe.display.SmithingRecipeDisplay;
 import net.minecraft.recipe.input.SmithingRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
+import org.jspecify.annotations.Nullable;
 
 public class SmithingTransformRecipe implements SmithingRecipe {
     final Optional<Ingredient> template;
     final Ingredient base;
     final Optional<Ingredient> addition;
     final TransmuteRecipeResult result;
-    @Nullable
-    private IngredientPlacement ingredientPlacement;
+    private @Nullable IngredientPlacement ingredientPlacement;
 
     public SmithingTransformRecipe(Optional<Ingredient> template, Ingredient base, Optional<Ingredient> addition, TransmuteRecipeResult result) {
         this.template = template;

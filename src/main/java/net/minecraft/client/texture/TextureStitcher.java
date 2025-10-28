@@ -4,11 +4,11 @@ import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TextureStitcher<T extends TextureStitcher.Stitchable> {
@@ -22,11 +22,13 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
     private int height;
     private final int maxWidth;
     private final int maxHeight;
+    private final int field_64242;
 
-    public TextureStitcher(int maxWidth, int maxHeight, int mipLevel) {
+    public TextureStitcher(int maxWidth, int maxHeight, int mipLevel, int i) {
         this.mipLevel = mipLevel;
         this.maxWidth = maxWidth;
         this.maxHeight = maxHeight;
+        this.field_64242 = 1 << mipLevel << MathHelper.clamp(i - 1, 0, 4);
     }
 
     public int getWidth() {
@@ -38,7 +40,9 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
     }
 
     public void add(T info) {
-        TextureStitcher.Holder<T> holder = new TextureStitcher.Holder<>(info, this.mipLevel);
+        TextureStitcher.Holder<T> holder = new TextureStitcher.Holder<>(
+            info, applyMipLevel(info.getWidth() + this.field_64242 * 2, this.mipLevel), applyMipLevel(info.getHeight() + this.field_64242 * 2, this.mipLevel)
+        );
         this.holders.add(holder);
     }
 
@@ -57,11 +61,11 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
 
     public void getStitchedSprites(TextureStitcher.SpriteConsumer<T> consumer) {
         for (TextureStitcher.Slot<T> slot : this.slots) {
-            slot.addAllFilledSlots(consumer);
+            slot.addAllFilledSlots(consumer, this.field_64242);
         }
     }
 
-    static int applyMipLevel(int size, int mipLevel) {
+    private static int applyMipLevel(int size, int mipLevel) {
         return (size >> mipLevel) + ((size & (1 << mipLevel) - 1) == 0 ? 0 : 1) << mipLevel;
     }
 
@@ -115,9 +119,6 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
 
     @Environment(EnvType.CLIENT)
     record Holder<T extends TextureStitcher.Stitchable>(T sprite, int width, int height) {
-        public Holder(T sprite, int mipLevel) {
-            this(sprite, TextureStitcher.applyMipLevel(sprite.getWidth(), mipLevel), TextureStitcher.applyMipLevel(sprite.getHeight(), mipLevel));
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -126,10 +127,8 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
         private final int y;
         private final int width;
         private final int height;
-        @Nullable
-        private List<TextureStitcher.Slot<T>> subSlots;
-        @Nullable
-        private TextureStitcher.Holder<T> texture;
+        private @Nullable List<TextureStitcher.Slot<T>> subSlots;
+        private TextureStitcher.@Nullable Holder<T> texture;
 
         public Slot(int x, int y, int width, int height) {
             this.x = x;
@@ -193,12 +192,12 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
             }
         }
 
-        public void addAllFilledSlots(TextureStitcher.SpriteConsumer<T> consumer) {
+        public void addAllFilledSlots(TextureStitcher.SpriteConsumer<T> consumer, int i) {
             if (this.texture != null) {
-                consumer.load(this.texture.sprite, this.getX(), this.getY());
+                consumer.load(this.texture.sprite, this.getX(), this.getY(), i);
             } else if (this.subSlots != null) {
                 for (TextureStitcher.Slot<T> slot : this.subSlots) {
-                    slot.addAllFilledSlots(consumer);
+                    slot.addAllFilledSlots(consumer, i);
                 }
             }
         }
@@ -223,7 +222,7 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
 
     @Environment(EnvType.CLIENT)
     public interface SpriteConsumer<T extends TextureStitcher.Stitchable> {
-        void load(T info, int x, int y);
+        void load(T info, int x, int y, int i);
     }
 
     @Environment(EnvType.CLIENT)

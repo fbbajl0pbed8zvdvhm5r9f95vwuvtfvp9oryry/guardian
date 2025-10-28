@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -59,11 +58,12 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class EndermanEntity extends HostileEntity implements Angerable {
     private static final Identifier ATTACKING_SPEED_MODIFIER_ID = Identifier.ofVanilla("attacking");
@@ -81,8 +81,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     private int ageWhenTargetSet;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
     private long angerEndTime;
-    @Nullable
-    private LazyEntityReference<LivingEntity> angryAt;
+    private @Nullable LazyEntityReference<LivingEntity> angryAt;
 
     public EndermanEntity(EntityType<? extends EndermanEntity> entityType, World world) {
         super(entityType, world);
@@ -165,9 +164,8 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         this.angryAt = angryAt;
     }
 
-    @Nullable
     @Override
-    public LazyEntityReference<LivingEntity> getAngryAt() {
+    public @Nullable LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 
@@ -343,8 +341,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         this.dataTracker.set(CARRIED_BLOCK, Optional.ofNullable(state));
     }
 
-    @Nullable
-    public BlockState getCarriedBlock() {
+    public @Nullable BlockState getCarriedBlock() {
         return this.dataTracker.get(CARRIED_BLOCK).orElse(null);
     }
 
@@ -400,8 +397,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
 
     static class ChasePlayerGoal extends Goal {
         private final EndermanEntity enderman;
-        @Nullable
-        private LivingEntity target;
+        private @Nullable LivingEntity target;
 
         public ChasePlayerGoal(EndermanEntity enderman) {
             this.enderman = enderman;
@@ -442,7 +438,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
             if (this.enderman.getCarriedBlock() != null) {
                 return false;
             } else {
-                return !getServerWorld(this.enderman).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)
+                return !getServerWorld(this.enderman).getGameRules().getValue(GameRules.DO_MOB_GRIEFING)
                     ? false
                     : this.enderman.getRandom().nextInt(toGoalTicks(20)) == 0;
             }
@@ -483,7 +479,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
             if (this.enderman.getCarriedBlock() == null) {
                 return false;
             } else {
-                return !getServerWorld(this.enderman).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)
+                return !getServerWorld(this.enderman).getGameRules().getValue(GameRules.DO_MOB_GRIEFING)
                     ? false
                     : this.enderman.getRandom().nextInt(toGoalTicks(2000)) == 0;
             }
@@ -523,15 +519,14 @@ public class EndermanEntity extends HostileEntity implements Angerable {
 
     static class TeleportTowardsPlayerGoal extends ActiveTargetGoal<PlayerEntity> {
         private final EndermanEntity enderman;
-        @Nullable
-        private PlayerEntity targetPlayer;
+        private @Nullable PlayerEntity targetPlayer;
         private int lookAtPlayerWarmup;
         private int ticksSinceUnseenTeleport;
         private final TargetPredicate staringPlayerPredicate;
         private final TargetPredicate validTargetPredicate = TargetPredicate.createAttackable().ignoreVisibility();
         private final TargetPredicate.EntityPredicate angerPredicate;
 
-        public TeleportTowardsPlayerGoal(EndermanEntity enderman, @Nullable TargetPredicate.EntityPredicate targetPredicate) {
+        public TeleportTowardsPlayerGoal(EndermanEntity enderman, TargetPredicate.@Nullable EntityPredicate targetPredicate) {
             super(enderman, PlayerEntity.class, 10, false, false, targetPredicate);
             this.enderman = enderman;
             this.angerPredicate = (playerEntity, world) -> (enderman.isPlayerStaring((PlayerEntity)playerEntity) || enderman.shouldAngerAt(playerEntity, world))

@@ -3,7 +3,6 @@ package net.minecraft.client.realms.gui.screen;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
@@ -32,6 +31,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -65,8 +65,7 @@ public class RealmsCreateWorldScreen extends RealmsScreen {
     WorldTemplatePaginatedList experienceWorldTemplates;
     WorldTemplatePaginatedList inspirationWorldTemplates;
     public final int slot;
-    @Nullable
-    private final WorldCreationTask creationTask;
+    private final @Nullable WorldCreationTask creationTask;
     private final Runnable callback;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
 

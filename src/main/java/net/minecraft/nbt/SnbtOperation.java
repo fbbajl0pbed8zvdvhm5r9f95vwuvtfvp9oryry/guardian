@@ -12,12 +12,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.text.Text;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.packrat.CursorExceptionType;
 import net.minecraft.util.packrat.ParsingState;
 import net.minecraft.util.packrat.Suggestable;
+import org.jspecify.annotations.Nullable;
 
 public class SnbtOperation {
     static final CursorExceptionType<CommandSyntaxException> EXPECTED_STRING_UUID_EXCEPTION = CursorExceptionType.create(
@@ -40,8 +40,7 @@ public class SnbtOperation {
             }
         }
 
-        @Nullable
-        private static <T> Boolean asBoolean(DynamicOps<T> ops, T value) {
+        private static <T> @Nullable Boolean asBoolean(DynamicOps<T> ops, T value) {
             Optional<Boolean> optional = ops.getBooleanValue(value).result();
             if (optional.isPresent()) {
                 return optional.get();
@@ -81,8 +80,7 @@ public class SnbtOperation {
     };
 
     public interface Operator {
-        @Nullable
-        <T> T apply(DynamicOps<T> ops, List<T> args, ParsingState<StringReader> state);
+        <T> @Nullable T apply(DynamicOps<T> ops, List<T> args, ParsingState<StringReader> state);
     }
 
     public record Type(String id, int argCount) {

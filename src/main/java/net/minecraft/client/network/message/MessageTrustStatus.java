@@ -3,7 +3,6 @@ package net.minecraft.client.network.message;
 import com.mojang.serialization.Codec;
 import java.time.Instant;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.hud.MessageIndicator;
@@ -12,6 +11,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public enum MessageTrustStatus implements StringIdentifiable {
@@ -55,8 +55,7 @@ public enum MessageTrustStatus implements StringIdentifiable {
         return this == NOT_SECURE;
     }
 
-    @Nullable
-    public MessageIndicator createIndicator(SignedMessage message) {
+    public @Nullable MessageIndicator createIndicator(SignedMessage message) {
         return switch (this) {
             case MODIFIED -> MessageIndicator.modified(message.getSignedContent());
             case NOT_SECURE -> MessageIndicator.notSecure();

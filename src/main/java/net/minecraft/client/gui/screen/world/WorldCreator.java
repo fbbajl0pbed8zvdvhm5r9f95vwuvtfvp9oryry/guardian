@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.GeneratorOptionsHolder;
@@ -22,10 +21,11 @@ import net.minecraft.text.Text;
 import net.minecraft.util.path.PathUtil;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPreset;
 import net.minecraft.world.gen.WorldPresets;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WorldCreator {
@@ -34,8 +34,7 @@ public class WorldCreator {
     private String worldName = NEW_WORLD_NAME.getString();
     private WorldCreator.Mode gameMode = WorldCreator.Mode.SURVIVAL;
     private Difficulty difficulty = Difficulty.NORMAL;
-    @Nullable
-    private Boolean cheatsEnabled;
+    private @Nullable Boolean cheatsEnabled;
     private String seed;
     private boolean generateStructures;
     private boolean bonusChestEnabled;
@@ -60,9 +59,7 @@ public class WorldCreator {
         this.worldDirectoryName = this.toDirectoryName(this.worldName);
         this.gameMode = generatorOptionsHolder.initialWorldCreationOptions().selectedGameMode();
         this.gameRules = new GameRules(generatorOptionsHolder.dataConfiguration().enabledFeatures());
-        generatorOptionsHolder.initialWorldCreationOptions()
-            .disabledGameRules()
-            .forEach(rule -> this.gameRules.get((GameRules.Key<GameRules.BooleanRule>)rule).set(false, null));
+        this.gameRules.copyFrom(generatorOptionsHolder.initialWorldCreationOptions().gameRuleOverwrites(), null);
         Optional.ofNullable(generatorOptionsHolder.initialWorldCreationOptions().flatLevelPreset())
             .flatMap(
                 presetKey -> generatorOptionsHolder.getCombinedRegistryManager()
@@ -236,8 +233,7 @@ public class WorldCreator {
         return this.worldType;
     }
 
-    @Nullable
-    public LevelScreenProvider getLevelScreenProvider() {
+    public @Nullable LevelScreenProvider getLevelScreenProvider() {
         RegistryEntry<WorldPreset> registryEntry = this.getWorldType().preset();
         return registryEntry != null ? LevelScreenProvider.WORLD_PRESET_TO_SCREEN_PROVIDER.get(registryEntry.getKey()) : null;
     }

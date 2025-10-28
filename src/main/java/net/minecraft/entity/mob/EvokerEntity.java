@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -32,13 +31,13 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class EvokerEntity extends SpellcastingIllagerEntity {
-    @Nullable
-    private SheepEntity wololoTarget;
+    private @Nullable SheepEntity wololoTarget;
 
     public EvokerEntity(EntityType<? extends EvokerEntity> entityType, World world) {
         super(entityType, world);
@@ -106,8 +105,7 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
         this.wololoTarget = wololoTarget;
     }
 
-    @Nullable
-    SheepEntity getWololoTarget() {
+    @Nullable SheepEntity getWololoTarget() {
         return this.wololoTarget;
     }
 
@@ -295,7 +293,7 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
             }
 
             ServerWorld serverWorld = castToServerWorld(EvokerEntity.this.getEntityWorld());
-            if (!serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+            if (!serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                 return false;
             }
 

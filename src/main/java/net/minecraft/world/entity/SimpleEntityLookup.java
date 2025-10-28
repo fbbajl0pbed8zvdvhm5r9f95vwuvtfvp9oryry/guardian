@@ -2,10 +2,10 @@ package net.minecraft.world.entity;
 
 import java.util.UUID;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.function.LazyIterationConsumer;
 import net.minecraft.util.math.Box;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An implementation of entity lookup backed by two separate {@link
@@ -25,15 +25,13 @@ public class SimpleEntityLookup<T extends EntityLike> implements EntityLookup<T>
         this.cache = cache;
     }
 
-    @Nullable
     @Override
-    public T get(int id) {
+    public @Nullable T get(int id) {
         return this.index.get(id);
     }
 
-    @Nullable
     @Override
-    public T get(UUID uuid) {
+    public @Nullable T get(UUID uuid) {
         return this.index.get(uuid);
     }
 

@@ -17,7 +17,7 @@ public class GoToPosTask {
                         return false;
                     }
 
-                    if (time <= mutableLong.getValue()) {
+                    if (time <= mutableLong.longValue()) {
                         return true;
                     }
 

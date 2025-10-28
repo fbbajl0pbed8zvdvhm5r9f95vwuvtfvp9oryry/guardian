@@ -16,8 +16,8 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class AddTrappedChestFix extends DataFix {
@@ -95,8 +95,7 @@ public class AddTrappedChestFix extends DataFix {
     }
 
     public static final class ListFixer extends LeavesFix.ListFixer {
-        @Nullable
-        private IntSet targets;
+        private @Nullable IntSet targets;
 
         public ListFixer(Typed<?> typed, Schema schema) {
             super(typed, schema);

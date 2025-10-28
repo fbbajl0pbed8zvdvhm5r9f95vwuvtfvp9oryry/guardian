@@ -16,7 +16,6 @@ import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -28,6 +27,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiler.Profiler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -50,10 +50,8 @@ public class PeriodicNotificationManager
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Identifier id;
     private final Object2BooleanFunction<String> countryPredicate;
-    @Nullable
-    private Timer timer;
-    @Nullable
-    private PeriodicNotificationManager.NotifyTask task;
+    private @Nullable Timer timer;
+    private PeriodicNotificationManager.@Nullable NotifyTask task;
 
     public PeriodicNotificationManager(Identifier id, Object2BooleanFunction<String> countryPredicate) {
         this.id = id;

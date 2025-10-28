@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.ingame;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
@@ -29,6 +28,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
@@ -42,10 +42,8 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
     private static final Text PRIMARY_POWER_TEXT = Text.translatable("block.minecraft.beacon.primary");
     private static final Text SECONDARY_POWER_TEXT = Text.translatable("block.minecraft.beacon.secondary");
     private final List<BeaconScreen.BeaconButtonWidget> buttons = Lists.newArrayList();
-    @Nullable
-    RegistryEntry<StatusEffect> primaryEffect;
-    @Nullable
-    RegistryEntry<StatusEffect> secondaryEffect;
+    @Nullable RegistryEntry<StatusEffect> primaryEffect;
+    @Nullable RegistryEntry<StatusEffect> secondaryEffect;
 
     public BeaconScreen(final BeaconScreenHandler handler, PlayerInventory inventory, Text title) {
         super(handler, inventory, title);

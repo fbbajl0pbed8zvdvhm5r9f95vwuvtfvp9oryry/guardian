@@ -2,17 +2,16 @@ package net.minecraft.recipe;
 
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public interface RecipeUnlocker {
     void setLastRecipe(@Nullable RecipeEntry<?> recipe);
 
-    @Nullable
-    RecipeEntry<?> getLastRecipe();
+    @Nullable RecipeEntry<?> getLastRecipe();
 
     default void unlockLastRecipe(PlayerEntity player, List<ItemStack> ingredients) {
         RecipeEntry<?> recipeEntry = this.getLastRecipe();
@@ -27,7 +26,7 @@ public interface RecipeUnlocker {
 
     default boolean shouldCraftRecipe(ServerPlayerEntity player, RecipeEntry<?> recipe) {
         if (!recipe.value().isIgnoredInRecipeBook()
-            && player.getEntityWorld().getGameRules().getBoolean(GameRules.DO_LIMITED_CRAFTING)
+            && player.getEntityWorld().getGameRules().getValue(GameRules.LIMITED_CRAFTING)
             && !player.getRecipeBook().isUnlocked(recipe.id())) {
             return false;
         }

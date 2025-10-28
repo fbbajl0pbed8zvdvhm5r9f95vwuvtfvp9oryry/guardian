@@ -25,7 +25,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.ProjectionMatrix2;
@@ -40,6 +39,7 @@ import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.path.PathUtil;
 import net.minecraft.util.profiler.Profiler;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -100,7 +100,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             private final Set<Identifier> processed = new ObjectArraySet<>();
 
             @Override
-            public String loadImport(boolean inline, String name) {
+            public @Nullable String loadImport(boolean inline, String name) {
                 Identifier identifierx;
                 try {
                     if (inline) {
@@ -177,8 +177,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         }
     }
 
-    @Nullable
-    public PostEffectProcessor loadPostEffect(Identifier id, Set<Identifier> availableExternalTargets) {
+    public @Nullable PostEffectProcessor loadPostEffect(Identifier id, Set<Identifier> availableExternalTargets) {
         try {
             return this.cache.getOrLoadProcessor(id, availableExternalTargets);
         } catch (ShaderLoader.LoadException loadException) {
@@ -195,7 +194,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         this.projectionMatrix.close();
     }
 
-    public String getSource(Identifier id, ShaderType type) {
+    public @Nullable String getSource(Identifier id, ShaderType type) {
         return this.cache.getSource(id, type);
     }
 
@@ -209,8 +208,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             this.definitions = definitions;
         }
 
-        @Nullable
-        public PostEffectProcessor getOrLoadProcessor(Identifier id, Set<Identifier> availableExternalTargets) throws ShaderLoader.LoadException {
+        public @Nullable PostEffectProcessor getOrLoadProcessor(Identifier id, Set<Identifier> availableExternalTargets) throws ShaderLoader.LoadException {
             Optional<PostEffectProcessor> optional = this.postEffectProcessors.get(id);
             if (optional != null) {
                 return optional.orElse(null);
@@ -238,7 +236,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             this.postEffectProcessors.clear();
         }
 
-        public String getSource(Identifier id, ShaderType type) {
+        public @Nullable String getSource(Identifier id, ShaderType type) {
             return this.definitions.shaderSources.get(new ShaderLoader.ShaderSourceKey(id, type));
         }
     }

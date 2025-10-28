@@ -1,17 +1,16 @@
 package net.minecraft.client.render.item.model.special;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SimpleSpecialModelRenderer extends SpecialModelRenderer<Void> {
-    @Nullable
-    default Void getData(ItemStack itemStack) {
+    default @Nullable Void getData(ItemStack itemStack) {
         return null;
     }
 

@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
@@ -49,6 +48,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class ChickenEntity extends AnimalEntity {
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.CHICKEN.getDimensions().scaled(0.5F).withEyeHeight(0.2975F);
@@ -150,8 +150,7 @@ public class ChickenEntity extends AnimalEntity {
         this.playSound(SoundEvents.ENTITY_CHICKEN_STEP, 0.15F, 1.0F);
     }
 
-    @Nullable
-    public ChickenEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable ChickenEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         ChickenEntity chickenEntity = EntityType.CHICKEN.create(serverWorld, SpawnReason.BREEDING);
         if (chickenEntity != null && passiveEntity instanceof ChickenEntity chickenEntity2) {
             chickenEntity.setVariant(this.random.nextBoolean() ? this.getVariant() : chickenEntity2.getVariant());
@@ -206,9 +205,8 @@ public class ChickenEntity extends AnimalEntity {
         return this.dataTracker.get(VARIANT);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.CHICKEN_VARIANT
             ? castComponentValue((ComponentType<T>)type, new LazyRegistryEntryReference<>(this.getVariant()))
             : super.get(type);

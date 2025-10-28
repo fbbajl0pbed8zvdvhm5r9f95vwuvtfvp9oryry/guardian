@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.predicate.entity.EntityPredicates;
@@ -17,6 +16,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractPressurePlateBlock extends Block {
     private static final VoxelShape PRESSED_SHAPE = Block.createColumnShape(14.0, 0.0, 0.5);

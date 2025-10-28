@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Unit;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -15,12 +14,12 @@ import net.minecraft.client.option.SimpleOption;
 import net.minecraft.text.Text;
 import net.minecraft.util.Nullables;
 import net.minecraft.world.Difficulty;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OnlineOptionsScreen extends GameOptionsScreen {
     private static final Text TITLE_TEXT = Text.translatable("options.online.title");
-    @Nullable
-    private SimpleOption<Unit> difficulty;
+    private @Nullable SimpleOption<Unit> difficulty;
 
     public OnlineOptionsScreen(Screen parent, GameOptions gameOptions) {
         super(parent, gameOptions, TITLE_TEXT);

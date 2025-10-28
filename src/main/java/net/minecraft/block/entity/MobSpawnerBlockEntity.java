@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -16,6 +15,7 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class MobSpawnerBlockEntity extends BlockEntity implements Spawner {
     private final MobSpawnerLogic logic = new MobSpawnerLogic() {

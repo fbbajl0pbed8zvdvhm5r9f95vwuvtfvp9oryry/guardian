@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LodestoneTrackerComponent;
@@ -16,6 +15,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class CompassItem extends Item {
     private static final Text LODESTONE_COMPASS_NAME = Text.translatable("item.minecraft.lodestone_compass");

@@ -1,10 +1,9 @@
 package net.minecraft.test;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 class TimedTask {
-    @Nullable
-    public final Long duration;
+    public final @Nullable Long duration;
     public final Runnable task;
 
     private TimedTask(@Nullable Long duration, Runnable task) {

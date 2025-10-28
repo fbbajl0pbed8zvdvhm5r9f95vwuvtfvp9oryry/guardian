@@ -5,17 +5,15 @@ import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.GpuSampler;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
-    @Nullable
-    protected GpuTexture glTexture;
-    @Nullable
-    protected GpuTextureView glTextureView;
+    protected @Nullable GpuTexture glTexture;
+    protected @Nullable GpuTextureView glTextureView;
     protected GpuSampler sampler = RenderSystem.getSamplerCache().get(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR);
 
     @Override

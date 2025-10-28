@@ -3,7 +3,6 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BellBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -39,6 +38,7 @@ import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class BellBlock extends BlockWithEntity {
     public static final MapCodec<BellBlock> CODEC = createCodec(BellBlock::new);
@@ -166,9 +166,8 @@ public class BellBlock extends BlockWithEntity {
         return this.getShape(state);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         Direction direction = ctx.getSide();
         BlockPos blockPos = ctx.getBlockPos();
         World world = ctx.getWorld();
@@ -267,15 +266,13 @@ public class BellBlock extends BlockWithEntity {
         builder.add(FACING, ATTACHMENT, POWERED);
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new BellBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return validateTicker(type, BlockEntityType.BELL, world.isClient() ? BellBlockEntity::clientTick : BellBlockEntity::serverTick);
     }
 

@@ -2,11 +2,11 @@ package net.minecraft.client.font;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlyphBaker implements AutoCloseable {
@@ -33,8 +33,7 @@ public class GlyphBaker implements AutoCloseable {
         this.clear();
     }
 
-    @Nullable
-    public BakedGlyphImpl bake(GlyphMetrics metrics, UploadableGlyph glyph) {
+    public @Nullable BakedGlyphImpl bake(GlyphMetrics metrics, UploadableGlyph glyph) {
         for (GlyphAtlasTexture glyphAtlasTexture : this.glyphAtlases) {
             BakedGlyphImpl bakedGlyphImpl = glyphAtlasTexture.bake(metrics, glyph);
             if (bakedGlyphImpl != null) {

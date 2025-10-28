@@ -1,18 +1,17 @@
 package net.minecraft.server.chase;
 
-import com.google.common.base.Charsets;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Scanner;
-import javax.annotation.Nullable;
 import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.screen.ScreenTexts;
@@ -26,6 +25,7 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ChaseClient {
@@ -35,10 +35,8 @@ public class ChaseClient {
     private final int port;
     private final MinecraftServer minecraftServer;
     private volatile boolean running;
-    @Nullable
-    private Socket socket;
-    @Nullable
-    private Thread thread;
+    private @Nullable Socket socket;
+    private @Nullable Thread thread;
 
     public ChaseClient(String ip, int port, MinecraftServer minecraftServer) {
         this.ip = ip;
@@ -73,7 +71,7 @@ public class ChaseClient {
                 this.socket = new Socket(this.ip, this.port);
                 LOGGER.info("Connected to remote control server! Will continuously execute the command broadcasted by that server.");
 
-                try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(this.socket.getInputStream(), Charsets.US_ASCII))) {
+                try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(this.socket.getInputStream(), StandardCharsets.US_ASCII))) {
                     while (this.running) {
                         String string2 = bufferedReader.readLine();
                         if (string2 == null) {

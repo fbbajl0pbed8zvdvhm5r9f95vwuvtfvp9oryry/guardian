@@ -3,13 +3,13 @@ package net.minecraft.loot.context;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.context.ContextParameter;
 import net.minecraft.util.context.ContextParameterMap;
 import net.minecraft.util.context.ContextType;
+import org.jspecify.annotations.Nullable;
 
 public class LootWorldContext {
     private final ServerWorld world;
@@ -71,8 +71,7 @@ public class LootWorldContext {
             return this.parameters.getOrThrow(parameter);
         }
 
-        @Nullable
-        public <T> T getOptional(ContextParameter<T> parameter) {
+        public <T> @Nullable T getOptional(ContextParameter<T> parameter) {
             return this.parameters.getNullable(parameter);
         }
 

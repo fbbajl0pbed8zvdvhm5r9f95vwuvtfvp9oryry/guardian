@@ -7,7 +7,6 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -19,6 +18,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ToastManager {
@@ -29,8 +29,7 @@ public class ToastManager {
     private final BitSet occupiedSpaces = new BitSet(5);
     private final Deque<Toast> toastQueue = Queues.newArrayDeque();
     private final Set<SoundEvent> queuedToastSounds = new HashSet<>();
-    @Nullable
-    private ToastManager.Entry<NowPlayingToast> nowPlayingToast;
+    private ToastManager.@Nullable Entry<NowPlayingToast> nowPlayingToast;
 
     public ToastManager(MinecraftClient client, GameOptions gameOptions) {
         this.client = client;
@@ -120,10 +119,9 @@ public class ToastManager {
         return 5 - this.occupiedSpaces.cardinality();
     }
 
-    @Nullable
-    public <T extends Toast> T getToast(Class<? extends T> toastClass, Object type) {
+    public <T extends Toast> @Nullable T getToast(Class<? extends T> toastClass, Object type) {
         for (ToastManager.Entry<?> entry : this.visibleEntries) {
-            if (entry != null && toastClass.isAssignableFrom(entry.getInstance().getClass()) && entry.getInstance().getType().equals(type)) {
+            if (toastClass.isAssignableFrom(entry.getInstance().getClass()) && entry.getInstance().getType().equals(type)) {
                 return (T)entry.getInstance();
             }
         }

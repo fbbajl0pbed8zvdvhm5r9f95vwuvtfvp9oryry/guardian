@@ -1,6 +1,5 @@
 package net.minecraft.entity.boss.dragon.phase;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.particle.DragonBreathParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -9,10 +8,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.feature.EndPortalFeature;
+import org.jspecify.annotations.Nullable;
 
 public class LandingPhase extends AbstractPhase {
-    @Nullable
-    private Vec3d target;
+    private @Nullable Vec3d target;
 
     public LandingPhase(EnderDragonEntity enderDragonEntity) {
         super(enderDragonEntity);
@@ -78,9 +77,8 @@ public class LandingPhase extends AbstractPhase {
         this.target = null;
     }
 
-    @Nullable
     @Override
-    public Vec3d getPathTarget() {
+    public @Nullable Vec3d getPathTarget() {
         return this.target;
     }
 

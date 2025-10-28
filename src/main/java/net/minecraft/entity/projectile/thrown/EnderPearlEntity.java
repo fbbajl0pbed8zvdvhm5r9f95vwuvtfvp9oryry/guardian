@@ -1,7 +1,6 @@
 package net.minecraft.entity.projectile.thrown;
 
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -24,9 +23,10 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class EnderPearlEntity extends ThrownItemEntity {
     private long chunkTicketExpiryTicks = 0L;
@@ -63,16 +63,14 @@ public class EnderPearlEntity extends ThrownItemEntity {
         }
     }
 
-    @Nullable
     @Override
-    public Entity getOwner() {
+    public @Nullable Entity getOwner() {
         return this.owner != null && this.getEntityWorld() instanceof ServerWorld serverWorld
             ? this.owner.getEntityByClass(serverWorld, Entity.class)
             : super.getOwner();
     }
 
-    @Nullable
-    private static Entity getPlayer(ServerWorld world, UUID uuid) {
+    private static @Nullable Entity getPlayer(ServerWorld world, UUID uuid) {
         Entity entity = world.getEntityAnyDimension(uuid);
         return entity != null ? entity : world.getServer().getPlayerManager().getPlayer(uuid);
     }
@@ -166,7 +164,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
             if (entity instanceof ServerPlayerEntity serverPlayerEntity
                 && !entity.isAlive()
                 && !serverPlayerEntity.notInAnyWorld
-                && serverPlayerEntity.getEntityWorld().getGameRules().getBoolean(GameRules.ENDER_PEARLS_VANISH_ON_DEATH)) {
+                && serverPlayerEntity.getEntityWorld().getGameRules().getValue(GameRules.ENDER_PEARLS_VANISH_ON_DEATH)) {
                 this.discard();
             } else {
                 super.tick();
@@ -192,9 +190,8 @@ public class EnderPearlEntity extends ThrownItemEntity {
         world.playSound(null, pos.x, pos.y, pos.z, SoundEvents.ENTITY_PLAYER_TELEPORT, SoundCategory.PLAYERS);
     }
 
-    @Nullable
     @Override
-    public Entity teleportTo(TeleportTarget teleportTarget) {
+    public @Nullable Entity teleportTo(TeleportTarget teleportTarget) {
         Entity entity = super.teleportTo(teleportTarget);
         if (entity != null) {
             entity.addPortalChunkTicketAt(BlockPos.ofFloored(entity.getEntityPos()));

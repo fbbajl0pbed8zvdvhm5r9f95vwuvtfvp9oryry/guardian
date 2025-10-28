@@ -1,8 +1,8 @@
 package net.minecraft.client.data;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class TextureKey {
@@ -52,8 +52,7 @@ public final class TextureKey {
     public static final TextureKey TENTACLES = of("tentacles");
     public static final TextureKey BARS = of("bars");
     private final String name;
-    @Nullable
-    private final TextureKey parent;
+    private final @Nullable TextureKey parent;
 
     private static TextureKey of(String name) {
         return new TextureKey(name, null);
@@ -72,8 +71,7 @@ public final class TextureKey {
         return this.name;
     }
 
-    @Nullable
-    public TextureKey getParent() {
+    public @Nullable TextureKey getParent() {
         return this.parent;
     }
 

@@ -14,7 +14,6 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -56,6 +55,7 @@ import net.minecraft.world.gen.densityfunction.DensityFunctions;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.gen.noise.NoiseRouter;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public final class NoiseChunkGenerator extends ChunkGenerator {
     public static final MapCodec<NoiseChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(
@@ -138,7 +138,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
     public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView world, NoiseConfig noiseConfig) {
         MutableObject<VerticalBlockSample> mutableObject = new MutableObject<>();
         this.sampleHeightmap(world, noiseConfig, x, z, mutableObject, null);
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     @Override

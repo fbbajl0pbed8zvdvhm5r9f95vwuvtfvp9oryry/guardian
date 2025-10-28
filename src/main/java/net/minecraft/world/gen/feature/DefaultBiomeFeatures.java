@@ -486,8 +486,9 @@ public class DefaultBiomeFeatures {
         builder.spawn(SpawnGroup.CREATURE, 12, new SpawnSettings.SpawnEntry(EntityType.RABBIT, 2, 3));
         builder.spawn(SpawnGroup.CREATURE, 1, new SpawnSettings.SpawnEntry(EntityType.CAMEL, 1, 1));
         addCaveMobs(builder);
-        addMonsters(builder, 19, 1, 0, 100, false);
+        addMonsters(builder, 19, 1, 0, 50, false);
         builder.spawn(SpawnGroup.MONSTER, 80, new SpawnSettings.SpawnEntry(EntityType.HUSK, 4, 4));
+        builder.spawn(SpawnGroup.MONSTER, 50, new SpawnSettings.SpawnEntry(EntityType.PARCHED, 4, 4));
     }
 
     public static void addDripstoneCaveMobs(SpawnSettings.Builder builder) {

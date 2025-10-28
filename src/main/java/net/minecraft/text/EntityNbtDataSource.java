@@ -7,13 +7,13 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.command.EntitySelector;
 import net.minecraft.command.EntitySelectorReader;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.predicate.NbtPredicate;
 import net.minecraft.server.command.ServerCommandSource;
+import org.jspecify.annotations.Nullable;
 
 public record EntityNbtDataSource(String rawSelector, @Nullable EntitySelector selector) implements NbtDataSource {
     public static final MapCodec<EntityNbtDataSource> CODEC = RecordCodecBuilder.mapCodec(
@@ -24,8 +24,7 @@ public record EntityNbtDataSource(String rawSelector, @Nullable EntitySelector s
         this(rawPath, parseSelector(rawPath));
     }
 
-    @Nullable
-    private static EntitySelector parseSelector(String rawSelector) {
+    private static @Nullable EntitySelector parseSelector(String rawSelector) {
         try {
             EntitySelectorReader entitySelectorReader = new EntitySelectorReader(new StringReader(rawSelector), true);
             return entitySelectorReader.read();

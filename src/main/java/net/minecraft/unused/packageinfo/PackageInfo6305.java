@@ -1,13 +1,9 @@
 package net.minecraft.unused.packageinfo;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-import net.minecraft.util.annotation.FieldsAreNonnullByDefault2;
-import net.minecraft.util.annotation.MathMethodsReturnNonnullByDefault;
+import org.jspecify.annotations.NullMarked;
 
 // $VF: synthetic class
-@ParametersAreNonnullByDefault
-@MathMethodsReturnNonnullByDefault
-@FieldsAreNonnullByDefault2
+@NullMarked
 interface PackageInfo6305 {
 }
 

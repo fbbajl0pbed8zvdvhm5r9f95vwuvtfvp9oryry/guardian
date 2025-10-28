@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.render.state.special;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record PlayerSkinGuiElementRenderState(

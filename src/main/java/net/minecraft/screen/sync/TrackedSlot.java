@@ -1,7 +1,7 @@
 package net.minecraft.screen.sync;
 
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 public interface TrackedSlot {
     TrackedSlot ALWAYS_IN_SYNC = new TrackedSlot() {
@@ -27,10 +27,8 @@ public interface TrackedSlot {
 
     class Impl implements TrackedSlot {
         private final ComponentChangesHash.ComponentHasher hasher;
-        @Nullable
-        private ItemStack receivedStack = null;
-        @Nullable
-        private ItemStackHash receivedHash = null;
+        private @Nullable ItemStack receivedStack = null;
+        private @Nullable ItemStackHash receivedHash = null;
 
         public Impl(ComponentChangesHash.ComponentHasher hasher) {
             this.hasher = hasher;

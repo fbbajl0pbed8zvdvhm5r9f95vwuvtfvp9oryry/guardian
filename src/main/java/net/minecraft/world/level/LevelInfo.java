@@ -1,12 +1,15 @@
 package net.minecraft.world.level;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
+import org.slf4j.Logger;
 
 public final class LevelInfo {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final String name;
     private final GameMode gameMode;
     private final boolean hardcore;
@@ -41,7 +44,10 @@ public final class LevelInfo {
             dynamic.get("hardcore").asBoolean(false),
             dynamic.get("Difficulty").asNumber().map(difficulty -> Difficulty.byId(difficulty.byteValue())).result().orElse(Difficulty.NORMAL),
             dynamic.get("allowCommands").asBoolean(gameMode == GameMode.CREATIVE),
-            new GameRules(dataConfiguration.enabledFeatures(), dynamic.get("GameRules")),
+            GameRules.createCodec(dataConfiguration.enabledFeatures())
+                .parse(dynamic.get("game_rules").orElseEmptyMap())
+                .resultOrPartial(LOGGER::warn)
+                .orElseThrow(),
             dataConfiguration
         );
     }
@@ -93,7 +99,7 @@ public final class LevelInfo {
             this.hardcore,
             this.difficulty,
             this.allowCommands,
-            this.gameRules.copy(this.dataConfiguration.enabledFeatures()),
+            this.gameRules.withEnabledFeatures(this.dataConfiguration.enabledFeatures()),
             this.dataConfiguration
         );
     }

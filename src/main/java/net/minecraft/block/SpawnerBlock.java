@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -10,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class SpawnerBlock extends BlockWithEntity {
     public static final MapCodec<SpawnerBlock> CODEC = createCodec(SpawnerBlock::new);
@@ -28,9 +28,8 @@ public class SpawnerBlock extends BlockWithEntity {
         return new MobSpawnerBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return validateTicker(type, BlockEntityType.MOB_SPAWNER, world.isClient() ? MobSpawnerBlockEntity::clientTick : MobSpawnerBlockEntity::serverTick);
     }
 

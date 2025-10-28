@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -40,6 +39,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class GhastEntity extends MobEntity implements Monster {
     private static final TrackedData<Boolean> SHOOTING = DataTracker.registerData(GhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -300,8 +300,7 @@ public class GhastEntity extends MobEntity implements Monster {
             return new Vec3d(d, e, f);
         }
 
-        @Nullable
-        private static Vec3d getTargetPos(MobEntity ghast, Vec3d pos, Random random) {
+        private static @Nullable Vec3d getTargetPos(MobEntity ghast, Vec3d pos, Random random) {
             Vec3d vec3d = addRandom(pos, random);
             return ghast.hasPositionTarget() && !ghast.isInPositionTargetRange(vec3d) ? null : vec3d;
         }

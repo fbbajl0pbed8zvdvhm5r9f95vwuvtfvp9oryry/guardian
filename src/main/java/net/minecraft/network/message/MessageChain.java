@@ -4,12 +4,12 @@ import com.mojang.logging.LogUtils;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.network.encryption.PlayerPublicKey;
 import net.minecraft.network.encryption.SignatureVerifier;
 import net.minecraft.network.encryption.Signer;
 import net.minecraft.text.Text;
 import net.minecraft.util.TextifiedException;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -28,8 +28,7 @@ import org.slf4j.Logger;
  */
 public class MessageChain {
     static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    MessageLink link;
+    @Nullable MessageLink link;
     Instant lastTimestamp = Instant.EPOCH;
 
     public MessageChain(UUID sender, UUID sessionId) {
@@ -114,8 +113,7 @@ public class MessageChain {
     public interface Packer {
         MessageChain.Packer NONE = body -> null;
 
-        @Nullable
-        MessageSignatureData pack(MessageBody body);
+        @Nullable MessageSignatureData pack(MessageBody body);
     }
 
     /**

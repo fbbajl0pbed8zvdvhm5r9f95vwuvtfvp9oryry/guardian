@@ -5,7 +5,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.Collection;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryWrapper;
@@ -13,6 +12,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class BossBarManager {
@@ -20,8 +20,7 @@ public class BossBarManager {
     private static final Codec<Map<Identifier, CommandBossBar.Serialized>> CODEC = Codec.unboundedMap(Identifier.CODEC, CommandBossBar.Serialized.CODEC);
     private final Map<Identifier, CommandBossBar> commandBossBars = Maps.newHashMap();
 
-    @Nullable
-    public CommandBossBar get(Identifier id) {
+    public @Nullable CommandBossBar get(Identifier id) {
         return this.commandBossBars.get(id);
     }
 

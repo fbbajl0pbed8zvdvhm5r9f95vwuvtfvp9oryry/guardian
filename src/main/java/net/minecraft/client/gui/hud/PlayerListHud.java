@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -38,6 +37,7 @@ import net.minecraft.util.Nullables;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Responsible for rendering the player list while the {@linkplain
@@ -70,10 +70,8 @@ public class PlayerListHud {
     public static final int MAX_ROWS = 20;
     private final MinecraftClient client;
     private final InGameHud inGameHud;
-    @Nullable
-    private Text footer;
-    @Nullable
-    private Text header;
+    private @Nullable Text footer;
+    private @Nullable Text header;
     private boolean visible;
     private final Map<UUID, PlayerListHud.Heart> hearts = new Object2ObjectOpenHashMap<>();
 

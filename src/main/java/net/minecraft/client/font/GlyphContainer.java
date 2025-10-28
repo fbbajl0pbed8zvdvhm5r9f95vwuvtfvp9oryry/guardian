@@ -4,9 +4,9 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Arrays;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlyphContainer<T> {
@@ -16,7 +16,7 @@ public class GlyphContainer<T> {
     private static final int LAST_ROW_NUM = 4351;
     private static final int NUM_ROWS = 4352;
     private final T[] defaultRow;
-    private final T[][] rows;
+    private final @Nullable T[][] rows;
     private final IntFunction<T[]> makeRow;
 
     public GlyphContainer(IntFunction<T[]> makeRow, IntFunction<T[][]> makeScroll) {
@@ -30,15 +30,13 @@ public class GlyphContainer<T> {
         Arrays.fill(this.rows, this.defaultRow);
     }
 
-    @Nullable
-    public T get(int codePoint) {
+    public @Nullable T get(int codePoint) {
         int i = codePoint >> 8;
         int j = codePoint & 0xFF;
         return this.rows[i][j];
     }
 
-    @Nullable
-    public T put(int codePoint, T glyph) {
+    public @Nullable T put(int codePoint, T glyph) {
         int i = codePoint >> 8;
         int j = codePoint & 0xFF;
         T[] objects = this.rows[i];
@@ -73,8 +71,7 @@ public class GlyphContainer<T> {
         return object2;
     }
 
-    @Nullable
-    public T remove(int codePoint) {
+    public @Nullable T remove(int codePoint) {
         int i = codePoint >> 8;
         int j = codePoint & 0xFF;
         T[] objects = this.rows[i];

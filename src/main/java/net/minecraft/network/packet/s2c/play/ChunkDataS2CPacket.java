@@ -1,7 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.util.BitSet;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -11,6 +10,7 @@ import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<RegistryByteBuf, ChunkDataS2CPacket> CODEC = Packet.createCodec(ChunkDataS2CPacket::write, ChunkDataS2CPacket::new);

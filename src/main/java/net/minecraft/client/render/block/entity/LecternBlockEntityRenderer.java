@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.LecternBlock;
@@ -17,6 +16,7 @@ import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBlockEntity, LecternBlockEntityRenderState> {
@@ -38,7 +38,7 @@ public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBl
         LecternBlockEntityRenderState lecternBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(lecternBlockEntity, lecternBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         lecternBlockEntityRenderState.hasBook = lecternBlockEntity.getCachedState().get(LecternBlock.HAS_BOOK);

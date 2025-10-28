@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -8,6 +7,7 @@ import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class SpectralArrowItem extends ArrowItem {
     public SpectralArrowItem(Item.Settings settings) {

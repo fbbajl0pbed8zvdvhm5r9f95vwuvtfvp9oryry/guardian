@@ -4,7 +4,6 @@ import com.google.common.base.MoreObjects;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
@@ -29,6 +28,7 @@ import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class TripwireHookBlock extends Block {
     public static final MapCodec<TripwireHookBlock> CODEC = createCodec(TripwireHookBlock::new);
@@ -81,9 +81,8 @@ public class TripwireHookBlock extends Block {
             : super.getStateForNeighborUpdate(state, world, tickView, pos, direction, neighborPos, neighborState, random);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = this.getDefaultState().with(POWERED, false).with(ATTACHED, false);
         WorldView worldView = ctx.getWorld();
         BlockPos blockPos = ctx.getBlockPos();
@@ -103,7 +102,7 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
+    public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
         update(world, pos, state, false, false, -1, null);
     }
 

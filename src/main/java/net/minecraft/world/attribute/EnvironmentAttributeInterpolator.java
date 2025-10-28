@@ -3,20 +3,18 @@ package net.minecraft.world.attribute;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.WeightedInterpolation;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class EnvironmentAttributeInterpolator {
     private final Map<EnvironmentAttribute<?>, EnvironmentAttributeInterpolator.Entry<?>> entries = new Reference2ObjectOpenHashMap<>();
     private final Function<EnvironmentAttribute<?>, EnvironmentAttributeInterpolator.Entry<?>> entryFactory = value -> new EnvironmentAttributeInterpolator.Entry<>(
         value
     );
-    @Nullable
-    World world;
-    @Nullable
-    Vec3d pos;
+    @Nullable World world;
+    @Nullable Vec3d pos;
     final WeightedAttributeList pool = new WeightedAttributeList();
 
     public void clear() {
@@ -44,8 +42,7 @@ public class EnvironmentAttributeInterpolator {
 
     class Entry<Value> {
         private Value last;
-        @Nullable
-        private Value current;
+        private @Nullable Value current;
 
         public Entry(final EnvironmentAttribute<Value> attribute) {
             Value object = this.compute(attribute);

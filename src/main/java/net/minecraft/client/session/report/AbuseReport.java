@@ -4,12 +4,12 @@ import com.mojang.authlib.minecraft.report.AbuseReportLimits;
 import com.mojang.datafixers.util.Either;
 import java.time.Instant;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbuseReport {
@@ -17,8 +17,7 @@ public abstract class AbuseReport {
     protected final Instant currentTime;
     protected final UUID reportedPlayerUuid;
     protected String opinionComments = "";
-    @Nullable
-    protected AbuseReportReason reason;
+    protected @Nullable AbuseReportReason reason;
     protected boolean attested;
 
     public AbuseReport(UUID reportId, Instant currentTime, UUID reportedPlayerUuid) {
@@ -65,8 +64,7 @@ public abstract class AbuseReport {
             this.report.opinionComments = opinionComments;
         }
 
-        @Nullable
-        public AbuseReportReason getReason() {
+        public @Nullable AbuseReportReason getReason() {
             return this.report.reason;
         }
 
@@ -80,8 +78,7 @@ public abstract class AbuseReport {
 
         public abstract boolean hasEnoughInfo();
 
-        @Nullable
-        public AbuseReport.ValidationError validate() {
+        public AbuseReport.@Nullable ValidationError validate() {
             return !this.getReport().attested ? AbuseReport.ValidationError.NOT_ATTESTED : null;
         }
 

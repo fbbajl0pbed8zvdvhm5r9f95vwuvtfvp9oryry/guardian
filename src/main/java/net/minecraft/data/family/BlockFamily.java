@@ -3,19 +3,17 @@ package net.minecraft.data.family;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.util.StringHelper;
+import org.jspecify.annotations.Nullable;
 
 public class BlockFamily {
     private final Block baseBlock;
     final Map<BlockFamily.Variant, Block> variants = Maps.newHashMap();
     boolean generateModels = true;
     boolean generateRecipes = true;
-    @Nullable
-    String group;
-    @Nullable
-    String unlockCriterionName;
+    @Nullable String group;
+    @Nullable String unlockCriterionName;
 
     BlockFamily(Block baseBlock) {
         this.baseBlock = baseBlock;

@@ -3,7 +3,6 @@ package net.minecraft.client.render.block.entity;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractSkullBlock;
@@ -32,6 +31,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationPropertyHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockEntity, SkullBlockEntityRenderState> {
@@ -47,8 +47,7 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
     });
     private final PlayerSkinCache skinCache;
 
-    @Nullable
-    public static SkullBlockEntityModel getModels(LoadedEntityModels models, SkullBlock.SkullType type) {
+    public static @Nullable SkullBlockEntityModel getModels(LoadedEntityModels models, SkullBlock.SkullType type) {
         if (type instanceof SkullBlock.Type type2) {
             return switch (type2) {
                 case SKELETON -> new SkullEntityModel(models.getModelPart(EntityModelLayers.SKELETON_SKULL));
@@ -79,7 +78,7 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         SkullBlockEntityRenderState skullBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(skullBlockEntity, skullBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         skullBlockEntityRenderState.poweredTicks = skullBlockEntity.getPoweredTicks(f);
@@ -123,7 +122,7 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         SkullBlockEntityModel model,
         RenderLayer renderLayer,
         int outlineColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay
     ) {
         matrices.push();
         if (facing == null) {

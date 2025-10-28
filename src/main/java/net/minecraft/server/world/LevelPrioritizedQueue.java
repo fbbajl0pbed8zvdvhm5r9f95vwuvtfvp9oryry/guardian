@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.util.List;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 public class LevelPrioritizedQueue {
     public static final int LEVEL_COUNT = ChunkLevels.INACCESSIBLE + 2;
@@ -60,8 +60,7 @@ public class LevelPrioritizedQueue {
         }
     }
 
-    @Nullable
-    public LevelPrioritizedQueue.Entry poll() {
+    public LevelPrioritizedQueue.@Nullable Entry poll() {
         if (!this.hasQueuedElement()) {
             return null;
         }

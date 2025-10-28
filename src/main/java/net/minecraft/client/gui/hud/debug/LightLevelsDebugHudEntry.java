@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.hud.debug;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -13,6 +12,7 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LightLevelsDebugHudEntry implements DebugHudEntry {

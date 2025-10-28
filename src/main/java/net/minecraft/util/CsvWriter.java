@@ -6,8 +6,8 @@ import java.io.Writer;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringEscapeUtils;
+import org.jspecify.annotations.Nullable;
 
 public class CsvWriter {
     private static final String CRLF = "\r\n";
@@ -25,7 +25,7 @@ public class CsvWriter {
         return new CsvWriter.Header();
     }
 
-    public void printRow(Object... columns) throws IOException {
+    public void printRow(@Nullable Object... columns) throws IOException {
         if (columns.length != this.column) {
             throw new IllegalArgumentException("Invalid number of columns, expected " + this.column + ", but got " + columns.length);
         }
@@ -33,7 +33,7 @@ public class CsvWriter {
         this.printRow(Stream.of(columns));
     }
 
-    private void printRow(Stream<?> columns) throws IOException {
+    private void printRow(Stream<? extends @Nullable Object> columns) throws IOException {
         this.writer.write(columns.map(CsvWriter::escape).collect(Collectors.joining(",")) + "\r\n");
     }
 

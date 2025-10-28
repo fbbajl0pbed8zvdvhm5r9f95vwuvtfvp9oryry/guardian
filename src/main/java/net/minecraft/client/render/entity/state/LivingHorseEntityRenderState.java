@@ -7,7 +7,7 @@ import net.minecraft.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public class LivingHorseEntityRenderState extends LivingEntityRenderState {
     public ItemStack saddleStack = ItemStack.EMPTY;
-    public ItemStack field_63605 = ItemStack.EMPTY;
+    public ItemStack armorStack = ItemStack.EMPTY;
     public boolean hasPassengers;
     public boolean waggingTail;
     public float eatingGrassAnimationProgress;

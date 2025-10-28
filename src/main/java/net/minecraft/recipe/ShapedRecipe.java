@@ -6,7 +6,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.RegistryByteBuf;
@@ -18,6 +17,7 @@ import net.minecraft.recipe.display.SlotDisplay;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ShapedRecipe implements CraftingRecipe {
     final RawShapedRecipe raw;
@@ -25,8 +25,7 @@ public class ShapedRecipe implements CraftingRecipe {
     final String group;
     final CraftingRecipeCategory category;
     final boolean showNotification;
-    @Nullable
-    private IngredientPlacement ingredientPlacement;
+    private @Nullable IngredientPlacement ingredientPlacement;
 
     public ShapedRecipe(String group, CraftingRecipeCategory category, RawShapedRecipe raw, ItemStack result, boolean showNotification) {
         this.group = group;

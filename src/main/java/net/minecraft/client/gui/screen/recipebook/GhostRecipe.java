@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.recipebook;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -14,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.display.SlotDisplay;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.util.context.ContextParameterMap;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GhostRecipe {

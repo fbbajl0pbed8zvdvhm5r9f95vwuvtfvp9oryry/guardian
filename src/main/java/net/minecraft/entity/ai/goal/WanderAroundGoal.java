@@ -1,10 +1,10 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class WanderAroundGoal extends Goal {
     public static final int DEFAULT_CHANCE = 120;
@@ -61,8 +61,7 @@ public class WanderAroundGoal extends Goal {
         return true;
     }
 
-    @Nullable
-    protected Vec3d getWanderTarget() {
+    protected @Nullable Vec3d getWanderTarget() {
         return NoPenaltyTargeting.find(this.mob, 10, 7);
     }
 

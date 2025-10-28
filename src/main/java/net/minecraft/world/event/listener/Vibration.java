@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -12,6 +11,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public record Vibration(
     RegistryEntry<GameEvent> gameEvent, float distance, Vec3d pos, @Nullable UUID uuid, @Nullable UUID projectileOwnerUuid, @Nullable Entity entity
@@ -38,8 +38,7 @@ public record Vibration(
         this(gameEvent, distance, pos, entity == null ? null : entity.getUuid(), getOwnerUuid(entity), entity);
     }
 
-    @Nullable
-    private static UUID getOwnerUuid(@Nullable Entity entity) {
+    private static @Nullable UUID getOwnerUuid(@Nullable Entity entity) {
         return entity instanceof ProjectileEntity projectileEntity && projectileEntity.getOwner() != null ? projectileEntity.getOwner().getUuid() : null;
     }
 

@@ -1,7 +1,6 @@
 package net.minecraft.screen;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,6 +12,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class BeaconScreenHandler extends ScreenHandler {
     private static final int PAYMENT_SLOT_ID = 0;
@@ -128,18 +128,15 @@ public class BeaconScreenHandler extends ScreenHandler {
         return effect == null ? 0 : Registries.STATUS_EFFECT.getIndexedEntries().getRawId(effect) + 1;
     }
 
-    @Nullable
-    public static RegistryEntry<StatusEffect> getStatusEffectForRawId(int id) {
+    public static @Nullable RegistryEntry<StatusEffect> getStatusEffectForRawId(int id) {
         return id == 0 ? null : Registries.STATUS_EFFECT.getIndexedEntries().get(id - 1);
     }
 
-    @Nullable
-    public RegistryEntry<StatusEffect> getPrimaryEffect() {
+    public @Nullable RegistryEntry<StatusEffect> getPrimaryEffect() {
         return getStatusEffectForRawId(this.propertyDelegate.get(1));
     }
 
-    @Nullable
-    public RegistryEntry<StatusEffect> getSecondaryEffect() {
+    public @Nullable RegistryEntry<StatusEffect> getSecondaryEffect() {
         return getStatusEffectForRawId(this.propertyDelegate.get(2));
     }
 

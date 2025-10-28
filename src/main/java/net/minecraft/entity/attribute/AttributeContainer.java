@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class AttributeContainer {
     private final Map<RegistryEntry<EntityAttribute>, EntityAttributeInstance> custom = new Object2ObjectOpenHashMap<>();
@@ -42,8 +42,7 @@ public class AttributeContainer {
         return this.custom.values().stream().filter(attribute -> attribute.getAttribute().value().isTracked()).collect(Collectors.toList());
     }
 
-    @Nullable
-    public EntityAttributeInstance getCustomInstance(RegistryEntry<EntityAttribute> attribute) {
+    public @Nullable EntityAttributeInstance getCustomInstance(RegistryEntry<EntityAttribute> attribute) {
         return this.custom.computeIfAbsent(attribute, attributex -> this.defaultAttributes.createOverride(this::updateTrackedStatus, attributex));
     }
 

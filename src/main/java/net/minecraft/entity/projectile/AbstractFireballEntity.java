@@ -13,6 +13,7 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractFireballEntity extends ExplosiveProjectileEntity implements FlyingItemEntity {
     private static final float MAX_RENDER_DISTANCE_WHEN_NEWLY_SPAWNED = 12.25F;
@@ -69,8 +70,8 @@ public abstract class AbstractFireballEntity extends ExplosiveProjectileEntity i
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        return mappedIndex == 0 ? StackReference.of(this::getStack, this::setItem) : super.getStackReference(mappedIndex);
+    public @Nullable StackReference getStackReference(int slot) {
+        return slot == 0 ? StackReference.of(this::getStack, this::setItem) : super.getStackReference(slot);
     }
 
     @Override

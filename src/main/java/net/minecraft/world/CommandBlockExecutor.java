@@ -4,7 +4,6 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.command.CommandOutput;
@@ -18,6 +17,8 @@ import net.minecraft.util.StringHelper;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A common logic for command-block behaviors shared by
@@ -32,11 +33,9 @@ public abstract class CommandBlockExecutor {
     private boolean updateLastExecution = true;
     private int successCount;
     private boolean trackOutput = true;
-    @Nullable
-    Text lastOutput;
+    @Nullable Text lastOutput;
     private String command = "";
-    @Nullable
-    private Text customName;
+    private @Nullable Text customName;
 
     public int getSuccessCount() {
         return this.successCount;
@@ -136,8 +135,7 @@ public abstract class CommandBlockExecutor {
         return true;
     }
 
-    @Nullable
-    private CommandBlockExecutor.CommandBlockOutput createOutput(ServerWorld serverWorld) {
+    private CommandBlockExecutor.@Nullable CommandBlockOutput createOutput(ServerWorld serverWorld) {
         return this.trackOutput ? new CommandBlockExecutor.CommandBlockOutput(serverWorld) : null;
     }
 
@@ -145,8 +143,7 @@ public abstract class CommandBlockExecutor {
         return this.customName != null ? this.customName : DEFAULT_NAME;
     }
 
-    @Nullable
-    public Text getCustomName() {
+    public @Nullable Text getCustomName() {
         return this.customName;
     }
 
@@ -183,7 +180,7 @@ public abstract class CommandBlockExecutor {
 
         @Override
         public boolean shouldReceiveFeedback() {
-            return !this.closed && this.world.getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK);
+            return !this.closed && this.world.getGameRules().getValue(GameRules.SEND_COMMAND_FEEDBACK);
         }
 
         @Override
@@ -193,7 +190,7 @@ public abstract class CommandBlockExecutor {
 
         @Override
         public boolean shouldBroadcastConsoleToOps() {
-            return !this.closed && this.world.getGameRules().getBoolean(GameRules.COMMAND_BLOCK_OUTPUT);
+            return !this.closed && this.world.getGameRules().getValue(GameRules.COMMAND_BLOCK_OUTPUT);
         }
 
         @Override

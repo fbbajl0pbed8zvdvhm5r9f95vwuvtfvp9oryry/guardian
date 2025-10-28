@@ -2,10 +2,9 @@ package net.minecraft.block.spawner;
 
 import com.mojang.logging.LogUtils;
 import java.util.Optional;
-import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LoadedEntityProcessor;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.mob.MobEntity;
@@ -28,6 +27,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class MobSpawnerLogic {
@@ -43,15 +43,13 @@ public abstract class MobSpawnerLogic {
     private static final int DEFAULT_SPAWN_RANGE = 4;
     private int spawnDelay = 20;
     private Pool<MobSpawnerEntry> spawnPotentials = Pool.empty();
-    @Nullable
-    private MobSpawnerEntry spawnEntry;
+    private @Nullable MobSpawnerEntry spawnEntry;
     private double rotation;
     private double lastRotation;
     private int minSpawnDelay = 200;
     private int maxSpawnDelay = 800;
     private int spawnCount = 4;
-    @Nullable
-    private Entity renderedEntity;
+    private @Nullable Entity renderedEntity;
     private int maxNearbyEntities = 6;
     private int requiredPlayerRange = 16;
     private int spawnRange = 4;
@@ -226,15 +224,14 @@ public abstract class MobSpawnerLogic {
         view.put("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC, this.spawnPotentials);
     }
 
-    @Nullable
-    public Entity getRenderedEntity(World world, BlockPos pos) {
+    public @Nullable Entity getRenderedEntity(World world, BlockPos pos) {
         if (this.renderedEntity == null) {
             NbtCompound nbtCompound = this.getSpawnEntry(world, world.getRandom(), pos).getNbt();
             if (nbtCompound.getString("id").isEmpty()) {
                 return null;
             }
 
-            this.renderedEntity = EntityType.loadEntityWithPassengers(nbtCompound, world, SpawnReason.SPAWNER, Function.identity());
+            this.renderedEntity = EntityType.loadEntityWithPassengers(nbtCompound, world, SpawnReason.SPAWNER, LoadedEntityProcessor.NOOP);
             if (nbtCompound.getSize() == 1 && this.renderedEntity instanceof MobEntity) {
             }
         }

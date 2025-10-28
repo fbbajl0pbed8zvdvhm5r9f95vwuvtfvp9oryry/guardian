@@ -5,7 +5,7 @@ import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRule;
 
 public class BlankManagementListener implements ManagementListener {
     @Override
@@ -69,7 +69,7 @@ public class BlankManagementListener implements ManagementListener {
     }
 
     @Override
-    public void onGameRuleUpdated(String gameRuleKey, GameRules.Rule<?> gameRule) {
+    public <T> void onGameRuleUpdated(GameRule<T> rule, T value) {
     }
 
     @Override

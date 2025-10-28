@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -64,6 +63,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -78,8 +78,7 @@ public class ClientPlayerInteractionManager {
     private int blockBreakingCooldown;
     private boolean breakingBlock;
     private GameMode gameMode = GameMode.DEFAULT;
-    @Nullable
-    private GameMode previousGameMode;
+    private @Nullable GameMode previousGameMode;
     private int lastSelectedSlot;
 
     public ClientPlayerInteractionManager(MinecraftClient client, ClientPlayNetworkHandler networkHandler) {
@@ -331,7 +330,7 @@ public class ClientPlayerInteractionManager {
             mutableObject.setValue(this.interactBlockInternal(player, hand, hitResult));
             return new PlayerInteractBlockC2SPacket(hand, hitResult, sequence);
         });
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     private ActionResult interactBlockInternal(ClientPlayerEntity player, Hand hand, BlockHitResult hitResult) {
@@ -409,7 +408,7 @@ public class ClientPlayerInteractionManager {
             mutableObject.setValue(actionResult);
             return playerInteractItemC2SPacket;
         });
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     public ClientPlayerEntity createPlayer(ClientWorld world, StatHandler statHandler, ClientRecipeBook recipeBook) {
@@ -539,8 +538,7 @@ public class ClientPlayerInteractionManager {
         return this.gameMode == GameMode.SPECTATOR;
     }
 
-    @Nullable
-    public GameMode getPreviousGameMode() {
+    public @Nullable GameMode getPreviousGameMode() {
         return this.previousGameMode;
     }
 

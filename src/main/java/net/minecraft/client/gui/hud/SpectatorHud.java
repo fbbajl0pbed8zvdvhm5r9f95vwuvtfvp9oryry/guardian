@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.hud;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -15,6 +14,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpectatorHud implements SpectatorMenuCloseCallback {
@@ -24,8 +24,7 @@ public class SpectatorHud implements SpectatorMenuCloseCallback {
     private static final long FADE_OUT_DURATION = 2000L;
     private final MinecraftClient client;
     private long lastInteractionTime;
-    @Nullable
-    private SpectatorMenu spectatorMenu;
+    private @Nullable SpectatorMenu spectatorMenu;
 
     public SpectatorHud(MinecraftClient client) {
         this.client = client;

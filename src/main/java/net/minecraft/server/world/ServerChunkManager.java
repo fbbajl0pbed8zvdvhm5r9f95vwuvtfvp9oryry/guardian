@@ -18,7 +18,6 @@ import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -35,7 +34,6 @@ import net.minecraft.util.path.PathUtil;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.thread.ThreadExecutor;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LightType;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.SpawnDensityCapper;
@@ -53,7 +51,9 @@ import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.poi.PointOfInterestStorage;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.storage.NbtScannable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerChunkManager extends ChunkManager {
@@ -70,13 +70,12 @@ public class ServerChunkManager extends ChunkManager {
     private boolean spawnMonsters = true;
     private static final int CACHE_SIZE = 4;
     private final long[] chunkPosCache = new long[4];
-    private final ChunkStatus[] chunkStatusCache = new ChunkStatus[4];
-    private final Chunk[] chunkCache = new Chunk[4];
+    private final @Nullable ChunkStatus[] chunkStatusCache = new ChunkStatus[4];
+    private final @Nullable Chunk[] chunkCache = new Chunk[4];
     private final List<WorldChunk> spawningChunks = new ObjectArrayList<>();
     private final Set<ChunkHolder> chunksToBroadcastUpdate = new ReferenceOpenHashSet<>();
-    @Nullable
     @Debug
-    private SpawnHelper.Info spawnInfo;
+    private SpawnHelper.@Nullable Info spawnInfo;
 
     public ServerChunkManager(
         ServerWorld world,
@@ -129,8 +128,7 @@ public class ServerChunkManager extends ChunkManager {
         return this.lightingProvider;
     }
 
-    @Nullable
-    private ChunkHolder getChunkHolder(long pos) {
+    private @Nullable ChunkHolder getChunkHolder(long pos) {
         return this.chunkLoadingManager.getChunkHolder(pos);
     }
 
@@ -146,9 +144,8 @@ public class ServerChunkManager extends ChunkManager {
         this.chunkCache[0] = chunk;
     }
 
-    @Nullable
     @Override
-    public Chunk getChunk(int x, int z, ChunkStatus leastStatus, boolean create) {
+    public @Nullable Chunk getChunk(int x, int z, ChunkStatus leastStatus, boolean create) {
         if (Thread.currentThread() != this.serverThread) {
             return CompletableFuture.<Chunk>supplyAsync(() -> this.getChunk(x, z, leastStatus, create), this.mainThreadExecutor).join();
         }
@@ -179,9 +176,8 @@ public class ServerChunkManager extends ChunkManager {
         return chunk2;
     }
 
-    @Nullable
     @Override
-    public WorldChunk getWorldChunk(int chunkX, int chunkZ) {
+    public @Nullable WorldChunk getWorldChunk(int chunkX, int chunkZ) {
         if (Thread.currentThread() != this.serverThread) {
             return null;
         }
@@ -267,9 +263,8 @@ public class ServerChunkManager extends ChunkManager {
         return !this.isMissingForLevel(chunkHolder, i);
     }
 
-    @Nullable
     @Override
-    public LightSourceView getChunk(int chunkX, int chunkZ) {
+    public @Nullable LightSourceView getChunk(int chunkX, int chunkZ) {
         long l = ChunkPos.toLong(chunkX, chunkZ);
         ChunkHolder chunkHolder = this.getChunkHolder(l);
         return chunkHolder == null ? null : chunkHolder.getUncheckedOrNull(ChunkStatus.INITIALIZE_LIGHT.getPrevious());
@@ -378,8 +373,8 @@ public class ServerChunkManager extends ChunkManager {
         int i = this.levelManager.getTickedChunkCount();
         SpawnHelper.Info info = SpawnHelper.setupSpawn(i, this.world.iterateEntities(), this::ifChunkLoaded, new SpawnDensityCapper(this.chunkLoadingManager));
         this.spawnInfo = info;
-        boolean bl = this.world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING);
-        int j = this.world.getGameRules().getInt(GameRules.RANDOM_TICK_SPEED);
+        boolean bl = this.world.getGameRules().getValue(GameRules.DO_MOB_SPAWNING);
+        int j = this.world.getGameRules().getValue(GameRules.RANDOM_TICK_SPEED);
         List<SpawnGroup> list;
         if (bl) {
             boolean bl2 = this.world.getTime() % 400L == 0L;
@@ -584,9 +579,8 @@ public class ServerChunkManager extends ChunkManager {
         return this.chunkLoadingManager.getWorker();
     }
 
-    @Nullable
     @Debug
-    public SpawnHelper.Info getSpawnInfo() {
+    public SpawnHelper.@Nullable Info getSpawnInfo() {
         return this.spawnInfo;
     }
 

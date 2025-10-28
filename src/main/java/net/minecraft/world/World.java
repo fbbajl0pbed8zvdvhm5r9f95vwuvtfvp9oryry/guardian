@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -83,6 +82,7 @@ import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
 import net.minecraft.world.tick.TickManager;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 
 public abstract class World implements WorldAccess, AutoCloseable {
     public static final Codec<RegistryKey<World>> CODEC = RegistryKey.createCodec(RegistryKeys.WORLD);
@@ -155,9 +155,8 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return this.isClient;
     }
 
-    @Nullable
     @Override
-    public MinecraftServer getServer() {
+    public @Nullable MinecraftServer getServer() {
         return null;
     }
 
@@ -218,9 +217,8 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return (WorldChunk)this.getChunk(i, j, ChunkStatus.FULL);
     }
 
-    @Nullable
     @Override
-    public Chunk getChunk(int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create) {
+    public @Nullable Chunk getChunk(int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create) {
         Chunk chunk = this.getChunkManager().getChunk(chunkX, chunkZ, leastStatus, create);
         if (chunk == null && create) {
             throw new IllegalStateException("Should always be able to create a chunk!");
@@ -727,9 +725,8 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     public abstract String asString();
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         if (this.isOutOfHeightLimit(pos)) {
             return null;
         } else {
@@ -813,9 +810,8 @@ public abstract class World implements WorldAccess, AutoCloseable {
         this.getChunkManager().close();
     }
 
-    @Nullable
     @Override
-    public BlockView getChunkAsView(int chunkX, int chunkZ) {
+    public @Nullable BlockView getChunkAsView(int chunkX, int chunkZ) {
         return this.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false);
     }
 
@@ -928,21 +924,17 @@ public abstract class World implements WorldAccess, AutoCloseable {
      * 
      * @see net.minecraft.server.world.ServerWorld#getEntity
      */
-    @Nullable
-    public abstract Entity getEntityById(int id);
+    public abstract @Nullable Entity getEntityById(int id);
 
-    @Nullable
-    public Entity getEntity(UUID uuid) {
+    public @Nullable Entity getEntity(UUID uuid) {
         return this.getEntityLookup().get(uuid);
     }
 
-    @Nullable
-    public Entity getEntityAnyDimension(UUID uuid) {
+    public @Nullable Entity getEntityAnyDimension(UUID uuid) {
         return this.getEntity(uuid);
     }
 
-    @Nullable
-    public PlayerEntity getPlayerAnyDimension(UUID uuid) {
+    public @Nullable PlayerEntity getPlayerAnyDimension(UUID uuid) {
         return this.getPlayerByUuid(uuid);
     }
 
@@ -1074,8 +1066,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return biome.getPrecipitation(pos, this.getSeaLevel());
     }
 
-    @Nullable
-    public abstract MapState getMapState(MapIdComponent id);
+    public abstract @Nullable MapState getMapState(MapIdComponent id);
 
     public void syncGlobalEvent(int eventId, BlockPos pos, int data) {
     }

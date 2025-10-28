@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.AttributeContainer;
@@ -35,6 +34,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 public class StatusEffect implements ToggleableFeature {
     public static final Codec<RegistryEntry<StatusEffect>> ENTRY_CODEC = Registries.STATUS_EFFECT.getEntryCodec();
@@ -44,8 +44,7 @@ public class StatusEffect implements ToggleableFeature {
     private final StatusEffectCategory category;
     private final int color;
     private final Function<StatusEffectInstance, ParticleEffect> particleFactory;
-    @Nullable
-    private String translationKey;
+    private @Nullable String translationKey;
     private int fadeInTicks;
     private int fadeOutTicks;
     private int fadeOutThresholdTicks;

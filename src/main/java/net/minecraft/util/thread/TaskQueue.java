@@ -4,11 +4,10 @@ import com.google.common.collect.Queues;
 import java.util.Locale;
 import java.util.Queue;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface TaskQueue<T extends Runnable> {
-    @Nullable
-    Runnable poll();
+    @Nullable Runnable poll();
 
     boolean add(T runnable);
 
@@ -28,9 +27,8 @@ public interface TaskQueue<T extends Runnable> {
             }
         }
 
-        @Nullable
         @Override
-        public Runnable poll() {
+        public @Nullable Runnable poll() {
             for (Queue<Runnable> queue : this.queue) {
                 Runnable runnable = queue.poll();
                 if (runnable != null) {
@@ -78,9 +76,8 @@ public interface TaskQueue<T extends Runnable> {
             this.queue = queue;
         }
 
-        @Nullable
         @Override
-        public Runnable poll() {
+        public @Nullable Runnable poll() {
             return this.queue.poll();
         }
 

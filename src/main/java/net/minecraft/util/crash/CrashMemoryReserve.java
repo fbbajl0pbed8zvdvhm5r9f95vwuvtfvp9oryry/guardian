@@ -1,10 +1,9 @@
 package net.minecraft.util.crash;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class CrashMemoryReserve {
-    @Nullable
-    private static byte[] reservedMemory;
+    private static byte @Nullable [] reservedMemory;
 
     public static void reserveMemory() {
         reservedMemory = new byte[10485760];

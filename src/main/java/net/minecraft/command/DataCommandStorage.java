@@ -5,13 +5,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.PersistentStateType;
+import org.jspecify.annotations.Nullable;
 
 public class DataCommandStorage {
     private static final String COMMAND_STORAGE_PREFIX = "command_storage_";
@@ -27,8 +27,7 @@ public class DataCommandStorage {
         return persistentState != null ? persistentState.get(id.getPath()) : new NbtCompound();
     }
 
-    @Nullable
-    private DataCommandStorage.PersistentState getStorage(String namespace) {
+    private DataCommandStorage.@Nullable PersistentState getStorage(String namespace) {
         DataCommandStorage.PersistentState persistentState = this.storages.get(namespace);
         if (persistentState != null) {
             return persistentState;

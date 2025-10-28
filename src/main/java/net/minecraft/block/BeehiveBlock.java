@@ -3,7 +3,6 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.entity.BeehiveBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
@@ -53,12 +52,13 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class BeehiveBlock extends BlockWithEntity {
     public static final MapCodec<BeehiveBlock> CODEC = createCodec(BeehiveBlock::new);
@@ -257,15 +257,13 @@ public class BeehiveBlock extends BlockWithEntity {
         builder.add(HONEY_LEVEL, FACING);
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new BeehiveBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return world.isClient() ? null : validateTicker(type, BlockEntityType.BEEHIVE, BeehiveBlockEntity::serverTick);
     }
 
@@ -273,7 +271,7 @@ public class BeehiveBlock extends BlockWithEntity {
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (world instanceof ServerWorld serverWorld
             && player.shouldSkipBlockDrops()
-            && serverWorld.getGameRules().getBoolean(GameRules.DO_TILE_DROPS)
+            && serverWorld.getGameRules().getValue(GameRules.DO_TILE_DROPS)
             && world.getBlockEntity(pos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
             int i = state.get(HONEY_LEVEL);
             boolean bl = !beehiveBlockEntity.hasNoBees();

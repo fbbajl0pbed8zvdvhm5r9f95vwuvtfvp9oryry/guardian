@@ -3,7 +3,6 @@ package net.minecraft.predicate.entity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
@@ -16,6 +15,7 @@ import net.minecraft.predicate.component.ComponentsPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.village.raid.Raid;
+import org.jspecify.annotations.Nullable;
 
 public record EntityEquipmentPredicate(
     Optional<ItemPredicate> head,

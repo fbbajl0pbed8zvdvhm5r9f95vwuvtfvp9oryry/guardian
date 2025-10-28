@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import com.google.common.annotations.VisibleForTesting;
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -46,6 +45,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 
 public class SlimeEntity extends MobEntity implements Monster {
     private static final TrackedData<Integer> SLIME_SIZE = DataTracker.registerData(SlimeEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -316,9 +316,8 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.velocityDirty = true;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Random random = world.getRandom();
         int i = random.nextInt(3);
         if (i < 2 && random.nextFloat() < 0.5F * difficulty.getClampedLocalDifficulty()) {

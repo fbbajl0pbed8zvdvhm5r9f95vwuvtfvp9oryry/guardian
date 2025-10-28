@@ -7,7 +7,6 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -18,18 +17,15 @@ import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.math.MatrixStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRenderState> implements AutoCloseable {
     protected final VertexConsumerProvider.Immediate vertexConsumers;
-    @Nullable
-    private GpuTexture texture;
-    @Nullable
-    private GpuTextureView textureView;
-    @Nullable
-    private GpuTexture depthTexture;
-    @Nullable
-    private GpuTextureView depthTextureView;
+    private @Nullable GpuTexture texture;
+    private @Nullable GpuTextureView textureView;
+    private @Nullable GpuTexture depthTexture;
+    private @Nullable GpuTextureView depthTextureView;
     private final ProjectionMatrix2 projectionMatrix = new ProjectionMatrix2("PIP - " + this.getClass().getSimpleName(), -1000.0F, 1000.0F, true);
 
     protected SpecialGuiElementRenderer(VertexConsumerProvider.Immediate vertexConsumers) {

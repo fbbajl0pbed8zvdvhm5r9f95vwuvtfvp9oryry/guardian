@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
@@ -47,6 +46,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class OcelotEntity extends AnimalEntity {
     public static final double CROUCHING_SPEED = 0.6;
@@ -54,10 +54,8 @@ public class OcelotEntity extends AnimalEntity {
     public static final double SPRINTING_SPEED = 1.33;
     private static final TrackedData<Boolean> TRUSTING = DataTracker.registerData(OcelotEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final boolean DEFAULT_TRUSTING = false;
-    @Nullable
-    private OcelotEntity.FleeGoal<PlayerEntity> fleeGoal;
-    @Nullable
-    private OcelotEntity.OcelotTemptGoal temptGoal;
+    private OcelotEntity.@Nullable FleeGoal<PlayerEntity> fleeGoal;
+    private OcelotEntity.@Nullable OcelotTemptGoal temptGoal;
 
     public OcelotEntity(EntityType<? extends OcelotEntity> entityType, World world) {
         super(entityType, world);
@@ -137,9 +135,8 @@ public class OcelotEntity extends AnimalEntity {
             .add(EntityAttributes.ATTACK_DAMAGE, 3.0);
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_OCELOT_AMBIENT;
     }
 
@@ -219,8 +216,7 @@ public class OcelotEntity extends AnimalEntity {
         }
     }
 
-    @Nullable
-    public OcelotEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable OcelotEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         return EntityType.OCELOT.create(serverWorld, SpawnReason.BREEDING);
     }
 
@@ -250,9 +246,8 @@ public class OcelotEntity extends AnimalEntity {
         return false;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (entityData == null) {
             entityData = new PassiveEntity.PassiveData(1.0F);
         }
@@ -274,7 +269,7 @@ public class OcelotEntity extends AnimalEntity {
         private final OcelotEntity ocelot;
 
         public FleeGoal(OcelotEntity ocelot, Class<T> fleeFromType, float distance, double slowSpeed, double fastSpeed) {
-            super(ocelot, fleeFromType, distance, slowSpeed, fastSpeed, EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR::test);
+            super(ocelot, fleeFromType, distance, slowSpeed, fastSpeed, EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR);
             this.ocelot = ocelot;
         }
 

@@ -1,7 +1,6 @@
 package net.minecraft.entity.effect;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -11,6 +10,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public final class StatusEffectUtil {
     public static Text getDurationText(StatusEffectInstance effect, float multiplier, float tickRate) {

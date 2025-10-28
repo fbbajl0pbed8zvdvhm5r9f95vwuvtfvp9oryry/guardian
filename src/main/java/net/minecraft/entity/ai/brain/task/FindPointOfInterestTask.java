@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.MobEntity;
@@ -22,6 +21,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestType;
 import org.apache.commons.lang3.mutable.MutableLong;
+import org.jspecify.annotations.Nullable;
 
 public class FindPointOfInterestTask {
     public static final int POI_SORTING_RADIUS = 48;
@@ -66,12 +66,12 @@ public class FindPointOfInterestTask {
                             return false;
                         }
 
-                        if (mutableLong.getValue() == 0L) {
+                        if (mutableLong.longValue() == 0L) {
                             mutableLong.setValue(world.getTime() + world.random.nextInt(20));
                             return false;
                         }
 
-                        if (world.getTime() < mutableLong.getValue()) {
+                        if (world.getTime() < mutableLong.longValue()) {
                             return false;
                         }
 
@@ -122,8 +122,7 @@ public class FindPointOfInterestTask {
             : TaskTriggerer.task(context -> context.group(context.queryMemoryAbsent(poiPosModule)).apply(context, poiPos -> singleTickTask));
     }
 
-    @Nullable
-    public static Path findPathToPoi(MobEntity entity, Set<Pair<RegistryEntry<PointOfInterestType>, BlockPos>> pois) {
+    public static @Nullable Path findPathToPoi(MobEntity entity, Set<Pair<RegistryEntry<PointOfInterestType>, BlockPos>> pois) {
         if (pois.isEmpty()) {
             return null;
         }

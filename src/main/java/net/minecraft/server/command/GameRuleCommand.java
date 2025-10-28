@@ -5,7 +5,9 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.text.Text;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRule;
+import net.minecraft.world.rule.GameRuleVisitor;
+import net.minecraft.world.rule.GameRules;
 
 public class GameRuleCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
@@ -13,13 +15,13 @@ public class GameRuleCommand {
             .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK));
         new GameRules(commandRegistryAccess.getEnabledFeatures())
             .accept(
-                new GameRules.Visitor() {
+                new GameRuleVisitor() {
                     @Override
-                    public <T extends GameRules.Rule<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
-                        LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilderx = CommandManager.literal(key.getName());
+                    public <T> void visit(GameRule<T> rule) {
+                        LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilderx = CommandManager.literal(rule.toShortString());
                         literalArgumentBuilder.then(
-                            literalArgumentBuilderx.executes(context -> GameRuleCommand.executeQuery(context.getSource(), key))
-                                .then(type.argument("value").executes(context -> GameRuleCommand.executeSet(context, key)))
+                            literalArgumentBuilderx.executes(context -> GameRuleCommand.executeQuery(context.getSource(), rule))
+                                .then(CommandManager.argument("value", rule.getArgumentType()).executes(context -> GameRuleCommand.executeSet(context, rule)))
                         );
                     }
                 }
@@ -27,19 +29,18 @@ public class GameRuleCommand {
         dispatcher.register(literalArgumentBuilder);
     }
 
-    static <T extends GameRules.Rule<T>> int executeSet(CommandContext<ServerCommandSource> context, GameRules.Key<T> key) {
+    static <T> int executeSet(CommandContext<ServerCommandSource> context, GameRule<T> key) {
         ServerCommandSource serverCommandSource = context.getSource();
-        T rule = serverCommandSource.getWorld().getGameRules().get(key);
-        rule.set(context, "value");
-        serverCommandSource.getServer().onGameRuleUpdated(key.getName(), rule);
-        serverCommandSource.sendFeedback(() -> Text.translatable("commands.gamerule.set", key.getName(), rule.toString()), true);
-        return rule.getCommandResult();
+        T object = context.getArgument("value", key.getValueClass());
+        serverCommandSource.getWorld().getGameRules().setValue(key, object, context.getSource().getServer());
+        serverCommandSource.sendFeedback(() -> Text.translatable("commands.gamerule.set", key.toShortString(), key.getValueName(object)), true);
+        return key.getCommandResult(object);
     }
 
-    static <T extends GameRules.Rule<T>> int executeQuery(ServerCommandSource source, GameRules.Key<T> key) {
-        T rule = source.getWorld().getGameRules().get(key);
-        source.sendFeedback(() -> Text.translatable("commands.gamerule.query", key.getName(), rule.toString()), false);
-        return rule.getCommandResult();
+    static <T> int executeQuery(ServerCommandSource source, GameRule<T> key) {
+        T object = source.getWorld().getGameRules().getValue(key);
+        source.sendFeedback(() -> Text.translatable("commands.gamerule.query", key.toShortString(), key.getValueName(object)), false);
+        return key.getCommandResult(object);
     }
 }
 

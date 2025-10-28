@@ -1,6 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityStatuses;
@@ -23,9 +22,10 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class TntMinecartEntity extends AbstractMinecartEntity {
     private static final byte PRIME_TNT_STATUS = 10;
@@ -35,8 +35,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     private static final float DEFAULT_EXPLOSION_POWER = 4.0F;
     private static final float DEFAULT_EXPLOSION_SPEED_FACTOR = 1.0F;
     private static final int DEFAULT_FUSE_TICKS = -1;
-    @Nullable
-    private DamageSource damageSource;
+    private @Nullable DamageSource damageSource;
     private int fuseTicks = -1;
     private float explosionPower = 4.0F;
     private float explosionSpeedFactor = 1.0F;
@@ -103,7 +102,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
 
     protected void explode(@Nullable DamageSource damageSource, double power) {
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            if (serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+            if (serverWorld.getGameRules().getValue(GameRules.TNT_EXPLODES)) {
                 double d = Math.min(Math.sqrt(power), 5.0);
                 serverWorld.createExplosion(
                     this,
@@ -150,7 +149,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     public void prime(@Nullable DamageSource source) {
-        if (!(this.getEntityWorld() instanceof ServerWorld serverWorld && !serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES))) {
+        if (!(this.getEntityWorld() instanceof ServerWorld serverWorld && !serverWorld.getGameRules().getValue(GameRules.TNT_EXPLODES))) {
             this.fuseTicks = 80;
             if (!this.getEntityWorld().isClient()) {
                 if (source != null && this.damageSource == null) {

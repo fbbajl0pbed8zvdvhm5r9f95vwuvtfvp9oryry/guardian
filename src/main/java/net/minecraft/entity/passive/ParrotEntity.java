@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
@@ -70,6 +69,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 
 public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(ParrotEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -82,6 +82,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         map.put(EntityType.BLAZE, SoundEvents.ENTITY_PARROT_IMITATE_BLAZE);
         map.put(EntityType.BOGGED, SoundEvents.ENTITY_PARROT_IMITATE_BOGGED);
         map.put(EntityType.BREEZE, SoundEvents.ENTITY_PARROT_IMITATE_BREEZE);
+        map.put(EntityType.CAMEL_HUSK, SoundEvents.ENTITY_PARROT_IMITATE_CAMEL_HUSK);
         map.put(EntityType.CAVE_SPIDER, SoundEvents.ENTITY_PARROT_IMITATE_SPIDER);
         map.put(EntityType.CREAKING, SoundEvents.ENTITY_PARROT_IMITATE_CREAKING);
         map.put(EntityType.CREEPER, SoundEvents.ENTITY_PARROT_IMITATE_CREEPER);
@@ -97,6 +98,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         map.put(EntityType.HUSK, SoundEvents.ENTITY_PARROT_IMITATE_HUSK);
         map.put(EntityType.ILLUSIONER, SoundEvents.ENTITY_PARROT_IMITATE_ILLUSIONER);
         map.put(EntityType.MAGMA_CUBE, SoundEvents.ENTITY_PARROT_IMITATE_MAGMA_CUBE);
+        map.put(EntityType.PARCHED, SoundEvents.ENTITY_PARROT_IMITATE_PARCHED);
         map.put(EntityType.PHANTOM, SoundEvents.ENTITY_PARROT_IMITATE_PHANTOM);
         map.put(EntityType.PIGLIN, SoundEvents.ENTITY_PARROT_IMITATE_PIGLIN);
         map.put(EntityType.PIGLIN_BRUTE, SoundEvents.ENTITY_PARROT_IMITATE_PIGLIN_BRUTE);
@@ -116,6 +118,8 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         map.put(EntityType.WITHER_SKELETON, SoundEvents.ENTITY_PARROT_IMITATE_WITHER_SKELETON);
         map.put(EntityType.ZOGLIN, SoundEvents.ENTITY_PARROT_IMITATE_ZOGLIN);
         map.put(EntityType.ZOMBIE, SoundEvents.ENTITY_PARROT_IMITATE_ZOMBIE);
+        map.put(EntityType.ZOMBIE_HORSE, SoundEvents.ENTITY_PARROT_IMITATE_ZOMBIE_HORSE);
+        map.put(EntityType.ZOMBIE_NAUTILUS, SoundEvents.ENTITY_PARROT_IMITATE_ZOMBIE_NAUTILUS);
         map.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.ENTITY_PARROT_IMITATE_ZOMBIE_VILLAGER);
     });
     public float flapProgress;
@@ -125,8 +129,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     private float flapSpeed = 1.0F;
     private float field_28640 = 1.0F;
     private boolean songPlaying;
-    @Nullable
-    private BlockPos songSource;
+    private @Nullable BlockPos songSource;
 
     public ParrotEntity(EntityType<? extends ParrotEntity> entityType, World world) {
         super(entityType, world);
@@ -136,9 +139,8 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         this.setPathfindingPenalty(PathNodeType.COCOA, -1.0F);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         this.setVariant(Util.getRandom(ParrotEntity.Variant.values(), world.getRandom()));
         if (entityData == null) {
             entityData = new PassiveEntity.PassiveData(false);
@@ -311,15 +313,13 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         return false;
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         return null;
     }
 
-    @Nullable
     @Override
-    public SoundEvent getAmbientSound() {
+    public @Nullable SoundEvent getAmbientSound() {
         return getRandomSound(this.getEntityWorld(), this.getEntityWorld().random);
     }
 
@@ -406,9 +406,8 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         this.dataTracker.set(VARIANT, variant.index);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.PARROT_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
@@ -466,9 +465,8 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
             super(pathAwareEntity, d);
         }
 
-        @Nullable
         @Override
-        protected Vec3d getWanderTarget() {
+        protected @Nullable Vec3d getWanderTarget() {
             Vec3d vec3d = null;
             if (this.mob.isTouchingWater()) {
                 vec3d = FuzzyTargeting.find(this.mob, 15, 15);
@@ -481,8 +479,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
             return vec3d == null ? super.getWanderTarget() : vec3d;
         }
 
-        @Nullable
-        private Vec3d locateTree() {
+        private @Nullable Vec3d locateTree() {
             BlockPos blockPos = this.mob.getBlockPos();
             BlockPos.Mutable mutable = new BlockPos.Mutable();
             BlockPos.Mutable mutable2 = new BlockPos.Mutable();

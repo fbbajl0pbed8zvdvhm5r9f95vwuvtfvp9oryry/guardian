@@ -4,23 +4,26 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.context.LootEntityValueSource;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.predicate.NbtPredicate;
 import net.minecraft.util.context.ContextParameter;
-import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 public class ContextLootNbtProvider implements LootNbtProvider {
-    private static final Codecs.IdMapper<String, ContextLootNbtProvider.Target<?>> TARGETS = new Codecs.IdMapper<>();
-    private static final Codec<ContextLootNbtProvider.Target<?>> TARGET_CODEC;
-    public static final MapCodec<ContextLootNbtProvider> CODEC;
-    public static final Codec<ContextLootNbtProvider> INLINE_CODEC;
-    private final ContextLootNbtProvider.Target<?> target;
+    private static final Codec<LootEntityValueSource<NbtElement>> TARGET_CODEC = LootEntityValueSource.createCodec(
+        builder -> builder.forBlockEntities(ContextLootNbtProvider.BlockEntityTarget::new).forEntities(ContextLootNbtProvider.EntityTarget::new)
+    );
+    public static final MapCodec<ContextLootNbtProvider> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(TARGET_CODEC.fieldOf("target").forGetter(provider -> provider.target)).apply(instance, ContextLootNbtProvider::new)
+    );
+    public static final Codec<ContextLootNbtProvider> INLINE_CODEC = TARGET_CODEC.xmap(ContextLootNbtProvider::new, provider -> provider.target);
+    private final LootEntityValueSource<NbtElement> target;
 
-    private ContextLootNbtProvider(ContextLootNbtProvider.Target<?> target) {
+    private ContextLootNbtProvider(LootEntityValueSource<NbtElement> target) {
         this.target = target;
     }
 
@@ -29,10 +32,9 @@ public class ContextLootNbtProvider implements LootNbtProvider {
         return LootNbtProviderTypes.CONTEXT;
     }
 
-    @Nullable
     @Override
-    public NbtElement getNbt(LootContext context) {
-        return this.target.getNbt(context);
+    public @Nullable NbtElement getNbt(LootContext context) {
+        return this.target.get(context);
     }
 
     @Override
@@ -41,47 +43,19 @@ public class ContextLootNbtProvider implements LootNbtProvider {
     }
 
     public static LootNbtProvider fromTarget(LootContext.EntityReference target) {
-        return new ContextLootNbtProvider(new ContextLootNbtProvider.EntityTarget(target.getParameter()));
+        return new ContextLootNbtProvider(new ContextLootNbtProvider.EntityTarget(target.contextParam()));
     }
 
-    static {
-        for (LootContext.EntityReference entityReference : LootContext.EntityReference.values()) {
-            TARGETS.put(entityReference.asString(), new ContextLootNbtProvider.EntityTarget(entityReference.getParameter()));
-        }
-
-        for (LootContext.BlockEntityReference blockEntityReference : LootContext.BlockEntityReference.values()) {
-            TARGETS.put(blockEntityReference.asString(), new ContextLootNbtProvider.BlockEntityTarget(blockEntityReference.getParameter()));
-        }
-
-        TARGET_CODEC = TARGETS.getCodec(Codec.STRING);
-        CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(TARGET_CODEC.fieldOf("target").forGetter(provider -> provider.target)).apply(instance, ContextLootNbtProvider::new)
-        );
-        INLINE_CODEC = TARGET_CODEC.xmap(ContextLootNbtProvider::new, provider -> provider.target);
-    }
-
-    record BlockEntityTarget(ContextParameter<? extends BlockEntity> contextParam) implements ContextLootNbtProvider.Target<BlockEntity> {
-        public NbtElement getNbt(BlockEntity blockEntity) {
+    record BlockEntityTarget(ContextParameter<? extends BlockEntity> contextParam)
+        implements LootEntityValueSource.ContextComponentBased<BlockEntity, NbtElement> {
+        public NbtElement get(BlockEntity blockEntity) {
             return blockEntity.createNbtWithIdentifyingData(blockEntity.getWorld().getRegistryManager());
         }
     }
 
-    record EntityTarget(ContextParameter<? extends Entity> contextParam) implements ContextLootNbtProvider.Target<Entity> {
-        public NbtElement getNbt(Entity entity) {
+    record EntityTarget(ContextParameter<? extends Entity> contextParam) implements LootEntityValueSource.ContextComponentBased<Entity, NbtElement> {
+        public NbtElement get(Entity entity) {
             return NbtPredicate.entityToNbt(entity);
-        }
-    }
-
-    interface Target<T> {
-        ContextParameter<? extends T> contextParam();
-
-        @Nullable
-        NbtElement getNbt(T value);
-
-        @Nullable
-        default NbtElement getNbt(LootContext context) {
-            T object = context.get((ContextParameter<T>)this.contextParam());
-            return object != null ? this.getNbt(object) : null;
         }
     }
 }

@@ -3,7 +3,6 @@ package net.minecraft.world.attribute;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
@@ -12,6 +11,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.dimension.DimensionType;
+import org.jspecify.annotations.Nullable;
 
 public class WorldEnvironmentAttributeAccess implements EnvironmentAttributeAccess {
     private final EnvironmentAttributeMap dimensionAttributes;

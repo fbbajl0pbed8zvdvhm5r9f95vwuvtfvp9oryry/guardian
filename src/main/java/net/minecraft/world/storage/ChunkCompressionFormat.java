@@ -13,10 +13,10 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import java.util.zip.InflaterInputStream;
-import javax.annotation.Nullable;
 import net.jpountz.lz4.LZ4BlockInputStream;
 import net.jpountz.lz4.LZ4BlockOutputStream;
 import net.minecraft.util.FixedBufferInputStream;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ChunkCompressionFormat {
@@ -53,8 +53,7 @@ public class ChunkCompressionFormat {
     public static final ChunkCompressionFormat DEFAULT_FORMAT = DEFLATE;
     private static volatile ChunkCompressionFormat currentFormat = DEFAULT_FORMAT;
     private final int id;
-    @Nullable
-    private final String name;
+    private final @Nullable String name;
     private final ChunkCompressionFormat.Wrapper<InputStream> inputStreamWrapper;
     private final ChunkCompressionFormat.Wrapper<OutputStream> outputStreamWrapper;
 
@@ -79,8 +78,7 @@ public class ChunkCompressionFormat {
         return version;
     }
 
-    @Nullable
-    public static ChunkCompressionFormat get(int id) {
+    public static @Nullable ChunkCompressionFormat get(int id) {
         return FORMATS.get(id);
     }
 

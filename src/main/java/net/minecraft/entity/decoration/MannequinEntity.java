@@ -5,7 +5,6 @@ import com.mojang.serialization.DataResult;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -23,6 +22,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Arm;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class MannequinEntity extends PlayerLikeEntity {
     protected static final TrackedData<ProfileComponent> PROFILE = DataTracker.registerData(MannequinEntity.class, TrackedDataHandlerRegistry.PROFILE);
@@ -64,8 +64,7 @@ public class MannequinEntity extends PlayerLikeEntity {
         this(EntityType.MANNEQUIN, world);
     }
 
-    @Nullable
-    public static MannequinEntity create(EntityType<MannequinEntity> type, World world) {
+    public static @Nullable MannequinEntity create(EntityType<MannequinEntity> type, World world) {
         return factory.create(type, world);
     }
 
@@ -93,8 +92,7 @@ public class MannequinEntity extends PlayerLikeEntity {
         this.dataTracker.set(IMMOVABLE, immovable);
     }
 
-    @Nullable
-    protected Text getDescription() {
+    protected @Nullable Text getDescription() {
         return this.dataTracker.get(DESCRIPTION).orElse(null);
     }
 
@@ -152,9 +150,8 @@ public class MannequinEntity extends PlayerLikeEntity {
         this.setDescription(view.read("description", TextCodecs.CODEC).orElse(DEFAULT_DESCRIPTION));
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.PROFILE ? castComponentValue((ComponentType<T>)type, this.getMannequinProfile()) : super.get(type);
     }
 

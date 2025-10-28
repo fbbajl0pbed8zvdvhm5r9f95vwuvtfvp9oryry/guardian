@@ -8,9 +8,9 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class Framebuffer {
@@ -19,14 +19,10 @@ public abstract class Framebuffer {
     public int textureHeight;
     protected final String name;
     public final boolean useDepthAttachment;
-    @Nullable
-    protected GpuTexture colorAttachment;
-    @Nullable
-    protected GpuTextureView colorAttachmentView;
-    @Nullable
-    protected GpuTexture depthAttachment;
-    @Nullable
-    protected GpuTextureView depthAttachmentView;
+    protected @Nullable GpuTexture colorAttachment;
+    protected @Nullable GpuTextureView colorAttachmentView;
+    protected @Nullable GpuTexture depthAttachment;
+    protected @Nullable GpuTextureView depthAttachmentView;
 
     public Framebuffer(@Nullable String name, boolean useDepthAttachment) {
         this.name = name == null ? "FBO " + index++ : name;
@@ -115,23 +111,19 @@ public abstract class Framebuffer {
         }
     }
 
-    @Nullable
-    public GpuTexture getColorAttachment() {
+    public @Nullable GpuTexture getColorAttachment() {
         return this.colorAttachment;
     }
 
-    @Nullable
-    public GpuTextureView getColorAttachmentView() {
+    public @Nullable GpuTextureView getColorAttachmentView() {
         return this.colorAttachmentView;
     }
 
-    @Nullable
-    public GpuTexture getDepthAttachment() {
+    public @Nullable GpuTexture getDepthAttachment() {
         return this.depthAttachment;
     }
 
-    @Nullable
-    public GpuTextureView getDepthAttachmentView() {
+    public @Nullable GpuTextureView getDepthAttachmentView() {
         return this.depthAttachmentView;
     }
 }

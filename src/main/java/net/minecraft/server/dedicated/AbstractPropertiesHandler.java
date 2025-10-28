@@ -19,8 +19,8 @@ import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.registry.DynamicRegistryManager;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class AbstractPropertiesHandler<T extends AbstractPropertiesHandler<T>> {
@@ -70,7 +70,7 @@ public abstract class AbstractPropertiesHandler<T extends AbstractPropertiesHand
         }
     }
 
-    private static <V extends Number> Function<String, V> wrapNumberParser(Function<String, V> parser) {
+    private static <V extends Number> Function<String, @Nullable V> wrapNumberParser(Function<String, V> parser) {
         return string -> {
             try {
                 return parser.apply(string);
@@ -80,7 +80,7 @@ public abstract class AbstractPropertiesHandler<T extends AbstractPropertiesHand
         };
     }
 
-    protected static <V> Function<String, V> combineParser(IntFunction<V> intParser, Function<String, V> fallbackParser) {
+    protected static <V> Function<String, @Nullable V> combineParser(IntFunction<@Nullable V> intParser, Function<String, @Nullable V> fallbackParser) {
         return string -> {
             try {
                 return intParser.apply(Integer.parseInt(string));
@@ -90,13 +90,11 @@ public abstract class AbstractPropertiesHandler<T extends AbstractPropertiesHand
         };
     }
 
-    @Nullable
-    private String getStringValue(String key) {
+    private @Nullable String getStringValue(String key) {
         return (String)this.properties.get(key);
     }
 
-    @Nullable
-    protected <V> V getDeprecated(String key, Function<String, V> stringifier) {
+    protected <V> @Nullable V getDeprecated(String key, Function<String, V> stringifier) {
         String string = this.getStringValue(key);
         if (string == null) {
             return null;
@@ -106,21 +104,23 @@ public abstract class AbstractPropertiesHandler<T extends AbstractPropertiesHand
         return stringifier.apply(string);
     }
 
-    protected <V> V get(String key, Function<String, V> parser, Function<V, String> stringifier, V fallback) {
+    protected <V> V get(String key, Function<String, @Nullable V> parser, Function<V, String> stringifier, V fallback) {
         String string = this.getStringValue(key);
         V object = MoreObjects.firstNonNull(string != null ? parser.apply(string) : null, fallback);
         this.properties.put(key, stringifier.apply(object));
         return object;
     }
 
-    protected <V> AbstractPropertiesHandler<T>.PropertyAccessor<V> accessor(String key, Function<String, V> parser, Function<V, String> stringifier, V fallback) {
+    protected <V> AbstractPropertiesHandler<T>.PropertyAccessor<V> accessor(
+        String key, Function<String, @Nullable V> parser, Function<V, String> stringifier, V fallback
+    ) {
         String string = this.getStringValue(key);
         V object = MoreObjects.firstNonNull(string != null ? parser.apply(string) : null, fallback);
         this.properties.put(key, stringifier.apply(object));
         return new AbstractPropertiesHandler.PropertyAccessor<>(key, object, stringifier);
     }
 
-    protected <V> V get(String key, Function<String, V> parser, UnaryOperator<V> parsedTransformer, Function<V, String> stringifier, V fallback) {
+    protected <V> V get(String key, Function<String, @Nullable V> parser, UnaryOperator<V> parsedTransformer, Function<V, String> stringifier, V fallback) {
         return this.get(key, value -> {
             V object = parser.apply(value);
             return object != null ? parsedTransformer.apply(object) : null;
@@ -139,8 +139,7 @@ public abstract class AbstractPropertiesHandler<T extends AbstractPropertiesHand
         return this.get(key, Function.identity(), Function.identity(), fallback);
     }
 
-    @Nullable
-    protected String getDeprecatedString(String key) {
+    protected @Nullable String getDeprecatedString(String key) {
         return this.getDeprecated(key, Function.identity());
     }
 
@@ -172,8 +171,7 @@ public abstract class AbstractPropertiesHandler<T extends AbstractPropertiesHand
         return this.accessor(key, Boolean::valueOf, fallback);
     }
 
-    @Nullable
-    protected Boolean getDeprecatedBoolean(String key) {
+    protected @Nullable Boolean getDeprecatedBoolean(String key) {
         return this.getDeprecated(key, Boolean::valueOf);
     }
 

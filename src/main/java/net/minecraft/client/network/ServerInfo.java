@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -16,6 +15,7 @@ import net.minecraft.server.ServerMetadata;
 import net.minecraft.text.Text;
 import net.minecraft.util.PngMetadata;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -36,15 +36,13 @@ public class ServerInfo {
     public String address;
     public Text playerCountLabel;
     public Text label;
-    @Nullable
-    public ServerMetadata.Players players;
+    public ServerMetadata.@Nullable Players players;
     public long ping;
     public int protocolVersion = SharedConstants.getGameVersion().protocolVersion();
     public Text version = Text.literal(SharedConstants.getGameVersion().name());
     public List<Text> playerListSummary = Collections.emptyList();
     private ServerInfo.ResourcePackPolicy resourcePackPolicy = ServerInfo.ResourcePackPolicy.PROMPT;
-    @Nullable
-    private byte[] favicon;
+    private byte @Nullable [] favicon;
     private ServerInfo.ServerType serverType;
     private int acceptedCodeOfConduct;
     private ServerInfo.Status status = ServerInfo.Status.INITIAL;
@@ -93,12 +91,11 @@ public class ServerInfo {
         return serverInfo;
     }
 
-    @Nullable
-    public byte[] getFavicon() {
+    public byte @Nullable [] getFavicon() {
         return this.favicon;
     }
 
-    public void setFavicon(@Nullable byte[] favicon) {
+    public void setFavicon(byte @Nullable [] favicon) {
         this.favicon = favicon;
     }
 
@@ -146,8 +143,7 @@ public class ServerInfo {
         this.status = status;
     }
 
-    @Nullable
-    public static byte[] validateFavicon(@Nullable byte[] favicon) {
+    public static byte @Nullable [] validateFavicon(byte @Nullable [] favicon) {
         if (favicon != null) {
             try {
                 PngMetadata pngMetadata = PngMetadata.fromBytes(favicon);

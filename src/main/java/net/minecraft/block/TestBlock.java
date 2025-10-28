@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.TestBlockEntity;
 import net.minecraft.block.enums.TestBlockMode;
@@ -23,6 +22,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.block.WireOrientation;
+import org.jspecify.annotations.Nullable;
 
 public class TestBlock extends BlockWithEntity implements OperatorBlock {
     public static final MapCodec<TestBlock> CODEC = createCodec(TestBlock::new);
@@ -32,9 +32,8 @@ public class TestBlock extends BlockWithEntity implements OperatorBlock {
         super(settings);
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new TestBlockEntity(pos, state);
     }
 
@@ -99,8 +98,7 @@ public class TestBlock extends BlockWithEntity implements OperatorBlock {
         }
     }
 
-    @Nullable
-    private static TestBlockEntity getBlockEntityOnServer(World world, BlockPos pos) {
+    private static @Nullable TestBlockEntity getBlockEntityOnServer(World world, BlockPos pos) {
         return world instanceof ServerWorld serverWorld && serverWorld.getBlockEntity(pos) instanceof TestBlockEntity testBlockEntity ? testBlockEntity : null;
     }
 

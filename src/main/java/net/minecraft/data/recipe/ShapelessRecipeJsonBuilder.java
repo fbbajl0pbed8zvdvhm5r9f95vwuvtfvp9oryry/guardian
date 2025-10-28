@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.AdvancementRequirements;
@@ -21,6 +20,7 @@ import net.minecraft.recipe.book.RecipeCategory;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.TagKey;
+import org.jspecify.annotations.Nullable;
 
 public class ShapelessRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     private final RegistryEntryLookup<Item> registryLookup;
@@ -28,8 +28,7 @@ public class ShapelessRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     private final ItemStack output;
     private final List<Ingredient> inputs = new ArrayList<>();
     private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
-    @Nullable
-    private String group;
+    private @Nullable String group;
 
     private ShapelessRecipeJsonBuilder(RegistryEntryLookup<Item> registryLookup, RecipeCategory category, ItemStack output) {
         this.registryLookup = registryLookup;

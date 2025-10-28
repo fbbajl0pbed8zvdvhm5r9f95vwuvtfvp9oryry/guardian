@@ -9,8 +9,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
+import org.jspecify.annotations.Nullable;
 
 public class RenameScoreboardDisplaySlotFix extends DataFix {
     private static final Map<String, String> OLD_TO_NEW_SLOT_NAMES = ImmutableMap.<String, String>builder()
@@ -39,8 +39,7 @@ public class RenameScoreboardDisplaySlotFix extends DataFix {
         super(outputSchema, false);
     }
 
-    @Nullable
-    private static String getUpdatedName(String oldName) {
+    private static @Nullable String getUpdatedName(String oldName) {
         return OLD_TO_NEW_SLOT_NAMES.get(oldName);
     }
 

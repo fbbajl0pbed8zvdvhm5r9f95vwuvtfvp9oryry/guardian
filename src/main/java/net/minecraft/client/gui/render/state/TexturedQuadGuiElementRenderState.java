@@ -1,13 +1,13 @@
 package net.minecraft.client.gui.render.state;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.TextureSetup;
 import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record TexturedQuadGuiElementRenderState(
@@ -52,8 +52,7 @@ public record TexturedQuadGuiElementRenderState(
         vertices.vertex(this.pose(), this.x2(), this.y1()).texture(this.u2(), this.v1()).color(this.color());
     }
 
-    @Nullable
-    private static ScreenRect createBounds(int x1, int y1, int x2, int y2, Matrix3x2f pose, @Nullable ScreenRect scissorArea) {
+    private static @Nullable ScreenRect createBounds(int x1, int y1, int x2, int y2, Matrix3x2f pose, @Nullable ScreenRect scissorArea) {
         ScreenRect screenRect = new ScreenRect(x1, y1, x2 - x1, y2 - y1).transformEachVertex(pose);
         return scissorArea != null ? scissorArea.intersection(screenRect) : screenRect;
     }

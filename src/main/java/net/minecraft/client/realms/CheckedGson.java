@@ -5,10 +5,10 @@ import com.google.gson.FieldAttributes;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.util.DontSerialize;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Checks so that only intended pojos are passed to the GSON (handles
@@ -40,8 +40,7 @@ public class CheckedGson {
         return this.GSON.toJson(json);
     }
 
-    @Nullable
-    public <T extends RealmsSerializable> T fromJson(String json, Class<T> type) {
+    public <T extends RealmsSerializable> @Nullable T fromJson(String json, Class<T> type) {
         return this.GSON.fromJson(json, type);
     }
 }

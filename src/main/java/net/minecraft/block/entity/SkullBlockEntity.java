@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.component.ComponentMap;
@@ -17,19 +16,17 @@ import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class SkullBlockEntity extends BlockEntity {
     private static final String PROFILE_NBT_KEY = "profile";
     private static final String NOTE_BLOCK_SOUND_NBT_KEY = "note_block_sound";
     private static final String CUSTOM_NAME_NBT_KEY = "custom_name";
-    @Nullable
-    private ProfileComponent owner;
-    @Nullable
-    private Identifier noteBlockSound;
+    private @Nullable ProfileComponent owner;
+    private @Nullable Identifier noteBlockSound;
     private int poweredTicks;
     private boolean powered;
-    @Nullable
-    private Text customName;
+    private @Nullable Text customName;
 
     public SkullBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.SKULL, pos, state);
@@ -64,13 +61,11 @@ public class SkullBlockEntity extends BlockEntity {
         return this.powered ? this.poweredTicks + tickProgress : this.poweredTicks;
     }
 
-    @Nullable
-    public ProfileComponent getOwner() {
+    public @Nullable ProfileComponent getOwner() {
         return this.owner;
     }
 
-    @Nullable
-    public Identifier getNoteBlockSound() {
+    public @Nullable Identifier getNoteBlockSound() {
         return this.noteBlockSound;
     }
 

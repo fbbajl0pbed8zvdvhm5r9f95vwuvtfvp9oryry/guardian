@@ -1,7 +1,7 @@
 package net.minecraft.util;
 
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An enum indicating the hand interaction's result. Methods called on hand interaction,
@@ -81,8 +81,7 @@ public sealed interface ActionResult permits ActionResult.Success, ActionResult.
         /**
          * {@return the item stack that should replace the hand stack after this interaction, if any}
          */
-        @Nullable
-        public ItemStack getNewHandStack() {
+        public @Nullable ItemStack getNewHandStack() {
             return this.itemContext.newHandStack;
         }
     }

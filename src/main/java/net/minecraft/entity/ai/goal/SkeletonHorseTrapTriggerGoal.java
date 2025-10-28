@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -16,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.LocalDifficulty;
+import org.jspecify.annotations.Nullable;
 
 public class SkeletonHorseTrapTriggerGoal extends Goal {
     private final SkeletonHorseEntity skeletonHorse;
@@ -63,8 +63,7 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
         }
     }
 
-    @Nullable
-    private AbstractHorseEntity getHorse(LocalDifficulty localDifficulty) {
+    private @Nullable AbstractHorseEntity getHorse(LocalDifficulty localDifficulty) {
         SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this.skeletonHorse.getEntityWorld(), SpawnReason.TRIGGERED);
         if (skeletonHorseEntity != null) {
             skeletonHorseEntity.initialize((ServerWorld)this.skeletonHorse.getEntityWorld(), localDifficulty, SpawnReason.TRIGGERED, null);
@@ -78,8 +77,7 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
         return skeletonHorseEntity;
     }
 
-    @Nullable
-    private SkeletonEntity getSkeleton(LocalDifficulty localDifficulty, AbstractHorseEntity vehicle) {
+    private @Nullable SkeletonEntity getSkeleton(LocalDifficulty localDifficulty, AbstractHorseEntity vehicle) {
         SkeletonEntity skeletonEntity = EntityType.SKELETON.create(vehicle.getEntityWorld(), SpawnReason.TRIGGERED);
         if (skeletonEntity != null) {
             skeletonEntity.initialize((ServerWorld)vehicle.getEntityWorld(), localDifficulty, SpawnReason.TRIGGERED, null);

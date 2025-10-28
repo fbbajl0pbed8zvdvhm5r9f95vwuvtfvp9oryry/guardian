@@ -16,7 +16,7 @@ import net.minecraft.server.dedicated.management.dispatch.OperatorsRpcDispatcher
 import net.minecraft.server.dedicated.management.dispatch.PlayerBansRpcDispatcher;
 import net.minecraft.server.dedicated.management.dispatch.ServerRpcDispatcher;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRule;
 
 public class NotificationManagementListener implements ManagementListener {
     private final ManagementServer managementServer;
@@ -103,8 +103,8 @@ public class NotificationManagementListener implements ManagementListener {
     }
 
     @Override
-    public void onGameRuleUpdated(String gameRuleKey, GameRules.Rule<?> gameRule) {
-        this.notifyAll(OutgoingRpcMethods.GAMERULE_UPDATED, GameRuleRpcDispatcher.toTypedRule(this.dispatcher, gameRuleKey, gameRule));
+    public <T> void onGameRuleUpdated(GameRule<T> rule, T value) {
+        this.notifyAll(OutgoingRpcMethods.GAMERULE_UPDATED, GameRuleRpcDispatcher.toEntry(this.dispatcher, rule, value));
     }
 
     @Override

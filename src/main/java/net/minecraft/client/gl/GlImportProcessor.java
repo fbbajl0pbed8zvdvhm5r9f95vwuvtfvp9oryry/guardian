@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.path.PathUtil;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Handles the flattening of "moj_" import strings in the loaded GLSL shader file.
@@ -141,8 +141,7 @@ public abstract class GlImportProcessor {
     /**
      * Called to load an import reference's source code.
      */
-    @Nullable
-    public abstract String loadImport(boolean inline, String name);
+    public abstract @Nullable String loadImport(boolean inline, String name);
 
     public static String addDefines(String source, Defines defines) {
         if (defines.isEmpty()) {

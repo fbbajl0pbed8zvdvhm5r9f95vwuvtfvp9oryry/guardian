@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.CheckboxWidget;
@@ -11,18 +10,16 @@ import net.minecraft.client.gui.widget.ScrollableTextWidget;
 import net.minecraft.client.gui.widget.SimplePositioningWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class WarningScreen extends Screen {
     private static final int field_49538 = 100;
     private final Text messageText;
-    @Nullable
-    private final Text checkMessage;
+    private final @Nullable Text checkMessage;
     private final Text narratedText;
-    @Nullable
-    protected CheckboxWidget checkbox;
-    @Nullable
-    private ScrollableTextWidget textWidget;
+    protected @Nullable CheckboxWidget checkbox;
+    private @Nullable ScrollableTextWidget textWidget;
     private final SimplePositioningWidget positioningWidget;
 
     protected WarningScreen(Text header, Text message, Text narratedText) {

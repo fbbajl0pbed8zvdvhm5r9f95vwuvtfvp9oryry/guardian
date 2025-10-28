@@ -17,7 +17,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
@@ -54,23 +53,20 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final MinecraftClient client;
-    @Nullable
-    private final ServerInfo serverInfo;
-    @Nullable
-    private final Screen parentScreen;
+    private final @Nullable ServerInfo serverInfo;
+    private final @Nullable Screen parentScreen;
     private final Consumer<Text> statusConsumer;
     private final ClientConnection connection;
     private final boolean newWorld;
-    @Nullable
-    private final Duration worldLoadTime;
-    @Nullable
-    private String minigameName;
+    private final @Nullable Duration worldLoadTime;
+    private @Nullable String minigameName;
     private final ClientChunkLoadProgress clientChunkLoadProgress;
     private final Map<Identifier, byte[]> serverCookies;
     private final boolean hasCookies;
@@ -158,8 +154,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
         this.connection.send(keyPacket, PacketCallbacks.always(() -> this.connection.setupEncryption(decryptionCipher, encryptionCipher)));
     }
 
-    @Nullable
-    private Text joinServerSession(String serverId) {
+    private @Nullable Text joinServerSession(String serverId) {
         try {
             this.client
                 .getApiServices()

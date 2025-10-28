@@ -44,7 +44,7 @@ public final class HorseEntityRenderer extends AbstractHorseEntityRenderer<Horse
                 this,
                 context.getEquipmentRenderer(),
                 EquipmentModel.LayerType.HORSE_BODY,
-                horseEntityRenderState -> horseEntityRenderState.field_63605,
+                state -> state.armorStack,
                 new HorseEntityModel(context.getPart(EntityModelLayers.HORSE_ARMOR)),
                 new HorseEntityModel(context.getPart(EntityModelLayers.HORSE_ARMOR_BABY)),
                 2
@@ -55,7 +55,7 @@ public final class HorseEntityRenderer extends AbstractHorseEntityRenderer<Horse
                 this,
                 context.getEquipmentRenderer(),
                 EquipmentModel.LayerType.HORSE_SADDLE,
-                horseEntityRenderState -> horseEntityRenderState.saddleStack,
+                state -> state.saddleStack,
                 new HorseSaddleEntityModel(context.getPart(EntityModelLayers.HORSE_SADDLE)),
                 new HorseSaddleEntityModel(context.getPart(EntityModelLayers.HORSE_BABY_SADDLE)),
                 2
@@ -75,7 +75,7 @@ public final class HorseEntityRenderer extends AbstractHorseEntityRenderer<Horse
         super.updateRenderState(horseEntity, horseEntityRenderState, f);
         horseEntityRenderState.color = horseEntity.getHorseColor();
         horseEntityRenderState.marking = horseEntity.getMarking();
-        horseEntityRenderState.field_63605 = horseEntity.getBodyArmor().copy();
+        horseEntityRenderState.armorStack = horseEntity.getBodyArmor().copy();
     }
 }
 

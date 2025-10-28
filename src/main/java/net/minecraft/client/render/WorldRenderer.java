@@ -6,6 +6,9 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -21,7 +24,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.SortedSet;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -32,6 +34,7 @@ import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.DynamicUniforms;
 import net.minecraft.client.gl.Framebuffer;
+import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gl.SimpleFramebufferFactory;
@@ -60,6 +63,7 @@ import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.render.state.OutlineRenderState;
 import net.minecraft.client.render.state.SkyRenderState;
 import net.minecraft.client.render.state.WorldRenderState;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.Handle;
 import net.minecraft.client.util.ObjectAllocator;
 import net.minecraft.client.util.math.MatrixStack;
@@ -96,8 +100,8 @@ import net.minecraft.world.tick.TickManager;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Matrix4fc;
-import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable {
@@ -111,26 +115,22 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private final EntityRenderManager entityRenderManager;
     private final BlockEntityRenderManager blockEntityRenderManager;
     private final BufferBuilderStorage bufferBuilders;
-    @Nullable
-    private SkyRendering skyRendering;
+    private @Nullable SkyRendering skyRendering;
     private final CloudRenderer cloudRenderer = new CloudRenderer();
     private final WorldBorderRendering worldBorderRendering = new WorldBorderRendering();
     private final WeatherRendering weatherRendering = new WeatherRendering();
     private final SubmittableBatch particleBatch = new SubmittableBatch();
     public final DebugRenderer debugRenderer = new DebugRenderer();
     public final GameTestDebugRenderer gameTestDebugRenderer = new GameTestDebugRenderer();
-    @Nullable
-    private ClientWorld world;
+    private @Nullable ClientWorld world;
     private final ChunkRenderingDataPreparer chunkRenderingDataPreparer = new ChunkRenderingDataPreparer();
     private final ObjectArrayList<ChunkBuilder.BuiltChunk> builtChunks = new ObjectArrayList<>(10000);
     private final ObjectArrayList<ChunkBuilder.BuiltChunk> nearbyChunks = new ObjectArrayList<>(50);
-    @Nullable
-    private BuiltChunkStorage chunks;
+    private @Nullable BuiltChunkStorage chunks;
     private int ticks;
     private final Int2ObjectMap<BlockBreakingInfo> blockBreakingInfos = new Int2ObjectOpenHashMap<>();
     private final Long2ObjectMap<SortedSet<BlockBreakingInfo>> blockBreakingProgressions = new Long2ObjectOpenHashMap<>();
-    @Nullable
-    private Framebuffer entityOutlineFramebuffer;
+    private @Nullable Framebuffer entityOutlineFramebuffer;
     private final DefaultFramebufferSet framebufferSet = new DefaultFramebufferSet();
     private int cameraChunkX = Integer.MIN_VALUE;
     private int cameraChunkY = Integer.MIN_VALUE;
@@ -140,18 +140,16 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private double lastCameraZ = Double.MIN_VALUE;
     private double lastCameraPitch = Double.MIN_VALUE;
     private double lastCameraYaw = Double.MIN_VALUE;
-    @Nullable
-    private ChunkBuilder chunkBuilder;
+    private @Nullable ChunkBuilder chunkBuilder;
     private int viewDistance = -1;
     private boolean captureFrustum;
-    @Nullable
-    private Frustum capturedFrustum;
-    @Nullable
-    private BlockPos lastTranslucencySortCameraPos;
+    private @Nullable Frustum capturedFrustum;
+    private @Nullable BlockPos lastTranslucencySortCameraPos;
     private int chunkIndex;
     private final WorldRenderState worldRenderState;
     private final OrderedRenderCommandQueueImpl entityRenderCommandQueue;
     private final RenderDispatcher entityRenderDispatcher;
+    private @Nullable GpuSampler terrainSampler;
     private final GizmoCollectorImpl gizmoCollector = new GizmoCollectorImpl();
 
     public WorldRenderer(
@@ -181,6 +179,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.skyRendering.close();
         }
 
+        if (this.terrainSampler != null) {
+            this.terrainSampler.close();
+        }
+
         this.cloudRenderer.close();
     }
 
@@ -204,8 +206,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         );
     }
 
-    @Nullable
-    private PostEffectProcessor getTransparencyPostEffectProcessor() {
+    private @Nullable PostEffectProcessor getTransparencyPostEffectProcessor() {
         if (!MinecraftClient.usesImprovedTransparency()) {
             return null;
         }
@@ -299,8 +300,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    @Nullable
-    public String getChunksDebugString() {
+    public @Nullable String getChunksDebugString() {
         if (this.chunks == null) {
             return null;
         }
@@ -318,8 +318,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         );
     }
 
-    @Nullable
-    public ChunkBuilder getChunkBuilder() {
+    public @Nullable ChunkBuilder getChunkBuilder() {
         return this.chunkBuilder;
     }
 
@@ -343,8 +342,15 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         return i;
     }
 
-    @Nullable
-    public String getEntitiesDebugString() {
+    public void refreshTerrainSampler() {
+        if (this.terrainSampler != null) {
+            this.terrainSampler.close();
+        }
+
+        this.terrainSampler = null;
+    }
+
+    public @Nullable String getEntitiesDebugString() {
         return this.world == null
             ? null
             : "E: "
@@ -543,12 +549,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.renderParticles(frameGraphBuilder, fogBuffer);
         CloudRenderMode cloudRenderMode = this.client.options.getCloudRenderModeValue();
         if (cloudRenderMode != CloudRenderMode.OFF) {
-            float g = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_OPACITY_VISUAL, f);
-            if (g > 0.0F) {
-                float h = (float)this.world.getTime() + f;
-                int k = this.world.getCloudsColor(f);
-                float l = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, f);
-                this.renderClouds(frameGraphBuilder, cloudRenderMode, this.worldRenderState.cameraRenderState.pos, h, ColorHelper.withAlpha(g, k), l);
+            int k = this.world.getCloudsColor(f, camera);
+            if (ColorHelper.getAlpha(k) > 0) {
+                float g = (float)this.world.getTime() + f;
+                float h = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, f);
+                this.renderClouds(frameGraphBuilder, cloudRenderMode, this.worldRenderState.cameraRenderState.pos, g, k, h);
             }
         }
 
@@ -615,8 +620,19 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 double e = vec3d.getY();
                 double f = vec3d.getZ();
                 profiler.push("terrain");
+                if (this.terrainSampler == null) {
+                    this.terrainSampler = RenderSystem.getDevice()
+                        .createSampler(
+                            AddressMode.CLAMP_TO_EDGE,
+                            AddressMode.CLAMP_TO_EDGE,
+                            FilterMode.LINEAR,
+                            FilterMode.LINEAR,
+                            this.client.options.getEffectiveAnisotropy()
+                        );
+                }
+
                 SectionRenderState sectionRenderState = this.renderBlockLayers(posMatrix, d, e, f);
-                sectionRenderState.renderSection(BlockRenderLayerGroup.OPAQUE);
+                sectionRenderState.renderSection(BlockRenderLayerGroup.OPAQUE, this.terrainSampler);
                 this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.LEVEL);
                 if (handle3 != null) {
                     handle3.get().copyDepthFrom(this.client.getFramebuffer());
@@ -676,9 +692,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 profiler.push("translucent");
-                sectionRenderState.renderSection(BlockRenderLayerGroup.TRANSLUCENT);
+                sectionRenderState.renderSection(BlockRenderLayerGroup.TRANSLUCENT, this.terrainSampler);
                 profiler.swap("string");
-                sectionRenderState.renderSection(BlockRenderLayerGroup.TRIPWIRE);
+                sectionRenderState.renderSection(BlockRenderLayerGroup.TRIPWIRE, this.terrainSampler);
                 if (renderBlockOutline) {
                     this.renderTargetBlockOutline(immediate, matrixStack, true, state);
                 }
@@ -1053,17 +1069,31 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             enumMap.put(blockRenderLayer, new ArrayList<>());
         }
 
-        List<DynamicUniforms.UniformValue> list = new ArrayList<>();
-        Vector4f vector4f = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
-        Matrix4f matrix4f = new Matrix4f();
+        List<DynamicUniforms.ChunkSectionsValue> list = new ArrayList<>();
+        long l = MathHelper.floor(this.client.options.getChunkFade().getValue() * 1000.0);
+        GpuTextureView gpuTextureView = this.client.getTextureManager().getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE).getGlTextureView();
+        int j = gpuTextureView.getWidth(0);
+        int k = gpuTextureView.getWidth(0);
 
         while (objectListIterator.hasNext()) {
             ChunkBuilder.BuiltChunk builtChunk = objectListIterator.next();
             AbstractChunkRenderData abstractChunkRenderData = builtChunk.getCurrentRenderData();
+            BlockPos blockPos = builtChunk.getOrigin();
+            long m = System.currentTimeMillis();
+            int n = -1;
 
             for (BlockRenderLayer blockRenderLayer2 : BlockRenderLayer.values()) {
                 Buffers buffers = abstractChunkRenderData.getBuffersForLayer(blockRenderLayer2);
                 if (buffers != null) {
+                    if (n == -1) {
+                        n = list.size();
+                        list.add(
+                            new DynamicUniforms.ChunkSectionsValue(
+                                new Matrix4f(matrix), blockPos.getX(), blockPos.getY(), blockPos.getZ(), builtChunk.method_76298(m, l), j, k
+                            )
+                        );
+                    }
+
                     GpuBuffer gpuBuffer;
                     VertexFormat.IndexType indexType;
                     if (buffers.getIndexBuffer() == null) {
@@ -1078,16 +1108,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         indexType = buffers.getIndexType();
                     }
 
-                    BlockPos blockPos = builtChunk.getOrigin();
-                    int j = list.size();
-                    list.add(
-                        new DynamicUniforms.UniformValue(
-                            matrix,
-                            vector4f,
-                            new Vector3f((float)(blockPos.getX() - cameraX), (float)(blockPos.getY() - cameraY), (float)(blockPos.getZ() - cameraZ)),
-                            matrix4f
-                        )
-                    );
+                    int o = n;
                     enumMap.get(blockRenderLayer2)
                         .add(
                             new RenderPass.RenderObject<>(
@@ -1097,15 +1118,15 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                                 indexType,
                                 0,
                                 buffers.getIndexCount(),
-                                (gpuBufferSlicesx, uniformUploader) -> uniformUploader.upload("DynamicTransforms", gpuBufferSlicesx[j])
+                                (gpuBufferSlicesx, uniformUploader) -> uniformUploader.upload("ChunkSection", gpuBufferSlicesx[o])
                             )
                         );
                 }
             }
         }
 
-        GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeAll(list.toArray(new DynamicUniforms.UniformValue[0]));
-        return new SectionRenderState(enumMap, i, gpuBufferSlices);
+        GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeChunkSections(list.toArray(new DynamicUniforms.ChunkSectionsValue[0]));
+        return new SectionRenderState(gpuTextureView, enumMap, i, gpuBufferSlices);
     }
 
     public void rotate() {
@@ -1435,33 +1456,27 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         return builtChunk != null && builtChunk.currentRenderData.get() != ChunkRenderData.HIDDEN;
     }
 
-    @Nullable
-    public Framebuffer getEntityOutlinesFramebuffer() {
+    public @Nullable Framebuffer getEntityOutlinesFramebuffer() {
         return this.framebufferSet.entityOutlineFramebuffer != null ? this.framebufferSet.entityOutlineFramebuffer.get() : null;
     }
 
-    @Nullable
-    public Framebuffer getTranslucentFramebuffer() {
+    public @Nullable Framebuffer getTranslucentFramebuffer() {
         return this.framebufferSet.translucentFramebuffer != null ? this.framebufferSet.translucentFramebuffer.get() : null;
     }
 
-    @Nullable
-    public Framebuffer getEntityFramebuffer() {
+    public @Nullable Framebuffer getEntityFramebuffer() {
         return this.framebufferSet.itemEntityFramebuffer != null ? this.framebufferSet.itemEntityFramebuffer.get() : null;
     }
 
-    @Nullable
-    public Framebuffer getParticlesFramebuffer() {
+    public @Nullable Framebuffer getParticlesFramebuffer() {
         return this.framebufferSet.particlesFramebuffer != null ? this.framebufferSet.particlesFramebuffer.get() : null;
     }
 
-    @Nullable
-    public Framebuffer getWeatherFramebuffer() {
+    public @Nullable Framebuffer getWeatherFramebuffer() {
         return this.framebufferSet.weatherFramebuffer != null ? this.framebufferSet.weatherFramebuffer.get() : null;
     }
 
-    @Nullable
-    public Framebuffer getCloudsFramebuffer() {
+    public @Nullable Framebuffer getCloudsFramebuffer() {
         return this.framebufferSet.cloudsFramebuffer != null ? this.framebufferSet.cloudsFramebuffer.get() : null;
     }
 
@@ -1475,8 +1490,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         return this.chunkRenderingDataPreparer;
     }
 
-    @Nullable
-    public Frustum getCapturedFrustum() {
+    public @Nullable Frustum getCapturedFrustum() {
         return this.capturedFrustum;
     }
 

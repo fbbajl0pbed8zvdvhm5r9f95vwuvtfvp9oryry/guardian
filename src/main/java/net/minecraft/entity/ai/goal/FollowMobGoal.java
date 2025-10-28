@@ -3,19 +3,18 @@ package net.minecraft.entity.ai.goal;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.pathing.BirdNavigation;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.mob.MobEntity;
+import org.jspecify.annotations.Nullable;
 
 public class FollowMobGoal extends Goal {
     private final MobEntity mob;
     private final Predicate<MobEntity> targetPredicate;
-    @Nullable
-    private MobEntity target;
+    private @Nullable MobEntity target;
     private final double speed;
     private final EntityNavigation navigation;
     private int updateCountdownTicks;
@@ -25,7 +24,7 @@ public class FollowMobGoal extends Goal {
 
     public FollowMobGoal(MobEntity mob, double speed, float minDistance, float maxDistance) {
         this.mob = mob;
-        this.targetPredicate = target -> target != null && mob.getClass() != target.getClass();
+        this.targetPredicate = target -> mob.getClass() != target.getClass();
         this.speed = speed;
         this.navigation = mob.getNavigation();
         this.minDistance = minDistance;

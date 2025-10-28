@@ -10,11 +10,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.TrialSpawnerState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LoadedEntityProcessor;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -37,6 +36,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class TrialSpawnerData {
     private static final String SPAWN_DATA_KEY = "spawn_data";
@@ -50,10 +50,8 @@ public class TrialSpawnerData {
     int totalSpawnedMobs;
     Optional<MobSpawnerEntry> spawnData = Optional.empty();
     Optional<RegistryKey<LootTable>> rewardLootTable = Optional.empty();
-    @Nullable
-    private Entity displayEntity;
-    @Nullable
-    private Pool<ItemStack> itemsToDropWhenOminous;
+    private @Nullable Entity displayEntity;
+    private @Nullable Pool<ItemStack> itemsToDropWhenOminous;
     double displayEntityRotation;
     double lastDisplayEntityRotation;
 
@@ -234,8 +232,7 @@ public class TrialSpawnerData {
         return this.spawnData.get();
     }
 
-    @Nullable
-    public Entity setDisplayEntity(TrialSpawnerLogic logic, World world, TrialSpawnerState state) {
+    public @Nullable Entity setDisplayEntity(TrialSpawnerLogic logic, World world, TrialSpawnerState state) {
         if (!state.doesDisplayRotate()) {
             return null;
         }
@@ -243,7 +240,7 @@ public class TrialSpawnerData {
         if (this.displayEntity == null) {
             NbtCompound nbtCompound = this.getSpawnData(logic, world.getRandom()).getNbt();
             if (nbtCompound.getString("id").isPresent()) {
-                this.displayEntity = EntityType.loadEntityWithPassengers(nbtCompound, world, SpawnReason.TRIAL_SPAWNER, Function.identity());
+                this.displayEntity = EntityType.loadEntityWithPassengers(nbtCompound, world, SpawnReason.TRIAL_SPAWNER, LoadedEntityProcessor.NOOP);
             }
         }
 

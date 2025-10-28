@@ -1,7 +1,6 @@
 package net.minecraft.entity;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
@@ -16,11 +15,12 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class TntEntity extends Entity implements Ownable {
     private static final TrackedData<Integer> FUSE = DataTracker.registerData(TntEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -42,8 +42,7 @@ public class TntEntity extends Entity implements Ownable {
             return blockState.isOf(Blocks.NETHER_PORTAL) ? Optional.empty() : super.getBlastResistance(explosion, world, pos, blockState, fluidState);
         }
     };
-    @Nullable
-    private LazyEntityReference<LivingEntity> causingEntity;
+    private @Nullable LazyEntityReference<LivingEntity> causingEntity;
     private boolean teleported;
     private float explosionPower = 4.0F;
 
@@ -112,7 +111,7 @@ public class TntEntity extends Entity implements Ownable {
     }
 
     private void explode() {
-        if (this.getEntityWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getValue(GameRules.TNT_EXPLODES)) {
             this.getEntityWorld()
                 .createExplosion(
                     this,
@@ -147,8 +146,7 @@ public class TntEntity extends Entity implements Ownable {
         this.causingEntity = LazyEntityReference.fromData(view, "owner");
     }
 
-    @Nullable
-    public LivingEntity getOwner() {
+    public @Nullable LivingEntity getOwner() {
         return LazyEntityReference.getLivingEntity(this.causingEntity, this.getEntityWorld());
     }
 
@@ -180,9 +178,8 @@ public class TntEntity extends Entity implements Ownable {
         this.teleported = teleported;
     }
 
-    @Nullable
     @Override
-    public Entity teleportTo(TeleportTarget teleportTarget) {
+    public @Nullable Entity teleportTo(TeleportTarget teleportTarget) {
         Entity entity = super.teleportTo(teleportTarget);
         if (entity instanceof TntEntity tntEntity) {
             tntEntity.setTeleported(true);

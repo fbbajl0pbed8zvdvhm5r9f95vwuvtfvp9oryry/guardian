@@ -18,7 +18,6 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
 import java.util.function.BiPredicate;
-import javax.annotation.Nullable;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.ArgumentTypes;
 import net.minecraft.command.argument.serialize.ArgumentSerializer;
@@ -30,6 +29,7 @@ import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class CommandTreeS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, CommandTreeS2CPacket> CODEC = Packet.createCodec(CommandTreeS2CPacket::write, CommandTreeS2CPacket::new);
@@ -118,8 +118,7 @@ public class CommandTreeS2CPacket implements Packet<ClientPlayPacketListener> {
         return new CommandTreeS2CPacket.CommandNodeData(suggestableNode, b, i, is);
     }
 
-    @Nullable
-    private static CommandTreeS2CPacket.SuggestableNode readArgumentBuilder(PacketByteBuf buf, byte flags) {
+    private static CommandTreeS2CPacket.@Nullable SuggestableNode readArgumentBuilder(PacketByteBuf buf, byte flags) {
         int i = flags & 3;
         if (i == 2) {
             String string = buf.readString();
@@ -230,7 +229,7 @@ public class CommandTreeS2CPacket implements Packet<ClientPlayPacketListener> {
         }
     }
 
-    record CommandNodeData(@Nullable CommandTreeS2CPacket.SuggestableNode suggestableNode, int flags, int redirectNodeIndex, int[] childNodeIndices) {
+    record CommandNodeData(CommandTreeS2CPacket.@Nullable SuggestableNode suggestableNode, int flags, int redirectNodeIndex, int[] childNodeIndices) {
         public void write(PacketByteBuf buf) {
             buf.writeByte(this.flags);
             buf.writeIntArray(this.childNodeIndices);
@@ -259,8 +258,7 @@ public class CommandTreeS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     public interface CommandNodeInspector<S> {
-        @Nullable
-        Identifier getSuggestionProviderId(ArgumentCommandNode<S, ?> node);
+        @Nullable Identifier getSuggestionProviderId(ArgumentCommandNode<S, ?> node);
 
         boolean isExecutable(CommandNode<S> node);
 

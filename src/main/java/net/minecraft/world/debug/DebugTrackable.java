@@ -1,14 +1,13 @@
 package net.minecraft.world.debug;
 
-import javax.annotation.Nullable;
 import net.minecraft.server.world.ServerWorld;
+import org.jspecify.annotations.Nullable;
 
 public interface DebugTrackable {
     void registerTracking(ServerWorld world, DebugTrackable.Tracker tracker);
 
     interface DebugDataSupplier<T> {
-        @Nullable
-        T get();
+        @Nullable T get();
     }
 
     interface Tracker {

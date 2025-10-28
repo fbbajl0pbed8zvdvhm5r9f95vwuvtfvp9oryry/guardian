@@ -2,9 +2,9 @@ package net.minecraft.world.attribute;
 
 import com.mojang.serialization.Codec;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class EnvironmentAttribute<Value> {
     private final EnvironmentAttributeType<Value> type;
@@ -64,8 +64,7 @@ public class EnvironmentAttribute<Value> {
 
     public static class Builder<Value> {
         private final EnvironmentAttributeType<Value> type;
-        @Nullable
-        private Value defaultValue;
+        private @Nullable Value defaultValue;
         private AttributeValidator<Value> validator = AttributeValidator.all();
         private boolean synced = false;
         private boolean positional = true;

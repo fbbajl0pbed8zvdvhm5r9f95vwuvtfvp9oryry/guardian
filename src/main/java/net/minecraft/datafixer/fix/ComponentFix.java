@@ -7,8 +7,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ComponentFix extends DataFix {
     private final String name;
@@ -40,7 +40,6 @@ public abstract class ComponentFix extends DataFix {
         }));
     }
 
-    @Nullable
-    protected abstract <T> Dynamic<T> fixComponent(Dynamic<T> dynamic);
+    protected abstract <T> @Nullable Dynamic<T> fixComponent(Dynamic<T> dynamic);
 }
 

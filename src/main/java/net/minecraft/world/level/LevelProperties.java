@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.entity.boss.dragon.EnderDragonFight;
 import net.minecraft.nbt.NbtCompound;
@@ -28,15 +27,16 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.level.storage.SaveVersionInfo;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.timer.Timer;
 import net.minecraft.world.timer.TimerCallbackSerializer;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class LevelProperties implements ServerWorldProperties, SaveProperties {
@@ -51,8 +51,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
     private WorldProperties.SpawnPoint spawnPoint;
     private long time;
     private long timeOfDay;
-    @Nullable
-    private final NbtCompound playerData;
+    private final @Nullable NbtCompound playerData;
     private final int version;
     private int clearWeatherTime;
     private boolean raining;
@@ -64,12 +63,10 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
     @Deprecated
     private Optional<WorldBorder.Properties> worldBorder;
     private EnderDragonFight.Data dragonFight;
-    @Nullable
-    private NbtCompound customBossEvents;
+    private @Nullable NbtCompound customBossEvents;
     private int wanderingTraderSpawnDelay;
     private int wanderingTraderSpawnChance;
-    @Nullable
-    private UUID wanderingTraderId;
+    private @Nullable UUID wanderingTraderId;
     private final Set<String> serverBrands;
     private boolean modded;
     private final Set<String> removedFeatures;
@@ -246,7 +243,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         this.worldBorder.ifPresent(worldBorder -> levelNbt.put("world_border", WorldBorder.Properties.CODEC, worldBorder));
         levelNbt.putByte("Difficulty", (byte)this.levelInfo.getDifficulty().getId());
         levelNbt.putBoolean("DifficultyLocked", this.difficultyLocked);
-        levelNbt.put("GameRules", this.levelInfo.getGameRules().toNbt());
+        levelNbt.put("game_rules", GameRules.createCodec(this.getEnabledFeatures()), this.levelInfo.getGameRules());
         levelNbt.put("DragonFight", EnderDragonFight.Data.CODEC, this.dragonFight);
         if (playerNbt != null) {
             levelNbt.put("Player", playerNbt);
@@ -284,9 +281,8 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         return this.timeOfDay;
     }
 
-    @Nullable
     @Override
-    public NbtCompound getPlayerData() {
+    public @Nullable NbtCompound getPlayerData() {
         return this.playerData;
     }
 
@@ -481,9 +477,8 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         this.levelInfo = this.levelInfo.withDataConfiguration(dataConfiguration);
     }
 
-    @Nullable
     @Override
-    public NbtCompound getCustomBossEvents() {
+    public @Nullable NbtCompound getCustomBossEvents() {
         return this.customBossEvents;
     }
 
@@ -512,9 +507,8 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         this.wanderingTraderSpawnChance = wanderingTraderSpawnChance;
     }
 
-    @Nullable
     @Override
-    public UUID getWanderingTraderId() {
+    public @Nullable UUID getWanderingTraderId() {
         return this.wanderingTraderId;
     }
 

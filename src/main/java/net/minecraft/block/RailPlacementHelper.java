@@ -2,11 +2,11 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.RailShape;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class RailPlacementHelper {
     private final World world;
@@ -90,8 +90,7 @@ public class RailPlacementHelper {
         return AbstractRailBlock.isRail(this.world, pos) || AbstractRailBlock.isRail(this.world, pos.up()) || AbstractRailBlock.isRail(this.world, pos.down());
     }
 
-    @Nullable
-    private RailPlacementHelper getNeighboringRail(BlockPos pos) {
+    private @Nullable RailPlacementHelper getNeighboringRail(BlockPos pos) {
         BlockPos blockPos = pos;
         BlockState blockState = this.world.getBlockState(blockPos);
         if (AbstractRailBlock.isRail(blockState)) {

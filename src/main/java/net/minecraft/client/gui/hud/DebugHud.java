@@ -19,7 +19,6 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -65,6 +64,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugHud {
@@ -77,12 +77,9 @@ public class DebugHud {
     private final TextRenderer textRenderer;
     private final GpuBuffer debugCrosshairBuffer;
     private final RenderSystem.ShapeIndexBuffer debugCrosshairIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.LINES);
-    @Nullable
-    private ChunkPos pos;
-    @Nullable
-    private WorldChunk chunk;
-    @Nullable
-    private CompletableFuture<WorldChunk> chunkFuture;
+    private @Nullable ChunkPos pos;
+    private @Nullable WorldChunk chunk;
+    private @Nullable CompletableFuture<WorldChunk> chunkFuture;
     private boolean renderingChartVisible;
     private boolean renderingAndTickChartsVisible;
     private boolean packetSizeAndPingChartsVisible;
@@ -329,8 +326,7 @@ public class DebugHud {
         }
     }
 
-    @Nullable
-    private ServerWorld getServerWorld() {
+    private @Nullable ServerWorld getServerWorld() {
         if (this.client.world == null) {
             return null;
         }
@@ -339,8 +335,7 @@ public class DebugHud {
         return integratedServer != null ? integratedServer.getWorld(this.client.world.getRegistryKey()) : null;
     }
 
-    @Nullable
-    private World getWorld() {
+    private @Nullable World getWorld() {
         return this.client.world == null
             ? null
             : DataFixUtils.orElse(
@@ -349,8 +344,7 @@ public class DebugHud {
             );
     }
 
-    @Nullable
-    private WorldChunk getChunk() {
+    private @Nullable WorldChunk getChunk() {
         if (this.client.world != null && this.pos != null) {
             if (this.chunkFuture == null) {
                 ServerWorld serverWorld = this.getServerWorld();
@@ -369,8 +363,7 @@ public class DebugHud {
         }
     }
 
-    @Nullable
-    private WorldChunk getClientChunk() {
+    private @Nullable WorldChunk getClientChunk() {
         if (this.client.world != null && this.pos != null) {
             if (this.chunk == null) {
                 this.chunk = this.client.world.getChunk(this.pos.x, this.pos.z);

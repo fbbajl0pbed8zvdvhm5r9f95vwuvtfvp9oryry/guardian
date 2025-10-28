@@ -9,10 +9,10 @@ import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.util.JsonUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -36,8 +36,7 @@ public class Backup extends ValueObject {
         return ZonedDateTime.ofInstant(this.lastModifiedDate, ZoneId.systemDefault());
     }
 
-    @Nullable
-    public static Backup parse(JsonElement node) {
+    public static @Nullable Backup parse(JsonElement node) {
         JsonObject jsonObject = node.getAsJsonObject();
 
         try {

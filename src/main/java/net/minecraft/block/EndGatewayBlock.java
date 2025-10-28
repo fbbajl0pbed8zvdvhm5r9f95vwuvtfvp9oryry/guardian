@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -21,6 +20,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class EndGatewayBlock extends BlockWithEntity implements Portal {
     public static final MapCodec<EndGatewayBlock> CODEC = createCodec(EndGatewayBlock::new);
@@ -39,9 +39,8 @@ public class EndGatewayBlock extends BlockWithEntity implements Portal {
         return new EndGatewayBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return validateTicker(type, BlockEntityType.END_GATEWAY, world.isClient() ? EndGatewayBlockEntity::clientTick : EndGatewayBlockEntity::serverTick);
     }
 
@@ -93,9 +92,8 @@ public class EndGatewayBlock extends BlockWithEntity implements Portal {
         }
     }
 
-    @Nullable
     @Override
-    public TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
+    public @Nullable TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
         if (world.getBlockEntity(pos) instanceof EndGatewayBlockEntity endGatewayBlockEntity) {
             Vec3d vec3d = endGatewayBlockEntity.getOrCreateExitPortalPos(world, pos);
             if (vec3d == null) {

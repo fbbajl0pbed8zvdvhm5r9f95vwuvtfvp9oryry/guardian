@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.Collection;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.text.MutableText;
@@ -12,6 +11,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractTeam {
     public boolean isEqual(@Nullable AbstractTeam team) {

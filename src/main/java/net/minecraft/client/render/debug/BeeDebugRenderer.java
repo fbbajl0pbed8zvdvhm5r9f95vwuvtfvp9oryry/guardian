@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -27,6 +26,7 @@ import net.minecraft.world.debug.data.BeeDebugData;
 import net.minecraft.world.debug.data.BeeHiveDebugData;
 import net.minecraft.world.debug.data.GoalSelectorDebugData;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BeeDebugRenderer implements DebugRenderer.Renderer {
@@ -50,8 +50,7 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
     private static final int GRAY = -3355444;
     private static final int PINK = -98404;
     private final MinecraftClient client;
-    @Nullable
-    private UUID targetedEntity;
+    private @Nullable UUID targetedEntity;
 
     public BeeDebugRenderer(MinecraftClient client) {
         this.client = client;

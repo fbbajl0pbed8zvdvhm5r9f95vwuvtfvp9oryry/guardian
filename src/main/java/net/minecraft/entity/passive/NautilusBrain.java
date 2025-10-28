@@ -28,14 +28,13 @@ import net.minecraft.entity.ai.brain.task.TemptTask;
 import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateAttackTargetTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 
 public class NautilusBrain {
     private static final float field_63352 = 1.0F;
@@ -49,8 +48,11 @@ public class NautilusBrain {
     private static final int field_63360 = 80;
     private static final double field_63361 = 12.0;
     private static final double field_63362 = 11.0;
-    private static final TargetPredicate FIGHT_TARGET_PREDICATE = TargetPredicate.createAttackable()
-        .setPredicate((entity, world) -> world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && world.getWorldBorder().contains(entity.getBoundingBox()));
+    protected static final TargetPredicate FIGHT_TARGET_PREDICATE = TargetPredicate.createAttackable()
+        .setPredicate(
+            (entity, world) -> (world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING) || !entity.getType().equals(EntityType.ARMOR_STAND))
+                && world.getWorldBorder().contains(entity.getBoundingBox())
+        );
     protected static final ImmutableList<SensorType<? extends Sensor<? super NautilusEntity>>> SENSORS = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.NAUTILUS_TEMPTATIONS
     );
@@ -165,7 +167,7 @@ public class NautilusBrain {
     }
 
     protected static void onDamage(ServerWorld world, AbstractNautilusEntity nautilus, LivingEntity attacker) {
-        if (attacker instanceof PlayerEntity && Sensor.testAttackableTargetPredicateIgnoreVisibility(world, nautilus, attacker)) {
+        if (Sensor.testAttackableTargetPredicateIgnoreVisibility(world, nautilus, attacker)) {
             nautilus.getBrain().forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             nautilus.getBrain().remember(MemoryModuleType.ANGRY_AT, attacker.getUuid(), 400L);
         }

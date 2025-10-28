@@ -5,7 +5,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -29,6 +28,7 @@ import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Urls;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsScreen extends Screen {
@@ -56,10 +56,8 @@ public class SocialInteractionsScreen extends Screen {
     private static final int field_32430 = 20;
     private static final int field_32431 = 36;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
-    @Nullable
-    private final Screen parent;
-    @Nullable
-    SocialInteractionsPlayerListWidget playerList;
+    private final @Nullable Screen parent;
+    @Nullable SocialInteractionsPlayerListWidget playerList;
     TextFieldWidget searchBox;
     private String currentSearch = "";
     private SocialInteractionsScreen.Tab currentTab = SocialInteractionsScreen.Tab.ALL;
@@ -67,8 +65,7 @@ public class SocialInteractionsScreen extends Screen {
     private ButtonWidget hiddenTabButton;
     private ButtonWidget blockedTabButton;
     private ButtonWidget blockingButton;
-    @Nullable
-    private Text serverLabel;
+    private @Nullable Text serverLabel;
     private int playerCount;
 
     public SocialInteractionsScreen() {

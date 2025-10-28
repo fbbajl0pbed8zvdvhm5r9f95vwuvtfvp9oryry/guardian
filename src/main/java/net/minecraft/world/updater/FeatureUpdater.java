@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
@@ -24,6 +24,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.ChunkUpdateState;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class FeatureUpdater implements ChunkUpdater {
     public static final int TARGET_DATA_VERSION = 1493;
@@ -242,22 +243,24 @@ public class FeatureUpdater implements ChunkUpdater {
         }
     }
 
-    public static FeatureUpdater create(RegistryKey<World> world, @Nullable PersistentStateManager persistentStateManager, DataFixer dataFixer) {
+    public static Supplier<ChunkUpdater> create(
+        RegistryKey<World> world, Supplier<@Nullable PersistentStateManager> persistentStateManagerSupplier, DataFixer dataFixer
+    ) {
         if (world == World.OVERWORLD) {
-            return new FeatureUpdater(
-                persistentStateManager,
+            return () -> new FeatureUpdater(
+                persistentStateManagerSupplier.get(),
                 ImmutableList.of("Monument", "Stronghold", "Village", "Mineshaft", "Temple", "Mansion"),
                 ImmutableList.of("Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument"),
                 dataFixer
             );
         } else if (world == World.NETHER) {
             List<String> list = ImmutableList.of("Fortress");
-            return new FeatureUpdater(persistentStateManager, list, list, dataFixer);
+            return () -> new FeatureUpdater(persistentStateManagerSupplier.get(), list, list, dataFixer);
         } else if (world == World.END) {
             List<String> list2 = ImmutableList.of("EndCity");
-            return new FeatureUpdater(persistentStateManager, list2, list2, dataFixer);
+            return () -> new FeatureUpdater(persistentStateManagerSupplier.get(), list2, list2, dataFixer);
         } else {
-            throw new RuntimeException(String.format(Locale.ROOT, "Unknown dimension type : %s", world));
+            return ChunkUpdater.PASSTHROUGH_FACTORY;
         }
     }
 }

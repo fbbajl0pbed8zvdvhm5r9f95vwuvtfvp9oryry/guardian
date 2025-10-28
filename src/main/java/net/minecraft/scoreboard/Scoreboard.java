@@ -18,12 +18,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.scoreboard.number.NumberFormat;
 import net.minecraft.text.Text;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Scoreboard {
@@ -36,8 +36,7 @@ public class Scoreboard {
     private final Object2ObjectMap<String, Team> teams = new Object2ObjectOpenHashMap<>();
     private final Object2ObjectMap<String, Team> teamsByScoreHolder = new Object2ObjectOpenHashMap<>();
 
-    @Nullable
-    public ScoreboardObjective getNullableObjective(@Nullable String name) {
+    public @Nullable ScoreboardObjective getNullableObjective(@Nullable String name) {
         return this.objectives.get(name);
     }
 
@@ -110,9 +109,8 @@ public class Scoreboard {
                 }
             }
 
-            @Nullable
             @Override
-            public Text getDisplayText() {
+            public @Nullable Text getDisplayText() {
                 return scoreboardScore.getDisplayText();
             }
 
@@ -161,8 +159,7 @@ public class Scoreboard {
         };
     }
 
-    @Nullable
-    public ReadableScoreboardScore getScore(ScoreHolder scoreHolder, ScoreboardObjective objective) {
+    public @Nullable ReadableScoreboardScore getScore(ScoreHolder scoreHolder, ScoreboardObjective objective) {
         Scores scores = this.scores.get(scoreHolder.getNameForScoreboard());
         return scores != null ? scores.get(objective) : null;
     }
@@ -242,13 +239,11 @@ public class Scoreboard {
         this.objectiveSlots.put(slot, objective);
     }
 
-    @Nullable
-    public ScoreboardObjective getObjectiveForSlot(ScoreboardDisplaySlot slot) {
+    public @Nullable ScoreboardObjective getObjectiveForSlot(ScoreboardDisplaySlot slot) {
         return this.objectiveSlots.get(slot);
     }
 
-    @Nullable
-    public Team getTeam(String name) {
+    public @Nullable Team getTeam(String name) {
         return this.teams.get(name);
     }
 
@@ -311,8 +306,7 @@ public class Scoreboard {
         return this.teams.values();
     }
 
-    @Nullable
-    public Team getScoreHolderTeam(String scoreHolderName) {
+    public @Nullable Team getScoreHolderTeam(String scoreHolderName) {
         return this.teamsByScoreHolder.get(scoreHolderName);
     }
 

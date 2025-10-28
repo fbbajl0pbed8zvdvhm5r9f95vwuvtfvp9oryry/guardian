@@ -6,7 +6,6 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.serialization.DynamicOps;
 import java.util.Arrays;
 import java.util.Collection;
-import javax.annotation.Nullable;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtElement;
@@ -18,6 +17,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
 import net.minecraft.util.packrat.Parser;
+import org.jspecify.annotations.Nullable;
 
 public class TextArgumentType extends ParserBackedArgumentType<Text> {
     private static final Collection<String> EXAMPLES = Arrays.asList("\"hello world\"", "'hello world'", "\"\"", "{text:\"hello world\"}", "[\"\"]");

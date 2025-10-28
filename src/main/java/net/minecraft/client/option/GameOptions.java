@@ -1,6 +1,5 @@
 package net.minecraft.client.option;
 
-import com.google.common.base.Charsets;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
@@ -10,6 +9,7 @@ import com.google.common.io.Files;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.reflect.TypeToken;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -34,7 +34,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -73,6 +72,7 @@ import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -115,7 +115,7 @@ public class GameOptions {
         new SimpleOption.ValidatingIntSliderCallbacks(2, 20).withModifier(sliderProgressValue -> sliderProgressValue / 4.0, value -> (int)(value * 4.0), true),
         Codec.doubleRange(0.5, 5.0),
         1.0,
-        double_ -> this.onChangeOption()
+        value -> this.onChangeGraphicsOption()
     );
     public static final int MAX_FPS_LIMIT = 260;
     private final SimpleOption<Integer> maxFps = new SimpleOption<>(
@@ -133,7 +133,7 @@ public class GameOptions {
     private final SimpleOption<GraphicsMode> preset = new SimpleOption<>(
         "options.graphics.preset",
         SimpleOption.constantTooltip(Text.translatable("options.graphics.preset.tooltip")),
-        (text, graphicsMode) -> getGenericValueText(text, Text.translatable(graphicsMode.getTranslationKey())),
+        (optionText, value) -> getGenericValueText(optionText, Text.translatable(value.getTranslationKey())),
         new SimpleOption.CategoricalSliderCallbacks<>(List.of(GraphicsMode.values()), GraphicsMode.CODEC),
         GraphicsMode.CODEC,
         GraphicsMode.FANCY,
@@ -163,7 +163,7 @@ public class GameOptions {
             Codec.withAlternative(CloudRenderMode.CODEC, Codec.BOOL, value -> value ? CloudRenderMode.FANCY : CloudRenderMode.OFF)
         ),
         CloudRenderMode.FANCY,
-        cloudRenderMode -> this.onChangeOption()
+        value -> this.onChangeGraphicsOption()
     );
     private final SimpleOption<Integer> cloudRenderDistance = new SimpleOption<>(
         "options.renderCloudsDistance",
@@ -171,46 +171,58 @@ public class GameOptions {
         (optionText, value) -> getGenericValueText(optionText, Text.translatable("options.chunks", value)),
         new SimpleOption.ValidatingIntSliderCallbacks(2, 128, true),
         128,
-        integer -> {
+        value -> {
             MinecraftClient.getInstance().worldRenderer.getCloudRenderer().scheduleTerrainUpdate();
-            this.onChangeOption();
+            this.onChangeGraphicsOption();
         }
     );
     private static final Text WEATHER_RADIUS_TOOLTIP = Text.translatable("options.weatherRadius.tooltip");
     private final SimpleOption<Integer> weatherRadius = new SimpleOption<>(
         "options.weatherRadius",
         SimpleOption.constantTooltip(WEATHER_RADIUS_TOOLTIP),
-        (text, integer) -> getGenericValueText(text, Text.translatable("options.blocks", integer)),
+        (optionText, value) -> getGenericValueText(optionText, Text.translatable("options.blocks", value)),
         new SimpleOption.ValidatingIntSliderCallbacks(3, 10, true),
         10,
-        integer -> this.onChangeOption()
+        value -> this.onChangeGraphicsOption()
     );
     private static final Text CUTOUT_LEAVES_TOOLTIP = Text.translatable("options.cutoutLeaves.tooltip");
     private final SimpleOption<Boolean> cutoutLeaves = SimpleOption.ofBoolean(
         "options.cutoutLeaves", SimpleOption.constantTooltip(CUTOUT_LEAVES_TOOLTIP), true, boolean_ -> {
             MinecraftClient.getInstance().worldRenderer.reload();
-            this.onChangeOption();
+            this.onChangeGraphicsOption();
         }
     );
     private static final Text VIGNETTE_TOOLTIP = Text.translatable("options.vignette.tooltip");
     private final SimpleOption<Boolean> vignette = SimpleOption.ofBoolean("options.vignette", SimpleOption.constantTooltip(VIGNETTE_TOOLTIP), true);
     private static final Text IMPROVED_TRANSPARENCY_TOOLTIP = Text.translatable("options.improvedTransparency.tooltip");
     private final SimpleOption<Boolean> improvedTransparency = SimpleOption.ofBoolean(
-        "options.improvedTransparency", SimpleOption.constantTooltip(IMPROVED_TRANSPARENCY_TOOLTIP), false, boolean_ -> {
+        "options.improvedTransparency", SimpleOption.constantTooltip(IMPROVED_TRANSPARENCY_TOOLTIP), false, value -> {
             MinecraftClient minecraftClient = MinecraftClient.getInstance();
             VideoWarningManager videoWarningManager = minecraftClient.getVideoWarningManager();
-            if (boolean_ && videoWarningManager.canWarn()) {
+            if (value && videoWarningManager.canWarn()) {
                 videoWarningManager.scheduleWarning();
             } else {
                 minecraftClient.worldRenderer.reload();
-                this.onChangeOption();
+                this.onChangeGraphicsOption();
             }
         }
     );
-    private final SimpleOption<Boolean> ao = SimpleOption.ofBoolean("options.ao", true, boolean_ -> {
+    private final SimpleOption<Boolean> ao = SimpleOption.ofBoolean("options.ao", true, value -> {
         MinecraftClient.getInstance().worldRenderer.reload();
-        this.onChangeOption();
+        this.onChangeGraphicsOption();
     });
+    private static final Text CHUNK_FADE_TOOLTIP = Text.translatable("options.chunkFade.tooltip");
+    private final SimpleOption<Double> chunkFade = new SimpleOption<>(
+        "options.chunkFade",
+        SimpleOption.constantTooltip(CHUNK_FADE_TOOLTIP),
+        (optionText, value) -> value <= 0.0
+            ? Text.translatable("options.chunkFade.none")
+            : Text.translatable("options.chunkFade.seconds", String.format(Locale.ROOT, "%.2f", value)),
+        new SimpleOption.ValidatingIntSliderCallbacks(0, 40).withModifier(ticks -> ticks / 20.0, seconds -> (int)(seconds * 20.0), true),
+        Codec.doubleRange(0.0, 2.0),
+        0.75,
+        value -> {}
+    );
     private static final Text NONE_CHUNK_BUILDER_MODE_TOOLTIP = Text.translatable("options.prioritizeChunkUpdates.none.tooltip");
     private static final Text BY_PLAYER_CHUNK_BUILDER_MODE_TOOLTIP = Text.translatable("options.prioritizeChunkUpdates.byPlayer.tooltip");
     private static final Text NEARBY_CHUNK_BUILDER_MODE_TOOLTIP = Text.translatable("options.prioritizeChunkUpdates.nearby.tooltip");
@@ -228,7 +240,7 @@ public class GameOptions {
             Arrays.asList(ChunkBuilderMode.values()), Codec.INT.xmap(ChunkBuilderMode::get, ChunkBuilderMode::getId)
         ),
         ChunkBuilderMode.NONE,
-        chunkBuilderMode -> this.onChangeOption()
+        value -> this.onChangeGraphicsOption()
     );
     public List<String> resourcePacks = Lists.newArrayList();
     public List<String> incompatibleResourcePacks = Lists.newArrayList();
@@ -264,7 +276,7 @@ public class GameOptions {
         GameOptions::getGenericValueOrOffText,
         new SimpleOption.ValidatingIntSliderCallbacks(0, 10),
         5,
-        integer -> this.onChangeOption()
+        value -> this.onChangeGraphicsOption()
     );
     private final SimpleOption<Double> textBackgroundOpacity = new SimpleOption<>(
         "options.accessibility.text_background_opacity",
@@ -309,8 +321,7 @@ public class GameOptions {
         ),
         true
     );
-    @Nullable
-    public String fullscreenResolution;
+    public @Nullable String fullscreenResolution;
     public boolean hideServerAddress;
     public boolean advancedItemTooltips;
     public boolean pauseOnLostFocus = true;
@@ -385,9 +396,23 @@ public class GameOptions {
         (optionText, value) -> value == 0 ? ScreenTexts.composeToggleText(optionText, false) : getGenericValueText(optionText, value),
         new SimpleOption.ValidatingIntSliderCallbacks(0, 4),
         4,
-        integer -> this.onChangeOption()
+        value -> this.onChangeGraphicsOption()
     );
-    public boolean useNativeTransport = true;
+    private static final Text MAX_ANISOTROPY_TOOLTIP = Text.translatable("options.maxAnisotropy.tooltip");
+    private final SimpleOption<Integer> maxAnisotropy = new SimpleOption<>(
+        "options.maxAnisotropy",
+        SimpleOption.constantTooltip(MAX_ANISOTROPY_TOOLTIP),
+        (optionText, value) -> value == 0
+            ? ScreenTexts.composeToggleText(optionText, false)
+            : getGenericValueText(optionText, Text.translatable("options.multiplier", Integer.toString(1 << value))),
+        new SimpleOption.ValidatingIntSliderCallbacks(0, 3),
+        2,
+        value -> {
+            this.onChangeGraphicsOption();
+            MinecraftClient.getInstance().worldRenderer.refreshTerrainSampler();
+        }
+    );
+    private boolean useNativeTransport = true;
     private final SimpleOption<AttackIndicator> attackIndicator = new SimpleOption<>(
         "options.attackIndicator",
         SimpleOption.emptyTooltip(),
@@ -401,9 +426,9 @@ public class GameOptions {
     private final SimpleOption<Integer> biomeBlendRadius = new SimpleOption<>("options.biomeBlendRadius", SimpleOption.emptyTooltip(), (optionText, value) -> {
         int i = value * 2 + 1;
         return getGenericValueText(optionText, Text.translatable("options.biomeBlendRadius." + i));
-    }, new SimpleOption.ValidatingIntSliderCallbacks(0, 7, false), 2, integer -> {
+    }, new SimpleOption.ValidatingIntSliderCallbacks(0, 7, false), 2, value -> {
         MinecraftClient.getInstance().worldRenderer.reload();
-        this.onChangeOption();
+        this.onChangeGraphicsOption();
     });
     private final SimpleOption<Double> mouseWheelSensitivity = new SimpleOption<>(
         "options.mouseWheelSensitivity",
@@ -447,7 +472,7 @@ public class GameOptions {
         }
     });
     private final SimpleOption<Boolean> entityShadows = SimpleOption.ofBoolean(
-        "options.entityShadows", SimpleOption.emptyTooltip(), true, boolean_ -> this.onChangeOption()
+        "options.entityShadows", SimpleOption.emptyTooltip(), true, value -> this.onChangeGraphicsOption()
     );
     private final SimpleOption<Boolean> forceUnicodeFont = SimpleOption.ofBoolean("options.forceUnicodeFont", false, value -> onFontOptionsChanged());
     private final SimpleOption<Boolean> japaneseGlyphVariants = SimpleOption.ofBoolean(
@@ -528,7 +553,7 @@ public class GameOptions {
             : getGenericValueText(optionText, Text.translatable("options.value", value)),
         new SimpleOption.ValidatingIntSliderCallbacks(0, 10),
         7,
-        integer -> {}
+        value -> {}
     );
     public boolean skipMultiplayerWarning;
     private static final Text HIDE_MATCHED_NAMES_TOOLTIP = Text.translatable("options.hideMatchedNames.tooltip");
@@ -921,7 +946,7 @@ public class GameOptions {
         SimpleOption.enumValueText(),
         new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(ParticlesMode.values()), Codec.INT.xmap(ParticlesMode::byId, ParticlesMode::getId)),
         ParticlesMode.ALL,
-        particlesMode -> this.onChangeOption()
+        value -> this.onChangeGraphicsOption()
     );
     private final SimpleOption<NarratorMode> narrator = new SimpleOption<>(
         "options.narrator",
@@ -1055,6 +1080,10 @@ public class GameOptions {
         return this.ao;
     }
 
+    public SimpleOption<Double> getChunkFade() {
+        return this.chunkFade;
+    }
+
     public SimpleOption<ChunkBuilderMode> getChunkBuilderMode() {
         return this.chunkBuilderMode;
     }
@@ -1150,6 +1179,14 @@ public class GameOptions {
 
     public SimpleOption<Integer> getMipmapLevels() {
         return this.mipmapLevels;
+    }
+
+    public SimpleOption<Integer> getMaxAnisotropy() {
+        return this.maxAnisotropy;
+    }
+
+    public int getEffectiveAnisotropy() {
+        return Math.min(1 << this.maxAnisotropy.getValue(), RenderSystem.getDevice().getMaxSupportedAnisotropy());
     }
 
     public SimpleOption<AttackIndicator> getAttackIndicator() {
@@ -1347,7 +1384,7 @@ public class GameOptions {
         return this.chatDrafts;
     }
 
-    private void onChangeOption() {
+    private void onChangeGraphicsOption() {
         if (!this.applyingGraphicsMode) {
             this.preset.setValue(GraphicsMode.CUSTOM);
             if (this.client.currentScreen instanceof GameOptionsScreen gameOptionsScreen) {
@@ -1433,7 +1470,7 @@ public class GameOptions {
             12,
             integer -> {
                 MinecraftClient.getInstance().worldRenderer.scheduleTerrainUpdate();
-                this.onChangeOption();
+                this.onChangeGraphicsOption();
             }
         );
         this.simulationDistance = new SimpleOption<>(
@@ -1442,7 +1479,7 @@ public class GameOptions {
             (optionText, value) -> getGenericValueText(optionText, Text.translatable("options.chunks", value)),
             new SimpleOption.ValidatingIntSliderCallbacks(SharedConstants.ALLOW_LOW_SIM_DISTANCE ? 2 : 5, bl ? 32 : 16, false),
             12,
-            integer -> this.onChangeOption()
+            integer -> this.onChangeGraphicsOption()
         );
         this.syncChunkWrites = Util.getOperatingSystem() == Util.OperatingSystem.WINDOWS;
         this.load();
@@ -1465,6 +1502,7 @@ public class GameOptions {
     private void acceptProfiledOptions(GameOptions.OptionVisitor visitor) {
         visitor.accept("ao", this.ao);
         visitor.accept("biomeBlendRadius", this.biomeBlendRadius);
+        visitor.accept("chunkSectionFadeInTime", this.chunkFade);
         visitor.accept("cutoutLeaves", this.cutoutLeaves);
         visitor.accept("enableVsync", this.enableVsync);
         visitor.accept("entityDistanceScaling", this.entityDistanceScaling);
@@ -1481,6 +1519,7 @@ public class GameOptions {
         visitor.accept("fullscreen", this.fullscreen);
         visitor.accept("gamma", this.gamma);
         visitor.accept("guiScale", this.guiScale);
+        visitor.accept("maxAnisotropyBit", this.maxAnisotropy);
         visitor.accept("maxFps", this.maxFps);
         visitor.accept("improvedTransparency", this.improvedTransparency);
         visitor.accept("inactivityFpsLimit", this.inactivityFpsLimit);
@@ -1601,7 +1640,7 @@ public class GameOptions {
 
             NbtCompound nbtCompound = new NbtCompound();
 
-            try (BufferedReader bufferedReader = Files.newReader(this.optionsFile, Charsets.UTF_8)) {
+            try (BufferedReader bufferedReader = Files.newReader(this.optionsFile, StandardCharsets.UTF_8)) {
                 bufferedReader.lines().forEach(line -> {
                     try {
                         Iterator<String> iterator = COLON_SPLITTER.split(line).iterator();
@@ -1615,8 +1654,7 @@ public class GameOptions {
             final NbtCompound nbtCompound2 = this.update(nbtCompound);
             this.accept(
                 new GameOptions.Visitor() {
-                    @Nullable
-                    private String find(String key) {
+                    private @Nullable String find(String key) {
                         NbtElement nbtElement = nbtCompound2.get(key);
                         if (nbtElement == null) {
                             return null;
@@ -1788,8 +1826,7 @@ public class GameOptions {
         this.sendClientSettings();
     }
 
-    @Nullable
-    private String getFullscreenResolution() {
+    private @Nullable String getFullscreenResolution() {
         Window window = this.client.getWindow();
         if (window == null) {
             return this.fullscreenResolution;

@@ -33,7 +33,7 @@ public interface EnvironmentAttributeModifier<Subject, Argument> {
         EnvironmentAttributeModifier.Type.MAXIMUM,
         FloatModifier.MAXIMUM
     );
-    Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Integer, ?>> COLOR_MODIFIERS = Map.of(
+    Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Integer, ?>> RGB = Map.of(
         EnvironmentAttributeModifier.Type.ALPHA_BLEND,
         ColorModifier.ALPHA_BLEND,
         EnvironmentAttributeModifier.Type.ADD,
@@ -41,7 +41,17 @@ public interface EnvironmentAttributeModifier<Subject, Argument> {
         EnvironmentAttributeModifier.Type.SUBTRACT,
         ColorModifier.SUBTRACT,
         EnvironmentAttributeModifier.Type.MULTIPLY,
-        ColorModifier.MULTIPLY
+        ColorModifier.MULTIPLY_RGB
+    );
+    Map<EnvironmentAttributeModifier.Type, EnvironmentAttributeModifier<Integer, ?>> ARGB = Map.of(
+        EnvironmentAttributeModifier.Type.ALPHA_BLEND,
+        ColorModifier.ALPHA_BLEND,
+        EnvironmentAttributeModifier.Type.ADD,
+        ColorModifier.ADD,
+        EnvironmentAttributeModifier.Type.SUBTRACT,
+        ColorModifier.SUBTRACT,
+        EnvironmentAttributeModifier.Type.MULTIPLY,
+        ColorModifier.MULTIPLY_ARGB
     );
 
     static <Value> EnvironmentAttributeModifier<Value, Value> override() {

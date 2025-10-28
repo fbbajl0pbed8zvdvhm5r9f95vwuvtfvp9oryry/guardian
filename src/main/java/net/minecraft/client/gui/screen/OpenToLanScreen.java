@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -15,6 +14,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.NetworkUtils;
 import net.minecraft.world.GameMode;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OpenToLanScreen extends Screen {
@@ -30,8 +30,7 @@ public class OpenToLanScreen extends Screen {
     private GameMode gameMode = GameMode.SURVIVAL;
     private boolean allowCommands;
     private int port = NetworkUtils.findLocalPort();
-    @Nullable
-    private TextFieldWidget portField;
+    private @Nullable TextFieldWidget portField;
 
     public OpenToLanScreen(Screen screen) {
         super(Text.translatable("lanServer.title"));
@@ -92,8 +91,7 @@ public class OpenToLanScreen extends Screen {
         this.client.setScreen(this.parent);
     }
 
-    @Nullable
-    private Text updatePort(String portText) {
+    private @Nullable Text updatePort(String portText) {
         if (portText.isBlank()) {
             this.port = NetworkUtils.findLocalPort();
             return null;

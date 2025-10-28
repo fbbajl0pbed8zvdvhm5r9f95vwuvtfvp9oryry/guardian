@@ -1,7 +1,6 @@
 package net.minecraft.entity.decoration;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
@@ -14,9 +13,10 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class BlockAttachedEntity extends Entity {
@@ -78,7 +78,7 @@ public abstract class BlockAttachedEntity extends Entity {
             return false;
         }
 
-        if (!world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && source.getAttacker() instanceof MobEntity) {
+        if (!world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING) && source.getAttacker() instanceof MobEntity) {
             return false;
         }
 

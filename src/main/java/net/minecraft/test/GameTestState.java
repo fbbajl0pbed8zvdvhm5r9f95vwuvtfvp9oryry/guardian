@@ -12,7 +12,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.entity.Entity;
@@ -27,11 +26,11 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3i;
+import org.jspecify.annotations.Nullable;
 
 public class GameTestState {
     private final RegistryEntry.Reference<TestInstance> instanceEntry;
-    @Nullable
-    private BlockPos testBlockPos;
+    private @Nullable BlockPos testBlockPos;
     private final ServerWorld world;
     private final Collection<TestListener> listeners = Lists.newArrayList();
     private final int tickLimit;
@@ -45,10 +44,8 @@ public class GameTestState {
     private final Stopwatch stopwatch = Stopwatch.createUnstarted();
     private boolean completed;
     private final BlockRotation rotation;
-    @Nullable
-    private TestException exception;
-    @Nullable
-    private TestInstanceBlockEntity blockEntity;
+    private @Nullable TestException exception;
+    private @Nullable TestInstanceBlockEntity blockEntity;
 
     public GameTestState(RegistryEntry.Reference<TestInstance> instanceEntry, BlockRotation rotation, ServerWorld world, TestAttemptConfig testAttemptConfig) {
         this.instanceEntry = instanceEntry;
@@ -177,8 +174,7 @@ public class GameTestState {
         return this.instanceEntry.registryKey().getValue();
     }
 
-    @Nullable
-    public BlockPos getPos() {
+    public @Nullable BlockPos getPos() {
         return this.testBlockPos;
     }
 
@@ -259,8 +255,7 @@ public class GameTestState {
         this.exception = exception;
     }
 
-    @Nullable
-    public TestException getThrowable() {
+    public @Nullable TestException getThrowable() {
         return this.exception;
     }
 
@@ -273,8 +268,7 @@ public class GameTestState {
         this.listeners.add(listener);
     }
 
-    @Nullable
-    public GameTestState init() {
+    public @Nullable GameTestState init() {
         TestInstanceBlockEntity testInstanceBlockEntity = this.placeTestInstance(Objects.requireNonNull(this.testBlockPos), this.rotation, this.world);
         if (testInstanceBlockEntity != null) {
             this.blockEntity = testInstanceBlockEntity;
@@ -285,8 +279,7 @@ public class GameTestState {
         }
     }
 
-    @Nullable
-    private TestInstanceBlockEntity placeTestInstance(BlockPos pos, BlockRotation rotation, ServerWorld world) {
+    private @Nullable TestInstanceBlockEntity placeTestInstance(BlockPos pos, BlockRotation rotation, ServerWorld world) {
         world.setBlockState(pos, Blocks.TEST_INSTANCE_BLOCK.getDefaultState());
         if (world.getBlockEntity(pos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
             RegistryKey<TestInstance> registryKey = this.getInstanceEntry().registryKey();

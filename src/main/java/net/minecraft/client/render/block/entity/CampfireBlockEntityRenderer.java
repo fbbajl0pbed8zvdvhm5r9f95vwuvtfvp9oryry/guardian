@@ -2,7 +2,6 @@ package net.minecraft.client.render.block.entity;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.CampfireBlock;
@@ -19,6 +18,7 @@ import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CampfireBlockEntityRenderer implements BlockEntityRenderer<CampfireBlockEntity, CampfireBlockEntityRenderState> {
@@ -38,7 +38,7 @@ public class CampfireBlockEntityRenderer implements BlockEntityRenderer<Campfire
         CampfireBlockEntityRenderState campfireBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(campfireBlockEntity, campfireBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         campfireBlockEntityRenderState.facing = campfireBlockEntity.getCachedState().get(CampfireBlock.FACING);

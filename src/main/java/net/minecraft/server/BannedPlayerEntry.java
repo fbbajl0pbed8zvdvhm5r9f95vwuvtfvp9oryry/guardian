@@ -2,8 +2,8 @@ package net.minecraft.server;
 
 import com.google.gson.JsonObject;
 import java.util.Date;
-import javax.annotation.Nullable;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 public class BannedPlayerEntry extends BanEntry<PlayerConfigEntry> {
     private static final Text field_61165 = Text.translatable("commands.banlist.entry.unknown");

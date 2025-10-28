@@ -11,8 +11,8 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
 
 public class FireballEntity extends AbstractFireballEntity {
     private static final byte DEFAULT_EXPLOSION_POWER = 1;
@@ -31,7 +31,7 @@ public class FireballEntity extends AbstractFireballEntity {
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            boolean bl = serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
+            boolean bl = serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING);
             this.getEntityWorld().createExplosion(this, this.getX(), this.getY(), this.getZ(), this.explosionPower, bl, World.ExplosionSourceType.MOB);
             this.discard();
         }

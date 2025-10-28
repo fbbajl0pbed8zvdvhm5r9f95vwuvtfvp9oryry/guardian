@@ -12,7 +12,6 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -37,6 +36,7 @@ import net.minecraft.util.thread.NameableExecutor;
 import net.minecraft.util.thread.SimpleConsecutiveExecutor;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChunkBuilder {
@@ -178,19 +178,23 @@ public class ChunkBuilder {
         public static final int CHUNK_SIZE = 16;
         public final int index;
         public final AtomicReference<AbstractChunkRenderData> currentRenderData = new AtomicReference<>(ChunkRenderData.HIDDEN);
-        @Nullable
-        private ChunkBuilder.BuiltChunk.RebuildTask rebuildTask;
-        @Nullable
-        private ChunkBuilder.BuiltChunk.SortTask sortTask;
+        private ChunkBuilder.BuiltChunk.@Nullable RebuildTask rebuildTask;
+        private ChunkBuilder.BuiltChunk.@Nullable SortTask sortTask;
         private Box boundingBox;
         private boolean needsRebuild = true;
         volatile long sectionPos = ChunkSectionPos.asLong(-1, -1, -1);
         final BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
         private boolean needsImportantRebuild;
+        private long field_64231;
 
         public BuiltChunk(final int index, final long sectionPos) {
             this.index = index;
             this.setSectionPos(sectionPos);
+        }
+
+        public float method_76298(long l, long m) {
+            long n = l - this.field_64231;
+            return n >= m ? 1.0F : (float)n / (float)m;
         }
 
         private boolean isChunkNonEmpty(long sectionPos) {
@@ -222,6 +226,10 @@ public class ChunkBuilder {
                     try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Layer")) {
                         renderData.upload(layer, buffer, this.sectionPos);
                         buffer.close();
+                    }
+
+                    if (this.field_64231 == 0L) {
+                        this.field_64231 = System.currentTimeMillis();
                     }
                 }), ChunkBuilder.this.uploadExecutor);
             }
@@ -259,6 +267,7 @@ public class ChunkBuilder {
             this.cancel();
             this.currentRenderData.getAndSet(ChunkRenderData.HIDDEN).close();
             this.needsRebuild = true;
+            this.field_64231 = 0L;
         }
 
         public BlockPos getOrigin() {

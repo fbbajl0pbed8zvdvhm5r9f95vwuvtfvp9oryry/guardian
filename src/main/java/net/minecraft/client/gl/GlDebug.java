@@ -9,10 +9,10 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.Untracker;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.ARBDebugOutput;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
@@ -28,8 +28,7 @@ public class GlDebug {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEBUG_MESSAGE_QUEUE_SIZE = 10;
     private final Queue<GlDebug.DebugMessage> debugMessages = EvictingQueue.create(10);
-    @Nullable
-    private volatile GlDebug.DebugMessage lastDebugMessage;
+    private volatile GlDebug.@Nullable DebugMessage lastDebugMessage;
     private static final List<Integer> KHR_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192, 33387);
     private static final List<Integer> ARB_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192);
 
@@ -121,8 +120,7 @@ public class GlDebug {
         }
     }
 
-    @Nullable
-    public static GlDebug enableDebug(int verbosity, boolean sync, Set<String> usedGlCaps) {
+    public static @Nullable GlDebug enableDebug(int verbosity, boolean sync, Set<String> usedGlCaps) {
         if (verbosity <= 0) {
             return null;
         }

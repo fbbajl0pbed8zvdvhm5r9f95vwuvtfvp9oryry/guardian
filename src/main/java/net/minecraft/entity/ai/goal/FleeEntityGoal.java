@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.entity.ai.TargetPredicate;
@@ -11,24 +10,23 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class FleeEntityGoal<T extends LivingEntity> extends Goal {
     protected final PathAwareEntity mob;
     private final double slowSpeed;
     private final double fastSpeed;
-    @Nullable
-    protected T targetEntity;
+    protected @Nullable T targetEntity;
     protected final float fleeDistance;
-    @Nullable
-    protected Path fleePath;
+    protected @Nullable Path fleePath;
     protected final EntityNavigation fleeingEntityNavigation;
     protected final Class<T> classToFleeFrom;
-    protected final Predicate<LivingEntity> extraInclusionSelector;
-    protected final Predicate<LivingEntity> inclusionSelector;
+    protected final Predicate<? super LivingEntity> extraInclusionSelector;
+    protected final Predicate<? super LivingEntity> inclusionSelector;
     private final TargetPredicate withinRangePredicate;
 
     public FleeEntityGoal(PathAwareEntity mob, Class<T> fleeFromType, float distance, double slowSpeed, double fastSpeed) {
-        this(mob, fleeFromType, entity -> true, distance, slowSpeed, fastSpeed, EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR::test);
+        this(mob, fleeFromType, entity -> true, distance, slowSpeed, fastSpeed, EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR);
     }
 
     public FleeEntityGoal(
@@ -38,7 +36,7 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
         float distance,
         double slowSpeed,
         double fastSpeed,
-        Predicate<LivingEntity> inclusionSelector
+        Predicate<? super LivingEntity> inclusionSelector
     ) {
         this.mob = mob;
         this.classToFleeFrom = fleeFromType;
@@ -60,7 +58,7 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
         float fleeDistance,
         double fleeSlowSpeed,
         double fleeFastSpeed,
-        Predicate<LivingEntity> inclusionSelector
+        Predicate<? super LivingEntity> inclusionSelector
     ) {
         this(fleeingEntity, classToFleeFrom, entity -> true, fleeDistance, fleeSlowSpeed, fleeFastSpeed, inclusionSelector);
     }

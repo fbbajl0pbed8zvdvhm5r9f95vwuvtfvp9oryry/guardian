@@ -24,7 +24,7 @@ public class GoAroundTask {
                         return false;
                     }
 
-                    if (time <= mutableLong.getValue()) {
+                    if (time <= mutableLong.longValue()) {
                         return true;
                     }
 

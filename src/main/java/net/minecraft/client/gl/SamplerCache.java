@@ -20,7 +20,7 @@ public class SamplerCache {
                     for (FilterMode filterMode : FilterMode.values()) {
                         for (FilterMode filterMode2 : FilterMode.values()) {
                             this.samplers[toIndex(addressMode, addressMode2, filterMode, filterMode2)] = gpuDevice.createSampler(
-                                addressMode, addressMode2, filterMode, filterMode2
+                                addressMode, addressMode2, filterMode, filterMode2, 1
                             );
                         }
                     }

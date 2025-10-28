@@ -1,6 +1,5 @@
 package net.minecraft.entity.projectile;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -12,6 +11,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class SpectralArrowEntity extends PersistentProjectileEntity {
     private static final int DEFAULT_DURATION = 200;

@@ -9,9 +9,9 @@ import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import net.minecraft.world.rule.GameRules;
 
 public class EatGrassGoal extends Goal {
     private static final int MAX_TIMER = 40;
@@ -63,7 +63,7 @@ public class EatGrassGoal extends Goal {
         if (this.timer == this.getTickCount(4)) {
             BlockPos blockPos = this.mob.getBlockPos();
             if (EDIBLE_PREDICATE.test(this.world.getBlockState(blockPos))) {
-                if (castToServerWorld(this.world).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                if (castToServerWorld(this.world).getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                     this.world.breakBlock(blockPos, false);
                 }
 
@@ -71,7 +71,7 @@ public class EatGrassGoal extends Goal {
             } else {
                 BlockPos blockPos2 = blockPos.down();
                 if (this.world.getBlockState(blockPos2).isOf(Blocks.GRASS_BLOCK)) {
-                    if (castToServerWorld(this.world).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                    if (castToServerWorld(this.world).getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                         this.world.syncWorldEvent(WorldEvents.BLOCK_BROKEN, blockPos2, Block.getRawIdFromState(Blocks.GRASS_BLOCK.getDefaultState()));
                         this.world.setBlockState(blockPos2, Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
                     }

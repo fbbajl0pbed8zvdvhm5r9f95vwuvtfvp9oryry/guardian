@@ -2,7 +2,6 @@ package net.minecraft.client.render.debug;
 
 import java.time.Duration;
 import java.time.Instant;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -19,6 +18,7 @@ import net.minecraft.world.chunk.light.LightStorage;
 import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.debug.DebugDataStore;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LightDebugRenderer implements DebugRenderer.Renderer {
@@ -29,8 +29,7 @@ public class LightDebugRenderer implements DebugRenderer.Renderer {
     private final MinecraftClient client;
     private final LightType lightType;
     private Instant lastUpdateTime = Instant.now();
-    @Nullable
-    private LightDebugRenderer.Data data;
+    private LightDebugRenderer.@Nullable Data data;
 
     public LightDebugRenderer(MinecraftClient client, LightType lightType) {
         this.client = client;

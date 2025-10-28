@@ -14,7 +14,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -37,6 +36,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -192,15 +192,13 @@ public abstract class ScreenHandler {
     private final IntList trackedPropertyValues = new IntArrayList();
     private TrackedSlot trackedCursorSlot = TrackedSlot.ALWAYS_IN_SYNC;
     private int revision;
-    @Nullable
-    private final ScreenHandlerType<?> type;
+    private final @Nullable ScreenHandlerType<?> type;
     public final int syncId;
     private int quickCraftButton = -1;
     private int quickCraftStage;
     private final Set<Slot> quickCraftSlots = Sets.newHashSet();
     private final List<ScreenHandlerListener> listeners = Lists.newArrayList();
-    @Nullable
-    private ScreenHandlerSyncHandler syncHandler;
+    private @Nullable ScreenHandlerSyncHandler syncHandler;
     private boolean disableSync;
 
     protected ScreenHandler(@Nullable ScreenHandlerType<?> type, int syncId) {

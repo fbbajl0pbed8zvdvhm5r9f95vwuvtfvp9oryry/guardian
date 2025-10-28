@@ -9,7 +9,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.item.Item;
@@ -27,6 +26,7 @@ import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.EnchantmentTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 public class ItemEnchantmentsComponent implements TooltipAppender {
     public static final ItemEnchantmentsComponent DEFAULT = new ItemEnchantmentsComponent(new Object2IntOpenHashMap<>());
@@ -79,7 +79,7 @@ public class ItemEnchantmentsComponent implements TooltipAppender {
     }
 
     private static <T> RegistryEntryList<T> getTooltipOrderList(
-        @Nullable RegistryWrapper.WrapperLookup registries, RegistryKey<Registry<T>> registryRef, TagKey<T> tooltipOrderTag
+        RegistryWrapper.@Nullable WrapperLookup registries, RegistryKey<Registry<T>> registryRef, TagKey<T> tooltipOrderTag
     ) {
         if (registries != null) {
             Optional<RegistryEntryList.Named<T>> optional = registries.getOrThrow(registryRef).getOptional(tooltipOrderTag);

@@ -1,10 +1,10 @@
 package net.minecraft.client.render;
 
 import com.mojang.blaze3d.vertex.VertexFormat;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.BufferAllocator;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Holding a single instance of {@link BufferBuilder}.
@@ -16,8 +16,7 @@ import net.minecraft.client.util.BufferAllocator;
 public class Tessellator {
     private static final int MAX_BUFFER_SIZE = 786432;
     private final BufferAllocator allocator;
-    @Nullable
-    private static Tessellator INSTANCE;
+    private static @Nullable Tessellator INSTANCE;
 
     public static void initialize() {
         if (INSTANCE != null) {

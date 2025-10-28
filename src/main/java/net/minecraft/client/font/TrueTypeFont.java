@@ -7,10 +7,10 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.freetype.FT_Bitmap;
@@ -21,10 +21,8 @@ import org.lwjgl.util.freetype.FreeType;
 
 @Environment(EnvType.CLIENT)
 public class TrueTypeFont implements Font {
-    @Nullable
-    private ByteBuffer buffer;
-    @Nullable
-    private FT_Face face;
+    private @Nullable ByteBuffer buffer;
+    private @Nullable FT_Face face;
     final float oversample;
     private final GlyphContainer<TrueTypeFont.LazyGlyph> container = new GlyphContainer<>(TrueTypeFont.LazyGlyph[]::new, TrueTypeFont.LazyGlyph[][]::new);
 
@@ -60,9 +58,8 @@ public class TrueTypeFont implements Font {
         }
     }
 
-    @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public @Nullable Glyph getGlyph(int codePoint) {
         TrueTypeFont.LazyGlyph lazyGlyph = this.container.get(codePoint);
         return lazyGlyph != null ? this.getOrLoadGlyph(codePoint, lazyGlyph) : null;
     }
@@ -133,8 +130,7 @@ public class TrueTypeFont implements Font {
     @Environment(EnvType.CLIENT)
     static class LazyGlyph {
         final int index;
-        @Nullable
-        volatile Glyph glyph;
+        volatile @Nullable Glyph glyph;
 
         LazyGlyph(int index) {
             this.index = index;

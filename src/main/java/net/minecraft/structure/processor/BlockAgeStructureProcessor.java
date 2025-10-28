@@ -2,7 +2,6 @@ package net.minecraft.structure.processor;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -16,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class BlockAgeStructureProcessor extends StructureProcessor {
     public static final MapCodec<BlockAgeStructureProcessor> CODEC = Codec.FLOAT
@@ -31,9 +31,8 @@ public class BlockAgeStructureProcessor extends StructureProcessor {
         this.mossiness = mossiness;
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo process(
+    public StructureTemplate.@Nullable StructureBlockInfo process(
         WorldView world,
         BlockPos pos,
         BlockPos pivot,
@@ -60,8 +59,7 @@ public class BlockAgeStructureProcessor extends StructureProcessor {
         return blockState2 != null ? new StructureTemplate.StructureBlockInfo(blockPos, blockState2, currentBlockInfo.nbt()) : currentBlockInfo;
     }
 
-    @Nullable
-    private BlockState processBlocks(Random random) {
+    private @Nullable BlockState processBlocks(Random random) {
         if (random.nextFloat() >= 0.5F) {
             return null;
         }
@@ -73,8 +71,7 @@ public class BlockAgeStructureProcessor extends StructureProcessor {
         return this.process(random, blockStates, blockStates2);
     }
 
-    @Nullable
-    private BlockState processStairs(BlockState blockState, Random random) {
+    private @Nullable BlockState processStairs(BlockState blockState, Random random) {
         if (random.nextFloat() >= 0.5F) {
             return null;
         }
@@ -85,18 +82,15 @@ public class BlockAgeStructureProcessor extends StructureProcessor {
         return this.process(random, AGEABLE_SLABS, blockStates);
     }
 
-    @Nullable
-    private BlockState processSlabs(BlockState blockState, Random random) {
+    private @Nullable BlockState processSlabs(BlockState blockState, Random random) {
         return random.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_SLAB.getStateWithProperties(blockState) : null;
     }
 
-    @Nullable
-    private BlockState processWalls(BlockState blockState, Random random) {
+    private @Nullable BlockState processWalls(BlockState blockState, Random random) {
         return random.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_WALL.getStateWithProperties(blockState) : null;
     }
 
-    @Nullable
-    private BlockState processObsidian(Random random) {
+    private @Nullable BlockState processObsidian(Random random) {
         return random.nextFloat() < 0.15F ? Blocks.CRYING_OBSIDIAN.getDefaultState() : null;
     }
 

@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class LoggerPrintStream extends PrintStream {
@@ -22,7 +22,7 @@ public class LoggerPrintStream extends PrintStream {
     }
 
     @Override
-    public void println(Object object) {
+    public void println(@Nullable Object object) {
         this.log(String.valueOf(object));
     }
 

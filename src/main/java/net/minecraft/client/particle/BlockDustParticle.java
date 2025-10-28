@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -11,6 +10,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockDustParticle extends BillboardParticle {
@@ -74,8 +74,7 @@ public class BlockDustParticle extends BillboardParticle {
         return i == 0 && this.world.isChunkLoaded(this.blockPos) ? WorldRenderer.getLightmapCoordinates(this.world, this.blockPos) : i;
     }
 
-    @Nullable
-    static BlockDustParticle create(
+    static @Nullable BlockDustParticle create(
         BlockStateParticleEffect parameters, ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ
     ) {
         BlockState blockState = parameters.getBlockState();
@@ -86,8 +85,7 @@ public class BlockDustParticle extends BillboardParticle {
 
     @Environment(EnvType.CLIENT)
     public static class CrumbleFactory implements ParticleFactory<BlockStateParticleEffect> {
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockStateParticleEffect blockStateParticleEffect,
             ClientWorld clientWorld,
             double d,
@@ -110,8 +108,7 @@ public class BlockDustParticle extends BillboardParticle {
 
     @Environment(EnvType.CLIENT)
     public static class DustPillarFactory implements ParticleFactory<BlockStateParticleEffect> {
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockStateParticleEffect blockStateParticleEffect,
             ClientWorld clientWorld,
             double d,
@@ -134,8 +131,7 @@ public class BlockDustParticle extends BillboardParticle {
 
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<BlockStateParticleEffect> {
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockStateParticleEffect blockStateParticleEffect,
             ClientWorld clientWorld,
             double d,

@@ -10,8 +10,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public final class EnvironmentAttributeMap {
     public static final EnvironmentAttributeMap EMPTY = new EnvironmentAttributeMap(Map.of());
@@ -43,8 +43,7 @@ public final class EnvironmentAttributeMap {
         return new EnvironmentAttributeMap.Builder();
     }
 
-    @Nullable
-    public <Value> EnvironmentAttributeMap.Entry<Value, ?> getEntry(EnvironmentAttribute<Value> key) {
+    public <Value> EnvironmentAttributeMap.@Nullable Entry<Value, ?> getEntry(EnvironmentAttribute<Value> key) {
         return (EnvironmentAttributeMap.Entry<Value, ?>)this.entries.get(key);
     }
 

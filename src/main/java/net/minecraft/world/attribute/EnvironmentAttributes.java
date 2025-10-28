@@ -10,16 +10,43 @@ import net.minecraft.util.Identifier;
 
 public interface EnvironmentAttributes {
     EnvironmentAttribute<Integer> FOG_COLOR_VISUAL = register(
-        "visual/fog_color", EnvironmentAttribute.builder(EnvironmentAttributeTypes.COLOR).defaultValue(0).interpolated().synced()
+        "visual/fog_color", EnvironmentAttribute.builder(EnvironmentAttributeTypes.RGB_COLOR).defaultValue(0).interpolated().synced()
     );
-    EnvironmentAttribute<Boolean> EXTRA_FOG_VISUAL = register(
-        "visual/extra_fog", EnvironmentAttribute.builder(EnvironmentAttributeTypes.BOOLEAN).defaultValue(false).synced()
+    EnvironmentAttribute<Float> FOG_START_DISTANCE_VISUAL = register(
+        "visual/fog_start_distance", EnvironmentAttribute.builder(EnvironmentAttributeTypes.FLOAT).defaultValue(0.0F).interpolated().synced()
+    );
+    EnvironmentAttribute<Float> FOG_END_DISTANCE_VISUAL = register(
+        "visual/fog_end_distance",
+        EnvironmentAttribute.builder(EnvironmentAttributeTypes.FLOAT)
+            .defaultValue(1024.0F)
+            .validator(AttributeValidator.NON_NEGATIVE_FLOAT)
+            .interpolated()
+            .synced()
+    );
+    EnvironmentAttribute<Float> SKY_FOG_END_DISTANCE_VISUAL = register(
+        "visual/sky_fog_end_distance",
+        EnvironmentAttribute.builder(EnvironmentAttributeTypes.FLOAT)
+            .defaultValue(512.0F)
+            .validator(AttributeValidator.NON_NEGATIVE_FLOAT)
+            .interpolated()
+            .synced()
+    );
+    EnvironmentAttribute<Float> CLOUD_FOG_END_DISTANCE_VISUAL = register(
+        "visual/cloud_fog_end_distance",
+        EnvironmentAttribute.builder(EnvironmentAttributeTypes.FLOAT)
+            .defaultValue(2048.0F)
+            .validator(AttributeValidator.NON_NEGATIVE_FLOAT)
+            .interpolated()
+            .synced()
     );
     EnvironmentAttribute<Integer> WATER_FOG_COLOR_VISUAL = register(
-        "visual/water_fog_color", EnvironmentAttribute.builder(EnvironmentAttributeTypes.COLOR).defaultValue(-16448205).interpolated().synced()
+        "visual/water_fog_color", EnvironmentAttribute.builder(EnvironmentAttributeTypes.RGB_COLOR).defaultValue(-16448205).interpolated().synced()
     );
-    EnvironmentAttribute<Float> WATER_FOG_RADIUS_VISUAL = register(
-        "visual/water_fog_radius",
+    EnvironmentAttribute<Float> WATER_FOG_START_DISTANCE_VISUAL = register(
+        "visual/water_fog_start_distance", EnvironmentAttribute.builder(EnvironmentAttributeTypes.FLOAT).defaultValue(-8.0F).interpolated().synced()
+    );
+    EnvironmentAttribute<Float> WATER_FOG_END_DISTANCE_VISUAL = register(
+        "visual/water_fog_end_distance",
         EnvironmentAttribute.builder(EnvironmentAttributeTypes.FLOAT)
             .defaultValue(96.0F)
             .validator(AttributeValidator.NON_NEGATIVE_FLOAT)
@@ -27,11 +54,10 @@ public interface EnvironmentAttributes {
             .synced()
     );
     EnvironmentAttribute<Integer> SKY_COLOR_VISUAL = register(
-        "visual/sky_color", EnvironmentAttribute.builder(EnvironmentAttributeTypes.COLOR).defaultValue(0).interpolated().synced()
+        "visual/sky_color", EnvironmentAttribute.builder(EnvironmentAttributeTypes.RGB_COLOR).defaultValue(0).interpolated().synced()
     );
-    EnvironmentAttribute<Float> CLOUD_OPACITY_VISUAL = register(
-        "visual/cloud_opacity",
-        EnvironmentAttribute.builder(EnvironmentAttributeTypes.FLOAT).defaultValue(0.0F).validator(AttributeValidator.PROBABILITY).interpolated().synced()
+    EnvironmentAttribute<Integer> CLOUD_COLOR_VISUAL = register(
+        "visual/cloud_color", EnvironmentAttribute.builder(EnvironmentAttributeTypes.ARGB_COLOR).defaultValue(0).interpolated().synced()
     );
     EnvironmentAttribute<Float> CLOUD_HEIGHT_VISUAL = register(
         "visual/cloud_height", EnvironmentAttribute.builder(EnvironmentAttributeTypes.FLOAT).defaultValue(192.33F).interpolated().synced()
@@ -75,7 +101,7 @@ public interface EnvironmentAttributes {
         "gameplay/increased_fire_burnout", EnvironmentAttribute.builder(EnvironmentAttributeTypes.BOOLEAN).defaultValue(false)
     );
     EnvironmentAttribute<Boolean> PIGLINS_ZOMBIFY_GAMEPLAY = register(
-        "gameplay/piglins_zombify", EnvironmentAttribute.builder(EnvironmentAttributeTypes.BOOLEAN).defaultValue(true)
+        "gameplay/piglins_zombify", EnvironmentAttribute.builder(EnvironmentAttributeTypes.BOOLEAN).defaultValue(true).synced()
     );
     EnvironmentAttribute<Boolean> SNOW_GOLEM_MELTS_GAMEPLAY = register(
         "gameplay/snow_golem_melts", EnvironmentAttribute.builder(EnvironmentAttributeTypes.BOOLEAN).defaultValue(false)

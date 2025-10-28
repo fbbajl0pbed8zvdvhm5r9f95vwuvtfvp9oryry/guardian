@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.fluid.FluidState;
@@ -10,6 +9,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.CollisionView;
+import org.jspecify.annotations.Nullable;
 
 public class EntityShapeContext implements ShapeContext {
     private final boolean descending;
@@ -17,8 +17,7 @@ public class EntityShapeContext implements ShapeContext {
     private final boolean placement;
     private final ItemStack heldItem;
     private final boolean shouldTreatFluidAsCube;
-    @Nullable
-    private final Entity entity;
+    private final @Nullable Entity entity;
 
     protected EntityShapeContext(
         boolean descending, boolean placement, double minY, ItemStack heldItem, boolean shouldTreatFluidAsCube, @Nullable Entity entity
@@ -75,8 +74,7 @@ public class EntityShapeContext implements ShapeContext {
         return this.minY > pos.getY() + shape.getMax(Direction.Axis.Y) - 1.0E-5F;
     }
 
-    @Nullable
-    public Entity getEntity() {
+    public @Nullable Entity getEntity() {
         return this.entity;
     }
 

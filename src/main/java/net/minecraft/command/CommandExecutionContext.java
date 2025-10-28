@@ -6,11 +6,11 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Deque;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.server.command.AbstractServerCommandSource;
 import net.minecraft.server.function.Procedure;
 import net.minecraft.server.function.Tracer;
 import net.minecraft.util.profiler.Profiler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class CommandExecutionContext<T> implements AutoCloseable {
@@ -19,8 +19,7 @@ public class CommandExecutionContext<T> implements AutoCloseable {
     private final int maxCommandChainLength;
     private final int forkLimit;
     private final Profiler profiler;
-    @Nullable
-    private Tracer tracer;
+    private @Nullable Tracer tracer;
     private int commandsRemaining;
     private boolean queueOverflowed;
     private final Deque<CommandQueueEntry<T>> commandQueue = Queues.newArrayDeque();
@@ -126,8 +125,7 @@ public class CommandExecutionContext<T> implements AutoCloseable {
         this.tracer = tracer;
     }
 
-    @Nullable
-    public Tracer getTracer() {
+    public @Nullable Tracer getTracer() {
         return this.tracer;
     }
 

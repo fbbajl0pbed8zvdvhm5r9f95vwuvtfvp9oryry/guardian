@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
@@ -21,6 +20,7 @@ import net.minecraft.util.math.random.Random;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderState {
@@ -28,8 +28,7 @@ public class ItemRenderState {
     private int layerCount;
     private boolean animated;
     private boolean oversizedInGui;
-    @Nullable
-    private Box cachedModelBoundingBox;
+    private @Nullable Box cachedModelBoundingBox;
     private ItemRenderState.LayerRenderState[] layers = new ItemRenderState.LayerRenderState[]{new ItemRenderState.LayerRenderState()};
 
     public void addLayers(int add) {
@@ -85,8 +84,7 @@ public class ItemRenderState {
         return this.getFirstLayer().useLight;
     }
 
-    @Nullable
-    public Sprite getParticleSprite(Random random) {
+    public @Nullable Sprite getParticleSprite(Random random) {
         return this.layerCount == 0 ? null : this.layers[random.nextInt(this.layerCount)].particle;
     }
 
@@ -147,17 +145,13 @@ public class ItemRenderState {
         public static final Supplier<Vector3f[]> DEFAULT = () -> EMPTY;
         private final List<BakedQuad> quads = new ArrayList<>();
         boolean useLight;
-        @Nullable
-        Sprite particle;
+        @Nullable Sprite particle;
         Transformation transform = Transformation.IDENTITY;
-        @Nullable
-        private RenderLayer renderLayer;
+        private @Nullable RenderLayer renderLayer;
         private ItemRenderState.Glint glint = ItemRenderState.Glint.NONE;
         private int[] tints = new int[0];
-        @Nullable
-        private SpecialModelRenderer<Object> specialModelType;
-        @Nullable
-        private Object data;
+        private @Nullable SpecialModelRenderer<Object> specialModelType;
+        private @Nullable Object data;
         Supplier<Vector3f[]> vertices = DEFAULT;
 
         public void clear() {

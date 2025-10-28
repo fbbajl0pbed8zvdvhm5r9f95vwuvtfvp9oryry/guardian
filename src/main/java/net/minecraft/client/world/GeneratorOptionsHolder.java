@@ -1,6 +1,5 @@
 package net.minecraft.client.world;
 
-import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import net.fabricmc.api.EnvType;
@@ -18,6 +17,7 @@ import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.dimension.DimensionOptionsRegistryHolder;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.level.WorldGenSettings;
+import net.minecraft.world.rule.ServerGameRules;
 
 @Environment(EnvType.CLIENT)
 public record GeneratorOptionsHolder(
@@ -41,7 +41,7 @@ public record GeneratorOptionsHolder(
             combinedDynamicRegistries,
             dataPackContents,
             dataConfiguration,
-            new InitialWorldOptions(WorldCreator.Mode.SURVIVAL, Set.of(), null)
+            new InitialWorldOptions(WorldCreator.Mode.SURVIVAL, ServerGameRules.of(), null)
         );
     }
 

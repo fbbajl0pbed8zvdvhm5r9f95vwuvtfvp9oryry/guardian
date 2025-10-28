@@ -1,7 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractSignBlock;
@@ -31,6 +30,7 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEntity, SignBlockEntityRenderState> {
@@ -84,7 +84,7 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         AbstractSignBlock block,
         WoodType woodType,
         Model.SinglePartModel model,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay,
         OrderedRenderCommandQueue queue
     ) {
         matrices.push();
@@ -100,7 +100,7 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         int lightmapCoords,
         WoodType woodType,
         Model.SinglePartModel model,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay,
         OrderedRenderCommandQueue queue
     ) {
         matrices.push();
@@ -194,7 +194,7 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         SignBlockEntityRenderState signBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(signBlockEntity, signBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         signBlockEntityRenderState.maxTextWidth = signBlockEntity.getMaxTextWidth();

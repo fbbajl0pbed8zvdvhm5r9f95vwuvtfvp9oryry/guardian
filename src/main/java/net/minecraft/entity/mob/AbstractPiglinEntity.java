@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import com.google.common.annotations.VisibleForTesting;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -18,6 +17,7 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractPiglinEntity extends HostileEntity {
     protected static final TrackedData<Boolean> IMMUNE_TO_ZOMBIFICATION = DataTracker.registerData(
@@ -114,9 +114,8 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
 
     public abstract PiglinActivity getActivity();
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.getTargetInBrain();
     }
 

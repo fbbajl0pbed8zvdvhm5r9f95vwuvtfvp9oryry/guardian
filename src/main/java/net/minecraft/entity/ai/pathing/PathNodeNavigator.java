@@ -11,13 +11,13 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.SampleType;
 import net.minecraft.world.chunk.ChunkCache;
+import org.jspecify.annotations.Nullable;
 
 public class PathNodeNavigator {
     private static final float TARGET_DISTANCE_MULTIPLIER = 1.5F;
@@ -40,8 +40,7 @@ public class PathNodeNavigator {
         this.range = range;
     }
 
-    @Nullable
-    public Path findPathToAny(ChunkCache world, MobEntity mob, Set<BlockPos> positions, float followRange, int distance, float rangeMultiplier) {
+    public @Nullable Path findPathToAny(ChunkCache world, MobEntity mob, Set<BlockPos> positions, float followRange, int distance, float rangeMultiplier) {
         this.minHeap.clear();
         this.pathNodeMaker.init(world, mob);
         PathNode pathNode = this.pathNodeMaker.getStart();
@@ -56,8 +55,7 @@ public class PathNodeNavigator {
         return path;
     }
 
-    @Nullable
-    private Path findPathToAny(PathNode startNode, Map<TargetPathNode, BlockPos> positions, float followRange, int distance, float rangeMultiplier) {
+    private @Nullable Path findPathToAny(PathNode startNode, Map<TargetPathNode, BlockPos> positions, float followRange, int distance, float rangeMultiplier) {
         Profiler profiler = Profilers.get();
         profiler.push("find_path");
         profiler.markSampleType(SampleType.PATH_FINDING);

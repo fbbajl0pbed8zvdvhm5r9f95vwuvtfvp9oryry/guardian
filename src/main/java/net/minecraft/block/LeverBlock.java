@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.BlockFace;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -29,6 +28,7 @@ import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
+import org.jspecify.annotations.Nullable;
 
 public class LeverBlock extends WallMountedBlock {
     public static final MapCodec<LeverBlock> CODEC = createCodec(LeverBlock::new);

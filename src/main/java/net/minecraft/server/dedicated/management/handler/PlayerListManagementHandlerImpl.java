@@ -3,12 +3,12 @@ package net.minecraft.server.dedicated.management.handler;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.server.dedicated.management.ManagementLogger;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.server.network.ServerPlayerEntity;
+import org.jspecify.annotations.Nullable;
 
 public class PlayerListManagementHandlerImpl implements PlayerListManagementHandler {
     private final ManagementLogger logger;
@@ -24,9 +24,8 @@ public class PlayerListManagementHandlerImpl implements PlayerListManagementHand
         return this.server.getPlayerManager().getPlayerList();
     }
 
-    @Nullable
     @Override
-    public ServerPlayerEntity getPlayer(UUID uuid) {
+    public @Nullable ServerPlayerEntity getPlayer(UUID uuid) {
         return this.server.getPlayerManager().getPlayer(uuid);
     }
 
@@ -66,9 +65,8 @@ public class PlayerListManagementHandlerImpl implements PlayerListManagementHand
         this.logger.logAction(remote, "Remove player '{}'", player.getStringifiedName());
     }
 
-    @Nullable
     @Override
-    public ServerPlayerEntity getPlayer(String name) {
+    public @Nullable ServerPlayerEntity getPlayer(String name) {
         return this.server.getPlayerManager().getPlayer(name);
     }
 }

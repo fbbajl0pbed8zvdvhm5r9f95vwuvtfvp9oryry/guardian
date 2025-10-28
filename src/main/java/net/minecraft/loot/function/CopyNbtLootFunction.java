@@ -64,14 +64,14 @@ public class CopyNbtLootFunction extends ConditionalLootFunction {
 
         MutableObject<NbtCompound> mutableObject = new MutableObject<>();
         Supplier<NbtElement> supplier = () -> {
-            if (mutableObject.getValue() == null) {
+            if (mutableObject.get() == null) {
                 mutableObject.setValue(stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt());
             }
 
-            return mutableObject.getValue();
+            return mutableObject.get();
         };
         this.operations.forEach(operation -> operation.execute(supplier, nbtElement));
-        NbtCompound nbtCompound = mutableObject.getValue();
+        NbtCompound nbtCompound = mutableObject.get();
         if (nbtCompound != null) {
             NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbtCompound);
         }

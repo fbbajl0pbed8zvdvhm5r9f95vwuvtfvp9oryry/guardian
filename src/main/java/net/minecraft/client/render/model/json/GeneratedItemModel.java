@@ -3,7 +3,6 @@ package net.minecraft.client.render.model.json;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.BakedGeometry;
@@ -21,6 +20,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Direction;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GeneratedItemModel implements UnbakedModel {
@@ -31,6 +31,7 @@ public class GeneratedItemModel implements UnbakedModel {
     private static final ModelTextures.Textures TEXTURES = new ModelTextures.Textures.Builder().addTextureReference("particle", "layer0").build();
     private static final ModelElementFace.UV FACING_SOUTH_UV = new ModelElementFace.UV(0.0F, 0.0F, 16.0F, 16.0F);
     private static final ModelElementFace.UV FACING_NORTH_UV = new ModelElementFace.UV(16.0F, 0.0F, 0.0F, 16.0F);
+    private static final float field_64230 = 0.1F;
 
     @Override
     public ModelTextures.Textures textures() {
@@ -42,9 +43,8 @@ public class GeneratedItemModel implements UnbakedModel {
         return GeneratedItemModel::bakeGeometry;
     }
 
-    @Nullable
     @Override
-    public UnbakedModel.GuiLight guiLight() {
+    public UnbakedModel.@Nullable GuiLight guiLight() {
         return UnbakedModel.GuiLight.ITEM;
     }
 
@@ -85,106 +85,89 @@ public class GeneratedItemModel implements UnbakedModel {
     }
 
     private static List<ModelElement> addSubComponents(SpriteContents spriteContents, String string, int i) {
-        float f = spriteContents.getWidth();
-        float g = spriteContents.getHeight();
+        float f = 16.0F / spriteContents.getWidth();
+        float g = 16.0F / spriteContents.getHeight();
         List<ModelElement> list = new ArrayList<>();
 
-        for (GeneratedItemModel.Frame frame : getFrames(spriteContents)) {
-            float h = 0.0F;
-            float j = 0.0F;
-            float k = 0.0F;
-            float l = 0.0F;
-            float m = 0.0F;
-            float n = 0.0F;
-            float o = 0.0F;
-            float p = 0.0F;
-            float q = 16.0F / f;
-            float r = 16.0F / g;
-            float s = frame.getMin();
-            float t = frame.getMax();
-            float u = frame.getLevel();
-            GeneratedItemModel.Side side = frame.getSide();
-            switch (side) {
-                case UP:
-                    m = s;
-                    h = s;
-                    k = n = t + 1.0F;
-                    o = u;
-                    j = u;
-                    l = u;
-                    p = u + 1.0F;
-                    break;
-                case DOWN:
-                    o = u;
-                    p = u + 1.0F;
-                    m = s;
-                    h = s;
-                    k = n = t + 1.0F;
-                    j = u + 1.0F;
-                    l = u + 1.0F;
-                    break;
-                case LEFT:
-                    m = u;
-                    h = u;
-                    k = u;
-                    n = u + 1.0F;
-                    p = s;
-                    j = s;
-                    l = o = t + 1.0F;
-                    break;
-                case RIGHT:
-                    m = u;
-                    n = u + 1.0F;
-                    h = u + 1.0F;
-                    k = u + 1.0F;
-                    p = s;
-                    j = s;
-                    l = o = t + 1.0F;
+        for (GeneratedItemModel.class_12295 record : getFrames(spriteContents)) {
+            float h = record.x();
+            float j = record.y();
+            GeneratedItemModel.Side side = record.facing();
+            float k = h + 0.1F;
+            float l = h + 1.0F - 0.1F;
+            float m;
+            float n;
+            if (side.isVertical()) {
+                m = j + 0.1F;
+                n = j + 1.0F - 0.1F;
+            } else {
+                m = j + 1.0F - 0.1F;
+                n = j + 0.1F;
             }
 
-            h *= q;
-            k *= q;
-            j *= r;
-            l *= r;
-            j = 16.0F - j;
-            l = 16.0F - l;
-            m *= q;
-            n *= q;
-            o *= r;
-            p *= r;
+            float q = h;
+            float r = j;
+            float s = h;
+            float t = j;
+            switch (side) {
+                case UP:
+                    s++;
+                    break;
+                case DOWN:
+                    s++;
+                    r++;
+                    t++;
+                    break;
+                case LEFT:
+                    t++;
+                    break;
+                case RIGHT:
+                    q++;
+                    s++;
+                    t++;
+            }
+
+            q *= f;
+            s *= f;
+            r *= g;
+            t *= g;
+            r = 16.0F - r;
+            t = 16.0F - t;
             Map<Direction, ModelElementFace> map = Map.of(
-                side.getDirection(), new ModelElementFace(null, i, string, new ModelElementFace.UV(m, o, n, p), AxisRotation.R0)
+                side.getDirection(), new ModelElementFace(null, i, string, new ModelElementFace.UV(k * f, m * f, l * g, n * g), AxisRotation.R0)
             );
             switch (side) {
                 case UP:
-                    list.add(new ModelElement(new Vector3f(h, j, 7.5F), new Vector3f(k, j, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(q, r, 7.5F), new Vector3f(s, r, 8.5F), map));
                     break;
                 case DOWN:
-                    list.add(new ModelElement(new Vector3f(h, l, 7.5F), new Vector3f(k, l, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(q, t, 7.5F), new Vector3f(s, t, 8.5F), map));
                     break;
                 case LEFT:
-                    list.add(new ModelElement(new Vector3f(h, j, 7.5F), new Vector3f(h, l, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(q, r, 7.5F), new Vector3f(q, t, 8.5F), map));
                     break;
                 case RIGHT:
-                    list.add(new ModelElement(new Vector3f(k, j, 7.5F), new Vector3f(k, l, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(s, r, 7.5F), new Vector3f(s, t, 8.5F), map));
             }
         }
 
         return list;
     }
 
-    private static List<GeneratedItemModel.Frame> getFrames(SpriteContents spriteContents) {
+    private static List<GeneratedItemModel.class_12295> getFrames(SpriteContents spriteContents) {
         int i = spriteContents.getWidth();
         int j = spriteContents.getHeight();
-        List<GeneratedItemModel.Frame> list = new ArrayList<>();
+        List<GeneratedItemModel.class_12295> list = new ArrayList<>();
         spriteContents.getDistinctFrameCount().forEach(k -> {
             for (int l = 0; l < j; l++) {
                 for (int m = 0; m < i; m++) {
                     boolean bl = !isPixelTransparent(spriteContents, k, m, l, i, j);
-                    buildCube(GeneratedItemModel.Side.UP, list, spriteContents, k, m, l, i, j, bl);
-                    buildCube(GeneratedItemModel.Side.DOWN, list, spriteContents, k, m, l, i, j, bl);
-                    buildCube(GeneratedItemModel.Side.LEFT, list, spriteContents, k, m, l, i, j, bl);
-                    buildCube(GeneratedItemModel.Side.RIGHT, list, spriteContents, k, m, l, i, j, bl);
+                    if (bl) {
+                        buildCube(GeneratedItemModel.Side.UP, list, spriteContents, k, m, l, i, j);
+                        buildCube(GeneratedItemModel.Side.DOWN, list, spriteContents, k, m, l, i, j);
+                        buildCube(GeneratedItemModel.Side.LEFT, list, spriteContents, k, m, l, i, j);
+                        buildCube(GeneratedItemModel.Side.RIGHT, list, spriteContents, k, m, l, i, j);
+                    }
                 }
             }
         });
@@ -192,33 +175,10 @@ public class GeneratedItemModel implements UnbakedModel {
     }
 
     private static void buildCube(
-        GeneratedItemModel.Side side, List<GeneratedItemModel.Frame> list, SpriteContents spriteContents, int i, int j, int k, int l, int m, boolean bl
+        GeneratedItemModel.Side side, List<GeneratedItemModel.class_12295> list, SpriteContents spriteContents, int i, int j, int k, int l, int m
     ) {
-        boolean bl2 = isPixelTransparent(spriteContents, i, j + side.getOffsetX(), k + side.getOffsetY(), l, m) && bl;
-        if (bl2) {
-            buildCube(list, side, j, k);
-        }
-    }
-
-    private static void buildCube(List<GeneratedItemModel.Frame> list, GeneratedItemModel.Side side, int i, int j) {
-        GeneratedItemModel.Frame frame = null;
-
-        for (GeneratedItemModel.Frame frame2 : list) {
-            if (frame2.getSide() == side) {
-                int k = side.isVertical() ? j : i;
-                if (frame2.getLevel() == k) {
-                    frame = frame2;
-                    break;
-                }
-            }
-        }
-
-        int l = side.isVertical() ? j : i;
-        int m = side.isVertical() ? i : j;
-        if (frame == null) {
-            list.add(new GeneratedItemModel.Frame(side, m, l));
-        } else {
-            frame.expand(m);
+        if (isPixelTransparent(spriteContents, i, j - side.direction.getOffsetX(), k - side.direction.getOffsetY(), l, m)) {
+            list.add(new GeneratedItemModel.class_12295(side, j, k));
         }
     }
 
@@ -227,76 +187,29 @@ public class GeneratedItemModel implements UnbakedModel {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Frame {
-        private final GeneratedItemModel.Side side;
-        private int min;
-        private int max;
-        private final int level;
-
-        public Frame(GeneratedItemModel.Side side, int width, int depth) {
-            this.side = side;
-            this.min = width;
-            this.max = width;
-            this.level = depth;
-        }
-
-        public void expand(int newValue) {
-            if (newValue < this.min) {
-                this.min = newValue;
-            } else if (newValue > this.max) {
-                this.max = newValue;
-            }
-        }
-
-        public GeneratedItemModel.Side getSide() {
-            return this.side;
-        }
-
-        public int getMin() {
-            return this.min;
-        }
-
-        public int getMax() {
-            return this.max;
-        }
-
-        public int getLevel() {
-            return this.level;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     enum Side {
-        UP(Direction.UP, 0, -1),
-        DOWN(Direction.DOWN, 0, 1),
-        LEFT(Direction.EAST, -1, 0),
-        RIGHT(Direction.WEST, 1, 0);
+        UP(Direction.UP),
+        DOWN(Direction.DOWN),
+        LEFT(Direction.EAST),
+        RIGHT(Direction.WEST);
 
-        private final Direction direction;
-        private final int offsetX;
-        private final int offsetY;
+        final Direction direction;
 
-        Side(final Direction direction, final int offsetX, final int offsetY) {
+        Side(final Direction direction) {
             this.direction = direction;
-            this.offsetX = offsetX;
-            this.offsetY = offsetY;
         }
 
         public Direction getDirection() {
             return this.direction;
         }
 
-        public int getOffsetX() {
-            return this.offsetX;
-        }
-
-        public int getOffsetY() {
-            return this.offsetY;
-        }
-
         boolean isVertical() {
             return this == DOWN || this == UP;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record class_12295(GeneratedItemModel.Side facing, int x, int y) {
     }
 }
 

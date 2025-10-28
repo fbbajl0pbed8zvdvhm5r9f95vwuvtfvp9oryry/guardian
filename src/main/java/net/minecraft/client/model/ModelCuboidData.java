@@ -1,18 +1,17 @@
 package net.minecraft.client.model;
 
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.math.Vector2f;
 import net.minecraft.util.math.Direction;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class ModelCuboidData {
-    @Nullable
-    private final String name;
+    private final @Nullable String name;
     private final Vector3fc offset;
     private final Vector3fc dimensions;
     private final Dilation extraSize;

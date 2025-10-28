@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.tooltip;
 
 import java.time.Duration;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -9,11 +8,11 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TooltipState {
-    @Nullable
-    private Tooltip tooltip;
+    private @Nullable Tooltip tooltip;
     private Duration delay = Duration.ZERO;
     private long renderCheckTime;
     private boolean lastShouldRender;
@@ -26,8 +25,7 @@ public class TooltipState {
         this.tooltip = tooltip;
     }
 
-    @Nullable
-    public Tooltip getTooltip() {
+    public @Nullable Tooltip getTooltip() {
         return this.tooltip;
     }
 

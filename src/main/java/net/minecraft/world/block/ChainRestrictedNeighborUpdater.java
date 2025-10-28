@@ -5,13 +5,13 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ChainRestrictedNeighborUpdater implements NeighborUpdater {
@@ -21,8 +21,7 @@ public class ChainRestrictedNeighborUpdater implements NeighborUpdater {
     private final ArrayDeque<ChainRestrictedNeighborUpdater.Entry> queue = new ArrayDeque<>();
     private final List<ChainRestrictedNeighborUpdater.Entry> pending = new ArrayList<>();
     private int depth = 0;
-    @Nullable
-    private Consumer<BlockPos> neighborUpdateCallback;
+    private @Nullable Consumer<BlockPos> neighborUpdateCallback;
 
     public ChainRestrictedNeighborUpdater(World world, int maxChainDepth) {
         this.world = world;
@@ -129,10 +128,8 @@ public class ChainRestrictedNeighborUpdater implements NeighborUpdater {
     static final class SixWayEntry implements ChainRestrictedNeighborUpdater.Entry {
         private final BlockPos pos;
         private final Block sourceBlock;
-        @Nullable
-        private WireOrientation orientation;
-        @Nullable
-        private final Direction except;
+        private @Nullable WireOrientation orientation;
+        private final @Nullable Direction except;
         private int currentDirectionIndex = 0;
 
         SixWayEntry(BlockPos pos, Block sourceBlock, @Nullable WireOrientation orientation, @Nullable Direction except) {

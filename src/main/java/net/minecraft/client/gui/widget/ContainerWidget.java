@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.widget;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Click;
@@ -9,11 +8,11 @@ import net.minecraft.client.gui.ParentElement;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class ContainerWidget extends ScrollableWidget implements ParentElement {
-    @Nullable
-    private Element focusedElement;
+    private @Nullable Element focusedElement;
     private boolean dragging;
 
     public ContainerWidget(int i, int j, int k, int l, Text text) {
@@ -30,9 +29,8 @@ public abstract class ContainerWidget extends ScrollableWidget implements Parent
         this.dragging = dragging;
     }
 
-    @Nullable
     @Override
-    public Element getFocused() {
+    public @Nullable Element getFocused() {
         return this.focusedElement;
     }
 
@@ -49,9 +47,8 @@ public abstract class ContainerWidget extends ScrollableWidget implements Parent
         this.focusedElement = focused;
     }
 
-    @Nullable
     @Override
-    public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+    public @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
         return ParentElement.super.getNavigationPath(navigation);
     }
 

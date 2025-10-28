@@ -2,7 +2,6 @@ package net.minecraft.entity;
 
 import java.util.Objects;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -24,11 +23,12 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class ItemEntity extends Entity implements Ownable {
     private static final TrackedData<ItemStack> STACK = DataTracker.registerData(ItemEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
@@ -49,10 +49,8 @@ public class ItemEntity extends Entity implements Ownable {
     private int itemAge = 0;
     private int pickupDelay = 0;
     private int health = 5;
-    @Nullable
-    private LazyEntityReference<Entity> thrower;
-    @Nullable
-    private UUID owner;
+    private @Nullable LazyEntityReference<Entity> thrower;
+    private @Nullable UUID owner;
     public final float uniqueOffset = this.random.nextFloat() * (float) Math.PI * 2.0F;
 
     public ItemEntity(EntityType<? extends ItemEntity> entityType, World world) {
@@ -76,9 +74,8 @@ public class ItemEntity extends Entity implements Ownable {
         return this.getStack().isIn(ItemTags.DAMPENS_VIBRATIONS);
     }
 
-    @Nullable
     @Override
-    public Entity getOwner() {
+    public @Nullable Entity getOwner() {
         return LazyEntityReference.getEntity(this.thrower, this.getEntityWorld());
     }
 
@@ -276,7 +273,7 @@ public class ItemEntity extends Entity implements Ownable {
             return false;
         }
 
-        if (!world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && source.getAttacker() instanceof MobEntity) {
+        if (!world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING) && source.getAttacker() instanceof MobEntity) {
             return false;
         }
 
@@ -355,9 +352,8 @@ public class ItemEntity extends Entity implements Ownable {
         return false;
     }
 
-    @Nullable
     @Override
-    public Entity teleportTo(TeleportTarget teleportTarget) {
+    public @Nullable Entity teleportTo(TeleportTarget teleportTarget) {
         Entity entity = super.teleportTo(teleportTarget);
         if (!this.getEntityWorld().isClient() && entity instanceof ItemEntity itemEntity) {
             itemEntity.tryMerge();
@@ -482,8 +478,8 @@ public class ItemEntity extends Entity implements Ownable {
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        return mappedIndex == 0 ? StackReference.of(this::getStack, this::setStack) : super.getStackReference(mappedIndex);
+    public @Nullable StackReference getStackReference(int slot) {
+        return slot == 0 ? StackReference.of(this::getStack, this::setStack) : super.getStackReference(slot);
     }
 }
 

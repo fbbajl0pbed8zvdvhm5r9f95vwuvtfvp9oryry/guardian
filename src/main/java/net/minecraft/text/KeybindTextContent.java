@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The keybind text content. This {@link #getTranslated()} implementation
@@ -16,8 +16,7 @@ public class KeybindTextContent implements TextContent {
         instance -> instance.group(Codec.STRING.fieldOf("keybind").forGetter(content -> content.key)).apply(instance, KeybindTextContent::new)
     );
     private final String key;
-    @Nullable
-    private Supplier<Text> translated;
+    private @Nullable Supplier<Text> translated;
 
     public KeybindTextContent(String key) {
         this.key = key;

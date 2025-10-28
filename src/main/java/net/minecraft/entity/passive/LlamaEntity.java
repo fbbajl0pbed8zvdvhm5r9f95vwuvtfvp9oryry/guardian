@@ -3,7 +3,6 @@ package net.minecraft.entity.passive;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.ComponentType;
@@ -61,6 +60,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob {
     private static final int MAX_STRENGTH = 5;
@@ -71,10 +71,8 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.PASSENGER, 0.0F, EntityType.LLAMA.getHeight() - 0.8125F, -0.3F))
         .scaled(0.5F);
     boolean spit;
-    @Nullable
-    private LlamaEntity following;
-    @Nullable
-    private LlamaEntity follower;
+    private @Nullable LlamaEntity following;
+    private @Nullable LlamaEntity follower;
 
     public LlamaEntity(EntityType<? extends LlamaEntity> entityType, World world) {
         super(entityType, world);
@@ -148,9 +146,8 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         this.dataTracker.set(VARIANT, variant.index);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.LLAMA_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
@@ -239,9 +236,8 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return this.isDead() || this.isEatingGrass();
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Random random = world.getRandom();
         this.initializeStrength(random);
         LlamaEntity.Variant variant;
@@ -281,7 +277,6 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return SoundEvents.ENTITY_LLAMA_DEATH;
     }
 
-    @Nullable
     @Override
     protected SoundEvent getEatSound() {
         return SoundEvents.ENTITY_LLAMA_EAT;
@@ -317,8 +312,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return other != this && other instanceof LlamaEntity && this.canBreed() && ((LlamaEntity)other).canBreed();
     }
 
-    @Nullable
-    public LlamaEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable LlamaEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         LlamaEntity llamaEntity = this.createChild();
         if (llamaEntity != null) {
             this.setChildAttributes(passiveEntity, llamaEntity);
@@ -335,8 +329,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return llamaEntity;
     }
 
-    @Nullable
-    protected LlamaEntity createChild() {
+    protected @Nullable LlamaEntity createChild() {
         return EntityType.LLAMA.create(this.getEntityWorld(), SpawnReason.BREEDING);
     }
 
@@ -408,8 +401,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return this.following != null;
     }
 
-    @Nullable
-    public LlamaEntity getFollowing() {
+    public @Nullable LlamaEntity getFollowing() {
         return this.following;
     }
 

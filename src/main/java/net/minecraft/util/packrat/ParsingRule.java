@@ -1,10 +1,9 @@
 package net.minecraft.util.packrat;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface ParsingRule<S, T> {
-    @Nullable
-    T parse(ParsingState<S> state);
+    @Nullable T parse(ParsingState<S> state);
 
     static <S, T> ParsingRule<S, T> of(Term<S> term, ParsingRule.RuleAction<S, T> action) {
         return new ParsingRule.SimpleRule<>(action, term);
@@ -16,14 +15,12 @@ public interface ParsingRule<S, T> {
 
     @FunctionalInterface
     interface RuleAction<S, T> {
-        @Nullable
-        T run(ParsingState<S> parsingState);
+        @Nullable T run(ParsingState<S> parsingState);
     }
 
     record SimpleRule<S, T>(ParsingRule.RuleAction<S, T> action, Term<S> child) implements ParsingRule<S, T> {
-        @Nullable
         @Override
-        public T parse(ParsingState<S> state) {
+        public @Nullable T parse(ParsingState<S> state) {
             ParseResults parseResults = state.getResults();
             parseResults.pushFrame();
 

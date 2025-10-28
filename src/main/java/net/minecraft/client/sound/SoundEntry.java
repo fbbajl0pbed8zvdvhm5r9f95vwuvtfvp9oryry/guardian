@@ -1,16 +1,15 @@
 package net.minecraft.client.sound;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SoundEntry {
     private final List<Sound> sounds;
     private final boolean replace;
-    @Nullable
-    private final String subtitle;
+    private final @Nullable String subtitle;
 
     public SoundEntry(List<Sound> sounds, boolean replace, @Nullable String subtitle) {
         this.sounds = sounds;
@@ -26,8 +25,7 @@ public class SoundEntry {
         return this.replace;
     }
 
-    @Nullable
-    public String getSubtitle() {
+    public @Nullable String getSubtitle() {
         return this.subtitle;
     }
 }

@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.registry.tag.BlockTags;
@@ -21,6 +20,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     public static final MapCodec<CocoaBlock> CODEC = createCodec(CocoaBlock::new);
@@ -70,9 +70,8 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         return SHAPES.get(state.get(AGE)).get(state.get(FACING));
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = this.getDefaultState();
         WorldView worldView = ctx.getWorld();
         BlockPos blockPos = ctx.getBlockPos();

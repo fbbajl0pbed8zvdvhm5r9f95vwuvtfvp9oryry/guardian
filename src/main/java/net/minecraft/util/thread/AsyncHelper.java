@@ -6,14 +6,14 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 public class AsyncHelper {
     private static final int MAX_TASKS = 16;
 
-    public static <K, U, V> CompletableFuture<Map<K, V>> mapValues(Map<K, U> futures, BiFunction<K, U, V> function, int batchSize, Executor executor) {
+    public static <K, U, V> CompletableFuture<Map<K, V>> mapValues(Map<K, U> futures, BiFunction<K, U, @Nullable V> function, int batchSize, Executor executor) {
         int i = futures.size();
         if (i == 0) {
             return CompletableFuture.completedFuture(Map.of());
@@ -31,7 +31,7 @@ public class AsyncHelper {
         }
     }
 
-    public static <K, U, V> CompletableFuture<Map<K, V>> mapValues(Map<K, U> futures, BiFunction<K, U, V> function, Executor executor) {
+    public static <K, U, V> CompletableFuture<Map<K, V>> mapValues(Map<K, U> futures, BiFunction<K, U, @Nullable V> function, Executor executor) {
         int i = Util.getAvailableBackgroundThreads() * 16;
         return mapValues(futures, function, i, executor);
     }
@@ -121,7 +121,7 @@ public class AsyncHelper {
         protected abstract CompletableFuture<Map<K, V>> addLastTask(CompletableFuture<?> future, AsyncHelper.Future<K, U, V> entry);
     }
 
-    record Future<K, U, V>(BiFunction<K, U, V> operation, Object[] keys, Object[] values) {
+    record Future<K, U, V>(BiFunction<K, U, V> operation, @Nullable Object[] keys, @Nullable Object[] values) {
         public Future(BiFunction<K, U, V> function, int size) {
             this(function, new Object[size], new Object[size]);
         }
@@ -131,18 +131,15 @@ public class AsyncHelper {
             this.values[index] = value;
         }
 
-        @Nullable
-        private K getKey(int index) {
+        private @Nullable K getKey(int index) {
             return (K)this.keys[index];
         }
 
-        @Nullable
-        private V getValue(int index) {
+        private @Nullable V getValue(int index) {
             return (V)this.values[index];
         }
 
-        @Nullable
-        private U getUValue(int index) {
+        private @Nullable U getUValue(int index) {
             return (U)this.values[index];
         }
 

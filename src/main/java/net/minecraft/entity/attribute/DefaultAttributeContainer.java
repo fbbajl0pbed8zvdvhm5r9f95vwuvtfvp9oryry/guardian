@@ -3,9 +3,9 @@ package net.minecraft.entity.attribute;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class DefaultAttributeContainer {
     private final Map<RegistryEntry<EntityAttribute>, EntityAttributeInstance> instances;
@@ -40,8 +40,7 @@ public class DefaultAttributeContainer {
         }
     }
 
-    @Nullable
-    public EntityAttributeInstance createOverride(Consumer<EntityAttributeInstance> updateCallback, RegistryEntry<EntityAttribute> attribute) {
+    public @Nullable EntityAttributeInstance createOverride(Consumer<EntityAttributeInstance> updateCallback, RegistryEntry<EntityAttribute> attribute) {
         EntityAttributeInstance entityAttributeInstance = this.instances.get(attribute);
         if (entityAttributeInstance == null) {
             return null;

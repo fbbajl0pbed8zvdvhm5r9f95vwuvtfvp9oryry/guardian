@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -25,6 +24,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ServerWorldAccess;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The generator for the woodland mansion structure.
@@ -400,7 +400,7 @@ public class WoodlandMansionGenerator {
             BlockPos pos,
             BlockRotation rotation,
             WoodlandMansionGenerator.FlagMatrix layout,
-            @Nullable WoodlandMansionGenerator.FlagMatrix nextFloorLayout
+            WoodlandMansionGenerator.@Nullable FlagMatrix nextFloorLayout
         ) {
             for (int i = 0; i < layout.m; i++) {
                 for (int j = 0; j < layout.n; j++) {
@@ -942,8 +942,7 @@ public class WoodlandMansionGenerator {
             return (this.roomFlagsByFloor[floor].get(i, j) & 65535) == roomId;
         }
 
-        @Nullable
-        public Direction findConnectedRoomDirection(WoodlandMansionGenerator.FlagMatrix layout, int i, int j, int floor, int roomId) {
+        public @Nullable Direction findConnectedRoomDirection(WoodlandMansionGenerator.FlagMatrix layout, int i, int j, int floor, int roomId) {
             for (Direction direction : Direction.Type.HORIZONTAL) {
                 if (this.isRoomId(layout, i + direction.getOffsetX(), j + direction.getOffsetZ(), floor, roomId)) {
                     return direction;

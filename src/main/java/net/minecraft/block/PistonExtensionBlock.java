@@ -3,7 +3,6 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -28,6 +27,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class PistonExtensionBlock extends BlockWithEntity {
     public static final MapCodec<PistonExtensionBlock> CODEC = createCodec(PistonExtensionBlock::new);
@@ -44,9 +44,8 @@ public class PistonExtensionBlock extends BlockWithEntity {
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(TYPE, PistonType.DEFAULT));
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return null;
     }
 
@@ -56,9 +55,8 @@ public class PistonExtensionBlock extends BlockWithEntity {
         return new PistonBlockEntity(pos, state, pushedBlock, facing, extending, source);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return validateTicker(type, BlockEntityType.PISTON, PistonBlockEntity::tick);
     }
 
@@ -98,8 +96,7 @@ public class PistonExtensionBlock extends BlockWithEntity {
         return pistonBlockEntity != null ? pistonBlockEntity.getCollisionShape(world, pos) : VoxelShapes.empty();
     }
 
-    @Nullable
-    private PistonBlockEntity getPistonBlockEntity(BlockView world, BlockPos pos) {
+    private @Nullable PistonBlockEntity getPistonBlockEntity(BlockView world, BlockPos pos) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         return blockEntity instanceof PistonBlockEntity ? (PistonBlockEntity)blockEntity : null;
     }

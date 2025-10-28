@@ -3,11 +3,11 @@ package net.minecraft.client.realms.dto;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import java.time.Instant;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.util.JsonUtils;
 import net.minecraft.util.LenientJsonParser;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)

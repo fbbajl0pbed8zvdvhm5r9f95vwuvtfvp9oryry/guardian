@@ -3,9 +3,9 @@ package net.minecraft.command;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
 import net.minecraft.server.command.AbstractServerCommandSource;
 import net.minecraft.server.function.Tracer;
+import org.jspecify.annotations.Nullable;
 
 public interface ControlFlowAware<T> {
     void execute(T source, ContextChain<T> contextChain, ExecutionFlags flags, ExecutionControl<T> control);

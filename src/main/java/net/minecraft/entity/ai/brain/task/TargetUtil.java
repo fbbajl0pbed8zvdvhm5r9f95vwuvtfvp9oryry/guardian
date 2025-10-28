@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -26,6 +25,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class TargetUtil {
     private TargetUtil() {
@@ -151,8 +151,7 @@ public class TargetUtil {
             .map(target -> target instanceof LivingEntity livingEntity ? livingEntity : null);
     }
 
-    @Nullable
-    public static Vec3d find(PathAwareEntity entity, int horizontalRange, int verticalRange) {
+    public static @Nullable Vec3d find(PathAwareEntity entity, int horizontalRange, int verticalRange) {
         Vec3d vec3d = NoPenaltyTargeting.find(entity, horizontalRange, verticalRange);
         int i = 0;
 

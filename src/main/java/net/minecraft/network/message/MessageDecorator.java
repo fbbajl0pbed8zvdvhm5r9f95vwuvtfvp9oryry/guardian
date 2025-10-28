@@ -1,8 +1,8 @@
 package net.minecraft.network.message;
 
-import javax.annotation.Nullable;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Message decorator decorates the chat messages and other messages server-side.

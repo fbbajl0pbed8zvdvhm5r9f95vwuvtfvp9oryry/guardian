@@ -4,9 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
+import org.jspecify.annotations.Nullable;
 
 public class JsonRpc {
     public static final String JSON_RPC_VERSION = "2.0";
@@ -56,28 +56,23 @@ public class JsonRpc {
         return jsonObject;
     }
 
-    @Nullable
-    public static JsonElement getId(JsonObject request) {
+    public static @Nullable JsonElement getId(JsonObject request) {
         return request.get("id");
     }
 
-    @Nullable
-    public static String getMethod(JsonObject request) {
+    public static @Nullable String getMethod(JsonObject request) {
         return JsonHelper.getString(request, "method", null);
     }
 
-    @Nullable
-    public static JsonElement getParameters(JsonObject request) {
+    public static @Nullable JsonElement getParameters(JsonObject request) {
         return request.get("params");
     }
 
-    @Nullable
-    public static JsonElement getResult(JsonObject response) {
+    public static @Nullable JsonElement getResult(JsonObject response) {
         return response.get("result");
     }
 
-    @Nullable
-    public static JsonObject getError(JsonObject response) {
+    public static @Nullable JsonObject getError(JsonObject response) {
         return JsonHelper.getObject(response, "error", null);
     }
 }

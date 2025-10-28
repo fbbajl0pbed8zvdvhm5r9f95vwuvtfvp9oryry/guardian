@@ -10,6 +10,10 @@ import io.netty.channel.epoll.Epoll;
 import io.netty.channel.epoll.EpollIoHandler;
 import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.epoll.EpollSocketChannel;
+import io.netty.channel.kqueue.KQueue;
+import io.netty.channel.kqueue.KQueueIoHandler;
+import io.netty.channel.kqueue.KQueueServerSocketChannel;
+import io.netty.channel.kqueue.KQueueSocketChannel;
 import io.netty.channel.local.LocalChannel;
 import io.netty.channel.local.LocalIoHandler;
 import io.netty.channel.local.LocalServerChannel;
@@ -17,7 +21,7 @@ import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import java.util.concurrent.ThreadFactory;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public abstract class NetworkingBackend {
     private static final NetworkingBackend NIO = new NetworkingBackend("NIO", NioSocketChannel.class, NioServerSocketChannel.class) {
@@ -32,6 +36,12 @@ public abstract class NetworkingBackend {
             return EpollIoHandler.newFactory();
         }
     };
+    private static final NetworkingBackend KQUEUE = new NetworkingBackend("Kqueue", KQueueSocketChannel.class, KQueueServerSocketChannel.class) {
+        @Override
+        protected IoHandlerFactory newFactory() {
+            return KQueueIoHandler.newFactory();
+        }
+    };
     private static final NetworkingBackend LOCAL = new NetworkingBackend("Local", LocalChannel.class, LocalServerChannel.class) {
         @Override
         protected IoHandlerFactory newFactory() {
@@ -41,11 +51,20 @@ public abstract class NetworkingBackend {
     private final String name;
     private final Class<? extends Channel> channelClass;
     private final Class<? extends ServerChannel> serverChannelClass;
-    @Nullable
-    private volatile EventLoopGroup eventLoopGroup;
+    private volatile @Nullable EventLoopGroup eventLoopGroup;
 
     public static NetworkingBackend remote(boolean useEpoll) {
-        return useEpoll && Epoll.isAvailable() ? EPOLL : NIO;
+        if (useEpoll) {
+            if (KQueue.isAvailable()) {
+                return KQUEUE;
+            }
+
+            if (Epoll.isAvailable()) {
+                return EPOLL;
+            }
+        }
+
+        return NIO;
     }
 
     public static NetworkingBackend local() {

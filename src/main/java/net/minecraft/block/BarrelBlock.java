@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.mob.PiglinBrain;
@@ -23,6 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class BarrelBlock extends BlockWithEntity {
     public static final MapCodec<BarrelBlock> CODEC = createCodec(BarrelBlock::new);
@@ -63,9 +63,8 @@ public class BarrelBlock extends BlockWithEntity {
         }
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new BarrelBlockEntity(pos, state);
     }
 

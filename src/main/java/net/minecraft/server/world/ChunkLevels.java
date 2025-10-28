@@ -1,10 +1,10 @@
 package net.minecraft.server.world;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.chunk.ChunkGenerationStep;
 import net.minecraft.world.chunk.ChunkGenerationSteps;
 import net.minecraft.world.chunk.ChunkStatus;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkLevels {
     private static final int FULL = 33;
@@ -14,14 +14,12 @@ public class ChunkLevels {
     public static final int FULL_GENERATION_REQUIRED_LEVEL = FULL_GENERATION_STEP.accumulatedDependencies().getMaxLevel();
     public static final int INACCESSIBLE = 33 + FULL_GENERATION_REQUIRED_LEVEL;
 
-    @Nullable
-    public static ChunkStatus getStatus(int level) {
+    public static @Nullable ChunkStatus getStatus(int level) {
         return getStatusForAdditionalLevel(level - 33, null);
     }
 
-    @Nullable
     @Contract("_,!null->!null;_,_->_")
-    public static ChunkStatus getStatusForAdditionalLevel(int additionalLevel, @Nullable ChunkStatus emptyStatus) {
+    public static @Nullable ChunkStatus getStatusForAdditionalLevel(int additionalLevel, @Nullable ChunkStatus emptyStatus) {
         if (additionalLevel > FULL_GENERATION_REQUIRED_LEVEL) {
             return emptyStatus;
         } else {

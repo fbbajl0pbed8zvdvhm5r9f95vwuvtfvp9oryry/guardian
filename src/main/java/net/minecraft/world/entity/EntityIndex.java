@@ -7,9 +7,9 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Map;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.function.LazyIterationConsumer;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -48,13 +48,11 @@ public class EntityIndex<T extends EntityLike> {
         this.idToEntity.remove(entity.getId());
     }
 
-    @Nullable
-    public T get(int id) {
+    public @Nullable T get(int id) {
         return this.idToEntity.get(id);
     }
 
-    @Nullable
-    public T get(UUID uuid) {
+    public @Nullable T get(UUID uuid) {
         return this.uuidToEntity.get(uuid);
     }
 

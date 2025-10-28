@@ -6,10 +6,10 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.TextureAllocationException;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WindowFramebuffer extends Framebuffer {
@@ -74,8 +74,7 @@ public class WindowFramebuffer extends Framebuffer {
         );
     }
 
-    @Nullable
-    private GpuTexture createColorAttachment(WindowFramebuffer.Size size) {
+    private @Nullable GpuTexture createColorAttachment(WindowFramebuffer.Size size) {
         try {
             return RenderSystem.getDevice().createTexture(() -> this.name + " / Color", 15, TextureFormat.RGBA8, size.width, size.height, 1, 1);
         } catch (TextureAllocationException textureAllocationException) {
@@ -83,8 +82,7 @@ public class WindowFramebuffer extends Framebuffer {
         }
     }
 
-    @Nullable
-    private GpuTexture createDepthAttachment(WindowFramebuffer.Size size) {
+    private @Nullable GpuTexture createDepthAttachment(WindowFramebuffer.Size size) {
         try {
             return RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", 15, TextureFormat.DEPTH32, size.width, size.height, 1, 1);
         } catch (TextureAllocationException textureAllocationException) {

@@ -2,7 +2,6 @@ package net.minecraft.server.integrated;
 
 import com.mojang.logging.LogUtils;
 import java.net.SocketAddress;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -15,13 +14,13 @@ import net.minecraft.storage.NbtWriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.world.PlayerSaveHandler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedPlayerManager extends PlayerManager {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private NbtCompound userData;
+    private @Nullable NbtCompound userData;
 
     public IntegratedPlayerManager(IntegratedServer server, CombinedDynamicRegistries<ServerDynamicRegistryType> registryManager, PlayerSaveHandler saveHandler) {
         super(server, registryManager, saveHandler, server.getManagementListener());
@@ -52,9 +51,8 @@ public class IntegratedPlayerManager extends PlayerManager {
         return (IntegratedServer)super.getServer();
     }
 
-    @Nullable
     @Override
-    public NbtCompound getUserData() {
+    public @Nullable NbtCompound getUserData() {
         return this.userData;
     }
 }

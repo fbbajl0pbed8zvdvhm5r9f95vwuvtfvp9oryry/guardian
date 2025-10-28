@@ -3,7 +3,6 @@ package net.minecraft.world.chunk;
 import com.google.common.base.Suppliers;
 import java.util.List;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -23,6 +22,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.border.WorldBorder;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkCache implements CollisionView {
     protected final int minX;
@@ -90,9 +90,8 @@ public class ChunkCache implements CollisionView {
         return List.of();
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         Chunk chunk = this.getChunk(pos);
         return chunk.getBlockEntity(pos);
     }

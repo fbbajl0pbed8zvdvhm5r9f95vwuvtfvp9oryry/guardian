@@ -5,10 +5,10 @@ import com.mojang.blaze3d.systems.GpuDevice;
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GpuDeviceInfo {
@@ -36,8 +36,7 @@ public class GpuDeviceInfo {
     private static final List<String> ATOM_DEVICES = List.of("x6211e", "x6212re", "x6214re", "x6413e", "x6414re", "x6416re", "x6425e", "x6425re", "x6427fe");
     private static final List<String> CELERON_DEVICES = List.of("j6412", "j6413", "n4500", "n4505", "n5095", "n5095a", "n5100", "n5105", "n6210", "n6211");
     private static final List<String> PENTIUM_DEVICES = List.of("6805", "j6426", "n6415", "n6000", "n6005");
-    @Nullable
-    private static GpuDeviceInfo instance;
+    private static @Nullable GpuDeviceInfo instance;
     private final WeakReference<GpuDevice> device;
     private final boolean requiresRecreateOnUploadToBuffer;
     private final boolean shouldDisableArbDirectAccess;

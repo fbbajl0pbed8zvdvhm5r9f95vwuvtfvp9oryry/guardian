@@ -1,7 +1,7 @@
 package net.minecraft.component;
 
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An object that holds components. Note that this interface does not expose
@@ -18,9 +18,8 @@ import javax.annotation.Nullable;
 public interface ComponentHolder extends ComponentsAccess {
     ComponentMap getComponents();
 
-    @Nullable
     @Override
-    default <T> T get(ComponentType<? extends T> type) {
+    default <T> @Nullable T get(ComponentType<? extends T> type) {
         return this.getComponents().get(type);
     }
 

@@ -3,15 +3,15 @@ package net.minecraft.recipe;
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.collection.DefaultedList;
+import org.jspecify.annotations.Nullable;
 
 public class RecipeCache {
-    private final RecipeCache.CachedRecipe[] cache;
-    private WeakReference<ServerRecipeManager> recipeManagerRef = new WeakReference<>(null);
+    private final RecipeCache.@Nullable CachedRecipe[] cache;
+    private WeakReference<@Nullable ServerRecipeManager> recipeManagerRef = new WeakReference<>(null);
 
     public RecipeCache(int size) {
         this.cache = new RecipeCache.CachedRecipe[size];

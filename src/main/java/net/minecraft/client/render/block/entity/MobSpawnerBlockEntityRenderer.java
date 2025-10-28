@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
@@ -15,6 +14,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpawnerBlockEntity, MobSpawnerBlockEntityRenderState> {
@@ -33,7 +33,7 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
         MobSpawnerBlockEntityRenderState mobSpawnerBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(mobSpawnerBlockEntity, mobSpawnerBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         if (mobSpawnerBlockEntity.getWorld() != null) {

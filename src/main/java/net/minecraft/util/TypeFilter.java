@@ -1,6 +1,6 @@
 package net.minecraft.util;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A filter that determines if an object of some supertype {@code B} can be
@@ -15,9 +15,8 @@ public interface TypeFilter<B, T extends B> {
      */
     static <B, T extends B> TypeFilter<B, T> instanceOf(final Class<T> cls) {
         return new TypeFilter<B, T>() {
-            @Nullable
             @Override
-            public T downcast(B obj) {
+            public @Nullable T downcast(B obj) {
                 return (T)(cls.isInstance(obj) ? obj : null);
             }
 
@@ -33,9 +32,8 @@ public interface TypeFilter<B, T extends B> {
      */
     static <B, T extends B> TypeFilter<B, T> equals(final Class<T> cls) {
         return new TypeFilter<B, T>() {
-            @Nullable
             @Override
-            public T downcast(B obj) {
+            public @Nullable T downcast(B obj) {
                 return (T)(cls.equals(obj.getClass()) ? obj : null);
             }
 
@@ -49,8 +47,7 @@ public interface TypeFilter<B, T extends B> {
     /**
      * Checks if the argument can be converted to the type {@code T} and returns the argument, or {@code null} otherwise.
      */
-    @Nullable
-    T downcast(B obj);
+    @Nullable T downcast(B obj);
 
     Class<? extends B> getBaseClass();
 }

@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -20,6 +19,7 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class CowEntity extends AbstractCowEntity {
     private static final TrackedData<RegistryEntry<CowVariant>> VARIANT = DataTracker.registerData(CowEntity.class, TrackedDataHandlerRegistry.COW_VARIANT);
@@ -46,8 +46,7 @@ public class CowEntity extends AbstractCowEntity {
         Variants.fromData(view, RegistryKeys.COW_VARIANT).ifPresent(this::setVariant);
     }
 
-    @Nullable
-    public CowEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable CowEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         CowEntity cowEntity = EntityType.COW.create(serverWorld, SpawnReason.BREEDING);
         if (cowEntity != null && passiveEntity instanceof CowEntity cowEntity2) {
             cowEntity.setVariant(this.random.nextBoolean() ? this.getVariant() : cowEntity2.getVariant());
@@ -70,9 +69,8 @@ public class CowEntity extends AbstractCowEntity {
         return this.dataTracker.get(VARIANT);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.COW_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 

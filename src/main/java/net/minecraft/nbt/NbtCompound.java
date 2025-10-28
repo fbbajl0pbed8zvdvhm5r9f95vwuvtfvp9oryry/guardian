@@ -18,12 +18,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
 import net.minecraft.nbt.visitor.StringNbtWriter;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -251,8 +251,7 @@ public final class NbtCompound implements NbtElement {
      * @return the previous value, or {@code null} if there was none
      * @see #get(String)
      */
-    @Nullable
-    public NbtElement put(String key, NbtElement element) {
+    public @Nullable NbtElement put(String key, NbtElement element) {
         return this.entries.put(key, element);
     }
 
@@ -367,8 +366,7 @@ public final class NbtCompound implements NbtElement {
      * 
      * @see #put(String, NbtElement)
      */
-    @Nullable
-    public NbtElement get(String key) {
+    public @Nullable NbtElement get(String key) {
         return this.entries.get(key);
     }
 

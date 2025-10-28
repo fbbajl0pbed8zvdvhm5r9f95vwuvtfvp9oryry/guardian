@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.mob.MobEntity;
@@ -9,6 +8,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A target goal that finds a target by entity class when the goal starts.
@@ -22,8 +22,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
      * between each search (as in a poisson distribution).
      */
     protected final int reciprocalChance;
-    @Nullable
-    protected LivingEntity targetEntity;
+    protected @Nullable LivingEntity targetEntity;
     protected TargetPredicate targetPredicate;
 
     public ActiveTargetGoal(MobEntity mob, Class<T> targetClass, boolean checkVisibility) {
@@ -44,7 +43,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         int reciprocalChance,
         boolean checkVisibility,
         boolean checkCanNavigate,
-        @Nullable TargetPredicate.EntityPredicate targetPredicate
+        TargetPredicate.@Nullable EntityPredicate targetPredicate
     ) {
         super(mob, checkVisibility, checkCanNavigate);
         this.targetClass = targetClass;

@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.fluid.Fluid;
@@ -17,6 +16,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class TallSeagrassBlock extends TallPlantBlock implements FluidFillable {
     public static final MapCodec<TallSeagrassBlock> CODEC = createCodec(TallSeagrassBlock::new);
@@ -47,9 +47,8 @@ public class TallSeagrassBlock extends TallPlantBlock implements FluidFillable {
         return new ItemStack(Blocks.SEAGRASS);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = super.getPlacementState(ctx);
         if (blockState != null) {
             FluidState fluidState = ctx.getWorld().getFluidState(ctx.getBlockPos().up());

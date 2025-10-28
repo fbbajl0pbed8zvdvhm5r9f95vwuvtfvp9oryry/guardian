@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A {@link Component Map} that has a base map and changes to be applied on top of it.
@@ -58,9 +58,8 @@ public final class MergedComponentMap implements ComponentMap {
         return true;
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         Optional<? extends T> optional = (Optional<? extends T>)this.changedComponents.get(type);
         return (T)(optional != null ? optional.orElse(null) : this.baseComponents.get(type));
     }
@@ -69,8 +68,7 @@ public final class MergedComponentMap implements ComponentMap {
         return this.changedComponents.containsKey(type);
     }
 
-    @Nullable
-    public <T> T set(ComponentType<T> type, @Nullable T value) {
+    public <T> @Nullable T set(ComponentType<T> type, @Nullable T value) {
         this.onWrite();
         T object = this.baseComponents.get(type);
         Optional<T> optional;
@@ -83,13 +81,11 @@ public final class MergedComponentMap implements ComponentMap {
         return optional != null ? optional.orElse(object) : object;
     }
 
-    @Nullable
-    public <T> T set(Component<T> component) {
+    public <T> @Nullable T set(Component<T> component) {
         return this.set(component.type(), component.value());
     }
 
-    @Nullable
-    public <T> T remove(ComponentType<? extends T> type) {
+    public <T> @Nullable T remove(ComponentType<? extends T> type) {
         this.onWrite();
         T object = this.baseComponents.get(type);
         Optional<? extends T> optional;

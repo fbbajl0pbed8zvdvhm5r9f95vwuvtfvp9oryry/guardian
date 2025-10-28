@@ -2,7 +2,6 @@ package net.minecraft.client.sound;
 
 import com.mojang.serialization.Codec;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -12,14 +11,14 @@ import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.TranslatableOption;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MusicTracker {
     private static final int DEFAULT_TIME_UNTIL_NEXT_SONG = 100;
     private final Random random = Random.create();
     private final MinecraftClient client;
-    @Nullable
-    private SoundInstance current;
+    private @Nullable SoundInstance current;
     private MusicTracker.MusicFrequency musicFrequency;
     private float volume = 1.0F;
     private int timeUntilNextSong = 100;
@@ -139,8 +138,7 @@ public class MusicTracker {
         return this.current == null ? false : type.sound().value().id().equals(this.current.getId());
     }
 
-    @Nullable
-    public String getCurrentMusicTranslationKey() {
+    public @Nullable String getCurrentMusicTranslationKey() {
         if (this.current != null) {
             Sound sound = this.current.getSound();
             if (sound != null) {

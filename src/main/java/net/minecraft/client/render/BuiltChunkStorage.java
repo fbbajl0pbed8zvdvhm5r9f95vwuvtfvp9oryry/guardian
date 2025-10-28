@@ -1,6 +1,5 @@
 package net.minecraft.client.render;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -9,6 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BuiltChunkStorage {
@@ -108,21 +108,18 @@ public class BuiltChunkStorage {
         }
     }
 
-    @Nullable
-    protected ChunkBuilder.BuiltChunk getRenderedChunk(BlockPos blockPos) {
+    protected ChunkBuilder.@Nullable BuiltChunk getRenderedChunk(BlockPos blockPos) {
         return this.getRenderedChunk(ChunkSectionPos.toLong(blockPos));
     }
 
-    @Nullable
-    protected ChunkBuilder.BuiltChunk getRenderedChunk(long sectionPos) {
+    protected ChunkBuilder.@Nullable BuiltChunk getRenderedChunk(long sectionPos) {
         int i = ChunkSectionPos.unpackX(sectionPos);
         int j = ChunkSectionPos.unpackY(sectionPos);
         int k = ChunkSectionPos.unpackZ(sectionPos);
         return this.getRenderedChunk(i, j, k);
     }
 
-    @Nullable
-    private ChunkBuilder.BuiltChunk getRenderedChunk(int sectionX, int sectionY, int sectionZ) {
+    private ChunkBuilder.@Nullable BuiltChunk getRenderedChunk(int sectionX, int sectionY, int sectionZ) {
         if (!this.isSectionWithinViewDistance(sectionX, sectionY, sectionZ)) {
             return null;
         }

@@ -1,21 +1,18 @@
 package net.minecraft.registry;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public interface DefaultedRegistry<T> extends Registry<T> {
-    @Nonnull
     @Override
-    Identifier getId(T value);
+    @NonNull Identifier getId(T value);
 
-    @Nonnull
     @Override
-    T get(@Nullable Identifier id);
+    @NonNull T get(@Nullable Identifier id);
 
-    @Nonnull
     @Override
-    T get(int index);
+    @NonNull T get(int index);
 
     Identifier getDefaultId();
 }

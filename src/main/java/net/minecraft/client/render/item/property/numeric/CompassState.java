@@ -3,7 +3,6 @@ package net.minecraft.client.render.item.property.numeric;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
@@ -18,6 +17,7 @@ import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CompassState extends NeedleAngleState {
@@ -104,16 +104,14 @@ public class CompassState extends NeedleAngleState {
     @Environment(EnvType.CLIENT)
     public enum Target implements StringIdentifiable {
         NONE("none") {
-            @Nullable
             @Override
-            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
+            public @Nullable GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
                 return null;
             }
         },
         LODESTONE("lodestone") {
-            @Nullable
             @Override
-            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
+            public @Nullable GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
                 LodestoneTrackerComponent lodestoneTrackerComponent = stack.get(DataComponentTypes.LODESTONE_TRACKER);
                 return lodestoneTrackerComponent != null ? lodestoneTrackerComponent.target().orElse(null) : null;
             }
@@ -125,9 +123,8 @@ public class CompassState extends NeedleAngleState {
             }
         },
         RECOVERY("recovery") {
-            @Nullable
             @Override
-            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
+            public @Nullable GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
                 return (context == null ? null : context.getEntity()) instanceof PlayerEntity playerEntity ? playerEntity.getLastDeathPos().orElse(null) : null;
             }
         };
@@ -144,8 +141,7 @@ public class CompassState extends NeedleAngleState {
             return this.name;
         }
 
-        @Nullable
-        abstract GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context);
+        abstract @Nullable GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context);
     }
 }
 

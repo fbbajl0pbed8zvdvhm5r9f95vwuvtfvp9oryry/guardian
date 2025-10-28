@@ -1,7 +1,6 @@
 package net.minecraft.fluid;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
@@ -23,6 +22,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Fluid {
     public static final IdList<FluidState> STATE_IDS = new IdList<>();
@@ -66,8 +66,7 @@ public abstract class Fluid {
     protected void onEntityCollision(World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
     }
 
-    @Nullable
-    protected ParticleEffect getParticle() {
+    protected @Nullable ParticleEffect getParticle() {
         return null;
     }
 
@@ -108,8 +107,7 @@ public abstract class Fluid {
 
     public abstract VoxelShape getShape(FluidState state, BlockView world, BlockPos pos);
 
-    @Nullable
-    public Box getCollisionBox(FluidState state, BlockView world, BlockPos pos) {
+    public @Nullable Box getCollisionBox(FluidState state, BlockView world, BlockPos pos) {
         if (this.isEmpty()) {
             return null;
         }

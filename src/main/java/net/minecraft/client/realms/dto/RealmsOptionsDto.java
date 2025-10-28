@@ -1,10 +1,10 @@
 package net.minecraft.client.realms.dto;
 
 import com.google.gson.annotations.SerializedName;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsSerializable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record RealmsOptionsDto(
@@ -17,7 +17,7 @@ public record RealmsOptionsDto(
     @SerializedName("version") String version,
     @SerializedName("compatibility") RealmsServer.Compatibility compatibility,
     @SerializedName("worldTemplateId") long worldTemplateId,
-    @Nullable @SerializedName("worldTemplateImage") String worldTemplateImage,
+    @SerializedName("worldTemplateImage") @Nullable String worldTemplateImage,
     @SerializedName("hardcore") boolean hardcore
 ) implements RealmsSerializable {
     public RealmsOptionsDto(int slotId, RealmsWorldOptions options, boolean hardcore) {

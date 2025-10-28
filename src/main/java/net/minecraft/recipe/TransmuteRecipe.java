@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.RegistryByteBuf;
@@ -17,6 +16,7 @@ import net.minecraft.recipe.display.SlotDisplay;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class TransmuteRecipe implements CraftingRecipe {
     final String group;
@@ -24,8 +24,7 @@ public class TransmuteRecipe implements CraftingRecipe {
     final Ingredient input;
     final Ingredient material;
     final TransmuteRecipeResult result;
-    @Nullable
-    private IngredientPlacement ingredientPlacement;
+    private @Nullable IngredientPlacement ingredientPlacement;
 
     public TransmuteRecipe(String group, CraftingRecipeCategory category, Ingredient input, Ingredient material, TransmuteRecipeResult result) {
         this.group = group;

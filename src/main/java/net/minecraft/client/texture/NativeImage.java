@@ -18,7 +18,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.IntUnaryOperator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.FreeTypeUtil;
@@ -26,6 +25,7 @@ import net.minecraft.client.util.Untracker;
 import net.minecraft.util.PngMetadata;
 import net.minecraft.util.math.ColorHelper;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageResize;
@@ -104,7 +104,7 @@ public final class NativeImage implements AutoCloseable {
         return read(NativeImage.Format.RGBA, stream);
     }
 
-    public static NativeImage read(@Nullable NativeImage.Format format, InputStream stream) throws IOException {
+    public static NativeImage read(NativeImage.@Nullable Format format, InputStream stream) throws IOException {
         ByteBuffer byteBuffer = null;
 
         try {
@@ -146,7 +146,7 @@ public final class NativeImage implements AutoCloseable {
         return read(buffer);
     }
 
-    public static NativeImage read(@Nullable NativeImage.Format format, ByteBuffer buffer) throws IOException {
+    public static NativeImage read(NativeImage.@Nullable Format format, ByteBuffer buffer) throws IOException {
         if (format != null && !format.isWriteable()) {
             throw new UnsupportedOperationException("Don't know how to read format " + format);
         }
@@ -454,7 +454,7 @@ public final class NativeImage implements AutoCloseable {
         }
 
         int i = this.format.getChannelCount();
-        STBImageResize.nstbir_resize_uint8_linear(
+        STBImageResize.nstbir_resize_uint8(
             this.pointer + (x + y * this.getWidth()) * i,
             width,
             height,
@@ -637,8 +637,7 @@ public final class NativeImage implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     static class WriteCallback extends STBIWriteCallback {
         private final WritableByteChannel channel;
-        @Nullable
-        private IOException exception;
+        private @Nullable IOException exception;
 
         WriteCallback(WritableByteChannel channel) {
             this.channel = channel;

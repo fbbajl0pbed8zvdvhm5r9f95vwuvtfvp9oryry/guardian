@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.hud.debug;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -8,6 +7,7 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 class GameVersionDebugHudEntry implements DebugHudEntry {

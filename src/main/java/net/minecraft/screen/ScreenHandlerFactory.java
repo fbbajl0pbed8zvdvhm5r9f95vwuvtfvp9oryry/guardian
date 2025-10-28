@@ -1,8 +1,8 @@
 package net.minecraft.screen;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A functional interface to create a new screen handler (menu) on the server.
@@ -23,7 +23,6 @@ import net.minecraft.entity.player.PlayerInventory;
  */
 @FunctionalInterface
 public interface ScreenHandlerFactory {
-    @Nullable
-    ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player);
+    @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player);
 }
 

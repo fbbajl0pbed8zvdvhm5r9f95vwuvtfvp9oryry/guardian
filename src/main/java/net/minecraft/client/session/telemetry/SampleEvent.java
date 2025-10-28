@@ -2,9 +2,9 @@ package net.minecraft.client.session.telemetry;
 
 import java.time.Duration;
 import java.time.Instant;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class SampleEvent {
@@ -12,8 +12,7 @@ public abstract class SampleEvent {
     private static final int BATCH_SIZE = 10;
     private int sampleCount;
     private boolean enabled = false;
-    @Nullable
-    private Instant lastSampleTime;
+    private @Nullable Instant lastSampleTime;
 
     public void start() {
         this.enabled = true;

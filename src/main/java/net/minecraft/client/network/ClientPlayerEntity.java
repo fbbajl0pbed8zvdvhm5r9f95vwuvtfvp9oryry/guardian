@@ -6,7 +6,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -96,6 +95,7 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.GameMode;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -144,8 +144,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     public float nauseaIntensity;
     public float lastNauseaIntensity;
     private boolean usingItem;
-    @Nullable
-    private Hand activeHand;
+    private @Nullable Hand activeHand;
     private boolean riding;
     private boolean autoJumpEnabled = true;
     private int ticksToNextAutoJump;
@@ -590,8 +589,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         }
     }
 
-    @Nullable
-    public JumpingMount getJumpingMount() {
+    public @Nullable JumpingMount getJumpingMount() {
         return this.getControllingVehicle() instanceof JumpingMount jumpingMount && jumpingMount.canJump() ? jumpingMount : null;
     }
 

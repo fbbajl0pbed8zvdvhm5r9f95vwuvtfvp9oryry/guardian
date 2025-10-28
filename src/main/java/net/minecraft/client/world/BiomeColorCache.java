@@ -5,13 +5,13 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.util.Arrays;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BiomeColorCache {
@@ -160,8 +160,7 @@ public class BiomeColorCache {
     static class Last {
         public int x = Integer.MIN_VALUE;
         public int z = Integer.MIN_VALUE;
-        @Nullable
-        BiomeColorCache.Colors colors;
+        BiomeColorCache.@Nullable Colors colors;
 
         private Last() {
         }

@@ -2,7 +2,6 @@ package net.minecraft.client.render.model;
 
 import com.google.common.annotations.VisibleForTesting;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.json.ModelElementFace;
@@ -15,6 +14,7 @@ import net.minecraft.util.math.MatrixUtil;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BakedQuadFactory {
@@ -43,7 +43,7 @@ public class BakedQuadFactory {
         Sprite sprite,
         Direction direction,
         ModelBakeSettings settings,
-        @Nullable net.minecraft.client.render.model.json.ModelRotation rotation,
+        @Nullable ModelRotation rotation,
         boolean shade,
         int lightEmission
     ) {
@@ -68,10 +68,7 @@ public class BakedQuadFactory {
         float g = uv.minV();
         float h = uv.maxU();
         float i = uv.maxV();
-        float j = sprite.getUvScaleDelta();
-        float k = (f + f + h + h) / 4.0F;
-        float l = (g + g + i + i) / 4.0F;
-        return new ModelElementFace.UV(MathHelper.lerp(j, f, k), MathHelper.lerp(j, g, l), MathHelper.lerp(j, h, k), MathHelper.lerp(j, i, l));
+        return new ModelElementFace.UV(f, g, h, i);
     }
 
     private static int[] packVertexData(
@@ -82,7 +79,7 @@ public class BakedQuadFactory {
         Direction facing,
         float[] fs,
         AffineTransformation transform,
-        @Nullable net.minecraft.client.render.model.json.ModelRotation modelRotation
+        @Nullable ModelRotation modelRotation
     ) {
         CubeFace cubeFace = CubeFace.getFace(facing);
         int[] is = new int[32];
@@ -115,7 +112,7 @@ public class BakedQuadFactory {
         float[] fs,
         Sprite sprite,
         AffineTransformation affineTransformation,
-        @Nullable net.minecraft.client.render.model.json.ModelRotation modelRotation
+        @Nullable ModelRotation modelRotation
     ) {
         CubeFace.Corner corner = cubeFace.getCorner(cornerIndex);
         Vector3f vector3f = new Vector3f(fs[corner.xSide], fs[corner.ySide], fs[corner.zSide]);

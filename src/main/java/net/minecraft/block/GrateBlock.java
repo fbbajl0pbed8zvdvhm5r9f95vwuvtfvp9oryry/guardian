@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
@@ -13,6 +12,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class GrateBlock extends TransparentBlock implements Waterloggable {
     public static final MapCodec<GrateBlock> CODEC = createCodec(GrateBlock::new);
@@ -28,9 +28,8 @@ public class GrateBlock extends TransparentBlock implements Waterloggable {
         this.setDefaultState(this.getDefaultState().with(WATERLOGGED, false));
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         FluidState fluidState = ctx.getWorld().getFluidState(ctx.getBlockPos());
         return super.getPlacementState(ctx).with(WATERLOGGED, fluidState.isOf(Fluids.WATER));
     }

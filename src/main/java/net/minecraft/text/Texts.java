@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.CheckReturnValue;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Language;
+import org.jspecify.annotations.Nullable;
 
 public class Texts {
     public static final String DEFAULT_SEPARATOR = ", ";

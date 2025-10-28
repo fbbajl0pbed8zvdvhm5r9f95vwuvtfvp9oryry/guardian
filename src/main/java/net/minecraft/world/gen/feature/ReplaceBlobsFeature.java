@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -10,6 +9,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.util.FeatureContext;
+import org.jspecify.annotations.Nullable;
 
 public class ReplaceBlobsFeature extends Feature<ReplaceBlobsFeatureConfig> {
     public ReplaceBlobsFeature(Codec<ReplaceBlobsFeatureConfig> codec) {
@@ -52,8 +52,7 @@ public class ReplaceBlobsFeature extends Feature<ReplaceBlobsFeatureConfig> {
         return bl;
     }
 
-    @Nullable
-    private static BlockPos moveDownToTarget(WorldAccess world, BlockPos.Mutable mutablePos, Block target) {
+    private static @Nullable BlockPos moveDownToTarget(WorldAccess world, BlockPos.Mutable mutablePos, Block target) {
         while (mutablePos.getY() > world.getBottomY() + 1) {
             BlockState blockState = world.getBlockState(mutablePos);
             if (blockState.isOf(target)) {

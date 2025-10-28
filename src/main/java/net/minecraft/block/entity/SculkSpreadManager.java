@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -37,6 +36,7 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class SculkSpreadManager {
     public static final int field_37609 = 24;
@@ -194,8 +194,7 @@ public class SculkSpreadManager {
         int charge;
         private int update;
         private int decay;
-        @Nullable
-        private Set<Direction> faces;
+        private @Nullable Set<Direction> faces;
         private static final Codec<Set<Direction>> DIRECTION_SET_CODEC = Direction.CODEC
             .listOf()
             .xmap(directions -> Sets.newEnumSet(directions, Direction.class), Lists::newArrayList);
@@ -238,8 +237,7 @@ public class SculkSpreadManager {
             return this.decay;
         }
 
-        @Nullable
-        public Set<Direction> getFaces() {
+        public @Nullable Set<Direction> getFaces() {
             return this.faces;
         }
 
@@ -310,8 +308,7 @@ public class SculkSpreadManager {
             return Util.copyShuffled(OFFSETS, random);
         }
 
-        @Nullable
-        private static BlockPos getSpreadPos(WorldAccess world, BlockPos pos, Random random) {
+        private static @Nullable BlockPos getSpreadPos(WorldAccess world, BlockPos pos, Random random) {
             BlockPos.Mutable mutable = pos.mutableCopy();
             BlockPos.Mutable mutable2 = pos.mutableCopy();
 

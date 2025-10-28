@@ -1,6 +1,5 @@
 package net.minecraft.entity.mob;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
@@ -45,10 +44,13 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractSkeletonEntity extends HostileEntity implements RangedAttackMob {
     private static final int HARD_ATTACK_INTERVAL = 20;
     private static final int REGULAR_ATTACK_INTERVAL = 40;
+    protected static final int VARIANT_HARD_ATTACK_INTERVAL = 50;
+    protected static final int VARIANT_REGULAR_ATTACK_INTERVAL = 70;
     private final BowAttackGoal<AbstractSkeletonEntity> bowAttackGoal = new BowAttackGoal<>(this, 1.0, 20, 15.0F);
     private final MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, 1.2, false) {
         @Override
@@ -108,9 +110,8 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
         this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         entityData = super.initialize(world, difficulty, spawnReason, entityData);
         Random random = world.getRandom();
         this.initEquipment(random, difficulty);

@@ -10,8 +10,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An enum holding formattings.
@@ -57,8 +57,7 @@ public enum Formatting implements StringIdentifiable {
     private final boolean modifier;
     private final String stringValue;
     private final int colorIndex;
-    @Nullable
-    private final Integer colorValue;
+    private final @Nullable Integer colorValue;
 
     /**
      * @return The formatting's name in lowercase and with all non-letter characters removed.
@@ -67,7 +66,7 @@ public enum Formatting implements StringIdentifiable {
         return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
-    Formatting(final String name, final char code, final int colorIndex, @Nullable final Integer colorValue) {
+    Formatting(final String name, final char code, final int colorIndex, final @Nullable Integer colorValue) {
         this(name, code, false, colorIndex, colorValue);
     }
 
@@ -75,7 +74,7 @@ public enum Formatting implements StringIdentifiable {
         this(name, code, modifier, -1, null);
     }
 
-    Formatting(final String name, final char code, final boolean modifier, final int colorIndex, @Nullable final Integer colorValue) {
+    Formatting(final String name, final char code, final boolean modifier, final int colorIndex, final @Nullable Integer colorValue) {
         this.name = name;
         this.code = code;
         this.modifier = modifier;
@@ -111,8 +110,7 @@ public enum Formatting implements StringIdentifiable {
     /**
      * @return This formatting's color value (hex code) or {@code null} if not present
      */
-    @Nullable
-    public Integer getColorValue() {
+    public @Nullable Integer getColorValue() {
         return this.colorValue;
     }
 
@@ -133,14 +131,12 @@ public enum Formatting implements StringIdentifiable {
      * 
      * @see StringHelper#stripTextFormat
      */
-    @Nullable
     @Contract("!null->!null;_->_")
-    public static String strip(@Nullable String string) {
+    public static @Nullable String strip(@Nullable String string) {
         return string == null ? null : FORMATTING_CODE_PATTERN.matcher(string).replaceAll("");
     }
 
-    @Nullable
-    public static Formatting byName(@Nullable String name) {
+    public static @Nullable Formatting byName(@Nullable String name) {
         return name == null ? null : BY_NAME.get(sanitize(name));
     }
 
@@ -148,8 +144,7 @@ public enum Formatting implements StringIdentifiable {
      * @return The formatting with the color index specified by {@code colorIndex},
      * otherwise {@link #RESET} if negative, or {@code null} if none exists with the given index.
      */
-    @Nullable
-    public static Formatting byColorIndex(int colorIndex) {
+    public static @Nullable Formatting byColorIndex(int colorIndex) {
         if (colorIndex < 0) {
             return RESET;
         }
@@ -163,8 +158,7 @@ public enum Formatting implements StringIdentifiable {
         return null;
     }
 
-    @Nullable
-    public static Formatting byCode(char code) {
+    public static @Nullable Formatting byCode(char code) {
         char c = Character.toLowerCase(code);
 
         for (Formatting formatting : values()) {

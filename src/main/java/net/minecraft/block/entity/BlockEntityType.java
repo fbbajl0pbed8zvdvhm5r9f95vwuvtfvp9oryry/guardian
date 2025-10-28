@@ -2,7 +2,6 @@ package net.minecraft.block.entity;
 
 import com.mojang.logging.LogUtils;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -14,6 +13,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -298,8 +298,7 @@ public class BlockEntityType<T extends BlockEntity> {
      * 
      * <p>This should never return {@code null} under normal circumstances.
      */
-    @Nullable
-    public static Identifier getId(BlockEntityType<?> type) {
+    public static @Nullable Identifier getId(BlockEntityType<?> type) {
         return Registries.BLOCK_ENTITY_TYPE.getId(type);
     }
 
@@ -347,8 +346,7 @@ public class BlockEntityType<T extends BlockEntity> {
      * 
      * @see BlockView#getBlockEntity
      */
-    @Nullable
-    public T get(BlockView world, BlockPos pos) {
+    public @Nullable T get(BlockView world, BlockPos pos) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         return (T)(blockEntity != null && blockEntity.getType() == this ? blockEntity : null);
     }

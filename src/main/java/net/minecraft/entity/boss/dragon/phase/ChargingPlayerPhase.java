@@ -1,17 +1,16 @@
 package net.minecraft.entity.boss.dragon.phase;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ChargingPlayerPhase extends AbstractPhase {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DURATION = 10;
-    @Nullable
-    private Vec3d pathTarget;
+    private @Nullable Vec3d pathTarget;
     private int chargingTicks;
 
     public ChargingPlayerPhase(EnderDragonEntity enderDragonEntity) {
@@ -48,9 +47,8 @@ public class ChargingPlayerPhase extends AbstractPhase {
         return 3.0F;
     }
 
-    @Nullable
     @Override
-    public Vec3d getPathTarget() {
+    public @Nullable Vec3d getPathTarget() {
         return this.pathTarget;
     }
 

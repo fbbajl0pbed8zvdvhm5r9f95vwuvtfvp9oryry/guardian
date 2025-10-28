@@ -11,7 +11,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -46,6 +45,7 @@ import net.minecraft.world.debug.gizmo.GizmoCollectorImpl;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.storage.StorageKey;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -56,12 +56,9 @@ public class IntegratedServer extends MinecraftServer {
     private final MinecraftClient client;
     private boolean paused = true;
     private int lanPort = -1;
-    @Nullable
-    private GameMode forcedGameMode;
-    @Nullable
-    private LanServerPinger lanPinger;
-    @Nullable
-    private UUID localPlayerUuid;
+    private @Nullable GameMode forcedGameMode;
+    private @Nullable LanServerPinger lanPinger;
+    private @Nullable UUID localPlayerUuid;
     private int simulationDistance = 0;
     private volatile List<GizmoCollectorImpl.Entry> gizmoEntries = new ArrayList<>();
     private final GizmoCollectorImpl gizmoCollector = new GizmoCollectorImpl();
@@ -182,7 +179,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public boolean isUsingNativeTransport() {
-        return false;
+        return this.client.options.shouldUseNativeTransport();
     }
 
     @Override
@@ -297,9 +294,8 @@ public class IntegratedServer extends MinecraftServer {
         return this.client.options.syncChunkWrites;
     }
 
-    @Nullable
     @Override
-    public GameMode getForcedGameMode() {
+    public @Nullable GameMode getForcedGameMode() {
         return this.isRemote() && !this.isHardcore() ? MoreObjects.firstNonNull(this.forcedGameMode, this.saveProperties.getGameMode()) : null;
     }
 

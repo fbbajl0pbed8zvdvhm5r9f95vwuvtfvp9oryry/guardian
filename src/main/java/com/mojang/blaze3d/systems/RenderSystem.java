@@ -5,7 +5,6 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
@@ -13,9 +12,7 @@ import java.nio.ByteBuffer;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.BiFunction;
 import java.util.function.IntConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -23,10 +20,10 @@ import net.minecraft.client.gl.DynamicUniforms;
 import net.minecraft.client.gl.GlBackend;
 import net.minecraft.client.gl.SamplerCache;
 import net.minecraft.client.gl.ScissorState;
+import net.minecraft.client.gl.ShaderSourceGetter;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.util.Window;
 import net.minecraft.client.util.tracy.TracyFrameCapturer;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.TimeSupplier;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.DeobfuscateClass;
@@ -34,6 +31,7 @@ import net.minecraft.util.collection.ArrayListDeque;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.lwjgl.system.MemoryUtil;
@@ -45,10 +43,8 @@ public class RenderSystem {
     static final Logger LOGGER = LogUtils.getLogger();
     public static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
     public static final int PROJECTION_MATRIX_UBO_SIZE = new Std140SizeCalculator().putMat4f().get();
-    @Nullable
-    private static Thread renderThread;
-    @Nullable
-    private static GpuDevice DEVICE;
+    private static @Nullable Thread renderThread;
+    private static @Nullable GpuDevice DEVICE;
     private static double lastDrawTime = Double.MIN_VALUE;
     private static final RenderSystem.ShapeIndexBuffer sharedSequential = new RenderSystem.ShapeIndexBuffer(1, 1, IntConsumer::accept);
     private static final RenderSystem.ShapeIndexBuffer sharedSequentialQuad = new RenderSystem.ShapeIndexBuffer(4, 6, (indexConsumer, firstVertexIndex) -> {
@@ -70,26 +66,18 @@ public class RenderSystem {
     private static ProjectionType projectionType = ProjectionType.PERSPECTIVE;
     private static ProjectionType savedProjectionType = ProjectionType.PERSPECTIVE;
     private static final Matrix4fStack modelViewStack = new Matrix4fStack(16);
-    @Nullable
-    private static GpuBufferSlice shaderFog = null;
-    @Nullable
-    private static GpuBufferSlice shaderLightDirections;
-    @Nullable
-    private static GpuBufferSlice projectionMatrixBuffer;
-    @Nullable
-    private static GpuBufferSlice savedProjectionMatrixBuffer;
+    private static @Nullable GpuBufferSlice shaderFog = null;
+    private static @Nullable GpuBufferSlice shaderLightDirections;
+    private static @Nullable GpuBufferSlice projectionMatrixBuffer;
+    private static @Nullable GpuBufferSlice savedProjectionMatrixBuffer;
     private static String apiDescription = "Unknown";
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
     private static final ArrayListDeque<RenderSystem.Task> PENDING_FENCES = new ArrayListDeque<>();
-    @Nullable
-    public static GpuTextureView outputColorTextureOverride;
-    @Nullable
-    public static GpuTextureView outputDepthTextureOverride;
-    @Nullable
-    private static GpuBuffer globalSettingsUniform;
-    @Nullable
-    private static DynamicUniforms dynamicUniforms;
+    public static @Nullable GpuTextureView outputColorTextureOverride;
+    public static @Nullable GpuTextureView outputDepthTextureOverride;
+    private static @Nullable GpuBuffer globalSettingsUniform;
+    private static @Nullable DynamicUniforms dynamicUniforms;
     private static final ScissorState scissorStateForRenderTypeDraws = new ScissorState();
     private static SamplerCache samplerCache = new SamplerCache();
 
@@ -158,8 +146,7 @@ public class RenderSystem {
         RenderSystem.shaderFog = shaderFog;
     }
 
-    @Nullable
-    public static GpuBufferSlice getShaderFog() {
+    public static @Nullable GpuBufferSlice getShaderFog() {
         return shaderFog;
     }
 
@@ -167,8 +154,7 @@ public class RenderSystem {
         RenderSystem.shaderLightDirections = shaderLightDirections;
     }
 
-    @Nullable
-    public static GpuBufferSlice getShaderLights() {
+    public static @Nullable GpuBufferSlice getShaderLights() {
         return shaderLightDirections;
     }
 
@@ -196,9 +182,7 @@ public class RenderSystem {
         return GLX._initGlfw()::getAsLong;
     }
 
-    public static void initRenderer(
-        long windowHandle, int debugVerbosity, boolean sync, BiFunction<Identifier, ShaderType, String> shaderSourceGetter, boolean renderDebugLabels
-    ) {
+    public static void initRenderer(long windowHandle, int debugVerbosity, boolean sync, ShaderSourceGetter shaderSourceGetter, boolean renderDebugLabels) {
         DEVICE = new GlBackend(windowHandle, debugVerbosity, sync, shaderSourceGetter, renderDebugLabels);
         apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
@@ -231,8 +215,7 @@ public class RenderSystem {
         projectionType = savedProjectionType;
     }
 
-    @Nullable
-    public static GpuBufferSlice getProjectionMatrixBuffer() {
+    public static @Nullable GpuBufferSlice getProjectionMatrixBuffer() {
         assertOnRenderThread();
         return projectionMatrixBuffer;
     }
@@ -261,8 +244,7 @@ public class RenderSystem {
         RenderSystem.globalSettingsUniform = globalSettingsUniform;
     }
 
-    @Nullable
-    public static GpuBuffer getGlobalSettingsUniform() {
+    public static @Nullable GpuBuffer getGlobalSettingsUniform() {
         return globalSettingsUniform;
     }
 
@@ -299,8 +281,7 @@ public class RenderSystem {
         }
     }
 
-    @Nullable
-    public static GpuDevice tryGetDevice() {
+    public static @Nullable GpuDevice tryGetDevice() {
         return DEVICE;
     }
 
@@ -345,8 +326,7 @@ public class RenderSystem {
         private final int vertexCountInShape;
         private final int vertexCountInTriangulated;
         private final RenderSystem.ShapeIndexBuffer.Triangulator triangulator;
-        @Nullable
-        private GpuBuffer indexBuffer;
+        private @Nullable GpuBuffer indexBuffer;
         private VertexFormat.IndexType indexType = VertexFormat.IndexType.SHORT;
         private int size;
 

@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.LecternBlockEntity;
@@ -40,6 +39,7 @@ import net.minecraft.world.WorldEvents;
 import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class LecternBlock extends BlockWithEntity {
     public static final MapCodec<LecternBlock> CODEC = createCodec(LecternBlock::new);
@@ -234,9 +234,8 @@ public class LecternBlock extends BlockWithEntity {
         }
     }
 
-    @Nullable
     @Override
-    protected NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
+    protected @Nullable NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
         return !state.get(HAS_BOOK) ? null : super.createScreenHandlerFactory(state, world, pos);
     }
 

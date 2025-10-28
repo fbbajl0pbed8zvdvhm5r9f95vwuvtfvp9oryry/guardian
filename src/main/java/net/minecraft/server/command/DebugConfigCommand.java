@@ -5,7 +5,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.EntityArgumentType;
@@ -19,6 +18,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerConfigurationNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 public class DebugConfigCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
@@ -87,8 +87,7 @@ public class DebugConfigCommand {
         return 1;
     }
 
-    @Nullable
-    private static ServerConfigurationNetworkHandler findConfigurationNetworkHandler(MinecraftServer server, UUID uuid) {
+    private static @Nullable ServerConfigurationNetworkHandler findConfigurationNetworkHandler(MinecraftServer server, UUID uuid) {
         for (ClientConnection clientConnection : server.getNetworkIo().getConnections()) {
             if (clientConnection.getPacketListener() instanceof ServerConfigurationNetworkHandler serverConfigurationNetworkHandler
                 && serverConfigurationNetworkHandler.getDebugProfile().id().equals(uuid)) {

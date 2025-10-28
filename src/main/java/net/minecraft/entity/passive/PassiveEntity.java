@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import com.google.common.annotations.VisibleForTesting;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -17,6 +16,7 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class PassiveEntity extends PathAwareEntity {
     private static final TrackedData<Boolean> CHILD = DataTracker.registerData(PassiveEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -32,9 +32,8 @@ public abstract class PassiveEntity extends PathAwareEntity {
         super(entityType, world);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (entityData == null) {
             entityData = new PassiveEntity.PassiveData(true);
         }
@@ -48,8 +47,7 @@ public abstract class PassiveEntity extends PathAwareEntity {
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
-    @Nullable
-    public abstract PassiveEntity createChild(ServerWorld world, PassiveEntity entity);
+    public abstract @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity);
 
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {

@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -43,6 +42,7 @@ import net.minecraft.world.gen.FlatLevelGeneratorPreset;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorConfig;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorLayer;
 import net.minecraft.world.gen.feature.PlacedFeature;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -73,8 +73,7 @@ public class PresetsScreen extends Screen {
     /**
      * Parse a string like {@code "60*minecraft:stone"} to a {@link FlatChunkGeneratorLayer}.
      */
-    @Nullable
-    private static FlatChunkGeneratorLayer parseLayerString(RegistryEntryLookup<Block> blockLookup, String layer, int layerStartHeight) {
+    private static @Nullable FlatChunkGeneratorLayer parseLayerString(RegistryEntryLookup<Block> blockLookup, String layer, int layerStartHeight) {
         List<String> list = Splitter.on('*').limit(2).splitToList(layer);
         int i;
         String string;
@@ -287,7 +286,7 @@ public class PresetsScreen extends Screen {
             }
         }
 
-        public void setSelected(@Nullable PresetsScreen.SuperflatPresetsListWidget.SuperflatPresetEntry superflatPresetEntry) {
+        public void setSelected(PresetsScreen.SuperflatPresetsListWidget.@Nullable SuperflatPresetEntry superflatPresetEntry) {
             super.setSelected(superflatPresetEntry);
             PresetsScreen.this.updateSelectButton(superflatPresetEntry != null);
         }

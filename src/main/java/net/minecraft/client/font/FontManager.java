@@ -28,7 +28,6 @@ import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -47,6 +46,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -272,7 +272,7 @@ public class FontManager implements ResourceReloader, AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     record Builder(FontManager.FontKey id, FontFilterType.FilterMap filter, Either<CompletableFuture<Optional<Font>>, Identifier> result) {
-        public Optional<List<Font.FontFilterPair>> build(Function<Identifier, List<Font.FontFilterPair>> fontRetriever) {
+        public Optional<List<Font.FontFilterPair>> build(Function<Identifier, @Nullable List<Font.FontFilterPair>> fontRetriever) {
             return this.result
                 .map(
                     future -> future.join().map(font -> List.of(new Font.FontFilterPair(font, this.filter))),
@@ -353,10 +353,8 @@ public class FontManager implements ResourceReloader, AutoCloseable {
     @Environment(EnvType.CLIENT)
     class Fonts implements TextRenderer.GlyphsProvider, AutoCloseable {
         private final boolean advanceValidating;
-        @Nullable
-        private volatile FontManager.Fonts.Cached cached;
-        @Nullable
-        private volatile EffectGlyph rectangle;
+        private volatile FontManager.Fonts.@Nullable Cached cached;
+        private volatile @Nullable EffectGlyph rectangle;
 
         Fonts(final boolean advanceValidating) {
             this.advanceValidating = advanceValidating;

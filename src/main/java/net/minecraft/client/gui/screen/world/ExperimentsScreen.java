@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -24,6 +23,7 @@ import net.minecraft.resource.ResourcePackSource;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ExperimentsScreen extends Screen {
@@ -36,8 +36,7 @@ public class ExperimentsScreen extends Screen {
     private final ResourcePackManager resourcePackManager;
     private final Consumer<ResourcePackManager> applier;
     private final Object2BooleanMap<ResourcePackProfile> experiments = new Object2BooleanLinkedOpenHashMap<>();
-    @Nullable
-    private ScrollableLayoutWidget experimentsList;
+    private @Nullable ScrollableLayoutWidget experimentsList;
 
     public ExperimentsScreen(Screen parent, ResourcePackManager resourcePackManager, Consumer<ResourcePackManager> applier) {
         super(TITLE);

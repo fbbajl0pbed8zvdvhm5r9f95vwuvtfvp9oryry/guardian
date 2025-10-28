@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.hud;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -9,9 +8,10 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public record MessageIndicator(int indicatorColor, @Nullable MessageIndicator.Icon icon, @Nullable Text text, @Nullable String loggedName) {
+public record MessageIndicator(int indicatorColor, MessageIndicator.@Nullable Icon icon, @Nullable Text text, @Nullable String loggedName) {
     private static final Text SYSTEM_TEXT = Text.translatable("chat.tag.system");
     private static final Text SINGLE_PLAYER_TEXT = Text.translatable("chat.tag.system_single_player");
     private static final Text NOT_SECURE_TEXT = Text.translatable("chat.tag.not_secure");

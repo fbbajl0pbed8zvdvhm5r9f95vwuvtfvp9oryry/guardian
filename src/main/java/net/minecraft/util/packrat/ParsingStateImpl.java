@@ -1,13 +1,13 @@
 package net.minecraft.util.packrat;
 
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ParsingStateImpl<S> implements ParsingState<S> {
-    private ParsingStateImpl.MemoizedData[] memoStack = new ParsingStateImpl.MemoizedData[256];
+    private ParsingStateImpl.@Nullable MemoizedData[] memoStack = new ParsingStateImpl.MemoizedData[256];
     private final ParseErrorList<S> errors;
     private final ParseResults results = new ParseResults();
-    private ParsingStateImpl.Cutter[] cutters = new ParsingStateImpl.Cutter[16];
+    private ParsingStateImpl.@Nullable Cutter[] cutters = new ParsingStateImpl.Cutter[16];
     private int topCutterIndex;
     private final ParsingStateImpl<S>.ErrorSuppressing errorSuppressingState = new ParsingStateImpl.ErrorSuppressing();
 
@@ -25,9 +25,8 @@ public abstract class ParsingStateImpl<S> implements ParsingState<S> {
         return this.errors;
     }
 
-    @Nullable
     @Override
-    public <T> T parse(ParsingRuleEntry<S, T> rule) {
+    public <T> @Nullable T parse(ParsingRuleEntry<S, T> rule) {
         int i = this.getCursor();
         ParsingStateImpl.MemoizedData memoizedData = this.pushMemoizedData(i);
         int j = memoizedData.get(rule.getSymbol());
@@ -139,9 +138,8 @@ public abstract class ParsingStateImpl<S> implements ParsingState<S> {
             return ParsingStateImpl.this.getResults();
         }
 
-        @Nullable
         @Override
-        public <T> T parse(ParsingRuleEntry<S, T> rule) {
+        public <T> @Nullable T parse(ParsingRuleEntry<S, T> rule) {
             return ParsingStateImpl.this.parse(rule);
         }
 
@@ -208,8 +206,7 @@ public abstract class ParsingStateImpl<S> implements ParsingState<S> {
             return i;
         }
 
-        @Nullable
-        public <T> ParsingStateImpl.MemoizedValue<T> get(int index) {
+        public <T> ParsingStateImpl.@Nullable MemoizedValue<T> get(int index) {
             return (ParsingStateImpl.MemoizedValue<T>)this.values[index + 1];
         }
 

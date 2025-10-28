@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
@@ -80,6 +79,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class WolfEntity extends TameableEntity implements Angerable {
     private static final TrackedData<Boolean> BEGGING = DataTracker.registerData(WolfEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -105,8 +105,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
     private float shakeProgress;
     private float lastShakeProgress;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
-    @Nullable
-    private LazyEntityReference<LivingEntity> angryAt;
+    private @Nullable LazyEntityReference<LivingEntity> angryAt;
 
     public WolfEntity(EntityType<? extends WolfEntity> entityType, World world) {
         super(entityType, world);
@@ -164,9 +163,8 @@ public class WolfEntity extends TameableEntity implements Angerable {
         this.dataTracker.set(SOUND_VARIANT, soundVariant);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         if (type == DataComponentTypes.WOLF_VARIANT) {
             return castComponentValue((ComponentType<T>)type, this.getVariant());
         } else if (type == DataComponentTypes.WOLF_SOUND_VARIANT) {
@@ -251,9 +249,8 @@ public class WolfEntity extends TameableEntity implements Angerable {
             .ifPresent(this::setSoundVariant);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (entityData instanceof WolfEntity.WolfData wolfData) {
             this.setVariant(wolfData.variant);
         } else {
@@ -582,9 +579,8 @@ public class WolfEntity extends TameableEntity implements Angerable {
         this.setAngerDuration(ANGER_TIME_RANGE.get(this.random));
     }
 
-    @Nullable
     @Override
-    public LazyEntityReference<LivingEntity> getAngryAt() {
+    public @Nullable LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 
@@ -601,8 +597,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
         this.dataTracker.set(COLLAR_COLOR, color.getIndex());
     }
 
-    @Nullable
-    public WolfEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable WolfEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         WolfEntity wolfEntity = EntityType.WOLF.create(serverWorld, SpawnReason.BREEDING);
         if (wolfEntity != null && passiveEntity instanceof WolfEntity wolfEntity2) {
             if (this.random.nextBoolean()) {

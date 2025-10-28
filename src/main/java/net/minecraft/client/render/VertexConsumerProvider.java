@@ -5,10 +5,10 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectSortedMaps;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.SequencedMap;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.BufferAllocator;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Manages rendering with multiple {@linkplain RenderLayer render layers}.
@@ -65,8 +65,7 @@ public interface VertexConsumerProvider {
         protected final BufferAllocator allocator;
         protected final SequencedMap<RenderLayer, BufferAllocator> layerBuffers;
         protected final Map<RenderLayer, BufferBuilder> pending = new HashMap<>();
-        @Nullable
-        protected RenderLayer currentLayer;
+        protected @Nullable RenderLayer currentLayer;
 
         protected Immediate(BufferAllocator allocator, SequencedMap<RenderLayer, BufferAllocator> sequencedMap) {
             this.allocator = allocator;

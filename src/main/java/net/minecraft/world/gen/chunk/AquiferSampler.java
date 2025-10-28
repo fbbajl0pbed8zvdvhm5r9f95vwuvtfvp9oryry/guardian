@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.chunk;
 
 import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -16,6 +15,7 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.minecraft.world.gen.noise.NoiseRouter;
 import org.apache.commons.lang3.mutable.MutableDouble;
+import org.jspecify.annotations.Nullable;
 
 public interface AquiferSampler {
     static AquiferSampler aquifer(
@@ -32,9 +32,8 @@ public interface AquiferSampler {
 
     static AquiferSampler seaLevel(final AquiferSampler.FluidLevelSampler fluidLevelSampler) {
         return new AquiferSampler() {
-            @Nullable
             @Override
-            public BlockState apply(DensityFunction.NoisePos pos, double density) {
+            public @Nullable BlockState apply(DensityFunction.NoisePos pos, double density) {
                 return density > 0.0 ? null : fluidLevelSampler.getFluidLevel(pos.blockX(), pos.blockY(), pos.blockZ()).getBlockState(pos.blockY());
             }
 
@@ -45,8 +44,7 @@ public interface AquiferSampler {
         };
     }
 
-    @Nullable
-    BlockState apply(DensityFunction.NoisePos pos, double density);
+    @Nullable BlockState apply(DensityFunction.NoisePos pos, double density);
 
     boolean needsFluidTick();
 
@@ -89,7 +87,7 @@ public interface AquiferSampler {
         private final DensityFunction fluidLevelSpreadNoise;
         private final DensityFunction fluidTypeNoise;
         private final RandomSplitter randomDeriver;
-        private final AquiferSampler.FluidLevel[] waterLevels;
+        private final AquiferSampler.@Nullable FluidLevel[] waterLevels;
         private final long[] blockPositions;
         private final AquiferSampler.FluidLevelSampler fluidLevelSampler;
         private final DensityFunction erosionDensityFunction;
@@ -152,9 +150,8 @@ public interface AquiferSampler {
             return (j * this.sizeZ + k) * this.sizeX + i;
         }
 
-        @Nullable
         @Override
-        public BlockState apply(DensityFunction.NoisePos pos, double density) {
+        public @Nullable BlockState apply(DensityFunction.NoisePos pos, double density) {
             if (density > 0.0) {
                 this.needsFluidTick = false;
                 return null;
@@ -349,7 +346,7 @@ public interface AquiferSampler {
                 double v = 2.0;
                 double z;
                 if (!(q < -2.0) && !(q > 2.0)) {
-                    double x = mutableDouble.getValue();
+                    double x = mutableDouble.doubleValue();
                     if (Double.isNaN(x)) {
                         double y = this.barrierNoise.sample(pos);
                         mutableDouble.setValue(y);

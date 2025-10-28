@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.brain.task;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -15,12 +14,12 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.village.TradeOffer;
+import org.jspecify.annotations.Nullable;
 
 public class HoldTradeOffersTask extends MultiTickTask<VillagerEntity> {
     private static final int RUN_INTERVAL = 900;
     private static final int OFFER_SHOWING_INTERVAL = 40;
-    @Nullable
-    private ItemStack customerHeldStack;
+    private @Nullable ItemStack customerHeldStack;
     private final List<ItemStack> offers = Lists.newArrayList();
     private int offerShownTicks;
     private int offerIndex;

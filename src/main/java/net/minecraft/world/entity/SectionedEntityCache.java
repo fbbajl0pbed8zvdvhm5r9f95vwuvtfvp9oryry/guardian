@@ -14,13 +14,13 @@ import java.util.PrimitiveIterator.OfLong;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.function.LazyIterationConsumer;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Stores entities with the chunk sections they are in.
@@ -103,8 +103,7 @@ public class SectionedEntityCache<T extends EntityLike> {
         return this.trackingSections.computeIfAbsent(sectionPos, this::addSection);
     }
 
-    @Nullable
-    public EntityTrackingSection<T> findTrackingSection(long sectionPos) {
+    public @Nullable EntityTrackingSection<T> findTrackingSection(long sectionPos) {
         return this.trackingSections.get(sectionPos);
     }
 

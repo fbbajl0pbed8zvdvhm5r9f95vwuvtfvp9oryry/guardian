@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.RegistryByteBuf;
@@ -17,14 +16,14 @@ import net.minecraft.recipe.display.SlotDisplay;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ShapelessRecipe implements CraftingRecipe {
     final String group;
     final CraftingRecipeCategory category;
     final ItemStack result;
     final List<Ingredient> ingredients;
-    @Nullable
-    private IngredientPlacement ingredientPlacement;
+    private @Nullable IngredientPlacement ingredientPlacement;
 
     public ShapelessRecipe(String group, CraftingRecipeCategory category, ItemStack result, List<Ingredient> ingredients) {
         this.group = group;

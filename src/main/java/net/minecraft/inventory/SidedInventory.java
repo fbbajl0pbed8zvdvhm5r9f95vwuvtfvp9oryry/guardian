@@ -1,8 +1,8 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Direction;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A special inventory interface for inventories that expose different slots for different sides, such as furnaces.

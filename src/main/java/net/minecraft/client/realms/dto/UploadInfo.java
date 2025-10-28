@@ -7,11 +7,11 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.util.JsonUtils;
 import net.minecraft.util.LenientJsonParser;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -21,8 +21,7 @@ public record UploadInfo(boolean worldClosed, @Nullable String token, URI upload
     private static final int PORT = 8080;
     private static final Pattern PROTOCOL_PATTERN = Pattern.compile("^[a-zA-Z][-a-zA-Z0-9+.]+:");
 
-    @Nullable
-    public static UploadInfo parse(String json) {
+    public static @Nullable UploadInfo parse(String json) {
         try {
             JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
             String string = JsonUtils.getNullableStringOr("uploadEndpoint", jsonObject, null);
@@ -42,9 +41,8 @@ public record UploadInfo(boolean worldClosed, @Nullable String token, URI upload
         return null;
     }
 
-    @Nullable
     @VisibleForTesting
-    public static URI getUrl(String url, int port) {
+    public static @Nullable URI getUrl(String url, int port) {
         Matcher matcher = PROTOCOL_PATTERN.matcher(url);
         String string = getUrlWithProtocol(url, matcher);
 

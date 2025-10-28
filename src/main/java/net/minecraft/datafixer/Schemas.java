@@ -133,6 +133,7 @@ import net.minecraft.datafixer.fix.FoodToConsumableFix;
 import net.minecraft.datafixer.fix.ForcedChunkToTicketFix;
 import net.minecraft.datafixer.fix.FurnaceRecipesFix;
 import net.minecraft.datafixer.fix.GameEventRenamesFix;
+import net.minecraft.datafixer.fix.GameRuleRegistryFix;
 import net.minecraft.datafixer.fix.GoatHornIdFix;
 import net.minecraft.datafixer.fix.GoatMissingStateFix;
 import net.minecraft.datafixer.fix.HangingEntityFix;
@@ -259,6 +260,7 @@ import net.minecraft.datafixer.fix.VillagerTradeFix;
 import net.minecraft.datafixer.fix.WallPropertyFix;
 import net.minecraft.datafixer.fix.WeaponsmithChestLootTableFix;
 import net.minecraft.datafixer.fix.WolfHealthFix;
+import net.minecraft.datafixer.fix.WorldBorderWarningTimeFix;
 import net.minecraft.datafixer.fix.WorldGenSettingsDisallowOldCustomWorldsFix;
 import net.minecraft.datafixer.fix.WorldGenSettingsHeightAndBiomeFix;
 import net.minecraft.datafixer.fix.WorldSpawnDataFix;
@@ -378,6 +380,7 @@ import net.minecraft.datafixer.schema.Schema4532;
 import net.minecraft.datafixer.schema.Schema4533;
 import net.minecraft.datafixer.schema.Schema4543;
 import net.minecraft.datafixer.schema.Schema4648;
+import net.minecraft.datafixer.schema.Schema4656;
 import net.minecraft.datafixer.schema.Schema501;
 import net.minecraft.datafixer.schema.Schema700;
 import net.minecraft.datafixer.schema.Schema701;
@@ -1596,6 +1599,12 @@ public class Schemas {
         builder.addFixer(new SplitGraphicsModeFix(schema283, "vignette", "false", "true", "true"));
         builder.addFixer(new SplitGraphicsModeFix(schema283, "improvedTransparency", "false", "false", "true"));
         builder.addFixer(new SetGraphicsPresetToCustomFix(schema283));
+        Schema schema284 = builder.addSchema(4656, Schema4656::new);
+        builder.addFixer(new ChoiceTypesFix(schema284, "Added Parched and Camel Husk", TypeReferences.ENTITY));
+        Schema schema285 = builder.addSchema(4657, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new WorldBorderWarningTimeFix(schema285));
+        Schema schema286 = builder.addSchema(4658, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new GameRuleRegistryFix(schema286));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

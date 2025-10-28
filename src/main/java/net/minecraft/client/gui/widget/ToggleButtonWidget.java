@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.widget;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -8,11 +7,11 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.screen.ScreenTexts;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ToggleButtonWidget extends ClickableWidget {
-    @Nullable
-    protected ButtonTextures textures;
+    protected @Nullable ButtonTextures textures;
     protected boolean toggled;
 
     public ToggleButtonWidget(int x, int y, int width, int height, boolean toggled) {

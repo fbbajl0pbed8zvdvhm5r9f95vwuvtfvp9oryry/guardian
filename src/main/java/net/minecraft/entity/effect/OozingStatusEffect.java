@@ -13,8 +13,8 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
 
 class OozingStatusEffect extends StatusEffect {
     private static final int field_51373 = 2;
@@ -35,7 +35,7 @@ class OozingStatusEffect extends StatusEffect {
     public void onEntityRemoval(ServerWorld world, LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
         if (reason == Entity.RemovalReason.KILLED) {
             int i = this.slimeCountFunction.applyAsInt(entity.getRandom());
-            int j = world.getGameRules().getInt(GameRules.MAX_ENTITY_CRAMMING);
+            int j = world.getGameRules().getValue(GameRules.MAX_ENTITY_CRAMMING);
             int k = getSlimesToSpawn(j, OozingStatusEffect.SlimeCounter.around(entity), i);
 
             for (int l = 0; l < k; l++) {

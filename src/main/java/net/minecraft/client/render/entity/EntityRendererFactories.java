@@ -82,6 +82,7 @@ public class EntityRendererFactories {
         register(EntityType.BREEZE, BreezeEntityRenderer::new);
         register(EntityType.BREEZE_WIND_CHARGE, WindChargeEntityRenderer::new);
         register(EntityType.CAMEL, CamelEntityRenderer::new);
+        register(EntityType.CAMEL_HUSK, CamelHuskEntityRenderer::new);
         register(EntityType.CAT, CatEntityRenderer::new);
         register(EntityType.CAVE_SPIDER, CaveSpiderEntityRenderer::new);
         register(EntityType.CHERRY_BOAT, context -> new BoatEntityRenderer(context, EntityModelLayers.CHERRY_BOAT));
@@ -166,6 +167,7 @@ public class EntityRendererFactories {
         register(EntityType.PALE_OAK_BOAT, context -> new BoatEntityRenderer(context, EntityModelLayers.PALE_OAK_BOAT));
         register(EntityType.PALE_OAK_CHEST_BOAT, context -> new BoatEntityRenderer(context, EntityModelLayers.PALE_OAK_CHEST_BOAT));
         register(EntityType.PANDA, PandaEntityRenderer::new);
+        register(EntityType.PARCHED, ParchedEntityRenderer::new);
         register(EntityType.PARROT, ParrotEntityRenderer::new);
         register(EntityType.PHANTOM, PhantomEntityRenderer::new);
         register(EntityType.PIG, PigEntityRenderer::new);

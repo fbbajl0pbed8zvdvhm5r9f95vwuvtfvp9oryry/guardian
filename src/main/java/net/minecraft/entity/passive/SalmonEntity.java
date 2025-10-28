@@ -2,7 +2,6 @@ package net.minecraft.entity.passive;
 
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -30,6 +29,7 @@ import net.minecraft.util.function.ValueLists;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class SalmonEntity extends SchoolingFishEntity {
     private static final String TYPE_KEY = "type";
@@ -110,9 +110,8 @@ public class SalmonEntity extends SchoolingFishEntity {
         return SalmonEntity.Variant.FROM_INDEX.apply(this.dataTracker.get(VARIANT));
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.SALMON_SIZE ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
@@ -132,9 +131,8 @@ public class SalmonEntity extends SchoolingFishEntity {
         }
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Pool.Builder<SalmonEntity.Variant> builder = Pool.builder();
         builder.add(SalmonEntity.Variant.SMALL, 30);
         builder.add(SalmonEntity.Variant.MEDIUM, 50);

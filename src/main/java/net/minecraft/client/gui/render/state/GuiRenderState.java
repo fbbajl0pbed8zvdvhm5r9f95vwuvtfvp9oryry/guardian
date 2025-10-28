@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -16,6 +15,7 @@ import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.render.state.special.SpecialGuiElementRenderState;
 import net.minecraft.client.texture.TextureSetup;
 import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
@@ -24,8 +24,7 @@ public class GuiRenderState {
     private int blurLayer = Integer.MAX_VALUE;
     private GuiRenderState.Layer currentLayer;
     private final Set<Object> itemModelKeys = new HashSet<>();
-    @Nullable
-    private ScreenRect currentLayerBounds;
+    private @Nullable ScreenRect currentLayerBounds;
 
     public GuiRenderState() {
         this.createNewRootLayer();
@@ -265,22 +264,15 @@ public class GuiRenderState {
 
     @Environment(EnvType.CLIENT)
     static class Layer {
-        @Nullable
-        public final GuiRenderState.Layer parent;
-        @Nullable
-        public GuiRenderState.Layer up;
-        @Nullable
-        public List<SimpleGuiElementRenderState> simpleElementRenderStates;
-        @Nullable
-        public List<SimpleGuiElementRenderState> preparedTextElementRenderStates;
-        @Nullable
-        public List<ItemGuiElementRenderState> itemElementRenderStates;
-        @Nullable
-        public List<TextGuiElementRenderState> textElementRenderStates;
-        @Nullable
-        public List<SpecialGuiElementRenderState> specialElementRenderStates;
+        public final GuiRenderState.@Nullable Layer parent;
+        public GuiRenderState.@Nullable Layer up;
+        public @Nullable List<SimpleGuiElementRenderState> simpleElementRenderStates;
+        public @Nullable List<SimpleGuiElementRenderState> preparedTextElementRenderStates;
+        public @Nullable List<ItemGuiElementRenderState> itemElementRenderStates;
+        public @Nullable List<TextGuiElementRenderState> textElementRenderStates;
+        public @Nullable List<SpecialGuiElementRenderState> specialElementRenderStates;
 
-        Layer(@Nullable GuiRenderState.Layer parent) {
+        Layer(GuiRenderState.@Nullable Layer parent) {
             this.parent = parent;
         }
 

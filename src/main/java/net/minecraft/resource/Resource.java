@@ -6,9 +6,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.registry.VersionedIdentifier;
 import net.minecraft.resource.metadata.ResourceMetadata;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A resource of binary data.
@@ -22,8 +22,7 @@ public class Resource {
     private final ResourcePack pack;
     private final InputSupplier<InputStream> inputSupplier;
     private final InputSupplier<ResourceMetadata> metadataSupplier;
-    @Nullable
-    private ResourceMetadata metadata;
+    private @Nullable ResourceMetadata metadata;
 
     public Resource(ResourcePack pack, InputSupplier<InputStream> inputSupplier, InputSupplier<ResourceMetadata> metadataSupplier) {
         this.pack = pack;

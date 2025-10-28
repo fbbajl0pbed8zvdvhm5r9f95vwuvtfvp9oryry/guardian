@@ -1,7 +1,6 @@
 package net.minecraft.client.option;
 
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -9,6 +8,7 @@ import net.minecraft.client.gui.screen.option.GameOptionsScreen;
 import net.minecraft.client.render.ChunkBuilderMode;
 import net.minecraft.particle.ParticlesMode;
 import net.minecraft.util.StringIdentifiable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public enum GraphicsMode implements StringIdentifiable {
@@ -55,6 +55,7 @@ public enum GraphicsMode implements StringIdentifiable {
                 this.applyOption(gameOptionsScreen, client.options.getCutoutLeaves(), true);
                 this.applyOption(gameOptionsScreen, client.options.getImprovedTransparency(), false);
                 this.applyOption(gameOptionsScreen, client.options.getWeatherRadius(), 5);
+                this.applyOption(gameOptionsScreen, client.options.getMaxAnisotropy(), 0);
                 break;
             case FANCY:
                 int j = 16;
@@ -73,6 +74,7 @@ public enum GraphicsMode implements StringIdentifiable {
                 this.applyOption(gameOptionsScreen, client.options.getCutoutLeaves(), true);
                 this.applyOption(gameOptionsScreen, client.options.getImprovedTransparency(), false);
                 this.applyOption(gameOptionsScreen, client.options.getWeatherRadius(), 10);
+                this.applyOption(gameOptionsScreen, client.options.getMaxAnisotropy(), 1);
                 break;
             case FABULOUS:
                 int k = 32;
@@ -91,6 +93,7 @@ public enum GraphicsMode implements StringIdentifiable {
                 this.applyOption(gameOptionsScreen, client.options.getCutoutLeaves(), true);
                 this.applyOption(gameOptionsScreen, client.options.getImprovedTransparency(), true);
                 this.applyOption(gameOptionsScreen, client.options.getWeatherRadius(), 10);
+                this.applyOption(gameOptionsScreen, client.options.getMaxAnisotropy(), 2);
         }
     }
 

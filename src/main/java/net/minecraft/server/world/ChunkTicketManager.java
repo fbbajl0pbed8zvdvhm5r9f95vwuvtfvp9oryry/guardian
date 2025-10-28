@@ -16,12 +16,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ChunkTicketManager extends PersistentState {
@@ -38,10 +38,8 @@ public class ChunkTicketManager extends PersistentState {
     private final Long2ObjectOpenHashMap<List<ChunkTicket>> tickets;
     private final Long2ObjectOpenHashMap<List<ChunkTicket>> savedTickets;
     private LongSet forcedChunks = new LongOpenHashSet();
-    @Nullable
-    private ChunkTicketManager.LevelUpdater loadingLevelUpdater;
-    @Nullable
-    private ChunkTicketManager.LevelUpdater simulationLevelUpdater;
+    private ChunkTicketManager.@Nullable LevelUpdater loadingLevelUpdater;
+    private ChunkTicketManager.@Nullable LevelUpdater simulationLevelUpdater;
 
     private ChunkTicketManager(Long2ObjectOpenHashMap<List<ChunkTicket>> tickets, Long2ObjectOpenHashMap<List<ChunkTicket>> savedTickets) {
         this.tickets = tickets;
@@ -100,11 +98,11 @@ public class ChunkTicketManager extends PersistentState {
         this.savedTickets.clear();
     }
 
-    public void setLoadingLevelUpdater(@Nullable ChunkTicketManager.LevelUpdater loadingLevelUpdater) {
+    public void setLoadingLevelUpdater(ChunkTicketManager.@Nullable LevelUpdater loadingLevelUpdater) {
         this.loadingLevelUpdater = loadingLevelUpdater;
     }
 
-    public void setSimulationLevelUpdater(@Nullable ChunkTicketManager.LevelUpdater simulationLevelUpdater) {
+    public void setSimulationLevelUpdater(ChunkTicketManager.@Nullable LevelUpdater simulationLevelUpdater) {
         this.simulationLevelUpdater = simulationLevelUpdater;
     }
 
@@ -188,8 +186,7 @@ public class ChunkTicketManager extends PersistentState {
         return chunkTicket == null ? ChunkLevels.INACCESSIBLE + 1 : chunkTicket.getLevel();
     }
 
-    @Nullable
-    private static ChunkTicket getActiveTicket(@Nullable List<ChunkTicket> tickets, boolean forSimulation) {
+    private static @Nullable ChunkTicket getActiveTicket(@Nullable List<ChunkTicket> tickets, boolean forSimulation) {
         if (tickets == null) {
             return null;
         }

@@ -10,7 +10,7 @@ import it.unimi.dsi.fastutil.objects.Reference2IntMap.Entry;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Matching class that matches a recipe to its required resources.
@@ -44,11 +44,11 @@ public class RecipeMatcher<T> {
         this.available.addTo(input, count);
     }
 
-    public boolean match(List<? extends RecipeMatcher.RawIngredient<T>> ingredients, int quantity, @Nullable RecipeMatcher.ItemCallback<T> itemCallback) {
+    public boolean match(List<? extends RecipeMatcher.RawIngredient<T>> ingredients, int quantity, RecipeMatcher.@Nullable ItemCallback<T> itemCallback) {
         return new RecipeMatcher.Matcher(ingredients).match(quantity, itemCallback);
     }
 
-    public int countCrafts(List<? extends RecipeMatcher.RawIngredient<T>> ingredients, int max, @Nullable RecipeMatcher.ItemCallback<T> itemCallback) {
+    public int countCrafts(List<? extends RecipeMatcher.RawIngredient<T>> ingredients, int max, RecipeMatcher.@Nullable ItemCallback<T> itemCallback) {
         return new RecipeMatcher.Matcher(ingredients).countCrafts(max, itemCallback);
     }
 
@@ -153,7 +153,7 @@ public class RecipeMatcher<T> {
             }
         }
 
-        public boolean match(int quantity, @Nullable RecipeMatcher.ItemCallback<T> itemCallback) {
+        public boolean match(int quantity, RecipeMatcher.@Nullable ItemCallback<T> itemCallback) {
             if (quantity <= 0) {
                 return true;
             }
@@ -209,8 +209,7 @@ public class RecipeMatcher<T> {
             return (index & 1) == 0;
         }
 
-        @Nullable
-        private IntList tryFindIngredientItemLookup(int min) {
+        private @Nullable IntList tryFindIngredientItemLookup(int min) {
             this.clearVisited();
 
             for (int i = 0; i < this.totalRequiredItems; i++) {
@@ -225,8 +224,7 @@ public class RecipeMatcher<T> {
             return null;
         }
 
-        @Nullable
-        private IntList findIngredientItemLookup(int itemIndex) {
+        private @Nullable IntList findIngredientItemLookup(int itemIndex) {
             this.ingredientItemLookup.clear();
             this.markItemVisited(itemIndex);
             this.ingredientItemLookup.add(itemIndex);
@@ -396,7 +394,7 @@ public class RecipeMatcher<T> {
             this.bits.clear(start, start + offset);
         }
 
-        public int countCrafts(int max, @Nullable RecipeMatcher.ItemCallback<T> itemCallback) {
+        public int countCrafts(int max, RecipeMatcher.@Nullable ItemCallback<T> itemCallback) {
             int i = 0;
             int j = Math.min(max, RecipeMatcher.this.getMaximumCrafts(this.ingredients)) + 1;
 

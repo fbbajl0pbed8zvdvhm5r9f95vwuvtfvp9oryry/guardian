@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.WallShape;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemPlacementContext;
@@ -29,6 +28,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class PaleMossCarpetBlock extends Block implements Fertilizable {
     public static final MapCodec<PaleMossCarpetBlock> CODEC = createCodec(PaleMossCarpetBlock::new);
@@ -157,9 +157,8 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
         return state;
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         return updateState(this.getDefaultState(), ctx.getWorld(), ctx.getBlockPos(), true);
     }
 
@@ -259,8 +258,7 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
         };
     }
 
-    @Nullable
-    public static EnumProperty<WallShape> getWallShape(Direction face) {
+    public static @Nullable EnumProperty<WallShape> getWallShape(Direction face) {
         return WALL_SHAPE_PROPERTIES_BY_DIRECTION.get(face);
     }
 

@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -26,6 +25,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.chunk.AquiferSampler;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Carver<C extends CarverConfig> {
     public static final Carver<CaveCarverConfig> CAVE = register("cave", new CaveCarver(CaveCarverConfig.CAVE_CODEC));
@@ -163,8 +163,7 @@ public abstract class Carver<C extends CarverConfig> {
         return true;
     }
 
-    @Nullable
-    private BlockState getState(CarverContext context, C config, BlockPos pos, AquiferSampler sampler) {
+    private @Nullable BlockState getState(CarverContext context, C config, BlockPos pos, AquiferSampler sampler) {
         if (pos.getY() <= config.lavaLevel.getY(context)) {
             return LAVA.getBlockState();
         } else {

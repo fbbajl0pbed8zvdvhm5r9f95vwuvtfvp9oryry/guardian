@@ -12,10 +12,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A double-valued attribute.
@@ -70,8 +70,7 @@ public class EntityAttributeInstance {
         return ImmutableSet.copyOf(this.persistentModifiers.values());
     }
 
-    @Nullable
-    public EntityAttributeModifier getModifier(Identifier id) {
+    public @Nullable EntityAttributeModifier getModifier(Identifier id) {
         return this.idToModifiers.get(id);
     }
 

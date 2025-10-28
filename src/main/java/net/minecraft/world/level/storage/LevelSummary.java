@@ -1,7 +1,6 @@
 package net.minecraft.world.level.storage;
 
 import java.nio.file.Path;
-import javax.annotation.Nullable;
 import net.minecraft.GameVersion;
 import net.minecraft.SharedConstants;
 import net.minecraft.screen.ScreenTexts;
@@ -13,6 +12,7 @@ import net.minecraft.util.StringHelper;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.level.LevelInfo;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 public class LevelSummary implements Comparable<LevelSummary> {
     public static final Text SELECT_WORLD_TEXT = Text.translatable("selectWorld.select");
@@ -23,8 +23,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
     private final boolean locked;
     private final boolean experimental;
     private final Path iconPath;
-    @Nullable
-    private Text details;
+    private @Nullable Text details;
 
     public LevelSummary(
         LevelInfo levelInfo, SaveVersionInfo versionInfo, String name, boolean requiresConversion, boolean locked, boolean experimental, Path iconPath

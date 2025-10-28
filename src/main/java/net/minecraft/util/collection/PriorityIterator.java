@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import java.util.Deque;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A queue-like iterator that orders its values by the priority, or the insertion order
@@ -15,8 +15,7 @@ import javax.annotation.Nullable;
  */
 public final class PriorityIterator<T> extends AbstractIterator<T> {
     private static final int LOWEST_PRIORITY = Integer.MIN_VALUE;
-    @Nullable
-    private Deque<T> maxPriorityQueue = null;
+    private @Nullable Deque<T> maxPriorityQueue = null;
     private int maxPriority = Integer.MIN_VALUE;
     private final Int2ObjectMap<Deque<T>> queuesByPriority = new Int2ObjectOpenHashMap<>();
 
@@ -36,9 +35,8 @@ public final class PriorityIterator<T> extends AbstractIterator<T> {
         }
     }
 
-    @Nullable
     @Override
-    protected T computeNext() {
+    protected @Nullable T computeNext() {
         if (this.maxPriorityQueue == null) {
             return this.endOfData();
         }

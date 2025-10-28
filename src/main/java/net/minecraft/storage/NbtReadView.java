@@ -14,7 +14,6 @@ import java.util.ListIterator;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.AbstractNbtNumber;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -25,6 +24,7 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.nbt.NbtType;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.ErrorReporter;
+import org.jspecify.annotations.Nullable;
 
 public class NbtReadView implements ReadView {
     private final ErrorReporter reporter;
@@ -76,8 +76,7 @@ public class NbtReadView implements ReadView {
         };
     }
 
-    @Nullable
-    private <T extends NbtElement> T get(String key, NbtType<T> type) {
+    private <T extends NbtElement> @Nullable T get(String key, NbtType<T> type) {
         NbtElement nbtElement = this.nbt.get(key);
         if (nbtElement == null) {
             return null;
@@ -92,8 +91,7 @@ public class NbtReadView implements ReadView {
         }
     }
 
-    @Nullable
-    private AbstractNbtNumber get(String key) {
+    private @Nullable AbstractNbtNumber get(String key) {
         NbtElement nbtElement = this.nbt.get(key);
         if (nbtElement == null) {
             return null;
@@ -282,8 +280,7 @@ public class NbtReadView implements ReadView {
             return new AbstractIterator<ReadView>() {
                 private int index;
 
-                @Nullable
-                protected ReadView computeNext() {
+                protected @Nullable ReadView computeNext() {
                     while (iterator.hasNext()) {
                         NbtElement nbtElement = iterator.next();
                         int i = this.index++;
@@ -383,8 +380,7 @@ public class NbtReadView implements ReadView {
         public Iterator<ReadView> iterator() {
             final ListIterator<NbtCompound> listIterator = this.nbts.listIterator();
             return new AbstractIterator<ReadView>() {
-                @Nullable
-                protected ReadView computeNext() {
+                protected @Nullable ReadView computeNext() {
                     if (listIterator.hasNext()) {
                         int i = listIterator.nextIndex();
                         NbtCompound nbtCompound = listIterator.next();
@@ -439,9 +435,8 @@ public class NbtReadView implements ReadView {
         public Iterator<T> iterator() {
             final ListIterator<NbtElement> listIterator = this.list.listIterator();
             return new AbstractIterator<T>() {
-                @Nullable
                 @Override
-                protected T computeNext() {
+                protected @Nullable T computeNext() {
                     while (listIterator.hasNext()) {
                         int i = listIterator.nextIndex();
                         NbtElement nbtElement = listIterator.next();

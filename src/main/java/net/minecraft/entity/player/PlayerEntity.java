@@ -11,8 +11,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.JigsawBlockEntity;
@@ -115,10 +113,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public abstract class PlayerEntity extends PlayerLikeEntity implements ContainerUser {
     public static final int MAX_HEALTH = 20;
@@ -171,13 +170,10 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     private ItemStack selectedItem = ItemStack.EMPTY;
     private final ItemCooldownManager itemCooldownManager = this.createCooldownManager();
     private Optional<GlobalPos> lastDeathPos = Optional.empty();
-    @Nullable
-    public FishingBobberEntity fishHook;
+    public @Nullable FishingBobberEntity fishHook;
     protected float damageTiltYaw;
-    @Nullable
-    public Vec3d currentExplosionImpactPos;
-    @Nullable
-    public Entity explodedBy;
+    public @Nullable Vec3d currentExplosionImpactPos;
+    public @Nullable Entity explodedBy;
     private boolean ignoreFallDamageFromCurrentExplosion = false;
     private int currentExplosionResetGraceTime = 0;
 
@@ -555,7 +551,6 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         }
     }
 
-    @Nonnull
     @Override
     public ItemStack getWeaponStack() {
         return this.isUsingRiptide() && this.riptideStack != null ? this.riptideStack : super.getWeaponStack();
@@ -590,7 +585,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     @Override
     protected void dropInventory(ServerWorld world) {
         super.dropInventory(world);
-        if (!world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY)) {
+        if (!world.getGameRules().getValue(GameRules.KEEP_INVENTORY)) {
             this.vanishCursedItems();
             this.inventory.dropAll();
         }
@@ -618,8 +613,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     public void dropCreativeStack(ItemStack stack) {
     }
 
-    @Nullable
-    public ItemEntity dropItem(ItemStack stack, boolean retainOwnership) {
+    public @Nullable ItemEntity dropItem(ItemStack stack, boolean retainOwnership) {
         return this.dropItem(stack, false, retainOwnership);
     }
 
@@ -719,13 +713,13 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         if (super.isInvulnerableTo(world, source)) {
             return true;
         } else if (source.isIn(DamageTypeTags.IS_DROWNING)) {
-            return !world.getGameRules().getBoolean(GameRules.DROWNING_DAMAGE);
+            return !world.getGameRules().getValue(GameRules.DROWNING_DAMAGE);
         } else if (source.isIn(DamageTypeTags.IS_FALL)) {
-            return !world.getGameRules().getBoolean(GameRules.FALL_DAMAGE);
+            return !world.getGameRules().getValue(GameRules.FALL_DAMAGE);
         } else if (source.isIn(DamageTypeTags.IS_FIRE)) {
-            return !world.getGameRules().getBoolean(GameRules.FIRE_DAMAGE);
+            return !world.getGameRules().getValue(GameRules.FIRE_DAMAGE);
         } else {
-            return source.isIn(DamageTypeTags.IS_FREEZING) ? !world.getGameRules().getBoolean(GameRules.FREEZE_DAMAGE) : false;
+            return source.isIn(DamageTypeTags.IS_FREEZING) ? !world.getGameRules().getValue(GameRules.FREEZE_DAMAGE) : false;
         }
     }
 
@@ -1712,7 +1706,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
 
     @Override
     protected int getExperienceToDrop(ServerWorld world) {
-        return !world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY) && !this.isSpectator() ? Math.min(this.experienceLevel * 7, 100) : 0;
+        return !world.getGameRules().getValue(GameRules.KEEP_INVENTORY) && !this.isSpectator() ? Math.min(this.experienceLevel * 7, 100) : 0;
     }
 
     @Override
@@ -1756,8 +1750,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         return this.inventory.insertStack(stack);
     }
 
-    @Nullable
-    public abstract GameMode getGameMode();
+    public abstract @Nullable GameMode getGameMode();
 
     @Override
     public boolean isSpectator() {
@@ -1812,8 +1805,8 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        if (mappedIndex == 499) {
+    public @Nullable StackReference getStackReference(int slot) {
+        if (slot == 499) {
             return new StackReference() {
                 @Override
                 public ItemStack get() {
@@ -1828,7 +1821,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
             };
         }
 
-        final int i = mappedIndex - 500;
+        final int i = slot - 500;
         if (i >= 0 && i < 4) {
             return new StackReference() {
                 @Override
@@ -1845,12 +1838,12 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
             };
         }
 
-        if (mappedIndex >= 0 && mappedIndex < this.inventory.getMainStacks().size()) {
-            return StackReference.of(this.inventory, mappedIndex);
+        if (slot >= 0 && slot < this.inventory.getMainStacks().size()) {
+            return this.inventory.getStackReference(slot);
         }
 
-        int j = mappedIndex - 200;
-        return j >= 0 && j < this.enderChestInventory.size() ? StackReference.of(this.enderChestInventory, j) : super.getStackReference(mappedIndex);
+        int j = slot - 200;
+        return j >= 0 && j < this.enderChestInventory.size() ? this.enderChestInventory.getStackReference(j) : super.getStackReference(slot);
     }
 
     public boolean hasReducedDebugInfo() {

@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import java.util.IdentityHashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.block.dispenser.DispenserBehavior;
 import net.minecraft.block.dispenser.EquippableDispenserBehavior;
 import net.minecraft.block.dispenser.ItemDispenserBehavior;
@@ -41,6 +40,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DispenserBlock extends BlockWithEntity {

@@ -1,7 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -15,6 +14,7 @@ import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A packet used to send a chat message to the clients.

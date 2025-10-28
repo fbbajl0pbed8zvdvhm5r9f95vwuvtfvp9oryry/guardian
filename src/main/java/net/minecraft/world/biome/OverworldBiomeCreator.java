@@ -633,7 +633,7 @@ public class OverworldBiomeCreator {
         lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, OceanPlacedFeatures.SEAGRASS_SWAMP);
         return biome(0.8F, 0.9F)
             .setEnvironmentAttribute(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, -14474473)
-            .setEnvironmentAttributeModifier(EnvironmentAttributes.WATER_FOG_RADIUS_VISUAL, FloatModifier.MULTIPLY, 0.85F)
+            .setEnvironmentAttributeModifier(EnvironmentAttributes.WATER_FOG_END_DISTANCE_VISUAL, FloatModifier.MULTIPLY, 0.85F)
             .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_SWAMP))
             .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
             .effects(
@@ -663,7 +663,7 @@ public class OverworldBiomeCreator {
         return biome(0.8F, 0.9F)
             .setEnvironmentAttribute(EnvironmentAttributes.FOG_COLOR_VISUAL, -4138753)
             .setEnvironmentAttribute(EnvironmentAttributes.WATER_FOG_COLOR_VISUAL, -11699616)
-            .setEnvironmentAttributeModifier(EnvironmentAttributes.WATER_FOG_RADIUS_VISUAL, FloatModifier.MULTIPLY, 0.85F)
+            .setEnvironmentAttributeModifier(EnvironmentAttributes.WATER_FOG_END_DISTANCE_VISUAL, FloatModifier.MULTIPLY, 0.85F)
             .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_SWAMP))
             .setEnvironmentAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, true)
             .effects(

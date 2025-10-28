@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
@@ -48,6 +47,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
+import org.jspecify.annotations.Nullable;
 
 public class PolarBearEntity extends AnimalEntity implements Angerable {
     private static final TrackedData<Boolean> WARNING = DataTracker.registerData(PolarBearEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -57,16 +57,14 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
     private int warningSoundCooldown;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
     private long angerEndTime;
-    @Nullable
-    private LazyEntityReference<LivingEntity> angryAt;
+    private @Nullable LazyEntityReference<LivingEntity> angryAt;
 
     public PolarBearEntity(EntityType<? extends PolarBearEntity> entityType, World world) {
         super(entityType, world);
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         return EntityType.POLAR_BEAR.create(world, SpawnReason.BREEDING);
     }
 
@@ -140,9 +138,8 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
         this.angryAt = angryAt;
     }
 
-    @Nullable
     @Override
-    public LazyEntityReference<LivingEntity> getAngryAt() {
+    public @Nullable LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 

@@ -2,16 +2,19 @@ package net.minecraft.client.gui.screen.ingame;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.item.ItemModelManager;
+import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
+import net.minecraft.client.render.entity.state.ArmorStandEntityRenderState;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SmithingTemplateItem;
 import net.minecraft.screen.ScreenHandler;
@@ -52,24 +55,21 @@ public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
     private final CyclingSlotIcon templateSlotIcon = new CyclingSlotIcon(0);
     private final CyclingSlotIcon baseSlotIcon = new CyclingSlotIcon(1);
     private final CyclingSlotIcon additionsSlotIcon = new CyclingSlotIcon(2);
-    @Nullable
-    private ArmorStandEntity armorStand;
+    private final ArmorStandEntityRenderState armorStand = new ArmorStandEntityRenderState();
 
     public SmithingScreen(SmithingScreenHandler handler, PlayerInventory playerInventory, Text title) {
         super(handler, playerInventory, title, Identifier.ofVanilla("textures/gui/container/smithing.png"));
         this.titleX = 44;
         this.titleY = 15;
+        this.armorStand.entityType = EntityType.ARMOR_STAND;
+        this.armorStand.showBasePlate = false;
+        this.armorStand.showArms = true;
+        this.armorStand.pitch = 25.0F;
+        this.armorStand.bodyYaw = 210.0F;
     }
 
     @Override
     protected void setup() {
-        this.armorStand = new ArmorStandEntity(this.client.world, 0.0, 0.0, 0.0);
-        this.armorStand.setHideBasePlate(true);
-        this.armorStand.setShowArms(true);
-        this.armorStand.bodyYaw = 210.0F;
-        this.armorStand.setPitch(25.0F);
-        this.armorStand.headYaw = this.armorStand.getYaw();
-        this.armorStand.lastHeadYaw = this.armorStand.getYaw();
         this.equipArmorStand(this.handler.getSlot(3).getStack());
     }
 
@@ -105,7 +105,7 @@ public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
         int j = this.y + 20;
         int k = this.x + 161;
         int l = this.y + 80;
-        InventoryScreen.drawEntity(context, i, j, k, l, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ROTATION, null, this.armorStand);
+        context.addEntity(this.armorStand, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ROTATION, null, i, j, k, l);
     }
 
     @Override
@@ -116,15 +116,38 @@ public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
     }
 
     private void equipArmorStand(ItemStack stack) {
-        if (this.armorStand != null) {
-            for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-                this.armorStand.equipStack(equipmentSlot, ItemStack.EMPTY);
-            }
-
-            if (!stack.isEmpty()) {
-                EquippableComponent equippableComponent = stack.get(DataComponentTypes.EQUIPPABLE);
-                EquipmentSlot equipmentSlot2 = equippableComponent != null ? equippableComponent.slot() : EquipmentSlot.OFFHAND;
-                this.armorStand.equipStack(equipmentSlot2, stack.copy());
+        this.armorStand.leftHandItem = ItemStack.EMPTY;
+        this.armorStand.leftHandItemState.clear();
+        this.armorStand.equippedHeadStack = ItemStack.EMPTY;
+        this.armorStand.headItemRenderState.clear();
+        this.armorStand.equippedChestStack = ItemStack.EMPTY;
+        this.armorStand.equippedLegsStack = ItemStack.EMPTY;
+        this.armorStand.equippedFeetStack = ItemStack.EMPTY;
+        if (!stack.isEmpty()) {
+            EquippableComponent equippableComponent = stack.get(DataComponentTypes.EQUIPPABLE);
+            EquipmentSlot equipmentSlot = equippableComponent != null ? equippableComponent.slot() : null;
+            ItemModelManager itemModelManager = this.client.getItemModelManager();
+            switch (equipmentSlot) {
+                case HEAD:
+                    if (ArmorFeatureRenderer.hasModel(stack, EquipmentSlot.HEAD)) {
+                        this.armorStand.equippedHeadStack = stack.copy();
+                    } else {
+                        itemModelManager.clearAndUpdate(this.armorStand.headItemRenderState, stack, ItemDisplayContext.HEAD, null, null, 0);
+                    }
+                    break;
+                case CHEST:
+                    this.armorStand.equippedChestStack = stack.copy();
+                    break;
+                case LEGS:
+                    this.armorStand.equippedLegsStack = stack.copy();
+                    break;
+                case FEET:
+                    this.armorStand.equippedFeetStack = stack.copy();
+                    break;
+                case null:
+                default:
+                    this.armorStand.leftHandItem = stack.copy();
+                    itemModelManager.clearAndUpdate(this.armorStand.leftHandItemState, stack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
             }
         }
     }

@@ -9,9 +9,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class OverlayResourcePack implements ResourcePack {
     private final ResourcePack base;
@@ -25,15 +25,13 @@ public class OverlayResourcePack implements ResourcePack {
         this.overlaysAndBase = List.copyOf(list);
     }
 
-    @Nullable
     @Override
-    public InputSupplier<InputStream> openRoot(String... segments) {
+    public @Nullable InputSupplier<InputStream> openRoot(String... segments) {
         return this.base.openRoot(segments);
     }
 
-    @Nullable
     @Override
-    public InputSupplier<InputStream> open(ResourceType type, Identifier id) {
+    public @Nullable InputSupplier<InputStream> open(ResourceType type, Identifier id) {
         for (ResourcePack resourcePack : this.overlaysAndBase) {
             InputSupplier<InputStream> inputSupplier = resourcePack.open(type, id);
             if (inputSupplier != null) {
@@ -66,9 +64,8 @@ public class OverlayResourcePack implements ResourcePack {
         return set;
     }
 
-    @Nullable
     @Override
-    public <T> T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer) throws IOException {
+    public <T> @Nullable T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer) throws IOException {
         return this.base.parseMetadata(metadataSerializer);
     }
 

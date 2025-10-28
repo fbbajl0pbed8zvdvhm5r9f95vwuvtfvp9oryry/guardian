@@ -1,7 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -10,6 +9,7 @@ import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.scoreboard.ScoreboardDisplaySlot;
 import net.minecraft.scoreboard.ScoreboardObjective;
+import org.jspecify.annotations.Nullable;
 
 public class ScoreboardDisplayS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, ScoreboardDisplayS2CPacket> CODEC = Packet.createCodec(
@@ -50,8 +50,7 @@ public class ScoreboardDisplayS2CPacket implements Packet<ClientPlayPacketListen
         return this.slot;
     }
 
-    @Nullable
-    public String getName() {
+    public @Nullable String getName() {
         return Objects.equals(this.name, "") ? null : this.name;
     }
 }

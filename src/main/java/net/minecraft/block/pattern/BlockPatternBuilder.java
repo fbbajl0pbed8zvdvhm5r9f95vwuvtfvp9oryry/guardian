@@ -1,22 +1,23 @@
 package net.minecraft.block.pattern;
 
-import com.google.common.base.Joiner;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
+import it.unimi.dsi.fastutil.chars.CharSet;
 import java.lang.reflect.Array;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.function.Predicate;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 public class BlockPatternBuilder {
-    private static final Joiner JOINER = Joiner.on(",");
     private final List<String[]> aisles = Lists.newArrayList();
-    private final Map<Character, Predicate<CachedBlockPosition>> charMap = Maps.newHashMap();
+    private final Map<Character, Predicate<@Nullable CachedBlockPosition>> charMap = Maps.newHashMap();
     private int height;
     private int width;
+    private final CharSet keysMissingPredicates = new CharOpenHashSet();
 
     private BlockPatternBuilder() {
         this.charMap.put(' ', pos -> true);
@@ -44,7 +45,7 @@ public class BlockPatternBuilder {
 
                 for (char c : string.toCharArray()) {
                     if (!this.charMap.containsKey(c)) {
-                        this.charMap.put(c, null);
+                        this.keysMissingPredicates.add(c);
                     }
                 }
             }
@@ -60,8 +61,9 @@ public class BlockPatternBuilder {
         return new BlockPatternBuilder();
     }
 
-    public BlockPatternBuilder where(char key, Predicate<CachedBlockPosition> predicate) {
+    public BlockPatternBuilder where(char key, Predicate<@Nullable CachedBlockPosition> predicate) {
         this.charMap.put(key, predicate);
+        this.keysMissingPredicates.remove(key);
         return this;
     }
 
@@ -70,7 +72,10 @@ public class BlockPatternBuilder {
     }
 
     private Predicate<CachedBlockPosition>[][][] bakePredicates() {
-        this.validate();
+        if (!this.keysMissingPredicates.isEmpty()) {
+            throw new IllegalStateException("Predicates for character(s) " + this.keysMissingPredicates + " are missing");
+        }
+
         Predicate<CachedBlockPosition>[][][] predicates = (Predicate<CachedBlockPosition>[][][])Array.newInstance(
             Predicate.class, this.aisles.size(), this.height, this.width
         );
@@ -84,20 +89,6 @@ public class BlockPatternBuilder {
         }
 
         return predicates;
-    }
-
-    private void validate() {
-        List<Character> list = Lists.newArrayList();
-
-        for (Entry<Character, Predicate<CachedBlockPosition>> entry : this.charMap.entrySet()) {
-            if (entry.getValue() == null) {
-                list.add(entry.getKey());
-            }
-        }
-
-        if (!list.isEmpty()) {
-            throw new IllegalStateException("Predicates for character(s) " + JOINER.join(list) + " are missing");
-        }
     }
 }
 

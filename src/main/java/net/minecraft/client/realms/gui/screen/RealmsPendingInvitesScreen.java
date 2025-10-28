@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -32,6 +31,7 @@ import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,8 +48,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }, Util.getIoWorkerExecutor());
     final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
-    @Nullable
-    RealmsPendingInvitesScreen.PendingInvitationSelectionList pendingInvitationSelectionList;
+    RealmsPendingInvitesScreen.@Nullable PendingInvitationSelectionList pendingInvitationSelectionList;
 
     public RealmsPendingInvitesScreen(Screen parent, Text title) {
         super(title);

@@ -9,6 +9,7 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class ThreePartsLayoutWidget implements LayoutWidget {
+    public static final int field_64197 = 13;
     public static final int DEFAULT_HEADER_FOOTER_HEIGHT = 33;
     private static final int FOOTER_MARGIN_TOP = 30;
     private final SimplePositioningWidget header = new SimplePositioningWidget();

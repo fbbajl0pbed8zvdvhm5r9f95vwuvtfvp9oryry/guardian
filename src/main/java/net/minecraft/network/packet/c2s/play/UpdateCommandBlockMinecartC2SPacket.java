@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.c2s.play;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.network.PacketByteBuf;
@@ -11,6 +10,7 @@ import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.world.CommandBlockExecutor;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class UpdateCommandBlockMinecartC2SPacket implements Packet<ServerPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, UpdateCommandBlockMinecartC2SPacket> CODEC = Packet.createCodec(
@@ -47,8 +47,7 @@ public class UpdateCommandBlockMinecartC2SPacket implements Packet<ServerPlayPac
         serverPlayPacketListener.onUpdateCommandBlockMinecart(this);
     }
 
-    @Nullable
-    public CommandBlockExecutor getMinecartCommandExecutor(World world) {
+    public @Nullable CommandBlockExecutor getMinecartCommandExecutor(World world) {
         Entity entity = world.getEntityById(this.entityId);
         return entity instanceof CommandBlockMinecartEntity ? ((CommandBlockMinecartEntity)entity).getCommandExecutor() : null;
     }

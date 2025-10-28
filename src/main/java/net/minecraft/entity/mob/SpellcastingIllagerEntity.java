@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
@@ -18,6 +17,7 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     private static final TrackedData<Byte> SPELL = DataTracker.registerData(SpellcastingIllagerEntity.class, TrackedDataHandlerRegistry.BYTE);
@@ -159,8 +159,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
 
         protected abstract int startTimeDelay();
 
-        @Nullable
-        protected abstract SoundEvent getSoundPrepare();
+        protected abstract @Nullable SoundEvent getSoundPrepare();
 
         protected abstract SpellcastingIllagerEntity.Spell getSpell();
     }

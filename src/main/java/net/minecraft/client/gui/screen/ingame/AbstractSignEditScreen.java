@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.ingame;
 
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractSignBlock;
@@ -22,6 +21,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.math.ColorHelper;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSignEditScreen extends Screen {
@@ -32,8 +32,7 @@ public abstract class AbstractSignEditScreen extends Screen {
     protected final WoodType signType;
     private int ticksSinceOpened;
     private int currentRow;
-    @Nullable
-    private SelectionManager selectionManager;
+    private @Nullable SelectionManager selectionManager;
 
     public AbstractSignEditScreen(SignBlockEntity blockEntity, boolean front, boolean filtered) {
         this(blockEntity, front, filtered, Text.translatable("sign.edit"));

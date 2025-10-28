@@ -14,7 +14,6 @@ import java.io.Reader;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.ResourceManager;
@@ -23,6 +22,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.ScopedProfiler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -58,23 +58,19 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
         this.warned = false;
     }
 
-    @Nullable
-    public String getRendererWarning() {
+    public @Nullable String getRendererWarning() {
         return this.warnings.get("renderer");
     }
 
-    @Nullable
-    public String getVersionWarning() {
+    public @Nullable String getVersionWarning() {
         return this.warnings.get("version");
     }
 
-    @Nullable
-    public String getVendorWarning() {
+    public @Nullable String getVendorWarning() {
         return this.warnings.get("vendor");
     }
 
-    @Nullable
-    public String getWarningsAsString() {
+    public @Nullable String getWarningsAsString() {
         StringBuilder stringBuilder = new StringBuilder();
         this.warnings.forEach((key, value) -> stringBuilder.append(key).append(": ").append(value));
         return stringBuilder.length() == 0 ? null : stringBuilder.toString();
@@ -104,8 +100,7 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
         array.forEach(json -> patterns.add(Pattern.compile(json.getAsString(), 2)));
     }
 
-    @Nullable
-    private static JsonObject loadWarnlist(ResourceManager resourceManager, Profiler profiler) {
+    private static @Nullable JsonObject loadWarnlist(ResourceManager resourceManager, Profiler profiler) {
         try (
             ScopedProfiler scopedProfiler = profiler.scoped("parse_json");
             Reader reader = resourceManager.openAsReader(GPU_WARNLIST_ID);

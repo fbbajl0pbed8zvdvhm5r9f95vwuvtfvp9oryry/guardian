@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.s2c.play;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -8,13 +7,13 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class SelectAdvancementTabS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, SelectAdvancementTabS2CPacket> CODEC = Packet.createCodec(
         SelectAdvancementTabS2CPacket::write, SelectAdvancementTabS2CPacket::new
     );
-    @Nullable
-    private final Identifier tabId;
+    private final @Nullable Identifier tabId;
 
     public SelectAdvancementTabS2CPacket(@Nullable Identifier tabId) {
         this.tabId = tabId;
@@ -37,8 +36,7 @@ public class SelectAdvancementTabS2CPacket implements Packet<ClientPlayPacketLis
         clientPlayPacketListener.onSelectAdvancementTab(this);
     }
 
-    @Nullable
-    public Identifier getTabId() {
+    public @Nullable Identifier getTabId() {
         return this.tabId;
     }
 }

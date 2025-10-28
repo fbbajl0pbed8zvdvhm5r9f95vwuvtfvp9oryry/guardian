@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.pathing.Path;
@@ -8,6 +7,7 @@ import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.scoreboard.AbstractTeam;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A goal that maintains the target of a mob entity. If the goal stops,
@@ -29,8 +29,7 @@ public abstract class TrackTargetGoal extends Goal {
     private int canNavigateFlag;
     private int checkCanNavigateCooldown;
     private int timeWithoutVisibility;
-    @Nullable
-    protected LivingEntity target;
+    protected @Nullable LivingEntity target;
     protected int maxTimeWithoutVisibility = 60;
 
     public TrackTargetGoal(MobEntity mob, boolean checkVisibility) {

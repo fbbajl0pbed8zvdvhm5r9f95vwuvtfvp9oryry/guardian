@@ -1,13 +1,13 @@
 package net.minecraft.world.gen.densityfunction;
 
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryElementCodec;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.dynamic.CodecHolder;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.world.gen.chunk.Blender;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a function that maps from a block position to a density value.

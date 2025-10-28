@@ -3,7 +3,6 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.component.type.SuspiciousStewEffectsComponent;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -12,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
+import org.jspecify.annotations.Nullable;
 
 public class FlowerBlock extends PlantBlock implements SuspiciousStewIngredient {
     protected static final MapCodec<SuspiciousStewEffectsComponent> STEW_EFFECT_CODEC = SuspiciousStewEffectsComponent.CODEC.fieldOf("suspicious_stew_effects");
@@ -51,8 +51,7 @@ public class FlowerBlock extends PlantBlock implements SuspiciousStewIngredient 
         return this.stewEffects;
     }
 
-    @Nullable
-    public StatusEffectInstance getContactEffect() {
+    public @Nullable StatusEffectInstance getContactEffect() {
         return null;
     }
 }

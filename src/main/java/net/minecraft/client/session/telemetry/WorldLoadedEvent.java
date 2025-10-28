@@ -1,21 +1,18 @@
 package net.minecraft.client.session.telemetry;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.world.GameMode;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WorldLoadedEvent {
     private boolean sent;
-    @Nullable
-    private TelemetryEventProperty.GameMode gameMode;
-    @Nullable
-    private String brand;
-    @Nullable
-    private final String minigameName;
+    private TelemetryEventProperty.@Nullable GameMode gameMode;
+    private @Nullable String brand;
+    private final @Nullable String minigameName;
 
     public WorldLoadedEvent(@Nullable String minigameName) {
         this.minigameName = minigameName;

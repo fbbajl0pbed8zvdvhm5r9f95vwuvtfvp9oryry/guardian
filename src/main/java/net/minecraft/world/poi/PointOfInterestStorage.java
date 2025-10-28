@@ -16,7 +16,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -39,6 +38,7 @@ import net.minecraft.world.debug.data.PoiDebugData;
 import net.minecraft.world.storage.SerializingRegionBasedStorage;
 import net.minecraft.world.storage.StorageKey;
 import net.minecraft.world.storage.VersionedChunkStorage;
+import org.jspecify.annotations.Nullable;
 
 public class PointOfInterestStorage extends SerializingRegionBasedStorage<PointOfInterestSet, PointOfInterestSet.Serialized> {
     public static final int field_30265 = 6;
@@ -68,8 +68,7 @@ public class PointOfInterestStorage extends SerializingRegionBasedStorage<PointO
         this.pointOfInterestDistanceTracker = new PointOfInterestStorage.PointOfInterestDistanceTracker();
     }
 
-    @Nullable
-    public PointOfInterest add(BlockPos pos, RegistryEntry<PointOfInterestType> type) {
+    public @Nullable PointOfInterest add(BlockPos pos, RegistryEntry<PointOfInterestType> type) {
         return this.getOrCreate(ChunkSectionPos.toLong(pos)).add(pos, type);
     }
 
@@ -228,9 +227,8 @@ public class PointOfInterestStorage extends SerializingRegionBasedStorage<PointO
         return this.get(ChunkSectionPos.toLong(pos)).flatMap(poiSet -> poiSet.getType(pos));
     }
 
-    @Nullable
     @Debug
-    public PoiDebugData getDebugData(BlockPos pos) {
+    public @Nullable PoiDebugData getDebugData(BlockPos pos) {
         return this.get(ChunkSectionPos.toLong(pos)).flatMap(poiSet -> poiSet.getDebugData(pos)).orElse(null);
     }
 

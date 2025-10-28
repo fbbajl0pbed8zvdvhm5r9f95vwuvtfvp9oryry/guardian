@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
@@ -16,6 +15,7 @@ import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DyeColor;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BannerModelRenderer implements SpecialModelRenderer<BannerPatternsComponent> {
@@ -27,8 +27,7 @@ public class BannerModelRenderer implements SpecialModelRenderer<BannerPatternsC
         this.baseColor = baseColor;
     }
 
-    @Nullable
-    public BannerPatternsComponent getData(ItemStack itemStack) {
+    public @Nullable BannerPatternsComponent getData(ItemStack itemStack) {
         return itemStack.get(DataComponentTypes.BANNER_PATTERNS);
     }
 

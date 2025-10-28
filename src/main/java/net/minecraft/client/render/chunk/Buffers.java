@@ -2,15 +2,14 @@ package net.minecraft.client.render.chunk;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class Buffers implements AutoCloseable {
     private GpuBuffer vertexBuffer;
-    @Nullable
-    private GpuBuffer indexBuffer;
+    private @Nullable GpuBuffer indexBuffer;
     private int indexCount;
     private VertexFormat.IndexType indexType;
 
@@ -25,8 +24,7 @@ public final class Buffers implements AutoCloseable {
         return this.vertexBuffer;
     }
 
-    @Nullable
-    public GpuBuffer getIndexBuffer() {
+    public @Nullable GpuBuffer getIndexBuffer() {
         return this.indexBuffer;
     }
 

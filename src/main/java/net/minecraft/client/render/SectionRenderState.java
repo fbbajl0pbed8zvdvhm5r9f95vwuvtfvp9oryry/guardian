@@ -4,8 +4,8 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.EnumMap;
 import java.util.List;
@@ -21,9 +21,12 @@ import net.minecraft.client.gl.RenderPipelines;
 
 @Environment(EnvType.CLIENT)
 public record SectionRenderState(
-    EnumMap<BlockRenderLayer, List<RenderPass.RenderObject<GpuBufferSlice[]>>> drawsPerLayer, int maxIndicesRequired, GpuBufferSlice[] dynamicTransforms
+    GpuTextureView textureView,
+    EnumMap<BlockRenderLayer, List<RenderPass.RenderObject<GpuBufferSlice[]>>> drawsPerLayer,
+    int maxIndicesRequired,
+    GpuBufferSlice[] chunkSectionInfos
 ) {
-    public void renderSection(BlockRenderLayerGroup group) {
+    public void renderSection(BlockRenderLayerGroup group, GpuSampler sampler) {
         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
         GpuBuffer gpuBuffer = this.maxIndicesRequired == 0 ? null : shapeIndexBuffer.getIndexBuffer(this.maxIndicesRequired);
         VertexFormat.IndexType indexType = this.maxIndicesRequired == 0 ? null : shapeIndexBuffer.getIndexType();
@@ -31,8 +34,6 @@ public record SectionRenderState(
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         boolean bl = SharedConstants.HOTKEYS && minecraftClient.wireFrame;
         Framebuffer framebuffer = group.getFramebuffer();
-        GpuSampler gpuSampler = RenderSystem.getSamplerCache()
-            .get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -56,8 +57,8 @@ public record SectionRenderState(
                     }
 
                     renderPass.setPipeline(bl ? RenderPipelines.WIREFRAME : blockRenderLayer.getPipeline());
-                    renderPass.bindTexture("Sampler0", blockRenderLayer.getBlockAtlasTexture().getGlTextureView(), gpuSampler);
-                    renderPass.drawMultipleIndexed(list, gpuBuffer, indexType, List.of("DynamicTransforms"), this.dynamicTransforms);
+                    renderPass.bindTexture("Sampler0", this.textureView, sampler);
+                    renderPass.drawMultipleIndexed(list, gpuBuffer, indexType, List.of("ChunkSection"), this.chunkSectionInfos);
                 }
             }
         }

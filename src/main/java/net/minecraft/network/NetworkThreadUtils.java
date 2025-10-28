@@ -1,13 +1,13 @@
 package net.minecraft.network;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class NetworkThreadUtils {

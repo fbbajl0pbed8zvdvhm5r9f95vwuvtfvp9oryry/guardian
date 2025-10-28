@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -12,6 +11,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.util.FeatureContext;
+import org.jspecify.annotations.Nullable;
 
 public class BasaltColumnsFeature extends Feature<BasaltColumnsFeatureConfig> {
     private static final ImmutableList<Block> CANNOT_REPLACE_BLOCKS = ImmutableList.of(
@@ -97,8 +97,7 @@ public class BasaltColumnsFeature extends Feature<BasaltColumnsFeatureConfig> {
         return bl;
     }
 
-    @Nullable
-    private static BlockPos moveDownToGround(WorldAccess world, int seaLevel, BlockPos.Mutable mutablePos, int distance) {
+    private static @Nullable BlockPos moveDownToGround(WorldAccess world, int seaLevel, BlockPos.Mutable mutablePos, int distance) {
         while (mutablePos.getY() > world.getBottomY() + 1 && distance > 0) {
             distance--;
             if (canPlaceAt(world, seaLevel, mutablePos)) {
@@ -121,8 +120,7 @@ public class BasaltColumnsFeature extends Feature<BasaltColumnsFeatureConfig> {
         return !blockState.isAir() && !CANNOT_REPLACE_BLOCKS.contains(blockState.getBlock());
     }
 
-    @Nullable
-    private static BlockPos moveUpToAir(WorldAccess world, BlockPos.Mutable mutablePos, int distance) {
+    private static @Nullable BlockPos moveUpToAir(WorldAccess world, BlockPos.Mutable mutablePos, int distance) {
         while (mutablePos.getY() <= world.getTopYInclusive() && distance > 0) {
             distance--;
             BlockState blockState = world.getBlockState(mutablePos);

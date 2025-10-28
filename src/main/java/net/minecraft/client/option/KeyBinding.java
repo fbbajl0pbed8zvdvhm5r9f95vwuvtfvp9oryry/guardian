@@ -7,7 +7,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -18,6 +17,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.Window;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class KeyBinding implements Comparable<KeyBinding> {
@@ -225,8 +225,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
         KEY_TO_BINDINGS.computeIfAbsent(key, keyx -> new ArrayList<>()).add(this);
     }
 
-    @Nullable
-    public static KeyBinding byId(String id) {
+    public static @Nullable KeyBinding byId(String id) {
         return KEYS_BY_ID.get(id);
     }
 

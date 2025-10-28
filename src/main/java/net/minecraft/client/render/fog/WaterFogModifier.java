@@ -1,6 +1,5 @@
 package net.minecraft.client.render.fog;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.enums.CameraSubmersionType;
@@ -10,14 +9,15 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WaterFogModifier extends FogModifier {
     @Override
     public void applyStartEndModifier(FogData data, Camera camera, ClientWorld clientWorld, float f, RenderTickCounter renderTickCounter) {
-        data.environmentalStart = -8.0F;
-        data.environmentalEnd = camera.getEnvironmentAttributeInterpolator()
-            .get(EnvironmentAttributes.WATER_FOG_RADIUS_VISUAL, renderTickCounter.getTickProgress(false));
+        float g = renderTickCounter.getTickProgress(false);
+        data.environmentalStart = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.WATER_FOG_START_DISTANCE_VISUAL, g);
+        data.environmentalEnd = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.WATER_FOG_END_DISTANCE_VISUAL, g);
         if (camera.getFocusedEntity() instanceof ClientPlayerEntity clientPlayerEntity) {
             data.environmentalEnd = data.environmentalEnd * Math.max(0.25F, clientPlayerEntity.getUnderwaterVisibility());
         }

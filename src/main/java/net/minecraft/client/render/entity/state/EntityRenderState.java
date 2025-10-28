@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity.state;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
@@ -11,6 +10,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderState {
@@ -27,16 +27,12 @@ public class EntityRenderState {
     public boolean invisible;
     public boolean sneaking;
     public boolean onFire;
-    public int light;
+    public int light = 15728880;
     public int outlineColor = 0;
-    @Nullable
-    public Vec3d positionOffset;
-    @Nullable
-    public Text displayName;
-    @Nullable
-    public Vec3d nameLabelPos;
-    @Nullable
-    public List<EntityRenderState.LeashData> leashDatas;
+    public @Nullable Vec3d positionOffset;
+    public @Nullable Text displayName;
+    public @Nullable Vec3d nameLabelPos;
+    public @Nullable List<EntityRenderState.LeashData> leashDatas;
     public float shadowRadius;
     public final List<EntityRenderState.ShadowPiece> shadowPieces = new ArrayList<>();
 

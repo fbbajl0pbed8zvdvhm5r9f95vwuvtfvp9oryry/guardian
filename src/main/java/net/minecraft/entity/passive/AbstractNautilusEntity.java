@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
@@ -52,6 +51,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractNautilusEntity extends TameableEntity implements JumpingMount {
     public static final int field_63349 = 16;
@@ -145,9 +145,8 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
         return !this.hasPassengers();
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof PlayerEntity playerEntity ? playerEntity : super.getControllingPassenger();
     }
 
@@ -195,15 +194,11 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
     }
 
     @Override
-    public void travel(Vec3d movementInput) {
-        if (this.isTouchingWater()) {
-            float f = this.getMovementSpeed();
-            this.updateVelocity(f, movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            this.setVelocity(this.getVelocity().multiply(0.9));
-        } else {
-            super.travel(movementInput);
-        }
+    protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
+        float f = this.getMovementSpeed();
+        this.updateVelocity(f, movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        this.setVelocity(this.getVelocity().multiply(0.9));
     }
 
     @Override
@@ -357,13 +352,11 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
     protected void playStepSound(BlockPos pos, BlockState state) {
     }
 
-    @Nullable
-    protected SoundEvent getDashSound() {
+    protected @Nullable SoundEvent getDashSound() {
         return null;
     }
 
-    @Nullable
-    protected SoundEvent getDashReadySound() {
+    protected @Nullable SoundEvent getDashReadySound() {
         return null;
     }
 
@@ -385,6 +378,7 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
                 this.eat(player, hand, itemStack);
                 FoodComponent foodComponent = itemStack.get(DataComponentTypes.FOOD);
                 this.heal(foodComponent != null ? 2 * foodComponent.nutrition() : 1.0F);
+                this.playEatSound();
                 return ActionResult.SUCCESS;
             }
 
@@ -410,6 +404,8 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
         } else {
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
         }
+
+        this.playEatSound();
     }
 
     @Override
@@ -446,9 +442,11 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
 
     @Override
     protected RegistryEntry<SoundEvent> getEquipSound(EquipmentSlot slot, ItemStack stack, EquippableComponent equippableComponent) {
-        return slot == EquipmentSlot.SADDLE && this.isSubmergedInWater()
-            ? SoundEvents.ITEM_UNDERWATER_SADDLE_EQUIP
-            : super.getEquipSound(slot, stack, equippableComponent);
+        if (slot == EquipmentSlot.SADDLE && this.isSubmergedInWater()) {
+            return SoundEvents.ITEM_NAUTILUS_SADDLE_UNDERWATER_EQUIP;
+        } else {
+            return slot == EquipmentSlot.SADDLE ? SoundEvents.ITEM_NAUTILUS_SADDLE_EQUIP : super.getEquipSound(slot, stack, equippableComponent);
+        }
     }
 }
 

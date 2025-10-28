@@ -5,16 +5,16 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.AssetInfo;
+import org.jspecify.annotations.Nullable;
 
 public record SkinTextures(
-    AssetInfo.TextureAsset body, @Nullable AssetInfo.TextureAsset cape, @Nullable AssetInfo.TextureAsset elytra, PlayerSkinType model, boolean secure
+    AssetInfo.TextureAsset body, AssetInfo.@Nullable TextureAsset cape, AssetInfo.@Nullable TextureAsset elytra, PlayerSkinType model, boolean secure
 ) {
     public static SkinTextures create(
-        AssetInfo.TextureAsset body, @Nullable AssetInfo.TextureAsset cape, @Nullable AssetInfo.TextureAsset elytra, PlayerSkinType model
+        AssetInfo.TextureAsset body, AssetInfo.@Nullable TextureAsset cape, AssetInfo.@Nullable TextureAsset elytra, PlayerSkinType model
     ) {
         return new SkinTextures(body, cape, elytra, model, false);
     }

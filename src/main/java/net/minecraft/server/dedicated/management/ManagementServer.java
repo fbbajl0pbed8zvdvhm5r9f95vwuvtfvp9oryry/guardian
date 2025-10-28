@@ -22,20 +22,19 @@ import io.netty.handler.ssl.SslContext;
 import java.net.InetSocketAddress;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.server.dedicated.management.dispatch.ManagementHandlerDispatcher;
 import net.minecraft.server.dedicated.management.network.BearerAuthenticationHandler;
 import net.minecraft.server.dedicated.management.network.JsonElementToWebSocketFrameEncoder;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionHandler;
 import net.minecraft.server.dedicated.management.network.WebSocketFrameToJsonElementDecoder;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ManagementServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final HostAndPort address;
     final BearerAuthenticationHandler authHandler;
-    @Nullable
-    private Channel channel;
+    private @Nullable Channel channel;
     private final NioEventLoopGroup eventLoopGroup;
     private final Set<ManagementConnectionHandler> connectionHandlers = Sets.newIdentityHashSet();
 
@@ -71,7 +70,7 @@ public class ManagementServer {
         this.listen(dispatcher, sslContext);
     }
 
-    private void listen(final ManagementHandlerDispatcher dispatcher, @Nullable final SslContext sslContext) {
+    private void listen(final ManagementHandlerDispatcher dispatcher, final @Nullable SslContext sslContext) {
         final ManagementLogger managementLogger = new ManagementLogger();
         ChannelFuture channelFuture = new ServerBootstrap()
             .handler(new LoggingHandler(LogLevel.DEBUG))

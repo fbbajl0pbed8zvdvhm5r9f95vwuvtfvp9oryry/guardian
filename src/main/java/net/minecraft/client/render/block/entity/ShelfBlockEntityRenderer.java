@@ -1,7 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
 import it.unimi.dsi.fastutil.HashCommon;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.ShelfBlock;
@@ -21,6 +20,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockEntity, ShelfBlockEntityRenderState> {
@@ -41,7 +41,7 @@ public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockE
         ShelfBlockEntityRenderState shelfBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(shelfBlockEntity, shelfBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         shelfBlockEntityRenderState.alignItemsToBottom = shelfBlockEntity.shouldAlignItemsToBottom();

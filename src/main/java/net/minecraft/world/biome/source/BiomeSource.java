@@ -13,7 +13,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -24,6 +23,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
+import org.jspecify.annotations.Nullable;
 
 public abstract class BiomeSource implements BiomeSupplier {
     public static final Codec<BiomeSource> CODEC = Registries.BIOME_SOURCE.getCodec().dispatchStable(BiomeSource::getCodec, Function.identity());
@@ -66,15 +66,13 @@ public abstract class BiomeSource implements BiomeSupplier {
         return set;
     }
 
-    @Nullable
-    public Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
+    public @Nullable Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
         int x, int y, int z, int radius, Predicate<RegistryEntry<Biome>> predicate, Random random, MultiNoiseUtil.MultiNoiseSampler noiseSampler
     ) {
         return this.locateBiome(x, y, z, radius, 1, predicate, random, false, noiseSampler);
     }
 
-    @Nullable
-    public Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
+    public @Nullable Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
         BlockPos origin,
         int radius,
         int horizontalBlockCheckInterval,
@@ -109,8 +107,7 @@ public abstract class BiomeSource implements BiomeSupplier {
         return null;
     }
 
-    @Nullable
-    public Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
+    public @Nullable Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
         int x,
         int y,
         int z,

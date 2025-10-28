@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -10,13 +9,14 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface BlockEntityRenderer<T extends BlockEntity, S extends BlockEntityRenderState> {
     S createRenderState();
 
     default void updateRenderState(
-        T blockEntity, S state, float tickProgress, Vec3d cameraPos, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        T blockEntity, S state, float tickProgress, Vec3d cameraPos, ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay
     ) {
         BlockEntityRenderState.updateBlockEntityRenderState(blockEntity, state, crumblingOverlay);
     }

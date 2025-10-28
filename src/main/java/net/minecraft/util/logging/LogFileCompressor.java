@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class LogFileCompressor {
@@ -53,8 +53,7 @@ public class LogFileCompressor {
         }
     }
 
-    @Nullable
-    private LogFileCompressor.LogFile get(Path path) {
+    private LogFileCompressor.@Nullable LogFile get(Path path) {
         String string = path.getFileName().toString();
         int i = string.indexOf(46);
         if (i == -1) {
@@ -122,9 +121,8 @@ public class LogFileCompressor {
     }
 
     public record Compressed(Path path, LogFileCompressor.LogId id) implements LogFileCompressor.LogFile {
-        @Nullable
         @Override
-        public Reader getReader() throws IOException {
+        public @Nullable Reader getReader() throws IOException {
             return !Files.exists(this.path)
                 ? null
                 : new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(this.path)), StandardCharsets.UTF_8));
@@ -141,8 +139,7 @@ public class LogFileCompressor {
 
         LogFileCompressor.LogId id();
 
-        @Nullable
-        Reader getReader() throws IOException;
+        @Nullable Reader getReader() throws IOException;
 
         LogFileCompressor.Compressed compress() throws IOException;
     }
@@ -205,8 +202,7 @@ public class LogFileCompressor {
     public record LogId(LocalDate date, int index) {
         private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.BASIC_ISO_DATE;
 
-        @Nullable
-        public static LogFileCompressor.LogId fromFileName(String fileName) {
+        public static LogFileCompressor.@Nullable LogId fromFileName(String fileName) {
             int i = fileName.indexOf("-");
             if (i == -1) {
                 return null;
@@ -237,9 +233,8 @@ public class LogFileCompressor {
             return FileChannel.open(this.path, StandardOpenOption.WRITE, StandardOpenOption.READ);
         }
 
-        @Nullable
         @Override
-        public Reader getReader() throws IOException {
+        public @Nullable Reader getReader() throws IOException {
             return Files.exists(this.path) ? Files.newBufferedReader(this.path) : null;
         }
 

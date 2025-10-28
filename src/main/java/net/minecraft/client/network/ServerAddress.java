@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import java.net.IDN;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -33,7 +34,7 @@ public final class ServerAddress {
         return this.hostAndPort.getPort();
     }
 
-    public static ServerAddress parse(String address) {
+    public static ServerAddress parse(@Nullable String address) {
         if (address == null) {
             return INVALID;
         }

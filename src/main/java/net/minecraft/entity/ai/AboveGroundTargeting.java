@@ -1,17 +1,16 @@
 package net.minecraft.entity.ai;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Similar to {@link FuzzyTargeting}, but the positions this class' utility methods
  * find never have pathfinding penalties and are always above ground or water.
  */
 public class AboveGroundTargeting {
-    @Nullable
-    public static Vec3d find(
+    public static @Nullable Vec3d find(
         PathAwareEntity entity, int horizontalRange, int verticalRange, double x, double z, float angle, int maxAboveSolid, int minAboveSolid
     ) {
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);

@@ -1,5 +1,6 @@
 package net.minecraft.client.gl;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.opengl.GlConst;
 import com.mojang.blaze3d.opengl.GlStateManager;
@@ -12,10 +13,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.jetbrains.annotations.VisibleForTesting;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL31;
 import org.slf4j.Logger;
 
@@ -147,8 +147,7 @@ public class ShaderProgram implements AutoCloseable {
         GlStateManager.glDeleteProgram(this.glRef);
     }
 
-    @Nullable
-    public GlUniform getUniform(String name) {
+    public @Nullable GlUniform getUniform(String name) {
         RenderSystem.assertOnRenderThread();
         return this.uniformsByName.get(name);
     }

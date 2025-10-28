@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -20,6 +19,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class SeaPickleBlock extends PlantBlock implements Fertilizable, Waterloggable {
     public static final MapCodec<SeaPickleBlock> CODEC = createCodec(SeaPickleBlock::new);
@@ -41,9 +41,8 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Waterlog
         this.setDefaultState(this.stateManager.getDefaultState().with(PICKLES, 1).with(WATERLOGGED, true));
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos());
         if (blockState.isOf(this)) {
             return blockState.with(PICKLES, Math.min(4, blockState.get(PICKLES) + 1));

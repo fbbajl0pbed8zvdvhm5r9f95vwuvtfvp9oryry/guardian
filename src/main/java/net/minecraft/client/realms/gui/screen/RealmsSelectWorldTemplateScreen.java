@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -37,6 +36,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Urls;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -55,12 +55,9 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     private ButtonWidget selectButton;
     private ButtonWidget trailerButton;
     private ButtonWidget publisherButton;
-    @Nullable
-    WorldTemplate selectedTemplate = null;
-    @Nullable
-    String currentLink;
-    @Nullable
-    List<TextRenderingUtils.Line> noTemplatesMessage;
+    @Nullable WorldTemplate selectedTemplate = null;
+    @Nullable String currentLink;
+    @Nullable List<TextRenderingUtils.Line> noTemplatesMessage;
 
     public RealmsSelectWorldTemplateScreen(
         Text title, Consumer<WorldTemplate> callback, RealmsServer.WorldType worldType, @Nullable WorldTemplatePaginatedList worldTemplatePaginatedList
@@ -272,7 +269,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             }
         }
 
-        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionListEntry worldTemplateObjectSelectionListEntry) {
+        public void setSelected(RealmsSelectWorldTemplateScreen.@Nullable WorldTemplateObjectSelectionListEntry worldTemplateObjectSelectionListEntry) {
             super.setSelected(worldTemplateObjectSelectionListEntry);
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = worldTemplateObjectSelectionListEntry == null
                 ? null
@@ -304,10 +301,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         private static final Text INFO_TOOLTIP_TEXT = Text.translatable("mco.template.info.tooltip");
         private static final Text TRAILER_TOOLTIP_TEXT = Text.translatable("mco.template.trailer.tooltip");
         public final WorldTemplate mTemplate;
-        @Nullable
-        private TexturedButtonWidget infoButton;
-        @Nullable
-        private TexturedButtonWidget trailerButton;
+        private @Nullable TexturedButtonWidget infoButton;
+        private @Nullable TexturedButtonWidget trailerButton;
 
         public WorldTemplateObjectSelectionListEntry(final WorldTemplate template) {
             this.mTemplate = template;

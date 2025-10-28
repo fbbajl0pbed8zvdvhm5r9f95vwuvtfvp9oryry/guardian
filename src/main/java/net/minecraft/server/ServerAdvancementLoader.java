@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementManager;
@@ -18,6 +17,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.profiler.Profiler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerAdvancementLoader extends JsonDataLoader<Advancement> {
@@ -58,8 +58,7 @@ public class ServerAdvancementLoader extends JsonDataLoader<Advancement> {
         }
     }
 
-    @Nullable
-    public AdvancementEntry get(Identifier id) {
+    public @Nullable AdvancementEntry get(Identifier id) {
         return this.advancements.get(id);
     }
 

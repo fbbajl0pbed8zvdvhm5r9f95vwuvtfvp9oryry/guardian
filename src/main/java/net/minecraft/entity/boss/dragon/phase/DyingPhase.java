@@ -1,6 +1,5 @@
 package net.minecraft.entity.boss.dragon.phase;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -8,10 +7,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.feature.EndPortalFeature;
+import org.jspecify.annotations.Nullable;
 
 public class DyingPhase extends AbstractPhase {
-    @Nullable
-    private Vec3d target;
+    private @Nullable Vec3d target;
     private int ticks;
 
     public DyingPhase(EnderDragonEntity enderDragonEntity) {
@@ -57,9 +56,8 @@ public class DyingPhase extends AbstractPhase {
         return 3.0F;
     }
 
-    @Nullable
     @Override
-    public Vec3d getPathTarget() {
+    public @Nullable Vec3d getPathTarget() {
         return this.target;
     }
 

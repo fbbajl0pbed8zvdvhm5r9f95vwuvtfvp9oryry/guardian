@@ -2,7 +2,6 @@ package net.minecraft.world;
 
 import com.google.common.collect.AbstractIterator;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
@@ -16,6 +15,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
+import org.jspecify.annotations.Nullable;
 
 public class BlockCollisionSpliterator<T> extends AbstractIterator<T> {
     private final Box box;
@@ -25,8 +25,7 @@ public class BlockCollisionSpliterator<T> extends AbstractIterator<T> {
     private final VoxelShape boxShape;
     private final CollisionView world;
     private final boolean forEntity;
-    @Nullable
-    private BlockView chunk;
+    private @Nullable BlockView chunk;
     private long chunkPos;
     private final BiFunction<BlockPos.Mutable, VoxelShape, T> resultFunction;
 
@@ -55,8 +54,7 @@ public class BlockCollisionSpliterator<T> extends AbstractIterator<T> {
         this.blockIterator = new CuboidBlockIterator(i, k, m, j, l, n);
     }
 
-    @Nullable
-    private BlockView getChunk(int x, int z) {
+    private @Nullable BlockView getChunk(int x, int z) {
         int i = ChunkSectionPos.getSectionCoord(x);
         int j = ChunkSectionPos.getSectionCoord(z);
         long l = ChunkPos.toLong(i, j);

@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -26,6 +25,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents an item corresponding to a block. Using this item places a
@@ -104,8 +104,7 @@ public class BlockItem extends Item {
         return state.getSoundGroup().getPlaceSound();
     }
 
-    @Nullable
-    public ItemPlacementContext getPlacementContext(ItemPlacementContext context) {
+    public @Nullable ItemPlacementContext getPlacementContext(ItemPlacementContext context) {
         return context;
     }
 
@@ -121,8 +120,7 @@ public class BlockItem extends Item {
         return writeNbtToBlockEntity(world, player, pos, stack);
     }
 
-    @Nullable
-    protected BlockState getPlacementState(ItemPlacementContext context) {
+    protected @Nullable BlockState getPlacementState(ItemPlacementContext context) {
         BlockState blockState = this.getBlock().getPlacementState(context);
         return blockState != null && this.canPlace(context, blockState) ? blockState : null;
     }

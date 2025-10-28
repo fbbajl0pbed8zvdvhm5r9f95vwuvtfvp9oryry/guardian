@@ -3,7 +3,6 @@ package net.minecraft.client.render.block.entity;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DecoratedPotPatterns;
@@ -38,6 +37,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity, DecoratedPotBlockEntityRenderState> {
@@ -130,7 +130,7 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         DecoratedPotBlockEntityRenderState decoratedPotBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(decoratedPotBlockEntity, decoratedPotBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         decoratedPotBlockEntityRenderState.sherds = decoratedPotBlockEntity.getSherds();

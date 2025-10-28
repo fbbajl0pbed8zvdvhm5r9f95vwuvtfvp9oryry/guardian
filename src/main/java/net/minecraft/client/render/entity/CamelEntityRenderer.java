@@ -18,15 +18,19 @@ public class CamelEntityRenderer extends AgeableMobEntityRenderer<CamelEntity, C
 
     public CamelEntityRenderer(EntityRendererFactory.Context ctx) {
         super(ctx, new CamelEntityModel(ctx.getPart(EntityModelLayers.CAMEL)), new CamelEntityModel(ctx.getPart(EntityModelLayers.CAMEL_BABY)), 0.7F);
-        this.addFeature(
-            new SaddleFeatureRenderer<>(
-                this,
-                ctx.getEquipmentRenderer(),
-                EquipmentModel.LayerType.CAMEL_SADDLE,
-                state -> state.saddleStack,
-                new CamelSaddleEntityModel(ctx.getPart(EntityModelLayers.CAMEL_SADDLE)),
-                new CamelSaddleEntityModel(ctx.getPart(EntityModelLayers.CAMEL_BABY_SADDLE))
-            )
+        this.addFeature(this.createSaddleFeatureRenderer(ctx));
+    }
+
+    protected SaddleFeatureRenderer<CamelEntityRenderState, CamelEntityModel, CamelSaddleEntityModel> createSaddleFeatureRenderer(
+        EntityRendererFactory.Context context
+    ) {
+        return new SaddleFeatureRenderer<>(
+            this,
+            context.getEquipmentRenderer(),
+            EquipmentModel.LayerType.CAMEL_SADDLE,
+            state -> state.saddleStack,
+            new CamelSaddleEntityModel(context.getPart(EntityModelLayers.CAMEL_SADDLE)),
+            new CamelSaddleEntityModel(context.getPart(EntityModelLayers.CAMEL_BABY_SADDLE))
         );
     }
 

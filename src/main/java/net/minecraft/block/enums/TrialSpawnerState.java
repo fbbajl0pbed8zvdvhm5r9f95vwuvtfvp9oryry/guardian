@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.spawner.TrialSpawnerConfig;
 import net.minecraft.block.spawner.TrialSpawnerData;
@@ -32,6 +31,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public enum TrialSpawnerState implements StringIdentifiable {
     INACTIVE("inactive", 0, TrialSpawnerState.ParticleEmitter.NONE, -1.0, false),
@@ -206,8 +206,7 @@ public enum TrialSpawnerState implements StringIdentifiable {
         return !world.getBlockState(blockPos).getCollisionShape(world, blockPos).isEmpty() ? Optional.empty() : Optional.of(vec3d3);
     }
 
-    @Nullable
-    private static Entity getRandomEntity(List<PlayerEntity> players, Set<UUID> entityUuids, TrialSpawnerLogic logic, BlockPos pos, ServerWorld world) {
+    private static @Nullable Entity getRandomEntity(List<PlayerEntity> players, Set<UUID> entityUuids, TrialSpawnerLogic logic, BlockPos pos, ServerWorld world) {
         Stream<Entity> stream = entityUuids.stream()
             .map(world::getEntity)
             .filter(Objects::nonNull)

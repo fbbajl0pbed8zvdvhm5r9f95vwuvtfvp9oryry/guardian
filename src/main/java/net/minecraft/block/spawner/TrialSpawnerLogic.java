@@ -44,11 +44,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
 import org.slf4j.Logger;
 
 public final class TrialSpawnerLogic {
@@ -150,12 +150,12 @@ public final class TrialSpawnerLogic {
     }
 
     public boolean canActivate(ServerWorld world) {
-        if (!world.getGameRules().getBoolean(GameRules.SPAWNER_BLOCKS_ENABLED)) {
+        if (!world.getGameRules().getValue(GameRules.SPAWNER_BLOCKS_WORK)) {
             return false;
         } else if (this.forceActivate) {
             return true;
         } else {
-            return world.getDifficulty() == Difficulty.PEACEFUL ? false : world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING);
+            return world.getDifficulty() == Difficulty.PEACEFUL ? false : world.getGameRules().getValue(GameRules.DO_MOB_SPAWNING);
         }
     }
 

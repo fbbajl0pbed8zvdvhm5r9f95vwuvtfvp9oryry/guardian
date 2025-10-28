@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -42,6 +41,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestTypes;
+import org.jspecify.annotations.Nullable;
 
 public abstract class RaiderEntity extends PatrolEntity {
     protected static final TrackedData<Boolean> CELEBRATING = DataTracker.registerData(RaiderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -50,8 +50,7 @@ public abstract class RaiderEntity extends PatrolEntity {
         && ItemStack.areEqual(itemEntity.getStack(), Raid.createOminousBanner(itemEntity.getRegistryManager().getOrThrow(RegistryKeys.BANNER_PATTERN)));
     private static final int DEFAULT_WAVE = 0;
     private static final boolean DEFAULT_ABLE_TO_JOIN_RAID = false;
-    @Nullable
-    protected Raid raid;
+    protected @Nullable Raid raid;
     private int wave = 0;
     private boolean ableToJoinRaid = false;
     private int outOfRaidCounter;
@@ -144,8 +143,7 @@ public abstract class RaiderEntity extends PatrolEntity {
         this.raid = raid;
     }
 
-    @Nullable
-    public Raid getRaid() {
+    public @Nullable Raid getRaid() {
         return this.raid;
     }
 
@@ -263,9 +261,8 @@ public abstract class RaiderEntity extends PatrolEntity {
         return super.damage(world, source, amount);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         this.setAbleToJoinRaid(this.getType() != EntityType.WITCH || spawnReason != SpawnReason.NATURAL);
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
@@ -492,10 +489,8 @@ public abstract class RaiderEntity extends PatrolEntity {
     public class PickUpBannerAsLeaderGoal<T extends RaiderEntity> extends Goal {
         private final T actor;
         private Int2LongOpenHashMap bannerItemCache = new Int2LongOpenHashMap();
-        @Nullable
-        private Path path;
-        @Nullable
-        private ItemEntity bannerItemEntity;
+        private @Nullable Path path;
+        private @Nullable ItemEntity bannerItemEntity;
 
         public PickUpBannerAsLeaderGoal(final T actor) {
             this.actor = actor;

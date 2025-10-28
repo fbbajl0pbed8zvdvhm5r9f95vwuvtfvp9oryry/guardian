@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Queue;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -20,6 +19,7 @@ import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.MappableRingBuffer;
 import net.minecraft.client.particle.BillboardParticleSubmittable;
 import net.minecraft.client.texture.TextureManager;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LayeredCustomCommandRenderer implements AutoCloseable {
@@ -102,8 +102,7 @@ public class LayeredCustomCommandRenderer implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public static class VerticesCache implements AutoCloseable {
-        @Nullable
-        private MappableRingBuffer ringBuffer;
+        private @Nullable MappableRingBuffer ringBuffer;
 
         public void write(ByteBuffer byteBuffer) {
             if (this.ringBuffer == null || this.ringBuffer.size() < byteBuffer.remaining()) {

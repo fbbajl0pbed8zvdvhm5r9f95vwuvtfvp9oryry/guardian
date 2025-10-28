@@ -4,13 +4,12 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.MessageToMessageDecoder;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.network.packet.Packet;
+import org.jspecify.annotations.Nullable;
 
 public class PacketBundler extends MessageToMessageDecoder<Packet<?>> {
     private final PacketBundleHandler handler;
-    @Nullable
-    private PacketBundleHandler.Bundler currentBundler;
+    private PacketBundleHandler.@Nullable Bundler currentBundler;
 
     public PacketBundler(PacketBundleHandler handler) {
         this.handler = handler;

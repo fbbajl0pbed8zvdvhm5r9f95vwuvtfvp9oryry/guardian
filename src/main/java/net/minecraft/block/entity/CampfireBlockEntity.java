@@ -3,7 +3,6 @@ package net.minecraft.block.entity;
 import com.mojang.logging.LogUtils;
 import java.util.Arrays;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CampfireBlock;
@@ -37,6 +36,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class CampfireBlockEntity extends BlockEntity implements Clearable {

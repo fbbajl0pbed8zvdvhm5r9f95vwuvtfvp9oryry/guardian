@@ -5,12 +5,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.server.dedicated.management.RpcKickReason;
 import net.minecraft.server.dedicated.management.RpcPlayer;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 public class PlayersRpcDispatcher {
     private static final Text DEFAULT_KICK_REASON = Text.translatable("multiplayer.disconnect.kicked");
@@ -34,8 +34,7 @@ public class PlayersRpcDispatcher {
         return list2;
     }
 
-    @Nullable
-    private static ServerPlayerEntity getPlayer(ManagementHandlerDispatcher dispatcher, RpcPlayer player) {
+    private static @Nullable ServerPlayerEntity getPlayer(ManagementHandlerDispatcher dispatcher, RpcPlayer player) {
         if (player.id().isPresent()) {
             return dispatcher.getPlayerListHandler().getPlayer(player.id().get());
         } else {

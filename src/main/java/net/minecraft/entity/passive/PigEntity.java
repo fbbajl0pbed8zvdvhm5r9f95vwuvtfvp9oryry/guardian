@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
@@ -55,6 +54,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class PigEntity extends AnimalEntity implements ItemSteerable {
     private static final TrackedData<Integer> BOOST_TIME = DataTracker.registerData(PigEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -82,9 +82,8 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
         return AnimalEntity.createAnimalAttributes().add(EntityAttributes.MAX_HEALTH, 10.0).add(EntityAttributes.MOVEMENT_SPEED, 0.25);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof PlayerEntity playerEntity && playerEntity.isHolding(Items.CARROT_ON_A_STICK)
             ? playerEntity
             : super.getControllingPassenger();
@@ -246,8 +245,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
         return this.saddledComponent.boost(this.getRandom());
     }
 
-    @Nullable
-    public PigEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable PigEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         PigEntity pigEntity = EntityType.PIG.create(serverWorld, SpawnReason.BREEDING);
         if (pigEntity != null && passiveEntity instanceof PigEntity pigEntity2) {
             pigEntity.setVariant(this.random.nextBoolean() ? this.getVariant() : pigEntity2.getVariant());
@@ -274,9 +272,8 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
         return this.dataTracker.get(VARIANT);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.PIG_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 

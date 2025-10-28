@@ -9,11 +9,11 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.openal.AL;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC;
@@ -33,12 +33,10 @@ public class SoundEngine {
     private long devicePointer;
     private long contextPointer;
     private boolean disconnectExtensionPresent;
-    @Nullable
-    private String deviceSpecifier;
+    private @Nullable String deviceSpecifier;
     private static final SoundEngine.SourceSet EMPTY_SOURCE_SET = new SoundEngine.SourceSet() {
-        @Nullable
         @Override
-        public Source createSource() {
+        public @Nullable Source createSource() {
             return null;
         }
 
@@ -156,8 +154,7 @@ public class SoundEngine {
         return 30;
     }
 
-    @Nullable
-    public static String findAvailableDeviceSpecifier() {
+    public static @Nullable String findAvailableDeviceSpecifier() {
         if (!ALC10.alcIsExtensionPresent(0L, "ALC_ENUMERATE_ALL_EXT")) {
             return null;
         }
@@ -228,8 +225,7 @@ public class SoundEngine {
         return this.listener;
     }
 
-    @Nullable
-    public Source createSource(SoundEngine.RunMode mode) {
+    public @Nullable Source createSource(SoundEngine.RunMode mode) {
         return (mode == SoundEngine.RunMode.STREAMING ? this.staticSources : this.streamingSources).createSource();
     }
 
@@ -267,8 +263,7 @@ public class SoundEngine {
 
     @Environment(EnvType.CLIENT)
     interface SourceSet {
-        @Nullable
-        Source createSource();
+        @Nullable Source createSource();
 
         boolean release(Source source);
 
@@ -288,9 +283,8 @@ public class SoundEngine {
             this.maxSourceCount = maxSourceCount;
         }
 
-        @Nullable
         @Override
-        public Source createSource() {
+        public @Nullable Source createSource() {
             if (this.sources.size() >= this.maxSourceCount) {
                 if (SharedConstants.isDevelopment) {
                     SoundEngine.LOGGER.warn("Maximum sound pool size {} reached", this.maxSourceCount);

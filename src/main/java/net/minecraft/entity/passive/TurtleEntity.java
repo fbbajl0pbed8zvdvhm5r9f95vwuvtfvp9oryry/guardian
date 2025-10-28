@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -52,7 +51,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -60,6 +58,8 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class TurtleEntity extends AnimalEntity {
     private static final TrackedData<Boolean> HAS_EGG = DataTracker.registerData(TurtleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -73,8 +73,7 @@ public class TurtleEntity extends AnimalEntity {
     int sandDiggingCounter;
     public static final TargetPredicate.EntityPredicate BABY_TURTLE_ON_LAND_FILTER = (entity, world) -> entity.isBaby() && !entity.isTouchingWater();
     BlockPos homePos = BlockPos.ORIGIN;
-    @Nullable
-    BlockPos travelPos;
+    @Nullable BlockPos travelPos;
     boolean landBound;
 
     public TurtleEntity(EntityType<? extends TurtleEntity> entityType, World world) {
@@ -128,9 +127,8 @@ public class TurtleEntity extends AnimalEntity {
         this.setHasEgg(view.getBoolean("has_egg", false));
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         this.setHomePos(this.getBlockPos());
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
@@ -169,9 +167,8 @@ public class TurtleEntity extends AnimalEntity {
         return 200;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return !this.isTouchingWater() && this.isOnGround() && !this.isBaby() ? SoundEvents.ENTITY_TURTLE_AMBIENT_LAND : super.getAmbientSound();
     }
 
@@ -185,15 +182,13 @@ public class TurtleEntity extends AnimalEntity {
         return SoundEvents.ENTITY_TURTLE_SWIM;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource source) {
         return this.isBaby() ? SoundEvents.ENTITY_TURTLE_HURT_BABY : SoundEvents.ENTITY_TURTLE_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return this.isBaby() ? SoundEvents.ENTITY_TURTLE_DEATH_BABY : SoundEvents.ENTITY_TURTLE_DEATH;
     }
 
@@ -223,9 +218,8 @@ public class TurtleEntity extends AnimalEntity {
         return new TurtleEntity.TurtleSwimNavigation(this, world);
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         return EntityType.TURTLE.create(world, SpawnReason.BREEDING);
     }
 
@@ -259,22 +253,18 @@ public class TurtleEntity extends AnimalEntity {
     @Override
     protected void onGrowUp() {
         super.onGrowUp();
-        if (!this.isBaby() && this.getEntityWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
+        if (!this.isBaby() && this.getEntityWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getValue(GameRules.DO_MOB_LOOT)) {
             this.forEachGiftedItem(serverWorld, LootTables.TURTLE_GROW_GAMEPLAY, this::dropStack);
         }
     }
 
     @Override
-    public void travel(Vec3d movementInput) {
-        if (this.isTouchingWater()) {
-            this.updateVelocity(0.1F, movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            this.setVelocity(this.getVelocity().multiply(0.9));
-            if (this.getTarget() == null && (!this.landBound || !this.homePos.isWithinDistance(this.getEntityPos(), 20.0))) {
-                this.setVelocity(this.getVelocity().add(0.0, -0.005, 0.0));
-            }
-        } else {
-            super.travel(movementInput);
+    protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
+        this.updateVelocity(0.1F, movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        this.setVelocity(this.getVelocity().multiply(0.9));
+        if (this.getTarget() == null && (!this.landBound || !this.homePos.isWithinDistance(this.getEntityPos(), 20.0))) {
+            this.setVelocity(this.getVelocity().add(0.0, -0.005, 0.0));
         }
     }
 
@@ -444,7 +434,7 @@ public class TurtleEntity extends AnimalEntity {
             this.animal.resetLoveTicks();
             this.mate.resetLoveTicks();
             Random random = this.animal.getRandom();
-            if (castToServerWorld(this.world).getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
+            if (castToServerWorld(this.world).getGameRules().getValue(GameRules.DO_MOB_LOOT)) {
                 this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.animal.getX(), this.animal.getY(), this.animal.getZ(), random.nextInt(7) + 1));
             }
         }

@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.EntityDimensions;
@@ -30,7 +29,6 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockLocating;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -38,7 +36,9 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.NetherPortal;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class NetherPortalBlock extends Block implements Portal {
@@ -119,7 +119,7 @@ public class NetherPortalBlock extends Block implements Portal {
             ? Math.max(
                 0,
                 world.getGameRules()
-                    .getInt(
+                    .getValue(
                         playerEntity.getAbilities().invulnerable
                             ? GameRules.PLAYERS_NETHER_PORTAL_CREATIVE_DELAY
                             : GameRules.PLAYERS_NETHER_PORTAL_DEFAULT_DELAY
@@ -128,9 +128,8 @@ public class NetherPortalBlock extends Block implements Portal {
             : 0;
     }
 
-    @Nullable
     @Override
-    public TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
+    public @Nullable TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
         RegistryKey<World> registryKey = world.getRegistryKey() == World.NETHER ? World.OVERWORLD : World.NETHER;
         ServerWorld serverWorld = world.getServer().getWorld(registryKey);
         if (serverWorld == null) {
@@ -144,8 +143,7 @@ public class NetherPortalBlock extends Block implements Portal {
         return this.getOrCreateExitPortalTarget(serverWorld, entity, pos, blockPos, bl, worldBorder);
     }
 
-    @Nullable
-    private TeleportTarget getOrCreateExitPortalTarget(
+    private @Nullable TeleportTarget getOrCreateExitPortalTarget(
         ServerWorld world, Entity entity, BlockPos pos, BlockPos scaledPos, boolean inNether, WorldBorder worldBorder
     ) {
         Optional<BlockPos> optional = world.getPortalForcer().getPortalPos(scaledPos, inNether, worldBorder);

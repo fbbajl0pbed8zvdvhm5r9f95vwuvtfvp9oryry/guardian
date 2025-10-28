@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryInfo;
 import net.minecraft.registry.entry.RegistryEntryList;
@@ -23,6 +22,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.IndexedIterable;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A registry is used to register various in-game components. Almost all parts of the
@@ -204,8 +204,7 @@ public interface Registry<T> extends Keyable, RegistryWrapper.Impl<T>, IndexedIt
     /**
      * {@return the ID assigned to {@code value}, or {@code null} if it is not registered}
      */
-    @Nullable
-    Identifier getId(T value);
+    @Nullable Identifier getId(T value);
 
     /**
      * {@return the registry key of {@code value}, or an empty optional if it is not registered}
@@ -218,14 +217,12 @@ public interface Registry<T> extends Keyable, RegistryWrapper.Impl<T>, IndexedIt
     /**
      * {@return the value that is assigned {@code key}, or {@code null} if there is none}
      */
-    @Nullable
-    T get(@Nullable RegistryKey<T> key);
+    @Nullable T get(@Nullable RegistryKey<T> key);
 
     /**
      * {@return the value that is assigned {@code id}, or {@code null} if there is none}
      */
-    @Nullable
-    T get(@Nullable Identifier id);
+    @Nullable T get(@Nullable Identifier id);
 
     Optional<RegistryEntryInfo> getEntryInfo(RegistryKey<T> key);
 
@@ -363,8 +360,7 @@ public interface Registry<T> extends Keyable, RegistryWrapper.Impl<T>, IndexedIt
                 return Registry.this.getRawId(registryEntry.value());
             }
 
-            @Nullable
-            public RegistryEntry<T> get(int i) {
+            public @Nullable RegistryEntry<T> get(int i) {
                 return (RegistryEntry<T>)Registry.this.getEntry(i).orElse(null);
             }
 

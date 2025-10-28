@@ -8,7 +8,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -20,6 +19,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
@@ -54,8 +54,7 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
      * <p>This exists so that long-duration low-amplifier effects reappears
      * after short-duration high-amplifier effects run out.
      */
-    @Nullable
-    private StatusEffectInstance hiddenEffect;
+    private @Nullable StatusEffectInstance hiddenEffect;
     private final StatusEffectInstance.Fading fading = new StatusEffectInstance.Fading();
 
     public StatusEffectInstance(RegistryEntry<StatusEffect> effect) {

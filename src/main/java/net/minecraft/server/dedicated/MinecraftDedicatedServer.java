@@ -25,7 +25,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.command.permission.PermissionPredicate;
@@ -66,11 +65,12 @@ import net.minecraft.util.profiler.log.DebugSampleType;
 import net.minecraft.util.profiler.log.SubscribableDebugSampleLog;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.chunk.LoggingChunkLoadProgress;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.level.storage.LevelStorage;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class MinecraftDedicatedServer extends MinecraftServer implements DedicatedServer {
@@ -78,23 +78,17 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     private static final int field_29662 = 5000;
     private static final int field_29663 = 2;
     private final List<PendingServerCommand> commandQueue = Collections.synchronizedList(Lists.newArrayList());
-    @Nullable
-    private QueryResponseHandler queryResponseHandler;
+    private @Nullable QueryResponseHandler queryResponseHandler;
     private final RconCommandOutput rconCommandOutput;
-    @Nullable
-    private RconListener rconServer;
+    private @Nullable RconListener rconServer;
     private final ServerPropertiesLoader propertiesLoader;
-    @Nullable
-    private DedicatedServerGui gui;
-    @Nullable
-    private final AbstractTextFilterer filterer;
-    @Nullable
-    private SubscribableDebugSampleLog debugSampleLog;
+    private @Nullable DedicatedServerGui gui;
+    private final @Nullable AbstractTextFilterer filterer;
+    private @Nullable SubscribableDebugSampleLog debugSampleLog;
     private boolean shouldPushTickTimeLog;
     private final ServerLinks serverLinks;
     private final Map<String, String> codeOfConductLanguages;
-    @Nullable
-    private ManagementServer managementServer;
+    private @Nullable ManagementServer managementServer;
     private long lastManagementHeartbeatTime;
 
     public MinecraftDedicatedServer(
@@ -276,7 +270,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         String string4 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", string4);
         if (serverPropertiesHandler.announcePlayerAchievements != null) {
-            this.saveProperties.getGameRules().get(GameRules.ANNOUNCE_ADVANCEMENTS).set(serverPropertiesHandler.announcePlayerAchievements, this);
+            this.saveProperties.getGameRules().setValue(GameRules.ANNOUNCE_ADVANCEMENTS, serverPropertiesHandler.announcePlayerAchievements, this);
         }
 
         if (serverPropertiesHandler.enableQuery) {
@@ -773,9 +767,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         return this.filterer != null ? this.filterer.createFilterer(player.getGameProfile()) : TextStream.UNFILTERED;
     }
 
-    @Nullable
     @Override
-    public GameMode getForcedGameMode() {
+    public @Nullable GameMode getForcedGameMode() {
         return this.getForceGameMode() ? this.saveProperties.getGameMode() : null;
     }
 

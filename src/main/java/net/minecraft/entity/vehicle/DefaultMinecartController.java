@@ -2,7 +2,6 @@ package net.minecraft.entity.vehicle;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -23,6 +22,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
+import org.jspecify.annotations.Nullable;
 
 public class DefaultMinecartController extends MinecartController {
     private static final double field_52547 = 0.01;
@@ -272,8 +272,7 @@ public class DefaultMinecartController extends MinecartController {
         }
     }
 
-    @Nullable
-    public Vec3d simulateMovement(double x, double y, double z, double movement) {
+    public @Nullable Vec3d simulateMovement(double x, double y, double z, double movement) {
         int i = MathHelper.floor(x);
         int j = MathHelper.floor(y);
         int k = MathHelper.floor(z);
@@ -311,8 +310,7 @@ public class DefaultMinecartController extends MinecartController {
         }
     }
 
-    @Nullable
-    public Vec3d snapPositionToRail(double x, double y, double z) {
+    public @Nullable Vec3d snapPositionToRail(double x, double y, double z) {
         int i = MathHelper.floor(x);
         int j = MathHelper.floor(y);
         int k = MathHelper.floor(z);

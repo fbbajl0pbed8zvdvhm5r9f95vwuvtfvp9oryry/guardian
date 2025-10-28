@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.world;
 
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -26,6 +25,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorConfig;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorLayer;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CustomizeFlatLevelScreen extends Screen {
@@ -41,10 +41,8 @@ public class CustomizeFlatLevelScreen extends Screen {
     protected final CreateWorldScreen parent;
     private final Consumer<FlatChunkGeneratorConfig> configConsumer;
     FlatChunkGeneratorConfig config;
-    @Nullable
-    private CustomizeFlatLevelScreen.SuperflatLayersListWidget layers;
-    @Nullable
-    private ButtonWidget widgetButtonRemoveLayer;
+    private CustomizeFlatLevelScreen.@Nullable SuperflatLayersListWidget layers;
+    private @Nullable ButtonWidget widgetButtonRemoveLayer;
 
     public CustomizeFlatLevelScreen(CreateWorldScreen parent, Consumer<FlatChunkGeneratorConfig> configConsumer, FlatChunkGeneratorConfig config) {
         super(TITLE);
@@ -150,7 +148,7 @@ public class CustomizeFlatLevelScreen extends Screen {
             }
         }
 
-        public void setSelected(@Nullable CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry entry) {
+        public void setSelected(CustomizeFlatLevelScreen.SuperflatLayersListWidget.@Nullable Entry entry) {
             super.setSelected(entry);
             CustomizeFlatLevelScreen.this.updateRemoveLayerButton();
         }

@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -22,6 +21,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractFurnaceBlock extends BlockWithEntity {
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
@@ -81,8 +81,7 @@ public abstract class AbstractFurnaceBlock extends BlockWithEntity {
         builder.add(FACING, LIT);
     }
 
-    @Nullable
-    protected static <T extends BlockEntity> BlockEntityTicker<T> validateTicker(
+    protected static <T extends BlockEntity> @Nullable BlockEntityTicker<T> validateTicker(
         World world, BlockEntityType<T> givenType, BlockEntityType<? extends AbstractFurnaceBlockEntity> expectedType
     ) {
         return world instanceof ServerWorld serverWorld

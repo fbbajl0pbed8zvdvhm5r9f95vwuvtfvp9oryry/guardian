@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -30,6 +29,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TextFieldWidget extends ClickableWidget {
@@ -61,14 +61,11 @@ public class TextFieldWidget extends ClickableWidget {
     private int selectionEnd;
     private int editableColor = -2039584;
     private int uneditableColor = -9408400;
-    @Nullable
-    private String suggestion;
-    @Nullable
-    private Consumer<String> changedListener;
+    private @Nullable String suggestion;
+    private @Nullable Consumer<String> changedListener;
     private Predicate<String> textPredicate = Objects::nonNull;
     private final List<TextFieldWidget.Formatter> formatters = new ArrayList<>();
-    @Nullable
-    private Text placeholder;
+    private @Nullable Text placeholder;
     private long lastSwitchFocusTime = Util.getMeasuringTimeMs();
     private int textX;
     private int textY;
@@ -632,8 +629,7 @@ public class TextFieldWidget extends ClickableWidget {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Formatter {
-        @Nullable
-        OrderedText format(String string, int firstCharacterIndex);
+        @Nullable OrderedText format(String string, int firstCharacterIndex);
     }
 }
 

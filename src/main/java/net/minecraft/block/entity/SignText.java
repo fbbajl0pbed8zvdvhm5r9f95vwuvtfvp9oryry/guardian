@@ -6,7 +6,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.ClickEvent;
@@ -16,6 +15,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class SignText {
     private static final Codec<Text[]> MESSAGES_CODEC = TextCodecs.CODEC
@@ -38,8 +38,7 @@ public class SignText {
     private final Text[] filteredMessages;
     private final DyeColor color;
     private final boolean glowing;
-    @Nullable
-    private OrderedText[] orderedMessages;
+    private OrderedText @Nullable [] orderedMessages;
     private boolean filtered;
 
     public SignText() {

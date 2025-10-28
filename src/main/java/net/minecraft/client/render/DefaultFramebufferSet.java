@@ -1,13 +1,13 @@
 package net.minecraft.client.render;
 
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.util.Handle;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DefaultFramebufferSet implements PostEffectProcessor.FramebufferSet {
@@ -22,18 +22,12 @@ public class DefaultFramebufferSet implements PostEffectProcessor.FramebufferSet
     public static final Set<Identifier> MAIN_AND_ENTITY_OUTLINE = Set.of(MAIN, ENTITY_OUTLINE);
     public static final Set<Identifier> STAGES = Set.of(MAIN, TRANSLUCENT, ITEM_ENTITY, PARTICLES, WEATHER, CLOUDS);
     public Handle<Framebuffer> mainFramebuffer = Handle.empty();
-    @Nullable
-    public Handle<Framebuffer> translucentFramebuffer;
-    @Nullable
-    public Handle<Framebuffer> itemEntityFramebuffer;
-    @Nullable
-    public Handle<Framebuffer> particlesFramebuffer;
-    @Nullable
-    public Handle<Framebuffer> weatherFramebuffer;
-    @Nullable
-    public Handle<Framebuffer> cloudsFramebuffer;
-    @Nullable
-    public Handle<Framebuffer> entityOutlineFramebuffer;
+    public @Nullable Handle<Framebuffer> translucentFramebuffer;
+    public @Nullable Handle<Framebuffer> itemEntityFramebuffer;
+    public @Nullable Handle<Framebuffer> particlesFramebuffer;
+    public @Nullable Handle<Framebuffer> weatherFramebuffer;
+    public @Nullable Handle<Framebuffer> cloudsFramebuffer;
+    public @Nullable Handle<Framebuffer> entityOutlineFramebuffer;
 
     @Override
     public void set(Identifier id, Handle<Framebuffer> framebuffer) {
@@ -58,9 +52,8 @@ public class DefaultFramebufferSet implements PostEffectProcessor.FramebufferSet
         }
     }
 
-    @Nullable
     @Override
-    public Handle<Framebuffer> get(Identifier id) {
+    public @Nullable Handle<Framebuffer> get(Identifier id) {
         if (id.equals(MAIN)) {
             return this.mainFramebuffer;
         } else if (id.equals(TRANSLUCENT)) {

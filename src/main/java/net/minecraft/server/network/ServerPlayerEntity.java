@@ -22,8 +22,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancementTracker;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BedBlock;
@@ -63,6 +61,7 @@ import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.passive.AbstractNautilusEntity;
 import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.passive.ParrotEntity;
 import net.minecraft.entity.passive.PigEntity;
@@ -194,7 +193,6 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
@@ -203,6 +201,8 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.debug.DebugSubscriptionType;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerPlayerEntity extends PlayerEntity {
@@ -247,23 +247,18 @@ public class ServerPlayerEntity extends PlayerEntity {
     private ParticlesMode particlesMode = ParticlesMode.ALL;
     private boolean clientChatColorsEnabled = true;
     private long lastActionTime = Util.getMeasuringTimeMs();
-    @Nullable
-    private Entity cameraEntity;
+    private @Nullable Entity cameraEntity;
     private boolean inTeleportationState;
     public boolean seenCredits = false;
     private final ServerRecipeBook recipeBook;
-    @Nullable
-    private Vec3d levitationStartPos;
+    private @Nullable Vec3d levitationStartPos;
     private int levitationStartTick;
     private boolean disconnected;
     private int viewDistance = 2;
     private String language = "en_us";
-    @Nullable
-    private Vec3d fallStartPos;
-    @Nullable
-    private Vec3d enteredNetherPos;
-    @Nullable
-    private Vec3d vehicleInLavaRidingPos;
+    private @Nullable Vec3d fallStartPos;
+    private @Nullable Vec3d enteredNetherPos;
+    private @Nullable Vec3d vehicleInLavaRidingPos;
     /**
      * A chunk section position indicating where the player's client is currently
      * watching chunks from. Used referentially for the game to update the chunks
@@ -274,15 +269,13 @@ public class ServerPlayerEntity extends PlayerEntity {
      */
     private ChunkSectionPos watchedSection = ChunkSectionPos.from(0, 0, 0);
     private ChunkFilter chunkFilter = ChunkFilter.IGNORE_ALL;
-    @Nullable
-    private ServerPlayerEntity.Respawn respawn;
+    private ServerPlayerEntity.@Nullable Respawn respawn;
     private final TextStream textStream;
     private boolean filterText;
     private boolean allowServerListing;
     private boolean spawnExtraParticlesOnFall = false;
     private SculkShriekerWarningManager sculkShriekerWarningManager = new SculkShriekerWarningManager();
-    @Nullable
-    private BlockPos startRaidPos;
+    private @Nullable BlockPos startRaidPos;
     private Vec3d movement = Vec3d.ZERO;
     private PlayerInput playerInput = PlayerInput.DEFAULT;
     private final Set<EnderPearlEntity> enderPearls = new HashSet<>();
@@ -350,14 +343,12 @@ public class ServerPlayerEntity extends PlayerEntity {
         public void onPropertyUpdate(ScreenHandler handler, int property, int value) {
         }
     };
-    @Nullable
-    private PublicPlayerSession session;
-    @Nullable
-    public final Object field_49777;
+    private @Nullable PublicPlayerSession session;
+    public final @Nullable Object field_49777;
     private final CommandOutput commandOutput = new CommandOutput() {
         @Override
         public boolean shouldReceiveFeedback() {
-            return ServerPlayerEntity.this.getEntityWorld().getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK);
+            return ServerPlayerEntity.this.getEntityWorld().getGameRules().getValue(GameRules.SEND_COMMAND_FEEDBACK);
         }
 
         @Override
@@ -754,7 +745,8 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     protected void tickHunger() {
-        if (this.getEntityWorld().getDifficulty() == Difficulty.PEACEFUL && this.getEntityWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION)) {
+        if (this.getEntityWorld().getDifficulty() == Difficulty.PEACEFUL
+            && this.getEntityWorld().getGameRules().getValue(GameRules.NATURAL_HEALTH_REGENERATION)) {
             if (this.age % 20 == 0) {
                 if (this.getHealth() < this.getMaxHealth()) {
                     this.heal(1.0F);
@@ -886,7 +878,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     @Override
     public void onDeath(DamageSource damageSource) {
         this.emitGameEvent(GameEvent.ENTITY_DIE);
-        boolean bl = this.getEntityWorld().getGameRules().getBoolean(GameRules.SHOW_DEATH_MESSAGES);
+        boolean bl = this.getEntityWorld().getGameRules().getValue(GameRules.SHOW_DEATH_MESSAGES);
         if (bl) {
             Text text = this.getDamageTracker().getDeathMessage();
             this.networkHandler
@@ -916,7 +908,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
 
         this.dropShoulderEntities();
-        if (this.getEntityWorld().getGameRules().getBoolean(GameRules.FORGIVE_DEAD_PLAYERS)) {
+        if (this.getEntityWorld().getGameRules().getValue(GameRules.FORGIVE_DEAD_PLAYERS)) {
             this.forgiveMobAnger();
         }
 
@@ -1089,8 +1081,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
     }
 
-    @Nullable
-    public ServerPlayerEntity teleportTo(TeleportTarget teleportTarget) {
+    public @Nullable ServerPlayerEntity teleportTo(TeleportTarget teleportTarget) {
         if (this.isRemoved()) {
             return null;
         }
@@ -1479,6 +1470,8 @@ public class ServerPlayerEntity extends PlayerEntity {
                 this.increaseStat(Stats.STRIDER_ONE_CM, i);
             } else if (entity instanceof HappyGhastEntity) {
                 this.increaseStat(Stats.HAPPY_GHAST_ONE_CM, i);
+            } else if (entity instanceof AbstractNautilusEntity) {
+                this.increaseStat(Stats.NAUTILUS_ONE_CM, i);
             }
         }
     }
@@ -1606,7 +1599,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         } else {
             this.getAttributes().setBaseFrom(oldPlayer.getAttributes());
             this.setHealth(this.getMaxHealth());
-            if (this.getEntityWorld().getGameRules().getBoolean(GameRules.KEEP_INVENTORY) || oldPlayer.isSpectator()) {
+            if (this.getEntityWorld().getGameRules().getValue(GameRules.KEEP_INVENTORY) || oldPlayer.isSpectator()) {
                 this.getInventory().clone(oldPlayer.getInventory());
                 this.experienceLevel = oldPlayer.experienceLevel;
                 this.totalExperience = oldPlayer.totalExperience;
@@ -1747,7 +1740,6 @@ public class ServerPlayerEntity extends PlayerEntity {
         return true;
     }
 
-    @Nonnull
     @Override
     public GameMode getGameMode() {
         return this.interactionManager.getGameMode();
@@ -1936,8 +1928,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         return this.lastActionTime;
     }
 
-    @Nullable
-    public Text getPlayerListName() {
+    public @Nullable Text getPlayerListName() {
         return null;
     }
 
@@ -1963,8 +1954,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         return this.advancementTracker;
     }
 
-    @Nullable
-    public ServerPlayerEntity.Respawn getRespawn() {
+    public ServerPlayerEntity.@Nullable Respawn getRespawn() {
         return this.respawn;
     }
 
@@ -1975,7 +1965,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     /**
      * Sets the player's spawn point.
      */
-    public void setSpawnPoint(@Nullable ServerPlayerEntity.Respawn respawn, boolean sendMessage) {
+    public void setSpawnPoint(ServerPlayerEntity.@Nullable Respawn respawn, boolean sendMessage) {
         if (sendMessage && respawn != null && !respawn.posEquals(this.respawn)) {
             this.sendMessage(SET_SPAWN_TEXT);
         }
@@ -2051,8 +2041,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.interactionManager.setWorld(world);
     }
 
-    @Nullable
-    private static GameMode gameModeFromData(ReadView view, String key) {
+    private static @Nullable GameMode gameModeFromData(ReadView view, String key) {
         return view.read(key, GameMode.INDEX_CODEC).orElse(null);
     }
 
@@ -2141,8 +2130,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.session = session;
     }
 
-    @Nullable
-    public PublicPlayerSession getSession() {
+    public @Nullable PublicPlayerSession getSession() {
         return this.session != null && this.session.isKeyExpired() ? null : this.session;
     }
 
@@ -2206,8 +2194,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.startRaidPos = null;
     }
 
-    @Nullable
-    public BlockPos getStartRaidPos() {
+    public @Nullable BlockPos getStartRaidPos() {
         return this.startRaidPos;
     }
 
@@ -2309,11 +2296,11 @@ public class ServerPlayerEntity extends PlayerEntity {
                 .apply(instance, ServerPlayerEntity.Respawn::new)
         );
 
-        static RegistryKey<World> getDimension(@Nullable ServerPlayerEntity.Respawn respawn) {
+        static RegistryKey<World> getDimension(ServerPlayerEntity.@Nullable Respawn respawn) {
             return respawn != null ? respawn.respawnData().getDimension() : World.OVERWORLD;
         }
 
-        public boolean posEquals(@Nullable ServerPlayerEntity.Respawn respawn) {
+        public boolean posEquals(ServerPlayerEntity.@Nullable Respawn respawn) {
             return respawn != null && this.respawnData.globalPos().equals(respawn.respawnData.globalPos());
         }
     }

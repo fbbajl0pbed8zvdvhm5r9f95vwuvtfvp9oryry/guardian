@@ -10,10 +10,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Downloader;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ServerResourcePackManager {
@@ -91,8 +91,7 @@ public class ServerResourcePackManager {
         pack.accepted = true;
     }
 
-    @Nullable
-    private ServerResourcePackManager.PackEntry get(UUID id) {
+    private ServerResourcePackManager.@Nullable PackEntry get(UUID id) {
         for (ServerResourcePackManager.PackEntry packEntry : this.packs) {
             if (!packEntry.isDiscarded() && packEntry.id.equals(id)) {
                 return packEntry;
@@ -338,10 +337,9 @@ public class ServerResourcePackManager {
         SERVER_REMOVED(null),
         SERVER_REPLACED(null);
 
-        @Nullable
-        final PackStateChangeCallback.FinishState state;
+        final PackStateChangeCallback.@Nullable FinishState state;
 
-        DiscardReason(@Nullable final PackStateChangeCallback.FinishState state) {
+        DiscardReason(final PackStateChangeCallback.@Nullable FinishState state) {
             this.state = state;
         }
     }
@@ -357,12 +355,9 @@ public class ServerResourcePackManager {
     static class PackEntry {
         final UUID id;
         final URL url;
-        @Nullable
-        final HashCode hashCode;
-        @Nullable
-        Path path;
-        @Nullable
-        ServerResourcePackManager.DiscardReason discardReason;
+        final @Nullable HashCode hashCode;
+        @Nullable Path path;
+        ServerResourcePackManager.@Nullable DiscardReason discardReason;
         ServerResourcePackManager.LoadStatus loadStatus = ServerResourcePackManager.LoadStatus.REQUESTED;
         ServerResourcePackManager.Status status = ServerResourcePackManager.Status.INACTIVE;
         boolean accepted;

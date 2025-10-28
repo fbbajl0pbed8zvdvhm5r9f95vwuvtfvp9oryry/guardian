@@ -5,9 +5,9 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.thread.TaskExecutor;
+import org.jspecify.annotations.Nullable;
 
 public class ThrottledChunkTaskScheduler extends ChunkTaskScheduler {
     private final LongSet chunks = new LongOpenHashSet();
@@ -25,9 +25,8 @@ public class ThrottledChunkTaskScheduler extends ChunkTaskScheduler {
         this.chunks.remove(chunkPos);
     }
 
-    @Nullable
     @Override
-    protected LevelPrioritizedQueue.Entry poll() {
+    protected LevelPrioritizedQueue.@Nullable Entry poll() {
         return this.chunks.size() < this.maxConcurrentChunks ? super.poll() : null;
     }
 

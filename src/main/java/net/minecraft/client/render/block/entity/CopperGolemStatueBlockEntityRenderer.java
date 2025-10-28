@@ -2,7 +2,6 @@ package net.minecraft.client.render.block.entity;
 
 import java.util.HashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.CopperGolemStatueBlock;
@@ -22,6 +21,7 @@ import net.minecraft.entity.passive.CopperGolemOxidationLevels;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CopperGolemStatueBlockEntityRenderer implements BlockEntityRenderer<CopperGolemStatueBlockEntity, CopperGolemStatueBlockEntityRenderState> {
@@ -46,7 +46,7 @@ public class CopperGolemStatueBlockEntityRenderer implements BlockEntityRenderer
         CopperGolemStatueBlockEntityRenderState copperGolemStatueBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(copperGolemStatueBlockEntity, copperGolemStatueBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         copperGolemStatueBlockEntityRenderState.facing = copperGolemStatueBlockEntity.getCachedState().get(CopperGolemStatueBlock.FACING);

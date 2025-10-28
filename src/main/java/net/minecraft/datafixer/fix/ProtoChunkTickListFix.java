@@ -22,9 +22,9 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jspecify.annotations.Nullable;
 
 public class ProtoChunkTickListFix extends DataFix {
     private static final int CHUNK_EDGE_LENGTH = 16;
@@ -73,7 +73,7 @@ public class ProtoChunkTickListFix extends DataFix {
                                         int ix = dynamicx.get("Y").asInt(Integer.MAX_VALUE);
                                         if (ix != Integer.MAX_VALUE) {
                                             if (sectionTyped.getOptionalTyped(opticFinder5).isPresent()) {
-                                                mutableInt.setValue(Math.min(ix, mutableInt.getValue()));
+                                                mutableInt.setValue(Math.min(ix, mutableInt.intValue()));
                                             }
 
                                             sectionTyped.getOptionalTyped(opticFinder4)
@@ -100,7 +100,7 @@ public class ProtoChunkTickListFix extends DataFix {
                                     }
                                 )
                         );
-                    byte b = mutableInt.getValue().byteValue();
+                    byte b = mutableInt.byteValue();
                     levelTyped = levelTyped.update(DSL.remainderFinder(), levelDynamic -> levelDynamic.update("yPos", yDynamic -> yDynamic.createByte(b)));
                     if (!levelTyped.getOptionalTyped(opticFinder7).isPresent() && !dynamic.get("fluid_ticks").result().isPresent()) {
                         int i = dynamic.get("xPos").asInt(0);
@@ -213,13 +213,12 @@ public class ProtoChunkTickListFix extends DataFix {
             this.unitsPerLong = (char)(64 / this.unitSize);
         }
 
-        @Nullable
-        public Dynamic<?> get(int localX, int localY, int localZ) {
+        public @Nullable Dynamic<?> get(int localX, int localY, int localZ) {
             int i = this.palette.size();
             if (i < 1) {
                 return null;
             } else if (i == 1) {
-                return (Dynamic<?>)this.palette.get(0);
+                return (Dynamic<?>)this.palette.getFirst();
             } else {
                 int j = this.packLocalPos(localX, localY, localZ);
                 int k = j / this.unitsPerLong;

@@ -4,7 +4,6 @@ import com.google.common.annotations.VisibleForTesting;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.structure.JigsawJunction;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
@@ -17,6 +16,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.minecraft.world.gen.densityfunction.DensityFunctionTypes;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Applies weights to noise values if they are near structures, placing terrain under them and hollowing out the space above them.
@@ -36,8 +36,7 @@ public class StructureWeightSampler implements DensityFunctionTypes.Beardifying 
     public static final StructureWeightSampler field_61464 = new StructureWeightSampler(List.of(), List.of(), null);
     private final List<StructureWeightSampler.Piece> field_61465;
     private final List<JigsawJunction> field_61466;
-    @Nullable
-    private final BlockBox field_61467;
+    private final @Nullable BlockBox field_61467;
 
     public static StructureWeightSampler createStructureWeightSampler(StructureAccessor structureAccessor, ChunkPos chunkPos) {
         List<StructureStart> list = structureAccessor.getStructureStarts(

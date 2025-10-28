@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.brain.task;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
@@ -10,6 +9,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public class JumpInBedTask extends MultiTickTask<MobEntity> {
     private static final int MAX_TICKS_OUT_OF_BED = 100;
@@ -17,8 +17,7 @@ public class JumpInBedTask extends MultiTickTask<MobEntity> {
     private static final int JUMP_TIME_VARIANCE = 6;
     private static final int TICKS_TO_NEXT_JUMP = 5;
     private final float walkSpeed;
-    @Nullable
-    private BlockPos bedPos;
+    private @Nullable BlockPos bedPos;
     private int ticksOutOfBedUntilStopped;
     private int jumpsRemaining;
     private int ticksToNextJump;

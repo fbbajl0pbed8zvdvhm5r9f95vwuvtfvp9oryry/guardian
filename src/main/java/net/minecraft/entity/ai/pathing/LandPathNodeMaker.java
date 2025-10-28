@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import java.util.EnumSet;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -27,6 +26,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.chunk.ChunkCache;
+import org.jspecify.annotations.Nullable;
 
 public class LandPathNodeMaker extends PathNodeMaker {
     public static final double Y_OFFSET = 0.5;
@@ -222,8 +222,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
         return false;
     }
 
-    @Nullable
-    protected PathNode getPathNode(int x, int y, int z, int maxYStep, double lastFeetY, Direction direction, PathNodeType nodeType) {
+    protected @Nullable PathNode getPathNode(int x, int y, int z, int maxYStep, double lastFeetY, Direction direction, PathNodeType nodeType) {
         PathNode pathNode = null;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         double d = this.getFeetY(mutable.set(x, y, z));
@@ -289,8 +288,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
         return pathNode;
     }
 
-    @Nullable
-    private PathNode getJumpOnTopNode(
+    private @Nullable PathNode getJumpOnTopNode(
         int x, int y, int z, int maxYStep, double lastFeetY, Direction direction, PathNodeType nodeType, BlockPos.Mutable mutablePos
     ) {
         PathNode pathNode = this.getPathNode(x, y + 1, z, maxYStep - 1, lastFeetY, direction, nodeType);
@@ -320,8 +318,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
         return this.checkBoxCollision(box) ? null : pathNode;
     }
 
-    @Nullable
-    private PathNode getNonWaterNodeBelow(int x, int y, int z, @Nullable PathNode node) {
+    private @Nullable PathNode getNonWaterNodeBelow(int x, int y, int z, @Nullable PathNode node) {
         y--;
 
         while (y > this.entity.getEntityWorld().getBottomY()) {

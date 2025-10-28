@@ -3,13 +3,13 @@ package net.minecraft.entity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.registry.RegistryKey;
+import org.jspecify.annotations.Nullable;
 
 public interface EquipmentHolder {
     void equipStack(EquipmentSlot slot, ItemStack stack);
@@ -48,8 +48,7 @@ public interface EquipmentHolder {
         }
     }
 
-    @Nullable
-    default EquipmentSlot getSlotForStack(ItemStack stack, List<EquipmentSlot> slotBlacklist) {
+    default @Nullable EquipmentSlot getSlotForStack(ItemStack stack, List<EquipmentSlot> slotBlacklist) {
         if (stack.isEmpty()) {
             return null;
         }

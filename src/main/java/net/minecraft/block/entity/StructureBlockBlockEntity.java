@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -35,6 +34,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public class StructureBlockBlockEntity extends BlockEntity implements StructureBoxRendering {
     private static final int field_31367 = 5;
@@ -54,8 +54,7 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
     private static final boolean DEFAULT_SHOW_BOUNDING_BOX = true;
     private static final float DEFAULT_INTEGRITY = 1.0F;
     private static final long DEFAULT_SEED = 0L;
-    @Nullable
-    private Identifier templateName;
+    private @Nullable Identifier templateName;
     private String author = "";
     private String metadata = "";
     private BlockPos offset = DEFAULT_OFFSET;
@@ -401,8 +400,7 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
         }
     }
 
-    @Nullable
-    private StructureTemplate getStructureTemplate(ServerWorld world) {
+    private @Nullable StructureTemplate getStructureTemplate(ServerWorld world) {
         return this.templateName == null ? null : world.getStructureTemplateManager().getTemplate(this.templateName).orElse(null);
     }
 

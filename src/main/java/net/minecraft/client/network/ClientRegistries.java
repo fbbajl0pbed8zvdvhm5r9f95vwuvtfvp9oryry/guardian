@@ -8,7 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.registry.CombinedDynamicRegistries;
@@ -24,13 +23,12 @@ import net.minecraft.resource.ResourceFactory;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ClientRegistries {
-    @Nullable
-    private ClientRegistries.DynamicRegistries dynamicRegistries;
-    @Nullable
-    private ClientRegistries.Tags tags;
+    private ClientRegistries.@Nullable DynamicRegistries dynamicRegistries;
+    private ClientRegistries.@Nullable Tags tags;
 
     public void putDynamicRegistry(RegistryKey<? extends Registry<?>> registryRef, List<SerializableRegistries.SerializedRegistryEntry> entries) {
         if (this.dynamicRegistries == null) {

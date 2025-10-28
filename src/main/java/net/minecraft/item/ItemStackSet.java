@@ -3,7 +3,7 @@ package net.minecraft.item;
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenCustomHashSet;
 import java.util.Set;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ItemStackSet {
     private static final Strategy<? super ItemStack> HASH_STRATEGY = new Strategy<ItemStack>() {

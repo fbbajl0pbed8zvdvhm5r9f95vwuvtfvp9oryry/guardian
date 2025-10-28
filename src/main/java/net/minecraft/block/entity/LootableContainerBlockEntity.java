@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentsAccess;
@@ -15,19 +14,18 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public abstract class LootableContainerBlockEntity extends LockableContainerBlockEntity implements LootableInventory {
-    @Nullable
-    protected RegistryKey<LootTable> lootTable;
+    protected @Nullable RegistryKey<LootTable> lootTable;
     protected long lootTableSeed = 0L;
 
     protected LootableContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
     }
 
-    @Nullable
     @Override
-    public RegistryKey<LootTable> getLootTable() {
+    public @Nullable RegistryKey<LootTable> getLootTable() {
         return this.lootTable;
     }
 
@@ -81,9 +79,8 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
         return super.checkUnlocked(player) && (this.lootTable == null || !player.isSpectator());
     }
 
-    @Nullable
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+    public @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
         if (this.checkUnlocked(player)) {
             this.generateLoot(playerInventory.player);
             return this.createScreenHandler(syncId, playerInventory);

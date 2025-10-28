@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import javax.annotation.Nullable;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.NetworkThreadUtils;
@@ -35,6 +34,7 @@ import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandler implements ServerConfigurationPacketListener, TickablePacketListener {
@@ -43,13 +43,10 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     private static final Text CONFIGURATION_ERROR_TEXT = Text.translatable("multiplayer.disconnect.configuration_error");
     private final GameProfile profile;
     private final Queue<ServerPlayerConfigurationTask> tasks = new ConcurrentLinkedQueue<>();
-    @Nullable
-    private ServerPlayerConfigurationTask currentTask;
+    private @Nullable ServerPlayerConfigurationTask currentTask;
     private SyncedClientOptions syncedOptions;
-    @Nullable
-    private SynchronizeRegistriesTask synchronizedRegistriesTask;
-    @Nullable
-    private PrepareSpawnTask prepareSpawnTask;
+    private @Nullable SynchronizeRegistriesTask synchronizedRegistriesTask;
+    private @Nullable PrepareSpawnTask prepareSpawnTask;
 
     public ServerConfigurationNetworkHandler(MinecraftServer minecraftServer, ClientConnection clientConnection, ConnectedClientData connectedClientData) {
         super(minecraftServer, clientConnection, connectedClientData);

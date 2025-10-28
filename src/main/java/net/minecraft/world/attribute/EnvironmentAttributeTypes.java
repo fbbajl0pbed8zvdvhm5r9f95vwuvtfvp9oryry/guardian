@@ -17,8 +17,11 @@ public interface EnvironmentAttributeTypes {
     EnvironmentAttributeType<Float> FLOAT = register(
         "float", EnvironmentAttributeType.interpolated(Codec.FLOAT, EnvironmentAttributeModifier.FLOAT_MODIFIERS, Interpolator.ofFloat())
     );
-    EnvironmentAttributeType<Integer> COLOR = register(
-        "color", EnvironmentAttributeType.interpolated(Codecs.HEX_RGB, EnvironmentAttributeModifier.COLOR_MODIFIERS, Interpolator.ofColor())
+    EnvironmentAttributeType<Integer> RGB_COLOR = register(
+        "rgb_color", EnvironmentAttributeType.interpolated(Codecs.HEX_RGB, EnvironmentAttributeModifier.RGB, Interpolator.ofColor())
+    );
+    EnvironmentAttributeType<Integer> ARGB_COLOR = register(
+        "argb_color", EnvironmentAttributeType.interpolated(Codecs.HEX_ARGB, EnvironmentAttributeModifier.ARGB, Interpolator.ofColor())
     );
     EnvironmentAttributeType<BedRule> BED_RULE = register("bed_rule", EnvironmentAttributeType.discrete(BedRule.CODEC));
     EnvironmentAttributeType<ParticleEffect> PARTICLE = register("particle", EnvironmentAttributeType.discrete(ParticleTypes.TYPE_CODEC));

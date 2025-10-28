@@ -1,6 +1,5 @@
 package net.minecraft.entity.mob;
 
-import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.provider.EnchantmentProvider;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
@@ -52,6 +51,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class PillagerEntity extends IllagerEntity implements CrossbowUser, InventoryOwner {
     private static final TrackedData<Boolean> CHARGING = DataTracker.registerData(PillagerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -151,9 +151,8 @@ public class PillagerEntity extends IllagerEntity implements CrossbowUser, Inven
         return 1;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Random random = world.getRandom();
         this.initEquipment(random, difficulty);
         this.updateEnchantments(world, random, difficulty);
@@ -224,9 +223,9 @@ public class PillagerEntity extends IllagerEntity implements CrossbowUser, Inven
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        int i = mappedIndex - 300;
-        return i >= 0 && i < this.inventory.size() ? StackReference.of(this.inventory, i) : super.getStackReference(mappedIndex);
+    public @Nullable StackReference getStackReference(int slot) {
+        int i = slot - 300;
+        return i >= 0 && i < this.inventory.size() ? this.inventory.getStackReference(i) : super.getStackReference(slot);
     }
 
     @Override

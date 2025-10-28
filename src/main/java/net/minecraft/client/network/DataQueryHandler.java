@@ -1,20 +1,19 @@
 package net.minecraft.client.network;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.c2s.play.QueryBlockNbtC2SPacket;
 import net.minecraft.network.packet.c2s.play.QueryEntityNbtC2SPacket;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DataQueryHandler {
     private final ClientPlayNetworkHandler networkHandler;
     private int expectedTransactionId = -1;
-    @Nullable
-    private Consumer<NbtCompound> callback;
+    private @Nullable Consumer<NbtCompound> callback;
 
     public DataQueryHandler(ClientPlayNetworkHandler networkHandler) {
         this.networkHandler = networkHandler;

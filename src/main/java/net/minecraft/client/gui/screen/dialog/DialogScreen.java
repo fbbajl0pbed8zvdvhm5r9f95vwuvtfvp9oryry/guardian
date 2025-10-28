@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.dialog;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -29,6 +28,7 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class DialogScreen<T extends Dialog> extends Screen {
@@ -41,10 +41,8 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     );
     private final T dialog;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
-    @Nullable
-    private final Screen parent;
-    @Nullable
-    private ScrollableLayoutWidget contents;
+    private final @Nullable Screen parent;
+    private @Nullable ScrollableLayoutWidget contents;
     private ButtonWidget warningButton;
     private final DialogNetworkAccess networkAccess;
     private Supplier<Optional<ClickEvent>> cancelAction = DialogControls.EMPTY_ACTION_CLICK_EVENT;
@@ -184,8 +182,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         }
     }
 
-    @Nullable
-    public Screen getParentScreen() {
+    public @Nullable Screen getParentScreen() {
         return this.parent;
     }
 
@@ -217,7 +214,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
 
     @Environment(EnvType.CLIENT)
     public static class WarningScreen extends ConfirmScreen {
-        private final MutableObject<Screen> dialogScreen;
+        private final MutableObject<@Nullable Screen> dialogScreen;
 
         public static Screen create(MinecraftClient client, DialogNetworkAccess dialogNetworkAccess, Screen dialogScreen) {
             return new DialogScreen.WarningScreen(client, dialogNetworkAccess, new MutableObject<>(dialogScreen));
@@ -229,7 +226,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
                     if (disconnect) {
                         dialogNetworkAccess.disconnect(DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
                     } else {
-                        client.setScreen(dialogScreen.getValue());
+                        client.setScreen(dialogScreen.get());
                     }
                 },
                 Text.translatable("menu.custom_screen_info.title"),
@@ -240,9 +237,8 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             this.dialogScreen = dialogScreen;
         }
 
-        @Nullable
-        public Screen getDialogScreen() {
-            return this.dialogScreen.getValue();
+        public @Nullable Screen getDialogScreen() {
+            return this.dialogScreen.get();
         }
 
         public void setDialogScreen(@Nullable Screen screen) {

@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -28,6 +27,7 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -69,8 +69,7 @@ public class ClientChunkManager extends ChunkManager {
         }
     }
 
-    @Nullable
-    public WorldChunk getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
+    public @Nullable WorldChunk getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         if (this.chunks.isInRadius(i, j)) {
             WorldChunk worldChunk = this.chunks.getChunk(this.chunks.getIndex(i, j));
             if (positionEquals(worldChunk, i, j)) {
@@ -100,8 +99,7 @@ public class ClientChunkManager extends ChunkManager {
         }
     }
 
-    @Nullable
-    public WorldChunk loadChunkFromPacket(
+    public @Nullable WorldChunk loadChunkFromPacket(
         int x, int z, PacketByteBuf buf, Map<Heightmap.Type, long[]> heightmaps, Consumer<ChunkData.BlockEntityVisitor> consumer
     ) {
         if (!this.chunks.isInRadius(x, z)) {
@@ -186,7 +184,7 @@ public class ClientChunkManager extends ChunkManager {
 
     @Environment(EnvType.CLIENT)
     final class ClientChunkMap {
-        final AtomicReferenceArray<WorldChunk> chunks;
+        final AtomicReferenceArray<@Nullable WorldChunk> chunks;
         final LongOpenHashSet activeSections = new LongOpenHashSet();
         final int radius;
         private final int diameter;
@@ -278,8 +276,7 @@ public class ClientChunkManager extends ChunkManager {
             return Math.abs(chunkX - this.centerChunkX) <= this.radius && Math.abs(chunkZ - this.centerChunkZ) <= this.radius;
         }
 
-        @Nullable
-        protected WorldChunk getChunk(int index) {
+        protected @Nullable WorldChunk getChunk(int index) {
             return this.chunks.get(index);
         }
 

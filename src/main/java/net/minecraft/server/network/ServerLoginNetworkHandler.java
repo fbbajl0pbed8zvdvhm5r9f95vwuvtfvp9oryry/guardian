@@ -12,7 +12,6 @@ import java.net.SocketAddress;
 import java.security.PrivateKey;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.minecraft.network.ClientConnection;
@@ -44,6 +43,7 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.random.Random;
 import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -71,10 +71,8 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
     final ActivityNotifier activityNotifier;
     private volatile ServerLoginNetworkHandler.State state = ServerLoginNetworkHandler.State.HELLO;
     private int loginTicks;
-    @Nullable
-    String profileName;
-    @Nullable
-    private GameProfile profile;
+    @Nullable String profileName;
+    private @Nullable GameProfile profile;
     private final String serverId = "";
     private final boolean transferred;
 
@@ -235,8 +233,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
                 }
             }
 
-            @Nullable
-            private InetAddress getClientAddress() {
+            private @Nullable InetAddress getClientAddress() {
                 SocketAddress socketAddress = ServerLoginNetworkHandler.this.connection.getAddress();
                 return ServerLoginNetworkHandler.this.server.shouldPreventProxyConnections() && socketAddress instanceof InetSocketAddress
                     ? ((InetSocketAddress)socketAddress).getAddress()

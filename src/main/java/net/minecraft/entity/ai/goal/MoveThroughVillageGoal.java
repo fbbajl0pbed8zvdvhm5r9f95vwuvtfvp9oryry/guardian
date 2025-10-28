@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.NavigationConditions;
@@ -20,12 +19,12 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.poi.PointOfInterestStorage;
+import org.jspecify.annotations.Nullable;
 
 public class MoveThroughVillageGoal extends Goal {
     protected final PathAwareEntity mob;
     private final double speed;
-    @Nullable
-    private Path targetPath;
+    private @Nullable Path targetPath;
     private BlockPos target;
     private final boolean requiresNighttime;
     private final List<BlockPos> visitedTargets = Lists.newArrayList();

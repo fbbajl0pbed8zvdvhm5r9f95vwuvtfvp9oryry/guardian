@@ -3,9 +3,9 @@ package net.minecraft.text;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Language;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The text implementation, with mutation operations.
@@ -15,8 +15,7 @@ public final class MutableText implements Text {
     private final List<Text> siblings;
     private Style style;
     private OrderedText ordered = OrderedText.EMPTY;
-    @Nullable
-    private Language language;
+    private @Nullable Language language;
 
     MutableText(TextContent content, List<Text> siblings, Style style) {
         this.content = content;

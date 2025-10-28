@@ -13,14 +13,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.math.random.RandomSplitter;
+import org.jspecify.annotations.Nullable;
 
 public class OctavePerlinNoiseSampler {
     private static final int field_31704 = 33554432;
-    private final PerlinNoiseSampler[] octaveSamplers;
+    private final @Nullable PerlinNoiseSampler[] octaveSamplers;
     private final int firstOctave;
     private final DoubleList amplitudes;
     private final double persistence;
@@ -187,8 +187,7 @@ public class OctavePerlinNoiseSampler {
         return d;
     }
 
-    @Nullable
-    public PerlinNoiseSampler getOctave(int octave) {
+    public @Nullable PerlinNoiseSampler getOctave(int octave) {
         return this.octaveSamplers[this.octaveSamplers.length - 1 - octave];
     }
 

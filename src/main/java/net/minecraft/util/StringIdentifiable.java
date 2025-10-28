@@ -12,8 +12,8 @@ import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An interface, usually implemented by enums, that allows the object to be serialized
@@ -59,14 +59,14 @@ public interface StringIdentifiable {
         return new StringIdentifiable.BasicCodec<>(stringIdentifiables, function, toIntFunction);
     }
 
-    static <T extends StringIdentifiable> Function<String, T> createMapper(T[] values) {
+    static <T extends StringIdentifiable> Function<String, @Nullable T> createMapper(T[] values) {
         return createMapper(values, StringIdentifiable::asString);
     }
 
-    static <T> Function<String, T> createMapper(T[] values, Function<T, String> valueNameTransformer) {
+    static <T> Function<String, @Nullable T> createMapper(T[] values, Function<T, String> valueNameTransformer) {
         if (values.length > 16) {
             Map<String, T> map = Arrays.<T>stream(values).collect(Collectors.toMap(valueNameTransformer, object -> (T)object));
-            return name -> name == null ? null : map.get(name);
+            return map::get;
         } else {
             return name -> {
                 for (T object : values) {
@@ -92,7 +92,7 @@ public interface StringIdentifiable {
     class BasicCodec<S extends StringIdentifiable> implements Codec<S> {
         private final Codec<S> codec;
 
-        public BasicCodec(S[] values, Function<String, S> idToIdentifiable, ToIntFunction<S> identifiableToOrdinal) {
+        public BasicCodec(S[] values, Function<String, @Nullable S> idToIdentifiable, ToIntFunction<S> identifiableToOrdinal) {
             this.codec = Codecs.orCompressed(
                 Codec.stringResolver(StringIdentifiable::asString, idToIdentifiable),
                 Codecs.rawIdChecked(identifiableToOrdinal, ordinal -> ordinal >= 0 && ordinal < values.length ? values[ordinal] : null, -1)
@@ -110,23 +110,22 @@ public interface StringIdentifiable {
     }
 
     class EnumCodec<E extends Enum<E> & StringIdentifiable> extends StringIdentifiable.BasicCodec<E> {
-        private final Function<String, E> idToIdentifiable;
+        private final Function<String, @Nullable E> idToIdentifiable;
 
         public EnumCodec(E[] values, Function<String, E> idToIdentifiable) {
             super(values, idToIdentifiable, enum_ -> enum_.ordinal());
             this.idToIdentifiable = idToIdentifiable;
         }
 
-        @Nullable
-        public E byId(@Nullable String id) {
+        public @Nullable E byId(String id) {
             return this.idToIdentifiable.apply(id);
         }
 
-        public E byId(@Nullable String id, E fallback) {
+        public E byId(String id, E fallback) {
             return Objects.requireNonNullElse(this.byId(id), fallback);
         }
 
-        public E byId(@Nullable String id, Supplier<? extends E> fallbackSupplier) {
+        public E byId(String id, Supplier<? extends E> fallbackSupplier) {
             return Objects.requireNonNullElseGet(this.byId(id), fallbackSupplier);
         }
     }

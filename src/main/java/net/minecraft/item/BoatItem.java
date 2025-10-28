@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -18,6 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class BoatItem extends Item {
     private final EntityType<? extends AbstractBoatEntity> boatEntityType;
@@ -73,8 +73,7 @@ public class BoatItem extends Item {
         }
     }
 
-    @Nullable
-    private AbstractBoatEntity createEntity(World world, HitResult hitResult, ItemStack stack, PlayerEntity player) {
+    private @Nullable AbstractBoatEntity createEntity(World world, HitResult hitResult, ItemStack stack, PlayerEntity player) {
         AbstractBoatEntity abstractBoatEntity = this.boatEntityType.create(world, SpawnReason.SPAWN_ITEM_USE);
         if (abstractBoatEntity != null) {
             Vec3d vec3d = hitResult.getPos();

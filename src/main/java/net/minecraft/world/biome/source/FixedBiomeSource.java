@@ -6,7 +6,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -14,6 +13,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
+import org.jspecify.annotations.Nullable;
 
 public class FixedBiomeSource extends BiomeSource implements BiomeAccess.Storage {
     public static final MapCodec<FixedBiomeSource> CODEC = Biome.REGISTRY_CODEC
@@ -46,9 +46,8 @@ public class FixedBiomeSource extends BiomeSource implements BiomeAccess.Storage
         return this.biome;
     }
 
-    @Nullable
     @Override
-    public Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
+    public @Nullable Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
         int x,
         int y,
         int z,
@@ -68,9 +67,8 @@ public class FixedBiomeSource extends BiomeSource implements BiomeAccess.Storage
         }
     }
 
-    @Nullable
     @Override
-    public Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
+    public @Nullable Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
         BlockPos origin,
         int radius,
         int horizontalBlockCheckInterval,

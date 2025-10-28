@@ -1,9 +1,9 @@
 package net.minecraft.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @FunctionalInterface
 public interface ProjectileDeflection {

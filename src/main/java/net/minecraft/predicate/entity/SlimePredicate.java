@@ -2,12 +2,12 @@ package net.minecraft.predicate.entity;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public record SlimePredicate(NumberRange.IntRange size) implements EntitySubPredicate {
     public static final MapCodec<SlimePredicate> CODEC = RecordCodecBuilder.mapCodec(

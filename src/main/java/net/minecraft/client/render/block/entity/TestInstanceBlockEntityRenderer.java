@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
@@ -19,6 +18,7 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.debug.gizmo.TextGizmo;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<TestInstanceBlockEntity, TestInstanceBlockEntityRenderState> {
@@ -35,7 +35,7 @@ public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<Test
         TestInstanceBlockEntityRenderState testInstanceBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(testInstanceBlockEntity, testInstanceBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         testInstanceBlockEntityRenderState.beaconState = new BeaconBlockEntityRenderState();

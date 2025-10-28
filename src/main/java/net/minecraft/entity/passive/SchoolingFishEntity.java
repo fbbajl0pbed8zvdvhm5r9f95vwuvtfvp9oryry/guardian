@@ -2,7 +2,6 @@ package net.minecraft.entity.passive;
 
 import java.util.List;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -10,10 +9,10 @@ import net.minecraft.entity.ai.goal.FollowGroupLeaderGoal;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class SchoolingFishEntity extends FishEntity {
-    @Nullable
-    private SchoolingFishEntity leader;
+    private @Nullable SchoolingFishEntity leader;
     private int groupSize = 1;
 
     public SchoolingFishEntity(EntityType<? extends SchoolingFishEntity> entityType, World world) {
@@ -97,9 +96,8 @@ public abstract class SchoolingFishEntity extends FishEntity {
         fish.limit(this.getMaxGroupSize() - this.groupSize).filter(fishx -> fishx != this).forEach(fishx -> fishx.joinGroupOf(this));
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         super.initialize(world, difficulty, spawnReason, entityData);
         if (entityData == null) {
             entityData = new SchoolingFishEntity.FishData(this);

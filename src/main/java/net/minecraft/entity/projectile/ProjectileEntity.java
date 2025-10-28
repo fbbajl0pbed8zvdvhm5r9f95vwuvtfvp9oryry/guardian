@@ -3,7 +3,6 @@ package net.minecraft.entity.projectile;
 import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -32,20 +31,19 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ProjectileEntity extends Entity implements Ownable {
     private static final boolean DEFAULT_LEFT_OWNER = false;
     private static final boolean DEFAULT_SHOT = false;
-    @Nullable
-    protected LazyEntityReference<Entity> owner;
+    protected @Nullable LazyEntityReference<Entity> owner;
     private boolean leftOwner = false;
     private boolean checkedForLeftOwner;
     private boolean shot = false;
-    @Nullable
-    private Entity lastDeflectedEntity;
+    private @Nullable Entity lastDeflectedEntity;
 
     ProjectileEntity(EntityType<? extends ProjectileEntity> entityType, World world) {
         super(entityType, world);
@@ -59,9 +57,8 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
         this.setOwner(LazyEntityReference.of(owner));
     }
 
-    @Nullable
     @Override
-    public Entity getOwner() {
+    public @Nullable Entity getOwner() {
         return LazyEntityReference.getEntity(this.owner, this.getEntityWorld());
     }
 
@@ -392,11 +389,11 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     @Override
     public boolean canModifyAt(ServerWorld world, BlockPos pos) {
         Entity entity = this.getOwner();
-        return entity instanceof PlayerEntity ? entity.canModifyAt(world, pos) : entity == null || world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
+        return entity instanceof PlayerEntity ? entity.canModifyAt(world, pos) : entity == null || world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING);
     }
 
     public boolean canBreakBlocks(ServerWorld world) {
-        return this.getType().isIn(EntityTypeTags.IMPACT_PROJECTILES) && world.getGameRules().getBoolean(GameRules.PROJECTILES_CAN_BREAK_BLOCKS);
+        return this.getType().isIn(EntityTypeTags.IMPACT_PROJECTILES) && world.getGameRules().getValue(GameRules.PROJECTILES_CAN_BREAK_BLOCKS);
     }
 
     @Override

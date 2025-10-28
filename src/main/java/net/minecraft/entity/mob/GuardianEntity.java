@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -44,6 +43,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class GuardianEntity extends HostileEntity {
     protected static final int WARMUP_TIME = 80;
@@ -54,12 +54,10 @@ public class GuardianEntity extends HostileEntity {
     private float spikesExtensionRate;
     private float spikesExtension;
     private float lastSpikesExtension;
-    @Nullable
-    private LivingEntity cachedBeamTarget;
+    private @Nullable LivingEntity cachedBeamTarget;
     private int beamTicks;
     private boolean flopping;
-    @Nullable
-    protected WanderAroundGoal wanderGoal;
+    protected @Nullable WanderAroundGoal wanderGoal;
 
     public GuardianEntity(EntityType<? extends GuardianEntity> entityType, World world) {
         super(entityType, world);
@@ -124,8 +122,7 @@ public class GuardianEntity extends HostileEntity {
         return this.dataTracker.get(BEAM_TARGET_ID) != 0;
     }
 
-    @Nullable
-    public LivingEntity getBeamTarget() {
+    public @Nullable LivingEntity getBeamTarget() {
         if (!this.hasBeamTarget()) {
             return null;
         }
@@ -336,16 +333,12 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    public void travel(Vec3d movementInput) {
-        if (this.isTouchingWater()) {
-            this.updateVelocity(0.1F, movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            this.setVelocity(this.getVelocity().multiply(0.9));
-            if (!this.areSpikesRetracted() && this.getTarget() == null) {
-                this.setVelocity(this.getVelocity().add(0.0, -0.005, 0.0));
-            }
-        } else {
-            super.travel(movementInput);
+    protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
+        this.updateVelocity(0.1F, movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        this.setVelocity(this.getVelocity().multiply(0.9));
+        if (!this.areSpikesRetracted() && this.getTarget() == null) {
+            this.setVelocity(this.getVelocity().add(0.0, -0.005, 0.0));
         }
     }
 

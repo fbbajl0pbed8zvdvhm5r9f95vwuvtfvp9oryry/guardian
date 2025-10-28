@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -58,6 +57,7 @@ import net.minecraft.world.storage.StorageKey;
 import net.minecraft.world.tick.ChunkTickScheduler;
 import net.minecraft.world.tick.SimpleTickScheduler;
 import net.minecraft.world.tick.Tick;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public record SerializedChunk(
@@ -67,13 +67,13 @@ public record SerializedChunk(
     long lastUpdateTime,
     long inhabitedTime,
     ChunkStatus chunkStatus,
-    @Nullable BlendingData.Serialized blendingData,
+    BlendingData.@Nullable Serialized blendingData,
     @Nullable BelowZeroRetrogen belowZeroRetrogen,
     UpgradeData upgradeData,
-    @Nullable long[] carvingMask,
+    long @Nullable [] carvingMask,
     Map<Heightmap.Type, long[]> heightmaps,
     Chunk.TickSchedulers packedTicks,
-    ShortList[] postProcessingSections,
+    @Nullable ShortList[] postProcessingSections,
     boolean lightCorrect,
     List<SerializedChunk.SectionData> sectionData,
     List<NbtCompound> entities,
@@ -94,7 +94,6 @@ public record SerializedChunk(
     public static final String BLOCK_LIGHT_KEY = "BlockLight";
     public static final String SKY_LIGHT_KEY = "SkyLight";
 
-    @Nullable
     public static SerializedChunk fromNbt(HeightLimitView world, PalettesFactory palettesFactory, NbtCompound nbt) {
         if (nbt.getString("Status").isEmpty()) {
             return null;
@@ -122,14 +121,16 @@ public record SerializedChunk(
         ShortList[] shortLists = new ShortList[nbtList.size()];
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtList nbtList2 = nbtList.getListOrEmpty(i);
-            ShortList shortList = new ShortArrayList(nbtList2.size());
+            NbtList nbtList2 = nbtList.getList(i).orElse(null);
+            if (nbtList2 != null && !nbtList2.isEmpty()) {
+                ShortList shortList = new ShortArrayList(nbtList2.size());
 
-            for (int j = 0; j < nbtList2.size(); j++) {
-                shortList.add(nbtList2.getShort(j, (short)0));
+                for (int j = 0; j < nbtList2.size(); j++) {
+                    shortList.add(nbtList2.getShort(j, (short)0));
+                }
+
+                shortLists[i] = shortList;
             }
-
-            shortLists[i] = shortList;
         }
 
         List<NbtCompound> list3 = nbt.getList("entities").stream().flatMap(NbtList::streamCompounds).toList();
@@ -291,7 +292,10 @@ public record SerializedChunk(
         chunk.setStructureReferences(readStructureReferences(world.getRegistryManager(), expectedPos, this.structureData));
 
         for (int j = 0; j < this.postProcessingSections.length; j++) {
-            chunk.markBlocksForPostProcessing(this.postProcessingSections[j], j);
+            ShortList shortList = this.postProcessingSections[j];
+            if (shortList != null) {
+                chunk.markBlocksForPostProcessing(shortList, j);
+            }
         }
 
         if (chunkType == ChunkType.LEVELCHUNK) {
@@ -373,7 +377,7 @@ public record SerializedChunk(
 
         Chunk.TickSchedulers tickSchedulers = chunk.getTickSchedulers(world.getTime());
         ShortList[] shortLists = Arrays.stream(chunk.getPostProcessingLists())
-            .map(postProcessings -> postProcessings != null ? new ShortArrayList(postProcessings) : null)
+            .map(postProcessings -> postProcessings != null && !postProcessings.isEmpty() ? new ShortArrayList(postProcessings) : null)
             .toArray(ShortList[]::new);
         NbtCompound nbtCompound2 = writeStructures(StructureContext.from(world), chunkPos, chunk.getStructureStarts(), chunk.getStructureReferences());
         return new SerializedChunk(
@@ -473,8 +477,7 @@ public record SerializedChunk(
         return nbt != null ? nbt.get("Status", ChunkStatus.CODEC).orElse(ChunkStatus.EMPTY) : ChunkStatus.EMPTY;
     }
 
-    @Nullable
-    private static WorldChunk.EntityLoader getEntityLoadingCallback(ServerWorld world, List<NbtCompound> entities, List<NbtCompound> blockEntities) {
+    private static WorldChunk.@Nullable EntityLoader getEntityLoadingCallback(ServerWorld world, List<NbtCompound> entities, List<NbtCompound> blockEntities) {
         return entities.isEmpty() && blockEntities.isEmpty()
             ? null
             : chunk -> {
@@ -575,7 +578,7 @@ public record SerializedChunk(
         return map;
     }
 
-    private static NbtList toNbt(ShortList[] lists) {
+    private static NbtList toNbt(@Nullable ShortList[] lists) {
         NbtList nbtList = new NbtList();
 
         for (ShortList shortList : lists) {

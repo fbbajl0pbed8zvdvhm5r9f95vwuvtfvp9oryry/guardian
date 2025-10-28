@@ -1,6 +1,5 @@
 package net.minecraft.client.render.entity.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.item.ItemRenderState;
@@ -9,6 +8,7 @@ import net.minecraft.entity.passive.ParrotEntity;
 import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerEntityRenderState extends BipedEntityRenderState {
@@ -29,12 +29,9 @@ public class PlayerEntityRenderState extends BipedEntityRenderState {
     public float glidingTicks;
     public boolean applyFlyingRotation;
     public float flyingRotation;
-    @Nullable
-    public Text playerName;
-    @Nullable
-    public ParrotEntity.Variant leftShoulderParrotVariant;
-    @Nullable
-    public ParrotEntity.Variant rightShoulderParrotVariant;
+    public @Nullable Text playerName;
+    public ParrotEntity.@Nullable Variant leftShoulderParrotVariant;
+    public ParrotEntity.@Nullable Variant rightShoulderParrotVariant;
     public int id;
     public boolean extraEars = false;
     public final ItemRenderState spyglassState = new ItemRenderState();

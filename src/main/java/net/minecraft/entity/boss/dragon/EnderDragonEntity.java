@@ -3,7 +3,6 @@ package net.minecraft.entity.boss.dragon;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -44,12 +43,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.gen.feature.EndPortalFeature;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EnderDragonEntity extends MobEntity implements Monster {
@@ -80,10 +80,8 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     public boolean slowedDownByBlock;
     public int ticksSinceDeath = 0;
     public float yawAcceleration;
-    @Nullable
-    public EndCrystalEntity connectedCrystal;
-    @Nullable
-    private EnderDragonFight fight;
+    public @Nullable EndCrystalEntity connectedCrystal;
+    private @Nullable EnderDragonFight fight;
     private BlockPos fightOrigin = BlockPos.ORIGIN;
     private final PhaseManager phaseManager;
     private int ticksUntilNextGrowl = 100;
@@ -460,7 +458,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     BlockPos blockPos = new BlockPos(o, p, q);
                     BlockState blockState = world.getBlockState(blockPos);
                     if (!blockState.isAir() && !blockState.isIn(BlockTags.DRAGON_TRANSPARENT)) {
-                        if (world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && !blockState.isIn(BlockTags.DRAGON_IMMUNE)) {
+                        if (world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING) && !blockState.isIn(BlockTags.DRAGON_IMMUNE)) {
                             bl2 = world.removeBlock(blockPos, false) || bl2;
                         } else {
                             bl = true;
@@ -551,7 +549,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         }
 
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0 && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
+            if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0 && serverWorld.getGameRules().getValue(GameRules.DO_MOB_LOOT)) {
                 ExperienceOrbEntity.spawn(serverWorld, this.getEntityPos(), MathHelper.floor(i * 0.08F));
             }
 
@@ -569,7 +567,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         }
 
         if (this.ticksSinceDeath == 200 && this.getEntityWorld() instanceof ServerWorld serverWorld2) {
-            if (serverWorld2.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
+            if (serverWorld2.getGameRules().getValue(GameRules.DO_MOB_LOOT)) {
                 ExperienceOrbEntity.spawn(serverWorld2, this.getEntityPos(), MathHelper.floor(i * 0.2F));
             }
 
@@ -658,8 +656,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         return i;
     }
 
-    @Nullable
-    public Path findPath(int from, int to, @Nullable PathNode pathNode) {
+    public @Nullable Path findPath(int from, int to, @Nullable PathNode pathNode) {
         for (int i = 0; i < 24; i++) {
             PathNode pathNode2 = this.pathNodes[i];
             pathNode2.visited = false;
@@ -856,8 +853,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         return this.phaseManager;
     }
 
-    @Nullable
-    public EnderDragonFight getFight() {
+    public @Nullable EnderDragonFight getFight() {
         return this.fight;
     }
 

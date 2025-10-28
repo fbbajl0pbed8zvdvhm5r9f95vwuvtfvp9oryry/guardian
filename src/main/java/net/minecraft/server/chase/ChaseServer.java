@@ -12,12 +12,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.command.ChaseCommand;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Util;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ChaseServer {
@@ -27,8 +27,7 @@ public class ChaseServer {
     private final PlayerManager playerManager;
     private final int interval;
     private volatile boolean running;
-    @Nullable
-    private ServerSocket socket;
+    private @Nullable ServerSocket socket;
     private final CopyOnWriteArrayList<Socket> clientSockets = new CopyOnWriteArrayList<>();
 
     public ChaseServer(String ip, int port, PlayerManager playerManager, int interval) {
@@ -124,8 +123,7 @@ public class ChaseServer {
         this.running = false;
     }
 
-    @Nullable
-    private ChaseServer.TeleportPos getTeleportPosition() {
+    private ChaseServer.@Nullable TeleportPos getTeleportPosition() {
         List<ServerPlayerEntity> list = this.playerManager.getPlayerList();
         if (list.isEmpty()) {
             return null;

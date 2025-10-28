@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -38,19 +37,18 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
 import net.minecraft.util.Nullables;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChatSelectionScreen extends Screen {
     static final Identifier CHECKMARK_ICON_TEXTURE = Identifier.ofVanilla("icon/checkmark");
     private static final Text TITLE_TEXT = Text.translatable("gui.chatSelection.title");
     private static final Text CONTEXT_TEXT = Text.translatable("gui.chatSelection.context");
-    @Nullable
-    private final Screen parent;
+    private final @Nullable Screen parent;
     private final AbuseReportContext reporter;
     private ButtonWidget doneButton;
     private MultilineText contextMessage;
-    @Nullable
-    private ChatSelectionScreen.SelectionListWidget selectionList;
+    private ChatSelectionScreen.@Nullable SelectionListWidget selectionList;
     final ChatAbuseReport.Builder report;
     private final Consumer<ChatAbuseReport.Builder> newReportConsumer;
     private MessagesListAdder listAdder;
@@ -128,8 +126,7 @@ public class ChatSelectionScreen extends Screen {
         extends AlwaysSelectedEntryListWidget<ChatSelectionScreen.SelectionListWidget.Entry>
         implements MessagesListAdder.MessagesList {
         public static final int field_62185 = 16;
-        @Nullable
-        private ChatSelectionScreen.SelectionListWidget.SenderEntryPair lastSenderEntryPair;
+        private ChatSelectionScreen.SelectionListWidget.@Nullable SenderEntryPair lastSenderEntryPair;
 
         public SelectionListWidget(final MinecraftClient client, final int contextMessagesHeight) {
             super(client, ChatSelectionScreen.this.width, ChatSelectionScreen.this.height - contextMessagesHeight - 80, 40, 16);
@@ -209,12 +206,11 @@ public class ChatSelectionScreen extends Screen {
             }
         }
 
-        @Nullable
-        protected ChatSelectionScreen.SelectionListWidget.Entry getNeighboringEntry(NavigationDirection navigationDirection) {
+        protected ChatSelectionScreen.SelectionListWidget.@Nullable Entry getNeighboringEntry(NavigationDirection navigationDirection) {
             return this.getNeighboringEntry(navigationDirection, ChatSelectionScreen.SelectionListWidget.Entry::canSelect);
         }
 
-        public void setSelected(@Nullable ChatSelectionScreen.SelectionListWidget.Entry entry) {
+        public void setSelected(ChatSelectionScreen.SelectionListWidget.@Nullable Entry entry) {
             super.setSelected(entry);
             ChatSelectionScreen.SelectionListWidget.Entry entry2 = this.getNeighboringEntry(NavigationDirection.UP);
             if (entry2 == null) {
@@ -266,12 +262,9 @@ public class ChatSelectionScreen extends Screen {
             private final int index;
             private final StringVisitable truncatedContent;
             private final Text narration;
-            @Nullable
-            private final List<OrderedText> fullContent;
-            @Nullable
-            private final MessageIndicator.Icon indicatorIcon;
-            @Nullable
-            private final List<OrderedText> originalContent;
+            private final @Nullable List<OrderedText> fullContent;
+            private final MessageIndicator.@Nullable Icon indicatorIcon;
+            private final @Nullable List<OrderedText> originalContent;
             private final boolean fromReportedPlayer;
             private final boolean isChatMessage;
 
@@ -279,7 +272,7 @@ public class ChatSelectionScreen extends Screen {
                 final int index,
                 final Text message,
                 final Text narration,
-                @Nullable final MessageIndicator indicator,
+                final @Nullable MessageIndicator indicator,
                 final boolean fromReportedPlayer,
                 final boolean isChatMessage
             ) {

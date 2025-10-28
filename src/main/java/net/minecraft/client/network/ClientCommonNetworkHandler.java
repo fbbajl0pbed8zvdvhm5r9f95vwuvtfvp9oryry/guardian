@@ -18,7 +18,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -74,6 +73,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.ReportType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -82,13 +82,10 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     private static final Logger LOGGER = LogUtils.getLogger();
     protected final MinecraftClient client;
     protected final ClientConnection connection;
-    @Nullable
-    protected final ServerInfo serverInfo;
-    @Nullable
-    protected String brand;
+    protected final @Nullable ServerInfo serverInfo;
+    protected @Nullable String brand;
     protected final WorldSession worldSession;
-    @Nullable
-    protected final Screen postDisconnectScreen;
+    protected final @Nullable Screen postDisconnectScreen;
     protected boolean transferring;
     private final List<ClientCommonNetworkHandler.QueuedPacket> queuedPackets = new ArrayList<>();
     protected final Map<Identifier, byte[]> serverCookies;
@@ -207,8 +204,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
         return customPrompt == null ? requirementPrompt : Text.translatable("multiplayer.texturePrompt.serverPrompt", requirementPrompt, customPrompt);
     }
 
-    @Nullable
-    private static URL getParsedResourcePackUrl(String url) {
+    private static @Nullable URL getParsedResourcePackUrl(String url) {
         try {
             URL uRL = new URL(url);
             String string = uRL.getProtocol();
@@ -383,8 +379,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
             : new DisconnectedScreen(screen, LOST_CONNECTION_TEXT, info);
     }
 
-    @Nullable
-    public String getBrand() {
+    public @Nullable String getBrand() {
         return this.brand;
     }
 
@@ -432,15 +427,14 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     @Environment(EnvType.CLIENT)
     class ConfirmServerResourcePackScreen extends ConfirmScreen {
         private final List<ClientCommonNetworkHandler.ConfirmServerResourcePackScreen.Pack> packs;
-        @Nullable
-        private final Screen parent;
+        private final @Nullable Screen parent;
 
         ConfirmServerResourcePackScreen(
             final MinecraftClient client,
-            @Nullable final Screen parent,
+            final @Nullable Screen parent,
             final List<ClientCommonNetworkHandler.ConfirmServerResourcePackScreen.Pack> pack,
             final boolean required,
-            @Nullable final Text prompt
+            final @Nullable Text prompt
         ) {
             super(
                 confirmed -> {

@@ -2,9 +2,9 @@ package net.minecraft.structure.rule.blockentity;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public class AppendStaticRuleBlockEntityModifier implements RuleBlockEntityModifier {
     public static final MapCodec<AppendStaticRuleBlockEntityModifier> CODEC = RecordCodecBuilder.mapCodec(

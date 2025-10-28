@@ -22,7 +22,6 @@ import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -47,6 +46,7 @@ import net.minecraft.world.storage.RecreationStorage;
 import net.minecraft.world.storage.RegionFile;
 import net.minecraft.world.storage.StorageKey;
 import net.minecraft.world.storage.VersionedChunkStorage;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class WorldUpdater implements AutoCloseable {
@@ -291,8 +291,8 @@ public class WorldUpdater implements AutoCloseable {
 
         @Override
         protected VersionedChunkStorage openStorage(StorageKey storageKey, Path directory) {
-            Supplier<ChunkUpdater> supplier = () -> FeatureUpdater.create(
-                storageKey.dimension(), WorldUpdater.this.persistentStateManager, WorldUpdater.this.dataFixer
+            Supplier<ChunkUpdater> supplier = FeatureUpdater.create(
+                storageKey.dimension(), () -> WorldUpdater.this.persistentStateManager, WorldUpdater.this.dataFixer
             );
             return WorldUpdater.this.recreateRegionFiles
                 ? new RecreationStorage(
@@ -314,8 +314,7 @@ public class WorldUpdater implements AutoCloseable {
         private final Text finishedText;
         private final String name;
         private final String targetName;
-        @Nullable
-        protected CompletableFuture<Void> pendingUpdateFuture;
+        protected @Nullable CompletableFuture<Void> pendingUpdateFuture;
         protected final DataFixTypes dataFixTypes;
 
         Update(final DataFixTypes dataFixTypes, final String name, final String targetName, final Text upgradingText, final Text finishedText) {

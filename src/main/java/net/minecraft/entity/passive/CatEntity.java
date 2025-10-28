@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
@@ -62,6 +61,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Meow.
@@ -76,10 +76,8 @@ public class CatEntity extends TameableEntity {
     private static final TrackedData<Integer> COLLAR_COLOR = DataTracker.registerData(CatEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final RegistryKey<CatVariant> DEFAULT_VARIANT = CatVariants.BLACK;
     private static final DyeColor DEFAULT_COLLAR_COLOR = DyeColor.RED;
-    @Nullable
-    private CatEntity.CatFleeGoal<PlayerEntity> fleeGoal;
-    @Nullable
-    private net.minecraft.entity.ai.goal.TemptGoal temptGoal;
+    private CatEntity.@Nullable CatFleeGoal<PlayerEntity> fleeGoal;
+    private @Nullable TemptGoal temptGoal;
     private float sleepAnimation;
     private float lastSleepAnimation;
     private float tailCurlAnimation;
@@ -121,9 +119,8 @@ public class CatEntity extends TameableEntity {
         this.dataTracker.set(CAT_VARIANT, variant);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         if (type == DataComponentTypes.CAT_VARIANT) {
             return castComponentValue((ComponentType<T>)type, this.getVariant());
         } else {
@@ -226,9 +223,8 @@ public class CatEntity extends TameableEntity {
         }
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         if (this.isTamed()) {
             if (this.isInLove()) {
                 return SoundEvents.ENTITY_CAT_PURR;
@@ -338,8 +334,7 @@ public class CatEntity extends TameableEntity {
         return MathHelper.lerp(tickProgress, this.lastHeadDownAnimation, this.headDownAnimation);
     }
 
-    @Nullable
-    public CatEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable CatEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         CatEntity catEntity = EntityType.CAT.create(serverWorld, SpawnReason.BREEDING);
         if (catEntity != null && passiveEntity instanceof CatEntity catEntity2) {
             if (this.random.nextBoolean()) {
@@ -369,9 +364,8 @@ public class CatEntity extends TameableEntity {
         }
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         entityData = super.initialize(world, difficulty, spawnReason, entityData);
         Variants.select(SpawnContext.of(world, this.getBlockPos()), RegistryKeys.CAT_VARIANT).ifPresent(this::setVariant);
         return entityData;
@@ -478,7 +472,7 @@ public class CatEntity extends TameableEntity {
         private final CatEntity cat;
 
         public CatFleeGoal(CatEntity cat, Class<T> fleeFromType, float distance, double slowSpeed, double fastSpeed) {
-            super(cat, fleeFromType, distance, slowSpeed, fastSpeed, EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR::test);
+            super(cat, fleeFromType, distance, slowSpeed, fastSpeed, EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR);
             this.cat = cat;
         }
 
@@ -495,10 +489,8 @@ public class CatEntity extends TameableEntity {
 
     static class SleepWithOwnerGoal extends Goal {
         private final CatEntity cat;
-        @Nullable
-        private PlayerEntity owner;
-        @Nullable
-        private BlockPos bedPos;
+        private @Nullable PlayerEntity owner;
+        private @Nullable BlockPos bedPos;
         private int ticksOnBed;
 
         public SleepWithOwnerGoal(CatEntity cat) {
@@ -623,8 +615,7 @@ public class CatEntity extends TameableEntity {
     }
 
     static class TemptGoal extends net.minecraft.entity.ai.goal.TemptGoal {
-        @Nullable
-        private PlayerEntity player;
+        private @Nullable PlayerEntity player;
         private final CatEntity cat;
 
         public TemptGoal(CatEntity cat, double speed, Predicate<ItemStack> foodPredicate, boolean canBeScared) {

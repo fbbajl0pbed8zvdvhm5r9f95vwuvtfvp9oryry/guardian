@@ -1,6 +1,5 @@
 package net.minecraft.entity.mob;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -41,6 +40,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class SpiderEntity extends HostileEntity {
     /**
@@ -143,9 +143,8 @@ public class SpiderEntity extends HostileEntity {
         this.dataTracker.set(SPIDER_FLAGS, b);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         entityData = super.initialize(world, difficulty, spawnReason, entityData);
         Random random = world.getRandom();
         if (random.nextInt(100) == 0) {
@@ -202,8 +201,7 @@ public class SpiderEntity extends HostileEntity {
     }
 
     public static class SpiderData implements EntityData {
-        @Nullable
-        public RegistryEntry<StatusEffect> effect;
+        public @Nullable RegistryEntry<StatusEffect> effect;
 
         public void setEffect(Random random) {
             int i = random.nextInt(5);

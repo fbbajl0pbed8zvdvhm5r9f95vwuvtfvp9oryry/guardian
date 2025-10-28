@@ -1,17 +1,16 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.RangedAttackMob;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 public class ProjectileAttackGoal extends Goal {
     private final MobEntity mob;
     private final RangedAttackMob owner;
-    @Nullable
-    private LivingEntity target;
+    private @Nullable LivingEntity target;
     private int updateCountdownTicks = -1;
     private final double mobSpeed;
     private int seenTargetTicks;

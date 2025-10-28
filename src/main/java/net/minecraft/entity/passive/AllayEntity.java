@@ -6,7 +6,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
@@ -60,7 +59,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.event.EntityPositionSource;
 import net.minecraft.world.event.GameEvent;
@@ -68,6 +66,8 @@ import net.minecraft.world.event.PositionSource;
 import net.minecraft.world.event.Vibrations;
 import net.minecraft.world.event.listener.EntityGameEventHandler;
 import net.minecraft.world.event.listener.GameEventListener;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibrations {
     private static final Vec3i ITEM_PICKUP_RANGE_EXPANDER = new Vec3i(1, 1, 1);
@@ -105,8 +105,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     private final Vibrations.Callback vibrationCallback;
     private final EntityGameEventHandler<AllayEntity.JukeboxEventListener> jukeboxEventHandler;
     private final SimpleInventory inventory = new SimpleInventory(1);
-    @Nullable
-    private BlockPos jukeboxPos;
+    private @Nullable BlockPos jukeboxPos;
     private long duplicationCooldown = 0L;
     private float itemHoldAnimationTicks;
     private float lastItemHoldAnimationTicks;
@@ -360,7 +359,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     public boolean canGather(ServerWorld world, ItemStack stack) {
         ItemStack itemStack = this.getStackInHand(Hand.MAIN_HAND);
         return !itemStack.isEmpty()
-            && world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)
+            && world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)
             && this.inventory.canInsert(stack)
             && this.areItemsEqual(itemStack, stack);
     }

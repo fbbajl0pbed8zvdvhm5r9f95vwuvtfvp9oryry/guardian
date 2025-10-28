@@ -3,7 +3,6 @@ package net.minecraft.entity.boss;
 import com.google.common.collect.ImmutableList;
 import java.util.EnumSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -51,9 +50,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class WitherEntity extends HostileEntity implements RangedAttackMob {
     private static final TrackedData<Integer> TRACKED_ENTITY_ID_1 = DataTracker.registerData(WitherEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -318,7 +318,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
             if (this.blockBreakingCooldown > 0) {
                 this.blockBreakingCooldown--;
-                if (this.blockBreakingCooldown == 0 && world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                if (this.blockBreakingCooldown == 0 && world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                     boolean bl = false;
                     int l = MathHelper.floor(this.getWidth() / 2.0F + 1.0F);
                     int m = MathHelper.floor(this.getHeight());

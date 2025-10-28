@@ -6,19 +6,18 @@ import com.mojang.blaze3d.vertex.VertexFormatElement;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.math.Vec3fArray;
 import org.apache.commons.lang3.mutable.MutableLong;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class BuiltBuffer implements AutoCloseable {
     private final BufferAllocator.CloseableBuffer buffer;
-    @Nullable
-    private BufferAllocator.CloseableBuffer sortedBuffer;
+    private BufferAllocator.@Nullable CloseableBuffer sortedBuffer;
     private final BuiltBuffer.DrawParameters drawParameters;
 
     public BuiltBuffer(BufferAllocator.CloseableBuffer buffer, BuiltBuffer.DrawParameters drawParameters) {
@@ -60,8 +59,7 @@ public class BuiltBuffer implements AutoCloseable {
         return this.buffer.getBuffer();
     }
 
-    @Nullable
-    public ByteBuffer getSortedBuffer() {
+    public @Nullable ByteBuffer getSortedBuffer() {
         return this.sortedBuffer != null ? this.sortedBuffer.getBuffer() : null;
     }
 
@@ -69,8 +67,7 @@ public class BuiltBuffer implements AutoCloseable {
         return this.drawParameters;
     }
 
-    @Nullable
-    public BuiltBuffer.SortState sortQuads(BufferAllocator allocator, VertexSorter sorter) {
+    public BuiltBuffer.@Nullable SortState sortQuads(BufferAllocator allocator, VertexSorter sorter) {
         if (this.drawParameters.mode() != VertexFormat.DrawMode.QUADS) {
             return null;
         }
@@ -95,8 +92,7 @@ public class BuiltBuffer implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public record SortState(Vec3fArray centroids, VertexFormat.IndexType indexType) {
-        @Nullable
-        public BufferAllocator.CloseableBuffer sortAndStore(BufferAllocator allocator, VertexSorter sorter) {
+        public BufferAllocator.@Nullable CloseableBuffer sortAndStore(BufferAllocator allocator, VertexSorter sorter) {
             int[] is = sorter.sort(this.centroids);
             long l = allocator.allocate(is.length * 6 * this.indexType.size);
             IntConsumer intConsumer = this.getStorer(l, this.indexType);

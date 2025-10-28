@@ -1,6 +1,5 @@
 package net.minecraft.entity.mob;
 
-import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
@@ -16,6 +15,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class EvokerFangsEntity extends Entity implements Ownable {
     public static final int field_30662 = 20;
@@ -26,8 +26,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     private boolean startedAttack;
     private int ticksLeft = 22;
     private boolean playingAnimation;
-    @Nullable
-    private LazyEntityReference<LivingEntity> owner;
+    private @Nullable LazyEntityReference<LivingEntity> owner;
 
     public EvokerFangsEntity(EntityType<? extends EvokerFangsEntity> entityType, World world) {
         super(entityType, world);
@@ -49,8 +48,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
         this.owner = LazyEntityReference.of(owner);
     }
 
-    @Nullable
-    public LivingEntity getOwner() {
+    public @Nullable LivingEntity getOwner() {
         return LazyEntityReference.getLivingEntity(this.owner, this.getEntityWorld());
     }
 

@@ -1,10 +1,7 @@
 package net.minecraft.client.gui.widget;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -17,6 +14,7 @@ import net.minecraft.client.gui.screen.option.GameOptionsScreen;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.SimpleOption;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OptionListWidget extends ElementListWidget<OptionListWidget.Component> {
@@ -31,13 +29,13 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.Compone
     }
 
     public void addSingleOptionEntry(SimpleOption<?> option) {
-        this.addEntry(OptionListWidget.OptionWidgetEntry.create(this.client.options, option, this.optionsScreen));
+        this.addEntry(OptionListWidget.WidgetEntry.create(this.client.options, option, this.optionsScreen));
     }
 
     public void addAll(SimpleOption<?>... options) {
         for (int i = 0; i < options.length; i += 2) {
             SimpleOption<?> simpleOption = i < options.length - 1 ? options[i + 1] : null;
-            this.addEntry(OptionListWidget.OptionWidgetEntry.create(this.client.options, options[i], simpleOption, this.optionsScreen));
+            this.addEntry(OptionListWidget.WidgetEntry.create(this.client.options, options[i], simpleOption, this.optionsScreen));
         }
     }
 
@@ -51,6 +49,10 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.Compone
         this.addEntry(OptionListWidget.WidgetEntry.create(firstWidget, secondWidget, this.optionsScreen));
     }
 
+    public void addWidgetEntry(ClickableWidget firstWidget, SimpleOption<?> option, @Nullable ClickableWidget secondWidget) {
+        this.addEntry(OptionListWidget.WidgetEntry.create(firstWidget, option, secondWidget, this.optionsScreen));
+    }
+
     public void addHeader(Text title) {
         int i = 9;
         int j = this.children().isEmpty() ? 0 : i * 2;
@@ -62,11 +64,10 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.Compone
         return 310;
     }
 
-    @Nullable
-    public ClickableWidget getWidgetFor(SimpleOption<?> option) {
+    public @Nullable ClickableWidget getWidgetFor(SimpleOption<?> option) {
         for (OptionListWidget.Component component : this.children()) {
-            if (component instanceof OptionListWidget.OptionWidgetEntry optionWidgetEntry) {
-                ClickableWidget clickableWidget = optionWidgetEntry.optionWidgets.get(option);
+            if (component instanceof OptionListWidget.WidgetEntry widgetEntry) {
+                ClickableWidget clickableWidget = widgetEntry.getWidgetFor(option);
                 if (clickableWidget != null) {
                     return clickableWidget;
                 }
@@ -78,9 +79,10 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.Compone
 
     public void applyAllPendingValues() {
         for (OptionListWidget.Component component : this.children()) {
-            if (component instanceof OptionListWidget.OptionWidgetEntry optionWidgetEntry) {
-                for (ClickableWidget clickableWidget : optionWidgetEntry.optionWidgets.values()) {
-                    if (clickableWidget instanceof SimpleOption.OptionSliderWidgetImpl<?> optionSliderWidgetImpl) {
+            if (component instanceof OptionListWidget.WidgetEntry widgetEntry) {
+                for (OptionListWidget.OptionAssociatedWidget optionAssociatedWidget : widgetEntry.widgets) {
+                    if (optionAssociatedWidget.optionInstance() != null
+                        && optionAssociatedWidget.widget() instanceof SimpleOption.OptionSliderWidgetImpl<?> optionSliderWidgetImpl) {
                         optionSliderWidgetImpl.applyPendingValue();
                     }
                 }
@@ -88,12 +90,14 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.Compone
         }
     }
 
-    public void update(SimpleOption<?> option) {
+    public void update(SimpleOption<?> simpleOption) {
         for (OptionListWidget.Component component : this.children()) {
-            if (component instanceof OptionListWidget.OptionWidgetEntry optionWidgetEntry) {
-                ClickableWidget clickableWidget = optionWidgetEntry.optionWidgets.get(option);
-                if (clickableWidget instanceof Updatable updatable) {
-                    updatable.update();
+            if (component instanceof OptionListWidget.WidgetEntry widgetEntry) {
+                for (OptionListWidget.OptionAssociatedWidget optionAssociatedWidget : widgetEntry.widgets) {
+                    if (optionAssociatedWidget.optionInstance() == simpleOption && optionAssociatedWidget.widget() instanceof Updatable updatable) {
+                        updatable.update();
+                        return;
+                    }
                 }
             }
         }
@@ -133,49 +137,61 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.Compone
     }
 
     @Environment(EnvType.CLIENT)
-    protected static class OptionWidgetEntry extends OptionListWidget.WidgetEntry {
-        final Map<SimpleOption<?>, ClickableWidget> optionWidgets;
-
-        private OptionWidgetEntry(Map<SimpleOption<?>, ClickableWidget> widgets, GameOptionsScreen optionsScreen) {
-            super(ImmutableList.copyOf(widgets.values()), optionsScreen);
-            this.optionWidgets = widgets;
-        }
-
-        public static OptionListWidget.OptionWidgetEntry create(GameOptions gameOptions, SimpleOption<?> option, GameOptionsScreen optionsScreen) {
-            return new OptionListWidget.OptionWidgetEntry(ImmutableMap.of(option, option.createWidget(gameOptions, 0, 0, 310)), optionsScreen);
-        }
-
-        public static OptionListWidget.OptionWidgetEntry create(
-            GameOptions gameOptions, SimpleOption<?> firstOption, @Nullable SimpleOption<?> secondOption, GameOptionsScreen optionsScreen
-        ) {
-            ClickableWidget clickableWidget = firstOption.createWidget(gameOptions);
-            return secondOption == null
-                ? new OptionListWidget.OptionWidgetEntry(ImmutableMap.of(firstOption, clickableWidget), optionsScreen)
-                : new OptionListWidget.OptionWidgetEntry(
-                    ImmutableMap.of(firstOption, clickableWidget, secondOption, secondOption.createWidget(gameOptions)), optionsScreen
-                );
+    public record OptionAssociatedWidget(ClickableWidget widget, @Nullable SimpleOption<?> optionInstance) {
+        public OptionAssociatedWidget(ClickableWidget widget) {
+            this(widget, null);
         }
     }
 
     @Environment(EnvType.CLIENT)
     protected static class WidgetEntry extends OptionListWidget.Component {
-        private final List<ClickableWidget> widgets;
+        final List<OptionListWidget.OptionAssociatedWidget> widgets;
         private final Screen screen;
         private static final int WIDGET_X_SPACING = 160;
 
-        WidgetEntry(List<ClickableWidget> widgets, Screen screen) {
-            this.widgets = ImmutableList.copyOf(widgets);
+        private WidgetEntry(List<OptionListWidget.OptionAssociatedWidget> widgets, Screen screen) {
+            this.widgets = widgets;
             this.screen = screen;
         }
 
-        public static OptionListWidget.WidgetEntry create(List<ClickableWidget> widgets, Screen screen) {
-            return new OptionListWidget.WidgetEntry(widgets, screen);
+        public static OptionListWidget.WidgetEntry create(GameOptions options, SimpleOption<?> option, Screen screen) {
+            return new OptionListWidget.WidgetEntry(
+                List.of(new OptionListWidget.OptionAssociatedWidget(option.createWidget(options, 0, 0, 310), option)), screen
+            );
         }
 
         public static OptionListWidget.WidgetEntry create(ClickableWidget firstWidget, @Nullable ClickableWidget secondWidget, Screen screen) {
             return secondWidget == null
-                ? new OptionListWidget.WidgetEntry(ImmutableList.of(firstWidget), screen)
-                : new OptionListWidget.WidgetEntry(ImmutableList.of(firstWidget, secondWidget), screen);
+                ? new OptionListWidget.WidgetEntry(List.of(new OptionListWidget.OptionAssociatedWidget(firstWidget)), screen)
+                : new OptionListWidget.WidgetEntry(
+                    List.of(new OptionListWidget.OptionAssociatedWidget(firstWidget), new OptionListWidget.OptionAssociatedWidget(secondWidget)), screen
+                );
+        }
+
+        public static OptionListWidget.WidgetEntry create(
+            ClickableWidget firstWidget, SimpleOption<?> option, @Nullable ClickableWidget secondWidget, Screen screen
+        ) {
+            return secondWidget == null
+                ? new OptionListWidget.WidgetEntry(List.of(new OptionListWidget.OptionAssociatedWidget(firstWidget, option)), screen)
+                : new OptionListWidget.WidgetEntry(
+                    List.of(new OptionListWidget.OptionAssociatedWidget(firstWidget, option), new OptionListWidget.OptionAssociatedWidget(secondWidget)),
+                    screen
+                );
+        }
+
+        public static OptionListWidget.WidgetEntry create(
+            GameOptions options, SimpleOption<?> firstOption, @Nullable SimpleOption<?> secondOption, GameOptionsScreen screen
+        ) {
+            ClickableWidget clickableWidget = firstOption.createWidget(options);
+            return secondOption == null
+                ? new OptionListWidget.WidgetEntry(List.of(new OptionListWidget.OptionAssociatedWidget(clickableWidget, firstOption)), screen)
+                : new OptionListWidget.WidgetEntry(
+                    List.of(
+                        new OptionListWidget.OptionAssociatedWidget(clickableWidget, firstOption),
+                        new OptionListWidget.OptionAssociatedWidget(secondOption.createWidget(options), secondOption)
+                    ),
+                    screen
+                );
         }
 
         @Override
@@ -183,21 +199,31 @@ public class OptionListWidget extends ElementListWidget<OptionListWidget.Compone
             int i = 0;
             int j = this.screen.width / 2 - 155;
 
-            for (ClickableWidget clickableWidget : this.widgets) {
-                clickableWidget.setPosition(j + i, this.getContentY());
-                clickableWidget.render(context, mouseX, mouseY, deltaTicks);
+            for (OptionListWidget.OptionAssociatedWidget optionAssociatedWidget : this.widgets) {
+                optionAssociatedWidget.widget().setPosition(j + i, this.getContentY());
+                optionAssociatedWidget.widget().render(context, mouseX, mouseY, deltaTicks);
                 i += 160;
             }
         }
 
         @Override
         public List<? extends Element> children() {
-            return this.widgets;
+            return Lists.transform(this.widgets, OptionListWidget.OptionAssociatedWidget::widget);
         }
 
         @Override
         public List<? extends Selectable> selectableChildren() {
-            return this.widgets;
+            return Lists.transform(this.widgets, OptionListWidget.OptionAssociatedWidget::widget);
+        }
+
+        public @Nullable ClickableWidget getWidgetFor(SimpleOption<?> option) {
+            for (OptionListWidget.OptionAssociatedWidget optionAssociatedWidget : this.widgets) {
+                if (optionAssociatedWidget.optionInstance == option) {
+                    return optionAssociatedWidget.widget();
+                }
+            }
+
+            return null;
         }
     }
 }

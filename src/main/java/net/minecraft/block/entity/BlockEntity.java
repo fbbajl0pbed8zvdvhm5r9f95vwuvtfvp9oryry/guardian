@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.HashSet;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentChanges;
 import net.minecraft.component.ComponentMap;
@@ -34,6 +33,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.World;
 import net.minecraft.world.debug.DebugTrackable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -78,8 +78,7 @@ public abstract class BlockEntity implements DebugTrackable {
     private static final Codec<BlockEntityType<?>> TYPE_CODEC = Registries.BLOCK_ENTITY_TYPE.getCodec();
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockEntityType<?> type;
-    @Nullable
-    protected World world;
+    protected @Nullable World world;
     protected final BlockPos pos;
     protected boolean removed;
     private BlockState cachedState;
@@ -129,8 +128,7 @@ public abstract class BlockEntity implements DebugTrackable {
      * 
      * <p>This can return {@code null} during world generation.
      */
-    @Nullable
-    public World getWorld() {
+    public @Nullable World getWorld() {
         return this.world;
     }
 
@@ -298,8 +296,7 @@ public abstract class BlockEntity implements DebugTrackable {
      * unregistered {@code id}, or if {@link #readNbt} throws an exception; in these cases,
      * this logs an error and returns {@code null}.
      */
-    @Nullable
-    public static BlockEntity createFromNbt(BlockPos pos, BlockState state, NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+    public static @Nullable BlockEntity createFromNbt(BlockPos pos, BlockState state, NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         BlockEntityType<?> blockEntityType = nbt.get("id", TYPE_CODEC).orElse(null);
         if (blockEntityType == null) {
             LOGGER.error("Skipping block entity with invalid type: {}", nbt.get("id"));
@@ -378,8 +375,7 @@ public abstract class BlockEntity implements DebugTrackable {
      * 
      * @see #toInitialChunkDataNbt
      */
-    @Nullable
-    public Packet<ClientPlayPacketListener> toUpdatePacket() {
+    public @Nullable Packet<ClientPlayPacketListener> toUpdatePacket() {
         return null;
     }
 
@@ -469,9 +465,8 @@ public abstract class BlockEntity implements DebugTrackable {
         set.add(DataComponentTypes.BLOCK_STATE);
         final ComponentMap componentMap = MergedComponentMap.create(defaultComponents, components);
         this.readComponents(new ComponentsAccess() {
-            @Nullable
             @Override
-            public <T> T get(ComponentType<? extends T> type) {
+            public <T> @Nullable T get(ComponentType<? extends T> type) {
                 set.add(type);
                 return componentMap.get(type);
             }
@@ -508,8 +503,7 @@ public abstract class BlockEntity implements DebugTrackable {
         this.components = components;
     }
 
-    @Nullable
-    public static Text tryParseCustomName(ReadView view, String key) {
+    public static @Nullable Text tryParseCustomName(ReadView view, String key) {
         return view.read(key, TextCodecs.CODEC).orElse(null);
     }
 

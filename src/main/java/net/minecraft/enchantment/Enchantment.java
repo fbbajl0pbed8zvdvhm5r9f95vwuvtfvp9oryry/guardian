@@ -364,7 +364,7 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
         applyEffects(
             this.getEffect(type),
             createEnchantedItemLootContext(world, level, stack),
-            effect -> value.setValue(effect.apply(level, world.getRandom(), value.getValue()))
+            effect -> value.setValue(effect.apply(level, world.getRandom(), value.floatValue()))
         );
     }
 

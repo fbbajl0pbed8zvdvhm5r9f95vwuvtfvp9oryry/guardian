@@ -5,11 +5,11 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Formatting;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The style of a {@link Text}, representing cosmetic attributes. It includes
@@ -25,28 +25,17 @@ public final class Style {
      */
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
     public static final int field_63933 = 0;
-    @Nullable
-    final TextColor color;
-    @Nullable
-    final Integer shadowColor;
-    @Nullable
-    final Boolean bold;
-    @Nullable
-    final Boolean italic;
-    @Nullable
-    final Boolean underlined;
-    @Nullable
-    final Boolean strikethrough;
-    @Nullable
-    final Boolean obfuscated;
-    @Nullable
-    final ClickEvent clickEvent;
-    @Nullable
-    final HoverEvent hoverEvent;
-    @Nullable
-    final String insertion;
-    @Nullable
-    final StyleSpriteSource font;
+    final @Nullable TextColor color;
+    final @Nullable Integer shadowColor;
+    final @Nullable Boolean bold;
+    final @Nullable Boolean italic;
+    final @Nullable Boolean underlined;
+    final @Nullable Boolean strikethrough;
+    final @Nullable Boolean obfuscated;
+    final @Nullable ClickEvent clickEvent;
+    final @Nullable HoverEvent hoverEvent;
+    final @Nullable String insertion;
+    final @Nullable StyleSpriteSource font;
 
     private static Style of(
         Optional<TextColor> color,
@@ -106,13 +95,11 @@ public final class Style {
     /**
      * Returns the color of this style.
      */
-    @Nullable
-    public TextColor getColor() {
+    public @Nullable TextColor getColor() {
         return this.color;
     }
 
-    @Nullable
-    public Integer getShadowColor() {
+    public @Nullable Integer getShadowColor() {
         return this.shadowColor;
     }
 
@@ -173,16 +160,14 @@ public final class Style {
     /**
      * Returns the click event of this style.
      */
-    @Nullable
-    public ClickEvent getClickEvent() {
+    public @Nullable ClickEvent getClickEvent() {
         return this.clickEvent;
     }
 
     /**
      * Returns the hover event of this style.
      */
-    @Nullable
-    public HoverEvent getHoverEvent() {
+    public @Nullable HoverEvent getHoverEvent() {
         return this.hoverEvent;
     }
 
@@ -192,8 +177,7 @@ public final class Style {
      * <p>An insertion is inserted when a piece of text clicked while shift key
      * is down in the chat HUD.
      */
-    @Nullable
-    public String getInsertion() {
+    public @Nullable String getInsertion() {
         return this.insertion;
     }
 

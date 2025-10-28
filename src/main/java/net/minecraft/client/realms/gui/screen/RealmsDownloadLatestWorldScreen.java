@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -23,6 +22,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -40,19 +40,15 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private ButtonWidget cancelButton;
     private final String worldName;
     private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
-    @Nullable
-    private volatile Text downloadError;
+    private volatile @Nullable Text downloadError;
     private volatile Text status = Text.translatable("mco.download.preparing");
-    @Nullable
-    private volatile String progress;
+    private volatile @Nullable String progress;
     private volatile boolean cancelled;
     private volatile boolean showDots = true;
     private volatile boolean finished;
     private volatile boolean extracting;
-    @Nullable
-    private Long previousWrittenBytes;
-    @Nullable
-    private Long previousTimeSnapshot;
+    private @Nullable Long previousWrittenBytes;
+    private @Nullable Long previousTimeSnapshot;
     private long bytesPerSecond;
     private int animTick;
     private static final String[] DOTS = new String[]{"", ".", ". .", ". . ."};
@@ -95,8 +91,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     }
 
     private long getContentLength(String downloadLink) {
-        FileDownload fileDownload = new FileDownload();
-        return fileDownload.contentLength(downloadLink);
+        return FileDownload.contentLength(downloadLink).orElse(0L);
     }
 
     @Override
@@ -221,7 +216,6 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
 
                     this.status = Text.translatable("mco.download.downloading", this.worldName);
                     FileDownload fileDownload = new FileDownload();
-                    fileDownload.contentLength(this.worldDownload.downloadLink());
                     fileDownload.downloadWorld(this.worldDownload, this.worldName, this.downloadStatus, this.client.getLevelStorage());
 
                     while (!fileDownload.isFinished()) {

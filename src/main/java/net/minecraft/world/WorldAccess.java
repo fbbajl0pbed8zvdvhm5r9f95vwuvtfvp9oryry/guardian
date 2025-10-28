@@ -1,6 +1,5 @@
 package net.minecraft.world;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -21,6 +20,7 @@ import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.OrderedTick;
 import net.minecraft.world.tick.ScheduledTickView;
 import net.minecraft.world.tick.TickPriority;
+import org.jspecify.annotations.Nullable;
 
 public interface WorldAccess extends RegistryWorldView, LunarWorldView, ScheduledTickView {
     @Override
@@ -46,8 +46,7 @@ public interface WorldAccess extends RegistryWorldView, LunarWorldView, Schedule
         return this.getLevelProperties().getTime();
     }
 
-    @Nullable
-    MinecraftServer getServer();
+    @Nullable MinecraftServer getServer();
 
     default Difficulty getDifficulty() {
         return this.getLevelProperties().getDifficulty();

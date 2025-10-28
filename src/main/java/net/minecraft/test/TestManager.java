@@ -3,16 +3,15 @@ package net.minecraft.test;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TestManager {
     public static final TestManager INSTANCE = new TestManager();
     private static final Logger field_61884 = LogUtils.getLogger();
     private final Collection<GameTestState> tests = Lists.newCopyOnWriteArrayList();
-    @Nullable
-    private TestRunContext runContext;
+    private @Nullable TestRunContext runContext;
     private TestManager.State state = TestManager.State.IDLE;
 
     private TestManager() {

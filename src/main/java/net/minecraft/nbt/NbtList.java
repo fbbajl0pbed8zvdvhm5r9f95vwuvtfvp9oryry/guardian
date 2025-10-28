@@ -11,10 +11,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
 import net.minecraft.nbt.visitor.StringNbtWriter;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a mutable NBT list. Its type is {@value NbtElement#LIST_TYPE}.
@@ -371,8 +371,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
         return this.getNullable(index) instanceof NbtString(String var8) ? var8 : fallback;
     }
 
-    @Nullable
-    private NbtElement getNullable(int index) {
+    private @Nullable NbtElement getNullable(int index) {
         return index >= 0 && index < this.value.size() ? this.value.get(index) : null;
     }
 

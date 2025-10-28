@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.tooltip;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -11,17 +10,15 @@ import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Language;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Tooltip implements Narratable {
     private static final int ROW_LENGTH = 170;
     private final Text content;
-    @Nullable
-    private List<OrderedText> lines;
-    @Nullable
-    private Language language;
-    @Nullable
-    private final Text narration;
+    private @Nullable List<OrderedText> lines;
+    private @Nullable Language language;
+    private final @Nullable Text narration;
 
     private Tooltip(Text content, @Nullable Text narration) {
         this.content = content;

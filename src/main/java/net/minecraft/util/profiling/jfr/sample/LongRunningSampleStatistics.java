@@ -5,8 +5,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.Quantiles;
+import org.jspecify.annotations.Nullable;
 
 public record LongRunningSampleStatistics<T extends LongRunningSample>(
     T fastestSample, T slowestSample, @Nullable T secondSlowestSample, int count, Map<Integer, Double> quantiles, Duration totalDuration

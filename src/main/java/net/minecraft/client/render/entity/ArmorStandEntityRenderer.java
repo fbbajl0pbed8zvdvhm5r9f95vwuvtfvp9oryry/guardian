@@ -1,6 +1,5 @@
 package net.minecraft.client.render.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
@@ -21,6 +20,7 @@ import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEntity, ArmorStandEntityRenderState, ArmorStandArmorEntityModel> {
@@ -92,8 +92,7 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
         return armorStandEntity.isCustomNameVisible();
     }
 
-    @Nullable
-    protected RenderLayer getRenderLayer(ArmorStandEntityRenderState armorStandEntityRenderState, boolean bl, boolean bl2, boolean bl3) {
+    protected @Nullable RenderLayer getRenderLayer(ArmorStandEntityRenderState armorStandEntityRenderState, boolean bl, boolean bl2, boolean bl3) {
         if (!armorStandEntityRenderState.marker) {
             return super.getRenderLayer(armorStandEntityRenderState, bl, bl2, bl3);
         } else {

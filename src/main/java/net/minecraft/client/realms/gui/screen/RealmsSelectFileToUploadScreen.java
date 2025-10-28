@@ -1,7 +1,6 @@
 package net.minecraft.client.realms.gui.screen;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.world.WorldListWidget;
@@ -15,6 +14,7 @@ import net.minecraft.client.realms.task.WorldCreationTask;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.world.level.storage.LevelSummary;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -22,18 +22,14 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Text TITLE = Text.translatable("mco.upload.select.world.title");
     private static final Text LOADING_ERROR_TEXT = Text.translatable("selectWorld.unable_to_load");
-    @Nullable
-    private final WorldCreationTask creationTask;
+    private final @Nullable WorldCreationTask creationTask;
     private final RealmsCreateWorldScreen parent;
     private final long worldId;
     private final int slotId;
     private final ThreePartsLayoutWidget field_62099 = new ThreePartsLayoutWidget(this, 8 + 9 + 8 + 20 + 4, 33);
-    @Nullable
-    protected TextFieldWidget field_62100;
-    @Nullable
-    private WorldListWidget worldSelectionList;
-    @Nullable
-    private ButtonWidget uploadButton;
+    protected @Nullable TextFieldWidget field_62100;
+    private @Nullable WorldListWidget worldSelectionList;
+    private @Nullable ButtonWidget uploadButton;
 
     public RealmsSelectFileToUploadScreen(@Nullable WorldCreationTask creationTask, long worldId, int slotId, RealmsCreateWorldScreen parent) {
         super(TITLE);

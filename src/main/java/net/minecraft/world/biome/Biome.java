@@ -6,7 +6,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidBlock;
@@ -18,7 +17,6 @@ import net.minecraft.registry.entry.RegistryElementCodec;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.OctaveSimplexNoiseSampler;
@@ -29,6 +27,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.attribute.EnvironmentAttributeModifier;
+import org.jspecify.annotations.Nullable;
 
 public final class Biome {
     public static final Codec<Biome> CODEC = RecordCodecBuilder.create(
@@ -69,7 +68,7 @@ public final class Biome {
     private final SpawnSettings spawnSettings;
     private final EnvironmentAttributeMap environmentAttributes;
     private final BiomeEffects effects;
-    private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> Util.make(() -> {
+    private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> {
         Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
             @Override
             protected void rehash(int n) {
@@ -77,7 +76,7 @@ public final class Biome {
         };
         long2FloatLinkedOpenHashMap.defaultReturnValue(Float.NaN);
         return long2FloatLinkedOpenHashMap;
-    }));
+    });
 
     Biome(Biome.Weather weather, EnvironmentAttributeMap effects, BiomeEffects biomeEffects, GenerationSettings generationSettings, SpawnSettings spawnSettings) {
         this.weather = weather;
@@ -192,11 +191,11 @@ public final class Biome {
 
     public int getGrassColorAt(double x, double z) {
         int i = this.getGrassColor();
-        return this.effects.getGrassColorModifier().getModifiedGrassColor(x, z, i);
+        return this.effects.grassColorModifier().getModifiedGrassColor(x, z, i);
     }
 
     private int getGrassColor() {
-        Optional<Integer> optional = this.effects.getGrassColor();
+        Optional<Integer> optional = this.effects.grassColor();
         return optional.isPresent() ? optional.get() : this.getDefaultGrassColor();
     }
 
@@ -207,7 +206,7 @@ public final class Biome {
     }
 
     public int getFoliageColor() {
-        return this.effects.getFoliageColor().orElseGet(this::getDefaultFoliageColor);
+        return this.effects.foliageColor().orElseGet(this::getDefaultFoliageColor);
     }
 
     private int getDefaultFoliageColor() {
@@ -217,7 +216,7 @@ public final class Biome {
     }
 
     public int getDryFoliageColor() {
-        return this.effects.getDryFoliageColor().orElseGet(this::getDefaultDryFoliageColor);
+        return this.effects.dryFoliageColor().orElseGet(this::getDefaultDryFoliageColor);
     }
 
     private int getDefaultDryFoliageColor() {
@@ -239,23 +238,18 @@ public final class Biome {
     }
 
     public int getWaterColor() {
-        return this.effects.getWaterColor();
+        return this.effects.waterColor();
     }
 
     public static class Builder {
         private boolean precipitation = true;
-        @Nullable
-        private Float temperature;
+        private @Nullable Float temperature;
         private Biome.TemperatureModifier temperatureModifier = Biome.TemperatureModifier.NONE;
-        @Nullable
-        private Float downfall;
+        private @Nullable Float downfall;
         private final EnvironmentAttributeMap.Builder environmentAttributeBuilder = EnvironmentAttributeMap.builder();
-        @Nullable
-        private BiomeEffects specialEffects;
-        @Nullable
-        private SpawnSettings spawnSettings;
-        @Nullable
-        private GenerationSettings generationSettings;
+        private @Nullable BiomeEffects specialEffects;
+        private @Nullable SpawnSettings spawnSettings;
+        private @Nullable GenerationSettings generationSettings;
 
         public Biome.Builder precipitation(boolean precipitation) {
             this.precipitation = precipitation;

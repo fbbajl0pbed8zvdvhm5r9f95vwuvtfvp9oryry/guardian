@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LightBlock;
 import net.minecraft.block.SuspiciousStewIngredient;
@@ -40,6 +39,7 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.village.raid.Raid;
+import org.jspecify.annotations.Nullable;
 
 public class ItemGroups {
     private static final Identifier INVENTORY_TAB_TEXTURE_ID = ItemGroup.getTabTextureId("inventory");
@@ -61,8 +61,7 @@ public class ItemGroups {
     private static final Comparator<RegistryEntry<PaintingVariant>> PAINTING_VARIANT_COMPARATOR = Comparator.comparing(
         RegistryEntry::value, Comparator.comparingInt(PaintingVariant::getArea).thenComparing(PaintingVariant::width)
     );
-    @Nullable
-    private static ItemGroup.DisplayContext displayContext;
+    private static ItemGroup.@Nullable DisplayContext displayContext;
 
     private static RegistryKey<ItemGroup> register(String id) {
         return RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.ofVanilla(id));
@@ -1859,6 +1858,7 @@ public class ItemGroups {
                     entries.add(Items.BOGGED_SPAWN_EGG);
                     entries.add(Items.BREEZE_SPAWN_EGG);
                     entries.add(Items.CAMEL_SPAWN_EGG);
+                    entries.add(Items.CAMEL_HUSK_SPAWN_EGG);
                     entries.add(Items.CAT_SPAWN_EGG);
                     entries.add(Items.CAVE_SPIDER_SPAWN_EGG);
                     entries.add(Items.CHICKEN_SPAWN_EGG);
@@ -1892,6 +1892,7 @@ public class ItemGroups {
                     entries.add(Items.NAUTILUS_SPAWN_EGG);
                     entries.add(Items.OCELOT_SPAWN_EGG);
                     entries.add(Items.PANDA_SPAWN_EGG);
+                    entries.add(Items.PARCHED_SPAWN_EGG);
                     entries.add(Items.PARROT_SPAWN_EGG);
                     entries.add(Items.PHANTOM_SPAWN_EGG);
                     entries.add(Items.PIG_SPAWN_EGG);

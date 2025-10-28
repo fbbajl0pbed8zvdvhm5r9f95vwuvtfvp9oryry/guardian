@@ -1,6 +1,5 @@
 package net.minecraft.entity.damage;
 
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -11,15 +10,13 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class DamageSource {
     private final RegistryEntry<DamageType> type;
-    @Nullable
-    private final Entity attacker;
-    @Nullable
-    private final Entity source;
-    @Nullable
-    private final Vec3d position;
+    private final @Nullable Entity attacker;
+    private final @Nullable Entity source;
+    private final @Nullable Vec3d position;
 
     @Override
     public String toString() {
@@ -57,18 +54,15 @@ public class DamageSource {
         this(type, null, null, null);
     }
 
-    @Nullable
-    public Entity getSource() {
+    public @Nullable Entity getSource() {
         return this.source;
     }
 
-    @Nullable
-    public Entity getAttacker() {
+    public @Nullable Entity getAttacker() {
         return this.attacker;
     }
 
-    @Nullable
-    public ItemStack getWeaponStack() {
+    public @Nullable ItemStack getWeaponStack() {
         return this.source != null ? this.source.getWeaponStack() : null;
     }
 
@@ -105,8 +99,7 @@ public class DamageSource {
         return this.getAttacker() instanceof PlayerEntity playerEntity && playerEntity.getAbilities().creativeMode;
     }
 
-    @Nullable
-    public Vec3d getPosition() {
+    public @Nullable Vec3d getPosition() {
         if (this.position != null) {
             return this.position;
         } else {
@@ -114,8 +107,7 @@ public class DamageSource {
         }
     }
 
-    @Nullable
-    public Vec3d getStoredPosition() {
+    public @Nullable Vec3d getStoredPosition() {
         return this.position;
     }
 

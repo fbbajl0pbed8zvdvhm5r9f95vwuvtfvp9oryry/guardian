@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -10,12 +9,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class ChaseBoatGoal extends Goal {
     private int updateCountdownTicks;
     private final PathAwareEntity mob;
-    @Nullable
-    private PlayerEntity passenger;
+    private @Nullable PlayerEntity passenger;
     private ChaseBoatState state;
 
     public ChaseBoatGoal(PathAwareEntity mob) {

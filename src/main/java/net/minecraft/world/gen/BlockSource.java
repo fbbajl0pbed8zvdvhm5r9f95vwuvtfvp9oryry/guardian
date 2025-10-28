@@ -1,11 +1,10 @@
 package net.minecraft.world.gen;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.world.gen.chunk.ChunkNoiseSampler;
+import org.jspecify.annotations.Nullable;
 
 public interface BlockSource {
-    @Nullable
-    BlockState apply(ChunkNoiseSampler sampler, int x, int y, int z);
+    @Nullable BlockState apply(ChunkNoiseSampler sampler, int x, int y, int z);
 }
 

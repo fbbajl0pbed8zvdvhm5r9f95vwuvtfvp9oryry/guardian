@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.ingame;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -31,6 +30,7 @@ import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BookScreen extends Screen {
@@ -268,8 +268,7 @@ public class BookScreen extends Screen {
             return index >= 0 && index < this.getPageCount() ? this.pages.get(index) : ScreenTexts.EMPTY;
         }
 
-        @Nullable
-        public static BookScreen.Contents create(ItemStack stack) {
+        public static BookScreen.@Nullable Contents create(ItemStack stack) {
             boolean bl = MinecraftClient.getInstance().shouldFilterText();
             WrittenBookContentComponent writtenBookContentComponent = stack.get(DataComponentTypes.WRITTEN_BOOK_CONTENT);
             if (writtenBookContentComponent != null) {

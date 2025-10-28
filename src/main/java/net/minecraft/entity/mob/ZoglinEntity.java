@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -50,6 +49,7 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ZoglinEntity extends HostileEntity implements Hoglin {
     private static final TrackedData<Boolean> BABY = DataTracker.registerData(ZoglinEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -161,9 +161,8 @@ public class ZoglinEntity extends HostileEntity implements Hoglin {
         }
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (world.getRandom().nextFloat() < 0.2F) {
             this.setBaby(true);
         }
@@ -317,9 +316,8 @@ public class ZoglinEntity extends HostileEntity implements Hoglin {
         this.playSound(SoundEvents.ENTITY_ZOGLIN_ANGRY);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.getTargetInBrain();
     }
 

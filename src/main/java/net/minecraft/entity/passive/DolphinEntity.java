@@ -4,7 +4,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityStatuses;
@@ -62,6 +61,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class DolphinEntity extends WaterAnimalEntity {
     private static final TrackedData<Boolean> HAS_FISH = DataTracker.registerData(DolphinEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -72,8 +72,7 @@ public class DolphinEntity extends WaterAnimalEntity {
     public static final Predicate<ItemEntity> CAN_TAKE = item -> !item.cannotPickup() && item.isAlive() && item.isTouchingWater();
     public static final float BABY_SCALE_FACTOR = 0.65F;
     private static final boolean DEFAULT_HAS_FISH = false;
-    @Nullable
-    BlockPos treasurePos;
+    @Nullable BlockPos treasurePos;
 
     public DolphinEntity(EntityType<? extends DolphinEntity> entityType, World world) {
         super(entityType, world);
@@ -82,17 +81,15 @@ public class DolphinEntity extends WaterAnimalEntity {
         this.setCanPickUpLoot(true);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         this.setAir(this.getMaxAir());
         this.setPitch(0.0F);
         EntityData entityData2 = Objects.requireNonNullElseGet(entityData, () -> new PassiveEntity.PassiveData(0.1F));
         return super.initialize(world, difficulty, spawnReason, entityData2);
     }
 
-    @Nullable
-    public DolphinEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable DolphinEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         return EntityType.DOLPHIN.create(serverWorld, SpawnReason.BREEDING);
     }
 
@@ -314,15 +311,13 @@ public class DolphinEntity extends WaterAnimalEntity {
         return SoundEvents.ENTITY_DOLPHIN_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_DOLPHIN_DEATH;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return this.isTouchingWater() ? SoundEvents.ENTITY_DOLPHIN_AMBIENT_WATER : SoundEvents.ENTITY_DOLPHIN_AMBIENT;
     }
 
@@ -342,16 +337,12 @@ public class DolphinEntity extends WaterAnimalEntity {
     }
 
     @Override
-    public void travel(Vec3d movementInput) {
-        if (this.isTouchingWater()) {
-            this.updateVelocity(this.getMovementSpeed(), movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            this.setVelocity(this.getVelocity().multiply(0.9));
-            if (this.getTarget() == null) {
-                this.setVelocity(this.getVelocity().add(0.0, -0.005, 0.0));
-            }
-        } else {
-            super.travel(movementInput);
+    protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
+        this.updateVelocity(this.getMovementSpeed(), movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        this.setVelocity(this.getVelocity().multiply(0.9));
+        if (this.getTarget() == null) {
+            this.setVelocity(this.getVelocity().add(0.0, -0.005, 0.0));
         }
     }
 
@@ -528,8 +519,7 @@ public class DolphinEntity extends WaterAnimalEntity {
     static class SwimWithPlayerGoal extends Goal {
         private final DolphinEntity dolphin;
         private final double speed;
-        @Nullable
-        private PlayerEntity closestPlayer;
+        private @Nullable PlayerEntity closestPlayer;
 
         SwimWithPlayerGoal(DolphinEntity dolphin, double speed) {
             this.dolphin = dolphin;

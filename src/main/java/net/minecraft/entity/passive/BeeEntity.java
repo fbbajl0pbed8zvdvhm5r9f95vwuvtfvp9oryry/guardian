@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -92,6 +91,7 @@ import net.minecraft.world.debug.DebugTrackable;
 import net.minecraft.world.debug.data.BeeDebugData;
 import net.minecraft.world.poi.PointOfInterest;
 import net.minecraft.world.poi.PointOfInterestStorage;
+import org.jspecify.annotations.Nullable;
 
 public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     public static final float field_30271 = 120.32113F;
@@ -139,8 +139,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     private static final int DEFAULT_CANNOT_ENTER_HIVE_TICKS = 0;
     private static final int DEFAULT_CROPS_GROWN_SINCE_POLLINATION = 0;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
-    @Nullable
-    private LazyEntityReference<LivingEntity> angryAt;
+    private @Nullable LazyEntityReference<LivingEntity> angryAt;
     private float currentPitch;
     private float lastPitch;
     private int ticksSinceSting;
@@ -153,10 +152,8 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     private static final int field_52454 = 20;
     private static final int field_52455 = 60;
     int ticksUntilCanPollinate = MathHelper.nextInt(this.random, 20, 60);
-    @Nullable
-    BlockPos flowerPos;
-    @Nullable
-    BlockPos hivePos;
+    @Nullable BlockPos flowerPos;
+    @Nullable BlockPos hivePos;
     BeeEntity.PollinateGoal pollinateGoal;
     BeeEntity.MoveToHiveGoal moveToHiveGoal;
     private BeeEntity.MoveToFlowerGoal moveToFlowerGoal;
@@ -315,8 +312,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         }
     }
 
-    @Nullable
-    public BlockPos getFlowerPos() {
+    public @Nullable BlockPos getFlowerPos() {
         return this.flowerPos;
     }
 
@@ -428,9 +424,8 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         this.dataTracker.set(ANGER_END_TIME, angerEndTime);
     }
 
-    @Nullable
     @Override
-    public LazyEntityReference<LivingEntity> getAngryAt() {
+    public @Nullable LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 
@@ -454,9 +449,8 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         return this.hivePos != null;
     }
 
-    @Nullable
     @Debug
-    public BlockPos getHivePos() {
+    public @Nullable BlockPos getHivePos() {
         return this.hivePos;
     }
 
@@ -501,8 +495,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         }
     }
 
-    @Nullable
-    BeehiveBlockEntity getHive() {
+    @Nullable BeehiveBlockEntity getHive() {
         if (this.hivePos == null) {
             return null;
         } else {
@@ -634,8 +627,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         return 0.4F;
     }
 
-    @Nullable
-    public BeeEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable BeeEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         return EntityType.BEE.create(serverWorld, SpawnReason.BREEDING);
     }
 
@@ -768,8 +760,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
             }
         }
 
-        @Nullable
-        private Vec3d getRandomLocation() {
+        private @Nullable Vec3d getRandomLocation() {
             Vec3d vec3d2;
             if (BeeEntity.this.hasValidHive() && !BeeEntity.this.isWithinDistance(BeeEntity.this.hivePos, this.getMaxWanderDistance())) {
                 Vec3d vec3d = Vec3d.ofCenter(BeeEntity.this.hivePos);
@@ -981,8 +972,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         int ticks;
         private static final int field_30296 = 3;
         final List<BlockPos> possibleHives = Lists.newArrayList();
-        @Nullable
-        private Path path;
+        private @Nullable Path path;
         private static final int field_30297 = 60;
         private int ticksUntilLost;
 
@@ -1119,8 +1109,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         private int pollinationTicks;
         private int lastPollinationTick;
         private boolean running;
-        @Nullable
-        private Vec3d nextTarget;
+        private @Nullable Vec3d nextTarget;
         private int ticks;
         private static final int field_30308 = 600;
         private Long2LongOpenHashMap unreachableFlowerPosCache = new Long2LongOpenHashMap();

@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WolfEntityRenderState extends LivingEntityRenderState {
@@ -18,8 +18,7 @@ public class WolfEntityRenderState extends LivingEntityRenderState {
     public float shakeProgress;
     public float furWetBrightnessMultiplier = 1.0F;
     public Identifier texture = DEFAULT_TEXTURE;
-    @Nullable
-    public DyeColor collarColor;
+    public @Nullable DyeColor collarColor;
     public ItemStack bodyArmor = ItemStack.EMPTY;
 
     public float getRoll(float shakeOffset) {

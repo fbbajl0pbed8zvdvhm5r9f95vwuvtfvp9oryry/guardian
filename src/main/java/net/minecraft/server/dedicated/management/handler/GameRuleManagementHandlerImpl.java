@@ -1,14 +1,12 @@
 package net.minecraft.server.dedicated.management.handler;
 
-import java.util.Optional;
-import java.util.Map.Entry;
 import java.util.stream.Stream;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.server.dedicated.management.ManagementLogger;
-import net.minecraft.server.dedicated.management.RpcException;
 import net.minecraft.server.dedicated.management.dispatch.GameRuleRpcDispatcher;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRule;
+import net.minecraft.world.rule.GameRules;
 
 public class GameRuleManagementHandlerImpl implements GameRuleManagementHandler {
     private final MinecraftDedicatedServer server;
@@ -22,54 +20,31 @@ public class GameRuleManagementHandlerImpl implements GameRuleManagementHandler 
     }
 
     @Override
-    public GameRuleRpcDispatcher.TypedRule updateRule(GameRuleRpcDispatcher.UntypedRule untypedRule, ManagementConnectionId remote) {
-        GameRules.Rule<?> rule = this.getRule(untypedRule.key());
-        String string = rule.serialize();
-        if (rule instanceof GameRules.BooleanRule booleanRule) {
-            booleanRule.set(Boolean.parseBoolean(untypedRule.value()), this.server);
-        } else {
-            if (!(rule instanceof GameRules.IntRule intRule)) {
-                throw new RpcException("Unknown rule type for key: " + untypedRule.key());
-            }
-
-            intRule.set(Integer.parseInt(untypedRule.value()), this.server);
-        }
-
-        GameRuleRpcDispatcher.TypedRule typedRule = this.toTypedRule(untypedRule.key(), rule);
-        this.logger.logAction(remote, "Game rule '{}' updated from '{}' to '{}'", typedRule.key(), string, typedRule.value());
-        this.server.onGameRuleUpdated(untypedRule.key(), rule);
-        return typedRule;
-    }
-
-    @Override
-    public <T extends GameRules.Rule<T>> T getRule(GameRules.Key<T> key) {
-        return this.gameRules.get(key);
-    }
-
-    @Override
-    public GameRuleRpcDispatcher.TypedRule toTypedRule(String name, GameRules.Rule<?> gameRule) {
-        return switch (gameRule) {
-            case GameRules.BooleanRule booleanRule -> new GameRuleRpcDispatcher.TypedRule(
-                name, String.valueOf(booleanRule.get()), GameRuleRpcDispatcher.GameRuleType.BOOL
+    public <T> GameRuleRpcDispatcher.RuleEntry<T> updateRule(GameRuleRpcDispatcher.RuleEntry<T> entry, ManagementConnectionId remote) {
+        GameRule<T> gameRule = entry.gameRule();
+        T object = this.gameRules.getValue(gameRule);
+        T object2 = entry.value();
+        this.gameRules.setValue(gameRule, object2, this.server);
+        this.logger
+            .logAction(
+                remote, "Game rule '{}' updated from '{}' to '{}'", gameRule.toShortString(), gameRule.getValueName(object), gameRule.getValueName(object2)
             );
-            case GameRules.IntRule intRule -> new GameRuleRpcDispatcher.TypedRule(name, String.valueOf(intRule.get()), GameRuleRpcDispatcher.GameRuleType.INT);
-            default -> throw new RpcException("Unknown rule type");
-        };
+        return entry;
     }
 
     @Override
-    public Stream<Entry<GameRules.Key<?>, GameRules.Type<?>>> getRules() {
-        return GameRules.streamAllRules(this.server.getSaveProperties().getEnabledFeatures());
+    public <T> GameRuleRpcDispatcher.RuleEntry<T> toEntry(GameRule<T> rule, T value) {
+        return new GameRuleRpcDispatcher.RuleEntry<>(rule, value);
     }
 
-    private Optional<GameRules.Key<?>> getRuleKey(String name) {
-        Stream<Entry<GameRules.Key<?>, GameRules.Type<?>>> stream = this.getRules();
-        return stream.filter(entry -> entry.getKey().getName().equals(name)).findFirst().map(Entry::getKey);
+    @Override
+    public Stream<GameRule<?>> getRules() {
+        return this.gameRules.streamRules();
     }
 
-    private GameRules.Rule<?> getRule(String name) {
-        GameRules.Key<?> key = this.getRuleKey(name).orElseThrow(() -> new RpcException("Game rule '" + name + "' does not exist"));
-        return this.gameRules.get((GameRules.Key<GameRules.Rule<?>>)key);
+    @Override
+    public <T> T getValue(GameRule<T> rule) {
+        return this.gameRules.getValue(rule);
     }
 }
 

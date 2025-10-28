@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.SkullBlock;
@@ -17,6 +16,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.Identifier;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class HeadModelRenderer implements SimpleSpecialModelRenderer {
@@ -67,9 +67,8 @@ public class HeadModelRenderer implements SimpleSpecialModelRenderer {
             return CODEC;
         }
 
-        @Nullable
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
+        public @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
             SkullBlockEntityModel skullBlockEntityModel = SkullBlockEntityRenderer.getModels(context.entityModelSet(), this.kind);
             Identifier identifier = this.textureOverride.<Identifier>map(id -> id.withPath(texture -> "textures/entity/" + texture + ".png")).orElse(null);
             if (skullBlockEntityModel == null) {

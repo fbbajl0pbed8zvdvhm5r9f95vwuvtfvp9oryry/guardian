@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.BundlePacket;
 import net.minecraft.network.packet.BundleSplitterPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
+import org.jspecify.annotations.Nullable;
 
 public interface PacketBundleHandler {
     int MAX_PACKETS = 4096;
@@ -30,15 +30,13 @@ public interface PacketBundleHandler {
                 }
             }
 
-            @Nullable
             @Override
-            public PacketBundleHandler.Bundler createBundler(Packet<?> splitterx) {
+            public PacketBundleHandler.@Nullable Bundler createBundler(Packet<?> splitterx) {
                 return splitter == splitter ? new PacketBundleHandler.Bundler() {
                     private final List<Packet<? super T>> packets = new ArrayList<>();
 
-                    @Nullable
                     @Override
-                    public Packet<?> add(Packet<?> packet) {
+                    public @Nullable Packet<?> add(Packet<?> packet) {
                         if (packet == splitter) {
                             return bundleFunction.apply(this.packets);
                         }
@@ -58,12 +56,10 @@ public interface PacketBundleHandler {
 
     void forEachPacket(Packet<?> packet, Consumer<Packet<?>> consumer);
 
-    @Nullable
-    PacketBundleHandler.Bundler createBundler(Packet<?> splitter);
+    PacketBundleHandler.@Nullable Bundler createBundler(Packet<?> splitter);
 
     interface Bundler {
-        @Nullable
-        Packet<?> add(Packet<?> packet);
+        @Nullable Packet<?> add(Packet<?> packet);
     }
 }
 

@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -12,7 +13,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
@@ -58,6 +58,7 @@ import net.minecraft.world.gen.chunk.BlendingData;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import net.minecraft.world.tick.BasicTickScheduler;
 import net.minecraft.world.tick.ChunkTickScheduler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class WorldChunk extends Chunk implements DebugTrackable {
@@ -85,10 +86,8 @@ public class WorldChunk extends Chunk implements DebugTrackable {
     private final Map<BlockPos, WorldChunk.WrappedBlockEntityTickInvoker> blockEntityTickers = Maps.newHashMap();
     private boolean loadedToWorld;
     final World world;
-    @Nullable
-    private Supplier<ChunkLevelType> levelTypeProvider;
-    @Nullable
-    private WorldChunk.EntityLoader entityLoader;
+    private @Nullable Supplier<ChunkLevelType> levelTypeProvider;
+    private WorldChunk.@Nullable EntityLoader entityLoader;
     private final Int2ObjectMap<GameEventDispatcher> gameEventDispatchers;
     private final ChunkTickScheduler<Block> blockTickScheduler;
     private final ChunkTickScheduler<Fluid> fluidTickScheduler;
@@ -105,8 +104,8 @@ public class WorldChunk extends Chunk implements DebugTrackable {
         ChunkTickScheduler<Block> blockTickScheduler,
         ChunkTickScheduler<Fluid> fluidTickScheduler,
         long inhabitedTime,
-        @Nullable ChunkSection[] sectionArrayInitializer,
-        @Nullable WorldChunk.EntityLoader entityLoader,
+        ChunkSection @Nullable [] sectionArrayInitializer,
+        WorldChunk.@Nullable EntityLoader entityLoader,
         @Nullable BlendingData blendingData
     ) {
         super(pos, upgradeData, world, world.getPalettesFactory(), inhabitedTime, sectionArrayInitializer, blendingData);
@@ -124,7 +123,7 @@ public class WorldChunk extends Chunk implements DebugTrackable {
         this.fluidTickScheduler = fluidTickScheduler;
     }
 
-    public WorldChunk(ServerWorld world, ProtoChunk protoChunk, @Nullable WorldChunk.EntityLoader entityLoader) {
+    public WorldChunk(ServerWorld world, ProtoChunk protoChunk, WorldChunk.@Nullable EntityLoader entityLoader) {
         this(
             world,
             protoChunk.getPos(),
@@ -263,9 +262,8 @@ public class WorldChunk extends Chunk implements DebugTrackable {
         }
     }
 
-    @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
+    public @Nullable BlockState setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
         int i = pos.getY();
         ChunkSection chunkSection = this.getSection(this.getSectionIndex(i));
         boolean bl = chunkSection.isEmpty();
@@ -357,20 +355,17 @@ public class WorldChunk extends Chunk implements DebugTrackable {
     public void addEntity(Entity entity) {
     }
 
-    @Nullable
-    private BlockEntity createBlockEntity(BlockPos pos) {
+    private @Nullable BlockEntity createBlockEntity(BlockPos pos) {
         BlockState blockState = this.getBlockState(pos);
         return !blockState.hasBlockEntity() ? null : ((BlockEntityProvider)blockState.getBlock()).createBlockEntity(pos, blockState);
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         return this.getBlockEntity(pos, WorldChunk.CreationType.CHECK);
     }
 
-    @Nullable
-    public BlockEntity getBlockEntity(BlockPos pos, WorldChunk.CreationType creationType) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos, WorldChunk.CreationType creationType) {
         BlockEntity blockEntity = this.blockEntities.get(pos);
         if (blockEntity == null) {
             NbtCompound nbtCompound = this.blockEntityNbts.remove(pos);
@@ -453,9 +448,8 @@ public class WorldChunk extends Chunk implements DebugTrackable {
         }
     }
 
-    @Nullable
     @Override
-    public NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registries) {
+    public @Nullable NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registries) {
         BlockEntity blockEntity = this.getBlockEntity(pos);
         if (blockEntity != null && !blockEntity.isRemoved()) {
             NbtCompound nbtCompound = blockEntity.createNbtWithIdentifyingData(this.world.getRegistryManager());
@@ -565,8 +559,9 @@ public class WorldChunk extends Chunk implements DebugTrackable {
         ChunkPos chunkPos = this.getPos();
 
         for (int i = 0; i < this.postProcessingLists.length; i++) {
-            if (this.postProcessingLists[i] != null) {
-                for (Short short_ : this.postProcessingLists[i]) {
+            ShortList shortList = this.postProcessingLists[i];
+            if (shortList != null) {
+                for (Short short_ : shortList) {
                     BlockPos blockPos = ProtoChunk.joinBlockPos(short_, this.sectionIndexToCoord(i), chunkPos);
                     BlockState blockState = this.getBlockState(blockPos);
                     FluidState fluidState = blockState.getFluidState();
@@ -582,7 +577,7 @@ public class WorldChunk extends Chunk implements DebugTrackable {
                     }
                 }
 
-                this.postProcessingLists[i].clear();
+                shortList.clear();
             }
         }
 
@@ -594,8 +589,7 @@ public class WorldChunk extends Chunk implements DebugTrackable {
         this.upgradeData.upgrade(this);
     }
 
-    @Nullable
-    private BlockEntity loadBlockEntity(BlockPos pos, NbtCompound nbt) {
+    private @Nullable BlockEntity loadBlockEntity(BlockPos pos, NbtCompound nbt) {
         BlockState blockState = this.getBlockState(pos);
         BlockEntity blockEntity;
         if ("DUMMY".equals(nbt.getString("id", ""))) {

@@ -4,8 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public class EndSpikeFeatureConfig implements FeatureConfig {
     public static final Codec<EndSpikeFeatureConfig> CODEC = RecordCodecBuilder.create(
@@ -18,8 +18,7 @@ public class EndSpikeFeatureConfig implements FeatureConfig {
     );
     private final boolean crystalInvulnerable;
     private final List<EndSpikeFeature.Spike> spikes;
-    @Nullable
-    private final BlockPos crystalBeamTarget;
+    private final @Nullable BlockPos crystalBeamTarget;
 
     public EndSpikeFeatureConfig(boolean crystalInvulnerable, List<EndSpikeFeature.Spike> spikes, @Nullable BlockPos crystalBeamTarget) {
         this(crystalInvulnerable, spikes, Optional.ofNullable(crystalBeamTarget));
@@ -39,8 +38,7 @@ public class EndSpikeFeatureConfig implements FeatureConfig {
         return this.spikes;
     }
 
-    @Nullable
-    public BlockPos getPos() {
+    public @Nullable BlockPos getPos() {
         return this.crystalBeamTarget;
     }
 }

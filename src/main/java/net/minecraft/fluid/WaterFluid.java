@@ -1,7 +1,6 @@
 package net.minecraft.fluid;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -24,10 +23,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public abstract class WaterFluid extends FlowableFluid {
     @Override
@@ -67,15 +67,14 @@ public abstract class WaterFluid extends FlowableFluid {
         }
     }
 
-    @Nullable
     @Override
-    public ParticleEffect getParticle() {
+    public @Nullable ParticleEffect getParticle() {
         return ParticleTypes.DRIPPING_WATER;
     }
 
     @Override
     protected boolean isInfinite(ServerWorld world) {
-        return world.getGameRules().getBoolean(GameRules.WATER_SOURCE_CONVERSION);
+        return world.getGameRules().getValue(GameRules.WATER_SOURCE_CONVERSION);
     }
 
     @Override

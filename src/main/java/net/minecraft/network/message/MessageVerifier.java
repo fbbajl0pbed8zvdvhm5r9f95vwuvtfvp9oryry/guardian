@@ -2,8 +2,8 @@ package net.minecraft.network.message;
 
 import com.mojang.logging.LogUtils;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.network.encryption.SignatureVerifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -21,14 +21,12 @@ public interface MessageVerifier {
         return null;
     };
 
-    @Nullable
-    SignedMessage ensureVerified(SignedMessage message);
+    @Nullable SignedMessage ensureVerified(SignedMessage message);
 
     class Impl implements MessageVerifier {
         private final SignatureVerifier signatureVerifier;
         private final BooleanSupplier expirationChecker;
-        @Nullable
-        private SignedMessage lastVerifiedMessage;
+        private @Nullable SignedMessage lastVerifiedMessage;
         private boolean lastMessageVerified = true;
 
         public Impl(SignatureVerifier signatureVerifier, BooleanSupplier expirationChecker) {
@@ -68,9 +66,8 @@ public interface MessageVerifier {
             }
         }
 
-        @Nullable
         @Override
-        public SignedMessage ensureVerified(SignedMessage message) {
+        public @Nullable SignedMessage ensureVerified(SignedMessage message) {
             this.lastMessageVerified = this.lastMessageVerified && this.verify(message);
             if (!this.lastMessageVerified) {
                 return null;

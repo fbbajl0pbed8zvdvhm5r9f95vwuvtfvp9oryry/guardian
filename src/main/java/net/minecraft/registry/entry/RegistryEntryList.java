@@ -1,5 +1,6 @@
 package net.minecraft.registry.entry;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.datafixers.util.Either;
 import java.util.Collection;
 import java.util.Iterator;
@@ -9,11 +10,10 @@ import java.util.Set;
 import java.util.Spliterator;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.random.Random;
-import org.jetbrains.annotations.VisibleForTesting;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A registry entry list is an immutable list of registry entries. This, is either a direct
@@ -119,8 +119,7 @@ public interface RegistryEntryList<T> extends Iterable<RegistryEntry<T>> {
     final class Direct<T> extends RegistryEntryList.ListBacked<T> {
         static final RegistryEntryList.Direct<?> EMPTY = new RegistryEntryList.Direct(List.of());
         private final List<RegistryEntry<T>> entries;
-        @Nullable
-        private Set<RegistryEntry<T>> entrySet;
+        private @Nullable Set<RegistryEntry<T>> entrySet;
 
         Direct(List<RegistryEntry<T>> entries) {
             this.entries = entries;
@@ -219,8 +218,7 @@ public interface RegistryEntryList<T> extends Iterable<RegistryEntry<T>> {
     class Named<T> extends RegistryEntryList.ListBacked<T> {
         private final RegistryEntryOwner<T> owner;
         private final TagKey<T> tag;
-        @Nullable
-        private List<RegistryEntry<T>> entries;
+        private @Nullable List<RegistryEntry<T>> entries;
 
         Named(RegistryEntryOwner<T> owner, TagKey<T> tag) {
             this.owner = owner;

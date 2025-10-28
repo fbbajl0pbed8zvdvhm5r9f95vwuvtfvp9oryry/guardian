@@ -2,20 +2,20 @@ package net.minecraft.client.realms.dto;
 
 import com.google.gson.annotations.SerializedName;
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.CheckedGson;
 import net.minecraft.client.realms.RealmsSerializable;
 import net.minecraft.client.realms.ServiceQuality;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public record RealmsServerAddress(
-    @Nullable @SerializedName("address") String address,
-    @Nullable @SerializedName("resourcePackUrl") String resourcePackUrl,
-    @Nullable @SerializedName("resourcePackHash") String resourcePackHash,
-    @Nullable @SerializedName("sessionRegionData") RealmsServerAddress.RegionData regionData
+    @SerializedName("address") @Nullable String address,
+    @SerializedName("resourcePackUrl") @Nullable String resourcePackUrl,
+    @SerializedName("resourcePackHash") @Nullable String resourcePackHash,
+    @SerializedName("sessionRegionData") RealmsServerAddress.@Nullable RegionData regionData
 ) implements RealmsSerializable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final RealmsServerAddress NULL = new RealmsServerAddress(null, null, null, null);
@@ -37,7 +37,7 @@ public record RealmsServerAddress(
 
     @Environment(EnvType.CLIENT)
     public record RegionData(
-        @Nullable @SerializedName("regionName") RealmsRegion region, @Nullable @SerializedName("serviceQuality") ServiceQuality serviceQuality
+        @SerializedName("regionName") @Nullable RealmsRegion region, @SerializedName("serviceQuality") @Nullable ServiceQuality serviceQuality
     ) implements RealmsSerializable {
     }
 }

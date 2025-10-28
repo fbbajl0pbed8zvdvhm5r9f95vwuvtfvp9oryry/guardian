@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.brain.task;
 import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FireworkExplosionComponent;
 import net.minecraft.component.type.FireworksComponent;
@@ -18,10 +17,10 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.village.raid.Raid;
+import org.jspecify.annotations.Nullable;
 
 public class CelebrateRaidWinTask extends MultiTickTask<VillagerEntity> {
-    @Nullable
-    private Raid raid;
+    private @Nullable Raid raid;
 
     public CelebrateRaidWinTask(int minRunTime, int maxRunTime) {
         super(ImmutableMap.of(), minRunTime, maxRunTime);

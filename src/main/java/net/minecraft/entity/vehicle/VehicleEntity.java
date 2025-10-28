@@ -12,10 +12,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.rule.GameRules;
 
 public abstract class VehicleEntity extends Entity {
     protected static final TrackedData<Integer> DAMAGE_WOBBLE_TICKS = DataTracker.registerData(VehicleEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -64,12 +64,12 @@ public abstract class VehicleEntity extends Entity {
 
     @Override
     public boolean isImmuneToExplosion(Explosion explosion) {
-        return explosion.getCausingEntity() instanceof MobEntity && !explosion.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
+        return explosion.getCausingEntity() instanceof MobEntity && !explosion.getWorld().getGameRules().getValue(GameRules.DO_MOB_GRIEFING);
     }
 
     public void killAndDropItem(ServerWorld world, Item item) {
         this.kill(world);
-        if (world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+        if (world.getGameRules().getValue(GameRules.ENTITY_DROPS)) {
             ItemStack itemStack = new ItemStack(item);
             itemStack.set(DataComponentTypes.CUSTOM_NAME, this.getCustomName());
             this.dropStack(world, itemStack);

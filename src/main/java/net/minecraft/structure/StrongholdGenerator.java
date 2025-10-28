@@ -3,7 +3,6 @@ package net.minecraft.structure;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -31,6 +30,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import org.jspecify.annotations.Nullable;
 
 public class StrongholdGenerator {
     private static final int field_31624 = 3;
@@ -63,7 +63,7 @@ public class StrongholdGenerator {
         }
     };
     private static List<StrongholdGenerator.PieceData> possiblePieces;
-    static Class<? extends StrongholdGenerator.Piece> activePieceType;
+    static @Nullable Class<? extends StrongholdGenerator.Piece> activePieceType;
     private static int totalWeight;
     static final StrongholdGenerator.StoneBrickRandomizer STONE_BRICK_RANDOMIZER = new StrongholdGenerator.StoneBrickRandomizer();
 
@@ -93,14 +93,14 @@ public class StrongholdGenerator {
         return bl;
     }
 
-    private static StrongholdGenerator.Piece createPiece(
+    private static StrongholdGenerator.@Nullable Piece createPiece(
         Class<? extends StrongholdGenerator.Piece> pieceType,
         StructurePiecesHolder holder,
         Random random,
         int x,
         int y,
         int z,
-        @Nullable Direction orientation,
+        Direction orientation,
         int chainLength
     ) {
         StrongholdGenerator.Piece piece = null;
@@ -131,7 +131,7 @@ public class StrongholdGenerator {
         return piece;
     }
 
-    private static StrongholdGenerator.Piece pickPiece(
+    private static StrongholdGenerator.@Nullable Piece pickPiece(
         StrongholdGenerator.Start start, StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
     ) {
         if (!checkRemainingPieces()) {
@@ -177,8 +177,8 @@ public class StrongholdGenerator {
         return blockBox != null && blockBox.getMinY() > 1 ? new StrongholdGenerator.SmallCorridor(chainLength, blockBox, orientation) : null;
     }
 
-    static StructurePiece pieceGenerator(
-        StrongholdGenerator.Start start, StructurePiecesHolder holder, Random random, int x, int y, int z, @Nullable Direction orientation, int chainLength
+    static @Nullable StructurePiece pieceGenerator(
+        StrongholdGenerator.Start start, StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
     ) {
         if (chainLength > 50) {
             return null;
@@ -225,7 +225,7 @@ public class StrongholdGenerator {
             this.fillForwardOpening((StrongholdGenerator.Start)start, holder, random, 1, 1);
         }
 
-        public static StrongholdGenerator.ChestCorridor create(
+        public static StrongholdGenerator.@Nullable ChestCorridor create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainlength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -1, 0, 5, 5, 7, orientation);
@@ -304,7 +304,7 @@ public class StrongholdGenerator {
             }
         }
 
-        public static StrongholdGenerator.Corridor create(
+        public static StrongholdGenerator.@Nullable Corridor create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -1, 0, 5, 5, 7, orientation);
@@ -406,7 +406,7 @@ public class StrongholdGenerator {
             }
         }
 
-        public static StrongholdGenerator.FiveWayCrossing create(
+        public static StrongholdGenerator.@Nullable FiveWayCrossing create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -4, -3, 0, 10, 9, 11, orientation);
@@ -506,7 +506,7 @@ public class StrongholdGenerator {
             }
         }
 
-        public static StrongholdGenerator.LeftTurn create(
+        public static StrongholdGenerator.@Nullable LeftTurn create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -1, 0, 5, 5, 5, orientation);
@@ -561,7 +561,7 @@ public class StrongholdGenerator {
             nbt.putBoolean("Tall", this.tall);
         }
 
-        public static StrongholdGenerator.Library create(
+        public static StrongholdGenerator.@Nullable Library create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -4, -1, 0, 14, 11, 15, orientation);
@@ -774,8 +774,7 @@ public class StrongholdGenerator {
             }
         }
 
-        @Nullable
-        protected StructurePiece fillForwardOpening(
+        protected @Nullable StructurePiece fillForwardOpening(
             StrongholdGenerator.Start start, StructurePiecesHolder holder, Random random, int leftRightOffset, int heightOffset
         ) {
             Direction direction = this.getFacing();
@@ -831,8 +830,7 @@ public class StrongholdGenerator {
             return null;
         }
 
-        @Nullable
-        protected StructurePiece fillNWOpening(
+        protected @Nullable StructurePiece fillNWOpening(
             StrongholdGenerator.Start start, StructurePiecesHolder holder, Random random, int heightOffset, int leftRightOffset
         ) {
             Direction direction = this.getFacing();
@@ -888,8 +886,7 @@ public class StrongholdGenerator {
             return null;
         }
 
-        @Nullable
-        protected StructurePiece fillSEOpening(
+        protected @Nullable StructurePiece fillSEOpening(
             StrongholdGenerator.Start start, StructurePiecesHolder holder, Random random, int heightOffset, int leftRightOffset
         ) {
             Direction direction = this.getFacing();
@@ -946,7 +943,7 @@ public class StrongholdGenerator {
         }
 
         protected static boolean isInBounds(BlockBox boundingBox) {
-            return boundingBox != null && boundingBox.getMinY() > 10;
+            return boundingBox.getMinY() > 10;
         }
 
         protected enum EntranceType {
@@ -1010,7 +1007,7 @@ public class StrongholdGenerator {
             }
         }
 
-        public static StrongholdGenerator.PortalRoom create(StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength) {
+        public static StrongholdGenerator.@Nullable PortalRoom create(StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -4, -1, 0, 11, 8, 16, orientation);
             return isInBounds(blockBox) && holder.getIntersecting(blockBox) == null
                 ? new StrongholdGenerator.PortalRoom(chainLength, blockBox, orientation)
@@ -1133,7 +1130,7 @@ public class StrongholdGenerator {
             this.fillForwardOpening((StrongholdGenerator.Start)start, holder, random, 1, 1);
         }
 
-        public static StrongholdGenerator.PrisonHall create(
+        public static StrongholdGenerator.@Nullable PrisonHall create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -1, 0, 9, 5, 11, orientation);
@@ -1208,7 +1205,7 @@ public class StrongholdGenerator {
             }
         }
 
-        public static StrongholdGenerator.RightTurn create(
+        public static StrongholdGenerator.@Nullable RightTurn create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -1, 0, 5, 5, 5, orientation);
@@ -1258,7 +1255,7 @@ public class StrongholdGenerator {
             nbt.putInt("Steps", this.length);
         }
 
-        public static BlockBox create(StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation) {
+        public static @Nullable BlockBox create(StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation) {
             int i = 3;
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -1, 0, 5, 5, 4, orientation);
             StructurePiece structurePiece = holder.getIntersecting(blockBox);
@@ -1356,7 +1353,7 @@ public class StrongholdGenerator {
             this.fillForwardOpening((StrongholdGenerator.Start)start, holder, random, 1, 1);
         }
 
-        public static StrongholdGenerator.SpiralStaircase create(
+        public static StrongholdGenerator.@Nullable SpiralStaircase create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -7, 0, 5, 11, 5, orientation);
@@ -1429,7 +1426,7 @@ public class StrongholdGenerator {
             this.fillSEOpening((StrongholdGenerator.Start)start, holder, random, 1, 4);
         }
 
-        public static StrongholdGenerator.SquareRoom create(
+        public static StrongholdGenerator.@Nullable SquareRoom create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -4, -1, 0, 11, 7, 11, orientation);
@@ -1555,7 +1552,7 @@ public class StrongholdGenerator {
             this.fillForwardOpening((StrongholdGenerator.Start)start, holder, random, 1, 1);
         }
 
-        public static StrongholdGenerator.Stairs create(
+        public static StrongholdGenerator.@Nullable Stairs create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -7, 0, 5, 11, 8, orientation);
@@ -1593,9 +1590,8 @@ public class StrongholdGenerator {
     }
 
     public static class Start extends StrongholdGenerator.SpiralStaircase {
-        public StrongholdGenerator.PieceData lastPiece;
-        @Nullable
-        public StrongholdGenerator.PortalRoom portalRoom;
+        public StrongholdGenerator.@Nullable PieceData lastPiece;
+        public StrongholdGenerator.@Nullable PortalRoom portalRoom;
         public final List<StructurePiece> pieces = Lists.newArrayList();
 
         public Start(Random random, int i, int j) {

@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextConsumer;
@@ -22,6 +21,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A screen that allows player to input a chat message. It can be opened by
@@ -241,8 +241,7 @@ public class ChatScreen extends Screen {
         }
     }
 
-    @Nullable
-    private OrderedText format(String string, int firstCharacterIndex) {
+    private @Nullable OrderedText format(String string, int firstCharacterIndex) {
         return this.draft ? OrderedText.styledForwardsVisitedString(string, Style.EMPTY.withColor(Formatting.GRAY).withItalic(true)) : null;
     }
 

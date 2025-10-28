@@ -4,7 +4,6 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.LinkedHashMultiset;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MapColor;
@@ -30,6 +29,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
+import org.jspecify.annotations.Nullable;
 
 public class FilledMapItem extends Item {
     public static final int field_30907 = 128;
@@ -46,13 +46,11 @@ public class FilledMapItem extends Item {
         return itemStack;
     }
 
-    @Nullable
-    public static MapState getMapState(@Nullable MapIdComponent id, World world) {
+    public static @Nullable MapState getMapState(@Nullable MapIdComponent id, World world) {
         return id == null ? null : world.getMapState(id);
     }
 
-    @Nullable
-    public static MapState getMapState(ItemStack map, World world) {
+    public static @Nullable MapState getMapState(ItemStack map, World world) {
         MapIdComponent mapIdComponent = map.get(DataComponentTypes.MAP_ID);
         return getMapState(mapIdComponent, world);
     }

@@ -1,7 +1,6 @@
 package net.minecraft.world.event;
 
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.registry.Registries;
@@ -12,6 +11,7 @@ import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.event.listener.GameEventListener;
+import org.jspecify.annotations.Nullable;
 
 public record GameEvent(int notificationRadius) {
     public static final RegistryEntry.Reference<GameEvent> BLOCK_ACTIVATE = register("block_activate");

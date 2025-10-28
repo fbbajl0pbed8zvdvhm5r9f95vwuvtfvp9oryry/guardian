@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.option;
 
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -27,6 +26,7 @@ import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.world.Difficulty;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OptionsScreen extends Screen {
@@ -46,10 +46,8 @@ public class OptionsScreen extends Screen {
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, 61, 33);
     private final Screen parent;
     private final GameOptions settings;
-    @Nullable
-    private CyclingButtonWidget<Difficulty> difficultyButton;
-    @Nullable
-    private LockButtonWidget lockDifficultyButton;
+    private @Nullable CyclingButtonWidget<Difficulty> difficultyButton;
+    private @Nullable LockButtonWidget lockDifficultyButton;
 
     public OptionsScreen(Screen parent, GameOptions gameOptions) {
         super(TITLE_TEXT);

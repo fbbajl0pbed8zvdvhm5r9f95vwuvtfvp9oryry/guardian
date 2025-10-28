@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.c2s.common;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.listener.ServerCookieResponsePacketListener;
@@ -9,8 +8,9 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.s2c.common.StoreCookieS2CPacket;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
-public record CookieResponseC2SPacket(Identifier key, @Nullable byte[] payload) implements Packet<ServerCookieResponsePacketListener> {
+public record CookieResponseC2SPacket(Identifier key, byte @Nullable [] payload) implements Packet<ServerCookieResponsePacketListener> {
     public static final PacketCodec<PacketByteBuf, CookieResponseC2SPacket> CODEC = Packet.createCodec(
         CookieResponseC2SPacket::write, CookieResponseC2SPacket::new
     );

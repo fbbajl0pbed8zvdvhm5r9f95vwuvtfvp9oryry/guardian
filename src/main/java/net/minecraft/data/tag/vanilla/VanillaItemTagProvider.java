@@ -486,6 +486,7 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
         this.builder(ItemTags.HAPPY_GHAST_FOOD).add(Items.SNOWBALL);
         this.builder(ItemTags.HAPPY_GHAST_TEMPT_ITEMS).addTag(ItemTags.HAPPY_GHAST_FOOD).addTag(ItemTags.HARNESSES);
         this.builder(ItemTags.CAMEL_FOOD).add(Items.CACTUS);
+        this.builder(ItemTags.CAMEL_HUSK_FOOD).add(Items.RABBIT_FOOT);
         this.builder(ItemTags.ARMADILLO_FOOD).add(Items.SPIDER_EYE);
         this.builder(ItemTags.CHICKEN_FOOD)
             .add(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD);

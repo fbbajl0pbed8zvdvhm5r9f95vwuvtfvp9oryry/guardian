@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
@@ -95,6 +94,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.minecraft.world.poi.PointOfInterestTypes;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class VillagerEntity extends MerchantEntity implements InteractionObserver, VillagerDataContainer {
@@ -119,8 +119,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     private static final boolean DEFAULT_NATURAL = false;
     private int levelUpTimer;
     private boolean levelingUp;
-    @Nullable
-    private PlayerEntity lastCustomer;
+    private @Nullable PlayerEntity lastCustomer;
     private boolean field_30612;
     private int foodLevel = 0;
     private final VillagerGossips gossip = new VillagerGossips();
@@ -555,9 +554,8 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         return false;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         if (this.isSleeping()) {
             return null;
         } else {
@@ -748,9 +746,8 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         }
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (spawnReason == SpawnReason.BREEDING) {
             this.setVillagerData(this.getVillagerData().withProfession(world.getRegistryManager(), VillagerProfession.NONE));
         }
@@ -769,8 +766,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
-    @Nullable
-    public VillagerEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable VillagerEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         double d = this.random.nextDouble();
         RegistryEntry<VillagerType> registryEntry;
         if (d < 0.5) {
@@ -961,9 +957,8 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         return optional.filter(lastSlept -> worldTime - lastSlept < 24000L).isPresent();
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.VILLAGER_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVillagerData().type()) : super.get(type);
     }
 

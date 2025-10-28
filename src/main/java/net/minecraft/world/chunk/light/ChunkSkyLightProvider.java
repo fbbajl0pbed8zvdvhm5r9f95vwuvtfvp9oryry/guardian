@@ -1,7 +1,7 @@
 package net.minecraft.world.chunk.light;
 
+import com.google.common.annotations.VisibleForTesting;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -10,7 +10,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.ChunkProvider;
-import org.jetbrains.annotations.VisibleForTesting;
+import org.jspecify.annotations.Nullable;
 
 public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStorage.Data, SkyLightStorage> {
     private static final long field_44743 = ChunkLightProvider.PackedInfo.packWithAllDirectionsSet(15);
@@ -38,8 +38,7 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
         return chunkSkyLight == null ? defaultValue : chunkSkyLight.get(ChunkSectionPos.getLocalCoord(x), ChunkSectionPos.getLocalCoord(z));
     }
 
-    @Nullable
-    private ChunkSkyLight getSkyLight(int chunkX, int chunkZ) {
+    private @Nullable ChunkSkyLight getSkyLight(int chunkX, int chunkZ) {
         LightSourceView lightSourceView = this.chunkProvider.getChunk(chunkX, chunkZ);
         return lightSourceView != null ? lightSourceView.getChunkSkyLight() : null;
     }

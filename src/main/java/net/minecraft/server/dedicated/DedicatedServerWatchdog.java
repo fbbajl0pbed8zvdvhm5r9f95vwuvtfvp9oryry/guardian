@@ -16,7 +16,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.ReportType;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 import org.slf4j.Logger;
 
 public class DedicatedServerWatchdog implements Runnable {
@@ -48,7 +48,7 @@ public class DedicatedServerWatchdog implements Runnable {
                 CrashReport crashReport = createCrashReport("Watching Server", this.server.getThread().threadId());
                 this.server.addSystemDetails(crashReport.getSystemDetailsSection());
                 CrashReportSection crashReportSection = crashReport.addElement("Performance stats");
-                crashReportSection.add("Random tick rate", () -> this.server.getSaveProperties().getGameRules().get(GameRules.RANDOM_TICK_SPEED).toString());
+                crashReportSection.add("Random tick rate", () -> this.server.getSaveProperties().getGameRules().getRuleValueName(GameRules.RANDOM_TICK_SPEED));
                 crashReportSection.add(
                     "Level stats",
                     () -> Streams.stream(this.server.getWorlds())

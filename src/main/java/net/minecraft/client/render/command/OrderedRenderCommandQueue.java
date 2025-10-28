@@ -1,13 +1,13 @@
 package net.minecraft.client.render.command;
 
 import com.mojang.blaze3d.systems.RenderPass;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.BillboardParticleSubmittable;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.math.MatrixStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface OrderedRenderCommandQueue extends RenderCommandQueue {
@@ -20,8 +20,7 @@ public interface OrderedRenderCommandQueue extends RenderCommandQueue {
 
     @Environment(EnvType.CLIENT)
     interface LayeredCustom {
-        @Nullable
-        BillboardParticleSubmittable.Buffers submit(LayeredCustomCommandRenderer.VerticesCache cache);
+        BillboardParticleSubmittable.@Nullable Buffers submit(LayeredCustomCommandRenderer.VerticesCache cache);
 
         void render(
             BillboardParticleSubmittable.Buffers buffers,

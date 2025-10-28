@@ -7,12 +7,12 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.util.Util;
 import net.minecraft.world.chunk.ChunkGenerationSteps;
 import net.minecraft.world.chunk.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An immutable pair of two integers representing the X and Z coordinates of a chunk.
@@ -240,8 +240,7 @@ public class ChunkPos {
         final int k = pos1.x < pos2.x ? 1 : -1;
         final int l = pos1.z < pos2.z ? 1 : -1;
         return StreamSupport.stream(new AbstractSpliterator<ChunkPos>(i * j, 64) {
-            @Nullable
-            private ChunkPos position;
+            private @Nullable ChunkPos position;
 
             @Override
             public boolean tryAdvance(Consumer<? super ChunkPos> consumer) {

@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -26,6 +25,7 @@ import net.minecraft.resource.metadata.ResourceMetadataMap;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.path.SymlinkFinder;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DefaultClientResourcePackProvider extends VanillaResourcePackProvider {
@@ -43,8 +43,7 @@ public class DefaultClientResourcePackProvider extends VanillaResourcePackProvid
     private static final ResourcePackPosition REQUIRED_POSITION = new ResourcePackPosition(true, ResourcePackProfile.InsertionPosition.BOTTOM, false);
     private static final ResourcePackPosition OPTIONAL_POSITION = new ResourcePackPosition(false, ResourcePackProfile.InsertionPosition.TOP, false);
     private static final Identifier ID = Identifier.ofVanilla("resourcepacks");
-    @Nullable
-    private final Path resourcePacksPath;
+    private final @Nullable Path resourcePacksPath;
 
     public DefaultClientResourcePackProvider(Path assetsPath, SymlinkFinder symlinkFinder) {
         super(ResourceType.CLIENT_RESOURCES, createDefaultPack(assetsPath), ID, symlinkFinder);
@@ -55,8 +54,7 @@ public class DefaultClientResourcePackProvider extends VanillaResourcePackProvid
         return new ResourcePackInfo(id, title, ResourcePackSource.BUILTIN, Optional.of(VersionedIdentifier.createVanilla(id)));
     }
 
-    @Nullable
-    private Path getResourcePacksPath(Path path) {
+    private @Nullable Path getResourcePacksPath(Path path) {
         if (SharedConstants.isDevelopment && path.getFileSystem() == FileSystems.getDefault()) {
             Path path2 = path.getParent().resolve("resourcepacks");
             if (Files.isDirectory(path2)) {
@@ -80,15 +78,13 @@ public class DefaultClientResourcePackProvider extends VanillaResourcePackProvid
         return text != null ? text : Text.literal(id);
     }
 
-    @Nullable
     @Override
-    protected ResourcePackProfile createDefault(ResourcePack pack) {
+    protected @Nullable ResourcePackProfile createDefault(ResourcePack pack) {
         return ResourcePackProfile.create(INFO, createPackFactory(pack), ResourceType.CLIENT_RESOURCES, REQUIRED_POSITION);
     }
 
-    @Nullable
     @Override
-    protected ResourcePackProfile create(String fileName, ResourcePackProfile.PackFactory packFactory, Text displayName) {
+    protected @Nullable ResourcePackProfile create(String fileName, ResourcePackProfile.PackFactory packFactory, Text displayName) {
         return ResourcePackProfile.create(createInfo(fileName, displayName), packFactory, ResourceType.CLIENT_RESOURCES, OPTIONAL_POSITION);
     }
 

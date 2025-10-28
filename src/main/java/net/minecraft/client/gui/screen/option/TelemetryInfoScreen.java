@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.option;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -14,12 +13,12 @@ import net.minecraft.client.gui.widget.MultilineTextWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.option.SimpleOption;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Urls;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TelemetryInfoScreen extends Screen {
@@ -36,10 +35,9 @@ public class TelemetryInfoScreen extends Screen {
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(
         this, 16 + 9 * 5 + 20, OPTIONAL_TELEMETRY_ENABLED_BY_API ? 33 + CheckboxWidget.getCheckboxSize(MinecraftClient.getInstance().textRenderer) : 33
     );
-    @Nullable
-    private TelemetryEventWidget telemetryEventWidget;
-    @Nullable
-    private MultilineTextWidget textWidget;
+    private @Nullable TelemetryEventWidget telemetryEventWidget;
+    private @Nullable MultilineTextWidget textWidget;
+    private @Nullable CheckboxWidget optInCheckbox;
     private double scroll;
 
     public TelemetryInfoScreen(Screen parent, GameOptions options) {
@@ -63,8 +61,15 @@ public class TelemetryInfoScreen extends Screen {
         directionalLayoutWidget2.add(ButtonWidget.builder(PRIVACY_STATEMENT_TEXT, this::openPrivacyStatementPage).build());
         directionalLayoutWidget2.add(ButtonWidget.builder(GIVE_FEEDBACK_TEXT, this::openFeedbackPage).build());
         DirectionalLayoutWidget directionalLayoutWidget3 = this.layout.addFooter(DirectionalLayoutWidget.vertical().spacing(4));
+        directionalLayoutWidget3.getMainPositioner().alignHorizontalCenter();
         if (OPTIONAL_TELEMETRY_ENABLED_BY_API) {
-            directionalLayoutWidget3.add(this.createOptInCheckbox());
+            this.optInCheckbox = directionalLayoutWidget3.add(
+                CheckboxWidget.builder(OPT_IN_DESCRIPTION_TEXT, this.textRenderer)
+                    .maxWidth(this.width - 40)
+                    .option(this.options.getTelemetryOptInExtra())
+                    .callback(this::updateOptIn)
+                    .build()
+            );
         }
 
         DirectionalLayoutWidget directionalLayoutWidget4 = directionalLayoutWidget3.add(DirectionalLayoutWidget.horizontal().spacing(8));
@@ -94,6 +99,10 @@ public class TelemetryInfoScreen extends Screen {
             this.textWidget.setMaxWidth(this.width - 16);
         }
 
+        if (this.optInCheckbox != null) {
+            this.optInCheckbox.setMaxWidth(this.width - 40, this.textRenderer);
+        }
+
         this.layout.refreshPositions();
     }
 
@@ -102,11 +111,6 @@ public class TelemetryInfoScreen extends Screen {
         if (this.telemetryEventWidget != null) {
             this.setInitialFocus(this.telemetryEventWidget);
         }
-    }
-
-    private ClickableWidget createOptInCheckbox() {
-        SimpleOption<Boolean> simpleOption = this.options.getTelemetryOptInExtra();
-        return CheckboxWidget.builder(OPT_IN_DESCRIPTION_TEXT, this.textRenderer).option(simpleOption).callback(this::updateOptIn).build();
     }
 
     private void updateOptIn(ClickableWidget checkbox, boolean checked) {

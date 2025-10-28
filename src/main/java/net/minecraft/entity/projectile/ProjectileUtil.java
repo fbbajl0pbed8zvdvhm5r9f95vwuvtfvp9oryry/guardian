@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ArrowItem;
@@ -22,6 +21,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public final class ProjectileUtil {
     public static final float DEFAULT_MARGIN = 0.3F;
@@ -39,7 +39,8 @@ public final class ProjectileUtil {
         Vec3d vec3d = entity.getHeadRotationVector();
         Vec3d vec3d2 = entity.getEyePos();
         Vec3d vec3d3 = vec3d2.add(vec3d.multiply(minReach));
-        Vec3d vec3d4 = vec3d2.add(vec3d.multiply(maxReach));
+        double d = entity.getMovement().dotProduct(vec3d);
+        Vec3d vec3d4 = vec3d2.add(vec3d.multiply(maxReach + Math.max(0.0, d)));
         return collectPiercingCollisions(entity, vec3d2, vec3d3, hitPredicate, vec3d4, hitboxMargin, RaycastContext.ShapeType.COLLIDER)
             .map(hitResult -> List.of(), hitResults -> hitResults);
     }
@@ -92,12 +93,11 @@ public final class ProjectileUtil {
         }
 
         Box box = Box.of(minReach, hitboxMargin, hitboxMargin, hitboxMargin).stretch(maxReach.subtract(minReach)).expand(1.0);
-        Collection<EntityHitResult> collection = collectPiercingCollisions(world, entity, minReach, maxReach, box, hitPredicate, hitboxMargin);
+        Collection<EntityHitResult> collection = collectPiercingCollisions(world, entity, minReach, maxReach, box, hitPredicate, hitboxMargin, true);
         return !collection.isEmpty() ? Either.right(collection) : Either.left(blockHitResult);
     }
 
-    @Nullable
-    public static EntityHitResult raycast(Entity entity, Vec3d min, Vec3d max, Box box, Predicate<Entity> predicate, double maxDistance) {
+    public static @Nullable EntityHitResult raycast(Entity entity, Vec3d min, Vec3d max, Box box, Predicate<Entity> predicate, double maxDistance) {
         World world = entity.getEntityWorld();
         double d = maxDistance;
         Entity entity2 = null;
@@ -133,8 +133,9 @@ public final class ProjectileUtil {
         return entity2 == null ? null : new EntityHitResult(entity2, vec3d);
     }
 
-    @Nullable
-    public static EntityHitResult getEntityCollision(World world, ProjectileEntity projectile, Vec3d min, Vec3d max, Box box, Predicate<Entity> predicate) {
+    public static @Nullable EntityHitResult getEntityCollision(
+        World world, ProjectileEntity projectile, Vec3d min, Vec3d max, Box box, Predicate<Entity> predicate
+    ) {
         return getEntityCollision(world, projectile, min, max, box, predicate, getToleranceMargin(projectile));
     }
 
@@ -142,8 +143,9 @@ public final class ProjectileUtil {
         return Math.max(0.0F, Math.min(0.3F, (entity.age - 2) / 20.0F));
     }
 
-    @Nullable
-    public static EntityHitResult getEntityCollision(World world, Entity entity, Vec3d min, Vec3d max, Box box, Predicate<Entity> predicate, float margin) {
+    public static @Nullable EntityHitResult getEntityCollision(
+        World world, Entity entity, Vec3d min, Vec3d max, Box box, Predicate<Entity> predicate, float margin
+    ) {
         double d = Double.MAX_VALUE;
         Optional<Vec3d> optional = Optional.empty();
         Entity entity2 = null;
@@ -165,19 +167,19 @@ public final class ProjectileUtil {
     }
 
     public static Collection<EntityHitResult> collectPiercingCollisions(
-        World world, Entity entity, Vec3d from, Vec3d to, Box box, Predicate<Entity> hitPredicate
+        World world, Entity entity, Vec3d from, Vec3d to, Box box, Predicate<Entity> hitPredicate, boolean skipRaycast
     ) {
-        return collectPiercingCollisions(world, entity, from, to, box, hitPredicate, getToleranceMargin(entity));
+        return collectPiercingCollisions(world, entity, from, to, box, hitPredicate, getToleranceMargin(entity), skipRaycast);
     }
 
     public static Collection<EntityHitResult> collectPiercingCollisions(
-        World world, Entity entity, Vec3d from, Vec3d to, Box box, Predicate<Entity> hitPredicate, float hitboxMargin
+        World world, Entity entity, Vec3d from, Vec3d to, Box box, Predicate<Entity> hitPredicate, float hitboxMargin, boolean skipRaycast
     ) {
         List<EntityHitResult> list = new ArrayList<>();
 
         for (Entity entity2 : world.getOtherEntities(entity, box, hitPredicate)) {
             Box box2 = entity2.getBoundingBox().expand(hitboxMargin);
-            if (box2.contains(from)) {
+            if (skipRaycast && box2.contains(from)) {
                 list.add(new EntityHitResult(entity2, from));
             } else {
                 Optional<Vec3d> optional = box2.raycast(from, to);

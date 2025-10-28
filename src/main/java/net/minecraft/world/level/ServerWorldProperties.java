@@ -3,15 +3,15 @@ package net.minecraft.world.level;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.MutableWorldProperties;
 import net.minecraft.world.border.WorldBorder;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.timer.Timer;
+import org.jspecify.annotations.Nullable;
 
 public interface ServerWorldProperties extends MutableWorldProperties {
     String getLevelName();
@@ -66,8 +66,7 @@ public interface ServerWorldProperties extends MutableWorldProperties {
 
     void setWanderingTraderSpawnChance(int wanderingTraderSpawnChance);
 
-    @Nullable
-    UUID getWanderingTraderId();
+    @Nullable UUID getWanderingTraderId();
 
     void setWanderingTraderId(UUID wanderingTraderId);
 

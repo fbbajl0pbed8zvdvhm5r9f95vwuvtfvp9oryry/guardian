@@ -2,7 +2,6 @@ package net.minecraft.block.entity;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
@@ -27,6 +26,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class HopperBlockEntity extends LootableContainerBlockEntity implements Hopper {
     public static final int TRANSFER_COOLDOWN = 8;
@@ -337,13 +337,11 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
         return stack;
     }
 
-    @Nullable
-    private static Inventory getOutputInventory(World world, BlockPos pos, HopperBlockEntity blockEntity) {
+    private static @Nullable Inventory getOutputInventory(World world, BlockPos pos, HopperBlockEntity blockEntity) {
         return getInventoryAt(world, pos.offset(blockEntity.facing));
     }
 
-    @Nullable
-    private static Inventory getInputInventory(World world, Hopper hopper, BlockPos pos, BlockState state) {
+    private static @Nullable Inventory getInputInventory(World world, Hopper hopper, BlockPos pos, BlockState state) {
         return getInventoryAt(world, pos, state, hopper.getHopperX(), hopper.getHopperY() + 1.0, hopper.getHopperZ());
     }
 
@@ -352,13 +350,11 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
         return world.getEntitiesByClass(ItemEntity.class, box, EntityPredicates.VALID_ENTITY);
     }
 
-    @Nullable
-    public static Inventory getInventoryAt(World world, BlockPos pos) {
+    public static @Nullable Inventory getInventoryAt(World world, BlockPos pos) {
         return getInventoryAt(world, pos, world.getBlockState(pos), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
-    @Nullable
-    private static Inventory getInventoryAt(World world, BlockPos pos, BlockState state, double x, double y, double z) {
+    private static @Nullable Inventory getInventoryAt(World world, BlockPos pos, BlockState state, double x, double y, double z) {
         Inventory inventory = getBlockInventoryAt(world, pos, state);
         if (inventory == null) {
             inventory = getEntityInventoryAt(world, x, y, z);
@@ -367,8 +363,7 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
         return inventory;
     }
 
-    @Nullable
-    private static Inventory getBlockInventoryAt(World world, BlockPos pos, BlockState state) {
+    private static @Nullable Inventory getBlockInventoryAt(World world, BlockPos pos, BlockState state) {
         Block block = state.getBlock();
         if (block instanceof InventoryProvider) {
             return ((InventoryProvider)block).getInventory(state, world, pos);
@@ -385,8 +380,7 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
         }
     }
 
-    @Nullable
-    private static Inventory getEntityInventoryAt(World world, double x, double y, double z) {
+    private static @Nullable Inventory getEntityInventoryAt(World world, double x, double y, double z) {
         List<Entity> list = world.getOtherEntities(
             (Entity)null, new Box(x - 0.5, y - 0.5, z - 0.5, x + 0.5, y + 0.5, z + 0.5), EntityPredicates.VALID_INVENTORIES
         );

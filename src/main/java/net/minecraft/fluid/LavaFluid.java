@@ -1,7 +1,6 @@
 package net.minecraft.fluid;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -24,12 +23,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public abstract class LavaFluid extends FlowableFluid {
     public static final float MIN_HEIGHT_TO_REPLACE = 0.44444445F;
@@ -80,38 +80,36 @@ public abstract class LavaFluid extends FlowableFluid {
 
     @Override
     public void onRandomTick(ServerWorld world, BlockPos pos, FluidState state, Random random) {
-        if (world.getGameRules().getBoolean(GameRules.DO_FIRE_TICK)) {
-            if (world.getGameRules().getBoolean(GameRules.ALLOW_FIRE_TICKS_AWAY_FROM_PLAYER) || world.shouldTickBlockAt(pos)) {
-                int i = random.nextInt(3);
-                if (i > 0) {
-                    BlockPos blockPos = pos;
+        if (world.canFireSpread(pos)) {
+            int i = random.nextInt(3);
+            if (i > 0) {
+                BlockPos blockPos = pos;
 
-                    for (int j = 0; j < i; j++) {
-                        blockPos = blockPos.add(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
-                        if (!world.isPosLoaded(blockPos)) {
-                            return;
-                        }
-
-                        BlockState blockState = world.getBlockState(blockPos);
-                        if (blockState.isAir()) {
-                            if (this.canLightFire(world, blockPos)) {
-                                world.setBlockState(blockPos, AbstractFireBlock.getState(world, blockPos));
-                                return;
-                            }
-                        } else if (blockState.blocksMovement()) {
-                            return;
-                        }
+                for (int j = 0; j < i; j++) {
+                    blockPos = blockPos.add(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
+                    if (!world.isPosLoaded(blockPos)) {
+                        return;
                     }
-                } else {
-                    for (int k = 0; k < 3; k++) {
-                        BlockPos blockPos2 = pos.add(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
-                        if (!world.isPosLoaded(blockPos2)) {
+
+                    BlockState blockState = world.getBlockState(blockPos);
+                    if (blockState.isAir()) {
+                        if (this.canLightFire(world, blockPos)) {
+                            world.setBlockState(blockPos, AbstractFireBlock.getState(world, blockPos));
                             return;
                         }
+                    } else if (blockState.blocksMovement()) {
+                        return;
+                    }
+                }
+            } else {
+                for (int k = 0; k < 3; k++) {
+                    BlockPos blockPos2 = pos.add(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
+                    if (!world.isPosLoaded(blockPos2)) {
+                        return;
+                    }
 
-                        if (world.isAir(blockPos2.up()) && this.hasBurnableBlock(world, blockPos2)) {
-                            world.setBlockState(blockPos2.up(), AbstractFireBlock.getState(world, blockPos2));
-                        }
+                    if (world.isAir(blockPos2.up()) && this.hasBurnableBlock(world, blockPos2)) {
+                        world.setBlockState(blockPos2.up(), AbstractFireBlock.getState(world, blockPos2));
                     }
                 }
             }
@@ -139,9 +137,8 @@ public abstract class LavaFluid extends FlowableFluid {
         return world.isInHeightLimit(pos.getY()) && !world.isChunkLoaded(pos) ? false : world.getBlockState(pos).isBurnable();
     }
 
-    @Nullable
     @Override
-    public ParticleEffect getParticle() {
+    public @Nullable ParticleEffect getParticle() {
         return ParticleTypes.DRIPPING_LAVA;
     }
 
@@ -201,7 +198,7 @@ public abstract class LavaFluid extends FlowableFluid {
 
     @Override
     protected boolean isInfinite(ServerWorld world) {
-        return world.getGameRules().getBoolean(GameRules.LAVA_SOURCE_CONVERSION);
+        return world.getGameRules().getValue(GameRules.LAVA_SOURCE_CONVERSION);
     }
 
     @Override

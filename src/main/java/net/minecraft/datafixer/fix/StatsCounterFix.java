@@ -14,11 +14,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.datafixer.schema.Schema1451v6;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 public class StatsCounterFix extends DataFix {
     private static final Set<String> SKIPPED_STATS = Set.of(
@@ -189,8 +189,7 @@ public class StatsCounterFix extends DataFix {
         super(schema, bl);
     }
 
-    @Nullable
-    private static StatsCounterFix.Stat rename(String old) {
+    private static StatsCounterFix.@Nullable Stat rename(String old) {
         if (REMOVED_STATS.contains(old)) {
             return null;
         } else {
@@ -283,8 +282,7 @@ public class StatsCounterFix extends DataFix {
         );
     }
 
-    @Nullable
-    private static String getItem(String id) {
+    private static @Nullable String getItem(String id) {
         return ItemInstanceTheFlatteningFix.getItem(id, 0);
     }
 

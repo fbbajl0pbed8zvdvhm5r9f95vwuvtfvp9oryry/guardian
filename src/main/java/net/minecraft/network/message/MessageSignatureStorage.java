@@ -1,11 +1,11 @@
 package net.minecraft.network.message;
 
+import com.google.common.annotations.VisibleForTesting;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
-import org.jetbrains.annotations.VisibleForTesting;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Collects message signatures on the server to make a message chain.
@@ -13,7 +13,7 @@ import org.jetbrains.annotations.VisibleForTesting;
 public class MessageSignatureStorage {
     public static final int MISSING = -1;
     private static final int MAX_ENTRIES = 128;
-    private final MessageSignatureData[] signatures;
+    private final @Nullable MessageSignatureData[] signatures;
 
     public MessageSignatureStorage(int maxEntries) {
         this.signatures = new MessageSignatureData[maxEntries];
@@ -33,8 +33,7 @@ public class MessageSignatureStorage {
         return -1;
     }
 
-    @Nullable
-    public MessageSignatureData get(int index) {
+    public @Nullable MessageSignatureData get(int index) {
         return this.signatures[index];
     }
 

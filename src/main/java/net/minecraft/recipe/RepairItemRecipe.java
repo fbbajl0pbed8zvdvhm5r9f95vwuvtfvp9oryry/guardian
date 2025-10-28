@@ -1,7 +1,6 @@
 package net.minecraft.recipe;
 
 import com.mojang.datafixers.util.Pair;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -12,14 +11,14 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.EnchantmentTags;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class RepairItemRecipe extends SpecialCraftingRecipe {
     public RepairItemRecipe(CraftingRecipeCategory craftingRecipeCategory) {
         super(craftingRecipeCategory);
     }
 
-    @Nullable
-    private static Pair<ItemStack, ItemStack> findPair(CraftingRecipeInput craftingRecipeInput) {
+    private static @Nullable Pair<ItemStack, ItemStack> findPair(CraftingRecipeInput craftingRecipeInput) {
         if (craftingRecipeInput.getStackCount() != 2) {
             return null;
         }

@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.WindowEventHandler;
@@ -24,6 +23,7 @@ import net.minecraft.resource.ResourcePack;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.Callbacks;
 import org.lwjgl.glfw.GLFW;
@@ -474,8 +474,7 @@ public final class Window implements AutoCloseable {
         return this.scaleFactor;
     }
 
-    @Nullable
-    public Monitor getMonitor() {
+    public @Nullable Monitor getMonitor() {
         return this.monitorTracker.getMonitor(this);
     }
 

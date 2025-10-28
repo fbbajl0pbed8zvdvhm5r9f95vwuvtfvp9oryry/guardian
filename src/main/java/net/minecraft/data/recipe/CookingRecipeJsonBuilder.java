@@ -3,7 +3,6 @@ package net.minecraft.data.recipe;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.AdvancementRequirements;
@@ -25,6 +24,7 @@ import net.minecraft.recipe.SmokingRecipe;
 import net.minecraft.recipe.book.CookingRecipeCategory;
 import net.minecraft.recipe.book.RecipeCategory;
 import net.minecraft.registry.RegistryKey;
+import org.jspecify.annotations.Nullable;
 
 public class CookingRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     private final RecipeCategory category;
@@ -34,8 +34,7 @@ public class CookingRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     private final float experience;
     private final int cookingTime;
     private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
-    @Nullable
-    private String group;
+    private @Nullable String group;
     private final AbstractCookingRecipe.RecipeFactory<?> recipeFactory;
 
     private CookingRecipeJsonBuilder(

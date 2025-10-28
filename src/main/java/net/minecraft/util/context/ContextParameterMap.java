@@ -5,8 +5,8 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
-import javax.annotation.Nullable;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 public class ContextParameterMap {
     private final Map<ContextParameter<?>, Object> map;
@@ -28,14 +28,12 @@ public class ContextParameterMap {
         }
     }
 
-    @Nullable
-    public <T> T getNullable(ContextParameter<T> parameter) {
+    public <T> @Nullable T getNullable(ContextParameter<T> parameter) {
         return (T)this.map.get(parameter);
     }
 
-    @Nullable
     @Contract("_,!null->!null; _,_->_")
-    public <T> T getOrDefault(ContextParameter<T> parameter, @Nullable T defaultValue) {
+    public <T> @Nullable T getOrDefault(ContextParameter<T> parameter, @Nullable T defaultValue) {
         return (T)this.map.getOrDefault(parameter, defaultValue);
     }
 
@@ -66,8 +64,7 @@ public class ContextParameterMap {
             }
         }
 
-        @Nullable
-        public <T> T getNullable(ContextParameter<T> parameter) {
+        public <T> @Nullable T getNullable(ContextParameter<T> parameter) {
             return (T)this.map.get(parameter);
         }
 

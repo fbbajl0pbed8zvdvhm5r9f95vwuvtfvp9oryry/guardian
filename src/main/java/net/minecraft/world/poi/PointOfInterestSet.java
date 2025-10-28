@@ -16,13 +16,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.debug.data.PoiDebugData;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PointOfInterestSet {
@@ -55,8 +55,7 @@ public class PointOfInterestSet {
             .filter(occupationStatus.getPredicate());
     }
 
-    @Nullable
-    public PointOfInterest add(BlockPos pos, RegistryEntry<PointOfInterestType> type) {
+    public @Nullable PointOfInterest add(BlockPos pos, RegistryEntry<PointOfInterestType> type) {
         PointOfInterest pointOfInterest = new PointOfInterest(pos, type, this.updateListener);
         if (this.add(pointOfInterest)) {
             LOGGER.debug("Added POI of type {} @ {}", type.getIdAsString(), pos);

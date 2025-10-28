@@ -3,11 +3,11 @@ package net.minecraft.util.crash;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.HeightLimitView;
+import org.jspecify.annotations.Nullable;
 
 public class CrashReportSection {
     private final String title;

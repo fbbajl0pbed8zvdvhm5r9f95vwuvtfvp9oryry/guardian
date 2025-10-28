@@ -1,8 +1,8 @@
 package net.minecraft.entity.conversion;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.scoreboard.Team;
+import org.jspecify.annotations.Nullable;
 
 public record EntityConversionContext(EntityConversionType type, boolean keepEquipment, boolean preserveCanPickUpLoot, @Nullable Team team) {
     public static EntityConversionContext create(MobEntity entity, boolean keepEquipment, boolean preserveCanPickUpLoot) {

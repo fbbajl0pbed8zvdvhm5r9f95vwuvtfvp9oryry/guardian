@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractSkullBlock;
@@ -37,6 +36,7 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>>
@@ -144,8 +144,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
     /**
      * Gets the render layer appropriate for rendering the passed entity. Returns null if the entity should not be rendered.
      */
-    @Nullable
-    protected RenderLayer getRenderLayer(S state, boolean showBody, boolean translucent, boolean showOutline) {
+    protected @Nullable RenderLayer getRenderLayer(S state, boolean showBody, boolean translucent, boolean showOutline) {
         Identifier identifier = this.getTexture(state);
         if (translucent) {
             return RenderLayers.itemEntityTranslucentCull(identifier);

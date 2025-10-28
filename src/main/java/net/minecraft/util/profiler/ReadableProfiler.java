@@ -1,14 +1,13 @@
 package net.minecraft.util.profiler;
 
 import java.util.Set;
-import javax.annotation.Nullable;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 public interface ReadableProfiler extends Profiler {
     ProfileResult getResult();
 
-    @Nullable
-    ProfilerSystem.LocatedInfo getInfo(String name);
+    ProfilerSystem.@Nullable LocatedInfo getInfo(String name);
 
     /**
      * {@return a set of pairs of profiler location and sample kind}

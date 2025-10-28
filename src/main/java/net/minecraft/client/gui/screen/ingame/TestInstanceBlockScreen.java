@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.ingame;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -25,6 +24,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TestInstanceBlockScreen extends Screen {
@@ -35,24 +35,15 @@ public class TestInstanceBlockScreen extends Screen {
     private static final int field_56052 = 8;
     private static final int field_56053 = 316;
     private final TestInstanceBlockEntity testInstanceBlockEntity;
-    @Nullable
-    private TextFieldWidget testIdTextField;
-    @Nullable
-    private TextFieldWidget sizeXField;
-    @Nullable
-    private TextFieldWidget sizeYField;
-    @Nullable
-    private TextFieldWidget sizeZField;
-    @Nullable
-    private ScrollableTextWidget statusWidget;
-    @Nullable
-    private ButtonWidget saveButton;
-    @Nullable
-    private ButtonWidget exportButton;
-    @Nullable
-    private CyclingButtonWidget<Boolean> entitiesButton;
-    @Nullable
-    private CyclingButtonWidget<BlockRotation> rotationButton;
+    private @Nullable TextFieldWidget testIdTextField;
+    private @Nullable TextFieldWidget sizeXField;
+    private @Nullable TextFieldWidget sizeYField;
+    private @Nullable TextFieldWidget sizeZField;
+    private @Nullable ScrollableTextWidget statusWidget;
+    private @Nullable ButtonWidget saveButton;
+    private @Nullable ButtonWidget exportButton;
+    private @Nullable CyclingButtonWidget<Boolean> entitiesButton;
+    private @Nullable CyclingButtonWidget<BlockRotation> rotationButton;
 
     public TestInstanceBlockScreen(TestInstanceBlockEntity testInstanceBlockEntity) {
         super(testInstanceBlockEntity.getCachedState().getBlock().getName());

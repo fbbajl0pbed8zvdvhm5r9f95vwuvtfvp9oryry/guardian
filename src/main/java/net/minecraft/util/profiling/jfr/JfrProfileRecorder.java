@@ -15,7 +15,6 @@ import java.util.NoSuchElementException;
 import java.util.Spliterators;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordingFile;
 import net.minecraft.util.profiling.jfr.sample.ChunkGenerationSample;
@@ -29,6 +28,7 @@ import net.minecraft.util.profiling.jfr.sample.PacketSample;
 import net.minecraft.util.profiling.jfr.sample.ServerTickTimeSample;
 import net.minecraft.util.profiling.jfr.sample.StructureGenerationSample;
 import net.minecraft.util.profiling.jfr.sample.ThreadAllocationStatisticsSample;
+import org.jspecify.annotations.Nullable;
 
 public class JfrProfileRecorder {
     private Instant startTime = Instant.EPOCH;
@@ -48,8 +48,7 @@ public class JfrProfileRecorder {
     private final List<ThreadAllocationStatisticsSample> threadAllocationStatisticsSamples = new ArrayList<>();
     private final List<ClientFpsSample> clientFpsSamples = new ArrayList<>();
     private final List<ServerTickTimeSample> serverTickTimeSamples = new ArrayList<>();
-    @Nullable
-    private Duration worldGenDuration = null;
+    private @Nullable Duration worldGenDuration = null;
 
     private JfrProfileRecorder(Stream<RecordedEvent> events) {
         this.handleEvents(events);

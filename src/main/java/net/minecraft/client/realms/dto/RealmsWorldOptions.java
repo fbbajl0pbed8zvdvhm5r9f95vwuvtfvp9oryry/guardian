@@ -1,7 +1,6 @@
 package net.minecraft.client.realms.dto;
 
 import com.google.gson.annotations.SerializedName;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.CheckedGson;
@@ -12,6 +11,7 @@ import net.minecraft.util.StringHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.level.LevelInfo;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldOptions extends ValueObject implements RealmsSerializable {
@@ -31,9 +31,8 @@ public class RealmsWorldOptions extends ValueObject implements RealmsSerializabl
     public RealmsServer.Compatibility compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
     @SerializedName("worldTemplateId")
     public long templateId = -1L;
-    @Nullable
     @SerializedName("worldTemplateImage")
-    public String templateImage = null;
+    public @Nullable String templateImage = null;
     @DontSerialize
     public boolean empty;
 

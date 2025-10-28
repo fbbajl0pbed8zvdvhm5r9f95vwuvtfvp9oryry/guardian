@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -18,6 +17,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PopupScreen extends Screen {
@@ -29,12 +29,10 @@ public class PopupScreen extends Screen {
     private static final int IMAGE_HEIGHT = 64;
     private static final int DEFAULT_WIDTH = 250;
     private final Screen backgroundScreen;
-    @Nullable
-    private final Identifier image;
+    private final @Nullable Identifier image;
     private final Text message;
     private final List<PopupScreen.Button> buttons;
-    @Nullable
-    private final Runnable onClosed;
+    private final @Nullable Runnable onClosed;
     private final int innerWidth;
     private final DirectionalLayoutWidget layout = DirectionalLayoutWidget.vertical();
 
@@ -131,11 +129,9 @@ public class PopupScreen extends Screen {
         private final Text title;
         private Text message = ScreenTexts.EMPTY;
         private int width = 250;
-        @Nullable
-        private Identifier image;
+        private @Nullable Identifier image;
         private final List<PopupScreen.Button> buttons = new ArrayList<>();
-        @Nullable
-        private Runnable onClosed = null;
+        private @Nullable Runnable onClosed = null;
 
         public Builder(Screen backgroundScreen, Text title) {
             this.backgroundScreen = backgroundScreen;

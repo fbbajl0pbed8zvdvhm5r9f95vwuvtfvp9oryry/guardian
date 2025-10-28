@@ -9,7 +9,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.registry.Registries;
@@ -17,6 +16,7 @@ import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.Pool;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SpawnSettings {
@@ -56,8 +56,7 @@ public class SpawnSettings {
         return this.spawners.getOrDefault(spawnGroup, EMPTY_ENTRY_POOL);
     }
 
-    @Nullable
-    public SpawnSettings.SpawnDensity getSpawnDensity(EntityType<?> entityType) {
+    public SpawnSettings.@Nullable SpawnDensity getSpawnDensity(EntityType<?> entityType) {
         return this.spawnCosts.get(entityType);
     }
 

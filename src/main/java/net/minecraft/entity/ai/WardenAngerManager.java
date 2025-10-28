@@ -17,7 +17,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.Angriness;
@@ -27,6 +26,7 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public class WardenAngerManager {
     @VisibleForTesting
@@ -163,8 +163,7 @@ public class WardenAngerManager {
         this.updatePrimeAnger();
     }
 
-    @Nullable
-    private Entity getPrimeSuspectInternal() {
+    private @Nullable Entity getPrimeSuspectInternal() {
         return this.suspects.stream().filter(this.suspectPredicate).findFirst().orElse(null);
     }
 

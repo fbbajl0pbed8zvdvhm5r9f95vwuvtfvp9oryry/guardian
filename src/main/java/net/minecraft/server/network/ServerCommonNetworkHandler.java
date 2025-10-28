@@ -3,7 +3,6 @@ package net.minecraft.server.network;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import io.netty.channel.ChannelFutureListener;
-import javax.annotation.Nullable;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.NetworkThreadUtils;
@@ -28,6 +27,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.profiler.Profilers;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class ServerCommonNetworkHandler implements ServerCommonPacketListener {

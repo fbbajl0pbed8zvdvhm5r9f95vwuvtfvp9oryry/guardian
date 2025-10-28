@@ -21,7 +21,6 @@ import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -63,7 +62,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
@@ -71,6 +69,8 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -183,8 +183,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
     public static final int field_31025 = 512;
     protected final StateManager<Block, BlockState> stateManager;
     private BlockState defaultState;
-    @Nullable
-    private Item cachedItem;
+    private @Nullable Item cachedItem;
     private static final int FACE_CULL_MAP_SIZE = 256;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.VoxelShapePair>> FACE_CULL_MAP = ThreadLocal.withInitial(() -> {
         Object2ByteLinkedOpenHashMap<Block.VoxelShapePair> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.VoxelShapePair>(256, 0.25F) {
@@ -546,7 +545,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
     }
 
     private static void dropStack(World world, Supplier<ItemEntity> itemEntitySupplier, ItemStack stack) {
-        if (world instanceof ServerWorld serverWorld && !stack.isEmpty() && serverWorld.getGameRules().getBoolean(GameRules.DO_TILE_DROPS)) {
+        if (world instanceof ServerWorld serverWorld && !stack.isEmpty() && serverWorld.getGameRules().getValue(GameRules.DO_TILE_DROPS)) {
             ItemEntity itemEntity = itemEntitySupplier.get();
             itemEntity.setToDefaultPickupDelay();
             world.spawnEntity(itemEntity);
@@ -564,7 +563,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
      * @see #dropExperienceWhenMined
      */
     protected void dropExperience(ServerWorld world, BlockPos pos, int size) {
-        if (world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS)) {
+        if (world.getGameRules().getValue(GameRules.DO_TILE_DROPS)) {
             ExperienceOrbEntity.spawn(world, Vec3d.ofCenter(pos), size);
         }
     }
@@ -593,8 +592,7 @@ public class Block extends AbstractBlock implements ItemConvertible {
     public void onSteppedOn(World world, BlockPos pos, BlockState state, Entity entity) {
     }
 
-    @Nullable
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         return this.getDefaultState();
     }
 

@@ -4,7 +4,6 @@ import com.google.common.collect.Iterables;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
@@ -17,12 +16,12 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.border.WorldBorder;
+import org.jspecify.annotations.Nullable;
 
 public interface CollisionView extends BlockView {
     WorldBorder getWorldBorder();
 
-    @Nullable
-    BlockView getChunkAsView(int chunkX, int chunkZ);
+    @Nullable BlockView getChunkAsView(int chunkX, int chunkZ);
 
     /**
      * {@return {@code true} if {@code shape} does not intersect
@@ -110,8 +109,7 @@ public interface CollisionView extends BlockView {
         return () -> new BlockCollisionSpliterator<>(this, shapeContext, box, false, (pos, shape) -> shape);
     }
 
-    @Nullable
-    private VoxelShape getWorldBorderCollisions(Entity entity, Box box) {
+    private @Nullable VoxelShape getWorldBorderCollisions(Entity entity, Box box) {
         WorldBorder worldBorder = this.getWorldBorder();
         return worldBorder.canCollide(entity, box) ? worldBorder.asVoxelShape() : null;
     }

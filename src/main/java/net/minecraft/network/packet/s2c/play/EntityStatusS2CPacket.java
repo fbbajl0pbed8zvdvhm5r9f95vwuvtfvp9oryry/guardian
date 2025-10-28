@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.s2c.play;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -9,6 +8,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class EntityStatusS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, EntityStatusS2CPacket> CODEC = Packet.createCodec(EntityStatusS2CPacket::write, EntityStatusS2CPacket::new);
@@ -39,8 +39,7 @@ public class EntityStatusS2CPacket implements Packet<ClientPlayPacketListener> {
         clientPlayPacketListener.onEntityStatus(this);
     }
 
-    @Nullable
-    public Entity getEntity(World world) {
+    public @Nullable Entity getEntity(World world) {
         return world.getEntityById(this.entityId);
     }
 

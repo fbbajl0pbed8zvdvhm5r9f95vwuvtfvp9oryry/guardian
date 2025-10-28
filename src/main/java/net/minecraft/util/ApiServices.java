@@ -6,9 +6,9 @@ import com.mojang.authlib.yggdrasil.ServicesKeySet;
 import com.mojang.authlib.yggdrasil.ServicesKeyType;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
-import javax.annotation.Nullable;
 import net.minecraft.network.encryption.SignatureVerifier;
 import net.minecraft.server.GameProfileResolver;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A record holding session services used by the server.
@@ -39,8 +39,7 @@ public record ApiServices(
         return new ApiServices(minecraftSessionService, authenticationService.getServicesKeySet(), gameProfileRepository, nameToIdCache, gameProfileResolver);
     }
 
-    @Nullable
-    public SignatureVerifier serviceSignatureVerifier() {
+    public @Nullable SignatureVerifier serviceSignatureVerifier() {
         return SignatureVerifier.create(this.servicesKeySet, ServicesKeyType.PROFILE_KEY);
     }
 

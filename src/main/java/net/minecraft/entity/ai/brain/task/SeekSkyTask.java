@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.brain.task;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
@@ -10,6 +9,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 public class SeekSkyTask {
     public static SingleTickTask<LivingEntity> create(float speed) {
@@ -26,8 +26,7 @@ public class SeekSkyTask {
         );
     }
 
-    @Nullable
-    private static Vec3d findNearbySky(ServerWorld world, LivingEntity entity) {
+    private static @Nullable Vec3d findNearbySky(ServerWorld world, LivingEntity entity) {
         Random random = entity.getRandom();
         BlockPos blockPos = entity.getBlockPos();
 

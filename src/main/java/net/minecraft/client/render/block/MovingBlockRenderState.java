@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -15,14 +14,14 @@ import net.minecraft.world.EmptyBlockRenderView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.ColorResolver;
 import net.minecraft.world.chunk.light.LightingProvider;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MovingBlockRenderState implements BlockRenderView {
     public BlockPos fallingBlockPos = BlockPos.ORIGIN;
     public BlockPos entityBlockPos = BlockPos.ORIGIN;
     public BlockState blockState = Blocks.AIR.getDefaultState();
-    @Nullable
-    public RegistryEntry<Biome> biome;
+    public @Nullable RegistryEntry<Biome> biome;
     public BlockRenderView world = EmptyBlockRenderView.INSTANCE;
 
     @Override
@@ -40,9 +39,8 @@ public class MovingBlockRenderState implements BlockRenderView {
         return this.biome == null ? -1 : colorResolver.getColor(this.biome.value(), pos.getX(), pos.getZ());
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         return null;
     }
 

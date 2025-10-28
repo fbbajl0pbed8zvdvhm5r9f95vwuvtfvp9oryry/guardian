@@ -1,7 +1,6 @@
 package net.minecraft.entity;
 
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.registry.tag.BlockTags;
@@ -13,6 +12,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.CollisionView;
+import org.jspecify.annotations.Nullable;
 
 public class Dismounting {
     public static int[][] getDismountOffsets(Direction movementDirection) {
@@ -73,8 +73,7 @@ public class Dismounting {
         return Double.POSITIVE_INFINITY;
     }
 
-    @Nullable
-    public static Vec3d findRespawnPos(EntityType<?> entityType, CollisionView world, BlockPos pos, boolean ignoreInvalidPos) {
+    public static @Nullable Vec3d findRespawnPos(EntityType<?> entityType, CollisionView world, BlockPos pos, boolean ignoreInvalidPos) {
         if (ignoreInvalidPos && entityType.isInvalidSpawn(world.getBlockState(pos))) {
             return null;
         }

@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.Alignment;
@@ -12,6 +11,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A screen that is used for indicating that a task is running or has finished
@@ -25,16 +25,14 @@ public class TaskScreen extends Screen {
     private static final int TITLE_TEXT_Y = 80;
     private static final int DESCRIPTION_TEXT_Y = 120;
     private static final int DESCRIPTION_TEXT_WIDTH = 360;
-    @Nullable
-    private final Text descriptionText;
+    private final @Nullable Text descriptionText;
     private final Text closeButtonText;
     /**
      * The callback executed when the button or the Esc key is pressed. This can
      * have a side effect, such as cancelling a task in progress.
      */
     private final Runnable closeCallback;
-    @Nullable
-    private MultilineText description;
+    private @Nullable MultilineText description;
     /**
      * The button to close the screen (potentially with a side effect, such as cancelling a task).
      */

@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentsAccess;
@@ -15,6 +14,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class EnchantingTableBlockEntity extends BlockEntity implements Nameable {
     private static final Text CONTAINER_NAME_TEXT = Text.translatable("container.enchant");
@@ -29,8 +29,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     public float lastBookRotation;
     public float targetBookRotation;
     private static final Random RANDOM = Random.create();
-    @Nullable
-    private Text customName;
+    private @Nullable Text customName;
 
     public EnchantingTableBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.ENCHANTING_TABLE, pos, state);
@@ -115,9 +114,8 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
         this.customName = customName;
     }
 
-    @Nullable
     @Override
-    public Text getCustomName() {
+    public @Nullable Text getCustomName() {
         return this.customName;
     }
 

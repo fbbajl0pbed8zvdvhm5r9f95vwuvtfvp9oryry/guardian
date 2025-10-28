@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.brain.Brain;
@@ -16,6 +15,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ZombieNautilusEntity extends AbstractNautilusEntity {
     public ZombieNautilusEntity(EntityType<? extends ZombieNautilusEntity> entityType, World world) {
@@ -26,8 +26,7 @@ public class ZombieNautilusEntity extends AbstractNautilusEntity {
         return AbstractNautilusEntity.createNautilusAttributes().add(EntityAttributes.MOVEMENT_SPEED, 1.1F);
     }
 
-    @Nullable
-    public ZombieNautilusEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable ZombieNautilusEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         return null;
     }
 

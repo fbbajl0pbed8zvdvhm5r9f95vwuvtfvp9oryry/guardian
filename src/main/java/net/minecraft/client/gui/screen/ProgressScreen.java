@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -8,13 +7,12 @@ import net.minecraft.client.util.NarratorManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.ProgressListener;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ProgressScreen extends Screen implements ProgressListener {
-    @Nullable
-    private Text title;
-    @Nullable
-    private Text task;
+    private @Nullable Text title;
+    private @Nullable Text task;
     private int progress;
     private boolean done;
     private final boolean closeAfterFinished;

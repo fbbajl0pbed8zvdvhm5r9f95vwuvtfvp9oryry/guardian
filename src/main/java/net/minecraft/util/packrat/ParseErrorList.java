@@ -3,6 +3,7 @@ package net.minecraft.util.packrat;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public interface ParseErrorList<S> {
     void add(int cursor, Suggestable<S> suggestions, Object reason);
@@ -14,7 +15,7 @@ public interface ParseErrorList<S> {
     void setCursor(int cursor);
 
     class Impl<S> implements ParseErrorList<S> {
-        private ParseErrorList.Impl.Entry<S>[] errors = new ParseErrorList.Impl.Entry[16];
+        private ParseErrorList.Impl.@Nullable Entry<S>[] errors = new ParseErrorList.Impl.Entry[16];
         private int topIndex;
         private int cursor = -1;
 

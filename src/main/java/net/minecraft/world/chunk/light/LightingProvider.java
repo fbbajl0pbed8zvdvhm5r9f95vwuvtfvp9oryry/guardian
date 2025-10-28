@@ -1,6 +1,5 @@
 package net.minecraft.world.chunk.light;
 
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -8,15 +7,14 @@ import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.ChunkProvider;
+import org.jspecify.annotations.Nullable;
 
 public class LightingProvider implements LightingView {
     public static final int field_31714 = 1;
     public static final LightingProvider DEFAULT = new LightingProvider();
     protected final HeightLimitView world;
-    @Nullable
-    private final ChunkLightProvider<?, ?> blockLightProvider;
-    @Nullable
-    private final ChunkLightProvider<?, ?> skyLightProvider;
+    private final @Nullable ChunkLightProvider<?, ?> blockLightProvider;
+    private final @Nullable ChunkLightProvider<?, ?> skyLightProvider;
 
     public LightingProvider(ChunkProvider chunkProvider, boolean hasBlockLight, boolean hasSkyLight) {
         this.world = chunkProvider.getWorld();

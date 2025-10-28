@@ -1,8 +1,8 @@
 package net.minecraft.test;
 
-import javax.annotation.Nullable;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public class PositionedException extends GameTestException {
     private final BlockPos pos;
@@ -33,13 +33,11 @@ public class PositionedException extends GameTestException {
         return this.message;
     }
 
-    @Nullable
-    public BlockPos getRelativePos() {
+    public @Nullable BlockPos getRelativePos() {
         return this.relativePos;
     }
 
-    @Nullable
-    public BlockPos getPos() {
+    public @Nullable BlockPos getPos() {
         return this.pos;
     }
 }

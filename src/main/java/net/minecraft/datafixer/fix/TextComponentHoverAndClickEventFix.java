@@ -14,10 +14,10 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.FixUtil;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class TextComponentHoverAndClickEventFix extends DataFix {
     public TextComponentHoverAndClickEventFix(Schema outputSchema) {
@@ -98,8 +98,7 @@ public class TextComponentHoverAndClickEventFix extends DataFix {
         };
     }
 
-    @Nullable
-    private static <T> Dynamic<T> method_66130(Dynamic<T> dynamic) {
+    private static <T> @Nullable Dynamic<T> method_66130(Dynamic<T> dynamic) {
         String string = dynamic.get("action").asString("");
         String string2 = dynamic.get("value").asString("");
 
@@ -120,8 +119,7 @@ public class TextComponentHoverAndClickEventFix extends DataFix {
         };
     }
 
-    @Nullable
-    private static Integer method_66131(Dynamic<?> dynamic) {
+    private static @Nullable Integer method_66131(Dynamic<?> dynamic) {
         Optional<Number> optional = dynamic.asNumber().result();
         if (optional.isPresent()) {
             return optional.get().intValue();

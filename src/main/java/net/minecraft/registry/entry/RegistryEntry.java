@@ -6,10 +6,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An object holding a value that can be registered in a registry. In most cases, the
@@ -213,13 +213,10 @@ public interface RegistryEntry<T> {
      */
     class Reference<T> implements RegistryEntry<T> {
         private final RegistryEntryOwner<T> owner;
-        @Nullable
-        private Set<TagKey<T>> tags;
+        private @Nullable Set<TagKey<T>> tags;
         private final RegistryEntry.Reference.Type referenceType;
-        @Nullable
-        private RegistryKey<T> registryKey;
-        @Nullable
-        private T value;
+        private @Nullable RegistryKey<T> registryKey;
+        private @Nullable T value;
 
         protected Reference(RegistryEntry.Reference.Type referenceType, RegistryEntryOwner<T> owner, @Nullable RegistryKey<T> registryKey, @Nullable T value) {
             this.owner = owner;

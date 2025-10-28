@@ -26,7 +26,7 @@ public class UndeadHorseEntityRenderer
                 this,
                 ctx.getEquipmentRenderer(),
                 EquipmentModel.LayerType.HORSE_BODY,
-                livingHorseEntityRenderState -> livingHorseEntityRenderState.field_63605,
+                state -> state.armorStack,
                 new HorseEntityModel(ctx.getPart(EntityModelLayers.UNDEAD_HORSE_ARMOR)),
                 new HorseEntityModel(ctx.getPart(EntityModelLayers.UNDEAD_HORSE_BABY_ARMOR))
             )
@@ -36,7 +36,7 @@ public class UndeadHorseEntityRenderer
                 this,
                 ctx.getEquipmentRenderer(),
                 type.saddleLayerType,
-                livingHorseEntityRenderState -> livingHorseEntityRenderState.saddleStack,
+                state -> state.saddleStack,
                 new HorseSaddleEntityModel(ctx.getPart(type.saddleModelLayer)),
                 new HorseSaddleEntityModel(ctx.getPart(type.babySaddleModelLayer))
             )

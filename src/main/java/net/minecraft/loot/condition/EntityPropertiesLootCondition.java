@@ -27,11 +27,11 @@ public record EntityPropertiesLootCondition(Optional<EntityPredicate> predicate,
 
     @Override
     public Set<ContextParameter<?>> getAllowedParameters() {
-        return Set.of(LootContextParameters.ORIGIN, this.entity.getParameter());
+        return Set.of(LootContextParameters.ORIGIN, this.entity.contextParam());
     }
 
     public boolean test(LootContext lootContext) {
-        Entity entity = lootContext.get(this.entity.getParameter());
+        Entity entity = lootContext.get(this.entity.contextParam());
         Vec3d vec3d = lootContext.get(LootContextParameters.ORIGIN);
         return this.predicate.isEmpty() || this.predicate.get().test(lootContext.getWorld(), vec3d, entity);
     }

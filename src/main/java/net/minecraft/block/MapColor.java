@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.base.Preconditions;
 import net.minecraft.util.math.ColorHelper;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents the surface color of a block when rendered from the {@link net.minecraft.client.render.MapRenderer}.
@@ -14,7 +15,7 @@ import net.minecraft.util.math.ColorHelper;
  * from {@link MapColor#getRenderColorByte} and is passed to {@link MapColor#getRenderColor}.
  */
 public class MapColor {
-    private static final MapColor[] COLORS = new MapColor[64];
+    private static final @Nullable MapColor[] COLORS = new MapColor[64];
     public static final MapColor CLEAR = new MapColor(0, 0);
     public static final MapColor PALE_GREEN = new MapColor(1, 8368696);
     public static final MapColor PALE_YELLOW = new MapColor(2, 16247203);

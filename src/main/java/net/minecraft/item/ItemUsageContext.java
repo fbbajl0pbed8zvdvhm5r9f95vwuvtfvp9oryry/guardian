@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -8,10 +7,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ItemUsageContext {
-    @Nullable
-    private final PlayerEntity player;
+    private final @Nullable PlayerEntity player;
     private final Hand hand;
     private final BlockHitResult hit;
     private final World world;
@@ -53,8 +52,7 @@ public class ItemUsageContext {
         return this.stack;
     }
 
-    @Nullable
-    public PlayerEntity getPlayer() {
+    public @Nullable PlayerEntity getPlayer() {
         return this.player;
     }
 

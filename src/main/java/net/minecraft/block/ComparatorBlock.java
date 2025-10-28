@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ComparatorBlockEntity;
 import net.minecraft.block.enums.ComparatorMode;
@@ -25,6 +24,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import net.minecraft.world.tick.TickPriority;
+import org.jspecify.annotations.Nullable;
 
 public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockEntityProvider {
     public static final MapCodec<ComparatorBlock> CODEC = createCodec(ComparatorBlock::new);
@@ -116,12 +116,11 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
         return i;
     }
 
-    @Nullable
-    private ItemFrameEntity getAttachedItemFrame(World world, Direction facing, BlockPos pos) {
+    private @Nullable ItemFrameEntity getAttachedItemFrame(World world, Direction facing, BlockPos pos) {
         List<ItemFrameEntity> list = world.getEntitiesByClass(
             ItemFrameEntity.class,
             new Box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1),
-            itemFrame -> itemFrame != null && itemFrame.getHorizontalFacing() == facing
+            itemFrame -> itemFrame.getHorizontalFacing() == facing
         );
         return list.size() == 1 ? list.get(0) : null;
     }

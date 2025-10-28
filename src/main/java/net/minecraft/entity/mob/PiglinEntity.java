@@ -3,7 +3,6 @@ package net.minecraft.entity.mob;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
@@ -53,11 +52,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, InventoryOwner {
     private static final TrackedData<Boolean> BABY = DataTracker.registerData(PiglinEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -192,9 +192,8 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
         return !world.getBlockState(pos.down()).isOf(Blocks.NETHER_WART_BLOCK);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Random random = world.getRandom();
         if (spawnReason != SpawnReason.STRUCTURE) {
             if (random.nextFloat() < 0.2F) {
@@ -318,9 +317,8 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
             : new ItemStack(this.random.nextInt(10) == 0 ? Items.GOLDEN_SPEAR : Items.GOLDEN_SWORD);
     }
 
-    @Nullable
     @Override
-    public TagKey<Item> getPreferredWeapons() {
+    public @Nullable TagKey<Item> getPreferredWeapons() {
         return this.isBaby() ? null : ItemTags.PIGLIN_PREFERRED_WEAPONS;
     }
 
@@ -396,7 +394,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
 
     @Override
     public boolean canGather(ServerWorld world, ItemStack stack) {
-        return world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && this.canPickUpLoot() && PiglinBrain.canGather(this, stack);
+        return world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING) && this.canPickUpLoot() && PiglinBrain.canGather(this, stack);
     }
 
     /**
@@ -451,9 +449,8 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
         return maxLevel != 1 && !list.isEmpty() ? this.getTopMostPassenger(list.getFirst(), maxLevel - 1) : entity;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return this.getEntityWorld().isClient() ? null : PiglinBrain.getCurrentActivitySound(this).orElse(null);
     }
 

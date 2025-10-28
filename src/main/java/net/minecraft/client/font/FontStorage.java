@@ -13,12 +13,12 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.text.Style;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FontStorage implements AutoCloseable {
@@ -29,9 +29,8 @@ public class FontStorage implements AutoCloseable {
             return BuiltinEmptyGlyph.MISSING;
         }
 
-        @Nullable
         @Override
-        public TextDrawable.DrawnGlyphRect create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+        public TextDrawable.@Nullable DrawnGlyphRect create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
             return null;
         }
     };
@@ -55,8 +54,7 @@ public class FontStorage implements AutoCloseable {
     BakedGlyph blankBakedGlyph = MISSING_GLYPH;
     private final Supplier<BakedGlyph> blankGlyphSupplier = () -> this.blankBakedGlyph;
     private final FontStorage.GlyphPair blankBakedGlyphPair = new FontStorage.GlyphPair(this.blankGlyphSupplier, this.blankGlyphSupplier);
-    @Nullable
-    private EffectGlyph whiteRectangleBakedGlyph;
+    private @Nullable EffectGlyph whiteRectangleBakedGlyph;
     private final GlyphProvider anyGlyphs = new FontStorage.Glyphs(false);
     private final GlyphProvider advanceValidatingGlyphs = new FontStorage.Glyphs(true);
 
@@ -201,8 +199,7 @@ public class FontStorage implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     class LazyBakedGlyph implements Supplier<BakedGlyph> {
         final Glyph glyph;
-        @Nullable
-        private BakedGlyph baked;
+        private @Nullable BakedGlyph baked;
 
         LazyBakedGlyph(final Glyph glyph) {
             this.glyph = glyph;

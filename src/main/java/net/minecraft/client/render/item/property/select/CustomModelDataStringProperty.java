@@ -3,7 +3,6 @@ package net.minecraft.client.render.item.property.select;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
@@ -13,6 +12,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record CustomModelDataStringProperty(int index) implements SelectProperty<String> {
@@ -25,8 +25,7 @@ public record CustomModelDataStringProperty(int index) implements SelectProperty
         VALUE_CODEC
     );
 
-    @Nullable
-    public String getValue(
+    public @Nullable String getValue(
         ItemStack itemStack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
     ) {
         CustomModelDataComponent customModelDataComponent = itemStack.get(DataComponentTypes.CUSTOM_MODEL_DATA);

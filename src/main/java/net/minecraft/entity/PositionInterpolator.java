@@ -2,22 +2,19 @@ package net.minecraft.entity;
 
 import java.util.Objects;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class PositionInterpolator {
     public static final int DEFAULT_INTERPOLATION_DURATION = 3;
     private final Entity entity;
     private int lerpDuration;
     private final PositionInterpolator.Data data = new PositionInterpolator.Data(0, Vec3d.ZERO, 0.0F, 0.0F);
-    @Nullable
-    private Vec3d lastPos;
-    @Nullable
-    private Vec2f lastRotation;
-    @Nullable
-    private final Consumer<PositionInterpolator> callback;
+    private @Nullable Vec3d lastPos;
+    private @Nullable Vec2f lastRotation;
+    private final @Nullable Consumer<PositionInterpolator> callback;
 
     public PositionInterpolator(Entity entity) {
         this(entity, 3, null);

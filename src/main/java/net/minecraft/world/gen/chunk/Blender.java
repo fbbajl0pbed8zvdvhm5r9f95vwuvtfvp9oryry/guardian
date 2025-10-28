@@ -6,7 +6,6 @@ import com.google.common.collect.ImmutableMap.Builder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.fluid.FluidState;
@@ -32,6 +31,7 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.minecraft.world.gen.noise.BuiltinNoiseParameters;
 import org.apache.commons.lang3.mutable.MutableDouble;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class Blender {
     private static final Blender NO_BLENDING = new Blender(new Long2ObjectOpenHashMap(), new Long2ObjectOpenHashMap()) {
@@ -238,7 +238,6 @@ public class Blender {
         };
     }
 
-    @Nullable
     private RegistryEntry<Biome> blendBiome(int x, int y, int z) {
         MutableDouble mutableDouble = new MutableDouble(Double.POSITIVE_INFINITY);
         MutableObject<RegistryEntry<Biome>> mutableObject = new MutableObject<>();
@@ -262,7 +261,7 @@ public class Blender {
 
         double d = OFFSET_NOISE.sample(x, 0.0, z) * 12.0;
         double e = MathHelper.clamp((mutableDouble.doubleValue() + d) / (BLENDING_BIOME_DISTANCE_THRESHOLD + 1), 0.0, 1.0);
-        return e > 0.5 ? null : mutableObject.getValue();
+        return e > 0.5 ? null : mutableObject.get();
     }
 
     public static void tickLeavesAndFluids(ChunkRegion chunkRegion, Chunk chunk) {

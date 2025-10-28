@@ -16,7 +16,7 @@ public class ForgetBellRingTask {
                 .apply(context, (hidingPlace, heardBellTime) -> (world, entity, time) -> {
                     long l = context.<Long>getValue(heardBellTime);
                     boolean bl = l + 300L <= time;
-                    if (mutableInt.getValue() <= i && !bl) {
+                    if (mutableInt.intValue() <= i && !bl) {
                         BlockPos blockPos = context.getValue(hidingPlace).pos();
                         if (blockPos.isWithinDistance(entity.getBlockPos(), distance)) {
                             mutableInt.increment();

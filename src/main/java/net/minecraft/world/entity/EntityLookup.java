@@ -2,10 +2,10 @@ package net.minecraft.world.entity;
 
 import java.util.UUID;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.function.LazyIterationConsumer;
 import net.minecraft.util.math.Box;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An interface for looking up entities.
@@ -18,14 +18,12 @@ public interface EntityLookup<T extends EntityLike> {
     /**
      * Returns an entity by its network ID, or {@code null} if none is found.
      */
-    @Nullable
-    T get(int id);
+    @Nullable T get(int id);
 
     /**
      * Returns an entity by its UUID, or {@code null} if none is found.
      */
-    @Nullable
-    T get(UUID uuid);
+    @Nullable T get(UUID uuid);
 
     /**
      * Returns an unmodifiable iterable over all entities in this lookup.

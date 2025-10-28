@@ -3,7 +3,6 @@ package net.minecraft.client.render.block.entity;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -28,6 +27,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderManager implements SynchronousResourceReloader {
@@ -62,13 +62,11 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         this.playerSkinCache = playerSkinCache;
     }
 
-    @Nullable
-    public <E extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRenderer<E, S> get(E blockEntity) {
+    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable BlockEntityRenderer<E, S> get(E blockEntity) {
         return (BlockEntityRenderer<E, S>)this.renderers.get(blockEntity.getType());
     }
 
-    @Nullable
-    public <E extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRenderer<E, S> getByRenderState(S renderState) {
+    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable BlockEntityRenderer<E, S> getByRenderState(S renderState) {
         return (BlockEntityRenderer<E, S>)this.renderers.get(renderState.type);
     }
 
@@ -76,9 +74,8 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         this.cameraPos = camera.getCameraPos();
     }
 
-    @Nullable
-    public <E extends BlockEntity, S extends BlockEntityRenderState> S getRenderState(
-        E blockEntity, float tickProgress, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable S getRenderState(
+        E blockEntity, float tickProgress, ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay
     ) {
         BlockEntityRenderer<E, S> blockEntityRenderer = this.get(blockEntity);
         if (blockEntityRenderer == null) {

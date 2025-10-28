@@ -14,12 +14,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -38,9 +38,8 @@ public class BitmapFont implements Font {
         this.image.close();
     }
 
-    @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public @Nullable Glyph getGlyph(int codePoint) {
         return this.glyphs.get(codePoint);
     }
 

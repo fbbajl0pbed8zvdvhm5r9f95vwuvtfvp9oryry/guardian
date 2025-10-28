@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.ingame;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -12,6 +11,8 @@ import net.minecraft.client.gui.screen.recipebook.CraftingRecipeBookWidget;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.screen.PlayerScreenHandler;
@@ -109,53 +110,38 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
     public static void drawEntity(DrawContext context, int x1, int y1, int x2, int y2, int size, float scale, float mouseX, float mouseY, LivingEntity entity) {
         float f = (x1 + x2) / 2.0F;
         float g = (y1 + y2) / 2.0F;
-        context.enableScissor(x1, y1, x2, y2);
         float h = (float)Math.atan((f - mouseX) / 40.0F);
         float i = (float)Math.atan((g - mouseY) / 40.0F);
         Quaternionf quaternionf = new Quaternionf().rotateZ((float) Math.PI);
         Quaternionf quaternionf2 = new Quaternionf().rotateX(i * 20.0F * (float) (Math.PI / 180.0));
         quaternionf.mul(quaternionf2);
-        float j = entity.bodyYaw;
-        float k = entity.getYaw();
-        float l = entity.getPitch();
-        float m = entity.lastHeadYaw;
-        float n = entity.headYaw;
-        entity.bodyYaw = 180.0F + h * 20.0F;
-        entity.setYaw(180.0F + h * 40.0F);
-        entity.setPitch(-i * 20.0F);
-        entity.headYaw = entity.getYaw();
-        entity.lastHeadYaw = entity.getYaw();
-        float o = entity.getScale();
-        Vector3f vector3f = new Vector3f(0.0F, entity.getHeight() / 2.0F + scale * o, 0.0F);
-        float p = size / o;
-        drawEntity(context, x1, y1, x2, y2, p, vector3f, quaternionf, quaternionf2, entity);
-        entity.bodyYaw = j;
-        entity.setYaw(k);
-        entity.setPitch(l);
-        entity.lastHeadYaw = m;
-        entity.headYaw = n;
-        context.disableScissor();
+        EntityRenderState entityRenderState = drawEntity(entity);
+        if (entityRenderState instanceof LivingEntityRenderState livingEntityRenderState) {
+            livingEntityRenderState.bodyYaw = 180.0F + h * 20.0F;
+            livingEntityRenderState.relativeHeadYaw = h * 20.0F;
+            if (livingEntityRenderState.pose != EntityPose.GLIDING) {
+                livingEntityRenderState.pitch = -i * 20.0F;
+            } else {
+                livingEntityRenderState.pitch = 0.0F;
+            }
+
+            livingEntityRenderState.width = livingEntityRenderState.width / livingEntityRenderState.baseScale;
+            livingEntityRenderState.height = livingEntityRenderState.height / livingEntityRenderState.baseScale;
+            livingEntityRenderState.baseScale = 1.0F;
+        }
+
+        Vector3f vector3f = new Vector3f(0.0F, entityRenderState.height / 2.0F + scale, 0.0F);
+        context.addEntity(entityRenderState, size, vector3f, quaternionf, quaternionf2, x1, y1, x2, y2);
     }
 
-    public static void drawEntity(
-        DrawContext drawer,
-        int x1,
-        int y1,
-        int x2,
-        int y2,
-        float scale,
-        Vector3f translation,
-        Quaternionf rotation,
-        @Nullable Quaternionf overrideCameraAngle,
-        LivingEntity entity
-    ) {
+    private static EntityRenderState drawEntity(LivingEntity entity) {
         EntityRenderManager entityRenderManager = MinecraftClient.getInstance().getEntityRenderDispatcher();
         EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderManager.getRenderer(entity);
         EntityRenderState entityRenderState = entityRenderer.getAndUpdateRenderState(entity, 1.0F);
         entityRenderState.light = 15728880;
         entityRenderState.shadowPieces.clear();
         entityRenderState.outlineColor = 0;
-        drawer.addEntity(entityRenderState, scale, translation, rotation, overrideCameraAngle, x1, y1, x2, y2);
+        return entityRenderState;
     }
 
     @Override

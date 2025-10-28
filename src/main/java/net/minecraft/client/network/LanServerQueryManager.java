@@ -10,10 +10,10 @@ import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -73,8 +73,7 @@ public class LanServerQueryManager {
         private final List<LanServerInfo> serverEntries = Lists.newArrayList();
         private boolean dirty;
 
-        @Nullable
-        public synchronized List<LanServerInfo> getEntriesIfUpdated() {
+        public synchronized @Nullable List<LanServerInfo> getEntriesIfUpdated() {
             if (this.dirty) {
                 List<LanServerInfo> list = List.copyOf(this.serverEntries);
                 this.dirty = false;

@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.Thickness;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FallingBlockEntity;
@@ -41,6 +40,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class PointedDripstoneBlock extends Block implements Falling, Waterloggable {
     public static final MapCodec<PointedDripstoneBlock> CODEC = createCodec(PointedDripstoneBlock::new);
@@ -229,9 +229,8 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
         }
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         WorldAccess worldAccess = ctx.getWorld();
         BlockPos blockPos = ctx.getBlockPos();
         Direction direction = ctx.getVerticalPlayerLookDirection().getOpposite();
@@ -242,12 +241,10 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
 
         boolean bl = !ctx.shouldCancelInteraction();
         Thickness thickness = getThickness(worldAccess, blockPos, direction2, bl);
-        return thickness == null
-            ? null
-            : this.getDefaultState()
-                .with(VERTICAL_DIRECTION, direction2)
-                .with(THICKNESS, thickness)
-                .with(WATERLOGGED, worldAccess.getFluidState(blockPos).getFluid() == Fluids.WATER);
+        return this.getDefaultState()
+            .with(VERTICAL_DIRECTION, direction2)
+            .with(THICKNESS, thickness)
+            .with(WATERLOGGED, worldAccess.getFluidState(blockPos).getFluid() == Fluids.WATER);
     }
 
     @Override
@@ -400,8 +397,7 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
         world.addParticleClient(particleEffect, e, f, g, 0.0, 0.0, 0.0);
     }
 
-    @Nullable
-    private static BlockPos getTipPos(BlockState state, WorldAccess world, BlockPos pos, int range, boolean allowMerged) {
+    private static @Nullable BlockPos getTipPos(BlockState state, WorldAccess world, BlockPos pos, int range, boolean allowMerged) {
         if (isTip(state, allowMerged)) {
             return pos;
         }
@@ -411,8 +407,7 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
         return searchInDirection(world, pos, direction.getDirection(), biPredicate, statex -> isTip(statex, allowMerged), range).orElse(null);
     }
 
-    @Nullable
-    private static Direction getDirectionToPlaceAt(WorldView world, BlockPos pos, Direction direction) {
+    private static @Nullable Direction getDirectionToPlaceAt(WorldView world, BlockPos pos, Direction direction) {
         Direction direction2;
         if (canPlaceAtWithDirection(world, pos, direction)) {
             direction2 = direction;
@@ -506,16 +501,14 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
         return state.isOf(Blocks.POINTED_DRIPSTONE) && state.get(VERTICAL_DIRECTION) == direction;
     }
 
-    @Nullable
-    private static BlockPos getCauldronPos(World world, BlockPos pos, Fluid fluid) {
+    private static @Nullable BlockPos getCauldronPos(World world, BlockPos pos, Fluid fluid) {
         Predicate<BlockState> predicate = state -> state.getBlock() instanceof AbstractCauldronBlock
             && ((AbstractCauldronBlock)state.getBlock()).canBeFilledByDripstone(fluid);
         BiPredicate<BlockPos, BlockState> biPredicate = (posx, state) -> canDripThrough(world, posx, state);
         return searchInDirection(world, pos, Direction.DOWN.getDirection(), biPredicate, predicate, 11).orElse(null);
     }
 
-    @Nullable
-    public static BlockPos getDripPos(World world, BlockPos pos) {
+    public static @Nullable BlockPos getDripPos(World world, BlockPos pos) {
         BiPredicate<BlockPos, BlockState> biPredicate = (posx, state) -> canDripThrough(world, posx, state);
         return searchInDirection(world, pos, Direction.UP.getDirection(), biPredicate, PointedDripstoneBlock::canDrip, 11).orElse(null);
     }

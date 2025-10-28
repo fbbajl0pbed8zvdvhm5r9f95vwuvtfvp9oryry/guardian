@@ -4,11 +4,11 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicBoolean;
-import javax.annotation.Nullable;
 import javax.sound.sampled.AudioFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.openal.AL10;
 import org.slf4j.Logger;
 
@@ -20,11 +20,9 @@ public class Source {
     private final int pointer;
     private final AtomicBoolean playing = new AtomicBoolean(true);
     private int bufferSize = 16384;
-    @Nullable
-    private AudioStream stream;
+    private @Nullable AudioStream stream;
 
-    @Nullable
-    static Source create() {
+    static @Nullable Source create() {
         int[] is = new int[1];
         AL10.alGenSources(is);
         return AlUtil.checkErrors("Allocate new source") ? null : new Source(is[0]);

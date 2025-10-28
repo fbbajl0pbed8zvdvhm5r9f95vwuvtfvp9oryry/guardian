@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.world;
 
 import com.google.common.hash.Hashing;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
@@ -9,6 +8,7 @@ import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WorldIcon implements AutoCloseable {
@@ -17,8 +17,7 @@ public class WorldIcon implements AutoCloseable {
     private static final int ICON_HEIGHT = 64;
     private final TextureManager textureManager;
     private final Identifier id;
-    @Nullable
-    private NativeImageBackedTexture texture;
+    private @Nullable NativeImageBackedTexture texture;
     private boolean closed;
 
     private WorldIcon(TextureManager textureManager, Identifier id) {

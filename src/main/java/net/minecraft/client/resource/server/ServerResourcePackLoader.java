@@ -22,7 +22,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.GameVersion;
@@ -45,6 +44,7 @@ import net.minecraft.resource.ZipResourcePack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Downloader;
 import net.minecraft.util.NetworkUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -67,8 +67,7 @@ public class ServerResourcePackLoader implements AutoCloseable {
     };
     final MinecraftClient client;
     private ResourcePackProvider packProvider = NOOP_PROVIDER;
-    @Nullable
-    private ReloadScheduler.ReloadContext reloadContext;
+    private ReloadScheduler.@Nullable ReloadContext reloadContext;
     final ServerResourcePackManager manager;
     private final Downloader downloader;
     private ResourcePackSource packSource = ResourcePackSource.SERVER;
@@ -104,8 +103,7 @@ public class ServerResourcePackLoader implements AutoCloseable {
         return new NetworkUtils.DownloadListener() {
             private final SystemToast.Type toastType = new SystemToast.Type();
             private Text toastTitle = Text.empty();
-            @Nullable
-            private Text toastDescription = null;
+            private @Nullable Text toastDescription = null;
             private int current;
             private int failureCount;
             private OptionalLong contentLength = OptionalLong.empty();
@@ -232,8 +230,7 @@ public class ServerResourcePackLoader implements AutoCloseable {
         return this::reload;
     }
 
-    @Nullable
-    private List<ResourcePackProfile> toProfiles(List<ReloadScheduler.PackInfo> packs) {
+    private @Nullable List<ResourcePackProfile> toProfiles(List<ReloadScheduler.PackInfo> packs) {
         List<ResourcePackProfile> list = new ArrayList<>(packs.size());
 
         for (ReloadScheduler.PackInfo packInfo : Lists.reverse(packs)) {
@@ -308,8 +305,7 @@ public class ServerResourcePackLoader implements AutoCloseable {
         }
     }
 
-    @Nullable
-    private static HashCode toHashCode(@Nullable String hash) {
+    private static @Nullable HashCode toHashCode(@Nullable String hash) {
         return hash != null && SHA1_PATTERN.matcher(hash).matches() ? HashCode.fromString(hash.toLowerCase(Locale.ROOT)) : null;
     }
 

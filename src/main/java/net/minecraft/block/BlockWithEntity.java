@@ -1,13 +1,13 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A convenience class for a block with a {@link net.minecraft.block.entity.BlockEntity}.
@@ -34,9 +34,8 @@ public abstract class BlockWithEntity extends Block implements BlockEntityProvid
         return blockEntity == null ? false : blockEntity.onSyncedBlockEvent(type, data);
     }
 
-    @Nullable
     @Override
-    protected NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
+    protected @Nullable NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         return blockEntity instanceof NamedScreenHandlerFactory ? (NamedScreenHandlerFactory)blockEntity : null;
     }
@@ -44,8 +43,7 @@ public abstract class BlockWithEntity extends Block implements BlockEntityProvid
     /**
      * {@return the ticker if the given type and expected type are the same, or {@code null} if they are different}
      */
-    @Nullable
-    protected static <E extends BlockEntity, A extends BlockEntity> BlockEntityTicker<A> validateTicker(
+    protected static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> validateTicker(
         BlockEntityType<A> givenType, BlockEntityType<E> expectedType, BlockEntityTicker<? super E> ticker
     ) {
         return expectedType == givenType ? ticker : null;

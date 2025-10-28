@@ -12,9 +12,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
-import javax.annotation.Nullable;
 import net.minecraft.network.message.FilterMask;
 import net.minecraft.util.JsonHelper;
+import org.jspecify.annotations.Nullable;
 
 public class V0TextFilterer extends AbstractTextFilterer {
     private static final String CHAT_ENDPOINT = "v1/chat";
@@ -43,8 +43,7 @@ public class V0TextFilterer extends AbstractTextFilterer {
         this.apiKey = apiKey;
     }
 
-    @Nullable
-    public static AbstractTextFilterer load(String config) {
+    public static @Nullable AbstractTextFilterer load(String config) {
         try {
             JsonObject jsonObject = JsonHelper.deserialize(config);
             URI uRI = new URI(JsonHelper.getString(jsonObject, "apiServer"));

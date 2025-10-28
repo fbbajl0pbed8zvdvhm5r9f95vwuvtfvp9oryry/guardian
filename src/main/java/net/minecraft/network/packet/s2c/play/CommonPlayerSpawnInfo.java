@@ -1,7 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.RegistryKey;
@@ -11,6 +10,7 @@ import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
+import org.jspecify.annotations.Nullable;
 
 public record CommonPlayerSpawnInfo(
     RegistryEntry<DimensionType> dimensionType,

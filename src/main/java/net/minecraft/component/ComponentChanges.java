@@ -10,13 +10,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
+import org.jspecify.annotations.Nullable;
 
 public final class ComponentChanges {
     public static final ComponentChanges EMPTY = new ComponentChanges(Reference2ObjectMaps.emptyMap());
@@ -156,8 +156,7 @@ public final class ComponentChanges {
         return new ComponentChanges.Builder();
     }
 
-    @Nullable
-    public <T> Optional<? extends T> get(ComponentType<? extends T> type) {
+    public <T> @Nullable Optional<? extends T> get(ComponentType<? extends T> type) {
         return (Optional<? extends T>)this.changedComponents.get(type);
     }
 

@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
@@ -29,8 +28,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public abstract class TameableEntity extends AnimalEntity implements Tameable {
     public static final int field_52002 = 144;
@@ -151,9 +151,8 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         }
     }
 
-    @Nullable
     @Override
-    public LazyEntityReference<LivingEntity> getOwnerReference() {
+    public @Nullable LazyEntityReference<LivingEntity> getOwnerReference() {
         return this.dataTracker.get(OWNER_UUID).orElse(null);
     }
 
@@ -186,9 +185,8 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         return true;
     }
 
-    @Nullable
     @Override
-    public Team getScoreboardTeam() {
+    public @Nullable Team getScoreboardTeam() {
         Team team = super.getScoreboardTeam();
         if (team != null) {
             return team;
@@ -223,7 +221,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     @Override
     public void onDeath(DamageSource damageSource) {
         if (this.getEntityWorld() instanceof ServerWorld serverWorld
-            && serverWorld.getGameRules().getBoolean(GameRules.SHOW_DEATH_MESSAGES)
+            && serverWorld.getGameRules().getValue(GameRules.SHOW_DEATH_MESSAGES)
             && this.getOwner() instanceof ServerPlayerEntity serverPlayerEntity) {
             serverPlayerEntity.sendMessage(this.getDamageTracker().getDeathMessage());
         }

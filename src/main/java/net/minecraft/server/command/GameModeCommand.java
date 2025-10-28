@@ -11,7 +11,7 @@ import net.minecraft.command.permission.PermissionCheck;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 
 public class GameModeCommand {
     public static final PermissionCheck PERMISSION_CHECK = new PermissionCheck.Require(DefaultPermissions.GAMEMASTERS);
@@ -44,7 +44,7 @@ public class GameModeCommand {
         if (source.getEntity() == player) {
             source.sendFeedback(() -> Text.translatable("commands.gamemode.success.self", text), true);
         } else {
-            if (source.getWorld().getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK)) {
+            if (source.getWorld().getGameRules().getValue(GameRules.SEND_COMMAND_FEEDBACK)) {
                 player.sendMessage(Text.translatable("gameMode.changed", text));
             }
 

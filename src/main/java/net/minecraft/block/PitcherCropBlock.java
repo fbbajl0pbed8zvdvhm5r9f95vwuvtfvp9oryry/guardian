@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
@@ -21,10 +20,11 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class PitcherCropBlock extends TallPlantBlock implements Fertilizable {
     public static final MapCodec<PitcherCropBlock> CODEC = createCodec(PitcherCropBlock::new);
@@ -59,9 +59,8 @@ public class PitcherCropBlock extends TallPlantBlock implements Fertilizable {
         });
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         return this.getDefaultState();
     }
 
@@ -115,7 +114,7 @@ public class PitcherCropBlock extends TallPlantBlock implements Fertilizable {
 
     @Override
     public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
-        if (world instanceof ServerWorld serverWorld && entity instanceof RavagerEntity && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+        if (world instanceof ServerWorld serverWorld && entity instanceof RavagerEntity && serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
             serverWorld.breakBlock(pos, true, entity);
         }
     }
@@ -126,7 +125,7 @@ public class PitcherCropBlock extends TallPlantBlock implements Fertilizable {
     }
 
     @Override
-    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
+    public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
     }
 
     @Override
@@ -179,8 +178,7 @@ public class PitcherCropBlock extends TallPlantBlock implements Fertilizable {
         return state.get(AGE) >= 4;
     }
 
-    @Nullable
-    private PitcherCropBlock.LowerHalfContext getLowerHalfContext(WorldView world, BlockPos pos, BlockState state) {
+    private PitcherCropBlock.@Nullable LowerHalfContext getLowerHalfContext(WorldView world, BlockPos pos, BlockState state) {
         if (isLowerHalf(state)) {
             return new PitcherCropBlock.LowerHalfContext(pos, state);
         }

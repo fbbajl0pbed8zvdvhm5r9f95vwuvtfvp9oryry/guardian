@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Contains utility methods that accept or return nullable values.
@@ -22,8 +22,7 @@ public class Nullables {
      * 
      * <p>This is the nullable equivalent to {@link java.util.Optional#map}.
      */
-    @Nullable
-    public static <T, R> R map(@Nullable T value, Function<T, R> mapper) {
+    public static <T, R> @Nullable R map(@Nullable T value, Function<T, R> mapper) {
         return value == null ? null : mapper.apply(value);
     }
 
@@ -52,8 +51,7 @@ public class Nullables {
     /**
      * {@return the first element of {@code collection}, or {@code null} if it is empty}
      */
-    @Nullable
-    public static <T> T getFirst(Collection<T> collection) {
+    public static <T> @Nullable T getFirst(Collection<T> collection) {
         Iterator<T> iterator = collection.iterator();
         return iterator.hasNext() ? iterator.next() : null;
     }
@@ -77,63 +75,63 @@ public class Nullables {
     /**
      * {@return whether {@code array} is {@code null} or empty}
      */
-    public static <T> boolean isEmpty(@Nullable T[] array) {
+    public static <T> boolean isEmpty(T @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
     /**
      * {@return whether {@code array} is {@code null} or empty}
      */
-    public static boolean isEmpty(@Nullable boolean[] array) {
+    public static boolean isEmpty(boolean @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
     /**
      * {@return whether {@code array} is {@code null} or empty}
      */
-    public static boolean isEmpty(@Nullable byte[] array) {
+    public static boolean isEmpty(byte @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
     /**
      * {@return whether {@code array} is {@code null} or empty}
      */
-    public static boolean isEmpty(@Nullable char[] array) {
+    public static boolean isEmpty(char @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
     /**
      * {@return whether {@code array} is {@code null} or empty}
      */
-    public static boolean isEmpty(@Nullable short[] array) {
+    public static boolean isEmpty(short @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
     /**
      * {@return whether {@code array} is {@code null} or empty}
      */
-    public static boolean isEmpty(@Nullable int[] array) {
+    public static boolean isEmpty(int @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
     /**
      * {@return whether {@code array} is {@code null} or empty}
      */
-    public static boolean isEmpty(@Nullable long[] array) {
+    public static boolean isEmpty(long @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
     /**
      * {@return whether {@code array} is {@code null} or empty}
      */
-    public static boolean isEmpty(@Nullable float[] array) {
+    public static boolean isEmpty(float @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
     /**
      * {@return whether {@code array} is {@code null} or empty}
      */
-    public static boolean isEmpty(@Nullable double[] array) {
+    public static boolean isEmpty(double @Nullable [] array) {
         return array == null || array.length == 0;
     }
 }

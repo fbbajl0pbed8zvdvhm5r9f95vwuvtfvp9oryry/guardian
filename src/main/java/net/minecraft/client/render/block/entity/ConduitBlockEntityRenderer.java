@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.ConduitBlockEntity;
@@ -30,6 +29,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBlockEntity, ConduitBlockEntityRenderState> {
@@ -95,7 +95,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
         ConduitBlockEntityRenderState conduitBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(conduitBlockEntity, conduitBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         conduitBlockEntityRenderState.active = conduitBlockEntity.isActive();

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.render;
 
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -16,12 +15,12 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
 import net.minecraft.client.render.command.RenderDispatcher;
 import net.minecraft.client.render.item.KeyedItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OversizedItemGuiElementRenderer extends SpecialGuiElementRenderer<OversizedItemGuiElementRenderState> {
     private boolean oversized;
-    @Nullable
-    private Object modelKey;
+    private @Nullable Object modelKey;
 
     public OversizedItemGuiElementRenderer(VertexConsumerProvider.Immediate immediate) {
         super(immediate);

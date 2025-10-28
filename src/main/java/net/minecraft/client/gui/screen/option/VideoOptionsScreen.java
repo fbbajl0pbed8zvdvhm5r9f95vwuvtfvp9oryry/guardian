@@ -34,9 +34,10 @@ public class VideoOptionsScreen extends GameOptionsScreen {
     private static final Text GRAPHICS_WARNING_CANCEL_TEXT = Text.translatable("options.graphics.warning.cancel");
     private static final Text DISPLAY_HEADER_TEXT = Text.translatable("options.video.display.header");
     private static final Text QUALITY_HEADER_TEXT = Text.translatable("options.video.quality.header");
-    private static final Text INTERFACE_HEADER_TEXT = Text.translatable("options.video.interface.header");
+    private static final Text INTERFACE_HEADER_TEXT = Text.translatable("options.video.preferences.header");
     private final VideoWarningManager warningManager;
     private final int mipmapLevels;
+    private final int maxAnisotropy;
 
     private static SimpleOption<?>[] getQualityOptions(GameOptions options) {
         return new SimpleOption[]{
@@ -54,7 +55,8 @@ public class VideoOptionsScreen extends GameOptionsScreen {
             options.getCloudRenderDistance(),
             options.getCutoutLeaves(),
             options.getImprovedTransparency(),
-            options.getWeatherRadius()
+            options.getWeatherRadius(),
+            options.getMaxAnisotropy()
         };
     }
 
@@ -65,7 +67,7 @@ public class VideoOptionsScreen extends GameOptionsScreen {
     }
 
     private static SimpleOption<?>[] getInterfaceOptions(GameOptions options) {
-        return new SimpleOption[]{options.getShowAutosaveIndicator(), options.getVignette(), options.getAttackIndicator()};
+        return new SimpleOption[]{options.getShowAutosaveIndicator(), options.getVignette(), options.getAttackIndicator(), options.getChunkFade()};
     }
 
     public VideoOptionsScreen(Screen parent, MinecraftClient client, GameOptions gameOptions) {
@@ -77,6 +79,7 @@ public class VideoOptionsScreen extends GameOptionsScreen {
         }
 
         this.mipmapLevels = gameOptions.getMipmapLevels().getValue();
+        this.maxAnisotropy = gameOptions.getMaxAnisotropy().getValue();
     }
 
     @Override
@@ -142,7 +145,7 @@ public class VideoOptionsScreen extends GameOptionsScreen {
 
     @Override
     public void removed() {
-        if (this.gameOptions.getMipmapLevels().getValue() != this.mipmapLevels) {
+        if (this.gameOptions.getMipmapLevels().getValue() != this.mipmapLevels || this.gameOptions.getMaxAnisotropy().getValue() != this.maxAnisotropy) {
             this.client.setMipmapLevels(this.gameOptions.getMipmapLevels().getValue());
             this.client.reloadResourcesConcurrently();
         }

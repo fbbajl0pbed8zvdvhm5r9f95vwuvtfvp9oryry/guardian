@@ -3,13 +3,13 @@ package net.minecraft.util;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.util.function.LongSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.util.profiler.DummyProfiler;
 import net.minecraft.util.profiler.ProfileResult;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.ProfilerSystem;
 import net.minecraft.util.profiler.ReadableProfiler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TickDurationMonitor {
@@ -44,8 +44,7 @@ public class TickDurationMonitor {
         }
     }
 
-    @Nullable
-    public static TickDurationMonitor create(String name) {
+    public static @Nullable TickDurationMonitor create(String name) {
         return SharedConstants.MONITOR_TICK_TIMES ? new TickDurationMonitor(Util.nanoTimeSupplier, name, SharedConstants.field_22251) : null;
     }
 

@@ -2,10 +2,10 @@ package net.minecraft.util.math;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.util.hit.BlockHitResult;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An immutable box with double-valued coordinates. The box is axis-aligned
@@ -423,8 +423,7 @@ public class Box {
         return Optional.of(from.add(g * d, g * e, g * f));
     }
 
-    @Nullable
-    public static BlockHitResult raycast(Iterable<Box> boxes, Vec3d from, Vec3d to, BlockPos pos) {
+    public static @Nullable BlockHitResult raycast(Iterable<Box> boxes, Vec3d from, Vec3d to, BlockPos pos) {
         double[] ds = new double[]{1.0};
         Direction direction = null;
         double d = to.x - from.x;
@@ -443,8 +442,7 @@ public class Box {
         return new BlockHitResult(from.add(g * d, g * e, g * f), direction, pos, false);
     }
 
-    @Nullable
-    private static Direction traceCollisionSide(
+    private static @Nullable Direction traceCollisionSide(
         Box box, Vec3d intersectingVector, double[] traceDistanceResult, @Nullable Direction approachDirection, double deltaX, double deltaY, double deltaZ
     ) {
         return traceCollisionSide(
@@ -452,8 +450,7 @@ public class Box {
         );
     }
 
-    @Nullable
-    private static Direction traceCollisionSide(
+    private static @Nullable Direction traceCollisionSide(
         double minX,
         double minY,
         double minZ,
@@ -578,8 +575,7 @@ public class Box {
         return approachDirection;
     }
 
-    @Nullable
-    private static Direction traceCollisionSide(
+    private static @Nullable Direction traceCollisionSide(
         double[] traceDistanceResult,
         @Nullable Direction approachDirection,
         double deltaX,

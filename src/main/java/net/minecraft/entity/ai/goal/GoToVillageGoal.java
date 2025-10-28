@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.mob.PathAwareEntity;
@@ -11,13 +10,13 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 public class GoToVillageGoal extends Goal {
     private static final int field_30228 = 10;
     private final PathAwareEntity mob;
     private final int searchRange;
-    @Nullable
-    private BlockPos targetPosition;
+    private @Nullable BlockPos targetPosition;
 
     public GoToVillageGoal(PathAwareEntity mob, int searchRange) {
         this.mob = mob;

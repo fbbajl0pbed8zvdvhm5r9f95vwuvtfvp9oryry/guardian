@@ -12,9 +12,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A resource pack manager manages a list of {@link ResourcePackProfile}s and
@@ -121,8 +121,7 @@ public class ResourcePackManager {
         return this.enabled;
     }
 
-    @Nullable
-    public ResourcePackProfile getProfile(String id) {
+    public @Nullable ResourcePackProfile getProfile(String id) {
         return this.profiles.get(id);
     }
 

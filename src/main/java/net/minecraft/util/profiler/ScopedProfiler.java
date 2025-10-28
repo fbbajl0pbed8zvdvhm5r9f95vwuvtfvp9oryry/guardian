@@ -1,12 +1,11 @@
 package net.minecraft.util.profiler;
 
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ScopedProfiler implements AutoCloseable {
     public static final ScopedProfiler DUMMY = new ScopedProfiler(null);
-    @Nullable
-    private final Profiler wrapped;
+    private final @Nullable Profiler wrapped;
 
     ScopedProfiler(@Nullable Profiler wrapped) {
         this.wrapped = wrapped;

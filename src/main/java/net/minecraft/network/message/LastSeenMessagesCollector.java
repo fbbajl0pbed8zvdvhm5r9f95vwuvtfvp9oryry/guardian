@@ -4,7 +4,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import java.util.BitSet;
 import java.util.Objects;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Collects the message that are last seen by a client.
@@ -23,11 +23,10 @@ import javax.annotation.Nullable;
  * @see LastSeenMessageList
  */
 public class LastSeenMessagesCollector {
-    private final AcknowledgedMessage[] acknowledgedMessages;
+    private final @Nullable AcknowledgedMessage[] acknowledgedMessages;
     private int nextIndex;
     private int messageCount;
-    @Nullable
-    private MessageSignatureData lastAdded;
+    private @Nullable MessageSignatureData lastAdded;
 
     public LastSeenMessagesCollector(int size) {
         this.acknowledgedMessages = new AcknowledgedMessage[size];

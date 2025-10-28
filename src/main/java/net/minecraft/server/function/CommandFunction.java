@@ -7,13 +7,13 @@ import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.command.SingleCommandAction;
 import net.minecraft.command.SourcedCommandAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.AbstractServerCommandSource;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public interface CommandFunction<T> {
     Identifier id();

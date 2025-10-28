@@ -4,16 +4,16 @@ import com.google.common.base.Predicates;
 import com.google.common.collect.Iterators;
 import java.util.Arrays;
 import java.util.Iterator;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 public class Int2ObjectBiMap<K> implements IndexedIterable<K> {
     private static final int ABSENT = -1;
     private static final Object EMPTY = null;
     private static final float LOAD_FACTOR = 0.8F;
-    private K[] values;
+    private @Nullable K[] values;
     private int[] ids;
-    private K[] idToValues;
+    private @Nullable K[] idToValues;
     private int nextId;
     private int size;
 
@@ -40,9 +40,8 @@ public class Int2ObjectBiMap<K> implements IndexedIterable<K> {
         return this.getIdFromIndex(this.findIndex(value, this.getIdealIndex(value)));
     }
 
-    @Nullable
     @Override
-    public K get(int index) {
+    public @Nullable K get(int index) {
         return index >= 0 && index < this.idToValues.length ? this.idToValues[index] : null;
     }
 

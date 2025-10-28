@@ -20,10 +20,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class LevelDataGeneratorOptionsFix extends DataFix {
     static final Map<String, String> NUMERICAL_IDS_TO_BIOME_IDS = Util.make(Maps.newHashMap(), map -> {
@@ -221,8 +221,7 @@ public class LevelDataGeneratorOptionsFix extends DataFix {
         );
     }
 
-    @Nullable
-    private static Pair<Integer, String> parseFlatLayer(String layer) {
+    private static @Nullable Pair<Integer, String> parseFlatLayer(String layer) {
         String[] strings = layer.split("\\*", 2);
         int i;
         if (strings.length == 2) {

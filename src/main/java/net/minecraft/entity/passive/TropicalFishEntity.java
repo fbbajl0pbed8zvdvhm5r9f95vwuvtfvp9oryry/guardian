@@ -5,7 +5,6 @@ import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
@@ -44,6 +43,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 
 public class TropicalFishEntity extends SchoolingFishEntity {
     public static final TropicalFishEntity.Variant DEFAULT_VARIANT = new TropicalFishEntity.Variant(
@@ -165,9 +165,8 @@ public class TropicalFishEntity extends SchoolingFishEntity {
         this.setTropicalFishVariant(getVariantId(pattern, dyeColor, patternColor));
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         if (type == DataComponentTypes.TROPICAL_FISH_PATTERN) {
             return castComponentValue((ComponentType<T>)type, this.getVariety());
         } else if (type == DataComponentTypes.TROPICAL_FISH_BASE_COLOR) {
@@ -236,9 +235,8 @@ public class TropicalFishEntity extends SchoolingFishEntity {
         return SoundEvents.ENTITY_TROPICAL_FISH_FLOP;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         entityData = super.initialize(world, difficulty, spawnReason, entityData);
         Random random = world.getRandom();
         TropicalFishEntity.Variant variant;

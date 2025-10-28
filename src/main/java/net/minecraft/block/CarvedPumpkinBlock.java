@@ -3,7 +3,6 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.pattern.BlockPatternBuilder;
@@ -26,24 +25,18 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     public static final MapCodec<CarvedPumpkinBlock> CODEC = createCodec(CarvedPumpkinBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
-    @Nullable
-    private BlockPattern snowGolemDispenserPattern;
-    @Nullable
-    private BlockPattern snowGolemPattern;
-    @Nullable
-    private BlockPattern ironGolemDispenserPattern;
-    @Nullable
-    private BlockPattern ironGolemPattern;
-    @Nullable
-    private BlockPattern copperGolemDispenserPattern;
-    @Nullable
-    private BlockPattern copperGolemPattern;
-    private static final Predicate<BlockState> IS_GOLEM_HEAD_PREDICATE = state -> state != null
-        && (state.isOf(Blocks.CARVED_PUMPKIN) || state.isOf(Blocks.JACK_O_LANTERN));
+    private @Nullable BlockPattern snowGolemDispenserPattern;
+    private @Nullable BlockPattern snowGolemPattern;
+    private @Nullable BlockPattern ironGolemDispenserPattern;
+    private @Nullable BlockPattern ironGolemPattern;
+    private @Nullable BlockPattern copperGolemDispenserPattern;
+    private @Nullable BlockPattern copperGolemPattern;
+    private static final Predicate<BlockState> IS_GOLEM_HEAD_PREDICATE = state -> state.isOf(Blocks.CARVED_PUMPKIN) || state.isOf(Blocks.JACK_O_LANTERN);
 
     @Override
     public MapCodec<? extends CarvedPumpkinBlock> getCodec() {
@@ -179,7 +172,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
             this.ironGolemDispenserPattern = BlockPatternBuilder.start()
                 .aisle("~ ~", "###", "~#~")
                 .where('#', CachedBlockPosition.matchesBlockState(BlockStatePredicate.forBlock(Blocks.IRON_BLOCK)))
-                .where('~', pos -> pos.getBlockState().isAir())
+                .where('~', CachedBlockPosition.matchesBlockState(AbstractBlock.AbstractBlockState::isAir))
                 .build();
         }
 
@@ -192,7 +185,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                 .aisle("~^~", "###", "~#~")
                 .where('^', CachedBlockPosition.matchesBlockState(IS_GOLEM_HEAD_PREDICATE))
                 .where('#', CachedBlockPosition.matchesBlockState(BlockStatePredicate.forBlock(Blocks.IRON_BLOCK)))
-                .where('~', pos -> pos.getBlockState().isAir())
+                .where('~', CachedBlockPosition.matchesBlockState(AbstractBlock.AbstractBlockState::isAir))
                 .build();
         }
 

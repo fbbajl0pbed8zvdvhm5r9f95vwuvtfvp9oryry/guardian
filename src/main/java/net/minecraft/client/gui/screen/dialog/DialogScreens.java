@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.dialog;
 import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -13,6 +12,7 @@ import net.minecraft.dialog.type.DialogListDialog;
 import net.minecraft.dialog.type.MultiActionDialog;
 import net.minecraft.dialog.type.NoticeDialog;
 import net.minecraft.dialog.type.ServerLinksDialog;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DialogScreens {
@@ -22,8 +22,7 @@ public class DialogScreens {
         DIALOG_SCREEN_FACTORIES.put(dialogCodec, factory);
     }
 
-    @Nullable
-    public static <T extends Dialog> DialogScreen<T> create(T dialog, @Nullable Screen parent, DialogNetworkAccess networkAccess) {
+    public static <T extends Dialog> @Nullable DialogScreen<T> create(T dialog, @Nullable Screen parent, DialogNetworkAccess networkAccess) {
         DialogScreens.Factory<T> factory = (DialogScreens.Factory<T>)DIALOG_SCREEN_FACTORIES.get(dialog.getCodec());
         return factory != null ? factory.create(parent, dialog, networkAccess) : null;
     }

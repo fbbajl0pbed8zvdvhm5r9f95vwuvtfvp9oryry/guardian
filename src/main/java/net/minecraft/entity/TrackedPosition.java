@@ -1,7 +1,7 @@
 package net.minecraft.entity;
 
+import com.google.common.annotations.VisibleForTesting;
 import net.minecraft.util.math.Vec3d;
-import org.jetbrains.annotations.VisibleForTesting;
 
 public class TrackedPosition {
     private static final double COORDINATE_SCALE = 4096.0;

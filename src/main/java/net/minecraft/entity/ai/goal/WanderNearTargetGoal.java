@@ -1,16 +1,15 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class WanderNearTargetGoal extends Goal {
     private final PathAwareEntity mob;
-    @Nullable
-    private LivingEntity target;
+    private @Nullable LivingEntity target;
     private double x;
     private double y;
     private double z;

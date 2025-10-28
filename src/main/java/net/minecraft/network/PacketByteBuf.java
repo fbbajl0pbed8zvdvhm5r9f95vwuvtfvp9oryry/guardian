@@ -40,7 +40,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtEnd;
@@ -71,6 +70,7 @@ import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A packet byte buf is a specialized byte buf with utility methods adapted
@@ -565,13 +565,11 @@ public class PacketByteBuf extends ByteBuf {
      * @return the read nullable value
      * @see #writeNullable(Object, PacketByteBuf.PacketWriter)
      */
-    @Nullable
-    public <T> T readNullable(PacketDecoder<? super PacketByteBuf, T> reader) {
+    public <T> @Nullable T readNullable(PacketDecoder<? super PacketByteBuf, T> reader) {
         return readNullable(this, reader);
     }
 
-    @Nullable
-    public static <T, B extends ByteBuf> T readNullable(B buf, PacketDecoder<? super B, T> reader) {
+    public static <T, B extends ByteBuf> @Nullable T readNullable(B buf, PacketDecoder<? super B, T> reader) {
         return buf.readBoolean() ? reader.decode(buf) : null;
     }
 
@@ -1194,13 +1192,11 @@ public class PacketByteBuf extends ByteBuf {
      * @see #readNbt(NbtSizeTracker)
      * @see #MAX_READ_NBT_SIZE
      */
-    @Nullable
-    public NbtCompound readNbt() {
+    public @Nullable NbtCompound readNbt() {
         return readNbt(this);
     }
 
-    @Nullable
-    public static NbtCompound readNbt(ByteBuf buf) {
+    public static @Nullable NbtCompound readNbt(ByteBuf buf) {
         NbtElement nbtElement = readNbt(buf, NbtSizeTracker.of(MAX_READ_NBT_SIZE));
         if (nbtElement != null && !(nbtElement instanceof NbtCompound)) {
             throw new DecoderException("Not a compound tag: " + nbtElement);
@@ -1209,8 +1205,7 @@ public class PacketByteBuf extends ByteBuf {
         }
     }
 
-    @Nullable
-    public static NbtElement readNbt(ByteBuf buf, NbtSizeTracker sizeTracker) {
+    public static @Nullable NbtElement readNbt(ByteBuf buf, NbtSizeTracker sizeTracker) {
         try {
             NbtElement nbtElement = NbtIo.read(new ByteBufInputStream(buf), sizeTracker);
             return nbtElement.getType() == 0 ? null : nbtElement;
@@ -1231,8 +1226,7 @@ public class PacketByteBuf extends ByteBuf {
      * @see #writeNbt(NbtElement)
      * @see #readNbt()
      */
-    @Nullable
-    public NbtElement readNbt(NbtSizeTracker sizeTracker) {
+    public @Nullable NbtElement readNbt(NbtSizeTracker sizeTracker) {
         return readNbt(this, sizeTracker);
     }
 

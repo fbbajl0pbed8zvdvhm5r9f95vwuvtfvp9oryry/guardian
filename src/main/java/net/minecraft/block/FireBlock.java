@@ -19,7 +19,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -131,71 +130,69 @@ public class FireBlock extends AbstractFireBlock {
     @Override
     protected void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         world.scheduleBlockTick(pos, this, getFireTickDelay(world.random));
-        if (world.getGameRules().getBoolean(GameRules.DO_FIRE_TICK)) {
-            if (world.getGameRules().getBoolean(GameRules.ALLOW_FIRE_TICKS_AWAY_FROM_PLAYER) || world.shouldTickBlockAt(pos)) {
-                if (!state.canPlaceAt(world, pos)) {
-                    world.removeBlock(pos, false);
+        if (world.canFireSpread(pos)) {
+            if (!state.canPlaceAt(world, pos)) {
+                world.removeBlock(pos, false);
+            }
+
+            BlockState blockState = world.getBlockState(pos.down());
+            boolean bl = blockState.isIn(world.getDimension().infiniburn());
+            int i = state.get(AGE);
+            if (!bl && world.isRaining() && this.isRainingAround(world, pos) && random.nextFloat() < 0.2F + i * 0.03F) {
+                world.removeBlock(pos, false);
+            } else {
+                int j = Math.min(15, i + random.nextInt(3) / 2);
+                if (i != j) {
+                    state = state.with(AGE, j);
+                    world.setBlockState(pos, state, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
                 }
 
-                BlockState blockState = world.getBlockState(pos.down());
-                boolean bl = blockState.isIn(world.getDimension().infiniburn());
-                int i = state.get(AGE);
-                if (!bl && world.isRaining() && this.isRainingAround(world, pos) && random.nextFloat() < 0.2F + i * 0.03F) {
-                    world.removeBlock(pos, false);
-                } else {
-                    int j = Math.min(15, i + random.nextInt(3) / 2);
-                    if (i != j) {
-                        state = state.with(AGE, j);
-                        world.setBlockState(pos, state, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
-                    }
-
-                    if (!bl) {
-                        if (!this.areBlocksAroundFlammable(world, pos)) {
-                            BlockPos blockPos = pos.down();
-                            if (!world.getBlockState(blockPos).isSideSolidFullSquare(world, blockPos, Direction.UP) || i > 3) {
-                                world.removeBlock(pos, false);
-                            }
-
-                            return;
-                        }
-
-                        if (i == 15 && random.nextInt(4) == 0 && !this.isFlammable(world.getBlockState(pos.down()))) {
+                if (!bl) {
+                    if (!this.areBlocksAroundFlammable(world, pos)) {
+                        BlockPos blockPos = pos.down();
+                        if (!world.getBlockState(blockPos).isSideSolidFullSquare(world, blockPos, Direction.UP) || i > 3) {
                             world.removeBlock(pos, false);
-                            return;
                         }
+
+                        return;
                     }
 
-                    boolean bl2 = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, pos);
-                    int k = bl2 ? -50 : 0;
-                    this.trySpreadingFire(world, pos.east(), 300 + k, random, i);
-                    this.trySpreadingFire(world, pos.west(), 300 + k, random, i);
-                    this.trySpreadingFire(world, pos.down(), 250 + k, random, i);
-                    this.trySpreadingFire(world, pos.up(), 250 + k, random, i);
-                    this.trySpreadingFire(world, pos.north(), 300 + k, random, i);
-                    this.trySpreadingFire(world, pos.south(), 300 + k, random, i);
-                    BlockPos.Mutable mutable = new BlockPos.Mutable();
+                    if (i == 15 && random.nextInt(4) == 0 && !this.isFlammable(world.getBlockState(pos.down()))) {
+                        world.removeBlock(pos, false);
+                        return;
+                    }
+                }
 
-                    for (int l = -1; l <= 1; l++) {
-                        for (int m = -1; m <= 1; m++) {
-                            for (int n = -1; n <= 4; n++) {
-                                if (l != 0 || n != 0 || m != 0) {
-                                    int o = 100;
-                                    if (n > 1) {
-                                        o += (n - 1) * 100;
+                boolean bl2 = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.INCREASED_FIRE_BURNOUT_GAMEPLAY, pos);
+                int k = bl2 ? -50 : 0;
+                this.trySpreadingFire(world, pos.east(), 300 + k, random, i);
+                this.trySpreadingFire(world, pos.west(), 300 + k, random, i);
+                this.trySpreadingFire(world, pos.down(), 250 + k, random, i);
+                this.trySpreadingFire(world, pos.up(), 250 + k, random, i);
+                this.trySpreadingFire(world, pos.north(), 300 + k, random, i);
+                this.trySpreadingFire(world, pos.south(), 300 + k, random, i);
+                BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+                for (int l = -1; l <= 1; l++) {
+                    for (int m = -1; m <= 1; m++) {
+                        for (int n = -1; n <= 4; n++) {
+                            if (l != 0 || n != 0 || m != 0) {
+                                int o = 100;
+                                if (n > 1) {
+                                    o += (n - 1) * 100;
+                                }
+
+                                mutable.set(pos, l, n, m);
+                                int p = this.getBurnChance(world, mutable);
+                                if (p > 0) {
+                                    int q = (p + 40 + world.getDifficulty().getId() * 7) / (i + 30);
+                                    if (bl2) {
+                                        q /= 2;
                                     }
 
-                                    mutable.set(pos, l, n, m);
-                                    int p = this.getBurnChance(world, mutable);
-                                    if (p > 0) {
-                                        int q = (p + 40 + world.getDifficulty().getId() * 7) / (i + 30);
-                                        if (bl2) {
-                                            q /= 2;
-                                        }
-
-                                        if (q > 0 && random.nextInt(o) <= q && (!world.isRaining() || !this.isRainingAround(world, mutable))) {
-                                            int r = Math.min(15, i + random.nextInt(5) / 4);
-                                            world.setBlockState(mutable, this.getStateWithAge(world, mutable, r), Block.NOTIFY_ALL);
-                                        }
+                                    if (q > 0 && random.nextInt(o) <= q && (!world.isRaining() || !this.isRainingAround(world, mutable))) {
+                                        int r = Math.min(15, i + random.nextInt(5) / 4);
+                                        world.setBlockState(mutable, this.getStateWithAge(world, mutable, r), Block.NOTIFY_ALL);
                                     }
                                 }
                             }

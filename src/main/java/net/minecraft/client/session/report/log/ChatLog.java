@@ -4,9 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A chat log holds received message entries with sequential indices, where
@@ -63,8 +63,7 @@ public class ChatLog {
      * {@return the entry with index {@code index}, or {@code null} if there is no
      * such entry in the log}
      */
-    @Nullable
-    public ChatLogEntry get(int index) {
+    public @Nullable ChatLogEntry get(int index) {
         return index >= this.getMinIndex() && index <= this.getMaxIndex() ? this.entries[this.wrapIndex(index)] : null;
     }
 

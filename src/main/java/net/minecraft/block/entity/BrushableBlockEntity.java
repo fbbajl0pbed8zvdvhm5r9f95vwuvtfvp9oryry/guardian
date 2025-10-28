@@ -3,7 +3,6 @@ package net.minecraft.block.entity;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -33,6 +32,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class BrushableBlockEntity extends BlockEntity {
@@ -48,10 +48,8 @@ public class BrushableBlockEntity extends BlockEntity {
     private long nextDustTime;
     private long nextBrushTime;
     private ItemStack item = ItemStack.EMPTY;
-    @Nullable
-    private Direction hitDirection;
-    @Nullable
-    private RegistryKey<LootTable> lootTable;
+    private @Nullable Direction hitDirection;
+    private @Nullable RegistryKey<LootTable> lootTable;
     private long lootTableSeed;
 
     public BrushableBlockEntity(BlockPos pos, BlockState state) {
@@ -239,8 +237,7 @@ public class BrushableBlockEntity extends BlockEntity {
         }
     }
 
-    @Nullable
-    public Direction getHitDirection() {
+    public @Nullable Direction getHitDirection() {
         return this.hitDirection;
     }
 

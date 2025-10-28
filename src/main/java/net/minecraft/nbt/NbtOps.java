@@ -21,8 +21,8 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Used to handle Minecraft NBTs within {@link com.mojang.serialization.Dynamic
@@ -197,8 +197,7 @@ public class NbtOps implements DynamicOps<NbtElement> {
 
     public DataResult<MapLike<NbtElement>> getMap(NbtElement nbtElement) {
         return nbtElement instanceof NbtCompound nbtCompound ? DataResult.success(new MapLike<NbtElement>() {
-            @Nullable
-            public NbtElement get(NbtElement nbtElement) {
+            public @Nullable NbtElement get(NbtElement nbtElement) {
                 if (nbtElement instanceof NbtString(String string)) {
                     return nbtCompound.get(string);
                 } else {
@@ -206,8 +205,7 @@ public class NbtOps implements DynamicOps<NbtElement> {
                 }
             }
 
-            @Nullable
-            public NbtElement get(String string) {
+            public @Nullable NbtElement get(String string) {
                 return nbtCompound.get(string);
             }
 

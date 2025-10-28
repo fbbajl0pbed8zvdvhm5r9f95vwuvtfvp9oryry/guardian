@@ -3,7 +3,6 @@ package net.minecraft.block.entity;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -31,6 +30,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ConduitBlockEntity extends BlockEntity {
     private static final int field_31333 = 2;
@@ -45,8 +45,7 @@ public class ConduitBlockEntity extends BlockEntity {
     private boolean active;
     private boolean eyeOpen;
     private final List<BlockPos> activatingBlocks = Lists.newArrayList();
-    @Nullable
-    private LazyEntityReference<LivingEntity> targetEntity;
+    private @Nullable LazyEntityReference<LivingEntity> targetEntity;
     private long nextAmbientSoundTime;
 
     public ConduitBlockEntity(BlockPos pos, BlockState state) {
@@ -195,8 +194,7 @@ public class ConduitBlockEntity extends BlockEntity {
         }
     }
 
-    @Nullable
-    private static LazyEntityReference<LivingEntity> getValidTarget(
+    private static @Nullable LazyEntityReference<LivingEntity> getValidTarget(
         @Nullable LazyEntityReference<LivingEntity> currentTarget, ServerWorld world, BlockPos pos, boolean canAttack
     ) {
         if (!canAttack) {
@@ -211,8 +209,7 @@ public class ConduitBlockEntity extends BlockEntity {
         return livingEntity != null && livingEntity.isAlive() && pos.isWithinDistance(livingEntity.getBlockPos(), 8.0) ? currentTarget : null;
     }
 
-    @Nullable
-    private static LazyEntityReference<LivingEntity> findAttackTarget(ServerWorld world, BlockPos pos) {
+    private static @Nullable LazyEntityReference<LivingEntity> findAttackTarget(ServerWorld world, BlockPos pos) {
         List<LivingEntity> list = world.getEntitiesByClass(
             LivingEntity.class, getAttackZone(pos), entity -> entity instanceof Monster && entity.isTouchingWaterOrRain()
         );

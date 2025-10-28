@@ -1,8 +1,8 @@
 package net.minecraft.server.filter;
 
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.message.FilterMask;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A message from the {@link AbstractTextFilterer}.
@@ -18,8 +18,7 @@ public record FilteredMessage(String raw, FilterMask mask) {
         return new FilteredMessage(raw, FilterMask.FULLY_FILTERED);
     }
 
-    @Nullable
-    public String filter() {
+    public @Nullable String filter() {
         return this.mask.filter(this.raw);
     }
 

@@ -217,8 +217,12 @@ public class PathUtil {
      * @apiNote A valid file name contains only ASCII lowercase alphabets, ASCII digits,
      * a dot, or an underscore. Unlike {@link Identifier} paths, hyphens are not allowed.
      */
-    public static boolean isFileNameValid(String name) {
+    private static boolean isFileNameValid(String name) {
         return VALID_FILE_NAME.matcher(name).matches();
+    }
+
+    public static boolean isPathSegmentValid(String name) {
+        return !name.equals("..") && !name.equals(".") && isFileNameValid(name);
     }
 
     /**
@@ -233,7 +237,7 @@ public class PathUtil {
         }
 
         for (String string : paths) {
-            if (string.equals("..") || string.equals(".") || !isFileNameValid(string)) {
+            if (!isPathSegmentValid(string)) {
                 throw new IllegalArgumentException("Illegal segment " + string + " in path " + Arrays.toString(paths));
             }
         }

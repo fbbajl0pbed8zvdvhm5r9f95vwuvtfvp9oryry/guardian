@@ -1,13 +1,12 @@
 package net.minecraft.entity.boss.dragon.phase;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class HoverPhase extends AbstractPhase {
-    @Nullable
-    private Vec3d target;
+    private @Nullable Vec3d target;
 
     public HoverPhase(EnderDragonEntity enderDragonEntity) {
         super(enderDragonEntity);
@@ -35,9 +34,8 @@ public class HoverPhase extends AbstractPhase {
         return 1.0F;
     }
 
-    @Nullable
     @Override
-    public Vec3d getPathTarget() {
+    public @Nullable Vec3d getPathTarget() {
         return this.target;
     }
 

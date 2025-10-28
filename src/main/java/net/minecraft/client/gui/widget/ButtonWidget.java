@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.widget;
 
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -9,6 +8,7 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.input.AbstractInput;
 import net.minecraft.text.MutableText;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class ButtonWidget extends PressableWidget {
@@ -58,8 +58,7 @@ public abstract class ButtonWidget extends PressableWidget {
     public static class Builder {
         private final net.minecraft.text.Text message;
         private final ButtonWidget.PressAction onPress;
-        @Nullable
-        private Tooltip tooltip;
+        private @Nullable Tooltip tooltip;
         private int x;
         private int y;
         private int width = 150;

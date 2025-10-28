@@ -3,7 +3,6 @@ package net.minecraft.world;
 import com.mojang.serialization.Lifecycle;
 import java.util.Locale;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.entity.boss.dragon.EnderDragonFight;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -13,6 +12,8 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.ServerWorldProperties;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public interface SaveProperties {
     int ANVIL_FORMAT_ID = 19133;
@@ -51,8 +52,7 @@ public interface SaveProperties {
         }
     }
 
-    @Nullable
-    NbtCompound getCustomBossEvents();
+    @Nullable NbtCompound getCustomBossEvents();
 
     void setCustomBossEvents(@Nullable NbtCompound customBossEvents);
 
@@ -84,8 +84,7 @@ public interface SaveProperties {
 
     GameRules getGameRules();
 
-    @Nullable
-    NbtCompound getPlayerData();
+    @Nullable NbtCompound getPlayerData();
 
     EnderDragonFight.Data getDragonFight();
 

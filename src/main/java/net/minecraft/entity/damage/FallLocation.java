@@ -1,12 +1,12 @@
 package net.minecraft.entity.damage;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public record FallLocation(String id) {
     public static final FallLocation GENERIC = new FallLocation("generic");
@@ -32,8 +32,7 @@ public record FallLocation(String id) {
         }
     }
 
-    @Nullable
-    public static FallLocation fromEntity(LivingEntity entity) {
+    public static @Nullable FallLocation fromEntity(LivingEntity entity) {
         Optional<BlockPos> optional = entity.getClimbingPos();
         if (optional.isPresent()) {
             BlockState blockState = entity.getEntityWorld().getBlockState(optional.get());

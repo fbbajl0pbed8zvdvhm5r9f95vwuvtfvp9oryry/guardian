@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.Map;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -12,6 +11,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public interface ComponentType<T> {
     Codec<ComponentType<?>> CODEC = Codec.lazyInitialized(() -> Registries.DATA_COMPONENT_TYPE.getCodec());
@@ -29,8 +29,7 @@ public interface ComponentType<T> {
         return new ComponentType.Builder<>();
     }
 
-    @Nullable
-    Codec<T> getCodec();
+    @Nullable Codec<T> getCodec();
 
     default Codec<T> getCodecOrThrow() {
         Codec<T> codec = this.getCodec();
@@ -50,10 +49,8 @@ public interface ComponentType<T> {
     PacketCodec<? super RegistryByteBuf, T> getPacketCodec();
 
     class Builder<T> {
-        @Nullable
-        private Codec<T> codec;
-        @Nullable
-        private PacketCodec<? super RegistryByteBuf, T> packetCodec;
+        private @Nullable Codec<T> codec;
+        private @Nullable PacketCodec<? super RegistryByteBuf, T> packetCodec;
         private boolean cache;
         private boolean skipsHandAnimation;
 
@@ -86,8 +83,7 @@ public interface ComponentType<T> {
         }
 
         static class SimpleDataComponentType<T> implements ComponentType<T> {
-            @Nullable
-            private final Codec<T> codec;
+            private final @Nullable Codec<T> codec;
             private final PacketCodec<? super RegistryByteBuf, T> packetCodec;
             private final boolean skipsHandAnimation;
 
@@ -102,9 +98,8 @@ public interface ComponentType<T> {
                 return this.skipsHandAnimation;
             }
 
-            @Nullable
             @Override
-            public Codec<T> getCodec() {
+            public @Nullable Codec<T> getCodec() {
                 return this.codec;
             }
 

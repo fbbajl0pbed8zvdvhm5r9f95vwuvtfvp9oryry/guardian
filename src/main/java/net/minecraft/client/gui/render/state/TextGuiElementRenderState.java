@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.render.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.text.OrderedText;
 import org.joml.Matrix3x2fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class TextGuiElementRenderState implements GuiElementRenderState {
@@ -19,12 +19,9 @@ public final class TextGuiElementRenderState implements GuiElementRenderState {
     public final int backgroundColor;
     public final boolean shadow;
     final boolean trackEmpty;
-    @Nullable
-    public final ScreenRect clipBounds;
-    @Nullable
-    private TextRenderer.GlyphDrawable preparation;
-    @Nullable
-    private ScreenRect bounds;
+    public final @Nullable ScreenRect clipBounds;
+    private TextRenderer.@Nullable GlyphDrawable preparation;
+    private @Nullable ScreenRect bounds;
 
     public TextGuiElementRenderState(
         TextRenderer textRenderer,
@@ -63,9 +60,8 @@ public final class TextGuiElementRenderState implements GuiElementRenderState {
         return this.preparation;
     }
 
-    @Nullable
     @Override
-    public ScreenRect bounds() {
+    public @Nullable ScreenRect bounds() {
         this.prepare();
         return this.bounds;
     }

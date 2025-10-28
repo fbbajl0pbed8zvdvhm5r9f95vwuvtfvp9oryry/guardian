@@ -2,7 +2,6 @@ package net.minecraft.screen;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -19,6 +18,7 @@ import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import org.jspecify.annotations.Nullable;
 
 public class CraftingScreenHandler extends AbstractCraftingScreenHandler {
     private static final int field_52567 = 3;

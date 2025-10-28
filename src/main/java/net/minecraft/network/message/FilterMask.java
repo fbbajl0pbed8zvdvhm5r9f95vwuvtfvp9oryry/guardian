@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.BitSet;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.MutableText;
@@ -14,6 +13,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.dynamic.Codecs;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 public class FilterMask {
     public static final Codec<FilterMask> CODEC = StringIdentifiable.createCodec(FilterMask.FilterStatus::values)
@@ -73,8 +73,7 @@ public class FilterMask {
         this.mask.set(index);
     }
 
-    @Nullable
-    public String filter(String raw) {
+    public @Nullable String filter(String raw) {
         return switch (this.status) {
             case PASS_THROUGH -> raw;
             case FULLY_FILTERED -> null;
@@ -92,8 +91,7 @@ public class FilterMask {
         };
     }
 
-    @Nullable
-    public Text getFilteredText(String message) {
+    public @Nullable Text getFilteredText(String message) {
         return switch (this.status) {
             case PASS_THROUGH -> Text.literal(message);
             case FULLY_FILTERED -> null;

@@ -23,7 +23,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
@@ -37,6 +36,7 @@ import net.minecraft.server.network.ServerHandshakeNetworkHandler;
 import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerNetworkIo {

@@ -117,6 +117,15 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
         );
         this.register(EntityType.CAMEL, LootTable.builder());
         this.register(
+            EntityType.CAMEL_HUSK,
+            LootTable.builder()
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.ROTTEN_FLESH).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 3.0F))))
+                )
+        );
+        this.register(
             EntityType.CAVE_SPIDER,
             LootTable.builder()
                 .pool(
@@ -442,6 +451,25 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                             ItemEntry.builder(Items.ROTTEN_FLESH)
                                 .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 2.0F)))
                                 .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)))
+                        )
+                )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            ItemEntry.builder(Items.RABBIT_FOOT)
+                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 1.0F)))
+                                .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)))
+                                .conditionally(
+                                    EntityPropertiesLootCondition.builder(
+                                        LootContext.EntityReference.THIS,
+                                        EntityPredicate.Builder.create()
+                                            .vehicle(
+                                                EntityPredicate.Builder.create().type(EntityTypePredicate.create(registryEntryLookup, EntityType.CAMEL_HUSK))
+                                            )
+                                            .build()
+                                    )
+                                )
                         )
                 )
                 .pool(
@@ -895,6 +923,39 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                                 .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 1.0F)))
                                 .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)).withLimit(1))
                                 .apply(SetPotionLootFunction.builder(Potions.SLOWNESS))
+                        )
+                        .conditionally(KilledByPlayerLootCondition.builder())
+                )
+        );
+        this.register(
+            EntityType.PARCHED,
+            LootTable.builder()
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            ItemEntry.builder(Items.ARROW)
+                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 2.0F)))
+                                .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)))
+                        )
+                )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            ItemEntry.builder(Items.BONE)
+                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 2.0F)))
+                                .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)))
+                        )
+                )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            ItemEntry.builder(Items.TIPPED_ARROW)
+                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 1.0F)))
+                                .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)).withLimit(1))
+                                .apply(SetPotionLootFunction.builder(Potions.WEAKNESS))
                         )
                         .conditionally(KilledByPlayerLootCondition.builder())
                 )

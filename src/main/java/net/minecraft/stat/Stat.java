@@ -1,7 +1,6 @@
 package net.minecraft.stat;
 
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -9,6 +8,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.scoreboard.ScoreboardCriterion;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class Stat<T> extends ScoreboardCriterion {
     public static final PacketCodec<RegistryByteBuf, Stat<?>> PACKET_CODEC = PacketCodecs.registryValue(RegistryKeys.STAT_TYPE)

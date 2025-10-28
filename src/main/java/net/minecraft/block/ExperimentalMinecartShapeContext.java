@@ -1,18 +1,16 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.RailShape;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.CollisionView;
+import org.jspecify.annotations.Nullable;
 
 public class ExperimentalMinecartShapeContext extends EntityShapeContext {
-    @Nullable
-    private BlockPos belowPos;
-    @Nullable
-    private BlockPos ascendingPos;
+    private @Nullable BlockPos belowPos;
+    private @Nullable BlockPos ascendingPos;
 
     protected ExperimentalMinecartShapeContext(AbstractMinecartEntity minecart, boolean collidesWithFluid) {
         super(minecart, collidesWithFluid, false);

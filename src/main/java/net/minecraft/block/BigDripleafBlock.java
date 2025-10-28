@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.Map;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.block.enums.Tilt;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
@@ -39,6 +38,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class BigDripleafBlock extends HorizontalFacingBlock implements Fertilizable, Waterloggable {
     public static final MapCodec<BigDripleafBlock> CODEC = createCodec(BigDripleafBlock::new);

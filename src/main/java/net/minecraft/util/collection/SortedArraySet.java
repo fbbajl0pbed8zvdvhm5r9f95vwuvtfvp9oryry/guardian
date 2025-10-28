@@ -6,8 +6,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class SortedArraySet<T> extends AbstractSet<T> {
     private static final int DEFAULT_CAPACITY = 10;
@@ -122,8 +122,7 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         }
     }
 
-    @Nullable
-    public T getIfContains(T object) {
+    public @Nullable T getIfContains(T object) {
         int i = this.binarySearch(object);
         return i >= 0 ? this.get(i) : null;
     }

@@ -5,7 +5,7 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JavaOps;
 import java.util.HashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class RegistryCloner<T> {
     private final Codec<T> elementCodec;
@@ -29,8 +29,7 @@ public class RegistryCloner<T> {
             return this;
         }
 
-        @Nullable
-        public <T> RegistryCloner<T> get(RegistryKey<? extends Registry<? extends T>> registryRef) {
+        public <T> @Nullable RegistryCloner<T> get(RegistryKey<? extends Registry<? extends T>> registryRef) {
             return (RegistryCloner<T>)this.registries.get(registryRef);
         }
     }

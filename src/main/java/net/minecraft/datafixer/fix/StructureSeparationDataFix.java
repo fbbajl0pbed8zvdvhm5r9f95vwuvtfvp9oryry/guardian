@@ -329,13 +329,13 @@ public class StructureSeparationDataFix extends DataFix {
                                         mutableBoolean.setTrue();
                                         switch (string2) {
                                             case "distance":
-                                                mutableInt.setValue(parseInt(string3, mutableInt.getValue(), 1));
+                                                mutableInt.setValue(parseInt(string3, mutableInt.intValue(), 1));
                                                 return;
                                             case "spread":
-                                                mutableInt2.setValue(parseInt(string3, mutableInt2.getValue(), 1));
+                                                mutableInt2.setValue(parseInt(string3, mutableInt2.intValue(), 1));
                                                 return;
                                             case "count":
-                                                mutableInt3.setValue(parseInt(string3, mutableInt3.getValue(), 1));
+                                                mutableInt3.setValue(parseInt(string3, mutableInt3.intValue(), 1));
                                                 return;
                                         }
                                     } else {
@@ -406,11 +406,11 @@ public class StructureSeparationDataFix extends DataFix {
                 generatorOptionsDynamic.createMap(
                     ImmutableMap.of(
                         generatorOptionsDynamic.createString("distance"),
-                        generatorOptionsDynamic.createInt(mutableInt.getValue()),
+                        generatorOptionsDynamic.createInt(mutableInt.intValue()),
                         generatorOptionsDynamic.createString("spread"),
-                        generatorOptionsDynamic.createInt(mutableInt2.getValue()),
+                        generatorOptionsDynamic.createInt(mutableInt2.intValue()),
                         generatorOptionsDynamic.createString("count"),
-                        generatorOptionsDynamic.createInt(mutableInt3.getValue())
+                        generatorOptionsDynamic.createInt(mutableInt3.intValue())
                     )
                 )
             );

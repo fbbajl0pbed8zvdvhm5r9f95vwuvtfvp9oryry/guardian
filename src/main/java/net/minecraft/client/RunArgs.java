@@ -3,12 +3,12 @@ package net.minecraft.client;
 import java.io.File;
 import java.net.Proxy;
 import java.nio.file.Path;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.ResourceIndex;
 import net.minecraft.client.session.Session;
 import net.minecraft.util.StringHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RunArgs {
@@ -31,8 +31,7 @@ public class RunArgs {
         public final File runDir;
         public final File resourcePackDir;
         public final File assetDir;
-        @Nullable
-        public final String assetIndex;
+        public final @Nullable String assetIndex;
 
         public Directories(File runDir, File resPackDir, File assetDir, @Nullable String assetIndex) {
             this.runDir = runDir;

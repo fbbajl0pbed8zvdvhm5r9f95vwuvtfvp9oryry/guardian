@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -16,6 +15,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.Util;
 import net.minecraft.util.thread.SimpleConsecutiveExecutor;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -95,8 +95,7 @@ public class ServerList {
     /**
      * {@return the server info for {@code address}, or {@code null} if there is no such one}
      */
-    @Nullable
-    public ServerInfo get(String address) {
+    public @Nullable ServerInfo get(String address) {
         for (ServerInfo serverInfo : this.servers) {
             if (serverInfo.address.equals(address)) {
                 return serverInfo;
@@ -120,8 +119,7 @@ public class ServerList {
      * multiplayer screen to unhide any existing server info created when connecting
      * directly.
      */
-    @Nullable
-    public ServerInfo tryUnhide(String address) {
+    public @Nullable ServerInfo tryUnhide(String address) {
         for (int i = 0; i < this.hiddenServers.size(); i++) {
             ServerInfo serverInfo = this.hiddenServers.get(i);
             if (serverInfo.address.equals(address)) {

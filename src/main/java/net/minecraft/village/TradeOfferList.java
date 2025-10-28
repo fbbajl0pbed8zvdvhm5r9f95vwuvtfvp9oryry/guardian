@@ -5,11 +5,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import org.jspecify.annotations.Nullable;
 
 public class TradeOfferList extends ArrayList<TradeOffer> {
     public static final Codec<TradeOfferList> CODEC = TradeOffer.CODEC
@@ -31,8 +31,7 @@ public class TradeOfferList extends ArrayList<TradeOffer> {
         super(tradeOffers);
     }
 
-    @Nullable
-    public TradeOffer getValidOffer(ItemStack firstBuyItem, ItemStack secondBuyItem, int index) {
+    public @Nullable TradeOffer getValidOffer(ItemStack firstBuyItem, ItemStack secondBuyItem, int index) {
         if (index > 0 && index < this.size()) {
             TradeOffer tradeOffer = this.get(index);
             return tradeOffer.matchesBuyItems(firstBuyItem, secondBuyItem) ? tradeOffer : null;

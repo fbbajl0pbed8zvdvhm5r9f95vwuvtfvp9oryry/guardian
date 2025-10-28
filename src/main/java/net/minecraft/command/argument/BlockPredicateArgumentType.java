@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -26,6 +25,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.state.property.Property;
+import org.jspecify.annotations.Nullable;
 
 public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateArgumentType.BlockPredicate> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
@@ -72,8 +72,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
     static class StatePredicate implements BlockPredicateArgumentType.BlockPredicate {
         private final BlockState state;
         private final Set<Property<?>> properties;
-        @Nullable
-        private final NbtCompound nbt;
+        private final @Nullable NbtCompound nbt;
 
         public StatePredicate(BlockState state, Set<Property<?>> properties, @Nullable NbtCompound nbt) {
             this.state = state;
@@ -110,8 +109,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
 
     static class TagPredicate implements BlockPredicateArgumentType.BlockPredicate {
         private final RegistryEntryList<Block> tag;
-        @Nullable
-        private final NbtCompound nbt;
+        private final @Nullable NbtCompound nbt;
         private final Map<String, String> properties;
 
         TagPredicate(RegistryEntryList<Block> tag, Map<String, String> properties, @Nullable NbtCompound nbt) {

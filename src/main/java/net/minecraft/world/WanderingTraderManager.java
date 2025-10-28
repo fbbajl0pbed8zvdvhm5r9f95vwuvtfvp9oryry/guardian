@@ -1,7 +1,6 @@
 package net.minecraft.world;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnLocation;
 import net.minecraft.entity.SpawnReason;
@@ -17,7 +16,9 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.level.ServerWorldProperties;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestTypes;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.spawner.SpecialSpawner;
+import org.jspecify.annotations.Nullable;
 
 public class WanderingTraderManager implements SpecialSpawner {
     private static final int DEFAULT_SPAWN_TIMER = 1200;
@@ -48,7 +49,7 @@ public class WanderingTraderManager implements SpecialSpawner {
 
     @Override
     public void spawn(ServerWorld world, boolean spawnMonsters) {
-        if (world.getGameRules().getBoolean(GameRules.DO_TRADER_SPAWNING)) {
+        if (world.getGameRules().getValue(GameRules.SPAWN_WANDERING_TRADERS)) {
             if (--this.spawnTimer <= 0) {
                 this.spawnTimer = 1200;
                 this.spawnDelay -= 1200;
@@ -118,8 +119,7 @@ public class WanderingTraderManager implements SpecialSpawner {
         }
     }
 
-    @Nullable
-    private BlockPos getNearbySpawnPos(WorldView world, BlockPos pos, int range) {
+    private @Nullable BlockPos getNearbySpawnPos(WorldView world, BlockPos pos, int range) {
         BlockPos blockPos = null;
         SpawnLocation spawnLocation = SpawnRestriction.getLocation(EntityType.WANDERING_TRADER);
 

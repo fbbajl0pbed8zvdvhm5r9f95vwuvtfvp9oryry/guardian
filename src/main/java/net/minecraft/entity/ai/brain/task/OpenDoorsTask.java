@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.LivingEntity;
@@ -22,6 +21,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class OpenDoorsTask {
     private static final int RUN_TIME = 20;
@@ -29,7 +29,7 @@ public class OpenDoorsTask {
     private static final double REACH_DISTANCE = 2.0;
 
     public static Task<LivingEntity> create() {
-        MutableObject<PathNode> mutableObject = new MutableObject<>(null);
+        MutableObject<PathNode> mutableObject = new MutableObject<>();
         MutableInt mutableInt = new MutableInt(0);
         return TaskTriggerer.task(
             context -> context.group(
@@ -41,7 +41,7 @@ public class OpenDoorsTask {
                     Path pathx = context.getValue(path);
                     Optional<Set<GlobalPos>> optional = context.getOptionalValue(doorsToClose);
                     if (!pathx.isStart() && !pathx.isFinished()) {
-                        if (Objects.equals(mutableObject.getValue(), pathx.getCurrentNode())) {
+                        if (Objects.equals(mutableObject.get(), pathx.getCurrentNode())) {
                             mutableInt.setValue(20);
                         } else if (mutableInt.decrementAndGet() > 0) {
                             return false;

@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class EntityAttachments {
     private final Map<EntityAttachmentType, List<Vec3d>> points;
@@ -36,8 +36,7 @@ public class EntityAttachments {
         }));
     }
 
-    @Nullable
-    public Vec3d getPointNullable(EntityAttachmentType type, int index, float yaw) {
+    public @Nullable Vec3d getPointNullable(EntityAttachmentType type, int index, float yaw) {
         List<Vec3d> list = this.points.get(type);
         return index >= 0 && index < list.size() ? rotatePoint(list.get(index), yaw) : null;
     }

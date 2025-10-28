@@ -6,9 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 public class TagEntry {
     private static final Codec<TagEntry> ENTRY_CODEC = RecordCodecBuilder.create(
@@ -111,11 +111,9 @@ public class TagEntry {
     }
 
     public interface ValueGetter<T> {
-        @Nullable
-        T direct(Identifier id, boolean required);
+        @Nullable T direct(Identifier id, boolean required);
 
-        @Nullable
-        Collection<T> tag(Identifier id);
+        @Nullable Collection<T> tag(Identifier id);
     }
 }
 

@@ -1,9 +1,9 @@
 package net.minecraft.world.chunk;
 
 import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.Debug;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A chunk nibble array is an array of nibbles for each block position in
@@ -20,8 +20,7 @@ public class ChunkNibbleArray {
     public static final int COPY_BLOCK_SIZE = 128;
     public static final int BYTES_LENGTH = 2048;
     private static final int NIBBLE_BITS = 4;
-    @Nullable
-    protected byte[] bytes;
+    protected byte @Nullable [] bytes;
     private int defaultValue;
 
     public ChunkNibbleArray() {

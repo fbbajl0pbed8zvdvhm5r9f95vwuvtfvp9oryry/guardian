@@ -3,16 +3,16 @@ package com.mojang.blaze3d.vertex;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.annotation.DeobfuscateClass;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public record VertexFormatElement(int id, int index, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int count) {
     public static final int MAX_COUNT = 32;
-    private static final VertexFormatElement[] BY_ID = new VertexFormatElement[32];
+    private static final @Nullable VertexFormatElement[] BY_ID = new VertexFormatElement[32];
     private static final List<VertexFormatElement> ELEMENTS = new ArrayList<>(32);
     public static final VertexFormatElement POSITION = register(0, 0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.POSITION, 3);
     public static final VertexFormatElement COLOR = register(1, 0, VertexFormatElement.Type.UBYTE, VertexFormatElement.Usage.COLOR, 4);
@@ -61,13 +61,12 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
         return this.type.size() * this.count;
     }
 
-    @Nullable
-    public static VertexFormatElement byId(int id) {
+    public static @Nullable VertexFormatElement byId(int id) {
         return BY_ID[id];
     }
 
     public static Stream<VertexFormatElement> elementsFromMask(int mask) {
-        return ELEMENTS.stream().filter(element -> element != null && (mask & element.mask()) != 0);
+        return ELEMENTS.stream().filter(element -> (mask & element.mask()) != 0);
     }
 
     @Environment(EnvType.CLIENT)

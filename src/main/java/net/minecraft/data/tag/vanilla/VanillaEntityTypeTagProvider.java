@@ -16,10 +16,11 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
     @Override
     protected void configure(RegistryWrapper.WrapperLookup registries) {
         this.builder(EntityTypeTags.SKELETONS)
-            .add(EntityType.SKELETON, EntityType.STRAY, EntityType.WITHER_SKELETON, EntityType.SKELETON_HORSE, EntityType.BOGGED);
+            .add(EntityType.SKELETON, EntityType.STRAY, EntityType.WITHER_SKELETON, EntityType.SKELETON_HORSE, EntityType.BOGGED, EntityType.PARCHED);
         this.builder(EntityTypeTags.ZOMBIES)
             .add(
                 EntityType.ZOMBIE_HORSE,
+                EntityType.CAMEL_HUSK,
                 EntityType.ZOMBIE,
                 EntityType.ZOMBIE_VILLAGER,
                 EntityType.ZOMBIFIED_PIGLIN,
@@ -200,6 +201,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.PIG,
                 EntityType.STRIDER,
                 EntityType.CAMEL,
+                EntityType.CAMEL_HUSK,
                 EntityType.NAUTILUS,
                 EntityType.ZOMBIE_NAUTILUS
             );
@@ -251,6 +253,8 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
         this.builder(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT).add(EntityType.COPPER_GOLEM);
         this.builder(EntityTypeTags.CANDIDATE_FOR_IRON_GOLEM_GIFT).add(EntityType.VILLAGER).addTag(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT);
         this.builder(EntityTypeTags.NAUTILUS_HOSTILES).add(EntityType.PUFFERFISH);
+        this.builder(EntityTypeTags.CAN_FLOAT_WHILE_RIDDEN)
+            .add(EntityType.HORSE, EntityType.ZOMBIE_HORSE, EntityType.MULE, EntityType.DONKEY, EntityType.CAMEL);
     }
 }
 

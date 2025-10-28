@@ -3,7 +3,6 @@ package net.minecraft.resource;
 import com.google.common.annotations.VisibleForTesting;
 import java.nio.file.Path;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.registry.VersionedIdentifier;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
@@ -15,6 +14,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.path.SymlinkFinder;
 import net.minecraft.world.level.storage.LevelStorage;
+import org.jspecify.annotations.Nullable;
 
 public class VanillaDataPackProvider extends VanillaResourcePackProvider {
     private static final PackResourceMetadata METADATA = new PackResourceMetadata(
@@ -49,15 +49,13 @@ public class VanillaDataPackProvider extends VanillaResourcePackProvider {
         return Text.literal(id);
     }
 
-    @Nullable
     @Override
-    protected ResourcePackProfile createDefault(ResourcePack pack) {
+    protected @Nullable ResourcePackProfile createDefault(ResourcePack pack) {
         return ResourcePackProfile.create(INFO, createPackFactory(pack), ResourceType.SERVER_DATA, BOTTOM_POSITION);
     }
 
-    @Nullable
     @Override
-    protected ResourcePackProfile create(String fileName, ResourcePackProfile.PackFactory packFactory, Text displayName) {
+    protected @Nullable ResourcePackProfile create(String fileName, ResourcePackProfile.PackFactory packFactory, Text displayName) {
         return ResourcePackProfile.create(createInfo(fileName, displayName), packFactory, ResourceType.SERVER_DATA, TOP_POSITION);
     }
 

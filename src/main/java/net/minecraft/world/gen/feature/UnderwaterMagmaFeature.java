@@ -12,6 +12,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.util.CaveSurface;
@@ -59,9 +61,9 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaFeatureConfig
     }
 
     private boolean isValidPosition(StructureWorldAccess world, BlockPos pos) {
-        if (!this.isWaterOrAir(world, pos) && !this.isWaterOrAir(world, pos.down())) {
+        if (!cannotReplace(world.getBlockState(pos)) && !this.isFaceNotFull(world, pos.down(), Direction.UP)) {
             for (Direction direction : Direction.Type.HORIZONTAL) {
-                if (this.isWaterOrAir(world, pos.offset(direction))) {
+                if (this.isFaceNotFull(world, pos.offset(direction), direction.getOpposite())) {
                     return false;
                 }
             }
@@ -72,9 +74,14 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaFeatureConfig
         }
     }
 
-    private boolean isWaterOrAir(WorldAccess world, BlockPos pos) {
+    private static boolean cannotReplace(BlockState state) {
+        return state.isOf(Blocks.WATER) || state.isAir();
+    }
+
+    private boolean isFaceNotFull(WorldAccess world, BlockPos pos, Direction direction) {
         BlockState blockState = world.getBlockState(pos);
-        return blockState.isOf(Blocks.WATER) || blockState.isAir();
+        VoxelShape voxelShape = blockState.getCullingFace(direction);
+        return voxelShape == VoxelShapes.empty() || !Block.isShapeFullCube(voxelShape);
     }
 }
 

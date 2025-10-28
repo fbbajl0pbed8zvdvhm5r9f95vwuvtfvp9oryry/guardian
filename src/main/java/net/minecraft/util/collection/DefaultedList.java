@@ -5,13 +5,11 @@ import java.util.AbstractList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class DefaultedList<E> extends AbstractList<E> {
     private final List<E> delegate;
-    @Nullable
-    private final E initialElement;
+    private final @Nullable E initialElement;
 
     public static <E> DefaultedList<E> of() {
         return new DefaultedList<>(Lists.newArrayList(), null);
@@ -38,7 +36,6 @@ public class DefaultedList<E> extends AbstractList<E> {
         this.initialElement = initialElement;
     }
 
-    @Nonnull
     @Override
     public E get(int index) {
         return this.delegate.get(index);

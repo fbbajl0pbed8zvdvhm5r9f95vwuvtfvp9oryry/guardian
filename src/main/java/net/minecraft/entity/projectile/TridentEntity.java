@@ -1,6 +1,7 @@
 package net.minecraft.entity.projectile;
 
-import javax.annotation.Nullable;
+import java.util.Collection;
+import java.util.List;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -24,6 +25,7 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class TridentEntity extends PersistentProjectileEntity {
     private static final TrackedData<Byte> LOYALTY = DataTracker.registerData(TridentEntity.class, TrackedDataHandlerRegistry.BYTE);
@@ -102,10 +104,15 @@ public class TridentEntity extends PersistentProjectileEntity {
         return this.dataTracker.get(ENCHANTED);
     }
 
-    @Nullable
     @Override
-    protected EntityHitResult getEntityCollision(Vec3d currentPosition, Vec3d nextPosition) {
+    protected @Nullable EntityHitResult getEntityCollision(Vec3d currentPosition, Vec3d nextPosition) {
         return this.dealtDamage ? null : super.getEntityCollision(currentPosition, nextPosition);
+    }
+
+    @Override
+    protected Collection<EntityHitResult> collectPiercingCollisions(Vec3d from, Vec3d to) {
+        EntityHitResult entityHitResult = this.getEntityCollision(from, to);
+        return entityHitResult != null ? List.of(entityHitResult) : List.of();
     }
 
     @Override

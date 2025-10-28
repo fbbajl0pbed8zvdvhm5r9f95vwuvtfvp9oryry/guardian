@@ -1,7 +1,6 @@
 package net.minecraft.block.entity;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentsAccess;
@@ -21,18 +20,17 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import org.jspecify.annotations.Nullable;
 
 public class DecoratedPotBlockEntity extends BlockEntity implements LootableInventory, SingleStackInventory.SingleStackBlockEntityInventory {
     public static final String SHERDS_NBT_KEY = "sherds";
     public static final String ITEM_NBT_KEY = "item";
     public static final int field_46660 = 1;
     public long lastWobbleTime;
-    @Nullable
-    public DecoratedPotBlockEntity.WobbleType lastWobbleType;
+    public DecoratedPotBlockEntity.@Nullable WobbleType lastWobbleType;
     private Sherds sherds;
     private ItemStack stack = ItemStack.EMPTY;
-    @Nullable
-    protected RegistryKey<LootTable> lootTableId;
+    protected @Nullable RegistryKey<LootTable> lootTableId;
     protected long lootTableSeed;
 
     public DecoratedPotBlockEntity(BlockPos pos, BlockState state) {
@@ -86,9 +84,8 @@ public class DecoratedPotBlockEntity extends BlockEntity implements LootableInve
         return itemStack;
     }
 
-    @Nullable
     @Override
-    public RegistryKey<LootTable> getLootTable() {
+    public @Nullable RegistryKey<LootTable> getLootTable() {
         return this.lootTableId;
     }
 

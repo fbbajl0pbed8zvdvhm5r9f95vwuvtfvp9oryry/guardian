@@ -14,6 +14,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.SharedConstants;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
@@ -175,7 +176,7 @@ public class SystemDetails {
         this.addStorageSection(property, () -> System.getProperty(property));
     }
 
-    private void addStorageSection(String name, Supplier<String> pathSupplier) {
+    private void addStorageSection(String name, Supplier<@Nullable String> pathSupplier) {
         String string = "Space in storage for " + name + " (MiB)";
 
         try {

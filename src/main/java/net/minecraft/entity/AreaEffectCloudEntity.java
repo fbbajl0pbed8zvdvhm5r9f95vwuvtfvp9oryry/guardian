@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
@@ -24,6 +23,7 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class AreaEffectCloudEntity extends Entity implements Ownable {
     private static final int field_29972 = 5;
@@ -45,8 +45,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     private static final int DEFAULT_WAIT_TIME = 20;
     private static final int DEFAULT_REAPPLICATION_DELAY = 20;
     private static final TintedParticleEffect DEFAULT_PARTICLE_EFFECT = TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1);
-    @Nullable
-    private ParticleEffect customParticle;
+    private @Nullable ParticleEffect customParticle;
     private PotionContentsComponent potionContentsComponent = PotionContentsComponent.DEFAULT;
     private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
@@ -56,8 +55,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     private int durationOnUse = 0;
     private float radiusOnUse = 0.0F;
     private float radiusGrowth = 0.0F;
-    @Nullable
-    private LazyEntityReference<LivingEntity> owner;
+    private @Nullable LazyEntityReference<LivingEntity> owner;
 
     public AreaEffectCloudEntity(EntityType<? extends AreaEffectCloudEntity> entityType, World world) {
         super(entityType, world);
@@ -305,8 +303,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         this.owner = LazyEntityReference.of(owner);
     }
 
-    @Nullable
-    public LivingEntity getOwner() {
+    public @Nullable LivingEntity getOwner() {
         return LazyEntityReference.getLivingEntity(this.owner, this.getEntityWorld());
     }
 
@@ -371,9 +368,8 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         return false;
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         if (type == DataComponentTypes.POTION_CONTENTS) {
             return castComponentValue((ComponentType<T>)type, this.potionContentsComponent);
         } else {

@@ -1,6 +1,5 @@
 package net.minecraft.entity.projectile;
 
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.Entity;
@@ -15,6 +14,7 @@ import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ArrowEntity extends PersistentProjectileEntity {
     private static final int MAX_POTION_DURATION_TICKS = 600;

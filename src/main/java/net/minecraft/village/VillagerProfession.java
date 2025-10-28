@@ -2,7 +2,6 @@ package net.minecraft.village;
 
 import com.google.common.collect.ImmutableSet;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
@@ -18,6 +17,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.minecraft.world.poi.PointOfInterestTypes;
+import org.jspecify.annotations.Nullable;
 
 public record VillagerProfession(
     Text id,

@@ -7,7 +7,6 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
@@ -56,6 +55,7 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.MultiTickScheduler;
 import net.minecraft.world.tick.QueryableTickScheduler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ChunkRegion implements StructureWorldAccess {
@@ -71,8 +71,7 @@ public class ChunkRegion implements StructureWorldAccess {
     private final MultiTickScheduler<Fluid> fluidTickScheduler = new MultiTickScheduler<>(pos -> this.getChunk(pos).getFluidTickScheduler());
     private final BiomeAccess biomeAccess;
     private final ChunkGenerationStep generationStep;
-    @Nullable
-    private Supplier<String> currentlyGeneratingStructureName;
+    private @Nullable Supplier<String> currentlyGeneratingStructureName;
     private final AtomicLong tickOrder = new AtomicLong();
     private static final Identifier WORLDGEN_REGION_RANDOM_ID = Identifier.ofVanilla("worldgen_region_random");
 
@@ -106,9 +105,8 @@ public class ChunkRegion implements StructureWorldAccess {
         return this.getChunk(chunkX, chunkZ, ChunkStatus.EMPTY);
     }
 
-    @Nullable
     @Override
-    public Chunk getChunk(int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create) {
+    public @Nullable Chunk getChunk(int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create) {
         int i = this.centerPos.getPos().getChebyshevDistance(chunkX, chunkZ);
         ChunkStatus chunkStatus = i >= this.generationStep.directDependencies().size() ? null : this.generationStep.directDependencies().get(i);
         AbstractChunkHolder abstractChunkHolder;
@@ -155,9 +153,8 @@ public class ChunkRegion implements StructureWorldAccess {
         return this.getChunk(pos).getFluidState(pos);
     }
 
-    @Nullable
     @Override
-    public PlayerEntity getClosestPlayer(double x, double y, double z, double maxDistance, Predicate<Entity> targetPredicate) {
+    public @Nullable PlayerEntity getClosestPlayer(double x, double y, double z, double maxDistance, @Nullable Predicate<Entity> targetPredicate) {
         return null;
     }
 
@@ -201,9 +198,8 @@ public class ChunkRegion implements StructureWorldAccess {
         return this.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL, maxUpdateDepth);
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         Chunk chunk = this.getChunk(pos);
         BlockEntity blockEntity = chunk.getBlockEntity(pos);
         if (blockEntity != null) {
@@ -364,9 +360,8 @@ public class ChunkRegion implements StructureWorldAccess {
         }
     }
 
-    @Nullable
     @Override
-    public MinecraftServer getServer() {
+    public @Nullable MinecraftServer getServer() {
         return this.world.getServer();
     }
 

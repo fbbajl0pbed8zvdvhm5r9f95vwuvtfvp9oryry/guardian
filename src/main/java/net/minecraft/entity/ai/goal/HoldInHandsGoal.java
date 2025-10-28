@@ -1,19 +1,18 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Hand;
+import org.jspecify.annotations.Nullable;
 
 public class HoldInHandsGoal<T extends MobEntity> extends Goal {
     private final T actor;
     private final ItemStack item;
     private final Predicate<? super T> condition;
-    @Nullable
-    private final SoundEvent sound;
+    private final @Nullable SoundEvent sound;
 
     public HoldInHandsGoal(T actor, ItemStack item, @Nullable SoundEvent sound, Predicate<? super T> condition) {
         this.actor = actor;

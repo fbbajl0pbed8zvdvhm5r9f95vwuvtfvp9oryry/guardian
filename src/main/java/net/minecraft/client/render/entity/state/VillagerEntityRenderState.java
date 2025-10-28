@@ -1,19 +1,17 @@
 package net.minecraft.client.render.entity.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.village.VillagerData;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class VillagerEntityRenderState extends ItemHolderEntityRenderState implements VillagerDataRenderState {
     public boolean headRolling;
-    @Nullable
-    public VillagerData villagerData;
+    public @Nullable VillagerData villagerData;
 
-    @Nullable
     @Override
-    public VillagerData getVillagerData() {
+    public @Nullable VillagerData getVillagerData() {
         return this.villagerData;
     }
 }

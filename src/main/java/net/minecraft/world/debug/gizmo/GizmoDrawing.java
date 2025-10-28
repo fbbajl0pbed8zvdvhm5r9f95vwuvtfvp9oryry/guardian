@@ -1,15 +1,15 @@
 package net.minecraft.world.debug.gizmo;
 
-import javax.annotation.Nullable;
 import net.minecraft.client.render.DrawStyle;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class GizmoDrawing {
-    static final ThreadLocal<GizmoCollector> CURRENT_GIZMO_COLLECTOR = new ThreadLocal<>();
+    static final ThreadLocal<@Nullable GizmoCollector> CURRENT_GIZMO_COLLECTOR = new ThreadLocal<>();
 
     private GizmoDrawing() {
     }
@@ -104,8 +104,7 @@ public class GizmoDrawing {
     }
 
     public static class CollectorScope implements AutoCloseable {
-        @Nullable
-        private final GizmoCollector prevCollector = GizmoDrawing.CURRENT_GIZMO_COLLECTOR.get();
+        private final @Nullable GizmoCollector prevCollector = GizmoDrawing.CURRENT_GIZMO_COLLECTOR.get();
         private boolean closed;
 
         CollectorScope() {

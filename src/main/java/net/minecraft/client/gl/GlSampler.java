@@ -14,16 +14,22 @@ public class GlSampler extends GpuSampler {
     private final AddressMode addressModeV;
     private final FilterMode minFilterMode;
     private final FilterMode magFilterMode;
+    private final int maxAnisotropy;
     private boolean closed;
 
-    public GlSampler(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode) {
+    public GlSampler(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode, int maxAnisotropy) {
         this.addressModeU = addressModeU;
         this.addressModeV = addressModeV;
         this.minFilterMode = minFilterMode;
         this.magFilterMode = magFilterMode;
+        this.maxAnisotropy = maxAnisotropy;
         this.samplerId = GL33C.glGenSamplers();
         GL33C.glSamplerParameteri(this.samplerId, 10242, GlConst.toGl(addressModeU));
         GL33C.glSamplerParameteri(this.samplerId, 10243, GlConst.toGl(addressModeV));
+        if (maxAnisotropy > 1) {
+            GL33C.glSamplerParameterf(this.samplerId, 34046, maxAnisotropy);
+        }
+
         switch (minFilterMode) {
             case NEAREST:
                 GL33C.glSamplerParameteri(this.samplerId, 10241, 9986);
@@ -63,6 +69,11 @@ public class GlSampler extends GpuSampler {
     @Override
     public FilterMode getMagFilterMode() {
         return this.magFilterMode;
+    }
+
+    @Override
+    public int getMaxAnisotropy() {
+        return this.maxAnisotropy;
     }
 
     @Override

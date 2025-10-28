@@ -3,8 +3,8 @@ package net.minecraft.util.packrat;
 import com.mojang.brigadier.ImmutableStringReader;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public abstract class IdentifiableParsingRule<C, V> implements ParsingRule<StringReader, V>, IdentifierSuggestable {
     private final ParsingRuleEntry<StringReader, Identifier> idParsingRule;
@@ -17,9 +17,8 @@ public abstract class IdentifiableParsingRule<C, V> implements ParsingRule<Strin
         this.exception = CursorExceptionType.create(Identifier.COMMAND_EXCEPTION);
     }
 
-    @Nullable
     @Override
-    public V parse(ParsingState<StringReader> state) {
+    public @Nullable V parse(ParsingState<StringReader> state) {
         state.getReader().skipWhitespace();
         int i = state.getCursor();
         Identifier identifier = state.parse(this.idParsingRule);

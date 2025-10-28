@@ -1,7 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -35,6 +34,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntity, BedBlockEntityRenderState> {
@@ -99,7 +99,7 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
         BedBlockEntityRenderState bedBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(bedBlockEntity, bedBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         bedBlockEntityRenderState.dyeColor = bedBlockEntity.getColor();
@@ -156,7 +156,7 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
         int light,
         int overlay,
         boolean isFoot,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay,
         int i
     ) {
         matrices.push();

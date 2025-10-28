@@ -7,8 +7,8 @@ import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.state.State;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Property<T extends Comparable<T>> {
     private final Class<T> type;
@@ -22,8 +22,7 @@ public abstract class Property<T extends Comparable<T>> {
      * validation of a property}.
      */
     private final String name;
-    @Nullable
-    private Integer hashCodeCache;
+    private @Nullable Integer hashCodeCache;
     private final Codec<T> codec = Codec.STRING
         .comapFlatMap(
             value -> this.parse(value)

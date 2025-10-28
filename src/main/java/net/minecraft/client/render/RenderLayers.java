@@ -26,7 +26,7 @@ public class RenderLayers {
     );
     private static final RenderLayer SOLID = RenderLayer.of(
         "solid",
-        RenderSetup.builder(RenderPipelines.SOLID)
+        RenderSetup.builder(RenderPipelines.SOLID_BLOCK)
             .useLightmap()
             .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
             .crumbling()
@@ -35,7 +35,7 @@ public class RenderLayers {
     );
     private static final RenderLayer CUTOUT = RenderLayer.of(
         "cutout",
-        RenderSetup.builder(RenderPipelines.CUTOUT)
+        RenderSetup.builder(RenderPipelines.CUTOUT_BLOCK)
             .useLightmap()
             .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
             .crumbling()
@@ -323,7 +323,7 @@ public class RenderLayers {
     );
     private static final RenderLayer TRIPWIRE = RenderLayer.of(
         "tripwire",
-        RenderSetup.builder(RenderPipelines.TRIPWIRE)
+        RenderSetup.builder(RenderPipelines.TRIPWIRE_BLOCK)
             .useLightmap()
             .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
             .outputTarget(OutputTarget.WEATHER_TARGET)

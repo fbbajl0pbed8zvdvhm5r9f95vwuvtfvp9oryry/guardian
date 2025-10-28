@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.widget;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextConsumer;
@@ -9,6 +8,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A button with an icon and an optional text.
@@ -29,8 +29,8 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         int textureHeight,
         ButtonTextures textures,
         ButtonWidget.PressAction onPress,
-        @Nullable net.minecraft.text.Text tooltip,
-        @Nullable ButtonWidget.NarrationSupplier narrationSupplier
+        @Nullable Text tooltip,
+        ButtonWidget.@Nullable NarrationSupplier narrationSupplier
     ) {
         super(0, 0, width, height, message, onPress, narrationSupplier == null ? DEFAULT_NARRATION_SUPPLIER : narrationSupplier);
         if (tooltip != null) {
@@ -59,14 +59,11 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         private final boolean hideText;
         private int width = 150;
         private int height = 20;
-        @Nullable
-        private ButtonTextures texture;
+        private @Nullable ButtonTextures texture;
         private int textureWidth;
         private int textureHeight;
-        @Nullable
-        private net.minecraft.text.Text tooltip;
-        @Nullable
-        private ButtonWidget.NarrationSupplier narrationSupplier;
+        private @Nullable Text tooltip;
+        private ButtonWidget.@Nullable NarrationSupplier narrationSupplier;
 
         public Builder(net.minecraft.text.Text text, ButtonWidget.PressAction onPress, boolean hideText) {
             this.text = text;
@@ -150,8 +147,8 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             int l,
             ButtonTextures buttonTextures,
             ButtonWidget.PressAction pressAction,
-            @Nullable net.minecraft.text.Text text2,
-            @Nullable ButtonWidget.NarrationSupplier narrationSupplier
+            @Nullable Text text2,
+            ButtonWidget.@Nullable NarrationSupplier narrationSupplier
         ) {
             super(i, j, text, k, l, buttonTextures, pressAction, text2, narrationSupplier);
         }
@@ -175,8 +172,8 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             int l,
             ButtonTextures buttonTextures,
             ButtonWidget.PressAction pressAction,
-            @Nullable net.minecraft.text.Text text2,
-            @Nullable ButtonWidget.NarrationSupplier narrationSupplier
+            @Nullable Text text2,
+            ButtonWidget.@Nullable NarrationSupplier narrationSupplier
         ) {
             super(i, j, text, k, l, buttonTextures, pressAction, text2, narrationSupplier);
         }

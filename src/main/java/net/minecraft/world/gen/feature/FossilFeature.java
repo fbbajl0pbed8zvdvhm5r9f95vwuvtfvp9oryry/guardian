@@ -83,7 +83,7 @@ public class FossilFeature extends Feature<FossilFeatureConfig> {
                 mutableInt.add(1);
             }
         });
-        return mutableInt.getValue();
+        return mutableInt.intValue();
     }
 }
 

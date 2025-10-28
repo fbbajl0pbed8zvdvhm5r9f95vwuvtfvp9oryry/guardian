@@ -5,19 +5,18 @@ import com.mojang.logging.LogUtils;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.ResourcePack;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ResourceReloadLogger {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private ResourceReloadLogger.ReloadState reloadState;
+    private ResourceReloadLogger.@Nullable ReloadState reloadState;
     private int reloadCount;
 
     public void reload(ResourceReloadLogger.ReloadReason reason, List<ResourcePack> packs) {
@@ -89,8 +88,7 @@ public class ResourceReloadLogger {
     static class ReloadState {
         private final ResourceReloadLogger.ReloadReason reason;
         private final List<String> packs;
-        @Nullable
-        ResourceReloadLogger.RecoveryEntry recovery;
+        ResourceReloadLogger.@Nullable RecoveryEntry recovery;
         boolean finished;
 
         ReloadState(ResourceReloadLogger.ReloadReason reason, List<String> packs) {

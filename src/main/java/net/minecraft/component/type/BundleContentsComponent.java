@@ -6,7 +6,6 @@ import com.mojang.serialization.DataResult;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BeehiveBlockEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
@@ -17,6 +16,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.screen.slot.Slot;
 import org.apache.commons.lang3.math.Fraction;
+import org.jspecify.annotations.Nullable;
 
 public final class BundleContentsComponent implements TooltipData {
     public static final BundleContentsComponent DEFAULT = new BundleContentsComponent(List.of());
@@ -216,8 +216,7 @@ public final class BundleContentsComponent implements TooltipData {
             return index < 0 || index >= this.stacks.size();
         }
 
-        @Nullable
-        public ItemStack removeSelected() {
+        public @Nullable ItemStack removeSelected() {
             if (this.stacks.isEmpty()) {
                 return null;
             }

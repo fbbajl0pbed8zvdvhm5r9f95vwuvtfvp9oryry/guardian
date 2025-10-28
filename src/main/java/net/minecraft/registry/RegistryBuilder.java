@@ -15,13 +15,13 @@ import java.util.Map.Entry;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.entry.RegistryEntryOwner;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class RegistryBuilder {
     private final List<RegistryBuilder.RegistryInfo<?>> registries = new ArrayList<>();
@@ -177,7 +177,7 @@ public class RegistryBuilder {
         impl.streamEntries().forEach(entry -> {
             RegistryKey<T> registryKey = entry.registryKey();
             RegistryBuilder.LazyReferenceEntry<T> lazyReferenceEntry = new RegistryBuilder.LazyReferenceEntry<>(owner, registryKey);
-            lazyReferenceEntry.supplier = () -> registryCloner.clone((T)entry.value(), patches, lazyWrapper.getValue());
+            lazyReferenceEntry.supplier = () -> registryCloner.clone((T)entry.value(), patches, lazyWrapper.get());
             map.put(registryKey, lazyReferenceEntry);
         });
         RegistryWrapper.Impl<T> impl2 = base.getOrThrow(registryRef);
@@ -185,7 +185,7 @@ public class RegistryBuilder {
             RegistryKey<T> registryKey = entry.registryKey();
             map.computeIfAbsent(registryKey, key -> {
                 RegistryBuilder.LazyReferenceEntry<T> lazyReferenceEntry = new RegistryBuilder.LazyReferenceEntry<>(owner, registryKey);
-                lazyReferenceEntry.supplier = () -> registryCloner.clone((T)entry.value(), base, lazyWrapper.getValue());
+                lazyReferenceEntry.supplier = () -> registryCloner.clone((T)entry.value(), base, lazyWrapper.get());
                 return lazyReferenceEntry;
             });
         });
@@ -273,8 +273,7 @@ public class RegistryBuilder {
     }
 
     static class LazyReferenceEntry<T> extends RegistryEntry.Reference<T> {
-        @Nullable
-        Supplier<T> supplier;
+        @Nullable Supplier<T> supplier;
 
         protected LazyReferenceEntry(RegistryEntryOwner<T> owner, @Nullable RegistryKey<T> key) {
             super(RegistryEntry.Reference.Type.STAND_ALONE, owner, key, null);

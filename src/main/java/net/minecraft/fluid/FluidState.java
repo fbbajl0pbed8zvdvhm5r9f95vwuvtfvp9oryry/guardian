@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
@@ -24,6 +23,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public final class FluidState extends State<Fluid, FluidState> {
     public static final Codec<FluidState> CODEC = createCodec(Registries.FLUID.getCodec(), Fluid::getDefaultState).stable();
@@ -100,8 +100,7 @@ public final class FluidState extends State<Fluid, FluidState> {
         return this.getFluid().toBlockState(this);
     }
 
-    @Nullable
-    public ParticleEffect getParticle() {
+    public @Nullable ParticleEffect getParticle() {
         return this.getFluid().getParticle();
     }
 
@@ -129,8 +128,7 @@ public final class FluidState extends State<Fluid, FluidState> {
         return this.getFluid().getShape(this, world, pos);
     }
 
-    @Nullable
-    public Box getCollisionBox(BlockView world, BlockPos pos) {
+    public @Nullable Box getCollisionBox(BlockView world, BlockPos pos) {
         return this.getFluid().getCollisionBox(this, world, pos);
     }
 

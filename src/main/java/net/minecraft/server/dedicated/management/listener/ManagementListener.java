@@ -5,7 +5,7 @@ import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRule;
 
 public interface ManagementListener {
     void onPlayerJoined(ServerPlayerEntity player);
@@ -38,7 +38,7 @@ public interface ManagementListener {
 
     void onBanRemoved(PlayerConfigEntry player);
 
-    void onGameRuleUpdated(String gameRuleKey, GameRules.Rule<?> gameRule);
+    <T> void onGameRuleUpdated(GameRule<T> rule, T value);
 
     void onServerStatusHeartbeat();
 }

@@ -1,10 +1,10 @@
 package net.minecraft.client.render.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record OutlineRenderState(

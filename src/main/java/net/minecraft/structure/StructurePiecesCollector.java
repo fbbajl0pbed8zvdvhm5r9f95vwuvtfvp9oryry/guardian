@@ -2,9 +2,9 @@ package net.minecraft.structure;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A collector of structure pieces to be added to a structure start.
@@ -19,9 +19,8 @@ public class StructurePiecesCollector implements StructurePiecesHolder {
         this.pieces.add(piece);
     }
 
-    @Nullable
     @Override
-    public StructurePiece getIntersecting(BlockBox box) {
+    public @Nullable StructurePiece getIntersecting(BlockBox box) {
         return StructurePiece.firstIntersecting(this.pieces, box);
     }
 

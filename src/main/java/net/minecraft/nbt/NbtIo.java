@@ -16,13 +16,13 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.util.DelegatingDataOutput;
 import net.minecraft.util.FixedBufferInputStream;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A set of utility functions for reading, writing, and scanning NBT files.
@@ -173,8 +173,7 @@ public class NbtIo {
      * not a compound
      * @throws NbtSizeValidationException if the NBT is too deep
      */
-    @Nullable
-    public static NbtCompound read(Path path) throws IOException {
+    public static @Nullable NbtCompound read(Path path) throws IOException {
         if (!Files.exists(path)) {
             return null;
         }

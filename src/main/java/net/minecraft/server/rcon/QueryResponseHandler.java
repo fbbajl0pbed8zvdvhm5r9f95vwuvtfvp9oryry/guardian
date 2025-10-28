@@ -14,10 +14,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class QueryResponseHandler extends RconBase {
@@ -69,8 +69,7 @@ public class QueryResponseHandler extends RconBase {
         this.queries = Maps.newHashMap();
     }
 
-    @Nullable
-    public static QueryResponseHandler create(DedicatedServer server) {
+    public static @Nullable QueryResponseHandler create(DedicatedServer server) {
         int i = server.getProperties().queryPort;
         if (0 < i && 65535 >= i) {
             QueryResponseHandler queryResponseHandler = new QueryResponseHandler(server, i);

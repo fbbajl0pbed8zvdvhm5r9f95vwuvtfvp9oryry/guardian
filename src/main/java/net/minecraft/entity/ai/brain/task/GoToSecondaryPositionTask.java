@@ -35,7 +35,7 @@ public class GoToSecondaryPositionTask {
                         if (globalPos2 != null
                             && world.getRegistryKey() == globalPos2.dimension()
                             && globalPos.pos().isWithinDistance(entity.getEntityPos(), primaryPositionActivationDistance)) {
-                            if (time > mutableLong.getValue()) {
+                            if (time > mutableLong.longValue()) {
                                 walkTarget.remember(new WalkTarget(globalPos2.pos(), speed, completionRange));
                                 mutableLong.setValue(time + 100L);
                             }

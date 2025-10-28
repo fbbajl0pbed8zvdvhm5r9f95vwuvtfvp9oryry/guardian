@@ -9,10 +9,10 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpaceFont implements Font {
@@ -23,9 +23,8 @@ public class SpaceFont implements Font {
         codePointsToAdvances.forEach((codePoint, glyph) -> this.codePointsToGlyphs.put(codePoint.intValue(), new EmptyGlyph(glyph)));
     }
 
-    @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public @Nullable Glyph getGlyph(int codePoint) {
         return this.codePointsToGlyphs.get(codePoint);
     }
 

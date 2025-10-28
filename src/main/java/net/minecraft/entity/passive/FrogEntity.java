@@ -5,7 +5,6 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
@@ -66,6 +65,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 
 public class FrogEntity extends AnimalEntity {
     protected static final ImmutableList<SensorType<? extends Sensor<? super FrogEntity>>> SENSORS = ImmutableList.of(
@@ -163,9 +163,8 @@ public class FrogEntity extends AnimalEntity {
         this.dataTracker.set(VARIANT, variant);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.FROG_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
@@ -261,9 +260,8 @@ public class FrogEntity extends AnimalEntity {
         this.getEntityWorld().playSoundFromEntity(null, this, SoundEvents.ENTITY_FROG_EAT, SoundCategory.NEUTRAL, 2.0F, 1.0F);
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         FrogEntity frogEntity = EntityType.FROG.create(world, SpawnReason.BREEDING);
         if (frogEntity != null) {
             FrogBrain.coolDownLongJump(frogEntity, world.getRandom());
@@ -302,21 +300,18 @@ public class FrogEntity extends AnimalEntity {
             .add(EntityAttributes.STEP_HEIGHT, 1.0);
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_FROG_AMBIENT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.ENTITY_FROG_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_FROG_DEATH;
     }
 
@@ -336,14 +331,10 @@ public class FrogEntity extends AnimalEntity {
     }
 
     @Override
-    public void travel(Vec3d movementInput) {
-        if (this.isTouchingWater()) {
-            this.updateVelocity(this.getMovementSpeed(), movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            this.setVelocity(this.getVelocity().multiply(0.9));
-        } else {
-            super.travel(movementInput);
-        }
+    protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
+        this.updateVelocity(this.getMovementSpeed(), movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        this.setVelocity(this.getVelocity().multiply(0.9));
     }
 
     public static boolean isValidFrogFood(LivingEntity entity) {
@@ -355,9 +346,8 @@ public class FrogEntity extends AnimalEntity {
         return new FrogEntity.FrogSwimNavigation(this, world);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.getTargetInBrain();
     }
 

@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.brain.Brain;
@@ -12,6 +11,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class NautilusEntity extends AbstractNautilusEntity {
     private static final int MAX_AIR = 300;
@@ -35,8 +35,7 @@ public class NautilusEntity extends AbstractNautilusEntity {
         return (Brain<NautilusEntity>)super.getBrain();
     }
 
-    @Nullable
-    public NautilusEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable NautilusEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         NautilusEntity nautilusEntity = EntityType.NAUTILUS.create(serverWorld, SpawnReason.BREEDING);
         if (nautilusEntity != null && this.isTamed()) {
             nautilusEntity.setOwner(this.getOwnerReference());

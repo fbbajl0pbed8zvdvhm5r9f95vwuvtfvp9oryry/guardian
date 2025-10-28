@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class IdList<T> implements IndexedIterable<T> {
     private int nextId;
@@ -46,9 +46,8 @@ public class IdList<T> implements IndexedIterable<T> {
         return this.idMap.getInt(value);
     }
 
-    @Nullable
     @Override
-    public final T get(int index) {
+    public final @Nullable T get(int index) {
         return index >= 0 && index < this.list.size() ? this.list.get(index) : null;
     }
 

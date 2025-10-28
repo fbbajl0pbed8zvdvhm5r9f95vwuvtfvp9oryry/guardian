@@ -3,7 +3,6 @@ package net.minecraft.client.render.item.property.numeric;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
@@ -12,6 +11,7 @@ import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.MoonPhase;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TimeProperty extends NeedleAngleState implements NumericProperty {

@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.Entity;
@@ -21,7 +20,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.util.Holidays;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -30,6 +28,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class BatEntity extends AmbientEntity {
     public static final float field_46966 = 0.5F;
@@ -44,8 +43,7 @@ public class BatEntity extends AmbientEntity {
     private static final byte DEFAULT_BAT_FLAGS = 0;
     public final AnimationState flyingAnimationState = new AnimationState();
     public final AnimationState roostingAnimationState = new AnimationState();
-    @Nullable
-    private BlockPos hangingPosition;
+    private @Nullable BlockPos hangingPosition;
 
     public BatEntity(EntityType<? extends BatEntity> entityType, World world) {
         super(entityType, world);
@@ -75,9 +73,8 @@ public class BatEntity extends AmbientEntity {
         return super.getSoundPitch() * 0.95F;
     }
 
-    @Nullable
     @Override
-    public SoundEvent getAmbientSound() {
+    public @Nullable SoundEvent getAmbientSound() {
         return this.isRoosting() && this.random.nextInt(4) != 0 ? null : SoundEvents.ENTITY_BAT_AMBIENT;
     }
 
@@ -232,17 +229,9 @@ public class BatEntity extends AmbientEntity {
     public static boolean canSpawn(EntityType<BatEntity> type, WorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
         if (pos.getY() >= world.getTopPosition(Heightmap.Type.WORLD_SURFACE, pos).getY()) {
             return false;
-        }
-
-        int i = world.getLightLevel(pos);
-        int j = 4;
-        if (Holidays.isAroundHalloween()) {
-            j = 7;
         } else if (random.nextBoolean()) {
             return false;
-        }
-
-        if (i > random.nextInt(j)) {
+        } else if (world.getLightLevel(pos) > random.nextInt(4)) {
             return false;
         } else {
             return !world.getBlockState(pos.down()).isIn(BlockTags.BATS_SPAWNABLE_ON) ? false : canMobSpawn(type, world, spawnReason, pos, random);

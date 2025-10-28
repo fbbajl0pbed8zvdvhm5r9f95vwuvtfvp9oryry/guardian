@@ -1,9 +1,9 @@
 package net.minecraft.client.gl;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SimpleFramebuffer extends Framebuffer {

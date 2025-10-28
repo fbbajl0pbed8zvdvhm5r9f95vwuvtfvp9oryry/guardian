@@ -1,7 +1,6 @@
 package net.minecraft.block.entity;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -13,6 +12,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TestBlockEntity extends BlockEntity {
@@ -53,8 +53,7 @@ public class TestBlockEntity extends BlockEntity {
         }
     }
 
-    @Nullable
-    public BlockEntityUpdateS2CPacket toUpdatePacket() {
+    public @Nullable BlockEntityUpdateS2CPacket toUpdatePacket() {
         return BlockEntityUpdateS2CPacket.create(this);
     }
 

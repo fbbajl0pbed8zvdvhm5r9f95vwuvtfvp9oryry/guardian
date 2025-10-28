@@ -1,9 +1,9 @@
 package net.minecraft.entity.ai.pathing;
 
 import it.unimi.dsi.fastutil.HashCommon;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
+import org.jspecify.annotations.Nullable;
 
 public class PathNodeTypeCache {
     private static final int field_49417 = 4096;
@@ -18,8 +18,7 @@ public class PathNodeTypeCache {
         return pathNodeType != null ? pathNodeType : this.compute(world, pos, i, l);
     }
 
-    @Nullable
-    private PathNodeType get(int index, long pos) {
+    private @Nullable PathNodeType get(int index, long pos) {
         return this.positions[index] == pos ? this.cache[index] : null;
     }
 

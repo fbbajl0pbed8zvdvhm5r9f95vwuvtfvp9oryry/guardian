@@ -2,7 +2,6 @@ package net.minecraft.client.gui.widget;
 
 import java.time.Duration;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -13,6 +12,7 @@ import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.Selectable;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
@@ -28,6 +28,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A clickable widget is a GUI element that has many methods to handle different
@@ -68,6 +69,12 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
             this.hovered = context.scissorContains(mouseX, mouseY) && this.isInBounds(mouseX, mouseY);
             this.renderWidget(context, mouseX, mouseY, deltaTicks);
             this.tooltip.render(context, mouseX, mouseY, this.isHovered(), this.isFocused(), this.getNavigationFocus());
+        }
+    }
+
+    protected void setCursor(DrawContext context) {
+        if (this.isHovered()) {
+            context.setCursor(this.isInteractable() ? StandardCursors.POINTING_HAND : StandardCursors.NOT_ALLOWED);
         }
     }
 
@@ -148,9 +155,8 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         }
     }
 
-    @Nullable
     @Override
-    public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+    public @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
         if (!this.isInteractable()) {
             return null;
         } else {

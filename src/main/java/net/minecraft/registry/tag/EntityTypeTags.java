@@ -50,6 +50,7 @@ public interface EntityTypeTags {
     TagKey<EntityType<?>> ACCEPTS_IRON_GOLEM_GIFT = of("accepts_iron_golem_gift");
     TagKey<EntityType<?>> CANDIDATE_FOR_IRON_GOLEM_GIFT = of("candidate_for_iron_golem_gift");
     TagKey<EntityType<?>> NAUTILUS_HOSTILES = of("nautilus_hostiles");
+    TagKey<EntityType<?>> CAN_FLOAT_WHILE_RIDDEN = of("can_float_while_ridden");
 
     private static TagKey<EntityType<?>> of(String id) {
         return TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.ofVanilla(id));

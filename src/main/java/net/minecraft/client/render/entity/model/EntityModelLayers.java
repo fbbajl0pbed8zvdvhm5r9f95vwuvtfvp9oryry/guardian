@@ -53,6 +53,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer CAMEL_BABY = registerMain("camel_baby");
     public static final EntityModelLayer CAMEL_SADDLE = register("camel", "saddle");
     public static final EntityModelLayer CAMEL_BABY_SADDLE = register("camel_baby", "saddle");
+    public static final EntityModelLayer CAMEL_HUSK = register("camel_husk", "saddle");
+    public static final EntityModelLayer CAMEL_HUSK_BABY = register("camel_husk_baby", "saddle");
     public static final EntityModelLayer CAT = registerMain("cat");
     public static final EntityModelLayer CAT_BABY = registerMain("cat_baby");
     public static final EntityModelLayer CAT_BABY_COLLAR = register("cat_baby", "collar");
@@ -179,6 +181,9 @@ public class EntityModelLayers {
     public static final EntityModelLayer PALE_OAK_CHEST_BOAT = registerMain("chest_boat/pale_oak");
     public static final EntityModelLayer PANDA = registerMain("panda");
     public static final EntityModelLayer PANDA_BABY = registerMain("panda_baby");
+    public static final EntityModelLayer PARCHED = registerMain("parched");
+    public static final EquipmentModelData<EntityModelLayer> PARCHED_EQUIPMENT = registerEquipment("parched");
+    public static final EntityModelLayer PARCHED_OUTER = register("parched", "outer");
     public static final EntityModelLayer PARROT = registerMain("parrot");
     public static final EntityModelLayer PHANTOM = registerMain("phantom");
     public static final EntityModelLayer PIG = registerMain("pig");

@@ -1,23 +1,21 @@
 package net.minecraft.world.chunk.light;
 
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.chunk.ChunkNibbleArray;
+import org.jspecify.annotations.Nullable;
 
 public interface ChunkLightingView extends LightingView {
-    @Nullable
-    ChunkNibbleArray getLightSection(ChunkSectionPos pos);
+    @Nullable ChunkNibbleArray getLightSection(ChunkSectionPos pos);
 
     int getLightLevel(BlockPos pos);
 
     enum Empty implements ChunkLightingView {
         INSTANCE;
 
-        @Nullable
         @Override
-        public ChunkNibbleArray getLightSection(ChunkSectionPos pos) {
+        public @Nullable ChunkNibbleArray getLightSection(ChunkSectionPos pos) {
             return null;
         }
 

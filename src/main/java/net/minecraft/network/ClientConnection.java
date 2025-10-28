@@ -28,7 +28,6 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.encryption.PacketDecryptor;
@@ -68,6 +67,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.MultiValueDebugSampleLogImpl;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -100,12 +100,9 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
     private final Queue<Consumer<ClientConnection>> queuedTasks = Queues.newConcurrentLinkedQueue();
     private Channel channel;
     private SocketAddress address;
-    @Nullable
-    private volatile PacketListener prePlayStateListener;
-    @Nullable
-    private volatile PacketListener packetListener;
-    @Nullable
-    private DisconnectionInfo disconnectionInfo;
+    private volatile @Nullable PacketListener prePlayStateListener;
+    private volatile @Nullable PacketListener packetListener;
+    private @Nullable DisconnectionInfo disconnectionInfo;
     private boolean encrypted;
     private boolean disconnected;
     private int packetsReceivedCounter;
@@ -114,10 +111,8 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
     private float averagePacketsSent;
     private int ticks;
     private boolean errored;
-    @Nullable
-    private volatile DisconnectionInfo pendingDisconnectionInfo;
-    @Nullable
-    PacketSizeLogger packetSizeLogger;
+    private volatile @Nullable DisconnectionInfo pendingDisconnectionInfo;
+    @Nullable PacketSizeLogger packetSizeLogger;
 
     public ClientConnection(NetworkSide side) {
         this.side = side;
@@ -566,13 +561,11 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
         return this.channel == null;
     }
 
-    @Nullable
-    public PacketListener getPacketListener() {
+    public @Nullable PacketListener getPacketListener() {
         return this.packetListener;
     }
 
-    @Nullable
-    public DisconnectionInfo getDisconnectionInfo() {
+    public @Nullable DisconnectionInfo getDisconnectionInfo() {
         return this.disconnectionInfo;
     }
 

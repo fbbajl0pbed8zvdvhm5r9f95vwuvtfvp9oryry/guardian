@@ -3,12 +3,12 @@ package net.minecraft.client.item;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.item.model.ItemModel;
 import net.minecraft.client.render.item.model.ItemModelTypes;
 import net.minecraft.registry.ContextSwapper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record ItemAsset(ItemModel.Unbaked model, ItemAsset.Properties properties, @Nullable ContextSwapper registrySwapper) {

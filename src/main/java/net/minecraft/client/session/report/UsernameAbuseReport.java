@@ -5,12 +5,12 @@ import com.mojang.authlib.minecraft.report.ReportedEntity;
 import com.mojang.datafixers.util.Either;
 import java.time.Instant;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.report.UsernameReportScreen;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class UsernameAbuseReport extends AbuseReport {
@@ -52,9 +52,8 @@ public class UsernameAbuseReport extends AbuseReport {
             return StringUtils.isNotEmpty(this.getOpinionComments());
         }
 
-        @Nullable
         @Override
-        public AbuseReport.ValidationError validate() {
+        public AbuseReport.@Nullable ValidationError validate() {
             return this.report.opinionComments.length() > this.limits.maxOpinionCommentsLength()
                 ? AbuseReport.ValidationError.COMMENTS_TOO_LONG
                 : super.validate();

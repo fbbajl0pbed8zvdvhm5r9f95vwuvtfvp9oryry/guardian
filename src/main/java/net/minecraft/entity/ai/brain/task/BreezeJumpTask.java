@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
@@ -29,6 +28,7 @@ import net.minecraft.util.math.LongJumpUtil;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.RaycastContext;
+import org.jspecify.annotations.Nullable;
 
 public class BreezeJumpTask extends MultiTickTask<BreezeEntity> {
     private static final int REQUIRED_SPACE_ABOVE = 4;
@@ -188,8 +188,7 @@ public class BreezeJumpTask extends MultiTickTask<BreezeEntity> {
         return bl && (bl2 || bl3);
     }
 
-    @Nullable
-    private static BlockPos getPosToJumpTo(LivingEntity breeze, Vec3d pos) {
+    private static @Nullable BlockPos getPosToJumpTo(LivingEntity breeze, Vec3d pos) {
         RaycastContext raycastContext = new RaycastContext(
             pos, pos.offset(Direction.DOWN, 10.0), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, breeze
         );

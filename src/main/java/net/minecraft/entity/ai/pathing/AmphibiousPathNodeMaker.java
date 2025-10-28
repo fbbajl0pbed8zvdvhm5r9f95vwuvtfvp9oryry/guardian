@@ -1,11 +1,11 @@
 package net.minecraft.entity.ai.pathing;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.ChunkCache;
+import org.jspecify.annotations.Nullable;
 
 public class AmphibiousPathNodeMaker extends LandPathNodeMaker {
     private final boolean penalizeDeepWater;

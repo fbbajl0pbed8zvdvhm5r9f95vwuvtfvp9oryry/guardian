@@ -4,6 +4,7 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import net.minecraft.component.ComponentType;
 import net.minecraft.item.ItemStack;
+import net.minecraft.loot.slot.ItemStream;
 
 public interface ContainerComponentModifier<T> {
     ComponentType<T> getComponentType();
@@ -38,6 +39,13 @@ public interface ContainerComponentModifier<T> {
             };
             this.apply(stack, this.stream(object).map(unaryOperator));
         }
+    }
+
+    default ItemStream stream(ItemStack stack) {
+        return () -> {
+            T object = stack.get(this.getComponentType());
+            return object != null ? this.stream(object).filter(s -> !s.isEmpty()) : Stream.empty();
+        };
     }
 }
 

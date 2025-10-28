@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -23,6 +22,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.context.ContextParameterMap;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RecipeBookResults {
@@ -34,8 +34,7 @@ public class RecipeBookResults {
         Identifier.ofVanilla("recipe_book/page_backward"), Identifier.ofVanilla("recipe_book/page_backward_highlighted")
     );
     private final List<AnimatedResultButton> resultButtons = Lists.newArrayListWithCapacity(20);
-    @Nullable
-    private AnimatedResultButton hoveredResultButton;
+    private @Nullable AnimatedResultButton hoveredResultButton;
     private final RecipeAlternativesWidget alternatesWidget;
     private MinecraftClient client;
     private final RecipeBookWidget<?> recipeBookWidget;
@@ -45,10 +44,8 @@ public class RecipeBookResults {
     private int pageCount;
     private int currentPage;
     private ClientRecipeBook recipeBook;
-    @Nullable
-    private NetworkRecipeId lastClickedRecipe;
-    @Nullable
-    private RecipeResultCollection resultCollection;
+    private @Nullable NetworkRecipeId lastClickedRecipe;
+    private @Nullable RecipeResultCollection resultCollection;
     private boolean filteringCraftable;
 
     public RecipeBookResults(RecipeBookWidget<?> recipeBookWidget, CurrentIndexProvider currentIndexProvider, boolean furnace) {
@@ -138,13 +135,11 @@ public class RecipeBookResults {
         }
     }
 
-    @Nullable
-    public NetworkRecipeId getLastClickedRecipe() {
+    public @Nullable NetworkRecipeId getLastClickedRecipe() {
         return this.lastClickedRecipe;
     }
 
-    @Nullable
-    public RecipeResultCollection getLastClickedResults() {
+    public @Nullable RecipeResultCollection getLastClickedResults() {
         return this.resultCollection;
     }
 

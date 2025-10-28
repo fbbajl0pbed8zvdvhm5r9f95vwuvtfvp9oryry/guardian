@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import com.google.common.math.DoubleMath;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.hit.BlockHitResult;
@@ -16,11 +16,12 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
+import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public abstract class VoxelShape {
     protected final VoxelSet voxels;
-    @Nullable
-    private VoxelShape[] shapeCache;
+    private @Nullable VoxelShape @Nullable [] shapeCache;
 
     protected VoxelShape(VoxelSet voxels) {
         this.voxels = voxels;
@@ -164,8 +165,7 @@ public abstract class VoxelShape {
         return MathHelper.binarySearch(0, this.voxels.getSize(axis) + 1, i -> coord < this.getPointPosition(axis, i)) - 1;
     }
 
-    @Nullable
-    public BlockHitResult raycast(Vec3d start, Vec3d end, BlockPos pos) {
+    public @Nullable BlockHitResult raycast(Vec3d start, Vec3d end, BlockPos pos) {
         if (this.isEmpty()) {
             return null;
         }
@@ -194,16 +194,17 @@ public abstract class VoxelShape {
             return Optional.empty();
         }
 
-        Vec3d[] vec3ds = new Vec3d[1];
+        MutableObject<Vec3d> mutableObject = new MutableObject<>();
         this.forEachBox((minX, minY, minZ, maxX, maxY, maxZ) -> {
             double d = MathHelper.clamp(target.getX(), minX, maxX);
             double e = MathHelper.clamp(target.getY(), minY, maxY);
             double f = MathHelper.clamp(target.getZ(), minZ, maxZ);
-            if (vec3ds[0] == null || target.squaredDistanceTo(d, e, f) < target.squaredDistanceTo(vec3ds[0])) {
-                vec3ds[0] = new Vec3d(d, e, f);
+            Vec3d vec3d2 = mutableObject.get();
+            if (vec3d2 == null || target.squaredDistanceTo(d, e, f) < target.squaredDistanceTo(vec3d2)) {
+                mutableObject.setValue(new Vec3d(d, e, f));
             }
         });
-        return Optional.of(vec3ds[0]);
+        return Optional.of(Objects.requireNonNull(mutableObject.get()));
     }
 
     public VoxelShape getFace(Direction facing) {

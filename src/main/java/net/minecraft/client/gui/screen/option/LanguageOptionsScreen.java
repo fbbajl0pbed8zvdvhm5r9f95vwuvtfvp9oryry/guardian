@@ -1,5 +1,8 @@
 package net.minecraft.client.gui.screen.option;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.SortedMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -10,6 +13,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.option.GameOptions;
@@ -23,6 +27,8 @@ import net.minecraft.util.Colors;
 public class LanguageOptionsScreen extends GameOptionsScreen {
     private static final Text LANGUAGE_WARNING_TEXT = Text.translatable("options.languageAccuracyWarning").withColor(Colors.ALTERNATE_WHITE);
     private static final int field_49497 = 53;
+    private static final Text SEARCH_TEXT = Text.translatable("gui.language.search").fillStyle(TextFieldWidget.SEARCH_STYLE);
+    private static final int field_64202 = 15;
     private LanguageOptionsScreen.LanguageSelectionListWidget languageSelectionList;
     final LanguageManager languageManager;
 
@@ -30,6 +36,18 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
         super(parent, options, Text.translatable("options.language.title"));
         this.languageManager = languageManager;
         this.layout.setFooterHeight(53);
+    }
+
+    @Override
+    protected void initHeader() {
+        DirectionalLayoutWidget directionalLayoutWidget = this.layout.addHeader(DirectionalLayoutWidget.vertical().spacing(4));
+        directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
+        directionalLayoutWidget.add(new TextWidget(this.title, this.textRenderer));
+        TextFieldWidget textFieldWidget = directionalLayoutWidget.add(new TextFieldWidget(this.textRenderer, 0, 0, 200, 15, Text.empty()));
+        textFieldWidget.setPlaceholder(SEARCH_TEXT);
+        textFieldWidget.setChangedListener(search -> this.languageSelectionList.setSearch(search));
+        this.setInitialFocus(textFieldWidget);
+        this.layout.setHeaderHeight((int)(12.0 + 9.0 + 15.0));
     }
 
     @Override
@@ -96,6 +114,21 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
             if (this.getSelectedOrNull() != null) {
                 this.centerScrollOn(this.getSelectedOrNull());
             }
+        }
+
+        void setSearch(String search) {
+            SortedMap<String, LanguageDefinition> sortedMap = LanguageOptionsScreen.this.languageManager.getAllLanguages();
+            List<LanguageOptionsScreen.LanguageSelectionListWidget.LanguageEntry> list = sortedMap.entrySet()
+                .stream()
+                .filter(
+                    entry -> search.isEmpty()
+                        || entry.getValue().name().toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT))
+                        || entry.getValue().region().toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT))
+                )
+                .map(entry -> new LanguageOptionsScreen.LanguageSelectionListWidget.LanguageEntry(entry.getKey(), entry.getValue()))
+                .toList();
+            this.replaceEntries(list);
+            this.refreshScroll();
         }
 
         @Override

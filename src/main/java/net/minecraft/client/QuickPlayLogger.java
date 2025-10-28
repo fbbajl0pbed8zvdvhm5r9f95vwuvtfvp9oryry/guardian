@@ -12,13 +12,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.world.GameMode;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -35,8 +35,7 @@ public class QuickPlayLogger {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().create();
     private final Path path;
-    @Nullable
-    private QuickPlayLogger.QuickPlayWorld world;
+    private QuickPlayLogger.@Nullable QuickPlayWorld world;
 
     QuickPlayLogger(String relativePath) {
         this.path = MinecraftClient.getInstance().runDirectory.toPath().resolve(relativePath);

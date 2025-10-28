@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -33,6 +32,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,12 +48,10 @@ public class RealmsBackupScreen extends RealmsScreen {
     public static final DateTimeFormatter FORMATTER = Util.getDefaultLocaleFormatter(FormatStyle.SHORT);
     final RealmsConfigureWorldScreen parent;
     List<Backup> backups = Collections.emptyList();
-    @Nullable
-    RealmsBackupScreen.BackupObjectSelectionList selectionList;
+    RealmsBackupScreen.@Nullable BackupObjectSelectionList selectionList;
     final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
     private final int slotId;
-    @Nullable
-    ButtonWidget downloadButton;
+    @Nullable ButtonWidget downloadButton;
     final RealmsServer serverData;
     boolean noBackups = false;
 
@@ -191,10 +189,8 @@ public class RealmsBackupScreen extends RealmsScreen {
     class BackupObjectSelectionListEntry extends ElementListWidget.Entry<RealmsBackupScreen.BackupObjectSelectionListEntry> {
         private static final int field_44525 = 2;
         private final Backup mBackup;
-        @Nullable
-        private ButtonWidget restoreButton;
-        @Nullable
-        private ButtonWidget changesButton;
+        private @Nullable ButtonWidget restoreButton;
+        private @Nullable ButtonWidget changesButton;
         private final List<ClickableWidget> buttons = new ArrayList<>();
 
         public BackupObjectSelectionListEntry(final Backup backup) {

@@ -22,7 +22,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -78,6 +77,7 @@ import net.minecraft.world.gen.feature.util.PlacedFeatureIndexer;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.gen.structure.Structure;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 
 /**
  * In charge of shaping, adding biome specific surface blocks, and carving chunks,
@@ -147,8 +147,7 @@ public abstract class ChunkGenerator {
      * @param skipReferencedStructures whether to exclude structures that were previously located (has positive
      * {@link StructureStart#references})
      */
-    @Nullable
-    public Pair<BlockPos, RegistryEntry<Structure>> locateStructure(
+    public @Nullable Pair<BlockPos, RegistryEntry<Structure>> locateStructure(
         ServerWorld world, RegistryEntryList<Structure> structures, BlockPos center, int radius, boolean skipReferencedStructures
     ) {
         if (SharedConstants.DISABLE_FEATURES) {
@@ -231,8 +230,7 @@ public abstract class ChunkGenerator {
         return pair;
     }
 
-    @Nullable
-    private Pair<BlockPos, RegistryEntry<Structure>> locateConcentricRingsStructure(
+    private @Nullable Pair<BlockPos, RegistryEntry<Structure>> locateConcentricRingsStructure(
         Set<RegistryEntry<Structure>> structures,
         ServerWorld world,
         StructureAccessor structureAccessor,
@@ -267,8 +265,7 @@ public abstract class ChunkGenerator {
         return pair;
     }
 
-    @Nullable
-    private static Pair<BlockPos, RegistryEntry<Structure>> locateRandomSpreadStructure(
+    private static @Nullable Pair<BlockPos, RegistryEntry<Structure>> locateRandomSpreadStructure(
         Set<RegistryEntry<Structure>> structures,
         WorldView world,
         StructureAccessor structureAccessor,
@@ -303,8 +300,7 @@ public abstract class ChunkGenerator {
         return null;
     }
 
-    @Nullable
-    private static Pair<BlockPos, RegistryEntry<Structure>> locateStructure(
+    private static @Nullable Pair<BlockPos, RegistryEntry<Structure>> locateStructure(
         Set<RegistryEntry<Structure>> structures,
         WorldView world,
         StructureAccessor structureAccessor,

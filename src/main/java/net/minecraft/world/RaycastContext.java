@@ -16,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.rule.GameRules;
 
 public class RaycastContext {
     private final Vec3d start;
@@ -92,7 +93,7 @@ public class RaycastContext {
 
                     if (world instanceof ServerWorld serverWorld
                         && state.isOf(Blocks.NETHER_PORTAL)
-                        && serverWorld.getGameRules().getInt(GameRules.PLAYERS_NETHER_PORTAL_DEFAULT_DELAY) == 0) {
+                        && serverWorld.getGameRules().getValue(GameRules.PLAYERS_NETHER_PORTAL_DEFAULT_DELAY) == 0) {
                         return VoxelShapes.fullCube();
                     }
                 }

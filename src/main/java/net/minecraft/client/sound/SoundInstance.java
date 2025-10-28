@@ -1,21 +1,19 @@
 package net.minecraft.client.sound;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SoundInstance {
     Identifier getId();
 
-    @Nullable
-    WeightedSoundSet getSoundSet(SoundManager soundManager);
+    @Nullable WeightedSoundSet getSoundSet(SoundManager soundManager);
 
-    @Nullable
-    Sound getSound();
+    @Nullable Sound getSound();
 
     SoundCategory getCategory();
 

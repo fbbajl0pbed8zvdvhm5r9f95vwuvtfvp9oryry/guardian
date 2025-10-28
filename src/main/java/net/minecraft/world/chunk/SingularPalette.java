@@ -2,19 +2,18 @@ package net.minecraft.world.chunk;
 
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.encoding.VarInts;
 import net.minecraft.util.collection.IndexedIterable;
 import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A palette that only holds a unique entry. Useful for void chunks or a
  * single biome.
  */
 public class SingularPalette<T> implements Palette<T> {
-    @Nullable
-    private T entry;
+    private @Nullable T entry;
 
     public SingularPalette(List<T> idList) {
         if (idList.size() > 0) {

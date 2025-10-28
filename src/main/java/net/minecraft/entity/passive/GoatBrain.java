@@ -3,7 +3,6 @@ package net.minecraft.entity.passive;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.brain.Activity;
@@ -27,12 +26,10 @@ import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
 import net.minecraft.entity.ai.brain.task.WalkTowardsEntityTask;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 
 public class GoatBrain {
     public static final int PREPARE_RAM_DURATION = 20;
@@ -52,7 +49,7 @@ public class GoatBrain {
     private static final TargetPredicate RAM_TARGET_PREDICATE = TargetPredicate.createAttackable()
         .setPredicate(
             (target, world) -> !target.getType().equals(EntityType.GOAT)
-                && (world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) || !target.getType().equals(EntityType.ARMOR_STAND))
+                && (world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING) || !target.getType().equals(EntityType.ARMOR_STAND))
                 && world.getWorldBorder().contains(target.getBoundingBox())
         );
     private static final float RAM_SPEED = 3.0F;
@@ -177,10 +174,6 @@ public class GoatBrain {
 
     public static void updateActivities(GoatEntity goat) {
         goat.getBrain().resetPossibleActivities(ImmutableList.of(Activity.RAM, Activity.LONG_JUMP, Activity.IDLE));
-    }
-
-    public static Predicate<ItemStack> getTemptItemPredicate() {
-        return stack -> stack.isIn(ItemTags.GOAT_FOOD);
     }
 }
 

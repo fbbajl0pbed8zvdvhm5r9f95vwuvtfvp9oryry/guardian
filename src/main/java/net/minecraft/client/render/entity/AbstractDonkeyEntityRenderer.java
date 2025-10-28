@@ -24,7 +24,7 @@ public class AbstractDonkeyEntityRenderer<T extends AbstractDonkeyEntity> extend
                 this,
                 context.getEquipmentRenderer(),
                 type.saddleLayerType,
-                donkeyEntityRenderState -> donkeyEntityRenderState.saddleStack,
+                state -> state.saddleStack,
                 new HorseSaddleEntityModel(context.getPart(type.adultSaddleModelLayer)),
                 new HorseSaddleEntityModel(context.getPart(type.babySaddleModelLayer))
             )

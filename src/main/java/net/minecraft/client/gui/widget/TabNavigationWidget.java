@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -27,6 +26,7 @@ import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TabNavigationWidget extends AbstractParentElement implements Drawable, Selectable {
@@ -87,9 +87,8 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
         }
     }
 
-    @Nullable
     @Override
-    public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+    public @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
         if (!this.isFocused()) {
             TabButtonWidget tabButtonWidget = this.getCurrentTabButton();
             if (tabButtonWidget != null) {
@@ -246,8 +245,7 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
         return i != -1 ? i : -1;
     }
 
-    @Nullable
-    private TabButtonWidget getCurrentTabButton() {
+    private @Nullable TabButtonWidget getCurrentTabButton() {
         int i = this.getCurrentTabIndex();
         return i != -1 ? this.tabButtons.get(i) : null;
     }

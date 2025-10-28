@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.option;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Click;
@@ -15,12 +14,12 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class KeybindsScreen extends GameOptionsScreen {
     private static final Text TITLE_TEXT = Text.translatable("controls.keybinds.title");
-    @Nullable
-    public KeyBinding selectedKeyBinding;
+    public @Nullable KeyBinding selectedKeyBinding;
     public long lastKeyCodeUpdateTime;
     private ControlsListWidget controlsList;
     private ButtonWidget resetAllButton;

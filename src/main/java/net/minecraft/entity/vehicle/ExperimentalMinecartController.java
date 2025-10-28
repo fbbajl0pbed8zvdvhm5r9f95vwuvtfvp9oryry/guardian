@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Pair;
 import io.netty.buffer.ByteBuf;
 import java.util.LinkedList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -24,14 +23,14 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class ExperimentalMinecartController extends MinecartController {
     public static final int REFRESH_FREQUENCY = 3;
     public static final double field_52528 = 0.1;
     public static final double field_53756 = 0.005;
-    @Nullable
-    private ExperimentalMinecartController.InterpolatedStep lastReturnedInterpolatedStep;
+    private ExperimentalMinecartController.@Nullable InterpolatedStep lastReturnedInterpolatedStep;
     private int lastQueriedTicksToNextRefresh;
     private float lastQueriedTickProgress;
     private int ticksToNextRefresh = 0;
@@ -483,7 +482,7 @@ public class ExperimentalMinecartController extends MinecartController {
 
     @Override
     public double getMaxSpeed(ServerWorld world) {
-        return world.getGameRules().getInt(GameRules.MINECART_MAX_SPEED) * (this.minecart.isTouchingWater() ? 0.5 : 1.0) / 20.0;
+        return world.getGameRules().getValue(GameRules.MAX_MINECART_SPEED).intValue() * (this.minecart.isTouchingWater() ? 0.5 : 1.0) / 20.0;
     }
 
     private boolean ascends(Vec3d velocity, RailShape railShape) {

@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.pattern.BlockPattern;
@@ -20,13 +19,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class WitherSkullBlock extends SkullBlock {
     public static final MapCodec<WitherSkullBlock> CODEC = createCodec(WitherSkullBlock::new);
-    @Nullable
-    private static BlockPattern witherBossPattern;
-    @Nullable
-    private static BlockPattern witherDispenserPattern;
+    private static @Nullable BlockPattern witherBossPattern;
+    private static @Nullable BlockPattern witherDispenserPattern;
 
     @Override
     public MapCodec<WitherSkullBlock> getCodec() {

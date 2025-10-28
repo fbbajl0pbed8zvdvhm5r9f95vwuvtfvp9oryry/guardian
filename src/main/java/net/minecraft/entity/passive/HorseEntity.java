@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -32,6 +31,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class HorseEntity extends AbstractHorseEntity {
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(HorseEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -90,9 +90,8 @@ public class HorseEntity extends AbstractHorseEntity {
         this.setHorseVariant(color.getIndex() & 0xFF | this.getHorseVariant() & -256);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.HORSE_VARIANT ? castComponentValue((ComponentType<T>)type, this.getHorseColor()) : super.get(type);
     }
 
@@ -134,7 +133,6 @@ public class HorseEntity extends AbstractHorseEntity {
         return SoundEvents.ENTITY_HORSE_DEATH;
     }
 
-    @Nullable
     @Override
     protected SoundEvent getEatSound() {
         return SoundEvents.ENTITY_HORSE_EAT;
@@ -181,9 +179,8 @@ public class HorseEntity extends AbstractHorseEntity {
         }
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         if (entity instanceof DonkeyEntity) {
             MuleEntity muleEntity = EntityType.MULE.create(world, SpawnReason.BREEDING);
             if (muleEntity != null) {
@@ -233,9 +230,8 @@ public class HorseEntity extends AbstractHorseEntity {
         this.damageEquipment(source, amount, EquipmentSlot.BODY);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Random random = world.getRandom();
         HorseColor horseColor;
         if (entityData instanceof HorseEntity.HorseData) {

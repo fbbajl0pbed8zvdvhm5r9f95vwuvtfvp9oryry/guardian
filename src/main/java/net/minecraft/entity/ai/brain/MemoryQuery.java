@@ -6,7 +6,7 @@ import com.mojang.datafixers.kinds.K1;
 import com.mojang.datafixers.kinds.OptionalBox;
 import com.mojang.datafixers.kinds.Const.Mu;
 import com.mojang.datafixers.util.Unit;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A query of an entity's brain. There are three types, with each querying a different
@@ -20,8 +20,7 @@ public interface MemoryQuery<F extends K1, Value> {
 
     MemoryModuleState getState();
 
-    @Nullable
-    MemoryQueryResult<F, Value> toQueryResult(Brain<?> brain, java.util.Optional<Value> value);
+    @Nullable MemoryQueryResult<F, Value> toQueryResult(Brain<?> brain, java.util.Optional<Value> value);
 
     /**
      * A query that succeeds if a value is <strong>not</strong> present in the memory. The

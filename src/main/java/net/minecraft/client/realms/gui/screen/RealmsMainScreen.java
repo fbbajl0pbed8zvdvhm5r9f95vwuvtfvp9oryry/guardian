@@ -15,7 +15,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -79,6 +78,7 @@ import net.minecraft.util.Urls;
 import net.minecraft.util.Util;
 import net.minecraft.world.GameMode;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -126,8 +126,7 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final boolean GAME_ON_SNAPSHOT = !SharedConstants.getGameVersion().stable();
     private static boolean showingSnapshotRealms = GAME_ON_SNAPSHOT;
     private final CompletableFuture<RealmsAvailability.Info> availabilityInfo = RealmsAvailability.check();
-    @Nullable
-    private PeriodicRunnerFactory.RunnersManager periodicRunnersManager;
+    private PeriodicRunnerFactory.@Nullable RunnersManager periodicRunnersManager;
     private final Set<UUID> seenNotifications = new HashSet<>();
     private static boolean regionsPinged;
     private final RateLimiter rateLimiter;
@@ -142,15 +141,13 @@ public class RealmsMainScreen extends RealmsScreen {
     List<RealmsServer> availableSnapshotServers = List.of();
     RealmsServerPlayerList onlinePlayers = new RealmsServerPlayerList(Map.of());
     private volatile boolean trialAvailable;
-    @Nullable
-    private volatile String newsLink;
+    private volatile @Nullable String newsLink;
     final List<RealmsNotification> notifications = new ArrayList<>();
     private ButtonWidget purchaseButton;
     private RealmsMainScreen.NotificationButtonWidget inviteButton;
     private RealmsMainScreen.NotificationButtonWidget newsButton;
     private RealmsMainScreen.LoadStatus loadStatus;
-    @Nullable
-    private ThreePartsLayoutWidget layout;
+    private @Nullable ThreePartsLayoutWidget layout;
 
     public RealmsMainScreen(Screen parent) {
         super(MENU_TEXT);
@@ -505,8 +502,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
     }
 
-    @Nullable
-    private RealmsServer getSelectedServer() {
+    private @Nullable RealmsServer getSelectedServer() {
         return this.realmSelectionList.getSelectedOrNull() instanceof RealmsMainScreen.RealmSelectionListEntry realmSelectionListEntry
             ? realmSelectionListEntry.getRealmsServer()
             : null;
@@ -874,9 +870,7 @@ public class RealmsMainScreen extends RealmsScreen {
         private static final int TEXTURE_SIZE = 14;
         private int notificationCount;
 
-        public NotificationButtonWidget(
-            net.minecraft.text.Text message, Identifier texture, ButtonWidget.PressAction onPress, @Nullable net.minecraft.text.Text tooltip
-        ) {
+        public NotificationButtonWidget(net.minecraft.text.Text message, Identifier texture, ButtonWidget.PressAction onPress, @Nullable Text tooltip) {
             super(20, 20, message, 14, 14, new ButtonTextures(texture), onPress, tooltip, null);
         }
 
@@ -945,7 +939,7 @@ public class RealmsMainScreen extends RealmsScreen {
             super(MinecraftClient.getInstance(), RealmsMainScreen.this.width, RealmsMainScreen.this.height, 0, 36);
         }
 
-        public void setSelected(@Nullable RealmsMainScreen.Entry entry) {
+        public void setSelected(RealmsMainScreen.@Nullable Entry entry) {
             super.setSelected(entry);
             RealmsMainScreen.this.refreshButtons();
         }
@@ -970,7 +964,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.addServerEntries(entry);
         }
 
-        private void addVisitEntries(RealmsNotification.VisitUrl url, RealmsMainScreen mainScreen, @Nullable RealmsMainScreen.Entry selectedEntry) {
+        private void addVisitEntries(RealmsNotification.VisitUrl url, RealmsMainScreen mainScreen, RealmsMainScreen.@Nullable Entry selectedEntry) {
             Text text = url.getDefaultMessage();
             int i = RealmsMainScreen.this.textRenderer.getWrappedLinesHeight(text, RealmsMainScreen.VisitUrlNotification.getTextWidth(this.getRowWidth()));
             RealmsMainScreen.VisitUrlNotification visitUrlNotification = RealmsMainScreen.this.new VisitUrlNotification(mainScreen, i, text, url);
@@ -980,7 +974,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }
         }
 
-        private void addServerEntries(@Nullable RealmsMainScreen.Entry selectedEntry) {
+        private void addServerEntries(RealmsMainScreen.@Nullable Entry selectedEntry) {
             for (RealmsServer realmsServer : RealmsMainScreen.this.availableSnapshotServers) {
                 this.addEntry(RealmsMainScreen.this.new SnapshotEntry(realmsServer));
             }
@@ -1242,8 +1236,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public static final int field_62082 = 38;
         private final Text message;
         private final List<ClickableWidget> gridChildren = new ArrayList<>();
-        @Nullable
-        private final RealmsMainScreen.CrossButton dismissButton;
+        private final RealmsMainScreen.@Nullable CrossButton dismissButton;
         private final MultilineTextWidget textWidget;
         private final GridWidget grid;
         private final SimplePositioningWidget textGrid;
@@ -1282,15 +1275,15 @@ public class RealmsMainScreen extends RealmsScreen {
 
         @Override
         public boolean keyPressed(KeyInput input) {
-            if (this.dismissButton != null && this.dismissButton.keyPressed(input)) {
+            if (this.urlButton.keyPressed(input)) {
                 return true;
             } else {
-                return this.urlButton.keyPressed(input) ? true : super.keyPressed(input);
+                return this.dismissButton != null && this.dismissButton.keyPressed(input) ? true : super.keyPressed(input);
             }
         }
 
         private void setWidth() {
-            int i = this.getContentWidth();
+            int i = this.getWidth();
             if (this.width != i) {
                 this.updateWidth(i);
                 this.width = i;
@@ -1312,7 +1305,13 @@ public class RealmsMainScreen extends RealmsScreen {
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             this.grid.setPosition(this.getContentX(), this.getContentY());
             this.setWidth();
-            this.gridChildren.forEach(child -> child.render(context, mouseX, mouseY, deltaTicks));
+            this.gridChildren.forEach(child -> {
+                if (child == this.urlButton && this.isFocused()) {
+                    this.urlButton.render(context, this.urlButton.getX(), this.urlButton.getY(), deltaTicks);
+                } else {
+                    child.render(context, mouseX, mouseY, deltaTicks);
+                }
+            });
         }
 
         @Override

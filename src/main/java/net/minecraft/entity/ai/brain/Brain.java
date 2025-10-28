@@ -24,7 +24,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.sensor.SensorType;
@@ -34,6 +33,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.annotation.Debug;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -103,14 +103,14 @@ public class Brain<E extends LivingEntity> {
                                     DataResult<? extends Brain.MemoryEntry<?>> dataResult2 = dataResult.flatMap(
                                         memoryType -> this.parse((MemoryModuleType<T>)memoryType, ops, (T)pair.getSecond())
                                     );
-                                    mutableObject.setValue(mutableObject.getValue().apply2(Builder::add, dataResult2));
+                                    mutableObject.setValue(mutableObject.get().apply2(Builder::add, dataResult2));
                                 }
                             );
-                        ImmutableList<Brain.MemoryEntry<?>> immutableList = mutableObjectx.getValue()
+                        ImmutableList<Brain.MemoryEntry<?>> immutableList = mutableObjectx.get()
                             .resultOrPartial(Brain.LOGGER::error)
                             .map(Builder::build)
                             .orElseGet(ImmutableList::of);
-                        return DataResult.success(new Brain<>(memoryModules, sensors, immutableList, mutableObject::getValue));
+                        return DataResult.success(new Brain<>(memoryModules, sensors, immutableList, mutableObject));
                     }
 
                     private <T, U> DataResult<Brain.MemoryEntry<U>> parse(MemoryModuleType<U> memoryType, DynamicOps<T> ops, T value) {
@@ -129,7 +129,7 @@ public class Brain<E extends LivingEntity> {
                 .fieldOf("memories")
                 .codec()
         );
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     public Brain(
@@ -210,8 +210,7 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
-    @Nullable
-    public <U> Optional<U> getOptionalMemory(MemoryModuleType<U> type) {
+    public <U> @Nullable Optional<U> getOptionalMemory(MemoryModuleType<U> type) {
         Optional<? extends Memory<?>> optional = this.memories.get(type);
         return optional == null ? null : optional.map(Memory::getValue);
     }

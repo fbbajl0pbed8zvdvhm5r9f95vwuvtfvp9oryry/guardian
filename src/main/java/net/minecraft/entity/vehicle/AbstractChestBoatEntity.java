@@ -1,7 +1,6 @@
 package net.minecraft.entity.vehicle;
 
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -26,12 +25,12 @@ import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractChestBoatEntity extends AbstractBoatEntity implements RideableInventory, VehicleInventory {
     private static final int INVENTORY_SIZE = 27;
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(27, ItemStack.EMPTY);
-    @Nullable
-    private RegistryKey<LootTable> lootTable;
+    private @Nullable RegistryKey<LootTable> lootTable;
     private long lootTableSeed;
 
     public AbstractChestBoatEntity(EntityType<? extends AbstractChestBoatEntity> entityType, World world, Supplier<Item> supplier) {
@@ -135,8 +134,8 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        return this.getInventoryStackReference(mappedIndex);
+    public StackReference getStackReference(int slot) {
+        return this.getInventoryStackReference(slot);
     }
 
     @Override
@@ -148,9 +147,8 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
         return this.canPlayerAccess(player);
     }
 
-    @Nullable
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+    public @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
         if (this.lootTable != null && player.isSpectator()) {
             return null;
         }
@@ -163,9 +161,8 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
         this.generateInventoryLoot(player);
     }
 
-    @Nullable
     @Override
-    public RegistryKey<LootTable> getLootTable() {
+    public @Nullable RegistryKey<LootTable> getLootTable() {
         return this.lootTable;
     }
 

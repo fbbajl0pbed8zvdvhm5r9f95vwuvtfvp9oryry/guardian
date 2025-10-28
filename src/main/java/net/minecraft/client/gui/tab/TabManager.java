@@ -2,7 +2,6 @@ package net.minecraft.client.gui.tab;
 
 import java.util.Objects;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -10,6 +9,7 @@ import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvents;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TabManager {
@@ -17,10 +17,8 @@ public class TabManager {
     private final Consumer<ClickableWidget> tabUnloadWidgetConsumer;
     private final Consumer<Tab> tabLoadTabConsumer;
     private final Consumer<Tab> tabUnloadTabConsumer;
-    @Nullable
-    private Tab currentTab;
-    @Nullable
-    private ScreenRect tabArea;
+    private @Nullable Tab currentTab;
+    private @Nullable ScreenRect tabArea;
 
     public TabManager(Consumer<ClickableWidget> tabLoadWidgetConsumer, Consumer<ClickableWidget> tabUnloadWidgetConsumer) {
         this(tabLoadWidgetConsumer, tabUnloadWidgetConsumer, loadedTab -> {}, unloadedTab -> {});
@@ -68,8 +66,7 @@ public class TabManager {
         }
     }
 
-    @Nullable
-    public Tab getCurrentTab() {
+    public @Nullable Tab getCurrentTab() {
         return this.currentTab;
     }
 }

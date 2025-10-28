@@ -1,17 +1,15 @@
 package net.minecraft.client.realms;
 
 import java.net.Proxy;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsClientConfig {
-    @Nullable
-    private static Proxy proxy;
+    private static @Nullable Proxy proxy;
 
-    @Nullable
-    public static Proxy getProxy() {
+    public static @Nullable Proxy getProxy() {
         return proxy;
     }
 

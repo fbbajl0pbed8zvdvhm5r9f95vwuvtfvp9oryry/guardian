@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.s2c.play;
 
-import javax.annotation.Nullable;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
@@ -11,6 +10,7 @@ import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class LookAtS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, LookAtS2CPacket> CODEC = Packet.createCodec(LookAtS2CPacket::write, LookAtS2CPacket::new);
@@ -83,8 +83,7 @@ public class LookAtS2CPacket implements Packet<ClientPlayPacketListener> {
         return this.selfAnchor;
     }
 
-    @Nullable
-    public Vec3d getTargetPosition(World world) {
+    public @Nullable Vec3d getTargetPosition(World world) {
         if (this.lookAtEntity) {
             Entity entity = world.getEntityById(this.entityId);
             return entity == null ? new Vec3d(this.targetX, this.targetY, this.targetZ) : this.targetAnchor.positionAt(entity);

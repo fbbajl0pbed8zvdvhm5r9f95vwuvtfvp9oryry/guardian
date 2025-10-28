@@ -3,7 +3,6 @@ package net.minecraft.entity.passive;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Bucketable;
@@ -37,6 +36,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class TadpoleEntity extends FishEntity {
     private static final int DEFAULT_TADPOLE_AGE = 0;
@@ -129,21 +129,18 @@ public class TadpoleEntity extends FishEntity {
         this.setTadpoleAge(view.getInt("Age", 0));
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return null;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.ENTITY_TADPOLE_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_TADPOLE_DEATH;
     }
 

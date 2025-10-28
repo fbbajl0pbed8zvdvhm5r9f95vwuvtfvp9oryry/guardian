@@ -4,7 +4,6 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
@@ -12,6 +11,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Colors;
 import net.minecraft.util.profiler.ProfileResult;
 import net.minecraft.util.profiler.ProfilerTiming;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PieChart {
@@ -19,8 +19,7 @@ public class PieChart {
     public static final int field_59836 = 10;
     private static final int field_52774 = 5;
     private final TextRenderer textRenderer;
-    @Nullable
-    private ProfileResult profileResult;
+    private @Nullable ProfileResult profileResult;
     private String currentPath = "root";
     private int bottomMargin = 0;
 

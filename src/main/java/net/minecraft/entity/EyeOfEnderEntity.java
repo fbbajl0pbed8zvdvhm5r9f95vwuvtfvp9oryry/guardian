@@ -1,6 +1,5 @@
 package net.minecraft.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -16,14 +15,14 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
     private static final float field_52507 = 12.25F;
     private static final float field_60555 = 8.0F;
     private static final float field_60556 = 12.0F;
     private static final TrackedData<ItemStack> ITEM = DataTracker.registerData(EyeOfEnderEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
-    @Nullable
-    private Vec3d targetPos;
+    private @Nullable Vec3d targetPos;
     private int lifespan;
     private boolean dropsItem;
 

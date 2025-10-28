@@ -2,7 +2,7 @@ package net.minecraft.util.packrat;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public abstract class TokenParsingRule implements ParsingRule<StringReader, String> {
     private final int minLength;
@@ -19,8 +19,7 @@ public abstract class TokenParsingRule implements ParsingRule<StringReader, Stri
         this.tooShortException = tooShortException;
     }
 
-    @Nullable
-    public String parse(ParsingState<StringReader> parsingState) {
+    public @Nullable String parse(ParsingState<StringReader> parsingState) {
         StringReader stringReader = parsingState.getReader();
         String string = stringReader.getString();
         int i = stringReader.getCursor();

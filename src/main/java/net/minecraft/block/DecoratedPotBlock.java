@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.block.entity.Sherds;
@@ -46,6 +45,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable {
     public static final MapCodec<DecoratedPotBlock> CODEC = createCodec(DecoratedPotBlock::new);
@@ -157,9 +157,8 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
         builder.add(FACING, WATERLOGGED, CRACKED);
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new DecoratedPotBlockEntity(pos, state);
     }
 

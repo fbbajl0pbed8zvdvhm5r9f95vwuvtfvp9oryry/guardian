@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import com.mojang.serialization.Dynamic;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AnimationState;
@@ -33,6 +32,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.debug.DebugTrackable;
 import net.minecraft.world.debug.data.BreezeDebugData;
+import org.jspecify.annotations.Nullable;
 
 public class BreezeEntity extends HostileEntity {
     private static final int field_47271 = 20;
@@ -286,9 +286,8 @@ public class BreezeEntity extends HostileEntity {
         return Entity.MoveEffect.EVENTS;
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.getTargetInBrain();
     }
 

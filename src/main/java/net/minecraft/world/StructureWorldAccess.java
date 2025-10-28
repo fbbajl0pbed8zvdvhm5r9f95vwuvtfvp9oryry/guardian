@@ -1,8 +1,8 @@
 package net.minecraft.world;
 
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public interface StructureWorldAccess extends ServerWorldAccess {
     long getSeed();

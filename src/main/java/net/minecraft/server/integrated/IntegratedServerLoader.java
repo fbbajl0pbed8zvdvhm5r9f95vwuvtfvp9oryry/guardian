@@ -8,11 +8,9 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -70,6 +68,8 @@ import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.level.storage.ParsedSaveProperties;
+import net.minecraft.world.rule.ServerGameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -120,8 +120,7 @@ public class IntegratedServerLoader {
         }
     }
 
-    @Nullable
-    private LevelStorage.Session createSession(String levelName) {
+    private LevelStorage.@Nullable Session createSession(String levelName) {
         try {
             return this.storage.createSession(levelName);
         } catch (IOException iOException) {
@@ -196,7 +195,7 @@ public class IntegratedServerLoader {
             },
             (resourceManager, dataPackContents, combinedRegistryManager, currentSettings) -> {
                 resourceManager.close();
-                InitialWorldOptions initialWorldOptions = new InitialWorldOptions(WorldCreator.Mode.SURVIVAL, Set.of(), null);
+                InitialWorldOptions initialWorldOptions = new InitialWorldOptions(WorldCreator.Mode.SURVIVAL, ServerGameRules.of(), null);
                 return Pair.of(
                     currentSettings.levelInfo,
                     new GeneratorOptionsHolder(

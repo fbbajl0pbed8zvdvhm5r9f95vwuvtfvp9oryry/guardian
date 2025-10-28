@@ -3,7 +3,7 @@ package net.minecraft.server.dedicated.management;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public enum ManagementError {
     PARSE_ERROR(-32700, "Parse error"),

@@ -1,8 +1,8 @@
 package net.minecraft.world.attribute;
 
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public interface EnvironmentAttributeAccess {
     EnvironmentAttributeAccess DEFAULT = new EnvironmentAttributeAccess() {

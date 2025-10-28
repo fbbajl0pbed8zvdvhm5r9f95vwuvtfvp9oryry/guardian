@@ -8,9 +8,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.ARBVertexAttribBinding;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLCapabilities;
@@ -106,8 +106,7 @@ public abstract class VertexBufferManager {
     public static class AllocatedBuffer {
         final int glId;
         final VertexFormat vertexFormat;
-        @Nullable
-        GlGpuBuffer buffer;
+        @Nullable GlGpuBuffer buffer;
 
         AllocatedBuffer(int glId, VertexFormat vertexFormat, @Nullable GlGpuBuffer buffer) {
             this.glId = glId;

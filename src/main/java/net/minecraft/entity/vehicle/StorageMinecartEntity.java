@@ -1,6 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
@@ -20,11 +19,11 @@ import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class StorageMinecartEntity extends AbstractMinecartEntity implements VehicleInventory {
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(36, ItemStack.EMPTY);
-    @Nullable
-    private RegistryKey<LootTable> lootTable;
+    private @Nullable RegistryKey<LootTable> lootTable;
     private long lootTableSeed;
 
     protected StorageMinecartEntity(EntityType<?> entityType, World world) {
@@ -58,8 +57,8 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        return this.getInventoryStackReference(mappedIndex);
+    public StackReference getStackReference(int slot) {
+        return this.getInventoryStackReference(slot);
     }
 
     @Override
@@ -122,9 +121,8 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
         this.lootTableSeed = lootSeed;
     }
 
-    @Nullable
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+    public @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
         if (this.lootTable != null && player.isSpectator()) {
             return null;
         }
@@ -135,9 +133,8 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
 
     protected abstract ScreenHandler getScreenHandler(int syncId, PlayerInventory playerInventory);
 
-    @Nullable
     @Override
-    public RegistryKey<LootTable> getLootTable() {
+    public @Nullable RegistryKey<LootTable> getLootTable() {
         return this.lootTable;
     }
 

@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.entity.ai.brain.task.TargetUtil;
 import net.minecraft.entity.mob.PathAwareEntity;
@@ -8,6 +7,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class WanderAroundPointOfInterestGoal extends WanderAroundGoal {
     private static final int HORIZONTAL_RANGE = 10;
@@ -24,9 +24,8 @@ public class WanderAroundPointOfInterestGoal extends WanderAroundGoal {
         return serverWorld.isNearOccupiedPointOfInterest(blockPos) ? false : super.canStart();
     }
 
-    @Nullable
     @Override
-    protected Vec3d getWanderTarget() {
+    protected @Nullable Vec3d getWanderTarget() {
         ServerWorld serverWorld = (ServerWorld)this.mob.getEntityWorld();
         BlockPos blockPos = this.mob.getBlockPos();
         ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(blockPos);

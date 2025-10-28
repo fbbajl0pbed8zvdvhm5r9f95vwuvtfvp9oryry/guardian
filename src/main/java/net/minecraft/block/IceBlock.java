@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,6 +12,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import org.jspecify.annotations.Nullable;
 
 public class IceBlock extends TranslucentBlock {
     public static final MapCodec<IceBlock> CODEC = createCodec(IceBlock::new);

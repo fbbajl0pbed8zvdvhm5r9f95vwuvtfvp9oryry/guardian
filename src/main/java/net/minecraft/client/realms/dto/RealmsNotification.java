@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -21,6 +20,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -98,10 +98,9 @@ public class RealmsNotification {
         private final RealmsText title;
         private final RealmsText message;
         private final Identifier image;
-        @Nullable
-        private final RealmsNotification.UrlButton urlButton;
+        private final RealmsNotification.@Nullable UrlButton urlButton;
 
-        private InfoPopup(RealmsNotification parent, RealmsText title, RealmsText message, Identifier image, @Nullable RealmsNotification.UrlButton urlButton) {
+        private InfoPopup(RealmsNotification parent, RealmsText title, RealmsText message, Identifier image, RealmsNotification.@Nullable UrlButton urlButton) {
             super(parent.uuid, parent.dismissable, parent.seen, parent.type);
             this.title = title;
             this.message = message;
@@ -117,8 +116,7 @@ public class RealmsNotification {
             return new RealmsNotification.InfoPopup(parent, realmsText, realmsText2, identifier, urlButton);
         }
 
-        @Nullable
-        public PopupScreen createScreen(Screen backgroundScreen, Consumer<UUID> dismissCallback) {
+        public @Nullable PopupScreen createScreen(Screen backgroundScreen, Consumer<UUID> dismissCallback) {
             Text text = this.title.toText();
             if (text == null) {
                 RealmsNotification.LOGGER.warn("Realms info popup had title with no available translation: {}", this.title);

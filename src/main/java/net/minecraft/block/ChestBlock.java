@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -55,6 +54,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements Waterloggable {
     public static final MapCodec<ChestBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -92,9 +92,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         public Optional<NamedScreenHandlerFactory> getFromBoth(final ChestBlockEntity chestBlockEntity, final ChestBlockEntity chestBlockEntity2) {
             final Inventory inventory = new DoubleInventory(chestBlockEntity, chestBlockEntity2);
             return Optional.of(new NamedScreenHandlerFactory() {
-                @Nullable
                 @Override
-                public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+                public @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
                     if (chestBlockEntity.checkUnlocked(player) && chestBlockEntity2.checkUnlocked(player)) {
                         chestBlockEntity.generateLoot(playerInventory.player);
                         chestBlockEntity2.generateLoot(playerInventory.player);
@@ -237,8 +236,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return state.get(WATERLOGGED) ? Fluids.WATER.getStill(false) : super.getFluidState(state);
     }
 
-    @Nullable
-    private Direction getNeighborChestDirection(World world, BlockPos pos, Direction neighborOffset) {
+    private @Nullable Direction getNeighborChestDirection(World world, BlockPos pos, Direction neighborOffset) {
         BlockState blockState = world.getBlockState(pos.offset(neighborOffset));
         return this.canMergeWith(blockState) && blockState.get(CHEST_TYPE) == ChestType.SINGLE ? blockState.get(FACING) : null;
     }
@@ -270,8 +268,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return this.entityTypeRetriever.get();
     }
 
-    @Nullable
-    public static Inventory getInventory(ChestBlock block, BlockState state, World world, BlockPos pos, boolean ignoreBlocked) {
+    public static @Nullable Inventory getInventory(ChestBlock block, BlockState state, World world, BlockPos pos, boolean ignoreBlocked) {
         return block.getBlockEntitySource(state, world, pos, ignoreBlocked).apply(INVENTORY_RETRIEVER).orElse(null);
     }
 
@@ -291,9 +288,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         );
     }
 
-    @Nullable
     @Override
-    protected NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
+    protected @Nullable NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
         return this.getBlockEntitySource(state, world, pos, false).apply(NAME_RETRIEVER).orElse(null);
     }
 
@@ -318,9 +314,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return new ChestBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return world.isClient() ? validateTicker(type, this.getExpectedEntityType(), ChestBlockEntity::clientTick) : null;
     }
 

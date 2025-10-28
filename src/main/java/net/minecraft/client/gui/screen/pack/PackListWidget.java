@@ -1,30 +1,27 @@
 package net.minecraft.client.gui.screen.pack;
 
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.Alignment;
-import net.minecraft.client.font.MultilineText;
-import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
+import net.minecraft.client.gui.widget.MultilineTextWidget;
+import net.minecraft.client.gui.widget.SquareWidgetEntry;
+import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.resource.ResourcePackCompatibility;
-import net.minecraft.text.OrderedText;
-import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Language;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget.Entry> {
@@ -64,7 +61,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         return this.getSelectedOrNull() != null ? this.getSelectedOrNull().keyPressed(input) : super.keyPressed(input);
     }
 
-    public void set(Stream<ResourcePackOrganizer.Pack> packs, @Nullable ResourcePackOrganizer.AbstractPack focused) {
+    public void set(Stream<ResourcePackOrganizer.Pack> packs, ResourcePackOrganizer.@Nullable AbstractPack focused) {
         this.clearEntries();
         Text text = Text.empty().append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
         this.addEntry(new PackListWidget.HeaderEntry(this.client.textRenderer, text), (int)(9.0F * 1.5F));
@@ -117,42 +114,24 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     }
 
     @Environment(EnvType.CLIENT)
-    public class ResourcePackEntry extends PackListWidget.Entry {
+    public class ResourcePackEntry extends PackListWidget.Entry implements SquareWidgetEntry {
         private static final int field_32403 = 157;
-        private static final int field_32404 = 157;
-        private static final String ELLIPSIS = "...";
+        public static final int field_64204 = 32;
         private final PackListWidget widget;
         protected final MinecraftClient client;
         private final ResourcePackOrganizer.Pack pack;
-        private final OrderedText displayName;
-        private final MultilineText description;
-        private final OrderedText incompatibleText;
-        private final MultilineText compatibilityNotificationText;
+        private final TextWidget nameWidget;
+        private final MultilineTextWidget descriptionWidget;
 
         public ResourcePackEntry(final MinecraftClient client, final PackListWidget widget, final ResourcePackOrganizer.Pack pack) {
             this.client = client;
             this.pack = pack;
             this.widget = widget;
-            this.displayName = trimTextToWidth(client, pack.getDisplayName());
-            this.description = createMultilineText(client, pack.getDecoratedDescription());
-            this.incompatibleText = trimTextToWidth(client, PackListWidget.INCOMPATIBLE);
-            this.compatibilityNotificationText = createMultilineText(client, pack.getCompatibility().getNotification());
-        }
-
-        private static OrderedText trimTextToWidth(MinecraftClient client, Text text) {
-            int i = client.textRenderer.getWidth(text);
-            if (i > 157) {
-                StringVisitable stringVisitable = StringVisitable.concat(
-                    client.textRenderer.trimToWidth(text, 157 - client.textRenderer.getWidth("...")), StringVisitable.plain("...")
-                );
-                return Language.getInstance().reorder(stringVisitable);
-            } else {
-                return text.asOrderedText();
-            }
-        }
-
-        private static MultilineText createMultilineText(MinecraftClient client, Text text) {
-            return MultilineText.create(client.textRenderer, 157, 2, Texts.withStyle(text, Style.EMPTY.withColor(Colors.GRAY)));
+            this.nameWidget = new TextWidget(pack.getDisplayName(), client.textRenderer);
+            this.descriptionWidget = new MultilineTextWidget(
+                Texts.withStyle(pack.getDecoratedDescription(), Style.EMPTY.withColor(Colors.GRAY)), client.textRenderer
+            );
+            this.descriptionWidget.setMaxRows(2);
         }
 
         @Override
@@ -172,32 +151,40 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
             }
 
             context.drawTexture(RenderPipelines.GUI_TEXTURED, this.pack.getIconId(), this.getContentX(), this.getContentY(), 0.0F, 0.0F, 32, 32, 32, 32);
-            OrderedText orderedText = this.displayName;
-            MultilineText multilineText = this.description;
+            if (!this.nameWidget.getMessage().equals(this.pack.getDisplayName())) {
+                this.nameWidget.setMessage(this.pack.getDisplayName());
+            }
+
+            if (!this.descriptionWidget.getMessage().getContent().equals(this.pack.getDecoratedDescription().getContent())) {
+                this.descriptionWidget.setMessage(Texts.withStyle(this.pack.getDecoratedDescription(), Style.EMPTY.withColor(Colors.GRAY)));
+            }
+
             if (this.isSelectable()
                 && (this.client.options.getTouchscreen().getValue() || hovered || this.widget.getSelectedOrNull() == this && this.widget.isFocused())) {
                 context.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
                 int m = mouseX - this.getContentX();
                 int n = mouseY - this.getContentY();
                 if (!this.pack.getCompatibility().isCompatible()) {
-                    orderedText = this.incompatibleText;
-                    multilineText = this.compatibilityNotificationText;
+                    this.nameWidget.setMessage(PackListWidget.INCOMPATIBLE);
+                    this.descriptionWidget.setMessage(this.pack.getCompatibility().getNotification());
                 }
 
                 if (this.pack.canBeEnabled()) {
-                    if (m < 32) {
+                    if (this.isInside(m, n, 32)) {
                         context.drawGuiTexture(
                             RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                         );
+                        PackListWidget.this.setCursor(context);
                     } else {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_TEXTURE, this.getContentX(), this.getContentY(), 32, 32);
                     }
                 } else {
                     if (this.pack.canBeDisabled()) {
-                        if (m < 16) {
+                        if (this.isLeft(m, n, 32)) {
                             context.drawGuiTexture(
                                 RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                             );
+                            PackListWidget.this.setCursor(context);
                         } else {
                             context.drawGuiTexture(
                                 RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
@@ -206,20 +193,22 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                     }
 
                     if (this.pack.canMoveTowardStart()) {
-                        if (m < 32 && m > 16 && n < 16) {
+                        if (this.isBottomRight(m, n, 32)) {
                             context.drawGuiTexture(
                                 RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                             );
+                            PackListWidget.this.setCursor(context);
                         } else {
                             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_TEXTURE, this.getContentX(), this.getContentY(), 32, 32);
                         }
                     }
 
                     if (this.pack.canMoveTowardEnd()) {
-                        if (m < 32 && m > 16 && n > 16) {
+                        if (this.isTopRight(m, n, 32)) {
                             context.drawGuiTexture(
                                 RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                             );
+                            PackListWidget.this.setCursor(context);
                         } else {
                             context.drawGuiTexture(
                                 RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
@@ -229,18 +218,41 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                 }
             }
 
-            TextConsumer textConsumer = context.getTextConsumer();
-            context.drawTextWithShadow(this.client.textRenderer, orderedText, this.getContentX() + 32 + 2, this.getContentY() + 1, -1);
-            multilineText.draw(Alignment.LEFT, this.getContentX() + 32 + 2, this.getContentY() + 12, 10, textConsumer);
+            this.nameWidget.setMaxWidth(157 - (PackListWidget.this.overflows() ? 6 : 0));
+            this.nameWidget.setPosition(this.getContentX() + 32 + 2, this.getContentY() + 1);
+            this.nameWidget.render(context, mouseX, mouseY, deltaTicks);
+            this.descriptionWidget.setMaxWidth(157 - (PackListWidget.this.overflows() ? 6 : 0));
+            this.descriptionWidget.setPosition(this.getContentX() + 32 + 2, this.getContentY() + 12);
+            this.descriptionWidget.render(context, mouseX, mouseY, deltaTicks);
         }
 
         @Override
-        public String getName() {
-            return this.pack.getName();
-        }
+        public boolean mouseClicked(Click click, boolean doubled) {
+            if (this.isSelectable()) {
+                int i = (int)click.x() - this.getContentX();
+                int j = (int)click.y() - this.getContentY();
+                if (this.pack.canBeEnabled() && this.isInside(i, j, 32)) {
+                    this.enable();
+                    return true;
+                }
 
-        private boolean isSelectable() {
-            return !this.pack.isPinned() || !this.pack.isAlwaysEnabled();
+                if (this.pack.canBeDisabled() && this.isLeft(i, j, 32)) {
+                    this.pack.disable();
+                    return true;
+                }
+
+                if (this.pack.canMoveTowardStart() && this.isBottomRight(i, j, 32)) {
+                    this.pack.moveTowardStart();
+                    return true;
+                }
+
+                if (this.pack.canMoveTowardEnd() && this.isTopRight(i, j, 32)) {
+                    this.pack.moveTowardEnd();
+                    return true;
+                }
+            }
+
+            return super.mouseClicked(click, doubled);
         }
 
         @Override
@@ -263,6 +275,10 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
             }
 
             return super.keyPressed(input);
+        }
+
+        private boolean isSelectable() {
+            return !this.pack.isPinned() || !this.pack.isAlwaysEnabled();
         }
 
         public void toggle() {
@@ -300,38 +316,13 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         }
 
         @Override
-        public boolean isClickable() {
-            return PackListWidget.this.children().stream().anyMatch(entry -> entry.getName().equals(this.getName()));
+        public String getName() {
+            return this.pack.getName();
         }
 
         @Override
-        public boolean mouseClicked(Click click, boolean doubled) {
-            double d = click.x() - this.getX();
-            double e = click.y() - this.getY();
-            if (this.isSelectable() && d <= 32.0) {
-                this.widget.screen.clearSelection();
-                if (this.pack.canBeEnabled()) {
-                    this.enable();
-                    return true;
-                }
-
-                if (d < 16.0 && this.pack.canBeDisabled()) {
-                    this.pack.disable();
-                    return true;
-                }
-
-                if (d > 16.0 && e < 16.0 && this.pack.canMoveTowardStart()) {
-                    this.pack.moveTowardStart();
-                    return true;
-                }
-
-                if (d > 16.0 && e > 16.0 && this.pack.canMoveTowardEnd()) {
-                    this.pack.moveTowardEnd();
-                    return true;
-                }
-            }
-
-            return super.mouseClicked(click, doubled);
+        public boolean isClickable() {
+            return PackListWidget.this.children().stream().anyMatch(entry -> entry.getName().equals(this.getName()));
         }
     }
 }

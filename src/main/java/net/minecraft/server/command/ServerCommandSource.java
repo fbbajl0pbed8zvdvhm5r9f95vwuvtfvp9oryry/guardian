@@ -17,7 +17,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BinaryOperator;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.ReturnValueConsumer;
@@ -47,9 +46,10 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.thread.FutureQueue;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a command source used on server side.
@@ -68,8 +68,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
     private final Text displayName;
     private final MinecraftServer server;
     private final boolean silent;
-    @Nullable
-    private final Entity entity;
+    private final @Nullable Entity entity;
     private final ReturnValueConsumer returnValueConsumer;
     private final EntityAnchorArgumentType.EntityAnchor entityAnchor;
     private final Vec2f rotation;
@@ -399,8 +398,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
     /**
      * Gets the entity from this command source or returns null if this command source is not an entity.
      */
-    @Nullable
-    public Entity getEntity() {
+    public @Nullable Entity getEntity() {
         return this.entity;
     }
 
@@ -431,8 +429,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
     /**
      * {@return the player from this command source, or {@code null} if the source is not a player}
      */
-    @Nullable
-    public ServerPlayerEntity getPlayer() {
+    public @Nullable ServerPlayerEntity getPlayer() {
         return this.entity instanceof ServerPlayerEntity serverPlayerEntity ? serverPlayerEntity : null;
     }
 
@@ -520,7 +517,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
     private void sendToOps(Text message) {
         Text text = Text.translatable("chat.type.admin", this.getDisplayName(), message).formatted(Formatting.GRAY, Formatting.ITALIC);
         GameRules gameRules = this.world.getGameRules();
-        if (gameRules.getBoolean(GameRules.SEND_COMMAND_FEEDBACK)) {
+        if (gameRules.getValue(GameRules.SEND_COMMAND_FEEDBACK)) {
             for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getPlayerList()) {
                 if (serverPlayerEntity.getCommandOutput() != this.output
                     && this.server.getPlayerManager().isOperator(serverPlayerEntity.getPlayerConfigEntry())) {
@@ -529,7 +526,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
             }
         }
 
-        if (this.output != this.server && gameRules.getBoolean(GameRules.LOG_ADMIN_COMMANDS)) {
+        if (this.output != this.server && gameRules.getValue(GameRules.LOG_ADMIN_COMMANDS)) {
             this.server.sendMessage(text);
         }
     }

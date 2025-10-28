@@ -29,7 +29,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AdvancementEntry;
@@ -332,6 +331,7 @@ import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.debug.DebugDataStore;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.tick.TickManager;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -404,21 +404,17 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private FuelRegistry fuelRegistry;
     private final ComponentChangesHash.ComponentHasher componentHasher;
     private OptionalInt removedPlayerVehicleId = OptionalInt.empty();
-    @Nullable
-    private ClientPlayerSession session;
+    private @Nullable ClientPlayerSession session;
     private MessageChain.Packer messagePacker = MessageChain.Packer.NONE;
     private int globalChatMessageIndex;
     private LastSeenMessagesCollector lastSeenMessagesCollector = new LastSeenMessagesCollector(20);
     private MessageSignatureStorage signatureStorage = MessageSignatureStorage.create();
-    @Nullable
-    private CompletableFuture<Optional<PlayerKeyPair>> profileKeyPairFuture;
-    @Nullable
-    private SyncedClientOptions syncedOptions;
+    private @Nullable CompletableFuture<Optional<PlayerKeyPair>> profileKeyPairFuture;
+    private @Nullable SyncedClientOptions syncedOptions;
     private final ChunkBatchSizeCalculator chunkBatchSizeCalculator = new ChunkBatchSizeCalculator();
     private final PingMeasurer pingMeasurer;
     private final ClientDebugSubscriptionManager debugSubscriptionManager;
-    @Nullable
-    private ClientChunkLoadProgress chunkLoadProgress;
+    private @Nullable ClientChunkLoadProgress chunkLoadProgress;
     private boolean secureChatEnforced;
     private volatile boolean worldCleared;
     private final Scoreboard scoreboard = new Scoreboard();
@@ -584,8 +580,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         }
     }
 
-    @Nullable
-    private Entity createEntity(EntitySpawnS2CPacket packet) {
+    private @Nullable Entity createEntity(EntitySpawnS2CPacket packet) {
         EntityType<?> entityType = packet.getEntityType();
         if (entityType == EntityType.PLAYER) {
             PlayerListEntry playerListEntry = this.getPlayerListEntry(packet.getUuid());
@@ -2559,13 +2554,11 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         return this.playerListEntries.keySet();
     }
 
-    @Nullable
-    public PlayerListEntry getPlayerListEntry(UUID uuid) {
+    public @Nullable PlayerListEntry getPlayerListEntry(UUID uuid) {
         return this.playerListEntries.get(uuid);
     }
 
-    @Nullable
-    public PlayerListEntry getPlayerListEntry(String profileName) {
+    public @Nullable PlayerListEntry getPlayerListEntry(String profileName) {
         for (PlayerListEntry playerListEntry : this.playerListEntries.values()) {
             if (playerListEntry.getProfile().name().equals(profileName)) {
                 return playerListEntry;
@@ -2579,8 +2572,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         return this.seenPlayers;
     }
 
-    @Nullable
-    public PlayerListEntry getCaseInsensitivePlayerInfo(String name) {
+    public @Nullable PlayerListEntry getCaseInsensitivePlayerInfo(String name) {
         for (PlayerListEntry playerListEntry : this.playerListEntries.values()) {
             if (playerListEntry.getProfile().name().equalsIgnoreCase(name)) {
                 return playerListEntry;
@@ -2804,8 +2796,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         };
     }
 
-    @Nullable
-    public ServerInfo getServerInfo() {
+    public @Nullable ServerInfo getServerInfo() {
         return this.serverInfo;
     }
 

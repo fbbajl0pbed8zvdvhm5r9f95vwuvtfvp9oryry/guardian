@@ -2,7 +2,6 @@ package net.minecraft.client.realms.gui.screen;
 
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -14,6 +13,7 @@ import net.minecraft.client.realms.dto.RealmsNotification;
 import net.minecraft.client.realms.util.PeriodicRunnerFactory;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsNotificationsScreen extends RealmsScreen {
@@ -22,10 +22,8 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     private static final Identifier INVITE_ICON_TEXTURE = Identifier.ofVanilla("icon/invite");
     private static final Identifier TRIAL_AVAILABLE_ICON_TEXTURE = Identifier.ofVanilla("icon/trial_available");
     private final CompletableFuture<Boolean> validClient = RealmsAvailability.check().thenApply(info -> info.type() == RealmsAvailability.Type.SUCCESS);
-    @Nullable
-    private PeriodicRunnerFactory.RunnersManager periodicRunnersManager;
-    @Nullable
-    private RealmsNotificationsScreen.NotificationRunnersFactory currentRunnersFactory;
+    private PeriodicRunnerFactory.@Nullable RunnersManager periodicRunnersManager;
+    private RealmsNotificationsScreen.@Nullable NotificationRunnersFactory currentRunnersFactory;
     private volatile int pendingInvitesCount;
     private static boolean trialAvailable;
     private static boolean hasUnreadNews;
@@ -75,8 +73,7 @@ public class RealmsNotificationsScreen extends RealmsScreen {
         this.client.getRealmsPeriodicCheckers().notifications.reset();
     }
 
-    @Nullable
-    private RealmsNotificationsScreen.NotificationRunnersFactory getRunnersFactory() {
+    private RealmsNotificationsScreen.@Nullable NotificationRunnersFactory getRunnersFactory() {
         boolean bl = this.isTitleScreen() && this.validClient.getNow(false);
         if (!bl) {
             return null;

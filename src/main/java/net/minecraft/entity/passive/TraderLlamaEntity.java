@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -20,6 +19,7 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class TraderLlamaEntity extends LlamaEntity {
     private static final int DEFAULT_DESPAWN_DELAY = 47999;
@@ -34,9 +34,8 @@ public class TraderLlamaEntity extends LlamaEntity {
         return true;
     }
 
-    @Nullable
     @Override
-    protected LlamaEntity createChild() {
+    protected @Nullable LlamaEntity createChild() {
         return EntityType.TRADER_LLAMA.create(this.getEntityWorld(), SpawnReason.BREEDING);
     }
 
@@ -104,9 +103,8 @@ public class TraderLlamaEntity extends LlamaEntity {
         return this.isLeashed() && !this.heldByTrader();
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (spawnReason == SpawnReason.EVENT) {
             this.setBreedingAge(0);
         }

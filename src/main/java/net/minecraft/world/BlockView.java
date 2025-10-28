@@ -7,7 +7,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
@@ -20,6 +19,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.shape.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a scoped, read-only view of block states, fluid states and block entities.
@@ -28,8 +28,7 @@ public interface BlockView extends HeightLimitView {
     /**
      * {@return the block entity at {@code pos}, or {@code null} if there is none}
      */
-    @Nullable
-    BlockEntity getBlockEntity(BlockPos pos);
+    @Nullable BlockEntity getBlockEntity(BlockPos pos);
 
     default <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos pos, BlockEntityType<T> type) {
         BlockEntity blockEntity = this.getBlockEntity(pos);
@@ -110,8 +109,7 @@ public interface BlockView extends HeightLimitView {
         );
     }
 
-    @Nullable
-    default BlockHitResult raycastBlock(Vec3d start, Vec3d end, BlockPos pos, VoxelShape shape, BlockState state) {
+    default @Nullable BlockHitResult raycastBlock(Vec3d start, Vec3d end, BlockPos pos, VoxelShape shape, BlockState state) {
         BlockHitResult blockHitResult = shape.raycast(start, end, pos);
         if (blockHitResult != null) {
             BlockHitResult blockHitResult2 = state.getRaycastShape(this, pos).raycast(start, end, pos);
@@ -139,7 +137,7 @@ public interface BlockView extends HeightLimitView {
         });
     }
 
-    static <T, C> T raycast(Vec3d start, Vec3d end, C context, BiFunction<C, BlockPos, T> blockHitFactory, Function<C, T> missFactory) {
+    static <T, C> T raycast(Vec3d start, Vec3d end, C context, BiFunction<C, BlockPos, @Nullable T> blockHitFactory, Function<C, T> missFactory) {
         if (start.equals(end)) {
             return missFactory.apply(context);
         }

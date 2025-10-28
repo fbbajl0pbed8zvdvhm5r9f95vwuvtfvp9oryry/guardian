@@ -2,18 +2,17 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.server.world.ServerWorld;
+import org.jspecify.annotations.Nullable;
 
 public class AnimalMateGoal extends Goal {
     private static final TargetPredicate VALID_MATE_PREDICATE = TargetPredicate.createNonAttackable().setBaseMaxDistance(8.0).ignoreVisibility();
     protected final AnimalEntity animal;
     private final Class<? extends AnimalEntity> entityClass;
     protected final ServerWorld world;
-    @Nullable
-    protected AnimalEntity mate;
+    protected @Nullable AnimalEntity mate;
     private int timer;
     private final double speed;
 
@@ -60,8 +59,7 @@ public class AnimalMateGoal extends Goal {
         }
     }
 
-    @Nullable
-    private AnimalEntity findMate() {
+    private @Nullable AnimalEntity findMate() {
         List<? extends AnimalEntity> list = this.world
             .getTargets(this.entityClass, VALID_MATE_PREDICATE, this.animal, this.animal.getBoundingBox().expand(8.0));
         double d = Double.MAX_VALUE;

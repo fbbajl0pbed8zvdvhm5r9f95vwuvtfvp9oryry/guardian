@@ -10,13 +10,13 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.ChunkProvider;
 import net.minecraft.world.chunk.ChunkToNibbleArrayMap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * LightStorage handles the access, storage and propagation of a specific kind of light within the world.
@@ -58,18 +58,15 @@ public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> {
         return this.getLightSection(sectionPos, true) != null;
     }
 
-    @Nullable
-    protected ChunkNibbleArray getLightSection(long sectionPos, boolean cached) {
+    protected @Nullable ChunkNibbleArray getLightSection(long sectionPos, boolean cached) {
         return this.getLightSection(cached ? this.storage : this.uncachedStorage, sectionPos);
     }
 
-    @Nullable
-    protected ChunkNibbleArray getLightSection(M storage, long sectionPos) {
+    protected @Nullable ChunkNibbleArray getLightSection(M storage, long sectionPos) {
         return storage.get(sectionPos);
     }
 
-    @Nullable
-    protected ChunkNibbleArray method_51547(long sectionPos) {
+    protected @Nullable ChunkNibbleArray method_51547(long sectionPos) {
         ChunkNibbleArray chunkNibbleArray = this.storage.get(sectionPos);
         if (chunkNibbleArray == null) {
             return null;
@@ -84,8 +81,7 @@ public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> {
         return chunkNibbleArray;
     }
 
-    @Nullable
-    public ChunkNibbleArray getLightSection(long sectionPos) {
+    public @Nullable ChunkNibbleArray getLightSection(long sectionPos) {
         ChunkNibbleArray chunkNibbleArray = this.queuedSections.get(sectionPos);
         return chunkNibbleArray != null ? chunkNibbleArray : this.getLightSection(sectionPos, false);
     }

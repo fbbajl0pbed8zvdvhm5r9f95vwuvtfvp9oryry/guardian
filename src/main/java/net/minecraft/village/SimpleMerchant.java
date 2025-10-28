@@ -1,10 +1,10 @@
 package net.minecraft.village;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import org.jspecify.annotations.Nullable;
 
 public class SimpleMerchant implements Merchant {
     private final PlayerEntity player;

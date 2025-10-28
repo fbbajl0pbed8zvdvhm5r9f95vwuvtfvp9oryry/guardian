@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.DoubleConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -22,6 +21,7 @@ import net.minecraft.client.session.telemetry.TelemetryEventType;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TelemetryEventWidget extends ScrollableTextFieldWidget {
@@ -32,8 +32,7 @@ public class TelemetryEventWidget extends ScrollableTextFieldWidget {
     private static final Text PROPERTY_TITLE_TEXT = Text.translatable("telemetry_info.property_title").formatted(Formatting.UNDERLINE);
     private final TextRenderer textRenderer;
     private TelemetryEventWidget.Contents contents;
-    @Nullable
-    private DoubleConsumer scrollConsumer;
+    private @Nullable DoubleConsumer scrollConsumer;
 
     public TelemetryEventWidget(int x, int y, int width, int height, TextRenderer textRenderer) {
         super(x, y, width, height, Text.empty());

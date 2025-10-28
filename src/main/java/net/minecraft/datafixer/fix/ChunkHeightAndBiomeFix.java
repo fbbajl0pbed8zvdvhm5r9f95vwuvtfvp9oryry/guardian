@@ -38,6 +38,7 @@ import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkHeightAndBiomeFix extends DataFix {
     public static final String CONTEXT = "__context";
@@ -179,7 +180,7 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                             level2 = this.fixStatus(level2, set);
                         }
 
-                        return fixLevel(level2, bl, mutableBoolean.booleanValue(), "minecraft:noise".equals(string2), mutableObject.getValue());
+                        return fixLevel(level2, bl, mutableBoolean.booleanValue(), "minecraft:noise".equals(string2), mutableObject.get());
                     });
                 }
             )
@@ -248,7 +249,11 @@ public class ChunkHeightAndBiomeFix extends DataFix {
     }
 
     private static Dynamic<?> fixLevel(
-        Dynamic<?> level, boolean overworld, boolean heightAlreadyUpdated, boolean atNoiseStatus, Supplier<ProtoChunkTickListFix.PalettedSection> supplier
+        Dynamic<?> level,
+        boolean overworld,
+        boolean heightAlreadyUpdated,
+        boolean atNoiseStatus,
+        Supplier<ProtoChunkTickListFix.@Nullable PalettedSection> supplier
     ) {
         level = level.remove("Biomes");
         if (!overworld) {

@@ -3,13 +3,12 @@ package net.minecraft.resource.featuretoggle;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.Arrays;
 import java.util.Collection;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public final class FeatureSet {
     private static final FeatureSet EMPTY = new FeatureSet(null, 0L);
     public static final int MAX_FEATURE_FLAGS = 64;
-    @Nullable
-    private final FeatureUniverse universe;
+    private final @Nullable FeatureUniverse universe;
     private final long featuresMask;
 
     private FeatureSet(@Nullable FeatureUniverse universe, long featuresMask) {

@@ -2,7 +2,6 @@ package net.minecraft.screen;
 
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -22,6 +21,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class AnvilScreenHandler extends ForgingScreenHandler {
@@ -32,8 +32,7 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
     private static final boolean field_30752 = false;
     public static final int MAX_NAME_LENGTH = 50;
     private int repairItemUsage;
-    @Nullable
-    private String newItemName;
+    private @Nullable String newItemName;
     private final Property levelCost = Property.create();
     private boolean keepSecondSlot = false;
     private static final int field_30753 = 0;
@@ -298,8 +297,7 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
         }
     }
 
-    @Nullable
-    private static String sanitize(String name) {
+    private static @Nullable String sanitize(String name) {
         String string = StringHelper.stripInvalidChars(name);
         return string.length() <= 50 ? string : null;
     }

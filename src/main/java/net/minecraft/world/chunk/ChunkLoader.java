@@ -3,19 +3,18 @@ package net.minecraft.world.chunk;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.server.world.OptionalChunk;
 import net.minecraft.util.collection.BoundedRegionArray;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.world.ChunkLoadingManager;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkLoader {
     private final ChunkLoadingManager chunkLoadingManager;
     private final ChunkPos pos;
-    @Nullable
-    private ChunkStatus currentlyLoadingStatus = null;
+    private @Nullable ChunkStatus currentlyLoadingStatus = null;
     public final ChunkStatus targetStatus;
     private volatile boolean pendingDisposal;
     private final List<CompletableFuture<OptionalChunk<Chunk>>> futures = new ArrayList<>();
@@ -37,8 +36,7 @@ public class ChunkLoader {
         return new ChunkLoader(chunkLoadingManager, targetStatus, pos, boundedRegionArray);
     }
 
-    @Nullable
-    public CompletableFuture<?> run() {
+    public @Nullable CompletableFuture<?> run() {
         while (true) {
             CompletableFuture<?> completableFuture = this.getLatestPendingFuture();
             if (completableFuture != null) {
@@ -156,8 +154,7 @@ public class ChunkLoader {
         return false;
     }
 
-    @Nullable
-    private CompletableFuture<?> getLatestPendingFuture() {
+    private @Nullable CompletableFuture<?> getLatestPendingFuture() {
         while (!this.futures.isEmpty()) {
             CompletableFuture<OptionalChunk<Chunk>> completableFuture = this.futures.getLast();
             OptionalChunk<Chunk> optionalChunk = completableFuture.getNow(null);

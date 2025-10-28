@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -60,11 +59,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class PandaEntity extends AnimalEntity {
     private static final TrackedData<Integer> ASK_FOR_BAMBOO_TICKS = DataTracker.registerData(PandaEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -239,9 +239,8 @@ public class PandaEntity extends AnimalEntity {
         this.setHiddenGene(view.read("HiddenGene", PandaEntity.Gene.CODEC).orElse(PandaEntity.Gene.NORMAL));
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         PandaEntity pandaEntity = EntityType.PANDA.create(world, SpawnReason.BREEDING);
         if (pandaEntity != null) {
             if (entity instanceof PandaEntity pandaEntity2) {
@@ -526,7 +525,7 @@ public class PandaEntity extends AnimalEntity {
             }
         }
 
-        if (this.getEntityWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getValue(GameRules.DO_MOB_LOOT)) {
             this.forEachGiftedItem(serverWorld, LootTables.PANDA_SNEEZE_GAMEPLAY, this::dropStack);
         }
     }
@@ -549,9 +548,8 @@ public class PandaEntity extends AnimalEntity {
         return super.damage(world, source, amount);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Random random = world.getRandom();
         this.setMainGene(PandaEntity.Gene.createRandom(random));
         this.setHiddenGene(PandaEntity.Gene.createRandom(random));
@@ -656,9 +654,8 @@ public class PandaEntity extends AnimalEntity {
         }
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         if (this.isAttacking()) {
             return SoundEvents.ENTITY_PANDA_AGGRESSIVE_AMBIENT;
         } else {
@@ -676,15 +673,13 @@ public class PandaEntity extends AnimalEntity {
         return stack.isIn(ItemTags.PANDA_FOOD);
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_PANDA_DEATH;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.ENTITY_PANDA_HURT;
     }
 
@@ -890,7 +885,7 @@ public class PandaEntity extends AnimalEntity {
         private final PandaEntity panda;
 
         public PandaFleeGoal(PandaEntity panda, Class<T> fleeFromType, float distance, double slowSpeed, double fastSpeed) {
-            super(panda, fleeFromType, distance, slowSpeed, fastSpeed, EntityPredicates.EXCEPT_SPECTATOR::test);
+            super(panda, fleeFromType, distance, slowSpeed, fastSpeed, EntityPredicates.EXCEPT_SPECTATOR);
             this.panda = panda;
         }
 

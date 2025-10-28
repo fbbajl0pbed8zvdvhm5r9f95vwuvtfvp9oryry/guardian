@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.function.BiFunction;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.dynamic.Range;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public record PackVersion(int major, int minor) implements Comparable<PackVersion> {
@@ -38,7 +38,7 @@ public record PackVersion(int major, int minor) implements Comparable<PackVersio
         for (HolderType formatHolder : holders) {
             PackVersion.Format format = formatHolder.format();
             if (format.min().isEmpty() && format.max().isEmpty() && format.supported().isEmpty()) {
-                LOGGER.warn("Unknown or broken overlay entry " + formatHolder);
+                LOGGER.warn("Unknown or broken overlay entry {}", formatHolder);
             } else {
                 DataResult<Range<PackVersion>> dataResult = format.validate(
                     lastOldPackVersion, false, i <= lastOldPackVersion, "Overlay \"" + formatHolder + "\"", "formats"
@@ -305,8 +305,7 @@ public record PackVersion(int major, int minor) implements Comparable<PackVersio
             return DataResult.success(new Range<>(i, j).map(PackVersion::of));
         }
 
-        @Nullable
-        private String validateMainFormat(int min, int max) {
+        private @Nullable String validateMainFormat(int min, int max) {
             int i = this.format.get();
             if (i < min || i > max) {
                 return "Pack declared support for versions " + min + " to " + max + " but declared main format is " + i;

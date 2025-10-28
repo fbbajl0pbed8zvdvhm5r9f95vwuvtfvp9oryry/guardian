@@ -1,6 +1,5 @@
 package net.minecraft.client.render.entity.feature;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -18,6 +17,7 @@ import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ElytraFeatureRenderer<S extends BipedEntityRenderState, M extends EntityModel<S>> extends FeatureRenderer<S, M> {
@@ -58,8 +58,7 @@ public class ElytraFeatureRenderer<S extends BipedEntityRenderState, M extends E
         }
     }
 
-    @Nullable
-    private static Identifier getTexture(BipedEntityRenderState state) {
+    private static @Nullable Identifier getTexture(BipedEntityRenderState state) {
         if (state instanceof PlayerEntityRenderState playerEntityRenderState) {
             SkinTextures skinTextures = playerEntityRenderState.skinTextures;
             if (skinTextures.elytra() != null) {

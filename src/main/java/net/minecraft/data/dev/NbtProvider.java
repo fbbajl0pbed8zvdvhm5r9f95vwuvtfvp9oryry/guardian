@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.data.DataOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.DataWriter;
@@ -24,6 +23,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtSizeTracker;
 import net.minecraft.util.FixedBufferInputStream;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class NbtProvider implements DataProvider {
@@ -79,8 +79,7 @@ public class NbtProvider implements DataProvider {
         return string.substring(0, string.length() - ".nbt".length());
     }
 
-    @Nullable
-    public static Path convertNbtToSnbt(DataWriter writer, Path inputPath, String filename, Path outputPath) {
+    public static @Nullable Path convertNbtToSnbt(DataWriter writer, Path inputPath, String filename, Path outputPath) {
         try (
             InputStream inputStream = Files.newInputStream(inputPath);
             InputStream inputStream2 = new FixedBufferInputStream(inputStream);

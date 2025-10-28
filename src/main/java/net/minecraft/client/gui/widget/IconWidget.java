@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.widget;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class IconWidget extends ClickableWidget {
@@ -41,9 +41,8 @@ public abstract class IconWidget extends ClickableWidget {
 
     public abstract void setTexture(Identifier texture);
 
-    @Nullable
     @Override
-    public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+    public @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
         return null;
     }
 

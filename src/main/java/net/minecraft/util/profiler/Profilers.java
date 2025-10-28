@@ -3,10 +3,11 @@ package net.minecraft.util.profiler;
 import com.mojang.jtracy.TracyClient;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.jspecify.annotations.Nullable;
 
 public final class Profilers {
     private static final ThreadLocal<TracyProfiler> TRACY_PROFILER = ThreadLocal.withInitial(TracyProfiler::new);
-    private static final ThreadLocal<Profiler> BUILTIN_PROFILER = new ThreadLocal<>();
+    private static final ThreadLocal<@Nullable Profiler> BUILTIN_PROFILER = new ThreadLocal<>();
     private static final AtomicInteger ACTIVE_BUILTIN_PROFILER_COUNT = new AtomicInteger();
 
     private Profilers() {

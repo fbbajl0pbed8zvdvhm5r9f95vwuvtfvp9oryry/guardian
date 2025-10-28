@@ -4,15 +4,15 @@ import com.mojang.authlib.yggdrasil.request.AbuseReportRequest.ClientInfo;
 import com.mojang.authlib.yggdrasil.request.AbuseReportRequest.RealmInfo;
 import com.mojang.authlib.yggdrasil.request.AbuseReportRequest.ThirdPartyServerInfo;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.realms.dto.RealmsServer;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public record ReporterEnvironment(String clientVersion, @Nullable ReporterEnvironment.Server server) {
+public record ReporterEnvironment(String clientVersion, ReporterEnvironment.@Nullable Server server) {
     public static ReporterEnvironment ofIntegratedServer() {
         return ofServer(null);
     }
@@ -25,7 +25,7 @@ public record ReporterEnvironment(String clientVersion, @Nullable ReporterEnviro
         return ofServer(new ReporterEnvironment.Server.Realm(server));
     }
 
-    public static ReporterEnvironment ofServer(@Nullable ReporterEnvironment.Server server) {
+    public static ReporterEnvironment ofServer(ReporterEnvironment.@Nullable Server server) {
         return new ReporterEnvironment(getVersion(), server);
     }
 
@@ -33,13 +33,11 @@ public record ReporterEnvironment(String clientVersion, @Nullable ReporterEnviro
         return new ClientInfo(this.clientVersion, Locale.getDefault().toLanguageTag());
     }
 
-    @Nullable
-    public ThirdPartyServerInfo toThirdPartyServerInfo() {
+    public @Nullable ThirdPartyServerInfo toThirdPartyServerInfo() {
         return this.server instanceof ReporterEnvironment.Server.ThirdParty thirdParty ? new ThirdPartyServerInfo(thirdParty.ip) : null;
     }
 
-    @Nullable
-    public RealmInfo toRealmInfo() {
+    public @Nullable RealmInfo toRealmInfo() {
         return this.server instanceof ReporterEnvironment.Server.Realm realm ? new RealmInfo(String.valueOf(realm.realmId()), realm.slotId()) : null;
     }
 

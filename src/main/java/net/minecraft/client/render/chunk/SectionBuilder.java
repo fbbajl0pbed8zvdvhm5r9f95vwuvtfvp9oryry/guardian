@@ -8,7 +8,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
@@ -30,6 +29,7 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SectionBuilder {
@@ -133,8 +133,7 @@ public class SectionBuilder {
         public final List<BlockEntity> blockEntities = new ArrayList<>();
         public final Map<BlockRenderLayer, BuiltBuffer> buffers = new EnumMap<>(BlockRenderLayer.class);
         public ChunkOcclusionData chunkOcclusionData = new ChunkOcclusionData();
-        @Nullable
-        public BuiltBuffer.SortState translucencySortingData;
+        public BuiltBuffer.@Nullable SortState translucencySortingData;
 
         public void close() {
             this.buffers.values().forEach(BuiltBuffer::close);

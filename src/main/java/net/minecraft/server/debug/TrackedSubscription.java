@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -28,6 +27,7 @@ import net.minecraft.world.debug.DebugTrackable;
 import net.minecraft.world.debug.data.PoiDebugData;
 import net.minecraft.world.poi.PointOfInterest;
 import net.minecraft.world.poi.PointOfInterestStorage;
+import org.jspecify.annotations.Nullable;
 
 public abstract class TrackedSubscription<T> {
     protected final DebugSubscriptionType<T> type;
@@ -205,15 +205,13 @@ public abstract class TrackedSubscription<T> {
 
     static class UpdateQuerier<T> {
         private final DebugTrackable.DebugDataSupplier<T> dataSupplier;
-        @Nullable
-        T lastData;
+        @Nullable T lastData;
 
         UpdateQuerier(DebugTrackable.DebugDataSupplier<T> dataSupplier) {
             this.dataSupplier = dataSupplier;
         }
 
-        @Nullable
-        public DebugSubscriptionType.OptionalValue<T> queryUpdate(DebugSubscriptionType<T> type) {
+        public DebugSubscriptionType.@Nullable OptionalValue<T> queryUpdate(DebugSubscriptionType<T> type) {
             T object = this.dataSupplier.get();
             if (!Objects.equals(object, this.lastData)) {
                 this.lastData = object;

@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AdvancementDisplay;
@@ -19,6 +18,7 @@ import net.minecraft.client.toast.AdvancementToast;
 import net.minecraft.network.packet.c2s.play.AdvancementTabC2SPacket;
 import net.minecraft.network.packet.s2c.play.AdvancementUpdateS2CPacket;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -28,10 +28,8 @@ public class ClientAdvancementManager {
     private final WorldSession worldSession;
     private final AdvancementManager manager = new AdvancementManager();
     private final Map<AdvancementEntry, AdvancementProgress> advancementProgresses = new Object2ObjectOpenHashMap<>();
-    @Nullable
-    private ClientAdvancementManager.Listener listener;
-    @Nullable
-    private AdvancementEntry selectedTab;
+    private ClientAdvancementManager.@Nullable Listener listener;
+    private @Nullable AdvancementEntry selectedTab;
 
     public ClientAdvancementManager(MinecraftClient client, WorldSession worldSession) {
         this.client = client;
@@ -91,7 +89,7 @@ public class ClientAdvancementManager {
         }
     }
 
-    public void setListener(@Nullable ClientAdvancementManager.Listener listener) {
+    public void setListener(ClientAdvancementManager.@Nullable Listener listener) {
         this.listener = listener;
         this.manager.setListener(listener);
         if (listener != null) {
@@ -105,8 +103,7 @@ public class ClientAdvancementManager {
         }
     }
 
-    @Nullable
-    public AdvancementEntry get(Identifier id) {
+    public @Nullable AdvancementEntry get(Identifier id) {
         PlacedAdvancement placedAdvancement = this.manager.get(id);
         return placedAdvancement != null ? placedAdvancement.getAdvancementEntry() : null;
     }

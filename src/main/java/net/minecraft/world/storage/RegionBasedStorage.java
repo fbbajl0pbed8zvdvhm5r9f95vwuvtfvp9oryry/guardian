@@ -5,7 +5,6 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
@@ -14,6 +13,7 @@ import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.util.ThrowableDeliverer;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.path.PathUtil;
+import org.jspecify.annotations.Nullable;
 
 public final class RegionBasedStorage implements AutoCloseable {
     public static final String MCA_EXTENSION = ".mca";
@@ -47,8 +47,7 @@ public final class RegionBasedStorage implements AutoCloseable {
         return regionFile2;
     }
 
-    @Nullable
-    public NbtCompound getTagAt(ChunkPos pos) throws IOException {
+    public @Nullable NbtCompound getTagAt(ChunkPos pos) throws IOException {
         RegionFile regionFile = this.getRegionFile(pos);
 
         try (DataInputStream dataInputStream = regionFile.getChunkInputStream(pos)) {

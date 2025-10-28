@@ -7,7 +7,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -15,6 +14,7 @@ import net.minecraft.client.gui.screen.report.SkinReportScreen;
 import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.util.AssetInfo;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SkinAbuseReport extends AbuseReport {
@@ -57,9 +57,8 @@ public class SkinAbuseReport extends AbuseReport {
             return StringUtils.isNotEmpty(this.getOpinionComments()) || this.getReason() != null;
         }
 
-        @Nullable
         @Override
-        public AbuseReport.ValidationError validate() {
+        public AbuseReport.@Nullable ValidationError validate() {
             if (this.report.reason == null) {
                 return AbuseReport.ValidationError.NO_REASON;
             } else {

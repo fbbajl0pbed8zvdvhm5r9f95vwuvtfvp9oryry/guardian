@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -13,6 +12,7 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
@@ -20,10 +20,8 @@ public class ConfirmScreen extends Screen {
     protected DirectionalLayoutWidget layout = DirectionalLayoutWidget.vertical().spacing(8);
     protected Text yesText;
     protected Text noText;
-    @Nullable
-    protected ButtonWidget yesButton;
-    @Nullable
-    protected ButtonWidget noButton;
+    protected @Nullable ButtonWidget yesButton;
+    protected @Nullable ButtonWidget noButton;
     private int buttonEnableTimer;
     protected final BooleanConsumer callback;
 

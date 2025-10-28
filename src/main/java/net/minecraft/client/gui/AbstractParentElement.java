@@ -1,13 +1,12 @@
 package net.minecraft.client.gui;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractParentElement implements ParentElement {
-    @Nullable
-    private Element focused;
+    private @Nullable Element focused;
     private boolean dragging;
 
     @Override
@@ -20,9 +19,8 @@ public abstract class AbstractParentElement implements ParentElement {
         this.dragging = dragging;
     }
 
-    @Nullable
     @Override
-    public Element getFocused() {
+    public @Nullable Element getFocused() {
         return this.focused;
     }
 

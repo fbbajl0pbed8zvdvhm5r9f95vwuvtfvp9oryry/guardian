@@ -12,13 +12,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.resource.fs.ResourceFileSystem;
 import net.minecraft.text.Text;
 import net.minecraft.util.path.PathUtil;
 import net.minecraft.util.path.SymlinkEntry;
 import net.minecraft.util.path.SymlinkFinder;
 import net.minecraft.util.path.SymlinkValidationException;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class FileResourcePackProvider implements ResourcePackProvider {
@@ -88,8 +88,7 @@ public class FileResourcePackProvider implements ResourcePackProvider {
             super(symlinkFinder);
         }
 
-        @Nullable
-        protected ResourcePackProfile.PackFactory openZip(Path path) {
+        protected ResourcePackProfile.@Nullable PackFactory openZip(Path path) {
             FileSystem fileSystem = path.getFileSystem();
             if (fileSystem != FileSystems.getDefault() && !(fileSystem instanceof ResourceFileSystem)) {
                 FileResourcePackProvider.LOGGER.info("Can't open pack archive at {}", path);

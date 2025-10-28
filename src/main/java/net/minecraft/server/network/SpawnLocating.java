@@ -3,7 +3,6 @@ package net.minecraft.server.network;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -23,9 +22,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.CollisionView;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class SpawnLocating {
     private static final EntityDimensions PLAYER_DIMENSIONS = EntityType.PLAYER.getDimensions();
@@ -51,7 +51,7 @@ public class SpawnLocating {
 
     public static CompletableFuture<Vec3d> locateSpawnPos(ServerWorld world, BlockPos spawnPos) {
         if (world.getDimension().hasSkyLight() && world.getServer().getSaveProperties().getGameMode() != GameMode.ADVENTURE) {
-            int i = Math.max(0, world.getGameRules().getInt(GameRules.SPAWN_RADIUS));
+            int i = Math.max(0, world.getGameRules().getValue(GameRules.RESPAWN_RADIUS));
             int j = MathHelper.floor(world.getWorldBorder().getDistanceInsideBorder(spawnPos.getX(), spawnPos.getZ()));
             if (j < i) {
                 i = j;
@@ -142,8 +142,7 @@ public class SpawnLocating {
         }
     }
 
-    @Nullable
-    protected static BlockPos findOverworldSpawn(ServerWorld world, int x, int z) {
+    protected static @Nullable BlockPos findOverworldSpawn(ServerWorld world, int x, int z) {
         boolean bl = world.getDimension().hasCeiling();
         WorldChunk worldChunk = world.getChunk(ChunkSectionPos.getSectionCoord(x), ChunkSectionPos.getSectionCoord(z));
         int i = bl
@@ -175,8 +174,7 @@ public class SpawnLocating {
         return null;
     }
 
-    @Nullable
-    public static BlockPos findServerSpawnPoint(ServerWorld world, ChunkPos chunkPos) {
+    public static @Nullable BlockPos findServerSpawnPoint(ServerWorld world, ChunkPos chunkPos) {
         if (SharedConstants.isOutsideGenerationArea(chunkPos)) {
             return null;
         }

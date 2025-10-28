@@ -4,7 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
@@ -19,6 +18,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.context.ContextParameter;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public class LootContext {
     private final LootWorldContext worldContext;
@@ -40,8 +40,7 @@ public class LootContext {
         return this.worldContext.getParameters().getOrThrow(parameter);
     }
 
-    @Nullable
-    public <T> T get(ContextParameter<T> parameter) {
+    public <T> @Nullable T get(ContextParameter<T> parameter) {
         return this.worldContext.getParameters().getNullable(parameter);
     }
 
@@ -89,7 +88,7 @@ public class LootContext {
         return new LootContext.Entry<>(LootDataType.ITEM_MODIFIERS, itemModifier);
     }
 
-    public enum BlockEntityReference implements StringIdentifiable {
+    public enum BlockEntityReference implements StringIdentifiable, LootEntityValueSource.ContextBased<BlockEntity> {
         BLOCK_ENTITY("block_entity", LootContextParameters.BLOCK_ENTITY);
 
         private final String id;
@@ -100,7 +99,8 @@ public class LootContext {
             this.parameter = parameter;
         }
 
-        public ContextParameter<? extends BlockEntity> getParameter() {
+        @Override
+        public ContextParameter<? extends BlockEntity> contextParam() {
             return this.parameter;
         }
 
@@ -112,8 +112,7 @@ public class LootContext {
 
     public static class Builder {
         private final LootWorldContext worldContext;
-        @Nullable
-        private Random random;
+        private @Nullable Random random;
 
         public Builder(LootWorldContext worldContext) {
             this.worldContext = worldContext;
@@ -144,7 +143,7 @@ public class LootContext {
         }
     }
 
-    public enum EntityReference implements StringIdentifiable {
+    public enum EntityReference implements StringIdentifiable, LootEntityValueSource.ContextBased<Entity> {
         THIS("this", LootContextParameters.THIS_ENTITY),
         ATTACKER("attacker", LootContextParameters.ATTACKING_ENTITY),
         DIRECT_ATTACKER("direct_attacker", LootContextParameters.DIRECT_ATTACKING_ENTITY),
@@ -163,7 +162,8 @@ public class LootContext {
             this.parameter = parameter;
         }
 
-        public ContextParameter<? extends Entity> getParameter() {
+        @Override
+        public ContextParameter<? extends Entity> contextParam() {
             return this.parameter;
         }
 
@@ -185,7 +185,7 @@ public class LootContext {
     public record Entry<T>(LootDataType<T> type, T value) {
     }
 
-    public enum ItemStackReference implements StringIdentifiable {
+    public enum ItemStackReference implements StringIdentifiable, LootEntityValueSource.ContextBased<ItemStack> {
         TOOL("tool", LootContextParameters.TOOL);
 
         private final String id;
@@ -196,7 +196,8 @@ public class LootContext {
             this.parameter = parameter;
         }
 
-        public ContextParameter<? extends ItemStack> getParameter() {
+        @Override
+        public ContextParameter<? extends ItemStack> contextParam() {
             return this.parameter;
         }
 

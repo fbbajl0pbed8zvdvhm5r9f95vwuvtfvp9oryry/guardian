@@ -7,10 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.util.collection.Class2IntMap;
 import org.apache.commons.lang3.ObjectUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DataTracker {
@@ -71,8 +71,7 @@ public class DataTracker {
         return this.dirty;
     }
 
-    @Nullable
-    public List<DataTracker.SerializedEntry<?>> getDirtyEntries() {
+    public @Nullable List<DataTracker.SerializedEntry<?>> getDirtyEntries() {
         if (!this.dirty) {
             return null;
         }
@@ -90,8 +89,7 @@ public class DataTracker {
         return list;
     }
 
-    @Nullable
-    public List<DataTracker.SerializedEntry<?>> getChangedEntries() {
+    public @Nullable List<DataTracker.SerializedEntry<?>> getChangedEntries() {
         List<DataTracker.SerializedEntry<?>> list = null;
 
         for (DataTracker.Entry<?> entry : this.entries) {
@@ -138,7 +136,7 @@ public class DataTracker {
 
     public static class Builder {
         private final DataTracked entity;
-        private final DataTracker.Entry<?>[] entries;
+        private final DataTracker.@Nullable Entry<?>[] entries;
 
         public Builder(DataTracked entity) {
             this.entity = entity;

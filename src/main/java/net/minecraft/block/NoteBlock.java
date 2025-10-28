@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.entity.Entity;
@@ -31,6 +30,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class NoteBlock extends Block {
     public static final MapCodec<NoteBlock> CODEC = createCodec(NoteBlock::new);
@@ -160,8 +160,7 @@ public class NoteBlock extends Block {
         return true;
     }
 
-    @Nullable
-    private Identifier getCustomSound(World world, BlockPos pos) {
+    private @Nullable Identifier getCustomSound(World world, BlockPos pos) {
         return world.getBlockEntity(pos.up()) instanceof SkullBlockEntity skullBlockEntity ? skullBlockEntity.getNoteBlockSound() : null;
     }
 

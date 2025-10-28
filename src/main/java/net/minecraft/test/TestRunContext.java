@@ -9,12 +9,12 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ChunkPos;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TestRunContext {
@@ -28,8 +28,7 @@ public class TestRunContext {
     private final List<GameTestState> toBeRetried = Lists.newArrayList();
     private final TestRunContext.Batcher batcher;
     private boolean stopped = true;
-    @Nullable
-    private RegistryEntry<TestEnvironmentDefinition> environment;
+    private @Nullable RegistryEntry<TestEnvironmentDefinition> environment;
     private final TestRunContext.TestStructureSpawner reuseSpawner;
     private final TestRunContext.TestStructureSpawner initialSpawner;
     final boolean stopAfterFailure;

@@ -1,15 +1,15 @@
 package net.minecraft.entity.mob;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public interface Angerable {
     String ANGER_END_TIME_KEY = "anger_end_time";
@@ -24,8 +24,7 @@ public interface Angerable {
 
     void setAngerEndTime(long angerEndTime);
 
-    @Nullable
-    LazyEntityReference<LivingEntity> getAngryAt();
+    @Nullable LazyEntityReference<LivingEntity> getAngryAt();
 
     void setAngryAt(@Nullable LazyEntityReference<LivingEntity> angryAt);
 
@@ -99,7 +98,7 @@ public interface Angerable {
     }
 
     default boolean isUniversallyAngry(ServerWorld world) {
-        return world.getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER) && this.hasAngerTime() && this.getAngryAt() == null;
+        return world.getGameRules().getValue(GameRules.UNIVERSAL_ANGER) && this.hasAngerTime() && this.getAngryAt() == null;
     }
 
     default boolean hasAngerTime() {
@@ -113,7 +112,7 @@ public interface Angerable {
     }
 
     default void forgive(ServerWorld world, PlayerEntity player) {
-        if (world.getGameRules().getBoolean(GameRules.FORGIVE_DEAD_PLAYERS)) {
+        if (world.getGameRules().getValue(GameRules.FORGIVE_DEAD_PLAYERS)) {
             LazyEntityReference<LivingEntity> lazyEntityReference = this.getAngryAt();
             if (lazyEntityReference != null && lazyEntityReference.uuidEquals(player)) {
                 this.stopAnger();
@@ -133,8 +132,7 @@ public interface Angerable {
         this.setAngerEndTime(-1L);
     }
 
-    @Nullable
-    LivingEntity getAttacker();
+    @Nullable LivingEntity getAttacker();
 
     void setAttacker(@Nullable LivingEntity attacker);
 
@@ -142,7 +140,6 @@ public interface Angerable {
 
     boolean canTarget(LivingEntity target);
 
-    @Nullable
-    LivingEntity getTarget();
+    @Nullable LivingEntity getTarget();
 }
 

@@ -24,7 +24,6 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.command.CommandExecutionContext;
 import net.minecraft.command.CommandRegistryAccess;
@@ -75,12 +74,13 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiling.jfr.FlightProfiler;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class CommandManager {
     public static final String PREFIX = "/";
-    private static final ThreadLocal<CommandExecutionContext<ServerCommandSource>> CURRENT_CONTEXT = new ThreadLocal<>();
+    private static final ThreadLocal<@Nullable CommandExecutionContext<ServerCommandSource>> CURRENT_CONTEXT = new ThreadLocal<>();
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final PermissionCheck ALWAYS_PASS_CHECK = PermissionCheck.AlwaysPass.INSTANCE;
     public static final PermissionCheck MODERATORS_CHECK = new PermissionCheck.Require(DefaultPermissions.MODERATORS);
@@ -90,9 +90,8 @@ public class CommandManager {
     private static final CommandTreeS2CPacket.CommandNodeInspector<ServerCommandSource> INSPECTOR = new CommandTreeS2CPacket.CommandNodeInspector<ServerCommandSource>() {
         private final ServerCommandSource source = CommandManager.createSource(PermissionPredicate.NONE);
 
-        @Nullable
         @Override
-        public Identifier getSuggestionProviderId(ArgumentCommandNode<ServerCommandSource, ?> node) {
+        public @Nullable Identifier getSuggestionProviderId(ArgumentCommandNode<ServerCommandSource, ?> node) {
             SuggestionProvider<ServerCommandSource> suggestionProvider = node.getCustomSuggestions();
             return suggestionProvider != null ? SuggestionProviders.computeId(suggestionProvider) : null;
         }
@@ -290,8 +289,9 @@ public class CommandManager {
         }
     }
 
-    @Nullable
-    private static ContextChain<ServerCommandSource> checkCommand(ParseResults<ServerCommandSource> parseResults, String command, ServerCommandSource source) {
+    private static @Nullable ContextChain<ServerCommandSource> checkCommand(
+        ParseResults<ServerCommandSource> parseResults, String command, ServerCommandSource source
+    ) {
         try {
             throwException(parseResults);
             return ContextChain.tryFlatten(parseResults.getContext().build(command))
@@ -326,8 +326,8 @@ public class CommandManager {
         boolean bl = commandExecutionContext == null;
         if (bl) {
             GameRules gameRules = commandSource.getWorld().getGameRules();
-            int i = Math.max(1, gameRules.getInt(GameRules.MAX_COMMAND_CHAIN_LENGTH));
-            int j = gameRules.getInt(GameRules.MAX_COMMAND_FORK_COUNT);
+            int i = Math.max(1, gameRules.getValue(GameRules.MAX_COMMAND_SEQUENCE_LENGTH));
+            int j = gameRules.getValue(GameRules.MAX_COMMAND_FORKS);
 
             try (CommandExecutionContext<ServerCommandSource> commandExecutionContext2 = new CommandExecutionContext<>(i, j, Profilers.get())) {
                 CURRENT_CONTEXT.set(commandExecutionContext2);
@@ -397,8 +397,7 @@ public class CommandManager {
         }
     }
 
-    @Nullable
-    public static <S> CommandSyntaxException getException(ParseResults<S> parse) {
+    public static <S> @Nullable CommandSyntaxException getException(ParseResults<S> parse) {
         if (!parse.getReader().canRead()) {
             return null;
         } else if (parse.getExceptions().size() == 1) {

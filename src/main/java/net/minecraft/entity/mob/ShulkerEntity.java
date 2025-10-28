@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.ComponentType;
@@ -57,6 +56,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 public class ShulkerEntity extends GolemEntity implements Monster {
     private static final Identifier COVERED_ARMOR_MODIFIER_ID = Identifier.ofVanilla("covered");
@@ -82,8 +82,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     private static final float field_48343 = 3.0F;
     private float lastOpenProgress;
     private float openProgress;
-    @Nullable
-    private BlockPos lastAttachedBlock;
+    private @Nullable BlockPos lastAttachedBlock;
     private int teleportLerpTimer;
     private static final float field_30494 = 1.0F;
 
@@ -280,9 +279,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.bodyYaw = 0.0F;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         this.setYaw(0.0F);
         this.headYaw = this.getYaw();
         this.resetPosition();
@@ -332,8 +330,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         }
     }
 
-    @Nullable
-    protected Direction findAttachSide(BlockPos pos) {
+    protected @Nullable Direction findAttachSide(BlockPos pos) {
         for (Direction direction : Direction.values()) {
             if (this.canStay(pos, direction)) {
                 return direction;
@@ -517,8 +514,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     public void pushAwayFrom(Entity entity) {
     }
 
-    @Nullable
-    public Vec3d getRenderPositionOffset(float tickProgress) {
+    public @Nullable Vec3d getRenderPositionOffset(float tickProgress) {
         if (this.lastAttachedBlock != null && this.teleportLerpTimer > 0) {
             double d = (this.teleportLerpTimer - tickProgress) / 6.0;
             d *= d;
@@ -546,15 +542,13 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return Optional.ofNullable(this.getColor());
     }
 
-    @Nullable
-    public DyeColor getColor() {
+    public @Nullable DyeColor getColor() {
         byte b = this.dataTracker.get(COLOR);
         return b != 16 && b <= 15 ? DyeColor.byIndex(b) : null;
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.SHULKER_COLOR ? castComponentValue((ComponentType<T>)type, this.getColor()) : super.get(type);
     }
 

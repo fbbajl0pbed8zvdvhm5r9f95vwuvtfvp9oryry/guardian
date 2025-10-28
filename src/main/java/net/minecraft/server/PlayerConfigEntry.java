@@ -6,8 +6,8 @@ import com.mojang.authlib.yggdrasil.response.NameAndId;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.util.Uuids;
+import org.jspecify.annotations.Nullable;
 
 public record PlayerConfigEntry(UUID id, String name) {
     public static final Codec<PlayerConfigEntry> CODEC = RecordCodecBuilder.create(
@@ -25,8 +25,7 @@ public record PlayerConfigEntry(UUID id, String name) {
         this(nameAndId.id(), nameAndId.name());
     }
 
-    @Nullable
-    public static PlayerConfigEntry read(JsonObject object) {
+    public static @Nullable PlayerConfigEntry read(JsonObject object) {
         if (object.has("uuid") && object.has("name")) {
             String string = object.get("uuid").getAsString();
 

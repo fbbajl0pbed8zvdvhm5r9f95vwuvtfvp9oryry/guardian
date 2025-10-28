@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.entity.damage.DamageType;
@@ -13,6 +12,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
+import org.jspecify.annotations.Nullable;
 
 public class EscapeDangerGoal extends Goal {
     public static final int RANGE_Y = 1;
@@ -94,8 +94,7 @@ public class EscapeDangerGoal extends Goal {
         return !this.mob.getNavigation().isIdle();
     }
 
-    @Nullable
-    protected BlockPos locateClosestWater(BlockView world, Entity entity, int rangeX) {
+    protected @Nullable BlockPos locateClosestWater(BlockView world, Entity entity, int rangeX) {
         BlockPos blockPos = entity.getBlockPos();
         return !world.getBlockState(blockPos).getCollisionShape(world, blockPos).isEmpty()
             ? null

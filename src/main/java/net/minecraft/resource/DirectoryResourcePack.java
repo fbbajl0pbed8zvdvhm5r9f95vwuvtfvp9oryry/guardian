@@ -17,12 +17,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.path.PathUtil;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DirectoryResourcePack extends AbstractFileResourcePack {
@@ -35,9 +35,8 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
         this.root = root;
     }
 
-    @Nullable
     @Override
-    public InputSupplier<InputStream> openRoot(String... segments) {
+    public @Nullable InputSupplier<InputStream> openRoot(String... segments) {
         PathUtil.validatePath(segments);
         Path path = PathUtil.getPath(this.root, List.of(segments));
         return Files.exists(path) ? InputSupplier.create(path) : null;
@@ -60,15 +59,13 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
         }
     }
 
-    @Nullable
     @Override
-    public InputSupplier<InputStream> open(ResourceType type, Identifier id) {
+    public @Nullable InputSupplier<InputStream> open(ResourceType type, Identifier id) {
         Path path = this.root.resolve(type.getDirectory()).resolve(id.getNamespace());
         return open(id, path);
     }
 
-    @Nullable
-    public static InputSupplier<InputStream> open(Identifier id, Path path) {
+    public static @Nullable InputSupplier<InputStream> open(Identifier id, Path path) {
         return PathUtil.split(id.getPath()).mapOrElse(segments -> {
             Path path2 = PathUtil.getPath(path, (List<String>)segments);
             return open(path2);
@@ -78,8 +75,7 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
         });
     }
 
-    @Nullable
-    private static InputSupplier<InputStream> open(Path path) {
+    private static @Nullable InputSupplier<InputStream> open(Path path) {
         return Files.exists(path) && isValidPath(path) ? InputSupplier.create(path) : null;
     }
 

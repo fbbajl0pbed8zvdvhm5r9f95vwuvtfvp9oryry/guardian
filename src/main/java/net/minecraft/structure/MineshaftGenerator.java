@@ -2,7 +2,6 @@ package net.minecraft.structure;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -32,6 +31,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.structure.MineshaftStructure;
+import org.jspecify.annotations.Nullable;
 
 public class MineshaftGenerator {
     private static final int field_31551 = 3;
@@ -42,8 +42,8 @@ public class MineshaftGenerator {
     private static final int field_31556 = 8;
     public static final int field_34729 = 50;
 
-    private static MineshaftGenerator.MineshaftPart pickPiece(
-        StructurePiecesHolder holder, Random random, int x, int y, int z, @Nullable Direction orientation, int chainLength, MineshaftStructure.Type type
+    private static MineshaftGenerator.@Nullable MineshaftPart pickPiece(
+        StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength, MineshaftStructure.Type type
     ) {
         int i = random.nextInt(100);
         if (i >= 80) {
@@ -66,7 +66,7 @@ public class MineshaftGenerator {
         return null;
     }
 
-    static MineshaftGenerator.MineshaftPart pieceGenerator(
+    static MineshaftGenerator.@Nullable MineshaftPart pieceGenerator(
         StructurePiece start, StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
     ) {
         if (chainLength > 8) {
@@ -122,8 +122,7 @@ public class MineshaftGenerator {
             }
         }
 
-        @Nullable
-        public static BlockBox getBoundingBox(StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation) {
+        public static @Nullable BlockBox getBoundingBox(StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation) {
             for (int i = random.nextInt(3) + 2; i > 0; i--) {
                 int j = i * 5;
 
@@ -591,8 +590,7 @@ public class MineshaftGenerator {
             this.twoFloors = boundingBox.getBlockCountY() > 3;
         }
 
-        @Nullable
-        public static BlockBox getBoundingBox(StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation) {
+        public static @Nullable BlockBox getBoundingBox(StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation) {
             int i;
             if (random.nextInt(4) == 0) {
                 i = 6;
@@ -1202,8 +1200,7 @@ public class MineshaftGenerator {
             super(StructurePieceType.MINESHAFT_STAIRS, nbt);
         }
 
-        @Nullable
-        public static BlockBox getBoundingBox(StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation) {
+        public static @Nullable BlockBox getBoundingBox(StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation) {
             BlockBox blockBox4 = switch (orientation) {
                 default -> new BlockBox(0, -5, -8, 2, 2, 0);
                 case SOUTH -> new BlockBox(0, -5, 0, 2, 2, 8);

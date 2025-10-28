@@ -25,7 +25,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -48,6 +47,7 @@ import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChatInputSuggestor {
@@ -72,12 +72,9 @@ public class ChatInputSuggestor {
     private final List<OrderedText> messages = Lists.newArrayList();
     private int x;
     private int width;
-    @Nullable
-    private ParseResults<ClientCommandSource> parse;
-    @Nullable
-    private CompletableFuture<Suggestions> pendingSuggestions;
-    @Nullable
-    private ChatInputSuggestor.SuggestionWindow window;
+    private @Nullable ParseResults<ClientCommandSource> parse;
+    private @Nullable CompletableFuture<Suggestions> pendingSuggestions;
+    private ChatInputSuggestor.@Nullable SuggestionWindow window;
     private boolean windowActive;
     boolean completingSuggestions;
     private boolean canLeave = true;
@@ -325,13 +322,11 @@ public class ChatInputSuggestor {
         }
     }
 
-    @Nullable
-    private OrderedText provideRenderText(String original, int firstCharacterIndex) {
+    private @Nullable OrderedText provideRenderText(String original, int firstCharacterIndex) {
         return this.parse != null ? highlight(this.parse, original, firstCharacterIndex) : null;
     }
 
-    @Nullable
-    static String getSuggestionSuffix(String original, String suggestion) {
+    static @Nullable String getSuggestionSuffix(String original, String suggestion) {
         return suggestion.startsWith(original) ? suggestion.substring(original.length()) : null;
     }
 

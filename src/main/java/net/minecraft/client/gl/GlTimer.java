@@ -4,16 +4,14 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuQuery;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.OptionalLong;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlTimer {
-    @Nullable
-    private CommandEncoder encoder;
-    @Nullable
-    private GpuQuery query;
+    private @Nullable CommandEncoder encoder;
+    private @Nullable GpuQuery query;
 
     public static GlTimer getInstance() {
         return GlTimer.InstanceHolder.INSTANCE;

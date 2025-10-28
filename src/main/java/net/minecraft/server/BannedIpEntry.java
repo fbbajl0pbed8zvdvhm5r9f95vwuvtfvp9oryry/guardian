@@ -2,8 +2,8 @@ package net.minecraft.server;
 
 import com.google.gson.JsonObject;
 import java.util.Date;
-import javax.annotation.Nullable;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 public class BannedIpEntry extends BanEntry<String> {
     public BannedIpEntry(String ip) {

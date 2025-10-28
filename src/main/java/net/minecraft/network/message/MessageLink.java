@@ -5,11 +5,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.security.SignatureException;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.network.encryption.SignatureUpdatable;
 import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a link to the preceding message that a particular message has.
@@ -54,8 +54,7 @@ public record MessageLink(int index, UUID sender, UUID sessionId) {
      * <p>This can return {@code null} in an extremely rare case, where the index is about
      * to overflow.
      */
-    @Nullable
-    public MessageLink next() {
+    public @Nullable MessageLink next() {
         return this.index == Integer.MAX_VALUE ? null : new MessageLink(this.index + 1, this.sender, this.sessionId);
     }
 }

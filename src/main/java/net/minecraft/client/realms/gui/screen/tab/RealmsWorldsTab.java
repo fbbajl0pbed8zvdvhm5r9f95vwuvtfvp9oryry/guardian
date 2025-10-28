@@ -2,7 +2,6 @@ package net.minecraft.client.realms.gui.screen.tab;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -24,6 +23,7 @@ import net.minecraft.client.realms.task.SwitchMinigameTask;
 import net.minecraft.client.realms.task.SwitchSlotTask;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {

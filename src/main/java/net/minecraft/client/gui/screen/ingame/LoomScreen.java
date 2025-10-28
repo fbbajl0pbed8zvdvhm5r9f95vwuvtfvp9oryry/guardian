@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.ingame;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerPattern;
@@ -30,6 +29,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LoomScreen extends HandledScreen<LoomScreenHandler> {
@@ -55,8 +55,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     private static final float field_59944 = 21.0F;
     private static final float field_59945 = 40.0F;
     private BannerFlagBlockModel bannerField;
-    @Nullable
-    private BannerPatternsComponent bannerPatterns;
+    private @Nullable BannerPatternsComponent bannerPatterns;
     private ItemStack banner = ItemStack.EMPTY;
     private ItemStack dye = ItemStack.EMPTY;
     private ItemStack pattern = ItemStack.EMPTY;

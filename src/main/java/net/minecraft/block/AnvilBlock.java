@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.ai.pathing.NavigationType;
@@ -27,6 +26,7 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class AnvilBlock extends FallingBlock {
     public static final MapCodec<AnvilBlock> CODEC = createCodec(AnvilBlock::new);
@@ -68,9 +68,8 @@ public class AnvilBlock extends FallingBlock {
         return ActionResult.SUCCESS;
     }
 
-    @Nullable
     @Override
-    protected NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
+    protected @Nullable NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
         return new SimpleNamedScreenHandlerFactory(
             (syncId, inventory, player) -> new AnvilScreenHandler(syncId, inventory, ScreenHandlerContext.create(world, pos)), TITLE
         );
@@ -105,8 +104,7 @@ public class AnvilBlock extends FallingBlock {
         return attacker.getDamageSources().fallingAnvil(attacker);
     }
 
-    @Nullable
-    public static BlockState getLandingState(BlockState fallingState) {
+    public static @Nullable BlockState getLandingState(BlockState fallingState) {
         if (fallingState.isOf(Blocks.ANVIL)) {
             return Blocks.CHIPPED_ANVIL.getDefaultState().with(FACING, fallingState.get(FACING));
         } else {

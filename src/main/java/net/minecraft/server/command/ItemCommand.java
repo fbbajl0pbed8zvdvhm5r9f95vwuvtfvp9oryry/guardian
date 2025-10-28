@@ -23,6 +23,7 @@ import net.minecraft.command.argument.RegistryEntryArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.StackReference;
+import net.minecraft.inventory.StackReferenceGetter;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.context.LootContextParameters;
@@ -339,7 +340,7 @@ public class ItemCommand {
 
         for (Entity entity : targets) {
             StackReference stackReference = entity.getStackReference(slot);
-            if (stackReference != StackReference.EMPTY) {
+            if (stackReference != null) {
                 ItemStack itemStack = getStackWithModifier(source, lootFunction, stackReference.get().copy());
                 if (stackReference.set(itemStack)) {
                     map.put(entity, itemStack);
@@ -391,7 +392,7 @@ public class ItemCommand {
 
         for (Entity entity : targets) {
             StackReference stackReference = entity.getStackReference(slot);
-            if (stackReference != StackReference.EMPTY && stackReference.set(stack.copy())) {
+            if (stackReference != null && stackReference.set(stack.copy())) {
                 list.add(entity);
                 if (entity instanceof ServerPlayerEntity) {
                     ((ServerPlayerEntity)entity).currentScreenHandler.sendContentUpdates();
@@ -479,9 +480,9 @@ public class ItemCommand {
         return itemStack;
     }
 
-    private static ItemStack getStackInSlot(Entity entity, int slotId) throws CommandSyntaxException {
-        StackReference stackReference = entity.getStackReference(slotId);
-        if (stackReference == StackReference.EMPTY) {
+    private static ItemStack getStackInSlot(StackReferenceGetter stackReferenceGetter, int slotId) throws CommandSyntaxException {
+        StackReference stackReference = stackReferenceGetter.getStackReference(slotId);
+        if (stackReference == null) {
             throw NO_SUCH_SLOT_SOURCE_EXCEPTION.create(slotId);
         } else {
             return stackReference.get().copy();
@@ -490,11 +491,7 @@ public class ItemCommand {
 
     private static ItemStack getStackInSlotFromInventoryAt(ServerCommandSource source, BlockPos pos, int slotId) throws CommandSyntaxException {
         Inventory inventory = getInventoryAtPos(source, pos, NOT_A_CONTAINER_SOURCE_EXCEPTION);
-        if (slotId >= 0 && slotId < inventory.size()) {
-            return inventory.getStack(slotId).copy();
-        } else {
-            throw NO_SUCH_SLOT_SOURCE_EXCEPTION.create(slotId);
-        }
+        return getStackInSlot(inventory, slotId);
     }
 }
 

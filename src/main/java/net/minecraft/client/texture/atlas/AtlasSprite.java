@@ -9,12 +9,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.resource.Resource;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AtlasSprite {
     private final Identifier id;
     private final Resource resource;
-    private final AtomicReference<NativeImage> image = new AtomicReference<>();
+    private final AtomicReference<@Nullable NativeImage> image = new AtomicReference<>();
     private final AtomicInteger regionCount;
 
     public AtlasSprite(Identifier id, Resource resource, int regionCount) {

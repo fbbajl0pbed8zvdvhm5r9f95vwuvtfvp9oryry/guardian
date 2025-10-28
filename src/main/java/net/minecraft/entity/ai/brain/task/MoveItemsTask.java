@@ -10,7 +10,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
@@ -38,6 +37,7 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import org.apache.commons.lang3.function.TriConsumer;
+import org.jspecify.annotations.Nullable;
 
 public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     public static final int INTERACTION_TICKS = 60;
@@ -59,11 +59,9 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     private final Predicate<MoveItemsTask.Storage> storagePredicate;
     private final Consumer<PathAwareEntity> travellingCallback;
     private final Map<MoveItemsTask.InteractionState, MoveItemsTask.InteractionCallback> interactionCallbacks;
-    @Nullable
-    private MoveItemsTask.Storage targetStorage = null;
+    private MoveItemsTask.@Nullable Storage targetStorage = null;
     private MoveItemsTask.NavigationState navigationState;
-    @Nullable
-    private MoveItemsTask.InteractionState interactionState;
+    private MoveItemsTask.@Nullable InteractionState interactionState;
     private int interactionTicks;
 
     public MoveItemsTask(
@@ -303,8 +301,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
         return storage == null ? Optional.empty() : Optional.of(storage);
     }
 
-    @Nullable
-    private MoveItemsTask.Storage getStorageFor(
+    private MoveItemsTask.@Nullable Storage getStorageFor(
         PathAwareEntity entity, World world, BlockEntity blockEntity, Set<GlobalPos> visitedPositions, Set<GlobalPos> unreachablePositions, Box box
     ) {
         BlockPos blockPos = blockEntity.getPos();
@@ -607,22 +604,19 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     }
 
     public record Storage(BlockPos pos, Inventory inventory, BlockEntity blockEntity, BlockState state) {
-        @Nullable
-        public static MoveItemsTask.Storage forContainer(BlockEntity blockEntity, World world) {
+        public static MoveItemsTask.@Nullable Storage forContainer(BlockEntity blockEntity, World world) {
             BlockPos blockPos = blockEntity.getPos();
             BlockState blockState = blockEntity.getCachedState();
             Inventory inventory = getInventory(blockEntity, blockState, world, blockPos);
             return inventory != null ? new MoveItemsTask.Storage(blockPos, inventory, blockEntity, blockState) : null;
         }
 
-        @Nullable
-        public static MoveItemsTask.Storage forContainer(BlockPos pos, World world) {
+        public static MoveItemsTask.@Nullable Storage forContainer(BlockPos pos, World world) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
             return blockEntity == null ? null : forContainer(blockEntity, world);
         }
 
-        @Nullable
-        private static Inventory getInventory(BlockEntity blockEntity, BlockState state, World world, BlockPos pos) {
+        private static @Nullable Inventory getInventory(BlockEntity blockEntity, BlockState state, World world, BlockPos pos) {
             if (state.getBlock() instanceof ChestBlock chestBlock) {
                 return ChestBlock.getInventory(chestBlock, state, world, pos, false);
             } else {

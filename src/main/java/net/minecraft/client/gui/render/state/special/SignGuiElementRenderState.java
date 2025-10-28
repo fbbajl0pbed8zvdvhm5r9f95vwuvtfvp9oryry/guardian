@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.render.state.special;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.WoodType;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.model.Model;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record SignGuiElementRenderState(

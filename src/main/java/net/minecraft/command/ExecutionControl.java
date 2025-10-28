@@ -1,16 +1,15 @@
 package net.minecraft.command;
 
-import javax.annotation.Nullable;
 import net.minecraft.server.command.AbstractServerCommandSource;
 import net.minecraft.server.function.Tracer;
+import org.jspecify.annotations.Nullable;
 
 public interface ExecutionControl<T> {
     void enqueueAction(CommandAction<T> action);
 
     void setTracer(@Nullable Tracer tracer);
 
-    @Nullable
-    Tracer getTracer();
+    @Nullable Tracer getTracer();
 
     Frame getFrame();
 
@@ -26,9 +25,8 @@ public interface ExecutionControl<T> {
                 context.setTracer(tracer);
             }
 
-            @Nullable
             @Override
-            public Tracer getTracer() {
+            public @Nullable Tracer getTracer() {
                 return context.getTracer();
             }
 

@@ -21,8 +21,8 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.state.property.Property;
+import org.jspecify.annotations.Nullable;
 
 public class StateManager<O, S extends State<O, S>> {
     static final Pattern VALID_NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
@@ -103,8 +103,7 @@ public class StateManager<O, S extends State<O, S>> {
             .toString();
     }
 
-    @Nullable
-    public Property<?> getProperty(String name) {
+    public @Nullable Property<?> getProperty(String name) {
         return this.properties.get(name);
     }
 

@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.c2s.play;
 
-import javax.annotation.Nullable;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -9,14 +8,14 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class AdvancementTabC2SPacket implements Packet<ServerPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, AdvancementTabC2SPacket> CODEC = Packet.createCodec(
         AdvancementTabC2SPacket::write, AdvancementTabC2SPacket::new
     );
     private final AdvancementTabC2SPacket.Action action;
-    @Nullable
-    private final Identifier tabToOpen;
+    private final @Nullable Identifier tabToOpen;
 
     public AdvancementTabC2SPacket(AdvancementTabC2SPacket.Action action, @Nullable Identifier tab) {
         this.action = action;
@@ -60,8 +59,7 @@ public class AdvancementTabC2SPacket implements Packet<ServerPlayPacketListener>
         return this.action;
     }
 
-    @Nullable
-    public Identifier getTabToOpen() {
+    public @Nullable Identifier getTabToOpen() {
         return this.tabToOpen;
     }
 

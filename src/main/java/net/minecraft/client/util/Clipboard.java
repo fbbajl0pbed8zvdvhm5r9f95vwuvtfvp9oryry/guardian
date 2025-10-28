@@ -1,7 +1,7 @@
 package net.minecraft.client.util;
 
-import com.google.common.base.Charsets;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.text.TextVisitFactory;
@@ -37,7 +37,7 @@ public class Clipboard {
     }
 
     public void set(Window window, String string) {
-        byte[] bs = string.getBytes(Charsets.UTF_8);
+        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
         int i = bs.length + 1;
         if (i < this.clipboardBuffer.capacity()) {
             set(window, this.clipboardBuffer, bs);

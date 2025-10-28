@@ -9,19 +9,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MultipartBlockStateModel implements BlockStateModel {
     private final MultipartBlockStateModel.MultipartBakedModel bakedModels;
     private final BlockState state;
-    @Nullable
-    private List<BlockStateModel> models;
+    private @Nullable List<BlockStateModel> models;
 
     MultipartBlockStateModel(MultipartBlockStateModel.MultipartBakedModel bakedModels, BlockState state) {
         this.bakedModels = bakedModels;

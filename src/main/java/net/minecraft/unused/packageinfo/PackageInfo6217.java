@@ -1,15 +1,11 @@
 package net.minecraft.unused.packageinfo;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.annotation.FieldsAreNonnullByDefault;
-import net.minecraft.util.annotation.MethodsReturnNonnullByDefault;
+import org.jspecify.annotations.NullMarked;
 
 // $VF: synthetic class
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
-@FieldsAreNonnullByDefault
+@NullMarked
 @Environment(EnvType.CLIENT)
 interface PackageInfo6217 {
 }

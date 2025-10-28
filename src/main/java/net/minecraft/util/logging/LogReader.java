@@ -11,16 +11,15 @@ import java.io.Closeable;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.Reader;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface LogReader<T> extends Closeable {
     static <T> LogReader<T> create(final Codec<T> codec, Reader reader) {
         final JsonReader jsonReader = new JsonReader(reader);
         jsonReader.setStrictness(Strictness.LENIENT);
         return new LogReader<T>() {
-            @Nullable
             @Override
-            public T read() throws IOException {
+            public @Nullable T read() throws IOException {
                 try {
                     if (!jsonReader.hasNext()) {
                         return null;
@@ -42,7 +41,6 @@ public interface LogReader<T> extends Closeable {
         };
     }
 
-    @Nullable
-    T read() throws IOException;
+    @Nullable T read() throws IOException;
 }
 

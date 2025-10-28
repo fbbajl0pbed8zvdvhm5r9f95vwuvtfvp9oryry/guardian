@@ -26,12 +26,12 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Provides methods for validating and deserializing JSON elements.
@@ -104,9 +104,8 @@ public class JsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static String getString(JsonObject object, String element, @Nullable String defaultStr) {
+    public static @Nullable String getString(JsonObject object, String element, @Nullable String defaultStr) {
         return object.has(element) ? asString(object.get(element), element) : defaultStr;
     }
 
@@ -129,9 +128,8 @@ public class JsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static RegistryEntry<Item> getItem(JsonObject object, String key, @Nullable RegistryEntry<Item> defaultValue) {
+    public static @Nullable RegistryEntry<Item> getItem(JsonObject object, String key, @Nullable RegistryEntry<Item> defaultValue) {
         return object.has(key) ? asItem(object.get(key), key) : defaultValue;
     }
 
@@ -351,9 +349,8 @@ public class JsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static JsonObject getObject(JsonObject object, String element, @Nullable JsonObject defaultObject) {
+    public static @Nullable JsonObject getObject(JsonObject object, String element, @Nullable JsonObject defaultObject) {
         return object.has(element) ? asObject(object.get(element), element) : defaultObject;
     }
 
@@ -373,9 +370,8 @@ public class JsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static JsonArray getArray(JsonObject object, String name, @Nullable JsonArray defaultArray) {
+    public static @Nullable JsonArray getArray(JsonObject object, String name, @Nullable JsonArray defaultArray) {
         return object.has(name) ? asArray(object.get(name), name) : defaultArray;
     }
 
@@ -395,9 +391,10 @@ public class JsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null,_,_->!null;_,_,null,_,_->_")
-    public static <T> T deserialize(JsonObject object, String element, @Nullable T defaultValue, JsonDeserializationContext context, Class<? extends T> type) {
+    public static <T> @Nullable T deserialize(
+        JsonObject object, String element, @Nullable T defaultValue, JsonDeserializationContext context, Class<? extends T> type
+    ) {
         return object.has(element) ? deserialize(object.get(element), element, context, type) : defaultValue;
     }
 
@@ -448,8 +445,7 @@ public class JsonHelper {
         }
     }
 
-    @Nullable
-    public static <T> T deserializeNullable(Gson gson, Reader reader, TypeToken<T> typeToken) {
+    public static <T> @Nullable T deserializeNullable(Gson gson, Reader reader, TypeToken<T> typeToken) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
             jsonReader.setStrictness(Strictness.STRICT);
@@ -468,8 +464,7 @@ public class JsonHelper {
         }
     }
 
-    @Nullable
-    public static <T> T deserialize(Gson gson, String content, TypeToken<T> typeToken) {
+    public static <T> @Nullable T deserialize(Gson gson, String content, TypeToken<T> typeToken) {
         return deserializeNullable(gson, new StringReader(content), typeToken);
     }
 

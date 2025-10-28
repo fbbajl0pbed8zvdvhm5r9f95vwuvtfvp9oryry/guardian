@@ -3,7 +3,6 @@ package net.minecraft.item.map;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
@@ -11,6 +10,7 @@ import net.minecraft.text.TextCodecs;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a banner marker in world.
@@ -27,8 +27,7 @@ public record MapBannerMarker(BlockPos pos, DyeColor color, Optional<Text> name)
             .apply(instance, MapBannerMarker::new)
     );
 
-    @Nullable
-    public static MapBannerMarker fromWorldBlock(BlockView blockView, BlockPos blockPos) {
+    public static @Nullable MapBannerMarker fromWorldBlock(BlockView blockView, BlockPos blockPos) {
         if (blockView.getBlockEntity(blockPos) instanceof BannerBlockEntity bannerBlockEntity) {
             DyeColor dyeColor = bannerBlockEntity.getColorForState();
             Optional<Text> optional = Optional.ofNullable(bannerBlockEntity.getCustomName());

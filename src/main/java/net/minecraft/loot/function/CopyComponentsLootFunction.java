@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.Component;
 import net.minecraft.component.ComponentMap;
@@ -20,23 +19,37 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.context.LootEntityValueSource;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextParameter;
-import net.minecraft.util.dynamic.Codecs;
 
 public class CopyComponentsLootFunction extends ConditionalLootFunction {
-    private static final Codecs.IdMapper<String, CopyComponentsLootFunction.ComponentsSource<?>> SOURCES = new Codecs.IdMapper<>();
-    public static final MapCodec<CopyComponentsLootFunction> CODEC;
-    private final CopyComponentsLootFunction.ComponentsSource<?> source;
+    private static final Codec<LootEntityValueSource<ComponentsAccess>> CODEC = LootEntityValueSource.createCodec(
+        builder -> builder.forEntities(CopyComponentsLootFunction.ComponentAccessSource::new)
+            .forBlockEntities(CopyComponentsLootFunction.BlockEntityComponentsSource::new)
+            .forItemStacks(CopyComponentsLootFunction.ComponentAccessSource::new)
+    );
+    public static final MapCodec<CopyComponentsLootFunction> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> addConditionsField(instance)
+            .and(
+                instance.group(
+                    CODEC.fieldOf("source").forGetter(function -> function.source),
+                    ComponentType.CODEC.listOf().optionalFieldOf("include").forGetter(function -> function.include),
+                    ComponentType.CODEC.listOf().optionalFieldOf("exclude").forGetter(function -> function.exclude)
+                )
+            )
+            .apply(instance, CopyComponentsLootFunction::new)
+    );
+    private final LootEntityValueSource<ComponentsAccess> source;
     private final Optional<List<ComponentType<?>>> include;
     private final Optional<List<ComponentType<?>>> exclude;
     private final Predicate<ComponentType<?>> filter;
 
     CopyComponentsLootFunction(
         List<LootCondition> conditions,
-        CopyComponentsLootFunction.ComponentsSource<?> source,
+        LootEntityValueSource<ComponentsAccess> source,
         Optional<List<ComponentType<?>>> include,
         Optional<List<ComponentType<?>>> exclude
     ) {
@@ -62,7 +75,7 @@ public class CopyComponentsLootFunction extends ConditionalLootFunction {
 
     @Override
     public ItemStack process(ItemStack stack, LootContext context) {
-        ComponentsAccess componentsAccess = this.source.getComponents(context);
+        ComponentsAccess componentsAccess = this.source.get(context);
         if (componentsAccess != null) {
             if (componentsAccess instanceof ComponentMap componentMap) {
                 stack.applyComponentsFrom(componentMap.filtered(this.filter));
@@ -83,52 +96,26 @@ public class CopyComponentsLootFunction extends ConditionalLootFunction {
     }
 
     public static CopyComponentsLootFunction.Builder entity(ContextParameter<? extends Entity> parameter) {
-        return new CopyComponentsLootFunction.Builder(new CopyComponentsLootFunction.EntityComponentsSource(parameter));
+        return new CopyComponentsLootFunction.Builder(new CopyComponentsLootFunction.ComponentAccessSource<>(parameter));
     }
 
     public static CopyComponentsLootFunction.Builder blockEntity(ContextParameter<? extends BlockEntity> parameter) {
         return new CopyComponentsLootFunction.Builder(new CopyComponentsLootFunction.BlockEntityComponentsSource(parameter));
     }
 
-    static {
-        for (LootContext.EntityReference entityReference : LootContext.EntityReference.values()) {
-            SOURCES.put(entityReference.asString(), new CopyComponentsLootFunction.EntityComponentsSource(entityReference.getParameter()));
-        }
-
-        for (LootContext.BlockEntityReference blockEntityReference : LootContext.BlockEntityReference.values()) {
-            SOURCES.put(blockEntityReference.asString(), new CopyComponentsLootFunction.BlockEntityComponentsSource(blockEntityReference.getParameter()));
-        }
-
-        for (LootContext.ItemStackReference itemStackReference : LootContext.ItemStackReference.values()) {
-            SOURCES.put(itemStackReference.asString(), new CopyComponentsLootFunction.ItemStackComponentsSource(itemStackReference.getParameter()));
-        }
-
-        CODEC = RecordCodecBuilder.mapCodec(
-            instance -> addConditionsField(instance)
-                .and(
-                    instance.group(
-                        SOURCES.getCodec(Codec.STRING).fieldOf("source").forGetter(function -> function.source),
-                        ComponentType.CODEC.listOf().optionalFieldOf("include").forGetter(function -> function.include),
-                        ComponentType.CODEC.listOf().optionalFieldOf("exclude").forGetter(function -> function.exclude)
-                    )
-                )
-                .apply(instance, CopyComponentsLootFunction::new)
-        );
-    }
-
     record BlockEntityComponentsSource(ContextParameter<? extends BlockEntity> contextParam)
-        implements CopyComponentsLootFunction.ComponentsSource<BlockEntity> {
-        public ComponentsAccess getComponents(BlockEntity blockEntity) {
+        implements LootEntityValueSource.ContextComponentBased<BlockEntity, ComponentsAccess> {
+        public ComponentsAccess get(BlockEntity blockEntity) {
             return blockEntity.createComponentMap();
         }
     }
 
     public static class Builder extends ConditionalLootFunction.Builder<CopyComponentsLootFunction.Builder> {
-        private final CopyComponentsLootFunction.ComponentsSource<?> source;
+        private final LootEntityValueSource<ComponentsAccess> source;
         private Optional<ImmutableList.Builder<ComponentType<?>>> include = Optional.empty();
         private Optional<ImmutableList.Builder<ComponentType<?>>> exclude = Optional.empty();
 
-        Builder(CopyComponentsLootFunction.ComponentsSource<?> source) {
+        Builder(LootEntityValueSource<ComponentsAccess> source) {
             this.source = source;
         }
 
@@ -162,27 +149,10 @@ public class CopyComponentsLootFunction extends ConditionalLootFunction {
         }
     }
 
-    public interface ComponentsSource<T> {
-        ContextParameter<? extends T> contextParam();
-
-        ComponentsAccess getComponents(T value);
-
-        @Nullable
-        default ComponentsAccess getComponents(LootContext context) {
-            T object = context.get((ContextParameter<T>)this.contextParam());
-            return object != null ? this.getComponents(object) : null;
-        }
-    }
-
-    record EntityComponentsSource(ContextParameter<? extends Entity> contextParam) implements CopyComponentsLootFunction.ComponentsSource<Entity> {
-        public ComponentsAccess getComponents(Entity entity) {
-            return entity;
-        }
-    }
-
-    record ItemStackComponentsSource(ContextParameter<? extends ItemStack> contextParam) implements CopyComponentsLootFunction.ComponentsSource<ItemStack> {
-        public ComponentsAccess getComponents(ItemStack itemStack) {
-            return itemStack.getComponents();
+    record ComponentAccessSource<T extends ComponentsAccess>(ContextParameter<? extends T> contextParam)
+        implements LootEntityValueSource.ContextComponentBased<T, ComponentsAccess> {
+        public ComponentsAccess get(T componentsAccess) {
+            return componentsAccess;
         }
     }
 }

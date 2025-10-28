@@ -2,7 +2,6 @@ package net.minecraft.entity.projectile;
 
 import java.util.Optional;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -23,6 +22,7 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.AdvancedExplosionBehavior;
 import net.minecraft.world.explosion.ExplosionBehavior;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity implements FlyingItemEntity {
     public static final ExplosionBehavior EXPLOSION_BEHAVIOR = new AdvancedExplosionBehavior(
@@ -133,9 +133,8 @@ public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity
         return this.getDrag();
     }
 
-    @Nullable
     @Override
-    protected ParticleEffect getParticleType() {
+    protected @Nullable ParticleEffect getParticleType() {
         return null;
     }
 

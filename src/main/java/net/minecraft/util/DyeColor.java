@@ -7,7 +7,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
@@ -19,6 +18,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.ColorHelper;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An enum representing 16 dye colors.
@@ -131,9 +131,8 @@ public enum DyeColor implements StringIdentifiable {
      * 
      * @apiNote This returns {@code null} only if {@code fallback} is {@code null}.
      */
-    @Nullable
     @Contract("_,!null->!null;_,null->_")
-    public static DyeColor byId(String id, @Nullable DyeColor fallback) {
+    public static @Nullable DyeColor byId(String id, @Nullable DyeColor fallback) {
         DyeColor dyeColor = CODEC.byId(id);
         return dyeColor != null ? dyeColor : fallback;
     }
@@ -142,8 +141,7 @@ public enum DyeColor implements StringIdentifiable {
      * {@return the dye color whose firework color is {@code color}, or {@code null}
      * if there is no such color}
      */
-    @Nullable
-    public static DyeColor byFireworkColor(int color) {
+    public static @Nullable DyeColor byFireworkColor(int color) {
         return BY_FIREWORK_COLOR.get(color);
     }
 

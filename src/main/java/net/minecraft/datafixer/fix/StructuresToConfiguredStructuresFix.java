@@ -19,8 +19,8 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.Function;
 import java.util.stream.LongStream;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StructuresToConfiguredStructuresFix extends DataFix {
@@ -176,8 +176,7 @@ public class StructuresToConfiguredStructuresFix extends DataFix {
         return chunkDynamic.createMap(hashMap);
     }
 
-    @Nullable
-    private Dynamic<?> mapStructureToConfiguredStructure(Dynamic<?> structureIdDynamic, Dynamic<?> chunkDynamic) {
+    private @Nullable Dynamic<?> mapStructureToConfiguredStructure(Dynamic<?> structureIdDynamic, Dynamic<?> chunkDynamic) {
         String string = structureIdDynamic.asString("UNKNOWN").toLowerCase(Locale.ROOT);
         StructuresToConfiguredStructuresFix.Mapping mapping = STRUCTURE_TO_CONFIGURED_STRUCTURES_MAPPING.get(string);
         if (mapping == null) {

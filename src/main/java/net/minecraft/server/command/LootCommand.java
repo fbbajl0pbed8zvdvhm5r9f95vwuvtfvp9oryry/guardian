@@ -363,7 +363,7 @@ public class LootCommand {
         for (int i = 0; i < stackCount; i++) {
             ItemStack itemStack = i < stacks.size() ? stacks.get(i) : ItemStack.EMPTY;
             StackReference stackReference = entity.getStackReference(slot + i);
-            if (stackReference != StackReference.EMPTY && stackReference.set(itemStack.copy())) {
+            if (stackReference != null && stackReference.set(itemStack.copy())) {
                 addedStacks.add(itemStack);
             }
         }

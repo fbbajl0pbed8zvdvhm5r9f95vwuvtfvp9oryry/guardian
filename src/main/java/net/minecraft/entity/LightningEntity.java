@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.BlockState;
@@ -24,10 +23,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class LightningEntity extends Entity {
     private static final int field_30062 = 2;
@@ -37,8 +36,7 @@ public class LightningEntity extends Entity {
     public long seed;
     private int remainingActions;
     private boolean cosmetic;
-    @Nullable
-    private ServerPlayerEntity channeler;
+    private @Nullable ServerPlayerEntity channeler;
     private final Set<Entity> struckEntities = Sets.newHashSet();
     private int blocksSetOnFire;
 
@@ -58,8 +56,7 @@ public class LightningEntity extends Entity {
         return SoundCategory.WEATHER;
     }
 
-    @Nullable
-    public ServerPlayerEntity getChanneler() {
+    public @Nullable ServerPlayerEntity getChanneler() {
         return this.channeler;
     }
 
@@ -171,20 +168,22 @@ public class LightningEntity extends Entity {
     }
 
     private void spawnFire(int spreadAttempts) {
-        if (!this.cosmetic && this.getEntityWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.DO_FIRE_TICK)) {
+        if (!this.cosmetic && this.getEntityWorld() instanceof ServerWorld serverWorld) {
             BlockPos blockPos = this.getBlockPos();
-            BlockState blockState = AbstractFireBlock.getState(this.getEntityWorld(), blockPos);
-            if (this.getEntityWorld().getBlockState(blockPos).isAir() && blockState.canPlaceAt(this.getEntityWorld(), blockPos)) {
-                this.getEntityWorld().setBlockState(blockPos, blockState);
-                this.blocksSetOnFire++;
-            }
-
-            for (int i = 0; i < spreadAttempts; i++) {
-                BlockPos blockPos2 = blockPos.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
-                blockState = AbstractFireBlock.getState(this.getEntityWorld(), blockPos2);
-                if (this.getEntityWorld().getBlockState(blockPos2).isAir() && blockState.canPlaceAt(this.getEntityWorld(), blockPos2)) {
-                    this.getEntityWorld().setBlockState(blockPos2, blockState);
+            if (serverWorld.canFireSpread(blockPos)) {
+                BlockState blockState = AbstractFireBlock.getState(serverWorld, blockPos);
+                if (serverWorld.getBlockState(blockPos).isAir() && blockState.canPlaceAt(serverWorld, blockPos)) {
+                    serverWorld.setBlockState(blockPos, blockState);
                     this.blocksSetOnFire++;
+                }
+
+                for (int i = 0; i < spreadAttempts; i++) {
+                    BlockPos blockPos2 = blockPos.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
+                    blockState = AbstractFireBlock.getState(serverWorld, blockPos2);
+                    if (serverWorld.getBlockState(blockPos2).isAir() && blockState.canPlaceAt(serverWorld, blockPos2)) {
+                        serverWorld.setBlockState(blockPos2, blockState);
+                        this.blocksSetOnFire++;
+                    }
                 }
             }
         }

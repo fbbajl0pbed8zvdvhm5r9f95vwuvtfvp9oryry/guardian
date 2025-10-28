@@ -32,7 +32,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.nbt.InvalidNbtException;
@@ -77,6 +76,7 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.WorldGenSettings;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class LevelStorage {
@@ -259,8 +259,7 @@ public class LevelStorage {
         return instant == null ? -1L : instant.toEpochMilli();
     }
 
-    @Nullable
-    static Instant getLastModifiedTime(Path path) {
+    static @Nullable Instant getLastModifiedTime(Path path) {
         try {
             return Files.getLastModifiedTime(path).toInstant();
         } catch (IOException var2) {
@@ -297,8 +296,7 @@ public class LevelStorage {
      * 
      * <p>The returned NBT will not have {@code Player} and {@code WorldGenSettings} keys.
      */
-    @Nullable
-    private static NbtElement loadCompactLevelData(Path path) throws IOException {
+    private static @Nullable NbtElement loadCompactLevelData(Path path) throws IOException {
         ExclusiveNbtCollector exclusiveNbtCollector = new ExclusiveNbtCollector(
             new NbtScanQuery("Data", NbtCompound.TYPE, "Player"), new NbtScanQuery("Data", NbtCompound.TYPE, "WorldGenSettings")
         );
@@ -627,8 +625,7 @@ public class LevelStorage {
             );
         }
 
-        @Nullable
-        public Instant getLastModifiedTime(boolean old) {
+        public @Nullable Instant getLastModifiedTime(boolean old) {
             return LevelStorage.getLastModifiedTime(old ? this.directory.getLevelDatOldPath() : this.directory.getLevelDatPath());
         }
     }

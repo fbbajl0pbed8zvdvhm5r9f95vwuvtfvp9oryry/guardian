@@ -7,9 +7,9 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.util.path.SymlinkEntry;
 import net.minecraft.util.path.SymlinkFinder;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ResourcePackOpener<T> {
     private final SymlinkFinder symlinkFinder;
@@ -18,8 +18,7 @@ public abstract class ResourcePackOpener<T> {
         this.symlinkFinder = symlinkFinder;
     }
 
-    @Nullable
-    public T open(Path path, List<SymlinkEntry> foundSymlinks) throws IOException {
+    public @Nullable T open(Path path, List<SymlinkEntry> foundSymlinks) throws IOException {
         Path path2 = path;
 
         BasicFileAttributes basicFileAttributes;
@@ -51,10 +50,8 @@ public abstract class ResourcePackOpener<T> {
         }
     }
 
-    @Nullable
-    protected abstract T openZip(Path path) throws IOException;
+    protected abstract @Nullable T openZip(Path path) throws IOException;
 
-    @Nullable
-    protected abstract T openDirectory(Path path) throws IOException;
+    protected abstract @Nullable T openDirectory(Path path) throws IOException;
 }
 

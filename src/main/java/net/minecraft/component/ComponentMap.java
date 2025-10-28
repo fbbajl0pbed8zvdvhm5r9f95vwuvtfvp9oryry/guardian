@@ -17,13 +17,12 @@ import java.util.Spliterators;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface ComponentMap extends Iterable<Component<?>>, ComponentsAccess {
     ComponentMap EMPTY = new ComponentMap() {
-        @Nullable
         @Override
-        public <T> T get(ComponentType<? extends T> type) {
+        public <T> @Nullable T get(ComponentType<? extends T> type) {
             return null;
         }
 
@@ -64,9 +63,8 @@ public interface ComponentMap extends Iterable<Component<?>>, ComponentsAccess {
 
     static ComponentMap of(final ComponentMap base, final ComponentMap overrides) {
         return new ComponentMap() {
-            @Nullable
             @Override
-            public <T> T get(ComponentType<? extends T> type) {
+            public <T> @Nullable T get(ComponentType<? extends T> type) {
                 T object = overrides.get(type);
                 return object != null ? object : base.get(type);
             }
@@ -107,9 +105,8 @@ public interface ComponentMap extends Iterable<Component<?>>, ComponentsAccess {
 
     default ComponentMap filtered(final Predicate<ComponentType<?>> predicate) {
         return new ComponentMap() {
-            @Nullable
             @Override
-            public <T> T get(ComponentType<? extends T> type) {
+            public <T> @Nullable T get(ComponentType<? extends T> type) {
                 return predicate.test(type) ? ComponentMap.this.get(type) : null;
             }
 
@@ -162,9 +159,8 @@ public interface ComponentMap extends Iterable<Component<?>>, ComponentsAccess {
         }
 
         record SimpleComponentMap(Reference2ObjectMap<ComponentType<?>, Object> map) implements ComponentMap {
-            @Nullable
             @Override
-            public <T> T get(ComponentType<? extends T> type) {
+            public <T> @Nullable T get(ComponentType<? extends T> type) {
                 return (T)this.map.get(type);
             }
 

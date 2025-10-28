@@ -3,13 +3,13 @@ package net.minecraft.item;
 import java.util.Collection;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A group of items that the items belong to. This is used by the creative inventory.
@@ -24,8 +24,7 @@ public class ItemGroup {
     private final ItemGroup.Row row;
     private final int column;
     private final ItemGroup.Type type;
-    @Nullable
-    private ItemStack icon;
+    private @Nullable ItemStack icon;
     private Collection<ItemStack> displayStacks = ItemStackSet.create();
     private Set<ItemStack> searchTabStacks = ItemStackSet.create();
     private final Supplier<ItemStack> iconSupplier;

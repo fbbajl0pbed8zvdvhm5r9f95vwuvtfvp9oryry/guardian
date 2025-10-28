@@ -1,15 +1,14 @@
 package net.minecraft.client.session.telemetry;
 
 import java.time.Duration;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WorldLoadTimesEvent {
     private final boolean newWorld;
-    @Nullable
-    private final Duration worldLoadTime;
+    private final @Nullable Duration worldLoadTime;
 
     public WorldLoadTimesEvent(boolean newWorld, @Nullable Duration worldLoadTime) {
         this.worldLoadTime = worldLoadTime;

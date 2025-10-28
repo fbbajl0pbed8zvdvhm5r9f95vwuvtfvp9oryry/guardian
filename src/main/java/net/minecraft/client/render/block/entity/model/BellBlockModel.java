@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity.model;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
@@ -13,6 +12,7 @@ import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BellBlockModel extends Model<BellBlockModel.BellModelState> {

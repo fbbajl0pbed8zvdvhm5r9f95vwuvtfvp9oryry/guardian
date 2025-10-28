@@ -3,13 +3,13 @@ package net.minecraft.structure.processor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class GravityStructureProcessor extends StructureProcessor {
     public static final MapCodec<GravityStructureProcessor> CODEC = RecordCodecBuilder.mapCodec(
@@ -27,9 +27,8 @@ public class GravityStructureProcessor extends StructureProcessor {
         this.offset = offset;
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo process(
+    public StructureTemplate.@Nullable StructureBlockInfo process(
         WorldView world,
         BlockPos pos,
         BlockPos pivot,

@@ -18,7 +18,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.OperationArgumentType;
@@ -42,6 +41,7 @@ import net.minecraft.scoreboard.number.StyledNumberFormat;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
+import org.jspecify.annotations.Nullable;
 
 public class ScoreboardCommand {
     private static final SimpleCommandExceptionType OBJECTIVES_ADD_DUPLICATE_EXCEPTION = new SimpleCommandExceptionType(

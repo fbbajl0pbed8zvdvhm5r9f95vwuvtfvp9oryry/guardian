@@ -8,9 +8,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import javax.annotation.Nullable;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.JsonHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class AbstractFileResourcePack implements ResourcePack {
@@ -21,9 +21,8 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
         this.info = info;
     }
 
-    @Nullable
     @Override
-    public <T> T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer) throws IOException {
+    public <T> @Nullable T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer) throws IOException {
         InputSupplier<InputStream> inputSupplier = this.openRoot("pack.mcmeta");
         if (inputSupplier == null) {
             return null;
@@ -34,8 +33,9 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
         }
     }
 
-    @Nullable
-    public static <T> T parseMetadata(ResourceMetadataSerializer<T> resourceMetadataSerializer, InputStream inputStream, ResourcePackInfo resourcePackInfo) {
+    public static <T> @Nullable T parseMetadata(
+        ResourceMetadataSerializer<T> resourceMetadataSerializer, InputStream inputStream, ResourcePackInfo resourcePackInfo
+    ) {
         JsonObject jsonObject;
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             jsonObject = JsonHelper.deserialize(bufferedReader);

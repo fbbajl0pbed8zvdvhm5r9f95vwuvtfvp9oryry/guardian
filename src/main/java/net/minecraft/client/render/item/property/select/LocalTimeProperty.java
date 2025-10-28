@@ -12,7 +12,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Date;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
@@ -20,6 +19,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LocalTimeProperty implements SelectProperty<String> {
@@ -71,8 +71,7 @@ public class LocalTimeProperty implements SelectProperty<String> {
         return DataResult.success(new LocalTimeProperty(data, simpleDateFormat));
     }
 
-    @Nullable
-    public String getValue(
+    public @Nullable String getValue(
         ItemStack itemStack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
     ) {
         long l = Util.getMeasuringTimeMs();

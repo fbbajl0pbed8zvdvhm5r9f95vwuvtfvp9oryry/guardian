@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.dialog;
 
 import java.util.List;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.dialog.DialogActionButtonData;
 import net.minecraft.dialog.type.ColumnsDialog;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class ColumnsDialogScreen<T extends ColumnsDialog> extends DialogScreen<T> {

@@ -3,7 +3,6 @@ package net.minecraft.command.argument;
 import com.mojang.logging.LogUtils;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -17,14 +16,14 @@ import net.minecraft.storage.NbtReadView;
 import net.minecraft.storage.NbtWriteView;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class BlockStateArgument implements Predicate<CachedBlockPosition> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockState state;
     private final Set<Property<?>> properties;
-    @Nullable
-    private final NbtCompound data;
+    private final @Nullable NbtCompound data;
 
     public BlockStateArgument(BlockState state, Set<Property<?>> properties, @Nullable NbtCompound data) {
         this.state = state;

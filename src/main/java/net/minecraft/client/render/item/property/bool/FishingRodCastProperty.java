@@ -1,7 +1,6 @@
 package net.minecraft.client.render.item.property.bool;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.FishingBobberEntityRenderer;
@@ -11,6 +10,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record FishingRodCastProperty() implements BooleanProperty {

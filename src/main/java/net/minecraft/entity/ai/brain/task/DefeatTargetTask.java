@@ -4,7 +4,7 @@ import java.util.function.BiPredicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 
 public class DefeatTargetTask {
     public static Task<LivingEntity> create(int celebrationDuration, BiPredicate<LivingEntity, LivingEntity> predicate) {
@@ -26,7 +26,7 @@ public class DefeatTargetTask {
                     }
 
                     celebrateLocation.remember(livingEntity.getBlockPos(), celebrationDuration);
-                    if (livingEntity.getType() != EntityType.PLAYER || world.getGameRules().getBoolean(GameRules.FORGIVE_DEAD_PLAYERS)) {
+                    if (livingEntity.getType() != EntityType.PLAYER || world.getGameRules().getValue(GameRules.FORGIVE_DEAD_PLAYERS)) {
                         attackTarget.forget();
                         angryAt.forget();
                     }

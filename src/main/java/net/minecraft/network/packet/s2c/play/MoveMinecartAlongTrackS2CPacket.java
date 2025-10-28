@@ -1,7 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.ExperimentalMinecartController;
 import net.minecraft.network.PacketByteBuf;
@@ -12,6 +11,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public record MoveMinecartAlongTrackS2CPacket(int entityId, List<ExperimentalMinecartController.Step> lerpSteps) implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, MoveMinecartAlongTrackS2CPacket> PACKET_CODEC = PacketCodec.tuple(
@@ -31,8 +31,7 @@ public record MoveMinecartAlongTrackS2CPacket(int entityId, List<ExperimentalMin
         clientPlayPacketListener.onMoveMinecartAlongTrack(this);
     }
 
-    @Nullable
-    public Entity getEntity(World world) {
+    public @Nullable Entity getEntity(World world) {
         return world.getEntityById(this.entityId);
     }
 }

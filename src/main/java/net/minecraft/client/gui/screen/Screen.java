@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -47,6 +46,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -77,10 +77,8 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     private final ScreenNarrator narrator = new ScreenNarrator();
     private long elementNarrationStartTime = Long.MIN_VALUE;
     private long screenNarrationStartTime = Long.MAX_VALUE;
-    @Nullable
-    protected CyclingButtonWidget<NarratorMode> narratorToggleButton;
-    @Nullable
-    private Selectable selected;
+    protected @Nullable CyclingButtonWidget<NarratorMode> narratorToggleButton;
+    private @Nullable Selectable selected;
     protected final Executor executor;
 
     protected Screen(Text title) {
@@ -604,8 +602,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return Text.translatable("narration.component_list.usage");
     }
 
-    @Nullable
-    public static Screen.SelectedElementNarrationData findSelectedElementData(List<? extends Selectable> selectables, @Nullable Selectable selectable) {
+    public static Screen.@Nullable SelectedElementNarrationData findSelectedElementData(List<? extends Selectable> selectables, @Nullable Selectable selectable) {
         Screen.SelectedElementNarrationData selectedElementNarrationData = null;
         Screen.SelectedElementNarrationData selectedElementNarrationData2 = null;
         int i = 0;
@@ -655,8 +652,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return new ScreenRect(0, 0, this.width, this.height);
     }
 
-    @Nullable
-    public MusicSound getMusic() {
+    public @Nullable MusicSound getMusic() {
         return null;
     }
 

@@ -3,7 +3,6 @@ package net.minecraft.entity.projectile;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import java.util.List;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FireworkExplosionComponent;
 import net.minecraft.component.type.FireworksComponent;
@@ -34,6 +33,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class FireworkRocketEntity extends ProjectileEntity implements FlyingItemEntity {
     private static final TrackedData<ItemStack> ITEM = DataTracker.registerData(FireworkRocketEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
@@ -46,8 +46,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
     private static final boolean DEFAULT_SHOT_AT_ANGLE = false;
     private int life = 0;
     private int lifeTime = 0;
-    @Nullable
-    private LivingEntity shooter;
+    private @Nullable LivingEntity shooter;
 
     public FireworkRocketEntity(EntityType<? extends FireworkRocketEntity> entityType, World world) {
         super(entityType, world);

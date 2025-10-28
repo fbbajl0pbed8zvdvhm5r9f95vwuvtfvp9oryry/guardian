@@ -1,6 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -27,16 +26,16 @@ import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
     Vec3d getEntityPos();
 
     Box getBoundingBox();
 
-    @Nullable
-    RegistryKey<LootTable> getLootTable();
+    @Nullable RegistryKey<LootTable> getLootTable();
 
     void setLootTable(@Nullable RegistryKey<LootTable> lootTable);
 
@@ -79,7 +78,7 @@ public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
     }
 
     default void onBroken(DamageSource source, ServerWorld world, Entity vehicle) {
-        if (world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+        if (world.getGameRules().getValue(GameRules.ENTITY_DROPS)) {
             ItemScatterer.spawn(world, vehicle, this);
             Entity entity = source.getSource();
             if (entity != null && entity.getType() == EntityType.PLAYER) {
@@ -154,7 +153,7 @@ public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
         stack.capCount(this.getMaxCount(stack));
     }
 
-    default StackReference getInventoryStackReference(final int slot) {
+    default @Nullable StackReference getInventoryStackReference(final int slot) {
         return slot >= 0 && slot < this.size() ? new StackReference() {
             @Override
             public ItemStack get() {
@@ -166,7 +165,7 @@ public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
                 VehicleInventory.this.setInventoryStack(slot, stack);
                 return true;
             }
-        } : StackReference.EMPTY;
+        } : null;
     }
 
     default boolean canPlayerAccess(PlayerEntity player) {

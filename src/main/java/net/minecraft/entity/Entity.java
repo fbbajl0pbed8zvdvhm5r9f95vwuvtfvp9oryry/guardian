@@ -28,7 +28,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -61,6 +60,7 @@ import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.inventory.StackReference;
+import net.minecraft.inventory.StackReferenceGetter;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
@@ -123,6 +123,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -151,6 +152,7 @@ import net.minecraft.world.event.listener.EntityGameEventHandler;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.waypoint.ServerWaypoint;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -238,7 +240,7 @@ import org.slf4j.Logger;
  * Entities can be discarded (despawned) by calling {@link #discard}. This does not drop loot.
  * To kill entities and drop loot, call {@link #kill} or {@link damage} (with large enough damage amount).
  */
-public abstract class Entity implements DataTracked, DebugTrackable, Nameable, HeldItemContext, EntityLike, ScoreHolder, ComponentsAccess {
+public abstract class Entity implements DataTracked, DebugTrackable, Nameable, HeldItemContext, StackReferenceGetter, EntityLike, ScoreHolder, ComponentsAccess {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ID_KEY = "id";
     public static final String UUID_KEY = "UUID";
@@ -324,8 +326,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     public boolean intersectionChecked;
     private ImmutableList<Entity> passengerList = ImmutableList.of();
     protected int ridingCooldown;
-    @Nullable
-    private Entity vehicle;
+    private @Nullable Entity vehicle;
     private World world;
     public double lastX;
     public double lastY;
@@ -346,8 +347,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     public boolean collidedSoftly;
     public boolean velocityModified;
     protected Vec3d movementMultiplier = Vec3d.ZERO;
-    @Nullable
-    private Entity.RemovalReason removalReason;
+    private Entity.@Nullable RemovalReason removalReason;
     /**
      * The factor by which an entity's speed is reduced every tick.
      * <p>
@@ -391,8 +391,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     private EntityChangeListener changeListener = EntityChangeListener.NONE;
     private final TrackedPosition trackedPosition = new TrackedPosition();
     public boolean velocityDirty;
-    @Nullable
-    public PortalManager portalManager;
+    public @Nullable PortalManager portalManager;
     private int portalCooldown;
     private boolean invulnerable;
     protected UUID uuid = MathHelper.randomUuid(this.random);
@@ -411,10 +410,8 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     private int lastChimeAge;
     private boolean hasVisualFire;
     private Vec3d movement = Vec3d.ZERO;
-    @Nullable
-    private Vec3d lastPos;
-    @Nullable
-    private BlockState stateAtPos = null;
+    private @Nullable Vec3d lastPos;
+    private @Nullable BlockState stateAtPos = null;
     public static final int MAX_QUEUED_COLLISION_CHECKS = 100;
     private final ArrayDeque<Entity.QueuedCollisionCheck> queuedCollisionChecks = new ArrayDeque<>(100);
     private final List<Entity.QueuedCollisionCheck> currentlyCheckedCollisions = new ObjectArrayList<>();
@@ -1937,18 +1934,17 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     public boolean isAtCloudHeight() {
-        float f = this.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.CLOUD_OPACITY_VISUAL, this.getEntityPos());
-        if (f < 1.0E-5F) {
+        if (ColorHelper.getAlpha(this.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.CLOUD_COLOR_VISUAL, this.getEntityPos())) == 0) {
             return false;
         }
 
-        float g = this.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, this.getEntityPos());
-        if (this.getY() + this.getHeight() < g) {
+        float f = this.world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, this.getEntityPos());
+        if (this.getY() + this.getHeight() < f) {
             return false;
         }
 
-        float h = g + 4.0F;
-        return this.getY() <= h;
+        float g = f + 4.0F;
+        return this.getY() <= g;
     }
 
     public void updateSwimming() {
@@ -2642,8 +2638,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         return true;
     }
 
-    @Nullable
-    protected final String getSavedEntityId() {
+    protected final @Nullable String getSavedEntityId() {
         EntityType<?> entityType = this.getType();
         Identifier identifier = EntityType.getId(entityType);
         return !entityType.isSaveable() ? null : identifier.toString();
@@ -2662,8 +2657,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * @see #dropStack(ServerWorld, ItemStack)
      * @see #dropStack(ServerWorld, ItemStack, float)
      */
-    @Nullable
-    public ItemEntity dropItem(ServerWorld world, ItemConvertible item) {
+    public @Nullable ItemEntity dropItem(ServerWorld world, ItemConvertible item) {
         return this.dropStack(world, new ItemStack(item), 0.0F);
     }
 
@@ -2677,13 +2671,11 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * @see #dropItem(ServerWorld, ItemConvertible, int)
      * @see #dropStack(ServerWorld, ItemStack, float)
      */
-    @Nullable
-    public ItemEntity dropStack(ServerWorld world, ItemStack stack) {
+    public @Nullable ItemEntity dropStack(ServerWorld world, ItemStack stack) {
         return this.dropStack(world, stack, 0.0F);
     }
 
-    @Nullable
-    public ItemEntity dropStack(ServerWorld world, ItemStack stack, Vec3d offset) {
+    public @Nullable ItemEntity dropStack(ServerWorld world, ItemStack stack, Vec3d offset) {
         if (stack.isEmpty()) {
             return null;
         }
@@ -2704,8 +2696,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * @see #dropItem(ServerWorld, ItemConvertible, int)
      * @see #dropStack(ServerWorld, ItemStack)
      */
-    @Nullable
-    public ItemEntity dropStack(ServerWorld world, ItemStack stack, float yOffset) {
+    public @Nullable ItemEntity dropStack(ServerWorld world, ItemStack stack, float yOffset) {
         return this.dropStack(world, stack, new Vec3d(0.0, yOffset, 0.0));
     }
 
@@ -3205,8 +3196,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         }
     }
 
-    @Nullable
-    public PositionInterpolator getInterpolator() {
+    public @Nullable PositionInterpolator getInterpolator() {
         return null;
     }
 
@@ -3633,8 +3623,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     /**
      * {@return the scoreboard team the entity belongs to, or {@code null} if there is none}
      */
-    @Nullable
-    public Team getScoreboardTeam() {
+    public @Nullable Team getScoreboardTeam() {
         return this.getEntityWorld().getScoreboard().getScoreHolderTeam(this.getNameForScoreboard());
     }
 
@@ -4186,8 +4175,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * 
      * @return the entity after teleporting
      */
-    @Nullable
-    public Entity teleportTo(TeleportTarget teleportTarget) {
+    public @Nullable Entity teleportTo(TeleportTarget teleportTarget) {
         if (this.getEntityWorld() instanceof ServerWorld serverWorld && !this.isRemoved()) {
             ServerWorld serverWorld3 = teleportTarget.world();
             boolean bl = serverWorld3.getRegistryKey() != serverWorld.getRegistryKey();
@@ -4218,8 +4206,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         return this;
     }
 
-    @Nullable
-    private Entity teleportCrossDimension(ServerWorld from, ServerWorld to, TeleportTarget teleportTarget) {
+    private @Nullable Entity teleportCrossDimension(ServerWorld from, ServerWorld to, TeleportTarget teleportTarget) {
         List<Entity> list = this.getPassengerList();
         List<Entity> list2 = new ArrayList<>(list.size());
         this.removeAllPassengers();
@@ -4533,9 +4520,8 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         this.dataTracker.set(CUSTOM_NAME, Optional.ofNullable(name));
     }
 
-    @Nullable
     @Override
-    public Text getCustomName() {
+    public @Nullable Text getCustomName() {
         return this.dataTracker.get(CUSTOM_NAME).orElse(null);
     }
 
@@ -4765,16 +4751,9 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         return this.standingEyeHeight;
     }
 
-    /**
-     * Obtains a stack reference to be modified. Used by commands like
-     * {@code /loot} or {@code /item}.
-     * 
-     * @see net.minecraft.command.argument.ItemSlotArgumentType
-     * 
-     * @param mappedIndex the mapped index as given by the item slot argument
-     */
-    public StackReference getStackReference(int mappedIndex) {
-        return StackReference.EMPTY;
+    @Override
+    public @Nullable StackReference getStackReference(int slot) {
+        return null;
     }
 
     /**
@@ -4860,8 +4839,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * @see #getPassengerList
      * @see #getFirstPassenger
      */
-    @Nullable
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return null;
     }
 
@@ -4901,8 +4879,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * @see #hasControllingPassenger
      * @see #getPassengerList
      */
-    @Nullable
-    public Entity getFirstPassenger() {
+    public @Nullable Entity getFirstPassenger() {
         return this.passengerList.isEmpty() ? null : this.passengerList.get(0);
     }
 
@@ -5102,8 +5079,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * @see #getRootVehicle
      * @see #getControllingVehicle
      */
-    @Nullable
-    public Entity getVehicle() {
+    public @Nullable Entity getVehicle() {
         return this.vehicle;
     }
 
@@ -5113,8 +5089,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * @see #getRootVehicle
      * @see #getVehicle
      */
-    @Nullable
-    public Entity getControllingVehicle() {
+    public @Nullable Entity getControllingVehicle() {
         return this.vehicle != null && this.vehicle.getControllingPassenger() == this ? this.vehicle : null;
     }
 
@@ -5551,8 +5526,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * {@link net.minecraft.entity.decoration.ItemFrameEntity} instead returns
      * the copy of the stack held in the frame.
      */
-    @Nullable
-    public ItemStack getPickBlockStack() {
+    public @Nullable ItemStack getPickBlockStack() {
         return null;
     }
 
@@ -5633,8 +5607,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     /**
      * {@return the reason for the entity's removal, or {@code null} if it is not removed}
      */
-    @Nullable
-    public Entity.RemovalReason getRemovalReason() {
+    public Entity.@Nullable RemovalReason getRemovalReason() {
         return this.removalReason;
     }
 
@@ -5738,8 +5711,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         return this.getControllingPassenger() instanceof PlayerEntity playerEntity && this.isAlive() ? playerEntity.getMovement() : this.movement;
     }
 
-    @Nullable
-    public ItemStack getWeaponStack() {
+    public @Nullable ItemStack getWeaponStack() {
         return null;
     }
 
@@ -5756,9 +5728,8 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         this.copyComponentsFrom(stack.getComponents());
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         if (type == DataComponentTypes.CUSTOM_NAME) {
             return castComponentValue((ComponentType<T>)type, this.getCustomName());
         } else {
@@ -5766,9 +5737,8 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         }
     }
 
-    @Nullable
     @Contract("_,!null->!null;_,_->_")
-    protected static <T> T castComponentValue(ComponentType<T> type, @Nullable Object value) {
+    protected static <T> @Nullable T castComponentValue(ComponentType<T> type, @Nullable Object value) {
         return (T)value;
     }
 

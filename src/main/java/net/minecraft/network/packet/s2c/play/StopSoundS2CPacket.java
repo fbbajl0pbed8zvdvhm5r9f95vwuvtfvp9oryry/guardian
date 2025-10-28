@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.s2c.play;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -9,15 +8,14 @@ import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class StopSoundS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, StopSoundS2CPacket> CODEC = Packet.createCodec(StopSoundS2CPacket::write, StopSoundS2CPacket::new);
     private static final int CATEGORY_MASK = 1;
     private static final int SOUND_ID_MASK = 2;
-    @Nullable
-    private final Identifier soundId;
-    @Nullable
-    private final SoundCategory category;
+    private final @Nullable Identifier soundId;
+    private final @Nullable SoundCategory category;
 
     public StopSoundS2CPacket(@Nullable Identifier soundId, @Nullable SoundCategory category) {
         this.soundId = soundId;
@@ -66,13 +64,11 @@ public class StopSoundS2CPacket implements Packet<ClientPlayPacketListener> {
         clientPlayPacketListener.onStopSound(this);
     }
 
-    @Nullable
-    public Identifier getSoundId() {
+    public @Nullable Identifier getSoundId() {
         return this.soundId;
     }
 
-    @Nullable
-    public SoundCategory getCategory() {
+    public @Nullable SoundCategory getCategory() {
         return this.category;
     }
 }

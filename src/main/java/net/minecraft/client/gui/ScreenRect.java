@@ -1,6 +1,5 @@
 package net.minecraft.client.gui;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.NavigationAxis;
@@ -8,6 +7,7 @@ import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix3x2fc;
 import org.joml.Vector2f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A rectangle on the screen.
@@ -111,8 +111,7 @@ public record ScreenRect(ScreenPos position, int width, int height) {
      * {@return the rect that intersects with {@code other}, or {@code null} if they do not
      * intersect}
      */
-    @Nullable
-    public ScreenRect intersection(ScreenRect other) {
+    public @Nullable ScreenRect intersection(ScreenRect other) {
         int i = Math.max(this.getLeft(), other.getLeft());
         int j = Math.max(this.getTop(), other.getTop());
         int k = Math.min(this.getRight(), other.getRight());

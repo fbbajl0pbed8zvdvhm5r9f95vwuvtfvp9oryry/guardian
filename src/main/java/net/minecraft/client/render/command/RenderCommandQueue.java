@@ -1,7 +1,6 @@
 package net.minecraft.client.render.command;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -22,6 +21,7 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface RenderCommandQueue {
@@ -65,7 +65,7 @@ public interface RenderCommandQueue {
         int tintedColor,
         @Nullable Sprite sprite,
         int outlineColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay
     );
 
     default <S> void submitModel(
@@ -76,7 +76,7 @@ public interface RenderCommandQueue {
         int light,
         int overlay,
         int outlineColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay
     ) {
         this.submitModel(model, state, matrices, renderLayer, light, overlay, -1, null, outlineColor, crumblingOverlay);
     }
@@ -93,7 +93,7 @@ public interface RenderCommandQueue {
         int overlay,
         @Nullable Sprite sprite,
         int tintedColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay
     ) {
         this.submitModelPart(part, matrices, renderLayer, light, overlay, sprite, false, false, tintedColor, crumblingOverlay, 0);
     }
@@ -114,7 +114,7 @@ public interface RenderCommandQueue {
         boolean sheeted,
         boolean hasGlint,
         int tintedColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay,
         int i
     );
 

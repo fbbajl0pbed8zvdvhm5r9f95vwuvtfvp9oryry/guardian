@@ -7,7 +7,6 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
@@ -22,6 +21,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.registry.ContextSwapper;
 import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SelectItemModel<T> implements ItemModel {
@@ -54,8 +54,7 @@ public class SelectItemModel<T> implements ItemModel {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface ModelSelector<T> {
-        @Nullable
-        ItemModel get(@Nullable T propertyValue, @Nullable ClientWorld world);
+        @Nullable ItemModel get(@Nullable T propertyValue, @Nullable ClientWorld world);
     }
 
     @Environment(EnvType.CLIENT)

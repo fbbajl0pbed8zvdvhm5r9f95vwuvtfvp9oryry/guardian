@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.widget;
 
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Click;
@@ -17,6 +16,7 @@ import net.minecraft.entity.player.PlayerSkinType;
 import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerSkinWidget extends ClickableWidget {
@@ -73,9 +73,8 @@ public class PlayerSkinWidget extends ClickableWidget {
     protected void appendClickableNarrations(NarrationMessageBuilder builder) {
     }
 
-    @Nullable
     @Override
-    public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+    public @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
         return null;
     }
 }

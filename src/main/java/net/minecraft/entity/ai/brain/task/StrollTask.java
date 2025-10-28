@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.brain.task;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.NavigationConditions;
@@ -13,6 +12,7 @@ import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class StrollTask {
     private static final int DEFAULT_HORIZONTAL_RADIUS = 10;
@@ -53,8 +53,7 @@ public class StrollTask {
         );
     }
 
-    @Nullable
-    private static Vec3d findTargetPos(PathAwareEntity entity) {
+    private static @Nullable Vec3d findTargetPos(PathAwareEntity entity) {
         Vec3d vec3d = null;
         Vec3d vec3d2 = null;
 
@@ -78,8 +77,7 @@ public class StrollTask {
         return vec3d2;
     }
 
-    @Nullable
-    private static Vec3d findTargetPos(PathAwareEntity entity, int horizontalRadius, int verticalRadius) {
+    private static @Nullable Vec3d findTargetPos(PathAwareEntity entity, int horizontalRadius, int verticalRadius) {
         Vec3d vec3d = entity.getRotationVec(0.0F);
         return NoPenaltySolidTargeting.find(entity, horizontalRadius, verticalRadius, -2, vec3d.x, vec3d.z, (float) (Math.PI / 2));
     }

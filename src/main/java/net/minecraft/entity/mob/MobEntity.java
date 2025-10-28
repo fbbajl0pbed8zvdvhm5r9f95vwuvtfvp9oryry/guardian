@@ -11,7 +11,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.component.type.AttributeModifiersComponent;
@@ -90,7 +89,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -102,6 +100,8 @@ import net.minecraft.world.debug.data.BrainDebugData;
 import net.minecraft.world.debug.data.EntityPathDebugData;
 import net.minecraft.world.debug.data.GoalSelectorDebugData;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public abstract class MobEntity extends LivingEntity implements EquipmentHolder, Leashable, Targeter {
     private static final TrackedData<Byte> MOB_FLAGS = DataTracker.registerData(MobEntity.class, TrackedDataHandlerRegistry.BYTE);
@@ -171,8 +171,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
      * to the rest of the AI's goals.
      */
     protected final GoalSelector targetSelector;
-    @Nullable
-    private LivingEntity target;
+    private @Nullable LivingEntity target;
     private final MobVisibilityCache visibilityCache;
     private EquipmentDropChances equipmentDropChances = EquipmentDropChances.DEFAULT;
     private boolean canPickUpLoot = false;
@@ -180,8 +179,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     private final Map<PathNodeType, Float> pathfindingPenalties = Maps.newEnumMap(PathNodeType.class);
     private Optional<RegistryKey<LootTable>> lootTable = Optional.empty();
     private long lootTableSeed;
-    @Nullable
-    private Leashable.LeashData leashData;
+    private Leashable.@Nullable LeashData leashData;
     private BlockPos positionTarget = BlockPos.ORIGIN;
     private int positionTargetRange = -1;
 
@@ -260,9 +258,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return this.getControllingVehicle() instanceof MobEntity mobEntity ? mobEntity.getNavigation() : this.navigation;
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         Entity entity = this.getFirstPassenger();
         return !this.isAiDisabled() && entity instanceof MobEntity mobEntity && entity.shouldControlVehicles() ? mobEntity : null;
     }
@@ -271,14 +268,12 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return this.visibilityCache;
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.target;
     }
 
-    @Nullable
-    protected final LivingEntity getTargetInBrain() {
+    protected final @Nullable LivingEntity getTargetInBrain() {
         return this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
     }
 
@@ -394,8 +389,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.bodyControl.tick();
     }
 
-    @Nullable
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return null;
     }
 
@@ -499,7 +493,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             && this.canPickUpLoot()
             && this.isAlive()
             && !this.dead
-            && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+            && serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
             Vec3i vec3i = this.getItemPickUpRangeExpander();
 
             for (ItemEntity itemEntity : this.getEntityWorld()
@@ -684,8 +678,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return this.canPickupItem(stack);
     }
 
-    @Nullable
-    public TagKey<Item> getPreferredWeapons() {
+    public @Nullable TagKey<Item> getPreferredWeapons() {
         return null;
     }
 
@@ -1039,8 +1032,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
     }
 
-    @Nullable
-    public static Item getEquipmentForSlot(EquipmentSlot equipmentSlot, int equipmentLevel) {
+    public static @Nullable Item getEquipmentForSlot(EquipmentSlot equipmentSlot, int equipmentLevel) {
         switch (equipmentSlot) {
             case HEAD:
                 if (equipmentLevel == 0) {
@@ -1129,8 +1121,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
     }
 
-    @Nullable
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Random random = world.getRandom();
         EntityAttributeInstance entityAttributeInstance = Objects.requireNonNull(this.getAttributeInstance(EntityAttributes.FOLLOW_RANGE));
         if (!entityAttributeInstance.hasModifier(RANDOM_SPAWN_BONUS_MODIFIER_ID)) {
@@ -1207,9 +1198,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             }
         }
 
-        if (itemStack.getItem() instanceof SpawnEggItem) {
+        if (itemStack.getItem() instanceof SpawnEggItem spawnEggItem) {
             if (this.getEntityWorld() instanceof ServerWorld) {
-                SpawnEggItem spawnEggItem = (SpawnEggItem)itemStack.getItem();
                 Optional<MobEntity> optional = spawnEggItem.spawnBaby(
                     player, this, (EntityType<? extends MobEntity>)this.getType(), (ServerWorld)this.getEntityWorld(), this.getEntityPos(), itemStack
                 );
@@ -1275,8 +1265,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return this.positionTargetRange != -1;
     }
 
-    @Nullable
-    public <T extends MobEntity> T convertTo(
+    public <T extends MobEntity> @Nullable T convertTo(
         EntityType<T> entityType, EntityConversionContext context, SpawnReason reason, EntityConversionContext.Finalizer<T> finalizer
     ) {
         if (this.isRemoved()) {
@@ -1309,14 +1298,14 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
      * 
      * @param entityType the entity type to convert to
      */
-    @Nullable
-    public <T extends MobEntity> T convertTo(EntityType<T> entityType, EntityConversionContext context, EntityConversionContext.Finalizer<T> finalizer) {
+    public <T extends MobEntity> @Nullable T convertTo(
+        EntityType<T> entityType, EntityConversionContext context, EntityConversionContext.Finalizer<T> finalizer
+    ) {
         return this.convertTo(entityType, context, SpawnReason.CONVERSION, finalizer);
     }
 
-    @Nullable
     @Override
-    public Leashable.LeashData getLeashData() {
+    public Leashable.@Nullable LeashData getLeashData() {
         return this.leashData;
     }
 
@@ -1327,7 +1316,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    public void setLeashData(@Nullable Leashable.LeashData leashData) {
+    public void setLeashData(Leashable.@Nullable LeashData leashData) {
         this.leashData = leashData;
     }
 
@@ -1484,9 +1473,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
     }
 
-    @Nullable
     @Override
-    public ItemStack getPickBlockStack() {
+    public @Nullable ItemStack getPickBlockStack() {
         SpawnEggItem spawnEggItem = SpawnEggItem.forEntity(this.getType());
         return spawnEggItem == null ? null : new ItemStack(spawnEggItem);
     }
@@ -1514,6 +1502,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         if (!this.brain.isEmpty()) {
             tracker.track(DebugSubscriptionTypes.BRAINS, () -> BrainDebugData.fromEntity(world, this));
         }
+    }
+
+    public float method_76091() {
+        return 1.0F;
     }
 }
 

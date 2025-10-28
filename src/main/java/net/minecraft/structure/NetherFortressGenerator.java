@@ -1,8 +1,8 @@
 package net.minecraft.structure;
 
 import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -21,6 +21,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import org.jspecify.annotations.Nullable;
 
 public class NetherFortressGenerator {
     private static final int field_31557 = 30;
@@ -44,7 +45,7 @@ public class NetherFortressGenerator {
         new NetherFortressGenerator.PieceData(NetherFortressGenerator.CorridorNetherWartsRoom.class, 5, 2)
     };
 
-    static NetherFortressGenerator.Piece createPiece(
+    static NetherFortressGenerator.@Nullable Piece createPiece(
         NetherFortressGenerator.PieceData pieceData, StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
     ) {
         Class<? extends NetherFortressGenerator.Piece> class_ = pieceData.pieceType;
@@ -99,7 +100,7 @@ public class NetherFortressGenerator {
             this.fillForwardOpening((NetherFortressGenerator.Start)start, holder, random, 1, 3, false);
         }
 
-        public static NetherFortressGenerator.Bridge create(
+        public static NetherFortressGenerator.@Nullable Bridge create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -3, 0, 5, 10, 19, orientation);
@@ -178,7 +179,9 @@ public class NetherFortressGenerator {
             this.fillSEOpening((NetherFortressGenerator.Start)start, holder, random, 3, 8, false);
         }
 
-        public static NetherFortressGenerator.BridgeCrossing create(StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength) {
+        public static NetherFortressGenerator.@Nullable BridgeCrossing create(
+            StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength
+        ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -8, -3, 0, 19, 10, 19, orientation);
             return isInBounds(blockBox) && holder.getIntersecting(blockBox) == null
                 ? new NetherFortressGenerator.BridgeCrossing(chainLength, blockBox, orientation)
@@ -250,7 +253,7 @@ public class NetherFortressGenerator {
             this.seed = nbt.getInt("Seed", 0);
         }
 
-        public static NetherFortressGenerator.BridgeEnd create(
+        public static NetherFortressGenerator.@Nullable BridgeEnd create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -3, 0, 5, 10, 8, orientation);
@@ -329,7 +332,9 @@ public class NetherFortressGenerator {
             nbt.putBoolean("Mob", this.hasBlazeSpawner);
         }
 
-        public static NetherFortressGenerator.BridgePlatform create(StructurePiecesHolder holder, int x, int y, int z, int chainLength, Direction orientation) {
+        public static NetherFortressGenerator.@Nullable BridgePlatform create(
+            StructurePiecesHolder holder, int x, int y, int z, int chainLength, Direction orientation
+        ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -2, 0, 0, 7, 8, 9, orientation);
             return isInBounds(blockBox) && holder.getIntersecting(blockBox) == null
                 ? new NetherFortressGenerator.BridgePlatform(chainLength, blockBox, orientation)
@@ -415,7 +420,7 @@ public class NetherFortressGenerator {
             this.fillSEOpening((NetherFortressGenerator.Start)start, holder, random, 0, 2, false);
         }
 
-        public static NetherFortressGenerator.BridgeSmallCrossing create(
+        public static NetherFortressGenerator.@Nullable BridgeSmallCrossing create(
             StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -2, 0, 0, 7, 9, 7, orientation);
@@ -482,7 +487,9 @@ public class NetherFortressGenerator {
             this.fillSEOpening((NetherFortressGenerator.Start)start, holder, random, 6, 2, false);
         }
 
-        public static NetherFortressGenerator.BridgeStairs create(StructurePiecesHolder holder, int x, int y, int z, int chainlength, Direction orientation) {
+        public static NetherFortressGenerator.@Nullable BridgeStairs create(
+            StructurePiecesHolder holder, int x, int y, int z, int chainlength, Direction orientation
+        ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -2, 0, 0, 7, 11, 7, orientation);
             return isInBounds(blockBox) && holder.getIntersecting(blockBox) == null
                 ? new NetherFortressGenerator.BridgeStairs(chainlength, blockBox, orientation)
@@ -555,7 +562,9 @@ public class NetherFortressGenerator {
             this.fillSEOpening((NetherFortressGenerator.Start)start, holder, random, 0, i, random.nextInt(8) > 0);
         }
 
-        public static NetherFortressGenerator.CorridorBalcony create(StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength) {
+        public static NetherFortressGenerator.@Nullable CorridorBalcony create(
+            StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength
+        ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -3, 0, 0, 9, 7, 9, orientation);
             return isInBounds(blockBox) && holder.getIntersecting(blockBox) == null
                 ? new NetherFortressGenerator.CorridorBalcony(chainLength, blockBox, orientation)
@@ -625,7 +634,9 @@ public class NetherFortressGenerator {
             this.fillSEOpening((NetherFortressGenerator.Start)start, holder, random, 0, 1, true);
         }
 
-        public static NetherFortressGenerator.CorridorCrossing create(StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength) {
+        public static NetherFortressGenerator.@Nullable CorridorCrossing create(
+            StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength
+        ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, 0, 0, 5, 7, 5, orientation);
             return isInBounds(blockBox) && holder.getIntersecting(blockBox) == null
                 ? new NetherFortressGenerator.CorridorCrossing(chainLength, blockBox, orientation)
@@ -677,7 +688,7 @@ public class NetherFortressGenerator {
             this.fillForwardOpening((NetherFortressGenerator.Start)start, holder, random, 5, 3, true);
         }
 
-        public static NetherFortressGenerator.CorridorExit create(
+        public static NetherFortressGenerator.@Nullable CorridorExit create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -5, -3, 0, 13, 14, 13, orientation);
@@ -802,7 +813,7 @@ public class NetherFortressGenerator {
             this.fillNWOpening((NetherFortressGenerator.Start)start, holder, random, 0, 1, true);
         }
 
-        public static NetherFortressGenerator.CorridorLeftTurn create(
+        public static NetherFortressGenerator.@Nullable CorridorLeftTurn create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, 0, 0, 5, 7, 5, orientation);
@@ -867,7 +878,7 @@ public class NetherFortressGenerator {
             this.fillForwardOpening((NetherFortressGenerator.Start)start, holder, random, 5, 11, true);
         }
 
-        public static NetherFortressGenerator.CorridorNetherWartsRoom create(
+        public static NetherFortressGenerator.@Nullable CorridorNetherWartsRoom create(
             StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainlength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -5, -3, 0, 13, 14, 13, orientation);
@@ -1031,7 +1042,7 @@ public class NetherFortressGenerator {
             this.fillSEOpening((NetherFortressGenerator.Start)start, holder, random, 0, 1, true);
         }
 
-        public static NetherFortressGenerator.CorridorRightTurn create(
+        public static NetherFortressGenerator.@Nullable CorridorRightTurn create(
             StructurePiecesHolder holder, Random random, int x, int y, int z, Direction orientation, int chainLength
         ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, 0, 0, 5, 7, 5, orientation);
@@ -1095,7 +1106,9 @@ public class NetherFortressGenerator {
             this.fillForwardOpening((NetherFortressGenerator.Start)start, holder, random, 1, 0, true);
         }
 
-        public static NetherFortressGenerator.CorridorStairs create(StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength) {
+        public static NetherFortressGenerator.@Nullable CorridorStairs create(
+            StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength
+        ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, -7, 0, 5, 14, 10, orientation);
             return isInBounds(blockBox) && holder.getIntersecting(blockBox) == null
                 ? new NetherFortressGenerator.CorridorStairs(chainLength, blockBox, orientation)
@@ -1174,7 +1187,7 @@ public class NetherFortressGenerator {
             return bl ? i : -1;
         }
 
-        private NetherFortressGenerator.Piece pickPiece(
+        private NetherFortressGenerator.@Nullable Piece pickPiece(
             NetherFortressGenerator.Start start,
             List<NetherFortressGenerator.PieceData> possiblePieces,
             StructurePiecesHolder holder,
@@ -1217,14 +1230,14 @@ public class NetherFortressGenerator {
             return NetherFortressGenerator.BridgeEnd.create(holder, random, x, y, z, orientation, chainLength);
         }
 
-        private StructurePiece pieceGenerator(
+        private @Nullable StructurePiece pieceGenerator(
             NetherFortressGenerator.Start start,
             StructurePiecesHolder holder,
             Random random,
             int x,
             int y,
             int z,
-            @Nullable Direction orientation,
+            Direction orientation,
             int chainLength,
             boolean inside
         ) {
@@ -1246,8 +1259,7 @@ public class NetherFortressGenerator {
             }
         }
 
-        @Nullable
-        protected StructurePiece fillForwardOpening(
+        protected @Nullable StructurePiece fillForwardOpening(
             NetherFortressGenerator.Start start, StructurePiecesHolder holder, Random random, int leftRightOffset, int heightOffset, boolean inside
         ) {
             Direction direction = this.getFacing();
@@ -1307,8 +1319,7 @@ public class NetherFortressGenerator {
             return null;
         }
 
-        @Nullable
-        protected StructurePiece fillNWOpening(
+        protected @Nullable StructurePiece fillNWOpening(
             NetherFortressGenerator.Start start, StructurePiecesHolder holder, Random random, int heightOffset, int leftRightOffset, boolean inside
         ) {
             Direction direction = this.getFacing();
@@ -1368,8 +1379,7 @@ public class NetherFortressGenerator {
             return null;
         }
 
-        @Nullable
-        protected StructurePiece fillSEOpening(
+        protected @Nullable StructurePiece fillSEOpening(
             NetherFortressGenerator.Start start, StructurePiecesHolder holder, Random random, int heightOffset, int leftRightOffset, boolean inside
         ) {
             Direction direction = this.getFacing();
@@ -1430,7 +1440,7 @@ public class NetherFortressGenerator {
         }
 
         protected static boolean isInBounds(BlockBox boundingBox) {
-            return boundingBox != null && boundingBox.getMinY() > 10;
+            return boundingBox.getMinY() > 10;
         }
     }
 
@@ -1480,7 +1490,9 @@ public class NetherFortressGenerator {
             this.fillForwardOpening((NetherFortressGenerator.Start)start, holder, random, 1, 0, true);
         }
 
-        public static NetherFortressGenerator.SmallCorridor create(StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength) {
+        public static NetherFortressGenerator.@Nullable SmallCorridor create(
+            StructurePiecesHolder holder, int x, int y, int z, Direction orientation, int chainLength
+        ) {
             BlockBox blockBox = BlockBox.rotated(x, y, z, -1, 0, 0, 5, 7, 5, orientation);
             return isInBounds(blockBox) && holder.getIntersecting(blockBox) == null
                 ? new NetherFortressGenerator.SmallCorridor(chainLength, blockBox, orientation)
@@ -1517,21 +1529,18 @@ public class NetherFortressGenerator {
     }
 
     public static class Start extends NetherFortressGenerator.BridgeCrossing {
-        public NetherFortressGenerator.PieceData lastPiece;
-        public List<NetherFortressGenerator.PieceData> bridgePieces;
-        public List<NetherFortressGenerator.PieceData> corridorPieces;
+        NetherFortressGenerator.@Nullable PieceData lastPiece;
+        final List<NetherFortressGenerator.PieceData> bridgePieces = new ArrayList<>();
+        final List<NetherFortressGenerator.PieceData> corridorPieces = new ArrayList<>();
         public final List<StructurePiece> pieces = Lists.newArrayList();
 
         public Start(Random random, int x, int z) {
             super(x, z, getRandomHorizontalDirection(random));
-            this.bridgePieces = Lists.newArrayList();
 
             for (NetherFortressGenerator.PieceData pieceData : NetherFortressGenerator.ALL_BRIDGE_PIECES) {
                 pieceData.generatedCount = 0;
                 this.bridgePieces.add(pieceData);
             }
-
-            this.corridorPieces = Lists.newArrayList();
 
             for (NetherFortressGenerator.PieceData pieceData2 : NetherFortressGenerator.ALL_CORRIDOR_PIECES) {
                 pieceData2.generatedCount = 0;

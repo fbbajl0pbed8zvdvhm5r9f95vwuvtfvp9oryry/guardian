@@ -2,7 +2,6 @@ package net.minecraft.entity;
 
 import com.mojang.logging.LogUtils;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -44,10 +43,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class FallingBlockEntity extends Entity {
@@ -65,8 +65,7 @@ public class FallingBlockEntity extends Entity {
     private boolean hurtEntities;
     private int fallHurtMax = 40;
     private float fallHurtAmount = 0.0F;
-    @Nullable
-    public NbtCompound blockEntityData;
+    public @Nullable NbtCompound blockEntityData;
     public boolean shouldDupe;
     protected static final TrackedData<BlockPos> BLOCK_POS = DataTracker.registerData(FallingBlockEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
 
@@ -179,7 +178,7 @@ public class FallingBlockEntity extends Entity {
                     if (this.timeFalling > 100
                             && (blockPos.getY() <= this.getEntityWorld().getBottomY() || blockPos.getY() > this.getEntityWorld().getTopYInclusive())
                         || this.timeFalling > 600) {
-                        if (this.dropItem && serverWorld.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                        if (this.dropItem && serverWorld.getGameRules().getValue(GameRules.ENTITY_DROPS)) {
                             this.dropItem(serverWorld, block);
                         }
 
@@ -227,14 +226,14 @@ public class FallingBlockEntity extends Entity {
                                             blockEntity.markDirty();
                                         }
                                     }
-                                } else if (this.dropItem && serverWorld.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                                } else if (this.dropItem && serverWorld.getGameRules().getValue(GameRules.ENTITY_DROPS)) {
                                     this.discard();
                                     this.onDestroyedOnLanding(block, blockPos);
                                     this.dropItem(serverWorld, block);
                                 }
                             } else {
                                 this.discard();
-                                if (this.dropItem && serverWorld.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                                if (this.dropItem && serverWorld.getGameRules().getValue(GameRules.ENTITY_DROPS)) {
                                     this.onDestroyedOnLanding(block, blockPos);
                                     this.dropItem(serverWorld, block);
                                 }
@@ -362,9 +361,8 @@ public class FallingBlockEntity extends Entity {
         this.setFallingBlockPos(this.getBlockPos());
     }
 
-    @Nullable
     @Override
-    public Entity teleportTo(TeleportTarget teleportTarget) {
+    public @Nullable Entity teleportTo(TeleportTarget teleportTarget) {
         RegistryKey<World> registryKey = teleportTarget.world().getRegistryKey();
         RegistryKey<World> registryKey2 = this.getEntityWorld().getRegistryKey();
         boolean bl = (registryKey2 == World.END || registryKey == World.END) && registryKey2 != registryKey;

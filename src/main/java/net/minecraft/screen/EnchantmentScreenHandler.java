@@ -118,7 +118,7 @@ public class EnchantmentScreenHandler extends ScreenHandler {
                                     List<EnchantmentLevelEntry> list = this.generateEnchantments(
                                         world.getRegistryManager(), itemStack, k, this.enchantmentPower[k]
                                     );
-                                    if (list != null && !list.isEmpty()) {
+                                    if (!list.isEmpty()) {
                                         EnchantmentLevelEntry enchantmentLevelEntry = list.get(this.random.nextInt(list.size()));
                                         this.enchantmentId[k] = indexedIterable.getRawId(enchantmentLevelEntry.enchantment());
                                         this.enchantmentLevel[k] = enchantmentLevelEntry.level();

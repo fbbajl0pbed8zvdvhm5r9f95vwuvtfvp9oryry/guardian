@@ -13,8 +13,8 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
 
 public class SmallFireballEntity extends AbstractFireballEntity {
     public SmallFireballEntity(EntityType<? extends SmallFireballEntity> entityType, World world) {
@@ -51,7 +51,7 @@ public class SmallFireballEntity extends AbstractFireballEntity {
         super.onBlockHit(blockHitResult);
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             Entity entity = this.getOwner();
-            if (!(entity instanceof MobEntity) || serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+            if (!(entity instanceof MobEntity) || serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                 BlockPos blockPos = blockHitResult.getBlockPos().offset(blockHitResult.getSide());
                 if (this.getEntityWorld().isAir(blockPos)) {
                     this.getEntityWorld().setBlockState(blockPos, AbstractFireBlock.getState(this.getEntityWorld(), blockPos));

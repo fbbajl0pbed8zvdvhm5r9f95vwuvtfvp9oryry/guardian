@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.brain.task;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.EntityLookTarget;
@@ -16,14 +15,13 @@ import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class MoveToTargetTask extends MultiTickTask<MobEntity> {
     private static final int MAX_UPDATE_COUNTDOWN = 40;
     private int pathUpdateCountdownTicks;
-    @Nullable
-    private Path path;
-    @Nullable
-    private BlockPos lookTargetPos;
+    private @Nullable Path path;
+    private @Nullable BlockPos lookTargetPos;
     private float speed;
 
     public MoveToTargetTask() {

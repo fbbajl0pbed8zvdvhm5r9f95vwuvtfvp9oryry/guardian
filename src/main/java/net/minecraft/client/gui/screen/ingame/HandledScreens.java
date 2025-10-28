@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.ingame;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -13,6 +12,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -29,8 +29,7 @@ public class HandledScreens {
         }
     }
 
-    @Nullable
-    private static <T extends ScreenHandler> HandledScreens.Provider<T, ?> getProvider(ScreenHandlerType<T> type) {
+    private static <T extends ScreenHandler> HandledScreens.@Nullable Provider<T, ?> getProvider(ScreenHandlerType<T> type) {
         return (HandledScreens.Provider<T, ?>)PROVIDERS.get(type);
     }
 

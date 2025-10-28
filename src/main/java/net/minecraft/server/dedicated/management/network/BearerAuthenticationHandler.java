@@ -18,8 +18,8 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.network.encryption.BearerToken;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Sharable
@@ -102,14 +102,12 @@ public class BearerAuthenticationHandler extends ChannelDuplexHandler {
         return string != null && !string.isEmpty() ? this.allowedOrigins.contains(string) : false;
     }
 
-    @Nullable
-    private String getBearerToken(HttpRequest request) {
+    private @Nullable String getBearerToken(HttpRequest request) {
         String string = request.headers().get(HttpHeaderNames.AUTHORIZATION);
         return string != null && string.startsWith("Bearer ") ? string.substring("Bearer ".length()).trim() : null;
     }
 
-    @Nullable
-    private String getProtocolToken(HttpRequest request) {
+    private @Nullable String getProtocolToken(HttpRequest request) {
         String string = request.headers().get(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL);
         return string != null && string.startsWith("minecraft-v1,") ? string.substring("minecraft-v1,".length()).trim() : null;
     }

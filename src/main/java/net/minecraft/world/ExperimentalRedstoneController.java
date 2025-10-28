@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.RedstoneWireBlock;
@@ -17,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
+import org.jspecify.annotations.Nullable;
 
 public class ExperimentalRedstoneController extends RedstoneController {
     private final Deque<BlockPos> powerIncreaseQueue = new ArrayDeque<>();

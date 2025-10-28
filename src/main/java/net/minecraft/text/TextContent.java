@@ -3,9 +3,9 @@ package net.minecraft.text;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.ServerCommandSource;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents type-specific content of text. It is stored in each tree node

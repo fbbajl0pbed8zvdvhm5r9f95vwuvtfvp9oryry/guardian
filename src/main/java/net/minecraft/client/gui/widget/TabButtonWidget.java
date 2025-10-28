@@ -52,6 +52,7 @@ public class TabButtonWidget extends ClickableWidget.InactivityIndicatingWidget 
         }
 
         this.drawMessage(context.getHoverListener(this, DrawContext.HoverType.NONE));
+        this.setCursor(context);
     }
 
     protected void renderBackgroundTexture(DrawContext context, int left, int top, int right, int bottom) {

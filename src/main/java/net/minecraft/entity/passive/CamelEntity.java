@@ -2,7 +2,6 @@ package net.minecraft.entity.passive;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.entity.AnimationState;
@@ -52,6 +51,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class CamelEntity extends AbstractHorseEntity {
     public static final float field_45127 = 0.45F;
@@ -172,7 +172,7 @@ public class CamelEntity extends AbstractHorseEntity {
         if (this.dashCooldown > 0) {
             this.dashCooldown--;
             if (this.dashCooldown == 0) {
-                this.getEntityWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_CAMEL_DASH_READY, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                this.getEntityWorld().playSound(null, this.getBlockPos(), this.getDashReadySound(), SoundCategory.NEUTRAL, 1.0F, 1.0F);
             }
         }
 
@@ -307,9 +307,17 @@ public class CamelEntity extends AbstractHorseEntity {
 
     @Override
     public void startJumping(int height) {
-        this.playSound(SoundEvents.ENTITY_CAMEL_DASH);
+        this.playSound(this.getDashSound());
         this.emitGameEvent(GameEvent.ENTITY_ACTION);
         this.setDashing(true);
+    }
+
+    protected SoundEvent getDashSound() {
+        return SoundEvents.ENTITY_CAMEL_DASH;
+    }
+
+    protected SoundEvent getDashReadySound() {
+        return SoundEvents.ENTITY_CAMEL_DASH_READY;
     }
 
     @Override
@@ -451,12 +459,10 @@ public class CamelEntity extends AbstractHorseEntity {
         return other != this && other instanceof CamelEntity camelEntity && this.canBreed() && camelEntity.canBreed();
     }
 
-    @Nullable
-    public CamelEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable CamelEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         return EntityType.CAMEL.create(serverWorld, SpawnReason.BREEDING);
     }
 
-    @Nullable
     @Override
     protected SoundEvent getEatSound() {
         return SoundEvents.ENTITY_CAMEL_EAT;
@@ -561,7 +567,7 @@ public class CamelEntity extends AbstractHorseEntity {
 
     public void startSitting() {
         if (!this.isSitting()) {
-            this.playSound(SoundEvents.ENTITY_CAMEL_SIT);
+            this.playSound(this.getSitSound());
             this.setPose(EntityPose.SITTING);
             this.emitGameEvent(GameEvent.ENTITY_ACTION);
             this.setLastPoseTick(-this.getEntityWorld().getTime());
@@ -570,11 +576,19 @@ public class CamelEntity extends AbstractHorseEntity {
 
     public void startStanding() {
         if (this.isSitting()) {
-            this.playSound(SoundEvents.ENTITY_CAMEL_STAND);
+            this.playSound(this.getStandSound());
             this.setPose(EntityPose.STANDING);
             this.emitGameEvent(GameEvent.ENTITY_ACTION);
             this.setLastPoseTick(this.getEntityWorld().getTime());
         }
+    }
+
+    protected SoundEvent getStandSound() {
+        return SoundEvents.ENTITY_CAMEL_STAND;
+    }
+
+    protected SoundEvent getSitSound() {
+        return SoundEvents.ENTITY_CAMEL_SIT;
     }
 
     public void setStanding() {
@@ -598,7 +612,11 @@ public class CamelEntity extends AbstractHorseEntity {
 
     @Override
     protected RegistryEntry<SoundEvent> getEquipSound(EquipmentSlot slot, ItemStack stack, EquippableComponent equippableComponent) {
-        return slot == EquipmentSlot.SADDLE ? SoundEvents.ENTITY_CAMEL_SADDLE : super.getEquipSound(slot, stack, equippableComponent);
+        return slot == EquipmentSlot.SADDLE ? this.getSaddleSound() : super.getEquipSound(slot, stack, equippableComponent);
+    }
+
+    protected RegistryEntry.Reference<SoundEvent> getSaddleSound() {
+        return SoundEvents.ENTITY_CAMEL_SADDLE;
     }
 
     @Override

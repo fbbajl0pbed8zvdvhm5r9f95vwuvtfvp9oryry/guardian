@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.ingame;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -17,6 +16,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TestBlockScreen extends Screen {
@@ -26,8 +26,7 @@ public class TestBlockScreen extends Screen {
     private final BlockPos pos;
     private TestBlockMode mode;
     private String message;
-    @Nullable
-    private TextFieldWidget textField;
+    private @Nullable TextFieldWidget textField;
 
     public TestBlockScreen(TestBlockEntity blockEntity) {
         super(TITLE_TEXT);

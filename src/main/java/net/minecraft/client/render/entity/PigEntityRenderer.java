@@ -32,7 +32,7 @@ public class PigEntityRenderer extends MobEntityRenderer<PigEntity, PigEntityRen
                 this,
                 context.getEquipmentRenderer(),
                 EquipmentModel.LayerType.PIG_SADDLE,
-                pigEntityRenderState -> pigEntityRenderState.saddleStack,
+                state -> state.saddleStack,
                 new PigEntityModel(context.getPart(EntityModelLayers.PIG_SADDLE)),
                 new PigEntityModel(context.getPart(EntityModelLayers.PIG_BABY_SADDLE))
             )

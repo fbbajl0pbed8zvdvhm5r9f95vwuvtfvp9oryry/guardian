@@ -29,7 +29,7 @@ public class StriderEntityRenderer extends AgeableMobEntityRenderer<StriderEntit
                 this,
                 context.getEquipmentRenderer(),
                 EquipmentModel.LayerType.STRIDER_SADDLE,
-                striderEntityRenderState -> striderEntityRenderState.saddleStack,
+                state -> state.saddleStack,
                 new StriderEntityModel(context.getPart(EntityModelLayers.STRIDER_SADDLE)),
                 new StriderEntityModel(context.getPart(EntityModelLayers.STRIDER_BABY_SADDLE))
             )

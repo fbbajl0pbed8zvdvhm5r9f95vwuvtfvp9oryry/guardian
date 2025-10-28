@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.world;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -21,11 +20,12 @@ import net.minecraft.text.Text;
 import net.minecraft.util.path.PathUtil;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPresets;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.storage.LevelSummary;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -34,18 +34,12 @@ public class SelectWorldScreen extends Screen {
     public static final GeneratorOptions DEBUG_GENERATOR_OPTIONS = new GeneratorOptions("test1".hashCode(), true, false);
     protected final Screen parent;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, 8 + 9 + 8 + 20 + 4, 60);
-    @Nullable
-    private ButtonWidget deleteButton;
-    @Nullable
-    private ButtonWidget selectButton;
-    @Nullable
-    private ButtonWidget editButton;
-    @Nullable
-    private ButtonWidget recreateButton;
-    @Nullable
-    protected TextFieldWidget searchBox;
-    @Nullable
-    private WorldListWidget levelList;
+    private @Nullable ButtonWidget deleteButton;
+    private @Nullable ButtonWidget selectButton;
+    private @Nullable ButtonWidget editButton;
+    private @Nullable ButtonWidget recreateButton;
+    protected @Nullable TextFieldWidget searchBox;
+    private @Nullable WorldListWidget levelList;
 
     public SelectWorldScreen(Screen parent) {
         super(Text.translatable("selectWorld.title"));

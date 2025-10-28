@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.multiplayer;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ReconfiguringScreen;
@@ -15,13 +14,13 @@ import net.minecraft.client.option.ServerList;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CodeOfConductScreen extends WarningScreen {
     private static final Text TITLE_TEXT = Text.translatable("multiplayer.codeOfConduct.title").formatted(Formatting.BOLD);
     private static final Text CHECK_TEXT = Text.translatable("multiplayer.codeOfConduct.check");
-    @Nullable
-    private final ServerInfo serverInfo;
+    private final @Nullable ServerInfo serverInfo;
     private final String rawCodeOfConduct;
     private final BooleanConsumer callback;
     private final Screen field_62585;

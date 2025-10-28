@@ -3,7 +3,6 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.TextArgumentType;
 import net.minecraft.entity.EntityType;
@@ -22,6 +21,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.raid.Raid;
 import net.minecraft.village.raid.RaidManager;
+import org.jspecify.annotations.Nullable;
 
 public class RaidCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
@@ -175,8 +175,7 @@ public class RaidCommand {
         }
     }
 
-    @Nullable
-    private static Raid getRaid(ServerPlayerEntity player) {
+    private static @Nullable Raid getRaid(ServerPlayerEntity player) {
         return player.getEntityWorld().getRaidAt(player.getBlockPos());
     }
 }

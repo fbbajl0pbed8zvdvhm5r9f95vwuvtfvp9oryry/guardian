@@ -8,9 +8,9 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.ServerPropertiesHandler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class RconListener extends RconBase {
@@ -54,8 +54,7 @@ public class RconListener extends RconBase {
         }
     }
 
-    @Nullable
-    public static RconListener create(DedicatedServer server) {
+    public static @Nullable RconListener create(DedicatedServer server) {
         ServerPropertiesHandler serverPropertiesHandler = server.getProperties();
         String string = server.getHostname();
         if (string.isEmpty()) {

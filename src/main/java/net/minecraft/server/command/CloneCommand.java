@@ -11,7 +11,6 @@ import com.mojang.logging.LogUtils;
 import java.util.Deque;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -31,7 +30,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class CloneCommand {
@@ -229,7 +229,7 @@ public class CloneCommand {
         }
 
         int i = blockBox.getBlockCountX() * blockBox.getBlockCountY() * blockBox.getBlockCountZ();
-        int j = source.getWorld().getGameRules().getInt(GameRules.COMMAND_MODIFICATION_BLOCK_LIMIT);
+        int j = source.getWorld().getGameRules().getValue(GameRules.MAX_BLOCK_MODIFICATIONS);
         if (i > j) {
             throw TOO_BIG_EXCEPTION.create(j, i);
         }
@@ -359,7 +359,7 @@ public class CloneCommand {
     record BlockEntityInfo(NbtCompound nbt, ComponentMap components) {
     }
 
-    record BlockInfo(BlockPos pos, BlockState state, @Nullable CloneCommand.BlockEntityInfo blockEntityInfo, BlockState previousStateAtDestination) {
+    record BlockInfo(BlockPos pos, BlockState state, CloneCommand.@Nullable BlockEntityInfo blockEntityInfo, BlockState previousStateAtDestination) {
     }
 
     record DimensionalPos(ServerWorld dimension, BlockPos position) {

@@ -2,16 +2,15 @@ package net.minecraft.client.sound;
 
 import java.nio.ByteBuffer;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import javax.sound.sampled.AudioFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.openal.AL10;
 
 @Environment(EnvType.CLIENT)
 public class StaticSound {
-    @Nullable
-    private ByteBuffer sample;
+    private @Nullable ByteBuffer sample;
     private final AudioFormat format;
     private boolean hasBuffer;
     private int streamBufferPointer;

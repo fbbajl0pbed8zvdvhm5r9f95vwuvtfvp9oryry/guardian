@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
@@ -12,6 +11,7 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockFallingDustParticle extends BillboardParticle {
@@ -72,8 +72,7 @@ public class BlockFallingDustParticle extends BillboardParticle {
             this.spriteProvider = spriteProvider;
         }
 
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockStateParticleEffect blockStateParticleEffect,
             ClientWorld clientWorld,
             double d,

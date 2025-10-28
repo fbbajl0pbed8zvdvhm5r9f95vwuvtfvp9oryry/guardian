@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.s2c.play;
 
-import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -8,14 +7,14 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
+import org.jspecify.annotations.Nullable;
 
 public class NbtQueryResponseS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, NbtQueryResponseS2CPacket> CODEC = Packet.createCodec(
         NbtQueryResponseS2CPacket::write, NbtQueryResponseS2CPacket::new
     );
     private final int transactionId;
-    @Nullable
-    private final NbtCompound nbt;
+    private final @Nullable NbtCompound nbt;
 
     public NbtQueryResponseS2CPacket(int transactionId, @Nullable NbtCompound nbt) {
         this.transactionId = transactionId;
@@ -45,8 +44,7 @@ public class NbtQueryResponseS2CPacket implements Packet<ClientPlayPacketListene
         return this.transactionId;
     }
 
-    @Nullable
-    public NbtCompound getNbt() {
+    public @Nullable NbtCompound getNbt() {
         return this.nbt;
     }
 

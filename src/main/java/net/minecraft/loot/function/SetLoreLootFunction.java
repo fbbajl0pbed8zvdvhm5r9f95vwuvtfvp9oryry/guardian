@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
 import net.minecraft.item.ItemStack;
@@ -17,6 +16,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.collection.ListOperation;
 import net.minecraft.util.context.ContextParameter;
+import org.jspecify.annotations.Nullable;
 
 public class SetLoreLootFunction extends ConditionalLootFunction {
     public static final MapCodec<SetLoreLootFunction> CODEC = RecordCodecBuilder.mapCodec(
@@ -48,7 +48,7 @@ public class SetLoreLootFunction extends ConditionalLootFunction {
 
     @Override
     public Set<ContextParameter<?>> getAllowedParameters() {
-        return this.entity.<Set<ContextParameter<?>>>map(entity -> Set.of(entity.getParameter())).orElseGet(Set::of);
+        return this.entity.<Set<ContextParameter<?>>>map(entity -> Set.of(entity.contextParam())).orElseGet(Set::of);
     }
 
     @Override

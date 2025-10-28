@@ -2,10 +2,10 @@ package net.minecraft.server.function;
 
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.command.SourcedCommandAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public record ExpandedMacro<T>(Identifier id, List<SourcedCommandAction<T>> entries) implements CommandFunction<T>, Procedure<T> {
     @Override

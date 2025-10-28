@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -24,10 +23,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class TurtleEggBlock extends Block {
     public static final MapCodec<TurtleEggBlock> CODEC = createCodec(TurtleEggBlock::new);
@@ -150,9 +150,8 @@ public class TurtleEggBlock extends Block {
         return !context.shouldCancelInteraction() && context.getStack().isOf(this.asItem()) && state.get(EGGS) < 4 ? true : super.canReplace(state, context);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos());
         return blockState.isOf(this) ? blockState.with(EGGS, Math.min(4, blockState.get(EGGS) + 1)) : super.getPlacementState(ctx);
     }
@@ -171,7 +170,7 @@ public class TurtleEggBlock extends Block {
         if (entity instanceof TurtleEntity || entity instanceof BatEntity) {
             return false;
         } else {
-            return !(entity instanceof LivingEntity) ? false : entity instanceof PlayerEntity || world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
+            return !(entity instanceof LivingEntity) ? false : entity instanceof PlayerEntity || world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING);
         }
     }
 }

@@ -28,11 +28,7 @@ public class HappyGhastBrain {
     private static final double field_59698 = 3.0;
     private static final UniformIntProvider MOVE_TOWARDS_FRIENDLY_ENTITY_RANGE = UniformIntProvider.create(3, 16);
     private static final ImmutableList<SensorType<? extends Sensor<? super HappyGhastEntity>>> SENSORS = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES,
-        SensorType.HURT_BY,
-        SensorType.HAPPY_GHAST_TEMPTATIONS,
-        SensorType.NEAREST_ADULT_ANY_TYPE,
-        SensorType.NEAREST_PLAYERS
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FOOD_TEMPTATIONS, SensorType.NEAREST_ADULT_ANY_TYPE, SensorType.NEAREST_PLAYERS
     );
     private static final ImmutableList<MemoryModuleType<?>> MEMORY_MODULES = ImmutableList.of(
         MemoryModuleType.WALK_TARGET,

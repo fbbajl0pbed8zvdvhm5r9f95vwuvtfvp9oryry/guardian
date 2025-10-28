@@ -1,7 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.ShulkerBoxBlock;
@@ -25,6 +24,7 @@ import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity, ShulkerBoxBlockEntityRenderState> {
@@ -53,7 +53,7 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         ShulkerBoxBlockEntityRenderState shulkerBoxBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(shulkerBoxBlockEntity, shulkerBoxBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         shulkerBoxBlockEntityRenderState.facing = shulkerBoxBlockEntity.getCachedState().get(ShulkerBoxBlock.FACING, Direction.UP);
@@ -95,7 +95,7 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         int overlay,
         Direction facing,
         float openness,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay,
         SpriteIdentifier spriteId,
         int i
     ) {

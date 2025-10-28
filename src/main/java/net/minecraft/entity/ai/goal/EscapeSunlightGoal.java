@@ -1,13 +1,13 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class EscapeSunlightGoal extends Goal {
     protected final PathAwareEntity mob;
@@ -61,8 +61,7 @@ public class EscapeSunlightGoal extends Goal {
         this.mob.getNavigation().startMovingTo(this.targetX, this.targetY, this.targetZ, this.speed);
     }
 
-    @Nullable
-    protected Vec3d locateShadedPos() {
+    protected @Nullable Vec3d locateShadedPos() {
         Random random = this.mob.getRandom();
         BlockPos blockPos = this.mob.getBlockPos();
 

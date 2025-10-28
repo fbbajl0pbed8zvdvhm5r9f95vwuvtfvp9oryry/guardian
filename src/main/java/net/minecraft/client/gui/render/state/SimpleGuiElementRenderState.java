@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.render.state;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.TextureSetup;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SimpleGuiElementRenderState extends GuiElementRenderState {
@@ -16,7 +16,6 @@ public interface SimpleGuiElementRenderState extends GuiElementRenderState {
 
     TextureSetup textureSetup();
 
-    @Nullable
-    ScreenRect scissorArea();
+    @Nullable ScreenRect scissorArea();
 }
 

@@ -4,7 +4,6 @@ import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Oxidizable;
@@ -41,6 +40,7 @@ import net.minecraft.util.math.GlobalPos;
 import net.minecraft.village.VillagerData;
 import org.joml.Quaternionfc;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 public class TrackedDataHandlerRegistry {
     private static final Int2ObjectBiMap<TrackedDataHandler<?>> DATA_HANDLERS = Int2ObjectBiMap.create(16);
@@ -129,8 +129,7 @@ public class TrackedDataHandlerRegistry {
         DATA_HANDLERS.add(handler);
     }
 
-    @Nullable
-    public static TrackedDataHandler<?> get(int id) {
+    public static @Nullable TrackedDataHandler<?> get(int id) {
         return DATA_HANDLERS.get(id);
     }
 

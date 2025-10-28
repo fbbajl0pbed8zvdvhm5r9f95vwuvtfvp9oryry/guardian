@@ -24,7 +24,6 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -43,6 +42,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
+import net.minecraft.client.gui.widget.SquareWidgetEntry;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -68,6 +68,7 @@ import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.level.storage.LevelStorageException;
 import net.minecraft.world.level.storage.LevelSummary;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -92,16 +93,13 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
     static final Text EXPERIMENTAL_TEXT = Text.translatable("selectWorld.experimental");
     private final Screen parent;
     private CompletableFuture<List<LevelSummary>> levelsFuture;
-    @Nullable
-    private List<LevelSummary> levels;
+    private @Nullable List<LevelSummary> levels;
     private final WorldListWidget.LoadingEntry loadingEntry;
     final WorldListWidget.WorldListType worldListType;
     private String search;
     private boolean failedToGetLevels;
-    @Nullable
-    private final Consumer<LevelSummary> selectionCallback;
-    @Nullable
-    final Consumer<WorldListWidget.WorldEntry> confirmationCallback;
+    private final @Nullable Consumer<LevelSummary> selectionCallback;
+    final @Nullable Consumer<WorldListWidget.WorldEntry> confirmationCallback;
 
     WorldListWidget(
         Screen parent,
@@ -137,8 +135,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         super.clearEntries();
     }
 
-    @Nullable
-    private List<LevelSummary> tryGet() {
+    private @Nullable List<LevelSummary> tryGet() {
         try {
             List<LevelSummary> list = this.levelsFuture.getNow(null);
             if (this.worldListType == WorldListWidget.WorldListType.UPLOAD_WORLD) {
@@ -254,7 +251,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         return 270;
     }
 
-    public void setSelected(@Nullable WorldListWidget.Entry entry) {
+    public void setSelected(WorldListWidget.@Nullable Entry entry) {
         super.setSelected(entry);
         if (this.selectionCallback != null) {
             this.selectionCallback.accept(entry instanceof WorldListWidget.WorldEntry worldEntry ? worldEntry.level : null);
@@ -292,12 +289,9 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         private int height;
         private String search = "";
         private WorldListWidget.WorldListType worldListType = WorldListWidget.WorldListType.SINGLEPLAYER;
-        @Nullable
-        private WorldListWidget predecessor = null;
-        @Nullable
-        private Consumer<LevelSummary> selectionCallback = null;
-        @Nullable
-        private Consumer<WorldListWidget.WorldEntry> confirmationCallback = null;
+        private @Nullable WorldListWidget predecessor = null;
+        private @Nullable Consumer<LevelSummary> selectionCallback = null;
+        private @Nullable Consumer<WorldListWidget.WorldEntry> confirmationCallback = null;
 
         public Builder(MinecraftClient client, Screen parent) {
             this.client = client;
@@ -380,8 +374,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         public void close() {
         }
 
-        @Nullable
-        public LevelSummary getLevel() {
+        public @Nullable LevelSummary getLevel() {
             return null;
         }
     }
@@ -413,9 +406,8 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class WorldEntry extends WorldListWidget.Entry {
-        private static final int field_32435 = 32;
-        private static final int field_32436 = 32;
+    public final class WorldEntry extends WorldListWidget.Entry implements SquareWidgetEntry {
+        private static final int field_64210 = 32;
         private final WorldListWidget parent;
         private final MinecraftClient client;
         private final Screen screen;
@@ -424,26 +416,25 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         private final TextWidget displayNameWidget;
         private final TextWidget nameWidget;
         private final TextWidget detailsWidget;
-        @Nullable
-        private Path iconPath;
+        private @Nullable Path iconPath;
 
-        public WorldEntry(WorldListWidget parent, LevelSummary summary) {
+        public WorldEntry(final WorldListWidget parent, final LevelSummary level) {
             this.parent = parent;
             this.client = parent.client;
             this.screen = parent.getParent();
-            this.level = summary;
-            this.icon = WorldIcon.forWorld(this.client.getTextureManager(), summary.getName());
-            this.iconPath = summary.getIconPath();
+            this.level = level;
+            this.icon = WorldIcon.forWorld(this.client.getTextureManager(), level.getName());
+            this.iconPath = level.getIconPath();
             int i = parent.getRowWidth() - this.getTextX() - 2;
-            Text text = Text.literal(summary.getDisplayName());
+            Text text = Text.literal(level.getDisplayName());
             this.displayNameWidget = new TextWidget(text, this.client.textRenderer);
             this.displayNameWidget.setMaxWidth(i);
             if (this.client.textRenderer.getWidth(text) > i) {
                 this.displayNameWidget.setTooltip(Tooltip.of(text));
             }
 
-            String string = summary.getName();
-            long l = summary.getLastPlayed();
+            String string = level.getName();
+            long l = level.getLastPlayed();
             if (l != -1L) {
                 ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(Instant.ofEpochMilli(l), ZoneId.systemDefault());
                 string = string + " (" + WorldListWidget.DATE_FORMAT.format(zonedDateTime) + ")";
@@ -456,7 +447,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 this.nameWidget.setTooltip(Tooltip.of(text2));
             }
 
-            Text text3 = Texts.withStyle(summary.getDetails(), Style.EMPTY.withColor(Colors.GRAY));
+            Text text3 = Texts.withStyle(level.getDetails(), Style.EMPTY.withColor(Colors.GRAY));
             this.detailsWidget = new TextWidget(text3, this.client.textRenderer);
             this.detailsWidget.setMaxWidth(i);
             if (this.client.textRenderer.getWidth(text3) > i) {
@@ -522,7 +513,8 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             if (this.parent.worldListType == WorldListWidget.WorldListType.SINGLEPLAYER && (this.client.options.getTouchscreen().getValue() || hovered)) {
                 context.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
                 int j = mouseX - this.getContentX();
-                boolean bl = j < 32;
+                int k = mouseY - this.getContentY();
+                boolean bl = this.isInside(j, k, 32);
                 Identifier identifier = bl ? WorldListWidget.JOIN_HIGHLIGHTED_TEXTURE : WorldListWidget.JOIN_TEXTURE;
                 Identifier identifier2 = bl ? WorldListWidget.WARNING_HIGHLIGHTED_TEXTURE : WorldListWidget.WARNING_TEXTURE;
                 Identifier identifier3 = bl ? WorldListWidget.ERROR_HIGHLIGHTED_TEXTURE : WorldListWidget.ERROR_TEXTURE;
@@ -572,8 +564,15 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                             );
                         }
                     }
+
+                    if (bl) {
+                        WorldListWidget.this.setCursor(context);
+                    }
                 } else {
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getContentX(), this.getContentY(), 32, 32);
+                    if (bl) {
+                        WorldListWidget.this.setCursor(context);
+                    }
                 }
             }
         }
@@ -584,13 +583,16 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         @Override
         public boolean mouseClicked(Click click, boolean doubled) {
-            if (this.allowConfirmationByKeyboard()
-                && (doubled || click.x() - this.parent.getRowLeft() <= 32.0 && this.parent.worldListType == WorldListWidget.WorldListType.SINGLEPLAYER)) {
-                this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                Consumer<WorldListWidget.WorldEntry> consumer = this.parent.confirmationCallback;
-                if (consumer != null) {
-                    consumer.accept(this);
-                    return true;
+            if (this.allowConfirmationByKeyboard()) {
+                int i = (int)click.x() - this.getContentX();
+                int j = (int)click.y() - this.getContentY();
+                if (doubled || this.isInside(i, j, 32) && this.parent.worldListType == WorldListWidget.WorldListType.SINGLEPLAYER) {
+                    this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    Consumer<WorldListWidget.WorldEntry> consumer = this.parent.confirmationCallback;
+                    if (consumer != null) {
+                        consumer.accept(this);
+                        return true;
+                    }
                 }
             }
 

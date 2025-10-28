@@ -42,7 +42,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
@@ -260,6 +259,7 @@ import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.tick.TickManager;
 import org.apache.commons.io.FileUtils;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import org.slf4j.Logger;
 
@@ -325,7 +325,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     public static final String GL_ERROR_DIALOGUE = "Please make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).";
     private final long UNIVERSE = Double.doubleToLongBits(Math.PI);
     private final Path resourcePackDir;
-    private final CompletableFuture<com.mojang.authlib.yggdrasil.ProfileResult> gameProfileFuture;
+    private final CompletableFuture<@Nullable ProfileResult> gameProfileFuture;
     private final TextureManager textureManager;
     private final ShaderLoader shaderLoader;
     private final DataFixer dataFixer;
@@ -370,8 +370,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final LanguageManager languageManager;
     private final BlockColors blockColors;
     private final Framebuffer framebuffer;
-    @Nullable
-    private final TracyFrameCapturer tracyFrameCapturer;
+    private final @Nullable TracyFrameCapturer tracyFrameCapturer;
     private final SoundManager soundManager;
     private final MusicTracker musicTracker;
     private final FontManager fontManager;
@@ -398,37 +397,29 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final QuickPlayLogger quickPlayLogger;
     private final ApiServices apiServices;
     private final PlayerSkinCache playerSkinCache;
-    @Nullable
-    public ClientPlayerInteractionManager interactionManager;
+    public @Nullable ClientPlayerInteractionManager interactionManager;
     /**
      * Represents the world the client is currently viewing.
      * This field is not null when in game.
      */
-    @Nullable
-    public ClientWorld world;
+    public @Nullable ClientWorld world;
     /**
      * Represents the client's own player.
      * This field is not null when in game.
      */
-    @Nullable
-    public ClientPlayerEntity player;
-    @Nullable
-    private IntegratedServer server;
+    public @Nullable ClientPlayerEntity player;
+    private @Nullable IntegratedServer server;
     /**
      * The client connection to the integrated server.
      * This is only used when connecting to the integrated server.
      * 
      * @see net.minecraft.client.gui.screen.multiplayer.ConnectScreen
      */
-    @Nullable
-    private ClientConnection integratedServerConnection;
+    private @Nullable ClientConnection integratedServerConnection;
     private boolean integratedServerRunning;
-    @Nullable
-    private Entity cameraEntity;
-    @Nullable
-    public Entity targetedEntity;
-    @Nullable
-    public HitResult crosshairTarget;
+    private @Nullable Entity cameraEntity;
+    public @Nullable Entity targetedEntity;
+    public @Nullable HitResult crosshairTarget;
     /**
      * The cooldown for using items when {@linkplain net.minecraft.client.option.GameOptions#useKey the item use button} is held down.
      */
@@ -446,33 +437,27 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
      * 
      * @see MinecraftClient#setScreen(Screen)
      */
-    @Nullable
-    public Screen currentScreen;
-    @Nullable
-    private Overlay overlay;
+    public @Nullable Screen currentScreen;
+    private @Nullable Overlay overlay;
     private boolean disconnecting;
     Thread thread;
     private volatile boolean running;
-    @Nullable
-    private Supplier<CrashReport> crashReportSupplier;
+    private @Nullable Supplier<CrashReport> crashReportSupplier;
     private static int currentFps;
     private long renderTime;
     private final InactivityFpsLimiter inactivityFpsLimiter;
     public boolean wireFrame;
     public boolean chunkCullingEnabled = true;
     private boolean windowFocused;
-    @Nullable
-    private CompletableFuture<Void> resourceReloadFuture;
-    @Nullable
-    private TutorialToast socialInteractionsToast;
+    private @Nullable CompletableFuture<Void> resourceReloadFuture;
+    private @Nullable TutorialToast socialInteractionsToast;
     private int trackingTick;
     private final TickTimeTracker tickTimeTracker;
     private Recorder recorder = DummyRecorder.INSTANCE;
     private final ResourceReloadLogger resourceReloadLogger = new ResourceReloadLogger();
     private long metricsSampleDuration;
     private double gpuUtilizationPercentage;
-    @Nullable
-    private GlTimer.Query currentGlTimerQuery;
+    private GlTimer.@Nullable Query currentGlTimerQuery;
     private final NarratorManager narratorManager;
     private final MessageHandler messageHandler;
     private AbuseReportContext abuseReportContext;
@@ -803,14 +788,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return InputUtil.isKeyPressed(window, InputUtil.GLFW_KEY_LEFT_ALT) || InputUtil.isKeyPressed(window, InputUtil.GLFW_KEY_RIGHT_ALT);
     }
 
-    private void onFinishedLoading(@Nullable MinecraftClient.LoadingContext loadingContext) {
+    private void onFinishedLoading(MinecraftClient.@Nullable LoadingContext loadingContext) {
         if (!this.finishedLoading) {
             this.finishedLoading = true;
             this.collectLoadTimes(loadingContext);
         }
     }
 
-    private void collectLoadTimes(@Nullable MinecraftClient.LoadingContext loadingContext) {
+    private void collectLoadTimes(MinecraftClient.@Nullable LoadingContext loadingContext) {
         Runnable runnable = this.onInitFinished(loadingContext);
         GameLoadTimeEvent.INSTANCE.stopTimer(TelemetryEventProperty.LOAD_TIME_LOADING_OVERLAY_MS);
         GameLoadTimeEvent.INSTANCE.stopTimer(TelemetryEventProperty.LOAD_TIME_TOTAL_TIME_MS);
@@ -824,7 +809,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.finishedLoading;
     }
 
-    private Runnable onInitFinished(@Nullable MinecraftClient.LoadingContext loadingContext) {
+    private Runnable onInitFinished(MinecraftClient.@Nullable LoadingContext loadingContext) {
         List<Function<Runnable, Screen>> list = new ArrayList<>();
         boolean bl = this.createInitScreens(list);
         Runnable runnable = () -> {
@@ -927,7 +912,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return ModStatus.check("vanilla", ClientBrandRetriever::getClientModName, "Client", MinecraftClient.class);
     }
 
-    private void handleResourceReloadException(Throwable throwable, @Nullable MinecraftClient.LoadingContext loadingContext) {
+    private void handleResourceReloadException(Throwable throwable, MinecraftClient.@Nullable LoadingContext loadingContext) {
         if (this.resourcePackManager.getEnabledIds().size() > 1) {
             this.onResourceReloadFailure(throwable, null, loadingContext);
         } else {
@@ -935,7 +920,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    public void onResourceReloadFailure(Throwable exception, @Nullable Text resourceName, @Nullable MinecraftClient.LoadingContext loadingContext) {
+    public void onResourceReloadFailure(Throwable exception, @Nullable Text resourceName, MinecraftClient.@Nullable LoadingContext loadingContext) {
         LOGGER.info("Caught error loading resourcepacks, removing all selected resourcepacks", exception);
         this.resourceReloadLogger.recover(exception);
         this.serverResourcePackLoader.onReloadFailure();
@@ -1098,7 +1083,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.reloadResources(false, null);
     }
 
-    private CompletableFuture<Void> reloadResources(boolean force, @Nullable MinecraftClient.LoadingContext loadingContext) {
+    private CompletableFuture<Void> reloadResources(boolean force, MinecraftClient.@Nullable LoadingContext loadingContext) {
         if (this.resourceReloadFuture != null) {
             return this.resourceReloadFuture;
         }
@@ -1364,6 +1349,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             profiler.swap("tick");
             if (i > 0) {
                 this.gizmoCollector.extractGizmos();
+                if (this.shouldTick()) {
+                    profiler.push("textures");
+                    this.textureManager.method_76322();
+                    profiler.pop();
+                }
             }
 
             for (int j = 0; j < Math.min(10, i); j++) {
@@ -1871,11 +1861,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.interactionManager.tick();
         }
 
-        profiler.swap("textures");
-        if (this.shouldTick()) {
-            this.textureManager.tick();
-        }
-
+        profiler.swap("screen");
         if (this.currentScreen != null || this.player == null) {
             if (this.currentScreen instanceof SleepingChatScreen sleepingChatScreen && !this.player.isSleeping()) {
                 sleepingChatScreen.closeChatIfEmpty();
@@ -2357,8 +2343,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.getUserProperties().flag(UserFlag.REALMS_ALLOWED) && this.getMultiplayerBanDetails() == null;
     }
 
-    @Nullable
-    public BanDetails getMultiplayerBanDetails() {
+    public @Nullable BanDetails getMultiplayerBanDetails() {
         return this.getUserProperties().bannedScopes().get("MULTIPLAYER");
     }
 
@@ -2399,8 +2384,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.player != null && this.interactionManager != null;
     }
 
-    @Nullable
-    public ClientPlayNetworkHandler getNetworkHandler() {
+    public @Nullable ClientPlayNetworkHandler getNetworkHandler() {
         return this.player == null ? null : this.player.networkHandler;
     }
 
@@ -2543,8 +2527,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    @Nullable
-    public ServerInfo getCurrentServerEntry() {
+    public @Nullable ServerInfo getCurrentServerEntry() {
         return Nullables.map(this.getNetworkHandler(), ClientPlayNetworkHandler::getServerInfo);
     }
 
@@ -2561,8 +2544,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
      * 
      * <p>The integrated server is only present when a local single player world is open.
      */
-    @Nullable
-    public IntegratedServer getServer() {
+    public @Nullable IntegratedServer getServer() {
         return this.server;
     }
 
@@ -2632,8 +2614,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.soundManager;
     }
 
-    @Nullable
-    public MusicSound getMusicInstance() {
+    public @Nullable MusicSound getMusicInstance() {
         MusicSound musicSound = Nullables.map(this.currentScreen, Screen::getMusic);
         if (musicSound != null) {
             return musicSound;
@@ -2672,8 +2653,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.skinProvider;
     }
 
-    @Nullable
-    public Entity getCameraEntity() {
+    public @Nullable Entity getCameraEntity() {
         return this.cameraEntity;
     }
 
@@ -2833,6 +2813,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
                 this.player.lastYaw = this.player.getYaw();
                 this.player.lastPitch = this.player.getPitch();
+                this.gameRenderer.method_76295(RenderTickCounter.ONE);
                 this.gameRenderer.renderWorld(RenderTickCounter.ONE);
 
                 try {
@@ -2867,8 +2848,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.splashTextLoader;
     }
 
-    @Nullable
-    public Overlay getOverlay() {
+    public @Nullable Overlay getOverlay() {
         return this.overlay;
     }
 
@@ -2968,8 +2948,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return (this.currentScreen == null || this.currentScreen.canInterruptOtherScreen()) && !this.disconnecting;
     }
 
-    @Nullable
-    public static String getLauncherBrand() {
+    public static @Nullable String getLauncherBrand() {
         return System.getProperty("minecraft.launcher.brand");
     }
 

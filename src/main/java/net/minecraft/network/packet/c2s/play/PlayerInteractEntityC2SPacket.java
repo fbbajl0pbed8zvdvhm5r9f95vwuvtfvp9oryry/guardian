@@ -1,7 +1,6 @@
 package net.minecraft.network.packet.c2s.play;
 
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -12,6 +11,7 @@ import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class PlayerInteractEntityC2SPacket implements Packet<ServerPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, PlayerInteractEntityC2SPacket> CODEC = Packet.createCodec(
@@ -77,8 +77,7 @@ public class PlayerInteractEntityC2SPacket implements Packet<ServerPlayPacketLis
         serverPlayPacketListener.onPlayerInteractEntity(this);
     }
 
-    @Nullable
-    public Entity getEntity(ServerWorld world) {
+    public @Nullable Entity getEntity(ServerWorld world) {
         return world.getEntityOrDragonPart(this.entityId);
     }
 

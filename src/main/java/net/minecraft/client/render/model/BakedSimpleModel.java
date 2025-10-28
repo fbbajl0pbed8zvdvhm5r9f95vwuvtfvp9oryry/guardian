@@ -1,12 +1,12 @@
 package net.minecraft.client.render.model;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.render.model.json.Transformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.item.ItemDisplayContext;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface BakedSimpleModel extends SimpleModel {
@@ -15,8 +15,7 @@ public interface BakedSimpleModel extends SimpleModel {
 
     UnbakedModel getModel();
 
-    @Nullable
-    BakedSimpleModel getParent();
+    @Nullable BakedSimpleModel getParent();
 
     static ModelTextures getTextures(BakedSimpleModel model) {
         BakedSimpleModel bakedSimpleModel = model;

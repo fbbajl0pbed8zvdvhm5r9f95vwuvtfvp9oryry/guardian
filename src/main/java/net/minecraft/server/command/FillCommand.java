@@ -10,7 +10,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -25,7 +24,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class FillCommand {
     private static final Dynamic2CommandExceptionType TOO_BIG_EXCEPTION = new Dynamic2CommandExceptionType(
@@ -180,7 +180,7 @@ public class FillCommand {
         boolean strict
     ) throws CommandSyntaxException {
         int i = range.getBlockCountX() * range.getBlockCountY() * range.getBlockCountZ();
-        int j = source.getWorld().getGameRules().getInt(GameRules.COMMAND_MODIFICATION_BLOCK_LIMIT);
+        int j = source.getWorld().getGameRules().getValue(GameRules.MAX_BLOCK_MODIFICATIONS);
         if (i > j) {
             throw TOO_BIG_EXCEPTION.create(j, i);
         }
@@ -244,8 +244,7 @@ public class FillCommand {
     public interface Filter {
         FillCommand.Filter IDENTITY = (box, pos, block, world) -> block;
 
-        @Nullable
-        BlockStateArgument filter(BlockBox box, BlockPos pos, BlockStateArgument block, ServerWorld world);
+        @Nullable BlockStateArgument filter(BlockBox box, BlockPos pos, BlockStateArgument block, ServerWorld world);
     }
 
     enum Mode {
@@ -285,8 +284,7 @@ public class FillCommand {
 
     @FunctionalInterface
     interface OptionalArgumentResolver<T, R> {
-        @Nullable
-        R apply(T object) throws CommandSyntaxException;
+        @Nullable R apply(T object) throws CommandSyntaxException;
     }
 
     @FunctionalInterface

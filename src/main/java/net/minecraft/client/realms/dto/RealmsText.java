@@ -4,22 +4,21 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.util.JsonUtils;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsText {
     private static final String TRANSLATION_KEY_KEY = "translationKey";
     private static final String ARGS_KEY = "args";
     private final String translationKey;
-    @Nullable
-    private final String[] args;
+    private final String @Nullable [] args;
 
-    private RealmsText(String translationKey, @Nullable String[] args) {
+    private RealmsText(String translationKey, String @Nullable [] args) {
         this.translationKey = translationKey;
         this.args = args;
     }
@@ -28,8 +27,7 @@ public class RealmsText {
         return Objects.requireNonNullElse(this.toText(), fallback);
     }
 
-    @Nullable
-    public Text toText() {
+    public @Nullable Text toText() {
         if (!I18n.hasTranslation(this.translationKey)) {
             return null;
         } else {

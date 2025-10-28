@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -25,14 +24,14 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.debug.DebugDataStore;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.debug.gizmo.TextGizmo;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
     final MinecraftClient client;
     private double lastUpdateTime = Double.MIN_VALUE;
     private final int LOADING_DATA_CHUNK_RANGE = 12;
-    @Nullable
-    private ChunkLoadingDebugRenderer.ChunkLoadingStatus loadingData;
+    private ChunkLoadingDebugRenderer.@Nullable ChunkLoadingStatus loadingData;
 
     public ChunkLoadingDebugRenderer(MinecraftClient client) {
         this.client = client;

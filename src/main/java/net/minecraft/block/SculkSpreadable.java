@@ -1,13 +1,13 @@
 package net.minecraft.block;
 
 import java.util.Collection;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.SculkSpreadManager;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 
 public interface SculkSpreadable {
     SculkSpreadable VEIN_ONLY_SPREADER = new SculkSpreadable() {

@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FluidBlock;
@@ -35,6 +34,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class SpawnEggItem extends Item {
     private static final Map<EntityType<?>, SpawnEggItem> SPAWN_EGGS = Maps.newIdentityHashMap();
@@ -142,8 +142,7 @@ public class SpawnEggItem extends Item {
         return Objects.equals(this.getEntityType(stack), entityType);
     }
 
-    @Nullable
-    public static SpawnEggItem forEntity(@Nullable EntityType<?> type) {
+    public static @Nullable SpawnEggItem forEntity(@Nullable EntityType<?> type) {
         return SPAWN_EGGS.get(type);
     }
 
@@ -151,8 +150,7 @@ public class SpawnEggItem extends Item {
         return Iterables.unmodifiableIterable(SPAWN_EGGS.values());
     }
 
-    @Nullable
-    public EntityType<?> getEntityType(ItemStack stack) {
+    public @Nullable EntityType<?> getEntityType(ItemStack stack) {
         TypedEntityData<EntityType<?>> typedEntityData = stack.get(DataComponentTypes.ENTITY_DATA);
         return typedEntityData != null ? typedEntityData.getType() : null;
     }

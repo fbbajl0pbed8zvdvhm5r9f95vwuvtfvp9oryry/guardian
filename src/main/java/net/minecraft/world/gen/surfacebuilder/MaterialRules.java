@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -35,6 +34,7 @@ import net.minecraft.world.gen.HeightContext;
 import net.minecraft.world.gen.YOffset;
 import net.minecraft.world.gen.chunk.ChunkNoiseSampler;
 import net.minecraft.world.gen.noise.NoiseConfig;
+import org.jspecify.annotations.Nullable;
 
 public class MaterialRules {
     public static final MaterialRules.MaterialCondition STONE_DEPTH_FLOOR = stoneDepth(0, false, VerticalSurfaceType.FLOOR);
@@ -248,8 +248,7 @@ public class MaterialRules {
      * Returns a {@link BlockState} to generate at a given position, or {@code null}.
      */
     protected interface BlockStateRule {
-        @Nullable
-        BlockState tryApply(int x, int y, int z);
+        @Nullable BlockState tryApply(int x, int y, int z);
     }
 
     interface BooleanSupplier {
@@ -282,9 +281,8 @@ public class MaterialRules {
      * {@code null} otherwise.
      */
     record ConditionalBlockStateRule(MaterialRules.BooleanSupplier condition, MaterialRules.BlockStateRule followup) implements MaterialRules.BlockStateRule {
-        @Nullable
         @Override
-        public BlockState tryApply(int x, int y, int z) {
+        public @Nullable BlockState tryApply(int x, int y, int z) {
             return !this.condition.get() ? null : this.followup.tryApply(x, y, z);
         }
     }
@@ -336,8 +334,7 @@ public class MaterialRules {
     abstract static class LazyAbstractPredicate implements MaterialRules.BooleanSupplier {
         protected final MaterialRules.MaterialRuleContext context;
         private long uniqueValue;
-        @Nullable
-        Boolean result;
+        @Nullable Boolean result;
 
         protected LazyAbstractPredicate(MaterialRules.MaterialRuleContext context) {
             this.context = context;
@@ -643,9 +640,8 @@ public class MaterialRules {
      * isn't {@code null}. Returns {@code null} if none of the passed rules match.
      */
     record SequenceBlockStateRule(List<MaterialRules.BlockStateRule> rules) implements MaterialRules.BlockStateRule {
-        @Nullable
         @Override
-        public BlockState tryApply(int x, int y, int z) {
+        public @Nullable BlockState tryApply(int x, int y, int z) {
             for (MaterialRules.BlockStateRule blockStateRule : this.rules) {
                 BlockState blockState = blockStateRule.tryApply(x, y, z);
                 if (blockState != null) {

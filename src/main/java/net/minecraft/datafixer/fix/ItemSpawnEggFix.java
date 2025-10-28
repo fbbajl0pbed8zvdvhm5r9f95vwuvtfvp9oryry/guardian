@@ -15,9 +15,10 @@ import java.util.Optional;
 import net.minecraft.datafixer.FixUtil;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.datafixer.schema.IdentifierNormalizingSchema;
+import org.jspecify.annotations.Nullable;
 
 public class ItemSpawnEggFix extends DataFix {
-    private static final String[] DAMAGE_TO_ENTITY_IDS = DataFixUtils.make(new String[256], ids -> {
+    private static final @Nullable String[] DAMAGE_TO_ENTITY_IDS = DataFixUtils.make(new String[256], ids -> {
         ids[1] = "Item";
         ids[2] = "XPOrb";
         ids[7] = "ThrownEgg";

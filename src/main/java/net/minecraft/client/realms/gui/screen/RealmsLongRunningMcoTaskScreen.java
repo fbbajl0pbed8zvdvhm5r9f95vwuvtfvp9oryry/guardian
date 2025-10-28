@@ -3,7 +3,6 @@ package net.minecraft.client.realms.gui.screen;
 import com.mojang.logging.LogUtils;
 import java.time.Duration;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -20,6 +19,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -30,8 +30,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     private final Screen parent;
     protected final DirectionalLayoutWidget layout = DirectionalLayoutWidget.vertical();
     private volatile Text title;
-    @Nullable
-    private LoadingWidget loading;
+    private @Nullable LoadingWidget loading;
 
     public RealmsLongRunningMcoTaskScreen(Screen parent, LongRunningTask... tasks) {
         super(NarratorManager.EMPTY);

@@ -3,7 +3,6 @@ package net.minecraft.client.realms.gui.screen;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -23,6 +22,7 @@ import net.minecraft.client.realms.gui.screen.tab.RealmsSettingsTab;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsRegionPreferenceScreen extends Screen {
@@ -32,11 +32,9 @@ public class RealmsRegionPreferenceScreen extends Screen {
     private final Screen parent;
     private final BiConsumer<RegionSelectionMethod, RealmsRegion> onRegionChanged;
     final Map<RealmsRegion, ServiceQuality> availableRegions;
-    @Nullable
-    private RealmsRegionPreferenceScreen.RegionListWidget regionList;
+    private RealmsRegionPreferenceScreen.@Nullable RegionListWidget regionList;
     RealmsSettingsTab.Region currentRegion;
-    @Nullable
-    private ButtonWidget doneButton;
+    private @Nullable ButtonWidget doneButton;
 
     public RealmsRegionPreferenceScreen(
         Screen parent,
@@ -99,7 +97,7 @@ public class RealmsRegionPreferenceScreen extends Screen {
                 .forEach(entry -> this.addEntry(entry));
         }
 
-        public void setSelected(@Nullable RealmsRegionPreferenceScreen.RegionListWidget.RegionEntry regionEntry) {
+        public void setSelected(RealmsRegionPreferenceScreen.RegionListWidget.@Nullable RegionEntry regionEntry) {
             super.setSelected(regionEntry);
             if (regionEntry != null) {
                 RealmsRegionPreferenceScreen.this.currentRegion = regionEntry.region;
@@ -113,7 +111,7 @@ public class RealmsRegionPreferenceScreen extends Screen {
             final RealmsSettingsTab.Region region;
             private final Text name;
 
-            public RegionEntry(final RegionSelectionMethod selectionMethod, @Nullable final RealmsRegion region) {
+            public RegionEntry(final RegionSelectionMethod selectionMethod, final @Nullable RealmsRegion region) {
                 this(new RealmsSettingsTab.Region(selectionMethod, region));
             }
 

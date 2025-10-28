@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criterion;
 import net.minecraft.advancement.criterion.CriterionConditions;
 import net.minecraft.advancement.criterion.CriterionProgress;
@@ -36,7 +35,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.path.PathUtil;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PlayerAdvancementTracker {
@@ -50,8 +50,7 @@ public class PlayerAdvancementTracker {
     private final Set<AdvancementEntry> progressUpdates = new HashSet<>();
     private final Set<PlacedAdvancement> updatedRoots = new HashSet<>();
     private ServerPlayerEntity owner;
-    @Nullable
-    private AdvancementEntry currentDisplayTab;
+    private @Nullable AdvancementEntry currentDisplayTab;
     private boolean dirty = true;
     private final Codec<PlayerAdvancementTracker.ProgressMap> progressMapCodec;
 
@@ -172,7 +171,7 @@ public class PlayerAdvancementTracker {
             if (!bl2 && advancementProgress.isDone()) {
                 advancement.value().rewards().apply(this.owner);
                 advancement.value().display().ifPresent(display -> {
-                    if (display.shouldAnnounceToChat() && this.owner.getEntityWorld().getGameRules().getBoolean(GameRules.ANNOUNCE_ADVANCEMENTS)) {
+                    if (display.shouldAnnounceToChat() && this.owner.getEntityWorld().getGameRules().getValue(GameRules.ANNOUNCE_ADVANCEMENTS)) {
                         this.playerManager.broadcast(display.getFrame().getChatAnnouncementText(advancement, this.owner), false);
                     }
                 });

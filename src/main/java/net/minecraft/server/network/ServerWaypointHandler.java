@@ -10,7 +10,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.waypoint.ServerWaypoint;
 import net.minecraft.world.waypoint.WaypointHandler;
 
@@ -98,7 +98,7 @@ public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
     }
 
     private static boolean isLocatorBarEnabled(ServerPlayerEntity player) {
-        return player.getEntityWorld().getGameRules().getBoolean(GameRules.LOCATOR_BAR);
+        return player.getEntityWorld().getGameRules().getValue(GameRules.LOCATOR_BAR);
     }
 
     private void refreshTracking(ServerPlayerEntity player, ServerWaypoint waypoint) {

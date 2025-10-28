@@ -2,7 +2,6 @@ package net.minecraft.block.entity;
 
 import java.util.List;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShulkerBoxBlock;
@@ -31,6 +30,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implements SidedInventory {
     public static final int field_31354 = 9;
@@ -47,8 +47,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     private ShulkerBoxBlockEntity.AnimationStage animationStage = ShulkerBoxBlockEntity.AnimationStage.CLOSED;
     private float animationProgress;
     private float lastAnimationProgress;
-    @Nullable
-    private final DyeColor cachedColor;
+    private final @Nullable DyeColor cachedColor;
 
     public ShulkerBoxBlockEntity(@Nullable DyeColor color, BlockPos pos, BlockState state) {
         super(BlockEntityType.SHULKER_BOX, pos, state);
@@ -249,8 +248,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
         return MathHelper.lerp(tickProgress, this.lastAnimationProgress, this.animationProgress);
     }
 
-    @Nullable
-    public DyeColor getColor() {
+    public @Nullable DyeColor getColor() {
         return this.cachedColor;
     }
 

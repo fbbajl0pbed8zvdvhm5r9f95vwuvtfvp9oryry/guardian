@@ -5,7 +5,6 @@ import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ScreenRect;
@@ -24,6 +23,7 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Manages the rendering of text.
@@ -292,10 +292,8 @@ public class TextRenderer {
         private float maxBackgroundX = -Float.MAX_VALUE;
         private float maxBackgroundY = -Float.MAX_VALUE;
         final List<TextDrawable.DrawnGlyphRect> drawnGlyphs = new ArrayList<>();
-        @Nullable
-        private List<TextDrawable> rectangles;
-        @Nullable
-        private List<EmptyGlyphRect> emptyGlyphRects;
+        private @Nullable List<TextDrawable> rectangles;
+        private @Nullable List<EmptyGlyphRect> emptyGlyphRects;
 
         public Drawer(final float x, final float y, final int color, final boolean shadow, final boolean trackEmpty) {
             this(x, y, color, 0, shadow, trackEmpty);
@@ -434,9 +432,8 @@ public class TextRenderer {
             }
         }
 
-        @Nullable
         @Override
-        public ScreenRect getScreenRect() {
+        public @Nullable ScreenRect getScreenRect() {
             if (!(this.minX >= this.maxX) && !(this.minY >= this.maxY)) {
                 int i = MathHelper.floor(this.minX);
                 int j = MathHelper.floor(this.minY);
@@ -453,8 +450,7 @@ public class TextRenderer {
     public interface GlyphDrawable {
         void draw(TextRenderer.GlyphDrawer glyphDrawer);
 
-        @Nullable
-        ScreenRect getScreenRect();
+        @Nullable ScreenRect getScreenRect();
     }
 
     @Environment(EnvType.CLIENT)

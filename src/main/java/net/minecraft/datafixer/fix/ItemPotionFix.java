@@ -14,10 +14,11 @@ import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.datafixer.schema.IdentifierNormalizingSchema;
+import org.jspecify.annotations.Nullable;
 
 public class ItemPotionFix extends DataFix {
     private static final int SPLASH_POTION_FLAG = 16384;
-    private static final String[] ID_TO_POTIONS = DataFixUtils.make(new String[128], potions -> {
+    private static final @Nullable String[] ID_TO_POTIONS = DataFixUtils.make(new String[128], potions -> {
         potions[0] = "minecraft:water";
         potions[1] = "minecraft:regeneration";
         potions[2] = "minecraft:swiftness";

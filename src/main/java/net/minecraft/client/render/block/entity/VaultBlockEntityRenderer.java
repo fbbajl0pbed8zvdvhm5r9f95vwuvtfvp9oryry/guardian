@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.VaultBlockEntity;
@@ -19,6 +18,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockEntity, VaultBlockEntityRenderState> {
@@ -38,7 +38,7 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
         VaultBlockEntityRenderState vaultBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(vaultBlockEntity, vaultBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         ItemStack itemStack = vaultBlockEntity.getSharedData().getDisplayItem();

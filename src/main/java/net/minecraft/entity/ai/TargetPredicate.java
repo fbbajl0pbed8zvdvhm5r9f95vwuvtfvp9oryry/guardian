@@ -1,10 +1,10 @@
 package net.minecraft.entity.ai;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.Difficulty;
+import org.jspecify.annotations.Nullable;
 
 public class TargetPredicate {
     public static final TargetPredicate DEFAULT = createAttackable();
@@ -13,8 +13,7 @@ public class TargetPredicate {
     private double baseMaxDistance = -1.0;
     private boolean respectsVisibility = true;
     private boolean useDistanceScalingFactor = true;
-    @Nullable
-    private TargetPredicate.EntityPredicate predicate;
+    private TargetPredicate.@Nullable EntityPredicate predicate;
 
     private TargetPredicate(boolean attackable) {
         this.attackable = attackable;
@@ -52,7 +51,7 @@ public class TargetPredicate {
         return this;
     }
 
-    public TargetPredicate setPredicate(@Nullable TargetPredicate.EntityPredicate predicate) {
+    public TargetPredicate setPredicate(TargetPredicate.@Nullable EntityPredicate predicate) {
         this.predicate = predicate;
         return this;
     }

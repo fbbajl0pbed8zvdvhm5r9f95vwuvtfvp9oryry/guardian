@@ -62,15 +62,15 @@ public class FeatureDebugLogger {
                     boolean bl = world.getServer().isRunning();
                     Registry<PlacedFeature> registry = world.getRegistryManager().getOrThrow(RegistryKeys.PLACED_FEATURE);
                     String string2 = (bl ? "running" : "dead") + " " + string;
-                    Integer integer = features.chunksWithFeatures().getValue();
-                    LOGGER.debug("{} total_chunks: {}", string2, integer);
+                    int i = features.chunksWithFeatures().intValue();
+                    LOGGER.debug("{} total_chunks: {}", string2, i);
                     features.featureData()
                         .forEach(
                             (featureData, count) -> LOGGER.debug(
                                 "{} {} {} {} {} {}",
                                 string2,
                                 String.format(Locale.ROOT, "%10d", count),
-                                String.format(Locale.ROOT, "%10f", (double)count / integer.intValue()),
+                                String.format(Locale.ROOT, "%10f", (double)count / i),
                                 featureData.topFeature().flatMap(registry::getKey).map(RegistryKey::getValue),
                                 featureData.feature().feature(),
                                 featureData.feature()

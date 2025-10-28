@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ParsingRules<S> {
     private final Map<Symbol<?>, ParsingRules.RuleEntryImpl<S, ?>> rules = new IdentityHashMap<>();
@@ -30,7 +30,7 @@ public class ParsingRules<S> {
     }
 
     public void ensureBound() {
-        List<? extends Symbol<?>> list = this.rules.entrySet().stream().filter(entry -> entry.getValue() == null).map(Entry::getKey).toList();
+        List<? extends Symbol<?>> list = this.rules.entrySet().stream().filter(entry -> entry.getValue().rule == null).map(Entry::getKey).toList();
         if (!list.isEmpty()) {
             throw new IllegalStateException("Unbound names: " + list);
         }
@@ -58,8 +58,7 @@ public class ParsingRules<S> {
 
     static class RuleEntryImpl<S, T> implements ParsingRuleEntry<S, T>, Supplier<String> {
         private final Symbol<T> symbol;
-        @Nullable
-        ParsingRule<S, T> rule;
+        @Nullable ParsingRule<S, T> rule;
 
         private RuleEntryImpl(Symbol<T> symbol) {
             this.symbol = symbol;

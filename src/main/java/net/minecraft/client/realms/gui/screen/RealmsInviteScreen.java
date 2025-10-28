@@ -1,7 +1,6 @@
 package net.minecraft.client.realms.gui.screen;
 
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -17,6 +16,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsInviteScreen extends RealmsScreen {
@@ -26,14 +26,11 @@ public class RealmsInviteScreen extends RealmsScreen {
     private static final Text PLAYER_ERROR_TEXT = Text.translatable("mco.configure.world.players.error").withColor(Colors.RED);
     private static final Text field_61501 = Text.translatable("mco.configure.world.players.invite.duplicate").withColor(Colors.RED);
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
-    @Nullable
-    private TextFieldWidget nameWidget;
-    @Nullable
-    private ButtonWidget inviteButton;
+    private @Nullable TextFieldWidget nameWidget;
+    private @Nullable ButtonWidget inviteButton;
     private final RealmsServer serverData;
     private final RealmsConfigureWorldScreen configureScreen;
-    @Nullable
-    private Text errorMessage;
+    private @Nullable Text errorMessage;
 
     public RealmsInviteScreen(RealmsConfigureWorldScreen configureScreen, RealmsServer serverData) {
         super(INVITE_TEXT);

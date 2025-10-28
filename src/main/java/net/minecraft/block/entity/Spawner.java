@@ -1,13 +1,13 @@
 package net.minecraft.block.entity;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.TypedEntityData;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public interface Spawner {
     void setEntityType(EntityType<?> type, Random random);
@@ -23,8 +23,7 @@ public interface Spawner {
         }
     }
 
-    @Nullable
-    static Text getSpawnedEntityText(@Nullable TypedEntityData<BlockEntityType<?>> nbtComponent, String spawnDataKey) {
+    static @Nullable Text getSpawnedEntityText(@Nullable TypedEntityData<BlockEntityType<?>> nbtComponent, String spawnDataKey) {
         return nbtComponent == null
             ? null
             : nbtComponent.getNbtWithoutId()

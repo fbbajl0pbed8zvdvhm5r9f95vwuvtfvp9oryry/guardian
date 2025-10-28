@@ -4,17 +4,15 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.command.MacroInvocation;
 import net.minecraft.command.SourcedCommandAction;
 import net.minecraft.server.command.AbstractServerCommandSource;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 class FunctionBuilder<T extends AbstractServerCommandSource<T>> {
-    @Nullable
-    private List<SourcedCommandAction<T>> actions = new ArrayList<>();
-    @Nullable
-    private List<Macro.Line<T>> macroLines;
+    private @Nullable List<SourcedCommandAction<T>> actions = new ArrayList<>();
+    private @Nullable List<Macro.Line<T>> macroLines;
     private final List<String> usedVariables = new ArrayList<>();
 
     public void addAction(SourcedCommandAction<T> action) {

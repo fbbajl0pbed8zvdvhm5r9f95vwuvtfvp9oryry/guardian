@@ -2,27 +2,25 @@ package net.minecraft.world;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkSection;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkSectionCache implements AutoCloseable {
     private final WorldAccess world;
     private final Long2ObjectMap<ChunkSection> cache = new Long2ObjectOpenHashMap<>();
-    @Nullable
-    private ChunkSection cachedSection;
+    private @Nullable ChunkSection cachedSection;
     private long sectionPos;
 
     public ChunkSectionCache(WorldAccess world) {
         this.world = world;
     }
 
-    @Nullable
-    public ChunkSection getSection(BlockPos pos) {
+    public @Nullable ChunkSection getSection(BlockPos pos) {
         int i = this.world.getSectionIndex(pos.getY());
         if (i >= 0 && i < this.world.countVerticalSections()) {
             long l = ChunkSectionPos.toLong(pos);

@@ -58,6 +58,7 @@ import net.minecraft.loot.function.LootFunctionType;
 import net.minecraft.loot.provider.nbt.LootNbtProviderType;
 import net.minecraft.loot.provider.number.LootNumberProviderType;
 import net.minecraft.loot.provider.score.LootScoreProviderType;
+import net.minecraft.loot.slot.SlotSource;
 import net.minecraft.network.message.MessageType;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.potion.Potion;
@@ -131,6 +132,7 @@ import net.minecraft.world.gen.surfacebuilder.MaterialRules;
 import net.minecraft.world.gen.treedecorator.TreeDecoratorType;
 import net.minecraft.world.gen.trunk.TrunkPlacerType;
 import net.minecraft.world.poi.PointOfInterestType;
+import net.minecraft.world.rule.GameRule;
 
 public class RegistryKeys {
     public static final Identifier ROOT = Identifier.ofVanilla("root");
@@ -151,6 +153,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<Identifier>> CUSTOM_STAT = of("custom_stat");
     public static final RegistryKey<Registry<ComponentPredicate.Type<?>>> DATA_COMPONENT_PREDICATE_TYPE = of("data_component_predicate_type");
     public static final RegistryKey<Registry<ComponentType<?>>> DATA_COMPONENT_TYPE = of("data_component_type");
+    public static final RegistryKey<Registry<GameRule<?>>> GAME_RULE = of("game_rule");
     public static final RegistryKey<Registry<DebugSubscriptionType<?>>> DEBUG_SUBSCRIPTION = of("debug_subscription");
     public static final RegistryKey<Registry<DecoratedPotPattern>> DECORATED_POT_PATTERN = of("decorated_pot_pattern");
     public static final RegistryKey<Registry<MapCodec<? extends DensityFunction>>> DENSITY_FUNCTION_TYPE = of("worldgen/density_function_type");
@@ -180,6 +183,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<MapCodec<? extends InputControl>>> INPUT_CONTROL_TYPE = of("input_control_type");
     public static final RegistryKey<Registry<IntProviderType<?>>> INT_PROVIDER_TYPE = of("int_provider_type");
     public static final RegistryKey<Registry<Item>> ITEM = of("item");
+    public static final RegistryKey<Registry<MapCodec<? extends SlotSource>>> SLOT_SOURCE_TYPE = of("slot_source_type");
     public static final RegistryKey<Registry<LootConditionType>> LOOT_CONDITION_TYPE = of("loot_condition_type");
     public static final RegistryKey<Registry<LootFunctionType<?>>> LOOT_FUNCTION_TYPE = of("loot_function_type");
     public static final RegistryKey<Registry<LootNbtProviderType>> LOOT_NBT_PROVIDER_TYPE = of("loot_nbt_provider_type");

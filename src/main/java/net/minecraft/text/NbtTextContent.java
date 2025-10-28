@@ -10,7 +10,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.command.argument.NbtPathArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtElement;
@@ -18,6 +17,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.command.ServerCommandSource;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class NbtTextContent implements TextContent {
@@ -35,14 +35,13 @@ public class NbtTextContent implements TextContent {
     private final Optional<Text> separator;
     private final String rawPath;
     private final NbtDataSource dataSource;
-    @Nullable
-    protected final NbtPathArgumentType.NbtPath path;
+    protected final NbtPathArgumentType.@Nullable NbtPath path;
 
     public NbtTextContent(String rawPath, boolean interpret, Optional<Text> separator, NbtDataSource dataSource) {
         this(rawPath, parsePath(rawPath), interpret, separator, dataSource);
     }
 
-    private NbtTextContent(String rawPath, @Nullable NbtPathArgumentType.NbtPath path, boolean interpret, Optional<Text> separator, NbtDataSource dataSource) {
+    private NbtTextContent(String rawPath, NbtPathArgumentType.@Nullable NbtPath path, boolean interpret, Optional<Text> separator, NbtDataSource dataSource) {
         this.rawPath = rawPath;
         this.path = path;
         this.interpret = interpret;
@@ -50,8 +49,7 @@ public class NbtTextContent implements TextContent {
         this.dataSource = dataSource;
     }
 
-    @Nullable
-    private static NbtPathArgumentType.NbtPath parsePath(String rawPath) {
+    private static NbtPathArgumentType.@Nullable NbtPath parsePath(String rawPath) {
         try {
             return new NbtPathArgumentType().parse(new StringReader(rawPath));
         } catch (CommandSyntaxException commandSyntaxException) {

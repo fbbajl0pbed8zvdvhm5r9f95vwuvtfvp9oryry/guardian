@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
@@ -18,9 +17,10 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class VineBlock extends Block {
     public static final MapCodec<VineBlock> CODEC = createCodec(VineBlock::new);
@@ -164,7 +164,7 @@ public class VineBlock extends Block {
 
     @Override
     protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (world.getGameRules().getBoolean(GameRules.DO_VINES_SPREAD)) {
+        if (world.getGameRules().getValue(GameRules.SPREAD_VINES)) {
             if (random.nextInt(4) == 0) {
                 Direction direction = Direction.random(random);
                 BlockPos blockPos = pos.up();
@@ -278,9 +278,8 @@ public class VineBlock extends Block {
         return blockState.isOf(this) ? this.getAdjacentBlockCount(blockState) < FACING_PROPERTIES.size() : super.canReplace(state, context);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos());
         boolean bl = blockState.isOf(this);
         BlockState blockState2 = bl ? blockState : this.getDefaultState();

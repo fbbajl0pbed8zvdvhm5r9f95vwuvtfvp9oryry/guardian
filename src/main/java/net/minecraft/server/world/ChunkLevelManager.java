@@ -20,7 +20,6 @@ import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.TriState;
@@ -29,6 +28,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.thread.TaskExecutor;
 import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.chunk.WorldChunk;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class ChunkLevelManager {
@@ -59,11 +59,9 @@ public abstract class ChunkLevelManager {
 
     protected abstract boolean isUnloaded(long pos);
 
-    @Nullable
-    protected abstract ChunkHolder getChunkHolder(long pos);
+    protected abstract @Nullable ChunkHolder getChunkHolder(long pos);
 
-    @Nullable
-    protected abstract ChunkHolder setLevel(long pos, int level, @Nullable ChunkHolder holder, int i);
+    protected abstract @Nullable ChunkHolder setLevel(long pos, int level, @Nullable ChunkHolder holder, int i);
 
     /**
      * Update the states related to chunk tickets and chunk loading levels, which mainly involves three kind of updates:

@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -32,6 +31,7 @@ import net.minecraft.util.math.floatprovider.MultipliedFloatSupplier;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.ScopedProfiler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -132,8 +132,7 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
         }
     }
 
-    @Nullable
-    public WeightedSoundSet get(Identifier id) {
+    public @Nullable WeightedSoundSet get(Identifier id) {
         return this.sounds.get(id);
     }
 

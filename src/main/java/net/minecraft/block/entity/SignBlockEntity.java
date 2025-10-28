@@ -5,7 +5,6 @@ import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -31,6 +30,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SignBlockEntity extends BlockEntity {
@@ -38,8 +38,7 @@ public class SignBlockEntity extends BlockEntity {
     private static final int MAX_TEXT_WIDTH = 90;
     private static final int TEXT_LINE_HEIGHT = 10;
     private static final boolean DEFAULT_WAXED = false;
-    @Nullable
-    private UUID editor;
+    private @Nullable UUID editor;
     private SignText frontText;
     private SignText backText;
     private boolean waxed = false;
@@ -233,8 +232,7 @@ public class SignBlockEntity extends BlockEntity {
         this.editor = editor;
     }
 
-    @Nullable
-    public UUID getEditor() {
+    public @Nullable UUID getEditor() {
         return this.editor;
     }
 

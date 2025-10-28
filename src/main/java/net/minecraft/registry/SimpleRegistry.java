@@ -21,7 +21,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryInfo;
 import net.minecraft.registry.entry.RegistryEntryList;
@@ -30,6 +29,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An implementation of a mutable registry. All vanilla registries use this (or its
@@ -49,8 +49,7 @@ public class SimpleRegistry<T> implements MutableRegistry<T> {
     private final Map<TagKey<T>, RegistryEntryList.Named<T>> tags = new IdentityHashMap<>();
     SimpleRegistry.TagLookup<T> tagLookup = SimpleRegistry.TagLookup.ofUnbound();
     private boolean frozen;
-    @Nullable
-    private Map<T, RegistryEntry.Reference<T>> intrusiveValueToEntry;
+    private @Nullable Map<T, RegistryEntry.Reference<T>> intrusiveValueToEntry;
 
     @Override
     public Stream<RegistryEntryList.Named<T>> getTags() {
@@ -127,9 +126,8 @@ public class SimpleRegistry<T> implements MutableRegistry<T> {
         return reference;
     }
 
-    @Nullable
     @Override
-    public Identifier getId(T value) {
+    public @Nullable Identifier getId(T value) {
         RegistryEntry.Reference<T> reference = this.valueToEntry.get(value);
         return reference != null ? reference.registryKey().getValue() : null;
     }
@@ -144,15 +142,13 @@ public class SimpleRegistry<T> implements MutableRegistry<T> {
         return this.entryToRawId.getInt(value);
     }
 
-    @Nullable
     @Override
-    public T get(@Nullable RegistryKey<T> key) {
+    public @Nullable T get(@Nullable RegistryKey<T> key) {
         return getValue(this.keyToEntry.get(key));
     }
 
-    @Nullable
     @Override
-    public T get(int index) {
+    public @Nullable T get(int index) {
         return index >= 0 && index < this.rawIdToEntry.size() ? this.rawIdToEntry.get(index).value() : null;
     }
 
@@ -213,15 +209,13 @@ public class SimpleRegistry<T> implements MutableRegistry<T> {
         return Iterators.transform(this.rawIdToEntry.iterator(), RegistryEntry::value);
     }
 
-    @Nullable
     @Override
-    public T get(@Nullable Identifier id) {
+    public @Nullable T get(@Nullable Identifier id) {
         RegistryEntry.Reference<T> reference = this.idToEntry.get(id);
         return getValue(reference);
     }
 
-    @Nullable
-    private static <T> T getValue(@Nullable RegistryEntry.Reference<T> entry) {
+    private static <T> @Nullable T getValue(RegistryEntry.@Nullable Reference<T> entry) {
         return entry != null ? entry.value() : null;
     }
 

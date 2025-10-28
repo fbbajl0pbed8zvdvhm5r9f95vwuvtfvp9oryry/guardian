@@ -17,7 +17,6 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.command.permission.PermissionSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -28,6 +27,7 @@ import net.minecraft.util.function.Object2FloatFunction;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class EntitySelectorReader {
     public static final char SELECTOR_PREFIX = '@';
@@ -70,34 +70,22 @@ public class EntitySelectorReader {
     private int limit;
     private boolean includesNonPlayers;
     private boolean localWorldOnly;
-    @Nullable
-    private NumberRange.DoubleRange distance;
-    @Nullable
-    private NumberRange.IntRange levelRange;
-    @Nullable
-    private Double x;
-    @Nullable
-    private Double y;
-    @Nullable
-    private Double z;
-    @Nullable
-    private Double dx;
-    @Nullable
-    private Double dy;
-    @Nullable
-    private Double dz;
-    @Nullable
-    private NumberRange.AngleRange pitchRange;
-    @Nullable
-    private NumberRange.AngleRange yawRange;
+    private NumberRange.@Nullable DoubleRange distance;
+    private NumberRange.@Nullable IntRange levelRange;
+    private @Nullable Double x;
+    private @Nullable Double y;
+    private @Nullable Double z;
+    private @Nullable Double dx;
+    private @Nullable Double dy;
+    private @Nullable Double dz;
+    private NumberRange.@Nullable AngleRange pitchRange;
+    private NumberRange.@Nullable AngleRange yawRange;
     private final List<Predicate<Entity>> predicates = new ArrayList<>();
     private BiConsumer<Vec3d, List<? extends Entity>> sorter = EntitySelector.ARBITRARY;
     private boolean senderOnly;
-    @Nullable
-    private String playerName;
+    private @Nullable String playerName;
     private int startCursor;
-    @Nullable
-    private UUID uuid;
+    private @Nullable UUID uuid;
     private BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> suggestionProvider = DEFAULT_SUGGESTION_PROVIDER;
     private boolean selectsName;
     private boolean excludesName;
@@ -107,8 +95,7 @@ public class EntitySelectorReader {
     private boolean excludesGameMode;
     private boolean selectsTeam;
     private boolean excludesTeam;
-    @Nullable
-    private EntityType<?> entityType;
+    private @Nullable EntityType<?> entityType;
     private boolean excludesEntityType;
     private boolean selectsScores;
     private boolean selectsAdvancements;
@@ -367,8 +354,7 @@ public class EntitySelectorReader {
         this.localWorldOnly = true;
     }
 
-    @Nullable
-    public NumberRange.DoubleRange getDistance() {
+    public NumberRange.@Nullable DoubleRange getDistance() {
         return this.distance;
     }
 
@@ -376,8 +362,7 @@ public class EntitySelectorReader {
         this.distance = distance;
     }
 
-    @Nullable
-    public NumberRange.IntRange getLevelRange() {
+    public NumberRange.@Nullable IntRange getLevelRange() {
         return this.levelRange;
     }
 
@@ -385,8 +370,7 @@ public class EntitySelectorReader {
         this.levelRange = levelRange;
     }
 
-    @Nullable
-    public NumberRange.AngleRange getPitchRange() {
+    public NumberRange.@Nullable AngleRange getPitchRange() {
         return this.pitchRange;
     }
 
@@ -394,8 +378,7 @@ public class EntitySelectorReader {
         this.pitchRange = pitchRange;
     }
 
-    @Nullable
-    public NumberRange.AngleRange getYawRange() {
+    public NumberRange.@Nullable AngleRange getYawRange() {
         return this.yawRange;
     }
 
@@ -403,18 +386,15 @@ public class EntitySelectorReader {
         this.yawRange = yawRange;
     }
 
-    @Nullable
-    public Double getX() {
+    public @Nullable Double getX() {
         return this.x;
     }
 
-    @Nullable
-    public Double getY() {
+    public @Nullable Double getY() {
         return this.y;
     }
 
-    @Nullable
-    public Double getZ() {
+    public @Nullable Double getZ() {
         return this.z;
     }
 
@@ -442,18 +422,15 @@ public class EntitySelectorReader {
         this.dz = dz;
     }
 
-    @Nullable
-    public Double getDx() {
+    public @Nullable Double getDx() {
         return this.dx;
     }
 
-    @Nullable
-    public Double getDy() {
+    public @Nullable Double getDy() {
         return this.dy;
     }
 
-    @Nullable
-    public Double getDz() {
+    public @Nullable Double getDz() {
         return this.dz;
     }
 

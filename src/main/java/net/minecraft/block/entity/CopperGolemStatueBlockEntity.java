@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.component.ComponentMap;
@@ -12,6 +11,7 @@ import net.minecraft.entity.passive.CopperGolemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public class CopperGolemStatueBlockEntity extends BlockEntity {
     public CopperGolemStatueBlockEntity(BlockPos pos, BlockState state) {
@@ -23,8 +23,7 @@ public class CopperGolemStatueBlockEntity extends BlockEntity {
         super.markDirty();
     }
 
-    @Nullable
-    public CopperGolemEntity createCopperGolem(BlockState state) {
+    public @Nullable CopperGolemEntity createCopperGolem(BlockState state) {
         CopperGolemEntity copperGolemEntity = EntityType.COPPER_GOLEM.create(this.world, SpawnReason.TRIGGERED);
         if (copperGolemEntity != null) {
             copperGolemEntity.setCustomName(this.getComponents().get(DataComponentTypes.CUSTOM_NAME));

@@ -3,7 +3,6 @@ package net.minecraft.entity.decoration;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.Attackable;
@@ -28,6 +27,7 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class InteractionEntity extends Entity implements Attackable, Targeter {
     private static final TrackedData<Float> WIDTH = DataTracker.registerData(InteractionEntity.class, TrackedDataHandlerRegistry.FLOAT);
@@ -41,10 +41,8 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
     private static final float DEFAULT_WIDTH = 1.0F;
     private static final float DEFAULT_HEIGHT = 1.0F;
     private static final boolean DEFAULT_RESPONSE = false;
-    @Nullable
-    private InteractionEntity.Interaction attack;
-    @Nullable
-    private InteractionEntity.Interaction interaction;
+    private InteractionEntity.@Nullable Interaction attack;
+    private InteractionEntity.@Nullable Interaction interaction;
 
     public InteractionEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
@@ -138,15 +136,13 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
     public void tick() {
     }
 
-    @Nullable
     @Override
-    public LivingEntity getLastAttacker() {
+    public @Nullable LivingEntity getLastAttacker() {
         return this.attack != null ? this.getEntityWorld().getPlayerByUuid(this.attack.player()) : null;
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.interaction != null ? this.getEntityWorld().getPlayerByUuid(this.interaction.player()) : null;
     }
 

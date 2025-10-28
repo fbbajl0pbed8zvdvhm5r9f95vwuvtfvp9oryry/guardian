@@ -82,6 +82,7 @@ import org.joml.Vector3i;
 import org.joml.Vector3ic;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A few extensions for {@link Codec} or {@link DynamicOps}.
@@ -324,7 +325,7 @@ public class Codecs {
             public <T> DataResult<Pair<A, T>> apply(DynamicOps<T> ops, T input, DataResult<Pair<A, T>> result) {
                 MutableObject<String> mutableObject = new MutableObject<>();
                 Optional<Pair<A, T>> optional = result.resultOrPartial(mutableObject::setValue);
-                return optional.isPresent() ? result : DataResult.error(() -> "(" + mutableObject.getValue() + " -> using default)", Pair.of(object, input));
+                return optional.isPresent() ? result : DataResult.error(() -> "(" + mutableObject.get() + " -> using default)", Pair.of(object, input));
             }
 
             @Override
@@ -339,7 +340,7 @@ public class Codecs {
         };
     }
 
-    public static <E> Codec<E> rawIdChecked(ToIntFunction<E> elementToRawId, IntFunction<E> rawIdToElement, int errorRawId) {
+    public static <E> Codec<E> rawIdChecked(ToIntFunction<E> elementToRawId, IntFunction<@Nullable E> rawIdToElement, int errorRawId) {
         return Codec.INT
             .flatXmap(
                 rawId -> Optional.ofNullable(rawIdToElement.apply(rawId))
@@ -352,7 +353,7 @@ public class Codecs {
             );
     }
 
-    public static <I, E> Codec<E> idChecked(Codec<I> idCodec, Function<I, E> idToElement, Function<E, I> elementToId) {
+    public static <I, E> Codec<E> idChecked(Codec<I> idCodec, Function<I, @Nullable E> idToElement, Function<E, @Nullable I> elementToId) {
         return idCodec.flatXmap(id -> {
             E object = idToElement.apply((I)id);
             return object == null ? DataResult.error(() -> "Unknown element id: " + id) : DataResult.success(object);

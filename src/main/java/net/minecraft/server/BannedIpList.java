@@ -3,8 +3,8 @@ package net.minecraft.server;
 import com.google.gson.JsonObject;
 import java.io.File;
 import java.net.SocketAddress;
-import javax.annotation.Nullable;
 import net.minecraft.server.dedicated.management.listener.ManagementListener;
+import org.jspecify.annotations.Nullable;
 
 public class BannedIpList extends ServerConfigList<String, BannedIpEntry> {
     public BannedIpList(File file, ManagementListener managementListener) {
@@ -25,8 +25,7 @@ public class BannedIpList extends ServerConfigList<String, BannedIpEntry> {
         return this.contains(ip);
     }
 
-    @Nullable
-    public BannedIpEntry get(SocketAddress address) {
+    public @Nullable BannedIpEntry get(SocketAddress address) {
         String string = this.stringifyAddress(address);
         return this.get(string);
     }

@@ -26,7 +26,7 @@ import net.minecraft.util.crash.CrashReportSection;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class TextureManager implements ResourceReloader, TextureTickListener, AutoCloseable {
+public class TextureManager implements ResourceReloader, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Identifier MISSING_IDENTIFIER = Identifier.ofVanilla("");
     private final Map<Identifier, AbstractTexture> textures = new HashMap<>();
@@ -100,8 +100,7 @@ public class TextureManager implements ResourceReloader, TextureTickListener, Au
         return resourceTexture;
     }
 
-    @Override
-    public void tick() {
+    public void method_76322() {
         for (TextureTickListener textureTickListener : this.tickListeners) {
             textureTickListener.tick();
         }

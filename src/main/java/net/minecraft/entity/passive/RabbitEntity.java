@@ -3,7 +3,6 @@ package net.minecraft.entity.passive;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -61,7 +60,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -70,6 +68,8 @@ import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class RabbitEntity extends AnimalEntity {
     public static final double field_30356 = 0.6;
@@ -323,8 +323,7 @@ public class RabbitEntity extends AnimalEntity {
         return this.getVariant() == RabbitEntity.Variant.EVIL ? SoundCategory.HOSTILE : SoundCategory.NEUTRAL;
     }
 
-    @Nullable
-    public RabbitEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable RabbitEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         RabbitEntity rabbitEntity = EntityType.RABBIT.create(serverWorld, SpawnReason.BREEDING);
         if (rabbitEntity != null) {
             RabbitEntity.Variant variant = getVariantFromPos(serverWorld, this.getBlockPos());
@@ -370,9 +369,8 @@ public class RabbitEntity extends AnimalEntity {
         this.dataTracker.set(VARIANT, variant.index);
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.RABBIT_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
@@ -392,9 +390,8 @@ public class RabbitEntity extends AnimalEntity {
         }
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         RabbitEntity.Variant variant = getVariantFromPos(world, this.getBlockPos());
         if (entityData instanceof RabbitEntity.RabbitData) {
             variant = ((RabbitEntity.RabbitData)entityData).variant;
@@ -455,7 +452,7 @@ public class RabbitEntity extends AnimalEntity {
         @Override
         public boolean canStart() {
             if (this.cooldown <= 0) {
-                if (!getServerWorld(this.rabbit).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                if (!getServerWorld(this.rabbit).getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                     return false;
                 }
 

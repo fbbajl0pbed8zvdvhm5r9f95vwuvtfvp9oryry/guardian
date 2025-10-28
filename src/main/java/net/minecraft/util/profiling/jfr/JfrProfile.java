@@ -7,7 +7,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.util.profiling.jfr.sample.ChunkGenerationSample;
 import net.minecraft.util.profiling.jfr.sample.ChunkRegionSample;
 import net.minecraft.util.profiling.jfr.sample.ClientFpsSample;
@@ -21,6 +20,7 @@ import net.minecraft.util.profiling.jfr.sample.ServerTickTimeSample;
 import net.minecraft.util.profiling.jfr.sample.StructureGenerationSample;
 import net.minecraft.util.profiling.jfr.sample.ThreadAllocationStatisticsSample;
 import net.minecraft.world.chunk.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 public record JfrProfile(
     Instant startTime,

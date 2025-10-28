@@ -8,7 +8,6 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -19,6 +18,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.updater.ChunkUpdater;
+import org.jspecify.annotations.Nullable;
 
 public class VersionedChunkStorage implements AutoCloseable {
     private final StorageIoWorker worker;

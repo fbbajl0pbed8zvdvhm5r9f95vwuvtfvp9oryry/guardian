@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.dedicated.management.RpcPlayer;
@@ -20,6 +19,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 public class PlayerBansRpcDispatcher {
     private static final String DEFAULT_SOURCE = "Management server";
@@ -88,12 +88,7 @@ public class PlayerBansRpcDispatcher {
                     .thenApply(playerEntry -> playerEntry.map(player::toConfigEntry))
             )
             .toList();
-        Set<PlayerBansRpcDispatcher.ConfigEntry> set = Util.combineSafe(list)
-            .join()
-            .stream()
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .collect(Collectors.toSet());
+        Set<PlayerBansRpcDispatcher.ConfigEntry> set = Util.combineSafe(list).join().stream().flatMap(Optional::stream).collect(Collectors.toSet());
         Set<PlayerBansRpcDispatcher.ConfigEntry> set2 = dispatcher.getBanHandler()
             .getUserBanList()
             .stream()

@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -37,18 +36,16 @@ import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.tick.BasicTickScheduler;
 import net.minecraft.world.tick.ChunkTickScheduler;
 import net.minecraft.world.tick.SimpleTickScheduler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ProtoChunk extends Chunk {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private volatile LightingProvider lightingProvider;
+    private volatile @Nullable LightingProvider lightingProvider;
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
     private final List<NbtCompound> entities = Lists.newArrayList();
-    @Nullable
-    private CarvingMask carvingMask;
-    @Nullable
-    private BelowZeroRetrogen belowZeroRetrogen;
+    private @Nullable CarvingMask carvingMask;
+    private @Nullable BelowZeroRetrogen belowZeroRetrogen;
     private final SimpleTickScheduler<Block> blockTickScheduler;
     private final SimpleTickScheduler<Fluid> fluidTickScheduler;
 
@@ -59,7 +56,7 @@ public class ProtoChunk extends Chunk {
     public ProtoChunk(
         ChunkPos pos,
         UpgradeData upgradeData,
-        @Nullable ChunkSection[] sections,
+        ChunkSection @Nullable [] sections,
         SimpleTickScheduler<Block> blockTickScheduler,
         SimpleTickScheduler<Fluid> fluidTickScheduler,
         HeightLimitView world,
@@ -108,9 +105,8 @@ public class ProtoChunk extends Chunk {
         return chunkSection.isEmpty() ? Fluids.EMPTY.getDefaultState() : chunkSection.getFluidState(pos.getX() & 15, i & 15, pos.getZ() & 15);
     }
 
-    @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
+    public @Nullable BlockState setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
         int i = pos.getX();
         int j = pos.getY();
         int k = pos.getZ();
@@ -172,9 +168,8 @@ public class ProtoChunk extends Chunk {
         this.blockEntities.put(blockEntity.getPos(), blockEntity);
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         return this.blockEntities.get(pos);
     }
 
@@ -271,9 +266,8 @@ public class ProtoChunk extends Chunk {
         return Collections.unmodifiableMap(this.blockEntityNbts);
     }
 
-    @Nullable
     @Override
-    public NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registries) {
+    public @Nullable NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registries) {
         BlockEntity blockEntity = this.getBlockEntity(pos);
         return blockEntity != null ? blockEntity.createNbtWithIdentifyingData(registries) : this.blockEntityNbts.get(pos);
     }
@@ -284,8 +278,7 @@ public class ProtoChunk extends Chunk {
         this.blockEntityNbts.remove(pos);
     }
 
-    @Nullable
-    public CarvingMask getCarvingMask() {
+    public @Nullable CarvingMask getCarvingMask() {
         return this.carvingMask;
     }
 
@@ -309,9 +302,8 @@ public class ProtoChunk extends Chunk {
         this.belowZeroRetrogen = belowZeroRetrogen;
     }
 
-    @Nullable
     @Override
-    public BelowZeroRetrogen getBelowZeroRetrogen() {
+    public @Nullable BelowZeroRetrogen getBelowZeroRetrogen() {
         return this.belowZeroRetrogen;
     }
 

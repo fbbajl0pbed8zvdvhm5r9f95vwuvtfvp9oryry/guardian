@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -34,6 +33,7 @@ import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import org.joml.Matrix3x2f;
 import org.joml.Vector2f;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -62,10 +62,8 @@ public class ChatHud {
     private final List<ChatHudLine.Visible> visibleMessages = Lists.newArrayList();
     private int scrolledLines;
     private boolean hasUnreadNewMessages;
-    @Nullable
-    private ChatHud.Draft draft;
-    @Nullable
-    private ChatScreen screen;
+    private ChatHud.@Nullable Draft draft;
+    private @Nullable ChatScreen screen;
     private final List<ChatHud.RemovalQueuedMessage> removalQueue = new ArrayList<>();
 
     public ChatHud(MinecraftClient client) {
@@ -89,12 +87,10 @@ public class ChatHud {
         for (int k = Math.min(this.visibleMessages.size() - this.scrolledLines, i) - 1; k >= 0; k--) {
             int l = k + this.scrolledLines;
             ChatHudLine.Visible visible = this.visibleMessages.get(l);
-            if (visible != null) {
-                float f = opacityRule.calculate(visible);
-                if (f > 1.0E-5F) {
-                    j++;
-                    lineConsumer.accept(visible, k, f);
-                }
+            float f = opacityRule.calculate(visible);
+            if (f > 1.0E-5F) {
+                j++;
+                lineConsumer.accept(visible, k, f);
             }
         }
 
@@ -273,8 +269,7 @@ public class ChatHud {
         }
     }
 
-    @Nullable
-    private ChatHud.RemovalQueuedMessage queueForRemoval(MessageSignatureData signature) {
+    private ChatHud.@Nullable RemovalQueuedMessage queueForRemoval(MessageSignatureData signature) {
         int i = this.client.inGameHud.getTicks();
         ListIterator<ChatHudLine> listIterator = this.messages.listIterator();
 
@@ -418,8 +413,7 @@ public class ChatHud {
     /**
      * @return the previous screen
      */
-    @Nullable
-    public ChatScreen removeScreen() {
+    public @Nullable ChatScreen removeScreen() {
         ChatScreen chatScreen = this.screen;
         this.screen = null;
         return chatScreen;
@@ -516,8 +510,7 @@ public class ChatHud {
         private final int mouseX;
         private final int mouseY;
         private final Vector2f untransformedOffset = new Vector2f();
-        @Nullable
-        private Style style;
+        private @Nullable Style style;
 
         public Drawer(DrawContext context, TextRenderer textRenderer, int mouseX, int mouseY) {
             this.context = context;

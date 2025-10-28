@@ -3,15 +3,9 @@ package net.minecraft.entity.ai.brain.sensor;
 import java.util.function.Supplier;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.passive.ArmadilloBrain;
 import net.minecraft.entity.passive.ArmadilloEntity;
-import net.minecraft.entity.passive.AxolotlBrain;
-import net.minecraft.entity.passive.CamelBrain;
 import net.minecraft.entity.passive.FrogBrain;
-import net.minecraft.entity.passive.GoatBrain;
-import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.passive.NautilusBrain;
-import net.minecraft.entity.passive.SnifferBrain;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
@@ -45,23 +39,9 @@ public class SensorType<U extends Sensor<?>> {
         "nearest_adult_any_type", NearestFollowableFriendlyMobSensor::new
     );
     public static final SensorType<AxolotlAttackablesSensor> AXOLOTL_ATTACKABLES = register("axolotl_attackables", AxolotlAttackablesSensor::new);
-    public static final SensorType<TemptationsSensor> AXOLOTL_TEMPTATIONS = register(
-        "axolotl_temptations", () -> new TemptationsSensor(AxolotlBrain.getTemptItemPredicate())
-    );
-    public static final SensorType<TemptationsSensor> GOAT_TEMPTATIONS = register(
-        "goat_temptations", () -> new TemptationsSensor(GoatBrain.getTemptItemPredicate())
-    );
+    public static final SensorType<TemptationsSensor> FOOD_TEMPTATIONS = register("food_temptations", TemptationsSensor::breedingItem);
     public static final SensorType<TemptationsSensor> FROG_TEMPTATIONS = register(
         "frog_temptations", () -> new TemptationsSensor(FrogBrain.getTemptItemPredicate())
-    );
-    public static final SensorType<TemptationsSensor> CAMEL_TEMPTATIONS = register(
-        "camel_temptations", () -> new TemptationsSensor(CamelBrain.getTemptItemPredicate())
-    );
-    public static final SensorType<TemptationsSensor> ARMADILLO_TEMPTATIONS = register(
-        "armadillo_temptations", () -> new TemptationsSensor(ArmadilloBrain.getTemptItemPredicate())
-    );
-    public static final SensorType<TemptationsSensor> HAPPY_GHAST_TEMPTATIONS = register(
-        "happy_ghast_temptations", () -> new TemptationsSensor(HappyGhastEntity.FOOD_PREDICATE)
     );
     public static final SensorType<TemptationsSensor> NAUTILUS_TEMPTATIONS = register(
         "nautilus_temptations", () -> new TemptationsSensor(NautilusBrain.getNautilusFoodPredicate())
@@ -69,9 +49,6 @@ public class SensorType<U extends Sensor<?>> {
     public static final SensorType<FrogAttackablesSensor> FROG_ATTACKABLES = register("frog_attackables", FrogAttackablesSensor::new);
     public static final SensorType<IsInWaterSensor> IS_IN_WATER = register("is_in_water", IsInWaterSensor::new);
     public static final SensorType<WardenAttackablesSensor> WARDEN_ENTITY_SENSOR = register("warden_entity_sensor", WardenAttackablesSensor::new);
-    public static final SensorType<TemptationsSensor> SNIFFER_TEMPTATIONS = register(
-        "sniffer_temptations", () -> new TemptationsSensor(SnifferBrain.getTemptItemPredicate())
-    );
     public static final SensorType<BreezeAttackablesSensor> BREEZE_ATTACK_ENTITY_SENSOR = register("breeze_attack_entity_sensor", BreezeAttackablesSensor::new);
     private final Supplier<U> factory;
 

@@ -33,12 +33,12 @@ public class FillPlayerHeadLootFunction extends ConditionalLootFunction {
 
     @Override
     public Set<ContextParameter<?>> getAllowedParameters() {
-        return Set.of(this.entity.getParameter());
+        return Set.of(this.entity.contextParam());
     }
 
     @Override
     public ItemStack process(ItemStack stack, LootContext context) {
-        if (stack.isOf(Items.PLAYER_HEAD) && context.get(this.entity.getParameter()) instanceof PlayerEntity playerEntity) {
+        if (stack.isOf(Items.PLAYER_HEAD) && context.get(this.entity.contextParam()) instanceof PlayerEntity playerEntity) {
             stack.set(DataComponentTypes.PROFILE, ProfileComponent.ofStatic(playerEntity.getGameProfile()));
         }
 

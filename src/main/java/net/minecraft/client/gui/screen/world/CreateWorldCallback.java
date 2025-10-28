@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.screen.world;
 
 import java.nio.file.Path;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.registry.CombinedDynamicRegistries;
 import net.minecraft.registry.ServerDynamicRegistryType;
 import net.minecraft.world.level.LevelProperties;
+import org.jspecify.annotations.Nullable;
 
 @FunctionalInterface
 @Environment(EnvType.CLIENT)

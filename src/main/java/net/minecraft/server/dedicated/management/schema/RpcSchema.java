@@ -1,6 +1,7 @@
 package net.minecraft.server.dedicated.management.schema;
 
 import com.mojang.datafixers.kinds.App;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -32,6 +33,7 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.rule.GameRuleType;
 
 public record RpcSchema<T>(
     Optional<URI> reference, List<String> type, Optional<RpcSchema<?>> items, Map<String, RpcSchema<?>> properties, List<String> enumValues, Codec<T> codec
@@ -60,6 +62,7 @@ public record RpcSchema<T>(
     private static final List<RpcSchemaEntry<?>> REGISTERED_SCHEMAS = new ArrayList<>();
     public static final RpcSchema<Boolean> BOOLEAN = ofLiteral("boolean", Codec.BOOL);
     public static final RpcSchema<Integer> INTEGER = ofLiteral("integer", Codec.INT);
+    public static final RpcSchema<Either<Boolean, Integer>> GAME_RULE_VALUE = ofLiterals(List.of("boolean", "integer"), Codec.either(Codec.BOOL, Codec.INT));
     public static final RpcSchema<Float> NUMBER = ofLiteral("number", Codec.FLOAT);
     public static final RpcSchema<String> STRING = ofLiteral("string", Codec.STRING);
     public static final RpcSchema<UUID> PLAYER_ID = ofLiteral("string", Uuids.INT_STREAM_CODEC);
@@ -80,13 +83,16 @@ public record RpcSchema<T>(
             .withProperty("players", PLAYER.ref().asArray())
             .withProperty("version", VERSION.ref())
     );
-    public static final RpcSchema<GameRuleRpcDispatcher.GameRuleType> GAME_RULE_TYPE = ofEnum(GameRuleRpcDispatcher.GameRuleType::values);
-    public static final RpcSchemaEntry<GameRuleRpcDispatcher.TypedRule> TYPED_GAME_RULE = registerEntry(
+    public static final RpcSchema<GameRuleType> GAME_RULE_TYPE = ofEnum(GameRuleType::values);
+    public static final RpcSchemaEntry<GameRuleRpcDispatcher.RuleEntry<?>> TYPED_GAME_RULE = registerEntry(
         "typed_game_rule",
-        ofObject(GameRuleRpcDispatcher.TypedRule.CODEC.codec()).withProperty("key", STRING).withProperty("value", STRING).withProperty("type", GAME_RULE_TYPE)
+        ofObject(GameRuleRpcDispatcher.RuleEntry.TYPED_CODEC)
+            .withProperty("key", STRING)
+            .withProperty("value", GAME_RULE_VALUE)
+            .withProperty("type", GAME_RULE_TYPE)
     );
-    public static final RpcSchemaEntry<GameRuleRpcDispatcher.UntypedRule> UNTYPED_GAME_RULE = registerEntry(
-        "untyped_game_rule", ofObject(GameRuleRpcDispatcher.UntypedRule.CODEC.codec()).withProperty("key", STRING).withProperty("value", STRING)
+    public static final RpcSchemaEntry<GameRuleRpcDispatcher.RuleEntry<?>> UNTYPED_GAME_RULE = registerEntry(
+        "untyped_game_rule", ofObject(GameRuleRpcDispatcher.RuleEntry.UNTYPED_CODEC).withProperty("key", STRING).withProperty("value", GAME_RULE_VALUE)
     );
     public static final RpcSchemaEntry<RpcKickReason> MESSAGE = registerEntry(
         "message",
@@ -165,7 +171,11 @@ public record RpcSchema<T>(
     }
 
     public static <T> RpcSchema<T> ofLiteral(String literal, Codec<T> codec) {
-        return new RpcSchema<>(Optional.empty(), List.of(literal), Optional.empty(), Map.of(), List.of(), codec);
+        return ofLiterals(List.of(literal), codec);
+    }
+
+    public static <T> RpcSchema<T> ofLiterals(List<String> literals, Codec<T> codec) {
+        return new RpcSchema<>(Optional.empty(), literals, Optional.empty(), Map.of(), List.of(), codec);
     }
 
     public static <E extends Enum<E> & StringIdentifiable> RpcSchema<E> ofEnum(Supplier<E[]> enumValues) {

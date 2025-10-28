@@ -4,10 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.scoreboard.ScoreHolder;
 import net.minecraft.util.context.ContextParameter;
+import org.jspecify.annotations.Nullable;
 
 public record ContextLootScoreProvider(LootContext.EntityReference target) implements LootScoreProvider {
     public static final MapCodec<ContextLootScoreProvider> CODEC = RecordCodecBuilder.mapCodec(
@@ -26,15 +26,14 @@ public record ContextLootScoreProvider(LootContext.EntityReference target) imple
         return LootScoreProviderTypes.CONTEXT;
     }
 
-    @Nullable
     @Override
-    public ScoreHolder getScoreHolder(LootContext context) {
-        return context.get(this.target.getParameter());
+    public @Nullable ScoreHolder getScoreHolder(LootContext context) {
+        return context.get(this.target.contextParam());
     }
 
     @Override
     public Set<ContextParameter<?>> getRequiredParameters() {
-        return Set.of(this.target.getParameter());
+        return Set.of(this.target.contextParam());
     }
 }
 

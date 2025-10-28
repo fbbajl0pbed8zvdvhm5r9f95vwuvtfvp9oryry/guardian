@@ -2,12 +2,12 @@ package net.minecraft.server.dedicated.management;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
-import javax.annotation.Nullable;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.dedicated.management.schema.RpcSchema;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public interface OutgoingRpcMethod<Params, Result> {
     String NOTIFICATION_PREFIX = "notification/";
@@ -16,13 +16,11 @@ public interface OutgoingRpcMethod<Params, Result> {
 
     OutgoingRpcMethod.Attributes attributes();
 
-    @Nullable
-    default JsonElement encodeParams(Params params) {
+    default @Nullable JsonElement encodeParams(Params params) {
         return null;
     }
 
-    @Nullable
-    default Result decodeResult(JsonElement result) {
+    default @Nullable Result decodeResult(JsonElement result) {
         return null;
     }
 
@@ -49,10 +47,8 @@ public interface OutgoingRpcMethod<Params, Result> {
         public static final OutgoingRpcMethod.Attributes DEFAULT_ATTRIBUTES = new OutgoingRpcMethod.Attributes(true);
         private final OutgoingRpcMethod.Factory<Params, Result> factory;
         private String description = "";
-        @Nullable
-        private RpcRequestParameter<Params> requestParameter;
-        @Nullable
-        private RpcResponseResult<Result> responseResult;
+        private @Nullable RpcRequestParameter<Params> requestParameter;
+        private @Nullable RpcResponseResult<Result> responseResult;
 
         public Builder(OutgoingRpcMethod.Factory<Params, Result> factory) {
             this.factory = factory;
@@ -93,9 +89,8 @@ public interface OutgoingRpcMethod<Params, Result> {
     }
 
     record Notification<Params>(RpcMethodInfo<Params, Void> info, OutgoingRpcMethod.Attributes attributes) implements OutgoingRpcMethod<Params, Void> {
-        @Nullable
         @Override
-        public JsonElement encodeParams(Params params) {
+        public @Nullable JsonElement encodeParams(Params params) {
             if (this.info.params().isEmpty()) {
                 throw new IllegalStateException("Method defined as having no parameters");
             } else {
@@ -106,9 +101,8 @@ public interface OutgoingRpcMethod<Params, Result> {
 
     record Parameterized<Params, Result>(RpcMethodInfo<Params, Result> info, OutgoingRpcMethod.Attributes attributes)
         implements OutgoingRpcMethod<Params, Result> {
-        @Nullable
         @Override
-        public JsonElement encodeParams(Params params) {
+        public @Nullable JsonElement encodeParams(Params params) {
             if (this.info.params().isEmpty()) {
                 throw new IllegalStateException("Method defined as having no parameters");
             } else {

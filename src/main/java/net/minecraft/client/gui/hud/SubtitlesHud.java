@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -20,6 +19,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SubtitlesHud implements SoundInstanceListener {
@@ -157,8 +157,7 @@ public class SubtitlesHud implements SoundInstanceListener {
             return this.text;
         }
 
-        @Nullable
-        public SubtitlesHud.SoundEntry getNearestSound(Vec3d pos) {
+        public SubtitlesHud.@Nullable SoundEntry getNearestSound(Vec3d pos) {
             if (this.sounds.isEmpty()) {
                 return null;
             } else {

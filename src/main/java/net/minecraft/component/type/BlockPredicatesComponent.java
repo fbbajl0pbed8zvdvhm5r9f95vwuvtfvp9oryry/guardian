@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.nbt.NbtCompound;
@@ -19,6 +18,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -43,10 +43,8 @@ public class BlockPredicatesComponent {
     public static final Text CAN_PLACE_TEXT = Text.translatable("item.canPlace").formatted(Formatting.GRAY);
     private static final Text CAN_USE_UNKNOWN_TEXT = Text.translatable("item.canUse.unknown").formatted(Formatting.GRAY);
     private final List<BlockPredicate> predicates;
-    @Nullable
-    private List<Text> tooltipText;
-    @Nullable
-    private CachedBlockPosition cachedPos;
+    private @Nullable List<Text> tooltipText;
+    private @Nullable CachedBlockPosition cachedPos;
     private boolean lastResult;
     private boolean nbtAware;
 

@@ -4,9 +4,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.ServerCommandSource;
+import org.jspecify.annotations.Nullable;
 
 public record SelectorTextContent(ParsedSelector selector, Optional<Text> separator) implements TextContent {
     public static final MapCodec<SelectorTextContent> CODEC = RecordCodecBuilder.mapCodec(

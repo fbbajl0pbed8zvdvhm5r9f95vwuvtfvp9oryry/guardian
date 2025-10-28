@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -74,7 +73,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.CuboidBlockIterator;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.Pool;
@@ -116,6 +114,7 @@ import net.minecraft.world.explosion.ExplosionBehavior;
 import net.minecraft.world.tick.EmptyTickSchedulers;
 import net.minecraft.world.tick.QueryableTickScheduler;
 import net.minecraft.world.tick.TickManager;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -136,8 +135,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private final ClientWorld.Properties clientWorldProperties;
     private final DimensionEffects dimensionEffects;
     private final TickManager tickManager;
-    @Nullable
-    private final EndLightFlashManager endLightFlashManager;
+    private final @Nullable EndLightFlashManager endLightFlashManager;
     private final MinecraftClient client = MinecraftClient.getInstance();
     final List<AbstractClientPlayerEntity> players = Lists.newArrayList();
     final List<EnderDragonPart> enderDragonParts = Lists.newArrayList();
@@ -267,8 +265,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         return this.dimensionEffects;
     }
 
-    @Nullable
-    public EndLightFlashManager getEndLightFlashManager() {
+    public @Nullable EndLightFlashManager getEndLightFlashManager() {
         return this.endLightFlashManager;
     }
 
@@ -423,9 +420,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
             : List.of();
     }
 
-    @Nullable
     @Override
-    public Entity getEntityById(int id) {
+    public @Nullable Entity getEntityById(int id) {
         return this.getEntityLookup().get(id);
     }
 
@@ -445,8 +441,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         }
     }
 
-    @Nullable
-    private Block getBlockParticle() {
+    private @Nullable Block getBlockParticle() {
         if (this.client.interactionManager.getCurrentGameMode() == GameMode.CREATIVE) {
             ItemStack itemStack = this.client.player.getMainHandStack();
             Item item = itemStack.getItem();
@@ -645,9 +640,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         return this.chunkManager;
     }
 
-    @Nullable
     @Override
-    public MapState getMapState(MapIdComponent id) {
+    public @Nullable MapState getMapState(MapIdComponent id) {
         return this.mapStates.get(id);
     }
 
@@ -819,8 +813,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         return i;
     }
 
-    public int getCloudsColor(float tickProgress) {
-        int i = Colors.WHITE;
+    public int getCloudsColor(float tickProgress, Camera camera) {
+        int i = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_COLOR_VISUAL, tickProgress);
         float f = this.getRainGradient(tickProgress);
         if (f > 0.0F) {
             int j = ColorHelper.scaleRgb(ColorHelper.grayscale(i), 0.6F);
@@ -837,7 +831,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
             i = ColorHelper.lerp(k * 0.95F, i, l);
         }
 
-        return ColorHelper.withAlpha(0.8F, i);
+        return i;
     }
 
     public float getStarBrightness(float tickProgress) {

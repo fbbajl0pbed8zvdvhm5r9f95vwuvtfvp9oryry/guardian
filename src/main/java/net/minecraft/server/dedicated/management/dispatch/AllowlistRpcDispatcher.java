@@ -56,7 +56,7 @@ public class AllowlistRpcDispatcher {
         List<CompletableFuture<Optional<PlayerConfigEntry>>> list = players.stream()
             .map(player -> dispatcher.getPlayerListHandler().getPlayerAsync(player.id(), player.name()))
             .toList();
-        Set<PlayerConfigEntry> set = Util.combineSafe(list).join().stream().filter(Optional::isPresent).map(Optional::get).collect(Collectors.toSet());
+        Set<PlayerConfigEntry> set = Util.combineSafe(list).join().stream().flatMap(Optional::stream).collect(Collectors.toSet());
         Set<PlayerConfigEntry> set2 = dispatcher.getAllowlistHandler().getAllowlist().stream().map(ServerConfigEntry::getKey).collect(Collectors.toSet());
         set2.stream().filter(player -> !set.contains(player)).forEach(player -> dispatcher.getAllowlistHandler().remove(player, remote));
         set.stream().filter(player -> !set2.contains(player)).forEach(player -> dispatcher.getAllowlistHandler().add(new WhitelistEntry(player), remote));

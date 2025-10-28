@@ -13,7 +13,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
@@ -27,6 +26,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.gen.structure.Structure;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StructurePlacementCalculator {
@@ -176,8 +176,7 @@ public class StructurePlacementCalculator {
         }
     }
 
-    @Nullable
-    public List<ChunkPos> getPlacementPositions(ConcentricRingsStructurePlacement placement) {
+    public @Nullable List<ChunkPos> getPlacementPositions(ConcentricRingsStructurePlacement placement) {
         this.tryCalculate();
         CompletableFuture<List<ChunkPos>> completableFuture = this.concentricPlacementsToPositions.get(placement);
         return completableFuture != null ? completableFuture.join() : null;

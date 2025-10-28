@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
@@ -10,12 +9,12 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
+import org.jspecify.annotations.Nullable;
 
 public class LookAtEntityGoal extends Goal {
     public static final float DEFAULT_CHANCE = 0.02F;
     protected final MobEntity mob;
-    @Nullable
-    protected Entity target;
+    protected @Nullable Entity target;
     protected final float range;
     private int lookTime;
     protected final float chance;

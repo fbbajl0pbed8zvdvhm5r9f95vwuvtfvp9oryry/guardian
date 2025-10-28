@@ -3,7 +3,6 @@ package net.minecraft.entity.damage;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -15,6 +14,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.util.Urls;
+import org.jspecify.annotations.Nullable;
 
 public class DamageTracker {
     public static final int DAMAGE_COOLDOWN = 100;
@@ -79,8 +79,7 @@ public class DamageTracker {
         }
     }
 
-    @Nullable
-    private static Text getDisplayName(@Nullable Entity entity) {
+    private static @Nullable Text getDisplayName(@Nullable Entity entity) {
         return entity == null ? null : entity.getDisplayName();
     }
 
@@ -104,8 +103,7 @@ public class DamageTracker {
         }
     }
 
-    @Nullable
-    private DamageRecord getBiggestFall() {
+    private @Nullable DamageRecord getBiggestFall() {
         DamageRecord damageRecord = null;
         DamageRecord damageRecord2 = null;
         float f = 0.0F;

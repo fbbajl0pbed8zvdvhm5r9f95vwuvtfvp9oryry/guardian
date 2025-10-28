@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
@@ -37,10 +36,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class RavagerEntity extends RaiderEntity {
     private static final Predicate<Entity> CAN_KNOCK_BACK_WITH_ROAR = entity -> !(entity instanceof RavagerEntity) && entity.isAlive();
@@ -145,7 +145,7 @@ public class RavagerEntity extends RaiderEntity {
 
             if (this.getEntityWorld() instanceof ServerWorld serverWorld
                 && this.horizontalCollision
-                && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                && serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                 boolean bl = false;
                 Box box = this.getBoundingBox().expand(0.2);
 
@@ -229,7 +229,7 @@ public class RavagerEntity extends RaiderEntity {
 
     private void roar() {
         if (this.isAlive() && this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            Predicate<Entity> predicate = serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)
+            Predicate<Entity> predicate = serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)
                 ? CAN_KNOCK_BACK_WITH_ROAR
                 : CAN_KNOCK_BACK_WITH_ROAR_NO_MOB_GRIEFING;
 
@@ -308,9 +308,8 @@ public class RavagerEntity extends RaiderEntity {
         return super.tryAttack(world, target);
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_RAVAGER_AMBIENT;
     }
 

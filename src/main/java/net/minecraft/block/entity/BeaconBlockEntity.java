@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -47,6 +46,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, Nameable, BeamEmitter {
     private static final int MAX_LEVEL = 4;
@@ -69,12 +69,9 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
     private List<BeamEmitter.BeamSegment> field_19178 = new ArrayList<>();
     int level;
     private int minY;
-    @Nullable
-    RegistryEntry<StatusEffect> primary;
-    @Nullable
-    RegistryEntry<StatusEffect> secondary;
-    @Nullable
-    private Text customName;
+    @Nullable RegistryEntry<StatusEffect> primary;
+    @Nullable RegistryEntry<StatusEffect> secondary;
+    private @Nullable Text customName;
     private ContainerLock lock = ContainerLock.EMPTY;
     private final PropertyDelegate propertyDelegate = new PropertyDelegate() {
         @Override
@@ -111,8 +108,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
         }
     };
 
-    @Nullable
-    static RegistryEntry<StatusEffect> getEffectOrNull(@Nullable RegistryEntry<StatusEffect> effect) {
+    static @Nullable RegistryEntry<StatusEffect> getEffectOrNull(@Nullable RegistryEntry<StatusEffect> effect) {
         return EFFECTS.contains(effect) ? effect : null;
     }
 
@@ -282,8 +278,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
         }
     }
 
-    @Nullable
-    private static RegistryEntry<StatusEffect> readStatusEffect(ReadView view, String key) {
+    private static @Nullable RegistryEntry<StatusEffect> readStatusEffect(ReadView view, String key) {
         return view.read(key, Registries.STATUS_EFFECT.getEntryCodec()).filter(EFFECTS::contains).orElse(null);
     }
 
@@ -310,15 +305,13 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
         this.customName = customName;
     }
 
-    @Nullable
     @Override
-    public Text getCustomName() {
+    public @Nullable Text getCustomName() {
         return this.customName;
     }
 
-    @Nullable
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+    public @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
         return LockableContainerBlockEntity.checkUnlocked(player, this.lock, this.getDisplayName())
             ? new BeaconScreenHandler(syncId, playerInventory, this.propertyDelegate, ScreenHandlerContext.create(this.world, this.getPos()))
             : null;

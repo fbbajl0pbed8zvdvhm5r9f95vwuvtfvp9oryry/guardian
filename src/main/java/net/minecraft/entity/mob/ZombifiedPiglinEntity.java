@@ -1,6 +1,5 @@
 package net.minecraft.entity.mob;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
@@ -41,6 +40,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntityType.ZOMBIFIED_PIGLIN.getDimensions().scaled(0.5F).withEyeHeight(0.97F);
@@ -52,8 +52,7 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
     private int angrySoundDelay;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
     private long angerEndTime;
-    @Nullable
-    private LazyEntityReference<LivingEntity> angryAt;
+    private @Nullable LazyEntityReference<LivingEntity> angryAt;
     private static final int field_30524 = 10;
     private static final UniformIntProvider ANGER_PASSING_COOLDOWN_RANGE = TimeHelper.betweenSeconds(4, 6);
     private int angerPassingCooldown;
@@ -224,9 +223,8 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
         this.getAttributeInstance(EntityAttributes.SPAWN_REINFORCEMENTS).setBaseValue(0.0);
     }
 
-    @Nullable
     @Override
-    public LazyEntityReference<LivingEntity> getAngryAt() {
+    public @Nullable LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 

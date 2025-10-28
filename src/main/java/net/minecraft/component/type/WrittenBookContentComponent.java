@@ -11,7 +11,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
@@ -32,6 +31,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 public record WrittenBookContentComponent(RawFilteredPair<String> title, String author, int generation, List<RawFilteredPair<Text>> pages, boolean resolved)
     implements BookContent<Text, WrittenBookContentComponent>,
@@ -88,8 +88,7 @@ public record WrittenBookContentComponent(RawFilteredPair<String> title, String 
         return createPageCodec(textCodec).listOf();
     }
 
-    @Nullable
-    public WrittenBookContentComponent copy() {
+    public @Nullable WrittenBookContentComponent copy() {
         return this.generation >= 2 ? null : new WrittenBookContentComponent(this.title, this.author, this.generation + 1, this.pages, this.resolved);
     }
 
@@ -108,8 +107,7 @@ public record WrittenBookContentComponent(RawFilteredPair<String> title, String 
         return false;
     }
 
-    @Nullable
-    public WrittenBookContentComponent resolve(ServerCommandSource source, @Nullable PlayerEntity player) {
+    public @Nullable WrittenBookContentComponent resolve(ServerCommandSource source, @Nullable PlayerEntity player) {
         if (this.resolved) {
             return null;
         }

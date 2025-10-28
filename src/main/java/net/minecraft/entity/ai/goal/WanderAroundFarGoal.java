@@ -1,9 +1,9 @@
 package net.minecraft.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class WanderAroundFarGoal extends WanderAroundGoal {
     public static final float CHANCE = 0.001F;
@@ -18,9 +18,8 @@ public class WanderAroundFarGoal extends WanderAroundGoal {
         this.probability = probability;
     }
 
-    @Nullable
     @Override
-    protected Vec3d getWanderTarget() {
+    protected @Nullable Vec3d getWanderTarget() {
         if (this.mob.isTouchingWater()) {
             Vec3d vec3d = FuzzyTargeting.find(this.mob, 15, 7);
             return vec3d == null ? super.getWanderTarget() : vec3d;

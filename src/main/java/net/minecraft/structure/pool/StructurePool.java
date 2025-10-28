@@ -28,7 +28,7 @@ public class StructurePool {
     private static final MutableObject<Codec<RegistryEntry<StructurePool>>> FALLBACK = new MutableObject<>();
     public static final Codec<StructurePool> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.lazyInitialized(FALLBACK::getValue).fieldOf("fallback").forGetter(StructurePool::getFallback),
+                Codec.lazyInitialized(FALLBACK).fieldOf("fallback").forGetter(StructurePool::getFallback),
                 Codec.mapPair(StructurePoolElement.CODEC.fieldOf("element"), Codec.intRange(1, 150).fieldOf("weight"))
                     .codec()
                     .listOf()

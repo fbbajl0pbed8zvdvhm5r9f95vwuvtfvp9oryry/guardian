@@ -4,12 +4,12 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import java.nio.ByteOrder;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
 /**
@@ -69,8 +69,7 @@ public class BufferBuilder implements VertexConsumer {
         this.hasOverlay = bl;
     }
 
-    @Nullable
-    public BuiltBuffer endNullable() {
+    public @Nullable BuiltBuffer endNullable() {
         this.ensureBuilding();
         this.endVertex();
         BuiltBuffer builtBuffer = this.build();
@@ -94,8 +93,7 @@ public class BufferBuilder implements VertexConsumer {
         }
     }
 
-    @Nullable
-    private BuiltBuffer build() {
+    private @Nullable BuiltBuffer build() {
         if (this.vertexCount == 0) {
             return null;
         }

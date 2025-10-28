@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -46,6 +45,7 @@ import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -53,20 +53,16 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Text PLAY_BUTTON_TEXT = Text.translatable("mco.selectServer.play");
     private final RealmsMainScreen parent;
-    @Nullable
-    private RealmsServer server;
-    @Nullable
-    private RealmsRegionDataList regionDataList;
+    private @Nullable RealmsServer server;
+    private @Nullable RealmsRegionDataList regionDataList;
     private final Map<RealmsRegion, ServiceQuality> regions = new LinkedHashMap<>();
     private final long serverId;
     private boolean stateChanged;
     private final TabManager tabManager = new TabManager(loadedWidget -> {
         ClickableWidget var10000 = this.addDrawableChild(loadedWidget);
     }, unloadedWidget -> this.remove(unloadedWidget), this::onTabLoaded, this::onTabUnloaded);
-    @Nullable
-    private ButtonWidget playButton;
-    @Nullable
-    private TabNavigationWidget tabNavigation;
+    private @Nullable ButtonWidget playButton;
+    private @Nullable TabNavigationWidget tabNavigation;
     final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
 
     public RealmsConfigureWorldScreen(RealmsMainScreen parent, long serverId, @Nullable RealmsServer server, @Nullable RealmsRegionDataList regionDataList) {

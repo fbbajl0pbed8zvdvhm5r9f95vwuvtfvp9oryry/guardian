@@ -1,10 +1,9 @@
 package net.minecraft.world.entity;
 
 import java.util.UUID;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface EntityQueriable<IdentifiedType extends UniquelyIdentifiable> {
-    @Nullable
-    IdentifiedType lookup(UUID uUID);
+    @Nullable IdentifiedType lookup(UUID uUID);
 }
 

@@ -1,9 +1,9 @@
 package net.minecraft.client.font;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.text.Style;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EmptyGlyph implements Glyph {
@@ -26,9 +26,8 @@ public class EmptyGlyph implements Glyph {
                 return EmptyGlyph.this.glyph;
             }
 
-            @Nullable
             @Override
-            public TextDrawable.DrawnGlyphRect create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+            public TextDrawable.@Nullable DrawnGlyphRect create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
                 return null;
             }
         };

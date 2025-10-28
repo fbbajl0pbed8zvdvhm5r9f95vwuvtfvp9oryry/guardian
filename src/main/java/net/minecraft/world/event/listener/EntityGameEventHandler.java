@@ -1,12 +1,12 @@
 package net.minecraft.world.event.listener;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A game event handler for an entity so that the listener stored can be
@@ -15,8 +15,7 @@ import net.minecraft.world.chunk.ChunkStatus;
  */
 public class EntityGameEventHandler<T extends GameEventListener> {
     private final T listener;
-    @Nullable
-    private ChunkSectionPos sectionPos;
+    private @Nullable ChunkSectionPos sectionPos;
 
     public EntityGameEventHandler(T listener) {
         this.listener = listener;

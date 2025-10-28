@@ -7,7 +7,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
@@ -32,6 +31,7 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Smoother;
 import org.joml.Vector2i;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFWDropCallback;
 import org.slf4j.Logger;
 
@@ -45,11 +45,10 @@ public class Mouse {
     private boolean rightButtonClicked;
     private double x;
     private double y;
-    protected long lastMouseButtonClickTimeMs;
+    private Mouse.@Nullable MouseClickTime lastMouseClick;
     protected int lastMouseButton;
     private int controlLeftClicks;
-    @Nullable
-    private MouseInput activeButton = null;
+    private @Nullable MouseInput activeButton = null;
     private boolean hasResolutionChanged = true;
     private int touchHoldTime;
     private double glfwTime;
@@ -106,9 +105,12 @@ public class Mouse {
 
                         try {
                             long l = Util.getMeasuringTimeMs();
-                            boolean bl2 = l - this.lastMouseButtonClickTimeMs < 250L && this.lastMouseButton == click.button();
+                            boolean bl2 = this.lastMouseClick != null
+                                && l - this.lastMouseClick.time() < 250L
+                                && this.lastMouseClick.screen() == screen
+                                && this.lastMouseButton == click.button();
                             if (screen.mouseClicked(click, bl2)) {
-                                this.lastMouseButtonClickTimeMs = l;
+                                this.lastMouseClick = new Mouse.MouseClickTime(l, screen);
                                 this.lastMouseButton = mouseInput.button();
                                 return;
                             }
@@ -455,6 +457,10 @@ public class Mouse {
         double e = this.getScaledY(window) - 8.0;
         String string = String.format(Locale.ROOT, "%.0f,%.0f", d, e);
         context.drawTextWithShadow(textRenderer, string, (int)d, (int)e, Colors.WHITE);
+    }
+
+    @Environment(EnvType.CLIENT)
+    record MouseClickTime(long time, Screen screen) {
     }
 }
 

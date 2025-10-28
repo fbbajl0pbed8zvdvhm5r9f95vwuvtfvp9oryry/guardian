@@ -3,7 +3,6 @@ package net.minecraft.block.entity;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SculkShriekerBlock;
@@ -29,7 +28,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.BlockPositionSource;
@@ -37,6 +35,8 @@ import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.event.PositionSource;
 import net.minecraft.world.event.Vibrations;
 import net.minecraft.world.event.listener.GameEventListener;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class SculkShriekerBlockEntity extends BlockEntity implements GameEventListener.Holder<Vibrations.VibrationListener>, Vibrations {
     private static final int field_38750 = 10;
@@ -85,8 +85,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         view.put("listener", Vibrations.ListenerData.CODEC, this.vibrationListenerData);
     }
 
-    @Nullable
-    public static ServerPlayerEntity findResponsiblePlayerFromEntity(@Nullable Entity entity) {
+    public static @Nullable ServerPlayerEntity findResponsiblePlayerFromEntity(@Nullable Entity entity) {
         if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
             return serverPlayerEntity;
         } else if (entity != null && entity.getControllingPassenger() instanceof ServerPlayerEntity serverPlayerEntity2) {
@@ -130,7 +129,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     private boolean canWarn(ServerWorld world) {
         return this.getCachedState().get(SculkShriekerBlock.CAN_SUMMON)
             && world.getDifficulty() != Difficulty.PEACEFUL
-            && world.getGameRules().getBoolean(GameRules.DO_WARDEN_SPAWNING);
+            && world.getGameRules().getValue(GameRules.SPAWN_WARDENS);
     }
 
     @Override

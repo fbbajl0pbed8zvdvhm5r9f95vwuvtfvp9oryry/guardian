@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class AdvancementManager {
@@ -18,8 +18,7 @@ public class AdvancementManager {
     private final Map<Identifier, PlacedAdvancement> advancements = new Object2ObjectOpenHashMap<>();
     private final Set<PlacedAdvancement> roots = new ObjectLinkedOpenHashSet<>();
     private final Set<PlacedAdvancement> dependents = new ObjectLinkedOpenHashSet<>();
-    @Nullable
-    private AdvancementManager.Listener listener;
+    private AdvancementManager.@Nullable Listener listener;
 
     private void remove(PlacedAdvancement advancement) {
         for (PlacedAdvancement placedAdvancement : advancement.getChildren()) {
@@ -110,17 +109,15 @@ public class AdvancementManager {
         return this.advancements.values();
     }
 
-    @Nullable
-    public PlacedAdvancement get(Identifier id) {
+    public @Nullable PlacedAdvancement get(Identifier id) {
         return this.advancements.get(id);
     }
 
-    @Nullable
-    public PlacedAdvancement get(AdvancementEntry advancement) {
+    public @Nullable PlacedAdvancement get(AdvancementEntry advancement) {
         return this.advancements.get(advancement.id());
     }
 
-    public void setListener(@Nullable AdvancementManager.Listener listener) {
+    public void setListener(AdvancementManager.@Nullable Listener listener) {
         this.listener = listener;
         if (listener != null) {
             for (PlacedAdvancement placedAdvancement : this.roots) {

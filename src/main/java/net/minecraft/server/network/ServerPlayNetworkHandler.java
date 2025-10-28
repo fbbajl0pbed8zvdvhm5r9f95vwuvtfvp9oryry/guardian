@@ -27,7 +27,6 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.AbstractBlock;
@@ -211,9 +210,10 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.CommandBlockExecutor;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerPlayNetworkHandler
@@ -242,16 +242,14 @@ public class ServerPlayNetworkHandler
     private double updatedX;
     private double updatedY;
     private double updatedZ;
-    @Nullable
-    private Entity topmostRiddenEntity;
+    private @Nullable Entity topmostRiddenEntity;
     private double lastTickRiddenX;
     private double lastTickRiddenY;
     private double lastTickRiddenZ;
     private double updatedRiddenX;
     private double updatedRiddenY;
     private double updatedRiddenZ;
-    @Nullable
-    private Vec3d requestedTeleportPos;
+    private @Nullable Vec3d requestedTeleportPos;
     private int requestedTeleportId;
     private int lastTeleportCheckTicks;
     private boolean floating;
@@ -261,8 +259,7 @@ public class ServerPlayNetworkHandler
     private int movePacketsCount;
     private int lastTickMovePacketsCount;
     private boolean movedThisTick;
-    @Nullable
-    private PublicPlayerSession session;
+    private @Nullable PublicPlayerSession session;
     private MessageChain.Unpacker messageUnpacker;
     private final AcknowledgmentValidator acknowledgmentValidator = new AcknowledgmentValidator(20);
     private int globalChatMessageIndex;
@@ -1178,9 +1175,7 @@ public class ServerPlayNetworkHandler
         }
 
         GameRules gameRules = this.player.getEntityWorld().getGameRules();
-        return gameRules.getBoolean(GameRules.DISABLE_PLAYER_MOVEMENT_CHECK)
-            ? false
-            : !elytra || !gameRules.getBoolean(GameRules.DISABLE_ELYTRA_MOVEMENT_CHECK);
+        return !gameRules.getValue(GameRules.PLAYER_MOVEMENT_CHECK) ? false : !elytra || gameRules.getValue(GameRules.ELYTRA_MOVEMENT_CHECK);
     }
 
     private boolean handlePendingTeleport() {
@@ -1861,7 +1856,7 @@ public class ServerPlayNetworkHandler
                     this.syncWithPlayerPosition();
                     if (this.server.isHardcore()) {
                         this.player.changeGameMode(GameMode.SPECTATOR);
-                        this.player.getEntityWorld().getGameRules().get(GameRules.SPECTATORS_GENERATE_CHUNKS).set(false, this.server);
+                        this.player.getEntityWorld().getGameRules().setValue(GameRules.SPECTATORS_GENERATE_CHUNKS, false, this.server);
                     }
                 }
                 break;

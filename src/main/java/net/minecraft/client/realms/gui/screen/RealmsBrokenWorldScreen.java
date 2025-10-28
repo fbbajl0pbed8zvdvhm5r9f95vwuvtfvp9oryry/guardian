@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -31,6 +30,7 @@ import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -39,8 +39,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_32120 = 80;
     private final Screen parent;
-    @Nullable
-    private RealmsServer serverData;
+    private @Nullable RealmsServer serverData;
     private final long serverId;
     private final Text[] message = new Text[]{Text.translatable("mco.brokenworld.message.line1"), Text.translatable("mco.brokenworld.message.line2")};
     private int left_x;

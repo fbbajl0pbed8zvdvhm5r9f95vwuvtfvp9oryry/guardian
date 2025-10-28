@@ -2,7 +2,6 @@ package net.minecraft.structure;
 
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registry;
@@ -17,6 +16,7 @@ import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.structure.OceanMonumentStructure;
 import net.minecraft.world.gen.structure.Structure;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -41,8 +41,7 @@ public final class StructureStart {
      * phase).
      */
     private int references;
-    @Nullable
-    private volatile BlockBox boundingBox;
+    private volatile @Nullable BlockBox boundingBox;
 
     public StructureStart(Structure structure, ChunkPos pos, int references, StructurePiecesList children) {
         this.structure = structure;
@@ -51,8 +50,7 @@ public final class StructureStart {
         this.children = children;
     }
 
-    @Nullable
-    public static StructureStart fromNbt(StructureContext context, NbtCompound nbt, long seed) {
+    public static @Nullable StructureStart fromNbt(StructureContext context, NbtCompound nbt, long seed) {
         String string = nbt.getString("id", "");
         if ("INVALID".equals(string)) {
             return DEFAULT;

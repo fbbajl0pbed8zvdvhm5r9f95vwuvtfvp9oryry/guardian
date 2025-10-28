@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -23,6 +22,7 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.shape.BitSetVoxelSet;
 import net.minecraft.util.shape.VoxelSet;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class StructureBlockBlockEntityRenderer<T extends BlockEntity & StructureBoxRendering>
@@ -38,7 +38,7 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
         StructureBlockBlockEntityRenderState structureBlockBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(blockEntity, structureBlockBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         updateStructureBoxRenderState(blockEntity, structureBlockBlockEntityRenderState);

@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.option;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -13,13 +12,13 @@ import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.SimpleOption;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class GameOptionsScreen extends Screen {
     protected final Screen parent;
     protected final GameOptions gameOptions;
-    @Nullable
-    protected OptionListWidget body;
+    protected @Nullable OptionListWidget body;
     public final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
 
     public GameOptionsScreen(Screen parent, GameOptions gameOptions, Text title) {

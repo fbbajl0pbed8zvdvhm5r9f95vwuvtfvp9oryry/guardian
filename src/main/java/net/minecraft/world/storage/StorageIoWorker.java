@@ -13,7 +13,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.scanner.NbtScanQuery;
@@ -24,6 +23,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.thread.PrioritizedConsecutiveExecutor;
 import net.minecraft.util.thread.TaskQueue;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StorageIoWorker implements NbtScannable, AutoCloseable {
@@ -261,8 +261,7 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
 
     @FunctionalInterface
     interface Callable<T> {
-        @Nullable
-        T get() throws Exception;
+        @Nullable T get() throws Exception;
     }
 
     enum Priority {
@@ -272,16 +271,14 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
     }
 
     static class Result {
-        @Nullable
-        NbtCompound nbt;
+        @Nullable NbtCompound nbt;
         final CompletableFuture<Void> future = new CompletableFuture<>();
 
         public Result(@Nullable NbtCompound nbt) {
             this.nbt = nbt;
         }
 
-        @Nullable
-        NbtCompound copyNbt() {
+        @Nullable NbtCompound copyNbt() {
             NbtCompound nbtCompound = this.nbt;
             return nbtCompound == null ? null : nbtCompound.copy();
         }

@@ -13,11 +13,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletionException;
-import javax.annotation.Nullable;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.path.PathUtil;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class CrashReport {
@@ -26,8 +26,7 @@ public class CrashReport {
     private final String message;
     private final Throwable cause;
     private final List<CrashReportSection> otherSections = Lists.newArrayList();
-    @Nullable
-    private Path file;
+    private @Nullable Path file;
     private boolean hasStackTrace = true;
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
     private final SystemDetails systemDetailsSection = new SystemDetails();
@@ -129,8 +128,7 @@ public class CrashReport {
         return this.asString(type, List.of());
     }
 
-    @Nullable
-    public Path getFile() {
+    public @Nullable Path getFile() {
         return this.file;
     }
 

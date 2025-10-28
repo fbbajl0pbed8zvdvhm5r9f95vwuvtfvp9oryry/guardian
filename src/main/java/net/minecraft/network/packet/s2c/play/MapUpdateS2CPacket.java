@@ -3,7 +3,6 @@ package net.minecraft.network.packet.s2c.play;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.item.map.MapDecoration;
 import net.minecraft.item.map.MapState;
@@ -14,6 +13,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
+import org.jspecify.annotations.Nullable;
 
 public record MapUpdateS2CPacket(
     MapIdComponent mapId, byte scale, boolean locked, Optional<List<MapDecoration>> decorations, Optional<MapState.UpdateData> updateData
@@ -33,7 +33,7 @@ public record MapUpdateS2CPacket(
     );
 
     public MapUpdateS2CPacket(
-        MapIdComponent mapId, byte scale, boolean locked, @Nullable Collection<MapDecoration> decorations, @Nullable MapState.UpdateData updateData
+        MapIdComponent mapId, byte scale, boolean locked, @Nullable Collection<MapDecoration> decorations, MapState.@Nullable UpdateData updateData
     ) {
         this(mapId, scale, locked, decorations != null ? Optional.of(List.copyOf(decorations)) : Optional.empty(), Optional.ofNullable(updateData));
     }

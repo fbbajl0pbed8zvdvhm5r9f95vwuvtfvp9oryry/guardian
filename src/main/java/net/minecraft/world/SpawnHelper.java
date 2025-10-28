@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -50,6 +49,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.structure.NetherFortressStructure;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.gen.structure.StructureKeys;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class SpawnHelper {
@@ -253,8 +253,7 @@ public final class SpawnHelper {
         }
     }
 
-    @Nullable
-    private static MobEntity createMob(ServerWorld world, EntityType<?> type) {
+    private static @Nullable MobEntity createMob(ServerWorld world, EntityType<?> type) {
         try {
             if (type.create(world, SpawnReason.NATURAL) instanceof MobEntity mobEntity) {
                 return mobEntity;
@@ -443,10 +442,8 @@ public final class SpawnHelper {
         private final GravityField densityField;
         private final Object2IntMap<SpawnGroup> groupToCountView;
         private final SpawnDensityCapper densityCapper;
-        @Nullable
-        private BlockPos cachedPos;
-        @Nullable
-        private EntityType<?> cachedEntityType;
+        private @Nullable BlockPos cachedPos;
+        private @Nullable EntityType<?> cachedEntityType;
         private double cachedDensityMass;
 
         Info(int spawningChunkCount, Object2IntOpenHashMap<SpawnGroup> groupToCount, GravityField densityField, SpawnDensityCapper densityCapper) {

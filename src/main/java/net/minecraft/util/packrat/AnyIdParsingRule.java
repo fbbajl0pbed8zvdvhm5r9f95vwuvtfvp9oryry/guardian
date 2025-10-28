@@ -2,8 +2,8 @@ package net.minecraft.util.packrat;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class AnyIdParsingRule implements ParsingRule<StringReader, Identifier> {
     public static final ParsingRule<StringReader, Identifier> INSTANCE = new AnyIdParsingRule();
@@ -11,8 +11,7 @@ public class AnyIdParsingRule implements ParsingRule<StringReader, Identifier> {
     private AnyIdParsingRule() {
     }
 
-    @Nullable
-    public Identifier parse(ParsingState<StringReader> parsingState) {
+    public @Nullable Identifier parse(ParsingState<StringReader> parsingState) {
         parsingState.getReader().skipWhitespace();
 
         try {

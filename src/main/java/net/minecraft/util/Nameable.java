@@ -1,7 +1,7 @@
 package net.minecraft.util;
 
-import javax.annotation.Nullable;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents something that can be named, such as block entities or entities.
@@ -39,8 +39,7 @@ public interface Nameable {
     /**
      * {@return the custom name of this object, or {@code null} if there is none}
      */
-    @Nullable
-    default Text getCustomName() {
+    default @Nullable Text getCustomName() {
         return null;
     }
 }

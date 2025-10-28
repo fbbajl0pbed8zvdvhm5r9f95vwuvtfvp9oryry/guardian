@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import java.util.function.DoubleSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityAttachmentType;
 import net.minecraft.entity.EntityAttachments;
 import net.minecraft.entity.EntityData;
@@ -32,6 +31,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ZombieHorseEntity extends AbstractHorseEntity {
     private static final float field_63324 = 42.16F;
@@ -104,9 +104,8 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
         return SoundEvents.ENTITY_ZOMBIE_HORSE_ANGRY;
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         return EntityType.ZOMBIE_HORSE.create(world, SpawnReason.BREEDING);
     }
 
@@ -116,9 +115,8 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
         this.goalSelector.add(3, new TemptGoal(this, 1.25, stack -> stack.isIn(ItemTags.ZOMBIE_HORSE_FOOD), false));
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (spawnReason == SpawnReason.NATURAL) {
             ZombieEntity zombieEntity = EntityType.ZOMBIE.create(this.getEntityWorld(), SpawnReason.JOCKEY);
             if (zombieEntity != null) {
@@ -177,6 +175,11 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
     @Override
     public EntityDimensions getBaseDimensions(EntityPose pose) {
         return this.isBaby() ? BABY_BASE_DIMENSIONS : super.getBaseDimensions(pose);
+    }
+
+    @Override
+    public float method_76091() {
+        return 1.4F;
     }
 }
 

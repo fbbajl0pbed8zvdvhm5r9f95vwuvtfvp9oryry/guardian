@@ -6,12 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
+import org.jspecify.annotations.Nullable;
 
 public class StopwatchPersistentState extends PersistentState {
     private static final Codec<StopwatchPersistentState> CODEC = Codec.unboundedMap(Identifier.CODEC, Codec.LONG)
@@ -40,8 +40,7 @@ public class StopwatchPersistentState extends PersistentState {
         return map;
     }
 
-    @Nullable
-    public Stopwatch get(Identifier id) {
+    public @Nullable Stopwatch get(Identifier id) {
         return this.stopwatches.get(id);
     }
 

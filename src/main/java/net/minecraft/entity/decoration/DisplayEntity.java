@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.piston.PistonBehavior;
@@ -40,6 +39,7 @@ import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class DisplayEntity extends Entity {
@@ -92,8 +92,7 @@ public abstract class DisplayEntity extends Entity {
     protected boolean renderingDataSet;
     private boolean startInterpolationSet;
     private boolean interpolationDurationSet;
-    @Nullable
-    private DisplayEntity.RenderState renderProperties;
+    private DisplayEntity.@Nullable RenderState renderProperties;
     private final PositionInterpolator interpolator = new PositionInterpolator(this, 0);
 
     public DisplayEntity(EntityType<?> entityType, World world) {
@@ -257,8 +256,7 @@ public abstract class DisplayEntity extends Entity {
         return true;
     }
 
-    @Nullable
-    public DisplayEntity.RenderState getRenderState() {
+    public DisplayEntity.@Nullable RenderState getRenderState() {
         return this.renderProperties;
     }
 
@@ -298,8 +296,7 @@ public abstract class DisplayEntity extends Entity {
         this.dataTracker.set(BRIGHTNESS, brightness != null ? brightness.pack() : -1);
     }
 
-    @Nullable
-    private Brightness getBrightnessUnpacked() {
+    private @Nullable Brightness getBrightnessUnpacked() {
         int i = this.dataTracker.get(BRIGHTNESS);
         return i != -1 ? Brightness.unpack(i) : null;
     }
@@ -478,8 +475,7 @@ public abstract class DisplayEntity extends Entity {
         private static final TrackedData<BlockState> BLOCK_STATE = DataTracker.registerData(
             DisplayEntity.BlockDisplayEntity.class, TrackedDataHandlerRegistry.BLOCK_STATE
         );
-        @Nullable
-        private DisplayEntity.BlockDisplayEntity.Data data;
+        private DisplayEntity.BlockDisplayEntity.@Nullable Data data;
 
         public BlockDisplayEntity(EntityType<?> entityType, World world) {
             super(entityType, world);
@@ -519,8 +515,7 @@ public abstract class DisplayEntity extends Entity {
             view.put("block_state", BlockState.CODEC, this.getBlockState());
         }
 
-        @Nullable
-        public DisplayEntity.BlockDisplayEntity.Data getData() {
+        public DisplayEntity.BlockDisplayEntity.@Nullable Data getData() {
             return this.data;
         }
 
@@ -573,8 +568,7 @@ public abstract class DisplayEntity extends Entity {
         );
         private static final TrackedData<Byte> ITEM_DISPLAY = DataTracker.registerData(DisplayEntity.ItemDisplayEntity.class, TrackedDataHandlerRegistry.BYTE);
         private final StackReference stackReference = StackReference.of(this::getItemStack, this::setItemStack);
-        @Nullable
-        private DisplayEntity.ItemDisplayEntity.Data data;
+        private DisplayEntity.ItemDisplayEntity.@Nullable Data data;
 
         public ItemDisplayEntity(EntityType<?> entityType, World world) {
             super(entityType, world);
@@ -630,12 +624,11 @@ public abstract class DisplayEntity extends Entity {
         }
 
         @Override
-        public StackReference getStackReference(int mappedIndex) {
-            return mappedIndex == 0 ? this.stackReference : StackReference.EMPTY;
+        public @Nullable StackReference getStackReference(int slot) {
+            return slot == 0 ? this.stackReference : null;
         }
 
-        @Nullable
-        public DisplayEntity.ItemDisplayEntity.Data getData() {
+        public DisplayEntity.ItemDisplayEntity.@Nullable Data getData() {
             return this.data;
         }
 
@@ -689,10 +682,8 @@ public abstract class DisplayEntity extends Entity {
             DisplayEntity.TextDisplayEntity.class, TrackedDataHandlerRegistry.BYTE
         );
         private static final IntSet TEXT_RENDERING_DATA_IDS = IntSet.of(TEXT.id(), LINE_WIDTH.id(), BACKGROUND.id(), TEXT_OPACITY.id(), TEXT_DISPLAY_FLAGS.id());
-        @Nullable
-        private DisplayEntity.TextDisplayEntity.TextLines textLines;
-        @Nullable
-        private DisplayEntity.TextDisplayEntity.Data data;
+        private DisplayEntity.TextDisplayEntity.@Nullable TextLines textLines;
+        private DisplayEntity.TextDisplayEntity.@Nullable Data data;
 
         public TextDisplayEntity(EntityType<?> entityType, World world) {
             super(entityType, world);
@@ -824,8 +815,7 @@ public abstract class DisplayEntity extends Entity {
             this.textLines = null;
         }
 
-        @Nullable
-        public DisplayEntity.TextDisplayEntity.Data getData() {
+        public DisplayEntity.TextDisplayEntity.@Nullable Data getData() {
             return this.data;
         }
 

@@ -29,9 +29,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.math.WordPackedArray;
+import org.jspecify.annotations.Nullable;
 
 public class LeavesFix extends DataFix {
     private static final int field_29886 = 128;
@@ -231,12 +231,9 @@ public class LeavesFix extends DataFix {
         private static final String PERSISTENT = "persistent";
         private static final String DECAYABLE = "decayable";
         private static final String DISTANCE = "distance";
-        @Nullable
-        private IntSet leafIndices;
-        @Nullable
-        private IntSet logIndices;
-        @Nullable
-        private Int2IntMap leafStates;
+        private @Nullable IntSet leafIndices;
+        private @Nullable IntSet logIndices;
+        private @Nullable Int2IntMap leafStates;
 
         public LeavesLogFixer(Typed<?> typed, Schema schema) {
             super(typed, schema);
@@ -322,8 +319,7 @@ public class LeavesFix extends DataFix {
         protected final OpticFinder<List<Pair<String, Dynamic<?>>>> paletteFinder = DSL.fieldFinder("Palette", DSL.list(this.blockStateType));
         protected final List<Dynamic<?>> properties;
         protected final int y;
-        @Nullable
-        protected WordPackedArray blockStateMap;
+        protected @Nullable WordPackedArray blockStateMap;
 
         public ListFixer(Typed<?> sectionTyped, Schema inputSchema) {
             if (!Objects.equals(inputSchema.getType(TypeReferences.BLOCK_STATE), this.blockStateType)) {

@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -25,6 +24,7 @@ import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StrictJsonParser;
 import org.apache.commons.io.FileUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -34,8 +34,7 @@ public class DebugHudProfile {
     private Map<Identifier, DebugHudEntryVisibility> visibilityMap;
     private final List<Identifier> visibleEntries = new ArrayList<>();
     private boolean f3Enabled = false;
-    @Nullable
-    private DebugProfileType type;
+    private @Nullable DebugProfileType type;
     private final File file;
     private long version;
     private final Codec<DebugHudProfile.Serialization> codec;

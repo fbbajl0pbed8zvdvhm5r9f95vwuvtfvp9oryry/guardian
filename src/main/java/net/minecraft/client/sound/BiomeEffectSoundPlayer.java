@@ -2,7 +2,6 @@ package net.minecraft.client.sound;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -19,6 +18,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.attribute.AmbientSounds;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.attribute.WorldEnvironmentAttributeAccess;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BiomeEffectSoundPlayer implements ClientPlayerTickable {
@@ -29,8 +29,7 @@ public class BiomeEffectSoundPlayer implements ClientPlayerTickable {
     private final Random random;
     private final Object2ObjectArrayMap<RegistryEntry<SoundEvent>, BiomeEffectSoundPlayer.MusicLoop> soundLoops = new Object2ObjectArrayMap<>();
     private float moodPercentage;
-    @Nullable
-    private RegistryEntry<SoundEvent> field_63919;
+    private @Nullable RegistryEntry<SoundEvent> field_63919;
 
     public BiomeEffectSoundPlayer(ClientPlayerEntity player, SoundManager soundManager) {
         this.random = player.getEntityWorld().getRandom();

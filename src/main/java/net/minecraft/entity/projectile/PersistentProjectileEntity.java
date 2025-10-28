@@ -8,7 +8,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.DataComponentTypes;
@@ -49,6 +48,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class PersistentProjectileEntity extends ProjectileEntity {
     private static final double field_30657 = 2.0;
@@ -65,21 +65,17 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     private static final TrackedData<Boolean> IN_GROUND = DataTracker.registerData(PersistentProjectileEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final int CRITICAL_FLAG = 1;
     private static final int NO_CLIP_FLAG = 2;
-    @Nullable
-    private BlockState inBlockState;
+    private @Nullable BlockState inBlockState;
     protected int inGroundTime;
     public PersistentProjectileEntity.PickupPermission pickupType = PersistentProjectileEntity.PickupPermission.DISALLOWED;
     public int shake = 0;
     private int life = 0;
     private double damage = 2.0;
     private SoundEvent sound = this.getHitSound();
-    @Nullable
-    private IntOpenHashSet piercedEntities;
-    @Nullable
-    private List<Entity> piercingKilledEntities;
+    private @Nullable IntOpenHashSet piercedEntities;
+    private @Nullable List<Entity> piercingKilledEntities;
     private ItemStack stack = this.getDefaultItemStack();
-    @Nullable
-    private ItemStack weapon = null;
+    private @Nullable ItemStack weapon = null;
 
     protected PersistentProjectileEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
         super(entityType, world);
@@ -268,7 +264,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     private void applyCollision(BlockHitResult blockHitResult) {
         while (this.isAlive()) {
             Vec3d vec3d = this.getEntityPos();
-            ArrayList<EntityHitResult> arrayList = new ArrayList<>(this.method_75208(vec3d, blockHitResult.getPos()));
+            ArrayList<EntityHitResult> arrayList = new ArrayList<>(this.collectPiercingCollisions(vec3d, blockHitResult.getPos()));
             arrayList.sort(Comparator.comparingDouble(entityHitResultx -> vec3d.squaredDistanceTo(entityHitResultx.getEntity().getEntityPos())));
             EntityHitResult entityHitResult = arrayList.isEmpty() ? null : arrayList.getFirst();
             Vec3d vec3d2 = Objects.requireNonNullElse(entityHitResult, blockHitResult).getPos();
@@ -550,9 +546,8 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         );
     }
 
-    @Nullable
     @Override
-    public ItemStack getWeaponStack() {
+    public @Nullable ItemStack getWeaponStack() {
         return this.weapon;
     }
 
@@ -567,16 +562,15 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     protected void onHit(LivingEntity target) {
     }
 
-    @Nullable
-    protected EntityHitResult getEntityCollision(Vec3d currentPosition, Vec3d nextPosition) {
+    protected @Nullable EntityHitResult getEntityCollision(Vec3d currentPosition, Vec3d nextPosition) {
         return ProjectileUtil.getEntityCollision(
             this.getEntityWorld(), this, currentPosition, nextPosition, this.getBoundingBox().stretch(this.getVelocity()).expand(1.0), this::canHit
         );
     }
 
-    protected Collection<EntityHitResult> method_75208(Vec3d vec3d, Vec3d vec3d2) {
+    protected Collection<EntityHitResult> collectPiercingCollisions(Vec3d from, Vec3d to) {
         return ProjectileUtil.collectPiercingCollisions(
-            this.getEntityWorld(), this, vec3d, vec3d2, this.getBoundingBox().stretch(this.getVelocity()).expand(1.0), this::canHit
+            this.getEntityWorld(), this, from, to, this.getBoundingBox().stretch(this.getVelocity()).expand(1.0), this::canHit, false
         );
     }
 
@@ -736,8 +730,8 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        return mappedIndex == 0 ? StackReference.of(this::getItemStack, this::setStack) : super.getStackReference(mappedIndex);
+    public @Nullable StackReference getStackReference(int slot) {
+        return slot == 0 ? StackReference.of(this::getItemStack, this::setStack) : super.getStackReference(slot);
     }
 
     @Override

@@ -1,14 +1,13 @@
 package net.minecraft.client.render.block.entity.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MobSpawnerBlockEntityRenderState extends BlockEntityRenderState {
-    @Nullable
-    public EntityRenderState displayEntityRenderState;
+    public @Nullable EntityRenderState displayEntityRenderState;
     public float displayEntityRotation;
     public float displayEntityScale;
 }

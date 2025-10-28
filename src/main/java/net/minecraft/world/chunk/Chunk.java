@@ -19,7 +19,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -55,6 +54,7 @@ import net.minecraft.world.gen.chunk.ChunkNoiseSampler;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.tick.BasicTickScheduler;
 import net.minecraft.world.tick.Tick;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -64,19 +64,16 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
     public static final int MISSING_SECTION = -1;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final LongSet EMPTY_STRUCTURE_REFERENCES = new LongOpenHashSet();
-    protected final ShortList[] postProcessingLists;
+    protected final @Nullable ShortList[] postProcessingLists;
     private volatile boolean needsSaving;
     private volatile boolean lightOn;
     protected final ChunkPos pos;
     private long inhabitedTime;
-    @Nullable
     @Deprecated
-    private GenerationSettings generationSettings;
-    @Nullable
-    protected ChunkNoiseSampler chunkNoiseSampler;
+    private @Nullable GenerationSettings generationSettings;
+    protected @Nullable ChunkNoiseSampler chunkNoiseSampler;
     protected final UpgradeData upgradeData;
-    @Nullable
-    protected BlendingData blendingData;
+    protected @Nullable BlendingData blendingData;
     protected final Map<Heightmap.Type, Heightmap> heightmaps = Maps.newEnumMap(Heightmap.Type.class);
     protected ChunkSkyLight chunkSkyLight;
     private final Map<Structure, StructureStart> structureStarts = Maps.newHashMap();
@@ -92,7 +89,7 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         HeightLimitView heightLimitView,
         PalettesFactory palettesFactory,
         long inhabitedTime,
-        @Nullable ChunkSection[] sectionArray,
+        ChunkSection @Nullable [] sectionArray,
         @Nullable BlendingData blendingData
     ) {
         this.pos = pos;
@@ -126,13 +123,11 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         return GameEventDispatcher.EMPTY;
     }
 
-    @Nullable
-    public BlockState setBlockState(BlockPos pos, BlockState state) {
+    public @Nullable BlockState setBlockState(BlockPos pos, BlockState state) {
         return this.setBlockState(pos, state, Block.NOTIFY_ALL);
     }
 
-    @Nullable
-    public abstract BlockState setBlockState(BlockPos pos, BlockState state, int flags);
+    public abstract @Nullable BlockState setBlockState(BlockPos pos, BlockState state, int flags);
 
     public abstract void setBlockEntity(BlockEntity blockEntity);
 
@@ -205,9 +200,8 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         return this.pos;
     }
 
-    @Nullable
     @Override
-    public StructureStart getStructureStart(Structure structure) {
+    public @Nullable StructureStart getStructureStart(Structure structure) {
         return this.structureStarts.get(structure);
     }
 
@@ -307,7 +301,7 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         LOGGER.warn("Trying to mark a block for PostProcessing @ {}, but this operation is not supported.", pos);
     }
 
-    public ShortList[] getPostProcessingLists() {
+    public @Nullable ShortList[] getPostProcessingLists() {
         return this.postProcessingLists;
     }
 
@@ -322,13 +316,11 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         }
     }
 
-    @Nullable
-    public NbtCompound getBlockEntityNbt(BlockPos pos) {
+    public @Nullable NbtCompound getBlockEntityNbt(BlockPos pos) {
         return this.blockEntityNbts.get(pos);
     }
 
-    @Nullable
-    public abstract NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registries);
+    public abstract @Nullable NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registries);
 
     @Override
     public final void forEachLightSource(BiConsumer<BlockPos, BlockState> callback) {
@@ -375,8 +367,7 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         return this.blendingData != null;
     }
 
-    @Nullable
-    public BlendingData getBlendingData() {
+    public @Nullable BlendingData getBlendingData() {
         return this.blendingData;
     }
 
@@ -392,12 +383,14 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         this.inhabitedTime = inhabitedTime;
     }
 
-    public static ShortList getList(ShortList[] lists, int index) {
-        if (lists[index] == null) {
-            lists[index] = new ShortArrayList();
+    public static ShortList getList(@Nullable ShortList[] lists, int index) {
+        ShortList shortList = lists[index];
+        if (shortList == null) {
+            shortList = new ShortArrayList();
+            lists[index] = shortList;
         }
 
-        return lists[index];
+        return shortList;
     }
 
     public boolean isLightOn() {
@@ -469,8 +462,7 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         return !this.getStructureReferences().isEmpty();
     }
 
-    @Nullable
-    public BelowZeroRetrogen getBelowZeroRetrogen() {
+    public @Nullable BelowZeroRetrogen getBelowZeroRetrogen() {
         return null;
     }
 

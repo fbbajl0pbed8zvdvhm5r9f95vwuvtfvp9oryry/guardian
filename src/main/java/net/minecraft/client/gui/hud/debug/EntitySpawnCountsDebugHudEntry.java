@@ -3,7 +3,6 @@ package net.minecraft.client.gui.hud.debug;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -14,6 +13,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EntitySpawnCountsDebugHudEntry implements DebugHudEntry {

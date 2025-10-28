@@ -1,10 +1,10 @@
 package net.minecraft.world;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a modifiable world where block states can be changed and entities spawned.

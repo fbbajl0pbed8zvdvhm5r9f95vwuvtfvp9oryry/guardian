@@ -9,7 +9,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Items;
@@ -23,8 +22,9 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public interface Leashable {
     String LEASH_NBT_KEY = "leash";
@@ -41,10 +41,9 @@ public interface Leashable {
         new Vec3d(-0.5, 0.5, 0.5), new Vec3d(-0.5, 0.5, -0.5), new Vec3d(0.5, 0.5, -0.5), new Vec3d(0.5, 0.5, 0.5)
     );
 
-    @Nullable
-    Leashable.LeashData getLeashData();
+    Leashable.@Nullable LeashData getLeashData();
 
-    void setLeashData(@Nullable Leashable.LeashData leashData);
+    void setLeashData(Leashable.@Nullable LeashData leashData);
 
     default boolean isLeashed() {
         return this.getLeashData() != null && this.getLeashData().leashHolder != null;
@@ -84,7 +83,7 @@ public interface Leashable {
         this.setLeashData(leashData);
     }
 
-    default void writeLeashData(WriteView view, @Nullable Leashable.LeashData leashData) {
+    default void writeLeashData(WriteView view, Leashable.@Nullable LeashData leashData) {
         view.putNullable("leash", Leashable.LeashData.CODEC, leashData);
     }
 
@@ -148,7 +147,7 @@ public interface Leashable {
 
         if (leashData != null && leashData.leashHolder != null) {
             if (!entity.isInteractable() || !leashData.leashHolder.isInteractable()) {
-                if (world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                if (world.getGameRules().getValue(GameRules.ENTITY_DROPS)) {
                     entity.detachLeash();
                 } else {
                     entity.detachLeashWithoutDrop();
@@ -323,13 +322,11 @@ public interface Leashable {
         }
     }
 
-    @Nullable
-    default Entity getLeashHolder() {
+    default @Nullable Entity getLeashHolder() {
         return getLeashHolder((Entity & Leashable)this);
     }
 
-    @Nullable
-    private static <E extends Entity & Leashable> Entity getLeashHolder(E entity) {
+    private static <E extends Entity & Leashable> @Nullable Entity getLeashHolder(E entity) {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData == null) {
             return null;
@@ -409,10 +406,8 @@ public interface Leashable {
                 }
             );
         int unresolvedLeashHolderId;
-        @Nullable
-        public Entity leashHolder;
-        @Nullable
-        public Either<UUID, BlockPos> unresolvedLeashData;
+        public @Nullable Entity leashHolder;
+        public @Nullable Either<UUID, BlockPos> unresolvedLeashData;
         public double momentum;
 
         private LeashData(Either<UUID, BlockPos> unresolvedLeashData) {

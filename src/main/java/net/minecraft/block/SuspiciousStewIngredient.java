@@ -3,11 +3,11 @@ package net.minecraft.block;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.component.type.SuspiciousStewEffectsComponent;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.registry.Registries;
+import org.jspecify.annotations.Nullable;
 
 public interface SuspiciousStewIngredient {
     SuspiciousStewEffectsComponent getStewEffects();
@@ -16,8 +16,7 @@ public interface SuspiciousStewIngredient {
         return Registries.ITEM.stream().map(SuspiciousStewIngredient::of).filter(Objects::nonNull).collect(Collectors.toList());
     }
 
-    @Nullable
-    static SuspiciousStewIngredient of(ItemConvertible item) {
+    static @Nullable SuspiciousStewIngredient of(ItemConvertible item) {
         if (item.asItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof SuspiciousStewIngredient suspiciousStewIngredient) {
             return suspiciousStewIngredient;
         } else {

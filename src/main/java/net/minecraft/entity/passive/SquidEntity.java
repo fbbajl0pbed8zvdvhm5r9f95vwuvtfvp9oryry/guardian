@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -29,6 +28,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class SquidEntity extends WaterAnimalEntity {
     public float tiltAngle;
@@ -105,9 +105,8 @@ public class SquidEntity extends WaterAnimalEntity {
         return Entity.MoveEffect.EVENTS;
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         return EntityType.SQUID.create(world, SpawnReason.BREEDING);
     }
 
@@ -231,9 +230,8 @@ public class SquidEntity extends WaterAnimalEntity {
         return this.swimVec.lengthSquared() > 1.0E-5F;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         EntityData entityData2 = Objects.requireNonNullElseGet(entityData, () -> new PassiveEntity.PassiveData(0.05F));
         return super.initialize(world, difficulty, spawnReason, entityData2);
     }

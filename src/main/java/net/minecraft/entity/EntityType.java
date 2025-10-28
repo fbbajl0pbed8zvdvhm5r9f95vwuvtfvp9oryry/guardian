@@ -6,10 +6,8 @@ import com.mojang.serialization.Codec;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -30,6 +28,7 @@ import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.mob.BlazeEntity;
 import net.minecraft.entity.mob.BoggedEntity;
 import net.minecraft.entity.mob.BreezeEntity;
+import net.minecraft.entity.mob.CamelHuskEntity;
 import net.minecraft.entity.mob.CaveSpiderEntity;
 import net.minecraft.entity.mob.CreakingEntity;
 import net.minecraft.entity.mob.CreeperEntity;
@@ -47,6 +46,7 @@ import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.mob.IllusionerEntity;
 import net.minecraft.entity.mob.MagmaCubeEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.ParchedEntity;
 import net.minecraft.entity.mob.PhantomEntity;
 import net.minecraft.entity.mob.PiglinBruteEntity;
 import net.minecraft.entity.mob.PiglinEntity;
@@ -183,6 +183,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilter<Entity, T> {
@@ -319,6 +320,9 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     );
     public static final EntityType<CamelEntity> CAMEL = register(
         "camel", EntityType.Builder.create(CamelEntity::new, SpawnGroup.CREATURE).dimensions(1.7F, 2.375F).eyeHeight(2.275F).maxTrackingRange(10)
+    );
+    public static final EntityType<CamelHuskEntity> CAMEL_HUSK = register(
+        "camel_husk", EntityType.Builder.create(CamelHuskEntity::new, SpawnGroup.MONSTER).dimensions(1.7F, 2.375F).eyeHeight(2.275F).maxTrackingRange(10)
     );
     public static final EntityType<CatEntity> CAT = register(
         "cat",
@@ -883,6 +887,15 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     public static final EntityType<PandaEntity> PANDA = register(
         "panda", EntityType.Builder.create(PandaEntity::new, SpawnGroup.CREATURE).dimensions(1.3F, 1.25F).maxTrackingRange(10)
     );
+    public static final EntityType<ParchedEntity> PARCHED = register(
+        "parched",
+        EntityType.Builder.create(ParchedEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.6F, 1.99F)
+            .eyeHeight(1.74F)
+            .vehicleAttachment(-0.7F)
+            .maxTrackingRange(8)
+            .notAllowedInPeaceful()
+    );
     public static final EntityType<ParrotEntity> PARROT = register(
         "parrot",
         EntityType.Builder.create(ParrotEntity::new, SpawnGroup.CREATURE)
@@ -1360,8 +1373,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     private final int maxTrackDistance;
     private final int trackTickInterval;
     private final String translationKey;
-    @Nullable
-    private Text name;
+    private @Nullable Text name;
     private final Optional<RegistryKey<LootTable>> lootTableKey;
     private final EntityDimensions dimensions;
     private final float spawnBoxScale;
@@ -1422,8 +1434,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         this.allowedInPeaceful = allowedInPeaceful;
     }
 
-    @Nullable
-    public T spawnFromItemStack(
+    public @Nullable T spawnFromItemStack(
         ServerWorld world,
         @Nullable ItemStack stack,
         @Nullable LivingEntity spawner,
@@ -1459,13 +1470,11 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return typedEntityData != null ? chained.andThen(entity -> loadFromEntityNbt(world, spawner, entity, typedEntityData)) : chained;
     }
 
-    @Nullable
-    public T spawn(ServerWorld world, BlockPos pos, SpawnReason reason) {
+    public @Nullable T spawn(ServerWorld world, BlockPos pos, SpawnReason reason) {
         return this.spawn(world, null, pos, reason, false, false);
     }
 
-    @Nullable
-    public T spawn(ServerWorld world, @Nullable Consumer<T> afterConsumer, BlockPos pos, SpawnReason reason, boolean alignPosition, boolean invertY) {
+    public @Nullable T spawn(ServerWorld world, @Nullable Consumer<T> afterConsumer, BlockPos pos, SpawnReason reason, boolean alignPosition, boolean invertY) {
         T entity = this.create(world, afterConsumer, pos, reason, alignPosition, invertY);
         if (entity != null) {
             world.spawnEntityAndPassengers(entity);
@@ -1477,8 +1486,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return entity;
     }
 
-    @Nullable
-    public T create(ServerWorld world, @Nullable Consumer<T> afterConsumer, BlockPos pos, SpawnReason reason, boolean alignPosition, boolean invertY) {
+    public @Nullable T create(ServerWorld world, @Nullable Consumer<T> afterConsumer, BlockPos pos, SpawnReason reason, boolean alignPosition, boolean invertY) {
         T entity = this.create(world, reason);
         if (entity == null) {
             return null;
@@ -1588,8 +1596,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return this.requiredFeatures;
     }
 
-    @Nullable
-    public T create(World world, SpawnReason reason) {
+    public @Nullable T create(World world, SpawnReason reason) {
         return !this.isEnabled(world.getEnabledFeatures()) ? null : this.factory.create(this, world);
     }
 
@@ -1639,41 +1646,37 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return view.read("id", CODEC);
     }
 
-    @Nullable
-    public static Entity loadEntityWithPassengers(NbtCompound nbt, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
+    public static @Nullable Entity loadEntityWithPassengers(NbtCompound nbt, World world, SpawnReason reason, LoadedEntityProcessor processor) {
         try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
-            return loadEntityWithPassengers(NbtReadView.create(logging, world.getRegistryManager(), nbt), world, reason, entityProcessor);
+            return loadEntityWithPassengers(NbtReadView.create(logging, world.getRegistryManager(), nbt), world, reason, processor);
         }
     }
 
-    @Nullable
-    public static Entity loadEntityWithPassengers(
-        EntityType<?> type, NbtCompound data, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor
+    public static @Nullable Entity loadEntityWithPassengers(
+        EntityType<?> type, NbtCompound data, World world, SpawnReason reason, LoadedEntityProcessor processor
     ) {
         try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
-            return loadEntityWithPassengers(type, NbtReadView.create(logging, world.getRegistryManager(), data), world, reason, entityProcessor);
+            return loadEntityWithPassengers(type, NbtReadView.create(logging, world.getRegistryManager(), data), world, reason, processor);
         }
     }
 
-    @Nullable
-    public static Entity loadEntityWithPassengers(ReadView view, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
+    public static @Nullable Entity loadEntityWithPassengers(ReadView view, World world, SpawnReason reason, LoadedEntityProcessor processor) {
         return loadEntityFromData(view, world, reason)
-            .map(entityProcessor)
-            .map(entity -> loadEntityPassengers(entity, view, world, reason, entityProcessor))
+            .map(processor::process)
+            .map(entity -> loadEntityPassengers(entity, view, world, reason, processor))
             .orElse(null);
     }
 
-    @Nullable
-    public static Entity loadEntityWithPassengers(EntityType<?> type, ReadView view, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
+    public static @Nullable Entity loadEntityWithPassengers(EntityType<?> type, ReadView view, World world, SpawnReason reason, LoadedEntityProcessor processor) {
         return loadEntityFromData(type, view, world, reason)
-            .map(entityProcessor)
-            .map(entity -> loadEntityPassengers(entity, view, world, reason, entityProcessor))
+            .map(processor::process)
+            .map(entity -> loadEntityPassengers(entity, view, world, reason, processor))
             .orElse(null);
     }
 
-    private static Entity loadEntityPassengers(Entity entity, ReadView view, World world, SpawnReason reason, Function<Entity, Entity> entityPostProcessor) {
+    private static Entity loadEntityPassengers(Entity entity, ReadView view, World world, SpawnReason reason, LoadedEntityProcessor processor) {
         for (ReadView readView : view.getListReadView("Passengers")) {
-            Entity entity2 = loadEntityWithPassengers(readView, world, reason, entityPostProcessor);
+            Entity entity2 = loadEntityWithPassengers(readView, world, reason, processor);
             if (entity2 != null) {
                 entity2.startRiding(entity, true, false);
             }
@@ -1741,8 +1744,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return entityTypeEntryList.contains(this.registryEntry);
     }
 
-    @Nullable
-    public T downcast(Entity entity) {
+    public @Nullable T downcast(Entity entity) {
         return (T)(entity.getType() == this ? entity : null);
     }
 
@@ -1954,8 +1956,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
 
     @FunctionalInterface
     public interface EntityFactory<T extends Entity> {
-        @Nullable
-        T create(EntityType<T> type, World world);
+        @Nullable T create(EntityType<T> type, World world);
     }
 }
 

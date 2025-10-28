@@ -2,22 +2,19 @@ package net.minecraft.entity;
 
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public interface Tameable {
-    @Nullable
-    LazyEntityReference<LivingEntity> getOwnerReference();
+    @Nullable LazyEntityReference<LivingEntity> getOwnerReference();
 
     World getEntityWorld();
 
-    @Nullable
-    default LivingEntity getOwner() {
+    default @Nullable LivingEntity getOwner() {
         return LazyEntityReference.getLivingEntity(this.getOwnerReference(), this.getEntityWorld());
     }
 
-    @Nullable
-    default LivingEntity getTopLevelOwner() {
+    default @Nullable LivingEntity getTopLevelOwner() {
         Set<Object> set = new ObjectArraySet<>();
         LivingEntity livingEntity = this.getOwner();
         set.add(this);

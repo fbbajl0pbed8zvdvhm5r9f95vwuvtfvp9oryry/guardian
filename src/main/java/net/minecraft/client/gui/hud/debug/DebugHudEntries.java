@@ -2,10 +2,10 @@ package net.minecraft.client.gui.hud.debug;
 
 import java.util.HashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugHudEntries {
@@ -64,8 +64,7 @@ public class DebugHudEntries {
         return Map.copyOf(ENTRIES);
     }
 
-    @Nullable
-    public static DebugHudEntry get(Identifier id) {
+    public static @Nullable DebugHudEntry get(Identifier id) {
         return ENTRIES.get(id);
     }
 

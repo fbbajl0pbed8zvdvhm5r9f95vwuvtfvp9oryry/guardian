@@ -3,7 +3,6 @@ package net.minecraft.predicate;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -18,6 +17,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.storage.NbtWriteView;
 import net.minecraft.util.ErrorReporter;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public record NbtPredicate(NbtCompound nbt) {

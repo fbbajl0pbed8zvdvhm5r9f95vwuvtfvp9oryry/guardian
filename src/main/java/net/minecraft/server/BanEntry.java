@@ -6,18 +6,16 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 public abstract class BanEntry<T> extends ServerConfigEntry<T> {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
     public static final String FOREVER = "forever";
     protected final Date creationDate;
     protected final String source;
-    @Nullable
-    protected final Date expiryDate;
-    @Nullable
-    protected final String reason;
+    protected final @Nullable Date expiryDate;
+    protected final @Nullable String reason;
 
     public BanEntry(@Nullable T key, @Nullable Date creationDate, @Nullable String source, @Nullable Date expiryDate, @Nullable String reason) {
         super(key);
@@ -59,13 +57,11 @@ public abstract class BanEntry<T> extends ServerConfigEntry<T> {
         return this.source;
     }
 
-    @Nullable
-    public Date getExpiryDate() {
+    public @Nullable Date getExpiryDate() {
         return this.expiryDate;
     }
 
-    @Nullable
-    public String getReason() {
+    public @Nullable String getReason() {
         return this.reason;
     }
 

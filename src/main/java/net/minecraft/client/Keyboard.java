@@ -5,7 +5,6 @@ import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.logging.LogUtils;
 import java.nio.file.Path;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -62,6 +61,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.util.FeatureDebugLogger;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
@@ -508,7 +508,7 @@ public class Keyboard {
                         }
                     }
 
-                    ClientPlayerEntity var20 = this.client.player;
+                    ClientPlayerEntity var21 = this.client.player;
                 }
             }
 
@@ -568,6 +568,12 @@ public class Keyboard {
                     bl9 = bl2;
                 } else if (bl2) {
                     bl9 = this.processF3(input);
+                    if (bl9 && screen instanceof DebugOptionsScreen debugOptionsScreen) {
+                        DebugOptionsScreen.OptionsListWidget optionsListWidget = debugOptionsScreen.getOptionsListWidget();
+                        if (optionsListWidget != null) {
+                            optionsListWidget.children().forEach(DebugOptionsScreen.AbstractEntry::init);
+                        }
+                    }
                 } else if (bl8 && gameOptions.toggleGuiKey.matchesKey(input)) {
                     gameOptions.hudHidden = !gameOptions.hudHidden;
                 } else if (bl8 && gameOptions.toggleSpectatorShaderEffectsKey.matchesKey(input)) {

@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BellBlockEntity;
@@ -18,6 +17,7 @@ import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BellBlockEntityRenderer implements BlockEntityRenderer<BellBlockEntity, BellBlockEntityRenderState> {
@@ -39,7 +39,7 @@ public class BellBlockEntityRenderer implements BlockEntityRenderer<BellBlockEnt
         BellBlockEntityRenderState bellBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(bellBlockEntity, bellBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         bellBlockEntityRenderState.ringTicks = bellBlockEntity.ringTicks + f;

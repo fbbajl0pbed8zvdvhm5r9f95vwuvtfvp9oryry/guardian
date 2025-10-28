@@ -2,7 +2,7 @@ package net.minecraft.util;
 
 import java.util.Objects;
 import java.util.function.Function;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A mapper that caches the latest input-output pair, so that repeated calls with
@@ -12,10 +12,8 @@ import javax.annotation.Nullable;
  */
 public class CachedMapper<K, V> {
     private final Function<K, V> mapper;
-    @Nullable
-    private K cachedInput = (K)null;
-    @Nullable
-    private V cachedOutput;
+    private @Nullable K cachedInput = (K)null;
+    private @Nullable V cachedOutput;
 
     public CachedMapper(Function<K, V> mapper) {
         this.mapper = mapper;

@@ -3,7 +3,6 @@ package net.minecraft.util.math;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
 import net.minecraft.util.dynamic.Codecs;
 import org.apache.commons.lang3.tuple.Triple;
@@ -14,6 +13,7 @@ import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An affine transformation is a decomposition of a 4&times;4 real matrix into
@@ -39,14 +39,10 @@ public final class AffineTransformation {
         CODEC, Codecs.MATRIX_4F.xmap(AffineTransformation::new, AffineTransformation::getMatrix)
     );
     private boolean initialized;
-    @Nullable
-    private Vector3fc translation;
-    @Nullable
-    private Quaternionfc leftRotation;
-    @Nullable
-    private Vector3fc scale;
-    @Nullable
-    private Quaternionfc rightRotation;
+    private @Nullable Vector3fc translation;
+    private @Nullable Quaternionfc leftRotation;
+    private @Nullable Vector3fc scale;
+    private @Nullable Quaternionfc rightRotation;
     private static final AffineTransformation IDENTITY = Util.make(() -> {
         AffineTransformation affineTransformation = new AffineTransformation(new Matrix4f());
         affineTransformation.translation = new Vector3f();
@@ -86,8 +82,7 @@ public final class AffineTransformation {
         return new AffineTransformation(matrix4f);
     }
 
-    @Nullable
-    public AffineTransformation invert() {
+    public @Nullable AffineTransformation invert() {
         if (this == IDENTITY) {
             return this;
         }

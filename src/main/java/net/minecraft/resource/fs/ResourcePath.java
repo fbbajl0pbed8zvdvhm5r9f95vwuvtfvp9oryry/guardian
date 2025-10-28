@@ -22,7 +22,7 @@ import java.nio.file.attribute.FileTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 class ResourcePath implements Path {
     private static final BasicFileAttributes DIRECTORY_ATTRIBUTES = new ResourceFileAttributes() {
@@ -50,12 +50,9 @@ class ResourcePath implements Path {
     private static final Comparator<ResourcePath> COMPARATOR = Comparator.comparing(ResourcePath::getPathString);
     private final String name;
     private final ResourceFileSystem fileSystem;
-    @Nullable
-    private final ResourcePath parent;
-    @Nullable
-    private List<String> names;
-    @Nullable
-    private String pathString;
+    private final @Nullable ResourcePath parent;
+    private @Nullable List<String> names;
+    private @Nullable String pathString;
     private final ResourceFile file;
 
     public ResourcePath(ResourceFileSystem fileSystem, String name, @Nullable ResourcePath parent, ResourceFile file) {
@@ -87,8 +84,7 @@ class ResourcePath implements Path {
         }
     }
 
-    @Nullable
-    public ResourcePath getRoot() {
+    public @Nullable ResourcePath getRoot() {
         return this.isAbsolute() ? this.fileSystem.getRoot() : null;
     }
 
@@ -96,8 +92,7 @@ class ResourcePath implements Path {
         return this.relativize(null, this.name);
     }
 
-    @Nullable
-    public ResourcePath getParent() {
+    public @Nullable ResourcePath getParent() {
         return this.parent;
     }
 
@@ -360,13 +355,11 @@ class ResourcePath implements Path {
         return this.isNormal();
     }
 
-    @Nullable
-    public Path toPath() {
+    public @Nullable Path toPath() {
         return this.file instanceof ResourceFile.File file ? file.contents() : null;
     }
 
-    @Nullable
-    public ResourceFile.Directory toDirectory() {
+    public ResourceFile.@Nullable Directory toDirectory() {
         return this.file instanceof ResourceFile.Directory directory ? directory : null;
     }
 

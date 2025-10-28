@@ -8,7 +8,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -67,6 +66,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents an axolotl, the cutest predator.
@@ -105,7 +105,7 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     public static final int PLAY_DEAD_TICKS = 200;
     private static final int field_52482 = 10;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super AxolotlEntity>>> SENSORS = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.HURT_BY, SensorType.AXOLOTL_ATTACKABLES, SensorType.AXOLOTL_TEMPTATIONS
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.HURT_BY, SensorType.AXOLOTL_ATTACKABLES, SensorType.FOOD_TEMPTATIONS
     );
     protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_MODULES = ImmutableList.of(
         MemoryModuleType.BREED_TARGET,
@@ -272,9 +272,8 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
         this.dataTracker.set(VARIANT, variant.getIndex());
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.AXOLOTL_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
@@ -326,9 +325,8 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
         this.dataTracker.set(FROM_BUCKET, fromBucket);
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         AxolotlEntity axolotlEntity = EntityType.AXOLOTL.create(world, SpawnReason.BREEDING);
         if (axolotlEntity != null) {
             AxolotlEntity.Variant variant;
@@ -495,15 +493,13 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
         return SoundEvents.ENTITY_AXOLOTL_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_AXOLOTL_DEATH;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return this.isTouchingWater() ? SoundEvents.ENTITY_AXOLOTL_IDLE_WATER : SoundEvents.ENTITY_AXOLOTL_IDLE_AIR;
     }
 
@@ -533,14 +529,10 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     }
 
     @Override
-    public void travel(Vec3d movementInput) {
-        if (this.isTouchingWater()) {
-            this.updateVelocity(this.getMovementSpeed(), movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            this.setVelocity(this.getVelocity().multiply(0.9));
-        } else {
-            super.travel(movementInput);
-        }
+    protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
+        this.updateVelocity(this.getMovementSpeed(), movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        this.setVelocity(this.getVelocity().multiply(0.9));
     }
 
     @Override
@@ -557,9 +549,8 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
         return !this.isFromBucket() && !this.hasCustomName();
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.getTargetInBrain();
     }
 

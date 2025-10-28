@@ -2,7 +2,6 @@ package net.minecraft.structure.processor;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.structure.rule.AlwaysTruePosRuleTest;
@@ -12,6 +11,7 @@ import net.minecraft.structure.rule.blockentity.PassthroughRuleBlockEntityModifi
 import net.minecraft.structure.rule.blockentity.RuleBlockEntityModifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public class StructureProcessorRule {
     public static final PassthroughRuleBlockEntityModifier DEFAULT_BLOCK_ENTITY_MODIFIER = PassthroughRuleBlockEntityModifier.INSTANCE;
@@ -61,8 +61,7 @@ public class StructureProcessorRule {
         return this.outputState;
     }
 
-    @Nullable
-    public NbtCompound getOutputNbt(Random random, @Nullable NbtCompound nbt) {
+    public @Nullable NbtCompound getOutputNbt(Random random, @Nullable NbtCompound nbt) {
         return this.blockEntityModifier.modifyBlockEntityNbt(random, nbt);
     }
 }

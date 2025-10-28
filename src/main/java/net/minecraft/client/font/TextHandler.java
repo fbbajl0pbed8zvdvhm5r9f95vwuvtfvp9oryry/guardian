@@ -6,7 +6,6 @@ import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.TextCollector;
@@ -17,6 +16,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.TextVisitFactory;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TextHandler {
@@ -388,8 +388,7 @@ public class TextHandler {
             return textCollector.getCombined();
         }
 
-        @Nullable
-        public StringVisitable collectRemainders() {
+        public @Nullable StringVisitable collectRemainders() {
             TextCollector textCollector = new TextCollector();
             this.parts.forEach(textCollector::add);
             this.parts.clear();

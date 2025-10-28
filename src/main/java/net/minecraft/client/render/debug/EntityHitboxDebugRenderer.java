@@ -1,6 +1,5 @@
 package net.minecraft.client.render.debug;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -20,6 +19,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.debug.DebugDataStore;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.debug.gizmo.TextGizmo;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EntityHitboxDebugRenderer implements DebugRenderer.Renderer {
@@ -54,8 +54,7 @@ public class EntityHitboxDebugRenderer implements DebugRenderer.Renderer {
         }
     }
 
-    @Nullable
-    private Entity getLocalServerEntity(Entity entity) {
+    private @Nullable Entity getLocalServerEntity(Entity entity) {
         IntegratedServer integratedServer = this.client.getServer();
         if (integratedServer != null) {
             ServerWorld serverWorld = integratedServer.getWorld(entity.getEntityWorld().getRegistryKey());

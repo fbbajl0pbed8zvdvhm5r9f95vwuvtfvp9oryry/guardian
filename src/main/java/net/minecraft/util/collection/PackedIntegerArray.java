@@ -1,8 +1,8 @@
 package net.minecraft.util.collection;
 
 import java.util.function.IntConsumer;
-import javax.annotation.Nullable;
 import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.Nullable;
 
 public class PackedIntegerArray implements PaletteStorage {
     /**
@@ -253,7 +253,7 @@ public class PackedIntegerArray implements PaletteStorage {
         this(elementBits, size, (long[])null);
     }
 
-    public PackedIntegerArray(int elementBits, int size, @Nullable long[] data) {
+    public PackedIntegerArray(int elementBits, int size, long @Nullable [] data) {
         Validate.inclusiveBetween(1L, 32L, elementBits);
         this.size = size;
         this.elementBits = elementBits;

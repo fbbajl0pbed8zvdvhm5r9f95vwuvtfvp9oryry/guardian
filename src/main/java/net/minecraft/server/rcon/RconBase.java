@@ -2,8 +2,8 @@ package net.minecraft.server.rcon;
 
 import com.mojang.logging.LogUtils;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.minecraft.util.logging.UncaughtExceptionHandler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class RconBase implements Runnable {
@@ -12,8 +12,7 @@ public abstract class RconBase implements Runnable {
     private static final int field_29794 = 5;
     protected volatile boolean running;
     protected final String description;
-    @Nullable
-    protected Thread thread;
+    protected @Nullable Thread thread;
 
     protected RconBase(String description) {
         this.description = description;

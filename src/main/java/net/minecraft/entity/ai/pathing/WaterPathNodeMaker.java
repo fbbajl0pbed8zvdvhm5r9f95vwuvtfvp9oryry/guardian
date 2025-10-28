@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.fluid.FluidState;
@@ -13,6 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.ChunkCache;
+import org.jspecify.annotations.Nullable;
 
 public class WaterPathNodeMaker extends PathNodeMaker {
     private final boolean canJumpOutOfWater;
@@ -84,8 +84,7 @@ public class WaterPathNodeMaker extends PathNodeMaker {
         return node != null && node.penalty >= 0.0F;
     }
 
-    @Nullable
-    protected PathNode getPassableNode(int x, int y, int z) {
+    protected @Nullable PathNode getPassableNode(int x, int y, int z) {
         PathNode pathNode = null;
         PathNodeType pathNodeType = this.addPathNodePos(x, y, z);
         if (this.canJumpOutOfWater && pathNodeType == PathNodeType.BREACH || pathNodeType == PathNodeType.WATER) {

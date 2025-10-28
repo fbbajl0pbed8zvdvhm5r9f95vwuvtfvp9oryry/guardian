@@ -2,7 +2,6 @@ package net.minecraft.entity.passive;
 
 import com.mojang.serialization.Dynamic;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -49,12 +48,13 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class CopperGolemEntity extends GolemEntity implements ContainerUser, Shearable {
     private static final long field_61257 = -2L;
@@ -73,10 +73,8 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     private static final TrackedData<CopperGolemState> COPPER_GOLEM_STATE = DataTracker.registerData(
         CopperGolemEntity.class, TrackedDataHandlerRegistry.COPPER_GOLEM_STATE
     );
-    @Nullable
-    private BlockPos targetContainer;
-    @Nullable
-    private UUID lastStruckLightning;
+    private @Nullable BlockPos targetContainer;
+    private @Nullable UUID lastStruckLightning;
     private long nextOxidationAge = -1L;
     private int spinHeadTimer = 0;
     private final AnimationState spinHeadAnimationState = new AnimationState();
@@ -310,7 +308,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
             this.discard();
             this.playSoundIfNotSilent(SoundEvents.ENTITY_COPPER_GOLEM_BECOME_STATUE);
             if (this.isLeashed()) {
-                if (world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                if (world.getGameRules().getValue(GameRules.ENTITY_DROPS)) {
                     this.detachLeash();
                 } else {
                     this.detachLeashWithoutDrop();
@@ -376,9 +374,8 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
         this.playSpawnSound();
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         this.playSpawnSound();
         return super.initialize(world, difficulty, spawnReason, entityData);
     }

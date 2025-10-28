@@ -1,9 +1,9 @@
 package net.minecraft.scoreboard;
 
 import com.mojang.authlib.GameProfile;
-import javax.annotation.Nullable;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 public interface ScoreHolder {
     String WILDCARD_NAME = "*";
@@ -25,8 +25,7 @@ public interface ScoreHolder {
      */
     String getNameForScoreboard();
 
-    @Nullable
-    default Text getDisplayName() {
+    default @Nullable Text getDisplayName() {
         return null;
     }
 

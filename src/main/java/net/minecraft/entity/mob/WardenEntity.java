@@ -5,7 +5,6 @@ import com.mojang.serialization.Dynamic;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AnimationState;
@@ -71,6 +70,7 @@ import net.minecraft.world.event.Vibrations;
 import net.minecraft.world.event.listener.EntityGameEventHandler;
 import net.minecraft.world.explosion.Explosion;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 public class WardenEntity extends HostileEntity implements Vibrations {
     private static final int field_38142 = 40;
@@ -193,9 +193,8 @@ public class WardenEntity extends HostileEntity implements Vibrations {
         return 4.0F;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return !this.isInPose(EntityPose.ROARING) && !this.isDiggingOrEmerging() ? this.getAngriness().getSound() : null;
     }
 
@@ -464,9 +463,8 @@ public class WardenEntity extends HostileEntity implements Vibrations {
         return this.getAngriness().isAngry() ? this.angerManager.getPrimeSuspect() : Optional.empty();
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.getTargetInBrain();
     }
 
@@ -475,9 +473,8 @@ public class WardenEntity extends HostileEntity implements Vibrations {
         return false;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         this.getBrain().remember(MemoryModuleType.DIG_COOLDOWN, Unit.INSTANCE, 1200L);
         if (spawnReason == SpawnReason.TRIGGERED) {
             this.setPose(EntityPose.EMERGING);

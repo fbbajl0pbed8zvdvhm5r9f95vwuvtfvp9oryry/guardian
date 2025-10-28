@@ -27,7 +27,6 @@ import java.util.concurrent.CompletionException;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -39,6 +38,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.HeightLimitView;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
@@ -118,8 +118,7 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
         return !this.unsavedElements.isEmpty();
     }
 
-    @Nullable
-    protected Optional<R> getIfLoaded(long pos) {
+    protected @Nullable Optional<R> getIfLoaded(long pos) {
         return this.loadedElements.get(pos);
     }
 
@@ -211,7 +210,7 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
             });
     }
 
-    private void onLoad(ChunkPos chunkPos, @Nullable SerializingRegionBasedStorage.LoadResult<P> result) {
+    private void onLoad(ChunkPos chunkPos, SerializingRegionBasedStorage.@Nullable LoadResult<P> result) {
         if (result == null) {
             for (int i = this.world.getBottomSectionCoord(); i <= this.world.getTopSectionCoord(); i++) {
                 this.loadedElements.put(chunkSectionPosAsLong(chunkPos, i), Optional.empty());

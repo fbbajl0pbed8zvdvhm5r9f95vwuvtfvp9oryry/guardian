@@ -89,7 +89,7 @@ public class ItemStringReader {
                 builder.remove(type);
             }
         });
-        RegistryEntry<Item> registryEntry = Objects.requireNonNull(mutableObject.getValue(), "Parser gave no item");
+        RegistryEntry<Item> registryEntry = Objects.requireNonNull(mutableObject.get(), "Parser gave no item");
         ComponentChanges componentChanges = builder.build();
         validate(reader, registryEntry, componentChanges);
         return new ItemStringReader.ItemResult(registryEntry, componentChanges);

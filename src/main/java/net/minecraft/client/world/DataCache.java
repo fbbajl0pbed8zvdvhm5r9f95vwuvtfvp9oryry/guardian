@@ -1,17 +1,15 @@
 package net.minecraft.client.world;
 
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DataCache<C extends DataCache.CacheContext<C>, D> {
     private final Function<C, D> dataFunction;
-    @Nullable
-    private C context;
-    @Nullable
-    private D data;
+    private @Nullable C context;
+    private @Nullable D data;
 
     public DataCache(Function<C, D> dataFunction) {
         this.dataFunction = dataFunction;

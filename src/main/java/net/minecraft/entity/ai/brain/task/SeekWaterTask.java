@@ -24,7 +24,7 @@ public class SeekWaterTask {
                         return false;
                     }
 
-                    if (time < mutableLong.getValue()) {
+                    if (time < mutableLong.longValue()) {
                         mutableLong.setValue(time + 20L + 2L);
                         return true;
                     }

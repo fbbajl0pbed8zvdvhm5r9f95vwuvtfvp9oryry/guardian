@@ -1,28 +1,30 @@
 package net.minecraft.entity.mob;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class HuskEntity extends ZombieEntity {
     public HuskEntity(EntityType<? extends HuskEntity> entityType, World world) {
         super(entityType, world);
-    }
-
-    public static boolean canSpawn(EntityType<HuskEntity> type, ServerWorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
-        return canSpawnInDark(type, world, spawnReason, pos, random) && (SpawnReason.isAnySpawner(spawnReason) || world.isSkyVisible(pos));
     }
 
     @Override
@@ -71,6 +73,55 @@ public class HuskEntity extends ZombieEntity {
         this.convertTo(world, EntityType.ZOMBIE);
         if (!this.isSilent()) {
             world.syncWorldEvent(null, WorldEvents.HUSK_CONVERTS_TO_ZOMBIE, this.getBlockPos(), 0);
+        }
+    }
+
+    @Override
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+        Random random = world.getRandom();
+        entityData = super.initialize(world, difficulty, spawnReason, entityData);
+        float f = difficulty.getClampedLocalDifficulty();
+        if (spawnReason != SpawnReason.CONVERSION) {
+            this.setCanPickUpLoot(random.nextFloat() < 0.55F * f);
+        }
+
+        if (entityData != null) {
+            entityData = new HuskEntity.HuskData((ZombieEntity.ZombieData)entityData);
+            ((HuskEntity.HuskData)entityData).unnatural = spawnReason != SpawnReason.NATURAL;
+        }
+
+        if (entityData instanceof HuskEntity.HuskData huskData && !huskData.unnatural) {
+            BlockPos blockPos = this.getBlockPos();
+            if (world.isSpaceEmpty(EntityType.CAMEL_HUSK.getSpawnBox(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5))) {
+                huskData.unnatural = true;
+                if (random.nextFloat() < 0.1F) {
+                    this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
+                    CamelHuskEntity camelHuskEntity = EntityType.CAMEL_HUSK.create(this.getEntityWorld(), SpawnReason.NATURAL);
+                    if (camelHuskEntity != null) {
+                        camelHuskEntity.setPosition(this.getX(), this.getY(), this.getZ());
+                        camelHuskEntity.initialize(world, difficulty, spawnReason, null);
+                        this.startRiding(camelHuskEntity, true, true);
+                        world.spawnEntity(camelHuskEntity);
+                        ParchedEntity parchedEntity = EntityType.PARCHED.create(this.getEntityWorld(), SpawnReason.NATURAL);
+                        if (parchedEntity != null) {
+                            parchedEntity.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
+                            parchedEntity.initialize(world, difficulty, spawnReason, null);
+                            parchedEntity.startRiding(camelHuskEntity, false, false);
+                            world.spawnEntityAndPassengers(parchedEntity);
+                        }
+                    }
+                }
+            }
+        }
+
+        return entityData;
+    }
+
+    public static class HuskData extends ZombieEntity.ZombieData {
+        public boolean unnatural = false;
+
+        public HuskData(ZombieEntity.ZombieData data) {
+            super(data.baby, data.tryChickenJockey);
         }
     }
 }

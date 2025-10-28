@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.TntEntity;
@@ -22,11 +21,12 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class TntBlock extends Block {
     public static final MapCodec<TntBlock> CODEC = createCodec(TntBlock::new);
@@ -69,7 +69,7 @@ public class TntBlock extends Block {
 
     @Override
     public void onDestroyedByExplosion(ServerWorld world, BlockPos pos, Explosion explosion) {
-        if (world.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+        if (world.getGameRules().getValue(GameRules.TNT_EXPLODES)) {
             TntEntity tntEntity = new TntEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, explosion.getCausingEntity());
             int i = tntEntity.getFuse();
             tntEntity.setFuse((short)(world.random.nextInt(i / 4) + i / 8));
@@ -82,7 +82,7 @@ public class TntBlock extends Block {
     }
 
     private static boolean primeTnt(World world, BlockPos pos, @Nullable LivingEntity igniter) {
-        if (world instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+        if (world instanceof ServerWorld serverWorld && serverWorld.getGameRules().getValue(GameRules.TNT_EXPLODES)) {
             TntEntity tntEntity = new TntEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, igniter);
             world.spawnEntity(tntEntity);
             world.playSound(null, tntEntity.getX(), tntEntity.getY(), tntEntity.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
@@ -109,7 +109,7 @@ public class TntBlock extends Block {
             }
 
             player.incrementStat(Stats.USED.getOrCreateStat(item));
-        } else if (world instanceof ServerWorld serverWorld && !serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+        } else if (world instanceof ServerWorld serverWorld && !serverWorld.getGameRules().getValue(GameRules.TNT_EXPLODES)) {
             player.sendMessage(Text.translatable("block.minecraft.tnt.disabled"), true);
             return ActionResult.PASS;
         }

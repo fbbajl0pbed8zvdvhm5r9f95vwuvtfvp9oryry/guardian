@@ -16,12 +16,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -76,7 +74,6 @@ import net.minecraft.util.path.PathUtil;
 import net.minecraft.util.path.SymlinkFinder;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.dimension.DimensionOptionsRegistryHolder;
 import net.minecraft.world.gen.FlatLevelGeneratorPresets;
@@ -87,7 +84,10 @@ import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelStorage;
+import net.minecraft.world.rule.GameRules;
+import net.minecraft.world.rule.ServerGameRules;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -106,19 +106,16 @@ public class CreateWorldScreen extends Screen {
     public static final Identifier TAB_HEADER_BACKGROUND_TEXTURE = Identifier.ofVanilla("textures/gui/tab_header_background.png");
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
     final WorldCreator worldCreator;
-    private final TabManager tabManager = new TabManager(element -> {
-        ClickableWidget var10000 = this.addDrawableChild(element);
+    private final TabManager tabManager = new TabManager(clickableWidget -> {
+        ClickableWidget var10000 = this.addDrawableChild(clickableWidget);
     }, child -> this.remove(child));
     private boolean recreated;
     private final SymlinkFinder symlinkFinder;
     private final CreateWorldCallback callback;
     private final Runnable field_62186;
-    @Nullable
-    private Path dataPackTempDir;
-    @Nullable
-    private ResourcePackManager packManager;
-    @Nullable
-    private TabNavigationWidget tabNavigation;
+    private @Nullable Path dataPackTempDir;
+    private @Nullable ResourcePackManager packManager;
+    private @Nullable TabNavigationWidget tabNavigation;
 
     public static void show(MinecraftClient client, Runnable runnable) {
         show(
@@ -147,7 +144,11 @@ public class CreateWorldScreen extends Screen {
             settings.dataConfiguration(),
             new InitialWorldOptions(
                 WorldCreator.Mode.CREATIVE,
-                Set.of(GameRules.DO_DAYLIGHT_CYCLE, GameRules.DO_WEATHER_CYCLE, GameRules.DO_MOB_SPAWNING),
+                new ServerGameRules.Builder()
+                    .put(GameRules.ADVANCE_TIME, false)
+                    .put(GameRules.ADVANCE_WEATHER, false)
+                    .put(GameRules.DO_MOB_SPAWNING, false)
+                    .build(),
                 FlatLevelGeneratorPresets.REDSTONE_READY
             )
         );
@@ -209,7 +210,7 @@ public class CreateWorldScreen extends Screen {
         createWorldScreen.worldCreator.setWorldName(levelInfo.getLevelName());
         createWorldScreen.worldCreator.setCheatsEnabled(levelInfo.areCommandsAllowed());
         createWorldScreen.worldCreator.setDifficulty(levelInfo.getDifficulty());
-        createWorldScreen.worldCreator.getGameRules().setAllValues(levelInfo.getGameRules(), null);
+        createWorldScreen.worldCreator.getGameRules().copyFrom(levelInfo.getGameRules(), null);
         if (levelInfo.isHardcore()) {
             createWorldScreen.worldCreator.setGameMode(WorldCreator.Mode.HARDCORE);
         } else if (levelInfo.getGameMode().isSurvivalLike()) {
@@ -327,7 +328,7 @@ public class CreateWorldScreen extends Screen {
         String string = this.worldCreator.getWorldName().trim();
         if (debugWorld) {
             GameRules gameRules = new GameRules(DataConfiguration.SAFE_MODE.enabledFeatures());
-            gameRules.get(GameRules.DO_DAYLIGHT_CYCLE).set(false, null);
+            gameRules.setValue(GameRules.ADVANCE_TIME, false, null);
             return new LevelInfo(string, GameMode.SPECTATOR, false, Difficulty.PEACEFUL, true, gameRules, DataConfiguration.SAFE_MODE);
         } else {
             return new LevelInfo(
@@ -380,8 +381,7 @@ public class CreateWorldScreen extends Screen {
         this.renderDarkening(context, 0, this.layout.getHeaderHeight(), this.width, this.height);
     }
 
-    @Nullable
-    private Path getOrCreateDataPackTempDir() {
+    private @Nullable Path getOrCreateDataPackTempDir() {
         if (this.dataPackTempDir == null) {
             try {
                 this.dataPackTempDir = Files.createTempDirectory("mcworld-");
@@ -570,13 +570,12 @@ public class CreateWorldScreen extends Screen {
         return Optional.empty();
     }
 
-    @Nullable
     public static Path copyDataPack(Path srcFolder, MinecraftClient client) {
         MutableObject<Path> mutableObject = new MutableObject<>();
 
         try (Stream<Path> stream = Files.walk(srcFolder)) {
             stream.filter(dataPackFile -> !dataPackFile.equals(srcFolder)).forEach(dataPackFile -> {
-                Path path2 = mutableObject.getValue();
+                Path path2 = mutableObject.get();
                 if (path2 == null) {
                     try {
                         path2 = Files.createTempDirectory("mcworld-");
@@ -596,11 +595,10 @@ public class CreateWorldScreen extends Screen {
             return null;
         }
 
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
-    @Nullable
-    private Pair<Path, ResourcePackManager> getScannedPack(DataConfiguration dataConfiguration) {
+    private @Nullable Pair<Path, ResourcePackManager> getScannedPack(DataConfiguration dataConfiguration) {
         Path path = this.getOrCreateDataPackTempDir();
         if (path != null) {
             if (this.packManager == null) {
@@ -724,7 +722,7 @@ public class CreateWorldScreen extends Screen {
                     new EditGameRulesScreen(
                         CreateWorldScreen.this.worldCreator
                             .getGameRules()
-                            .copy(CreateWorldScreen.this.worldCreator.getGeneratorOptionsHolder().dataConfiguration().enabledFeatures()),
+                            .withEnabledFeatures(CreateWorldScreen.this.worldCreator.getGeneratorOptionsHolder().dataConfiguration().enabledFeatures()),
                         gameRules -> {
                             CreateWorldScreen.this.client.setScreen(CreateWorldScreen.this);
                             gameRules.ifPresent(CreateWorldScreen.this.worldCreator::setGameRules);

@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentsAccess;
@@ -23,11 +22,11 @@ import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public abstract class LockableContainerBlockEntity extends BlockEntity implements Inventory, NamedScreenHandlerFactory, Nameable {
     private ContainerLock lock = ContainerLock.EMPTY;
-    @Nullable
-    private Text customName;
+    private @Nullable Text customName;
 
     protected LockableContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
@@ -57,9 +56,8 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
         return this.getName();
     }
 
-    @Nullable
     @Override
-    public Text getCustomName() {
+    public @Nullable Text getCustomName() {
         return this.customName;
     }
 
@@ -135,9 +133,8 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
         this.getHeldStacks().clear();
     }
 
-    @Nullable
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+    public @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
         return this.checkUnlocked(player) ? this.createScreenHandler(syncId, playerInventory) : null;
     }
 

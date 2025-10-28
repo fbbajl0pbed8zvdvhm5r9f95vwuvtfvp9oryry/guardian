@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.pathing;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.mob.MobEntity;
@@ -11,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.ChunkCache;
+import org.jspecify.annotations.Nullable;
 
 public class BirdPathNodeMaker extends LandPathNodeMaker {
     private final Long2ObjectMap<PathNodeType> pathNodes = new Long2ObjectOpenHashMap<>();
@@ -261,8 +261,7 @@ public class BirdPathNodeMaker extends LandPathNodeMaker {
         return node != null && !node.visited;
     }
 
-    @Nullable
-    protected PathNode getPassableNode(int x, int y, int z) {
+    protected @Nullable PathNode getPassableNode(int x, int y, int z) {
         PathNode pathNode = null;
         PathNodeType pathNodeType = this.getNodeType(x, y, z);
         float f = this.entity.getPathfindingPenalty(pathNodeType);

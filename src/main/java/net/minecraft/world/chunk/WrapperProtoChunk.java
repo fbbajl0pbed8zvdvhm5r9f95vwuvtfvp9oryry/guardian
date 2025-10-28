@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -28,6 +27,7 @@ import net.minecraft.world.gen.chunk.BlendingData;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.tick.BasicTickScheduler;
 import net.minecraft.world.tick.EmptyTickSchedulers;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a chunk that wraps a world chunk, used in world generation.
@@ -43,9 +43,8 @@ public class WrapperProtoChunk extends ProtoChunk {
         this.propagateToWrapped = propagateToWrapped;
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         return this.wrapped.getBlockEntity(pos);
     }
 
@@ -64,9 +63,8 @@ public class WrapperProtoChunk extends ProtoChunk {
         return this.propagateToWrapped ? this.wrapped.getSection(yIndex) : super.getSection(yIndex);
     }
 
-    @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
+    public @Nullable BlockState setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
         return this.propagateToWrapped ? this.wrapped.setBlockState(pos, state, flags) : null;
     }
 
@@ -128,9 +126,8 @@ public class WrapperProtoChunk extends ProtoChunk {
         return this.wrapped.getPos();
     }
 
-    @Nullable
     @Override
-    public StructureStart getStructureStart(Structure structure) {
+    public @Nullable StructureStart getStructureStart(Structure structure) {
         return this.wrapped.getStructureStart(structure);
     }
 
@@ -202,15 +199,13 @@ public class WrapperProtoChunk extends ProtoChunk {
     public void addPendingBlockEntityNbt(NbtCompound nbt) {
     }
 
-    @Nullable
     @Override
-    public NbtCompound getBlockEntityNbt(BlockPos pos) {
+    public @Nullable NbtCompound getBlockEntityNbt(BlockPos pos) {
         return this.wrapped.getBlockEntityNbt(pos);
     }
 
-    @Nullable
     @Override
-    public NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registries) {
+    public @Nullable NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registries) {
         return this.wrapped.getPackedBlockEntityNbt(pos, registries);
     }
 
@@ -234,9 +229,8 @@ public class WrapperProtoChunk extends ProtoChunk {
         return this.wrapped.getTickSchedulers(time);
     }
 
-    @Nullable
     @Override
-    public BlendingData getBlendingData() {
+    public @Nullable BlendingData getBlendingData() {
         return this.wrapped.getBlendingData();
     }
 

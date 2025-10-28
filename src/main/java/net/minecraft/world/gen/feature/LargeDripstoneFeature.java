@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -18,6 +17,7 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.util.CaveSurface;
 import net.minecraft.world.gen.feature.util.DripstoneHelper;
 import net.minecraft.world.gen.feature.util.FeatureContext;
+import org.jspecify.annotations.Nullable;
 
 public class LargeDripstoneFeature extends Feature<LargeDripstoneFeatureConfig> {
     public LargeDripstoneFeature(Codec<LargeDripstoneFeatureConfig> codec) {
@@ -206,8 +206,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneFeatureConfig> 
 
     static final class WindModifier {
         private final int y;
-        @Nullable
-        private final Vec3d wind;
+        private final @Nullable Vec3d wind;
 
         WindModifier(int y, Random random, FloatProvider wind) {
             this.y = y;

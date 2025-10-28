@@ -3,7 +3,6 @@ package net.minecraft.client.render.item.model.special;
 import com.mojang.serialization.MapCodec;
 import java.util.Objects;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.Sherds;
@@ -14,6 +13,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DecoratedPotModelRenderer implements SpecialModelRenderer<Sherds> {
@@ -23,8 +23,7 @@ public class DecoratedPotModelRenderer implements SpecialModelRenderer<Sherds> {
         this.blockEntityRenderer = blockEntityRenderer;
     }
 
-    @Nullable
-    public Sherds getData(ItemStack itemStack) {
+    public @Nullable Sherds getData(ItemStack itemStack) {
         return itemStack.get(DataComponentTypes.POT_DECORATIONS);
     }
 

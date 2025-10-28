@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
@@ -23,6 +22,7 @@ import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.context.ContextParameter;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SetNameLootFunction extends ConditionalLootFunction {
@@ -58,12 +58,12 @@ public class SetNameLootFunction extends ConditionalLootFunction {
 
     @Override
     public Set<ContextParameter<?>> getAllowedParameters() {
-        return this.entity.<Set<ContextParameter<?>>>map(entity -> Set.of(entity.getParameter())).orElse(Set.of());
+        return this.entity.<Set<ContextParameter<?>>>map(entity -> Set.of(entity.contextParam())).orElse(Set.of());
     }
 
-    public static UnaryOperator<Text> applySourceEntity(LootContext context, @Nullable LootContext.EntityReference sourceEntity) {
+    public static UnaryOperator<Text> applySourceEntity(LootContext context, LootContext.@Nullable EntityReference sourceEntity) {
         if (sourceEntity != null) {
-            Entity entity = context.get(sourceEntity.getParameter());
+            Entity entity = context.get(sourceEntity.contextParam());
             if (entity != null) {
                 ServerCommandSource serverCommandSource = entity.getCommandSource(context.getWorld()).withPermissions(LeveledPermissionPredicate.GAMEMASTERS);
                 return textComponent -> {

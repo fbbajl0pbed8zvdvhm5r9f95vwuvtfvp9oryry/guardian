@@ -1,7 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BannerBlock;
@@ -33,6 +32,7 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.RotationPropertyHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBlockEntity, BannerBlockEntityRenderState> {
@@ -69,7 +69,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         BannerBlockEntityRenderState bannerBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(bannerBlockEntity, bannerBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         bannerBlockEntityRenderState.dyeColor = bannerBlockEntity.getColorForState();
@@ -139,7 +139,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         float pitch,
         DyeColor dyeColor,
         BannerPatternsComponent bannerPatterns,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay,
         int i
     ) {
         matrices.push();
@@ -176,7 +176,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         DyeColor color,
         BannerPatternsComponent patterns,
         boolean bl,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand,
         int i
     ) {
         queue.submitModel(
@@ -227,7 +227,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         S state,
         SpriteIdentifier spriteId,
         DyeColor color,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay
     ) {
         int i = color.getEntityColor();
         queue.submitModel(

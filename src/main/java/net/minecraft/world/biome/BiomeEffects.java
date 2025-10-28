@@ -5,59 +5,27 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.dynamic.Codecs;
 
-public class BiomeEffects {
+public record BiomeEffects(
+    int waterColor,
+    Optional<Integer> foliageColor,
+    Optional<Integer> dryFoliageColor,
+    Optional<Integer> grassColor,
+    BiomeEffects.GrassColorModifier grassColorModifier
+) {
     public static final Codec<BiomeEffects> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.INT.fieldOf("water_color").forGetter(effects -> effects.waterColor),
-                Codec.INT.optionalFieldOf("foliage_color").forGetter(effects -> effects.foliageColor),
-                Codec.INT.optionalFieldOf("dry_foliage_color").forGetter(effects -> effects.dryFoliageColor),
-                Codec.INT.optionalFieldOf("grass_color").forGetter(effects -> effects.grassColor),
+                Codecs.HEX_RGB.fieldOf("water_color").forGetter(BiomeEffects::waterColor),
+                Codecs.HEX_RGB.optionalFieldOf("foliage_color").forGetter(BiomeEffects::foliageColor),
+                Codecs.HEX_RGB.optionalFieldOf("dry_foliage_color").forGetter(BiomeEffects::dryFoliageColor),
+                Codecs.HEX_RGB.optionalFieldOf("grass_color").forGetter(BiomeEffects::grassColor),
                 BiomeEffects.GrassColorModifier.CODEC
                     .optionalFieldOf("grass_color_modifier", BiomeEffects.GrassColorModifier.NONE)
-                    .forGetter(effects -> effects.grassColorModifier)
+                    .forGetter(BiomeEffects::grassColorModifier)
             )
             .apply(instance, BiomeEffects::new)
     );
-    private final int waterColor;
-    private final Optional<Integer> foliageColor;
-    private final Optional<Integer> dryFoliageColor;
-    private final Optional<Integer> grassColor;
-    private final BiomeEffects.GrassColorModifier grassColorModifier;
-
-    BiomeEffects(
-        int waterColor,
-        Optional<Integer> foliageColor,
-        Optional<Integer> dryFoliageColor,
-        Optional<Integer> grassColor,
-        BiomeEffects.GrassColorModifier grassColorModifier
-    ) {
-        this.waterColor = waterColor;
-        this.foliageColor = foliageColor;
-        this.dryFoliageColor = dryFoliageColor;
-        this.grassColor = grassColor;
-        this.grassColorModifier = grassColorModifier;
-    }
-
-    public int getWaterColor() {
-        return this.waterColor;
-    }
-
-    public Optional<Integer> getFoliageColor() {
-        return this.foliageColor;
-    }
-
-    public Optional<Integer> getDryFoliageColor() {
-        return this.dryFoliageColor;
-    }
-
-    public Optional<Integer> getGrassColor() {
-        return this.grassColor;
-    }
-
-    public BiomeEffects.GrassColorModifier getGrassColorModifier() {
-        return this.grassColorModifier;
-    }
 
     public static class Builder {
         private OptionalInt waterColor = OptionalInt.empty();

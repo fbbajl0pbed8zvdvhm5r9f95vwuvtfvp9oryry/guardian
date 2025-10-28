@@ -3,9 +3,9 @@ package net.minecraft.nbt;
 import com.mojang.brigadier.StringReader;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
-import javax.annotation.Nullable;
 import net.minecraft.util.packrat.ParsingRule;
 import net.minecraft.util.packrat.ParsingState;
+import org.jspecify.annotations.Nullable;
 
 public class NbtParsingRule<T> implements ParsingRule<StringReader, Dynamic<?>> {
     private final StringNbtReader<T> nbtReader;
@@ -14,8 +14,7 @@ public class NbtParsingRule<T> implements ParsingRule<StringReader, Dynamic<?>> 
         this.nbtReader = StringNbtReader.fromOps(ops);
     }
 
-    @Nullable
-    public Dynamic<T> parse(ParsingState<StringReader> parsingState) {
+    public @Nullable Dynamic<T> parse(ParsingState<StringReader> parsingState) {
         parsingState.getReader().skipWhitespace();
         int i = parsingState.getCursor();
 

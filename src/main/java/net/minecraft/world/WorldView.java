@@ -1,7 +1,6 @@
 package net.minecraft.world;
 
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
@@ -22,13 +21,13 @@ import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.dimension.DimensionType;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a scoped, read-only view of a world like structure that contains biomes, chunks and is bound to a dimension.
  */
 public interface WorldView extends BlockRenderView, CollisionView, RedstoneView, BiomeAccess.Storage {
-    @Nullable
-    Chunk getChunk(int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create);
+    @Nullable Chunk getChunk(int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create);
 
     @Deprecated
     boolean isChunkLoaded(int chunkX, int chunkZ);
@@ -165,9 +164,8 @@ public interface WorldView extends BlockRenderView, CollisionView, RedstoneView,
         return this.getChunk(chunkX, chunkZ, status, true);
     }
 
-    @Nullable
     @Override
-    default BlockView getChunkAsView(int chunkX, int chunkZ) {
+    default @Nullable BlockView getChunkAsView(int chunkX, int chunkZ) {
         return this.getChunk(chunkX, chunkZ, ChunkStatus.EMPTY, false);
     }
 

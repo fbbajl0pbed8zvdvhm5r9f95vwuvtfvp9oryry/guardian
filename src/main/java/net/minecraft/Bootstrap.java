@@ -28,7 +28,9 @@ import net.minecraft.util.Language;
 import net.minecraft.util.annotation.SuppressLinter;
 import net.minecraft.util.logging.DebugLoggerPrintStream;
 import net.minecraft.util.logging.LoggerPrintStream;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRule;
+import net.minecraft.world.rule.GameRuleVisitor;
+import net.minecraft.world.rule.GameRules;
 import org.slf4j.Logger;
 
 @SuppressLinter(a = "System.out setup")
@@ -75,11 +77,11 @@ public class Bootstrap {
     private static void collectMissingGameRuleTranslations(final Set<String> translations) {
         final Language language = Language.getInstance();
         GameRules gameRules = new GameRules(FeatureFlags.FEATURE_MANAGER.getFeatureSet());
-        gameRules.accept(new GameRules.Visitor() {
+        gameRules.accept(new GameRuleVisitor() {
             @Override
-            public <T extends GameRules.Rule<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
-                if (!language.hasTranslation(key.getTranslationKey())) {
-                    translations.add(key.getName());
+            public <T> void visit(GameRule<T> rule) {
+                if (!language.hasTranslation(rule.getTranslationKey())) {
+                    translations.add(rule.toShortString());
                 }
             }
         });

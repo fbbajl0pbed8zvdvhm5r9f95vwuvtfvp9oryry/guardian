@@ -1,6 +1,5 @@
 package net.minecraft.screen.slot;
 
-import javax.annotation.Nullable;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EquipmentSlot;
@@ -9,12 +8,12 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 class ArmorSlot extends Slot {
     private final LivingEntity entity;
     private final EquipmentSlot equipmentSlot;
-    @Nullable
-    private final Identifier backgroundSprite;
+    private final @Nullable Identifier backgroundSprite;
 
     public ArmorSlot(Inventory inventory, LivingEntity entity, EquipmentSlot equipmentSlot, int index, int x, int y, @Nullable Identifier backgroundSprite) {
         super(inventory, index, x, y);
@@ -54,9 +53,8 @@ class ArmorSlot extends Slot {
             : super.canTakeItems(playerEntity);
     }
 
-    @Nullable
     @Override
-    public Identifier getBackgroundSprite() {
+    public @Nullable Identifier getBackgroundSprite() {
         return this.backgroundSprite;
     }
 }

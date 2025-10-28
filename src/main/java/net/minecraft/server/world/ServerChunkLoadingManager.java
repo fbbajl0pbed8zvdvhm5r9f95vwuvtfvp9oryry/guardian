@@ -46,7 +46,6 @@ import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -73,6 +72,7 @@ import net.minecraft.util.collection.BoundedRegionArray;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
@@ -82,7 +82,6 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.thread.SimpleConsecutiveExecutor;
 import net.minecraft.util.thread.ThreadExecutor;
 import net.minecraft.world.ChunkLoadingManager;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.AbstractChunkHolder;
@@ -106,10 +105,12 @@ import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.poi.PointOfInterestStorage;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.storage.StorageKey;
 import net.minecraft.world.storage.VersionedChunkStorage;
 import net.minecraft.world.updater.FeatureUpdater;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerChunkLoadingManager extends VersionedChunkStorage implements ChunkHolder.PlayersWatchingChunkProvider, ChunkLoadingManager {
@@ -175,7 +176,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             dataFixer,
             dsync,
             DataFixTypes.CHUNK,
-            () -> FeatureUpdater.create(world.getRegistryKey(), persistentStateManagerFactory.get(), dataFixer)
+            FeatureUpdater.create(world.getRegistryKey(), persistentStateManagerFactory, dataFixer)
         );
         Path path = session.getWorldDirectory(world.getRegistryKey());
         this.saveDir = path.getFileName().toString();
@@ -262,18 +263,15 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         return this.lightingProvider;
     }
 
-    @Nullable
-    public ChunkHolder getCurrentChunkHolder(long pos) {
+    public @Nullable ChunkHolder getCurrentChunkHolder(long pos) {
         return this.currentChunkHolders.get(pos);
     }
 
-    @Nullable
-    protected ChunkHolder getChunkHolder(long pos) {
+    protected @Nullable ChunkHolder getChunkHolder(long pos) {
         return this.chunkHolders.get(pos);
     }
 
-    @Nullable
-    public ChunkStatus getStatus(long chunkPos) {
+    public @Nullable ChunkStatus getStatus(long chunkPos) {
         ChunkHolder chunkHolder = this.getChunkHolder(chunkPos);
         return chunkHolder != null ? chunkHolder.getLatestStatus() : null;
     }
@@ -389,8 +387,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
      * Sets the loading level of {@code ChunkHolder}s. Nonexistent {@code ChunkHolder}s will be created automatically
      * if their loading level is 45 or lower, and chunks whose loading levels are 46 or higher will be scheduled to be removed.
      */
-    @Nullable
-    ChunkHolder setLevel(long pos, int level, @Nullable ChunkHolder holder, int i) {
+    @Nullable ChunkHolder setLevel(long pos, int level, @Nullable ChunkHolder holder, int i) {
         if (!ChunkLevels.isAccessible(i) && !ChunkLevels.isAccessible(level)) {
             return holder;
         }
@@ -863,8 +860,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         player.networkHandler.chunkDataSender.unload(player, pos);
     }
 
-    @Nullable
-    public WorldChunk getPostProcessedChunk(long pos) {
+    public @Nullable WorldChunk getPostProcessedChunk(long pos) {
         ChunkHolder chunkHolder = this.getChunkHolder(pos);
         return chunkHolder == null ? null : chunkHolder.getPostProcessedChunk();
     }
@@ -985,6 +981,18 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         return triState == TriState.DEFAULT ? this.isAnyPlayerTicking(pos) : triState.asBoolean(true);
     }
 
+    boolean isAnyNonSpectatorWithin(BlockPos pos, int distance) {
+        Vec3d vec3d = new Vec3d(pos);
+
+        for (ServerPlayerEntity serverPlayerEntity : this.playerChunkWatchingManager.getPlayersWatchingChunk()) {
+            if (this.isNonSpectatorWithinDistance(serverPlayerEntity, vec3d, distance)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private boolean isAnyPlayerTicking(ChunkPos pos) {
         for (ServerPlayerEntity serverPlayerEntity : this.playerChunkWatchingManager.getPlayersWatchingChunk()) {
             if (this.canTickChunk(serverPlayerEntity, pos)) {
@@ -1029,16 +1037,25 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         return d < 16384.0;
     }
 
-    private static double getSquaredDistance(ChunkPos pos, Vec3d vec3d) {
-        double d = ChunkSectionPos.getOffsetPos(pos.x, 8);
-        double e = ChunkSectionPos.getOffsetPos(pos.z, 8);
-        double f = d - vec3d.x;
-        double g = e - vec3d.z;
+    private boolean isNonSpectatorWithinDistance(ServerPlayerEntity player, Vec3d pos, int distance) {
+        if (player.isSpectator()) {
+            return false;
+        }
+
+        double d = player.getEntityPos().distanceTo(pos);
+        return d < distance;
+    }
+
+    private static double getSquaredDistance(ChunkPos chunkPos, Vec3d pos) {
+        double d = ChunkSectionPos.getOffsetPos(chunkPos.x, 8);
+        double e = ChunkSectionPos.getOffsetPos(chunkPos.z, 8);
+        double f = d - pos.x;
+        double g = e - pos.z;
         return f * f + g * g;
     }
 
     private boolean doesNotGenerateChunks(ServerPlayerEntity player) {
-        return player.isSpectator() && !this.world.getGameRules().getBoolean(GameRules.SPECTATORS_GENERATE_CHUNKS);
+        return player.isSpectator() && !this.world.getGameRules().getValue(GameRules.SPECTATORS_GENERATE_CHUNKS);
     }
 
     void handlePlayerAddedOrRemoved(ServerPlayerEntity player, boolean added) {
@@ -1473,15 +1490,13 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             return ServerChunkLoadingManager.this.unloadedChunks.contains(pos);
         }
 
-        @Nullable
         @Override
-        protected ChunkHolder getChunkHolder(long pos) {
+        protected @Nullable ChunkHolder getChunkHolder(long pos) {
             return ServerChunkLoadingManager.this.getCurrentChunkHolder(pos);
         }
 
-        @Nullable
         @Override
-        protected ChunkHolder setLevel(long pos, int level, @Nullable ChunkHolder holder, int i) {
+        protected @Nullable ChunkHolder setLevel(long pos, int level, @Nullable ChunkHolder holder, int i) {
             return ServerChunkLoadingManager.this.setLevel(pos, level, holder, i);
         }
     }

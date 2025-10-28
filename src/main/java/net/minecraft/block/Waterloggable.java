@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
@@ -13,6 +12,7 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 
 public interface Waterloggable extends FluidDrainable, FluidFillable {
     @Override

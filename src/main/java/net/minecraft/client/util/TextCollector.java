@@ -2,10 +2,10 @@ package net.minecraft.client.util;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.text.StringVisitable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TextCollector {
@@ -15,8 +15,7 @@ public class TextCollector {
         this.texts.add(text);
     }
 
-    @Nullable
-    public StringVisitable getRawCombined() {
+    public @Nullable StringVisitable getRawCombined() {
         if (this.texts.isEmpty()) {
             return null;
         } else {

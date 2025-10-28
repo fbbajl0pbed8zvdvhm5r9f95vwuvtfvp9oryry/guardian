@@ -9,7 +9,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -20,6 +19,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.world.WorldIcon;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.LoadingWidget;
+import net.minecraft.client.gui.widget.SquareWidgetEntry;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.ServerInfo;
@@ -36,6 +36,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -96,7 +97,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
     }
 
-    public void setSelected(@Nullable MultiplayerServerListWidget.Entry entry) {
+    public void setSelected(MultiplayerServerListWidget.@Nullable Entry entry) {
         super.setSelected(entry);
         this.screen.updateButtonActivationStates();
     }
@@ -250,9 +251,8 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
     }
 
     @Environment(EnvType.CLIENT)
-    public class ServerEntry extends MultiplayerServerListWidget.Entry {
-        private static final int field_32387 = 32;
-        private static final int field_32388 = 32;
+    public class ServerEntry extends MultiplayerServerListWidget.Entry implements SquareWidgetEntry {
+        private static final int field_64200 = 32;
         private static final int field_47852 = 5;
         private static final int field_47853 = 10;
         private static final int field_47854 = 8;
@@ -260,14 +260,10 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         private final MinecraftClient client;
         private final ServerInfo server;
         private final WorldIcon icon;
-        @Nullable
-        private byte[] favicon;
-        @Nullable
-        private List<Text> playerListSummary;
-        @Nullable
-        private Identifier statusIconTexture;
-        @Nullable
-        private Text statusTooltipText;
+        private byte @Nullable [] favicon;
+        private @Nullable List<Text> playerListSummary;
+        private @Nullable Identifier statusIconTexture;
+        private @Nullable Text statusTooltipText;
 
         protected ServerEntry(final MultiplayerScreen screen, final ServerInfo server) {
             this.screen = screen;
@@ -372,20 +368,19 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 context.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
                 int o = mouseX - this.getContentX();
                 int p = mouseY - this.getContentY();
-                if (this.canConnect()) {
-                    if (o < 32 && o > 16) {
-                        context.drawGuiTexture(
-                            RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
-                        );
-                    } else {
-                        context.drawGuiTexture(
-                            RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
-                        );
-                    }
+                if (this.isRight(o, p, 32)) {
+                    context.drawGuiTexture(
+                        RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
+                    );
+                    MultiplayerServerListWidget.this.setCursor(context);
+                } else {
+                    context.drawGuiTexture(
+                        RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
+                    );
                 }
 
                 if (j > 0) {
-                    if (o < 16 && p < 16) {
+                    if (this.isBottomLeft(o, p, 32)) {
                         context.drawGuiTexture(
                             RenderPipelines.GUI_TEXTURED,
                             MultiplayerServerListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE,
@@ -394,6 +389,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                             32,
                             32
                         );
+                        MultiplayerServerListWidget.this.setCursor(context);
                     } else {
                         context.drawGuiTexture(
                             RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_UP_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
@@ -402,7 +398,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 }
 
                 if (j < this.screen.getServerList().size() - 1) {
-                    if (o < 16 && p > 16) {
+                    if (this.isTopLeft(o, p, 32)) {
                         context.drawGuiTexture(
                             RenderPipelines.GUI_TEXTURED,
                             MultiplayerServerListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE,
@@ -411,6 +407,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                             32,
                             32
                         );
+                        MultiplayerServerListWidget.this.setCursor(context);
                     } else {
                         context.drawGuiTexture(
                             RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_DOWN_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
@@ -463,11 +460,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             context.drawTexture(RenderPipelines.GUI_TEXTURED, textureId, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
         }
 
-        private boolean canConnect() {
-            return true;
-        }
-
-        private boolean uploadFavicon(@Nullable byte[] bytes) {
+        private boolean uploadFavicon(byte @Nullable [] bytes) {
             if (bytes == null) {
                 this.icon.destroy();
             } else {
@@ -517,24 +510,22 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         @Override
         public boolean mouseClicked(Click click, boolean doubled) {
-            double d = click.x() - this.getX();
-            double e = click.y() - this.getY();
-            if (d <= 32.0) {
-                if (d < 32.0 && d > 16.0 && this.canConnect()) {
-                    this.connect();
-                    return true;
-                }
+            int i = (int)click.x() - this.getContentX();
+            int j = (int)click.y() - this.getContentY();
+            if (this.isRight(i, j, 32)) {
+                this.connect();
+                return true;
+            }
 
-                int i = this.screen.serverListWidget.children().indexOf(this);
-                if (d < 16.0 && e < 16.0 && i > 0) {
-                    this.swapEntries(i, i - 1);
-                    return true;
-                }
+            int k = this.screen.serverListWidget.children().indexOf(this);
+            if (k > 0 && this.isBottomLeft(i, j, 32)) {
+                this.swapEntries(k, k - 1);
+                return true;
+            }
 
-                if (d < 16.0 && e > 16.0 && i < this.screen.getServerList().size() - 1) {
-                    this.swapEntries(i, i + 1);
-                    return true;
-                }
+            if (k < this.screen.getServerList().size() - 1 && this.isTopLeft(i, j, 32)) {
+                this.swapEntries(k, k + 1);
+                return true;
             }
 
             if (doubled) {

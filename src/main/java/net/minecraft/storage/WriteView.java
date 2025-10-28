@@ -2,7 +2,7 @@ package net.minecraft.storage;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface WriteView {
     <T> void put(String key, Codec<T> codec, T value);

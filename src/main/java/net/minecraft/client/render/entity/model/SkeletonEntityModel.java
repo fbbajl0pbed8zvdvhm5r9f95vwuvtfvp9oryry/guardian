@@ -50,6 +50,53 @@ public class SkeletonEntityModel<S extends SkeletonEntityRenderState> extends Bi
         );
     }
 
+    public static TexturedModelData getParchedTexturedModelData() {
+        ModelData modelData = new ModelData();
+        ModelPartData modelPartData = modelData.getRoot();
+        modelPartData.addChild(
+            EntityModelPartNames.BODY,
+            ModelPartBuilder.create()
+                .uv(16, 16)
+                .cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F)
+                .uv(28, 0)
+                .cuboid(-4.0F, 10.0F, -2.0F, 8.0F, 1.0F, 4.0F)
+                .uv(16, 48)
+                .cuboid(-4.0F, 0.0F, -2.05F, 8.0F, 12.0F, 4.1F, new Dilation(0.025F)),
+            ModelTransform.origin(0.0F, 0.0F, 0.0F)
+        );
+        modelPartData.addChild(
+                EntityModelPartNames.HEAD,
+                ModelPartBuilder.create()
+                    .uv(0, 0)
+                    .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
+                    .uv(0, 32)
+                    .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new Dilation(0.2F)),
+                ModelTransform.origin(0.0F, 0.0F, 0.0F)
+            )
+            .addChild(EntityModelPartNames.HAT, ModelPartBuilder.create(), ModelTransform.NONE);
+        modelPartData.addChild(
+            EntityModelPartNames.RIGHT_ARM,
+            ModelPartBuilder.create().uv(40, 16).cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 12.0F, 2.0F).uv(42, 33).cuboid(-1.55F, -2.025F, -1.5F, 3.0F, 12.0F, 3.0F),
+            ModelTransform.origin(-5.5F, 2.0F, 0.0F)
+        );
+        modelPartData.addChild(
+            EntityModelPartNames.LEFT_ARM,
+            ModelPartBuilder.create().uv(56, 16).cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 12.0F, 2.0F).uv(40, 48).cuboid(-1.45F, -2.025F, -1.5F, 3.0F, 12.0F, 3.0F),
+            ModelTransform.origin(5.5F, 2.0F, 0.0F)
+        );
+        modelPartData.addChild(
+            EntityModelPartNames.RIGHT_LEG,
+            ModelPartBuilder.create().uv(0, 16).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).uv(0, 49).cuboid(-1.4F, -0.2588F, -1.5341F, 3.0F, 12.0F, 3.0F),
+            ModelTransform.origin(-2.0F, 12.0F, 0.0F)
+        );
+        modelPartData.addChild(
+            EntityModelPartNames.LEFT_LEG,
+            ModelPartBuilder.create().uv(0, 16).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).uv(5, 49).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
+            ModelTransform.origin(2.0F, 12.0F, 0.0F)
+        );
+        return TexturedModelData.of(modelData, 64, 64);
+    }
+
     public void setAngles(S skeletonEntityRenderState) {
         super.setAngles(skeletonEntityRenderState);
         if (skeletonEntityRenderState.attacking && !skeletonEntityRenderState.holdingBow) {

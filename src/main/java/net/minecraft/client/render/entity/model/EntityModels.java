@@ -134,6 +134,8 @@ public class EntityModels {
         builder.put(EntityModelLayers.CAMEL_BABY, texturedModelData32.transform(CamelEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.CAMEL_SADDLE, texturedModelData33);
         builder.put(EntityModelLayers.CAMEL_BABY_SADDLE, texturedModelData33.transform(CamelEntityModel.BABY_TRANSFORMER));
+        builder.put(EntityModelLayers.CAMEL_HUSK, texturedModelData33);
+        builder.put(EntityModelLayers.CAMEL_HUSK_BABY, texturedModelData33.transform(CamelEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.CAVE_SPIDER, texturedModelData30.transform(ModelTransformer.scaling(0.7F)));
         builder.put(EntityModelLayers.CHEST, ChestBlockModel.getSingleTexturedModelData());
         builder.put(EntityModelLayers.CHEST_MINECART, texturedModelData2);
@@ -262,6 +264,9 @@ public class EntityModels {
         builder.put(EntityModelLayers.OCELOT_BABY, texturedModelData17);
         builder.put(EntityModelLayers.PANDA, texturedModelData36);
         builder.put(EntityModelLayers.PANDA_BABY, texturedModelData36.transform(PandaEntityModel.BABY_TRANSFORMER));
+        builder.put(EntityModelLayers.PARCHED, SkeletonEntityModel.getParchedTexturedModelData());
+        EntityModelLayers.PARCHED_EQUIPMENT.addTo(equipmentModelData, builder);
+        builder.put(EntityModelLayers.PARCHED_OUTER, TexturedModelData.of(BipedEntityModel.getModelData(new Dilation(0.25F), 0.0F), 64, 32));
         builder.put(EntityModelLayers.PARROT, ParrotEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.PHANTOM, PhantomEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.PIG, texturedModelData37);

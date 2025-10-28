@@ -15,11 +15,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
-import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiling.jfr.FlightProfiler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class RegionFile implements AutoCloseable {
@@ -109,8 +109,7 @@ public class RegionFile implements AutoCloseable {
         return this.directory.resolve(string);
     }
 
-    @Nullable
-    public synchronized DataInputStream getChunkInputStream(ChunkPos pos) throws IOException {
+    public synchronized @Nullable DataInputStream getChunkInputStream(ChunkPos pos) throws IOException {
         int i = this.getSectorData(pos);
         if (i == 0) {
             return null;
@@ -165,8 +164,7 @@ public class RegionFile implements AutoCloseable {
         return (byte)(flags & -129);
     }
 
-    @Nullable
-    private DataInputStream decompress(ChunkPos pos, byte flags, InputStream stream) throws IOException {
+    private @Nullable DataInputStream decompress(ChunkPos pos, byte flags, InputStream stream) throws IOException {
         ChunkCompressionFormat chunkCompressionFormat = ChunkCompressionFormat.get(flags);
         if (chunkCompressionFormat == ChunkCompressionFormat.CUSTOM) {
             String string = new DataInputStream(stream).readUTF();
@@ -186,8 +184,7 @@ public class RegionFile implements AutoCloseable {
         }
     }
 
-    @Nullable
-    private DataInputStream getInputStream(ChunkPos pos, byte flags) throws IOException {
+    private @Nullable DataInputStream getInputStream(ChunkPos pos, byte flags) throws IOException {
         Path path = this.getExternalChunkPath(pos);
         if (!Files.isRegularFile(path)) {
             LOGGER.error("External chunk path {} is not file", path);

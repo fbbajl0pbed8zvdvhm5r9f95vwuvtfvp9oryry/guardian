@@ -3,7 +3,6 @@ package net.minecraft.structure.processor;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -13,6 +12,7 @@ import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class JigsawReplacementStructureProcessor extends StructureProcessor {
@@ -23,9 +23,8 @@ public class JigsawReplacementStructureProcessor extends StructureProcessor {
     private JigsawReplacementStructureProcessor() {
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo process(
+    public StructureTemplate.@Nullable StructureBlockInfo process(
         WorldView world,
         BlockPos pos,
         BlockPos pivot,

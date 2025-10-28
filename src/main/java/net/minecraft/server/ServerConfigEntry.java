@@ -1,18 +1,16 @@
 package net.minecraft.server;
 
 import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ServerConfigEntry<T> {
-    @Nullable
-    private final T key;
+    private final @Nullable T key;
 
     public ServerConfigEntry(@Nullable T key) {
         this.key = key;
     }
 
-    @Nullable
-    public T getKey() {
+    public @Nullable T getKey() {
         return this.key;
     }
 

@@ -4,8 +4,8 @@ import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldEvents;
+import net.minecraft.world.rule.GameRules;
 
 public class BreakDoorGoal extends DoorInteractGoal {
     private static final int MIN_MAX_PROGRESS = 240;
@@ -33,7 +33,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
         if (!super.canStart()) {
             return false;
         } else {
-            return !getServerWorld(this.mob).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)
+            return !getServerWorld(this.mob).getGameRules().getValue(GameRules.DO_MOB_GRIEFING)
                 ? false
                 : this.isDifficultySufficient(this.mob.getEntityWorld().getDifficulty()) && !this.isDoorOpen();
         }

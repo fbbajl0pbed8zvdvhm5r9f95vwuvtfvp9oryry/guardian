@@ -18,7 +18,6 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.recipe.display.CuttingRecipeDisplay;
 import net.minecraft.recipe.display.RecipeDisplay;
 import net.minecraft.recipe.input.RecipeInput;
@@ -34,6 +33,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -172,8 +172,7 @@ public class ServerRecipeManager extends SinglePreparationResourceReloader<Prepa
      * 
      * @param type the type of the desired recipe
      */
-    @Nullable
-    private <T extends Recipe<?>> RecipeEntry<T> get(RecipeType<T> type, RegistryKey<Recipe<?>> key) {
+    private <T extends Recipe<?>> @Nullable RecipeEntry<T> get(RecipeType<T> type, RegistryKey<Recipe<?>> key) {
         RecipeEntry<?> recipeEntry = this.preparedRecipes.get(key);
         return (RecipeEntry<T>)(recipeEntry != null && recipeEntry.value().getType().equals(type) ? recipeEntry : null);
     }
@@ -206,8 +205,7 @@ public class ServerRecipeManager extends SinglePreparationResourceReloader<Prepa
         return this.preparedRecipes.recipes();
     }
 
-    @Nullable
-    public ServerRecipeManager.ServerRecipe get(NetworkRecipeId id) {
+    public ServerRecipeManager.@Nullable ServerRecipe get(NetworkRecipeId id) {
         int i = id.index();
         return i >= 0 && i < this.recipes.size() ? this.recipes.get(i) : null;
     }
@@ -242,8 +240,7 @@ public class ServerRecipeManager extends SinglePreparationResourceReloader<Prepa
      */
     public static <I extends RecipeInput, T extends Recipe<I>> ServerRecipeManager.MatchGetter<I, T> createCachedMatchGetter(final RecipeType<T> type) {
         return new ServerRecipeManager.MatchGetter<I, T>() {
-            @Nullable
-            private RegistryKey<Recipe<?>> id;
+            private @Nullable RegistryKey<Recipe<?>> id;
 
             @Override
             public Optional<RecipeEntry<T>> getFirstMatch(I input, ServerWorld world) {

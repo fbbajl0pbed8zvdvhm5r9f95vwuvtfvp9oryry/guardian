@@ -1,7 +1,6 @@
 package net.minecraft.network.state;
 
 import io.netty.buffer.ByteBuf;
-import javax.annotation.Nullable;
 import net.minecraft.network.NetworkPhase;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.codec.PacketCodec;
@@ -10,6 +9,7 @@ import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.util.annotation.Debug;
+import org.jspecify.annotations.Nullable;
 
 public interface NetworkState<T extends PacketListener> {
     NetworkPhase id();
@@ -18,8 +18,7 @@ public interface NetworkState<T extends PacketListener> {
 
     PacketCodec<ByteBuf, Packet<? super T>> codec();
 
-    @Nullable
-    PacketBundleHandler bundleHandler();
+    @Nullable PacketBundleHandler bundleHandler();
 
     interface Factory {
         NetworkState.Unbound buildUnbound();

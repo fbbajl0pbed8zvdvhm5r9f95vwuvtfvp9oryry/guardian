@@ -11,7 +11,6 @@ import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.minecraft.command.MacroInvocation;
 import net.minecraft.command.SourcedCommandAction;
 import net.minecraft.nbt.NbtByte;
@@ -26,6 +25,7 @@ import net.minecraft.server.command.AbstractServerCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class Macro<T extends AbstractServerCommandSource<T>> implements CommandFunction<T> {
     private static final DecimalFormat DECIMAL_FORMAT = Util.make(

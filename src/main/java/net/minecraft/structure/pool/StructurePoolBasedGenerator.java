@@ -345,7 +345,7 @@ public class StructurePoolBasedGenerator {
                             MutableObject<VoxelShape> mutableObject2;
                             if (bl2) {
                                 mutableObject2 = mutableObject;
-                                if (mutableObject.getValue() == null) {
+                                if (mutableObject.get() == null) {
                                     mutableObject.setValue(VoxelShapes.cuboid(Box.from(blockBox)));
                                 }
                             } else {
@@ -422,13 +422,11 @@ public class StructurePoolBasedGenerator {
                                             }
 
                                             if (!VoxelShapes.matchesAnywhere(
-                                                mutableObject2.getValue(),
-                                                VoxelShapes.cuboid(Box.from(blockBox4).contract(0.25)),
-                                                BooleanBiFunction.ONLY_SECOND
+                                                mutableObject2.get(), VoxelShapes.cuboid(Box.from(blockBox4).contract(0.25)), BooleanBiFunction.ONLY_SECOND
                                             )) {
                                                 mutableObject2.setValue(
                                                     VoxelShapes.combine(
-                                                        mutableObject2.getValue(), VoxelShapes.cuboid(Box.from(blockBox4)), BooleanBiFunction.ONLY_FIRST
+                                                        mutableObject2.get(), VoxelShapes.cuboid(Box.from(blockBox4)), BooleanBiFunction.ONLY_FIRST
                                                     )
                                                 );
                                                 int v = piece.getGroundLevelDelta();

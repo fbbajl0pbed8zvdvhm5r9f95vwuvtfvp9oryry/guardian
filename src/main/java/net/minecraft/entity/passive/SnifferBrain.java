@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.Activity;
@@ -33,8 +32,6 @@ import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
 import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Unit;
 import net.minecraft.util.math.BlockPos;
@@ -44,7 +41,7 @@ public class SnifferBrain {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_42676 = 6;
     static final List<SensorType<? extends Sensor<? super SnifferEntity>>> SENSORS = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.NEAREST_PLAYERS, SensorType.SNIFFER_TEMPTATIONS
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.NEAREST_PLAYERS, SensorType.FOOD_TEMPTATIONS
     );
     static final List<MemoryModuleType<?>> MEMORY_MODULES = ImmutableList.of(
         MemoryModuleType.LOOK_TARGET,
@@ -68,10 +65,6 @@ public class SnifferBrain {
     private static final float FLEE_SPEED = 2.0F;
     private static final float field_42680 = 1.25F;
     private static final float field_44476 = 1.25F;
-
-    public static Predicate<ItemStack> getTemptItemPredicate() {
-        return stack -> stack.isIn(ItemTags.SNIFFER_FOOD);
-    }
 
     protected static Brain<?> create(Brain<SnifferEntity> brain) {
         addCoreActivities(brain);

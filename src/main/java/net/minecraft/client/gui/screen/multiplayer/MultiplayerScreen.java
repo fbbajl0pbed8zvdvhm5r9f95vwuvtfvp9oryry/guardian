@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.multiplayer;
 
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmScreen;
@@ -22,6 +21,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -39,8 +39,7 @@ public class MultiplayerScreen extends Screen {
     private ButtonWidget buttonDelete;
     private ServerInfo selectedEntry;
     private LanServerQueryManager.LanServerEntryList lanServers;
-    @Nullable
-    private LanServerQueryManager.LanServerDetector lanServerDetector;
+    private LanServerQueryManager.@Nullable LanServerDetector lanServerDetector;
 
     public MultiplayerScreen(Screen parent) {
         super(Text.translatable("multiplayer.title"));

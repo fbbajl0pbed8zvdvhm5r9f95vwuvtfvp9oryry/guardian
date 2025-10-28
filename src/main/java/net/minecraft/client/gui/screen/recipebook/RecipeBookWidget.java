@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -50,6 +49,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.context.ContextParameterMap;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> implements Drawable, Element, Selectable {
@@ -70,32 +70,26 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     private int parentWidth;
     private int parentHeight;
     private float displayTime;
-    @Nullable
-    private NetworkRecipeId selectedRecipeId;
+    private @Nullable NetworkRecipeId selectedRecipeId;
     private final GhostRecipe ghostRecipe;
     private final List<RecipeGroupButtonWidget> tabButtons = Lists.newArrayList();
-    @Nullable
-    private RecipeGroupButtonWidget currentTab;
+    private @Nullable RecipeGroupButtonWidget currentTab;
     protected ToggleButtonWidget toggleCraftableButton;
     protected final T craftingScreenHandler;
     protected MinecraftClient client;
-    @Nullable
-    private TextFieldWidget searchField;
+    private @Nullable TextFieldWidget searchField;
     private String searchText = "";
     private final List<RecipeBookWidget.Tab> tabs;
     private ClientRecipeBook recipeBook;
     private final RecipeBookResults recipesArea;
-    @Nullable
-    private NetworkRecipeId selectedRecipe;
-    @Nullable
-    private RecipeResultCollection selectedRecipeResults;
+    private @Nullable NetworkRecipeId selectedRecipe;
+    private @Nullable RecipeResultCollection selectedRecipeResults;
     private final RecipeFinder recipeFinder = new RecipeFinder();
     private int cachedInvChangeCount;
     private boolean searching;
     private boolean open;
     private boolean narrow;
-    @Nullable
-    private ScreenRect searchFieldRect;
+    private @Nullable ScreenRect searchFieldRect;
 
     public RecipeBookWidget(T craftingScreenHandler, List<RecipeBookWidget.Tab> tabs) {
         this.craftingScreenHandler = craftingScreenHandler;

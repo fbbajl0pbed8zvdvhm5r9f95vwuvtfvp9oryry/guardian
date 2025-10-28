@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -32,12 +31,12 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import org.jspecify.annotations.Nullable;
 
 public abstract class StructurePiece {
     protected static final BlockState AIR = Blocks.CAVE_AIR.getDefaultState();
     protected BlockBox boundingBox;
-    @Nullable
-    private Direction facing;
+    private @Nullable Direction facing;
     private BlockMirror mirror;
     private BlockRotation rotation;
     protected int chainLength;
@@ -486,8 +485,7 @@ public abstract class StructurePiece {
             .orElseThrow(() -> new IllegalStateException("Unable to calculate boundingbox without pieces"));
     }
 
-    @Nullable
-    public static StructurePiece firstIntersecting(List<StructurePiece> pieces, BlockBox box) {
+    public static @Nullable StructurePiece firstIntersecting(List<StructurePiece> pieces, BlockBox box) {
         for (StructurePiece structurePiece : pieces) {
             if (structurePiece.getBoundingBox().intersects(box)) {
                 return structurePiece;
@@ -497,8 +495,7 @@ public abstract class StructurePiece {
         return null;
     }
 
-    @Nullable
-    public Direction getFacing() {
+    public @Nullable Direction getFacing() {
         return this.facing;
     }
 

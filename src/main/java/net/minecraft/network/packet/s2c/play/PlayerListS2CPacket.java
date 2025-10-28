@@ -8,7 +8,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.RegistryByteBuf;
@@ -24,6 +23,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Nullables;
 import net.minecraft.world.GameMode;
+import org.jspecify.annotations.Nullable;
 
 public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<RegistryByteBuf, PlayerListS2CPacket> CODEC = Packet.createCodec(PlayerListS2CPacket::write, PlayerListS2CPacket::new);
@@ -156,7 +156,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
         @Nullable Text displayName,
         boolean showHat,
         int listOrder,
-        @Nullable PublicPlayerSession.Serialized chatSession
+        PublicPlayerSession.@Nullable Serialized chatSession
     ) {
         Entry(ServerPlayerEntity player) {
             this(
@@ -175,17 +175,14 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
 
     static class Serialized {
         final UUID profileId;
-        @Nullable
-        GameProfile gameProfile;
+        @Nullable GameProfile gameProfile;
         boolean listed;
         int latency;
         GameMode gameMode = GameMode.DEFAULT;
-        @Nullable
-        Text displayName;
+        @Nullable Text displayName;
         boolean showHat;
         int listOrder;
-        @Nullable
-        PublicPlayerSession.Serialized session;
+        PublicPlayerSession.@Nullable Serialized session;
 
         Serialized(UUID profileId) {
             this.profileId = profileId;

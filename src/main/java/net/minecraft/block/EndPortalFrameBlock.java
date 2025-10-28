@@ -20,6 +20,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class EndPortalFrameBlock extends Block {
     public static final MapCodec<EndPortalFrameBlock> CODEC = createCodec(EndPortalFrameBlock::new);
@@ -27,7 +28,7 @@ public class EndPortalFrameBlock extends Block {
     public static final BooleanProperty EYE = Properties.EYE;
     private static final VoxelShape FRAME_SHAPE = Block.createColumnShape(16.0, 0.0, 13.0);
     private static final VoxelShape FRAME_WITH_EYE_SHAPE = VoxelShapes.union(FRAME_SHAPE, Block.createColumnShape(8.0, 13.0, 16.0));
-    private static BlockPattern completedFrame;
+    private static @Nullable BlockPattern completedFrame;
 
     @Override
     public MapCodec<EndPortalFrameBlock> getCodec() {

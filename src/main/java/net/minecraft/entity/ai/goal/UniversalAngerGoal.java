@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.util.math.Box;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 
 public class UniversalAngerGoal<T extends MobEntity & Angerable> extends Goal {
     private static final int BOX_VERTICAL_EXPANSION = 10;
@@ -22,7 +22,7 @@ public class UniversalAngerGoal<T extends MobEntity & Angerable> extends Goal {
 
     @Override
     public boolean canStart() {
-        return getServerWorld(this.mob).getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER) && this.canStartUniversalAnger();
+        return getServerWorld(this.mob).getGameRules().getValue(GameRules.UNIVERSAL_ANGER) && this.canStartUniversalAnger();
     }
 
     private boolean canStartUniversalAnger() {

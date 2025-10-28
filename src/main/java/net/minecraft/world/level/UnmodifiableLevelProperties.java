@@ -6,11 +6,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.border.WorldBorder;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.timer.Timer;
 
 public class UnmodifiableLevelProperties implements ServerWorldProperties {

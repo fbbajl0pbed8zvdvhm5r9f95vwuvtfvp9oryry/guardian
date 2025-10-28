@@ -23,7 +23,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -54,6 +53,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.path.SymlinkEntry;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -72,18 +72,13 @@ public class PackScreen extends Screen {
     private static final Identifier UNKNOWN_PACK = Identifier.ofVanilla("textures/misc/unknown_pack.png");
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
     private final ResourcePackOrganizer organizer;
-    @Nullable
-    private PackScreen.DirectoryWatcher directoryWatcher;
+    private PackScreen.@Nullable DirectoryWatcher directoryWatcher;
     private long refreshTimeout;
-    @Nullable
-    private PackListWidget availablePackList;
-    @Nullable
-    private PackListWidget selectedPackList;
-    @Nullable
-    private TextFieldWidget searchBox;
+    private @Nullable PackListWidget availablePackList;
+    private @Nullable PackListWidget selectedPackList;
+    private @Nullable TextFieldWidget searchBox;
     private final Path file;
-    @Nullable
-    private ButtonWidget doneButton;
+    private @Nullable ButtonWidget doneButton;
     private final Map<String, Identifier> iconTextures = Maps.newHashMap();
 
     public PackScreen(ResourcePackManager resourcePackManager, Consumer<ResourcePackManager> applier, Path file, Text title) {
@@ -119,8 +114,8 @@ public class PackScreen extends Screen {
         this.searchBox = directionalLayoutWidget.add(new TextFieldWidget(this.textRenderer, 0, 0, 200, 15, Text.empty()));
         this.searchBox.setPlaceholder(SEARCH_BOX_PLACEHOLDER);
         this.searchBox.setChangedListener(this::setSearch);
-        this.availablePackList = this.addDrawableChild(new PackListWidget(this.client, this, 200, this.height - 66, AVAILABLE_TITLE));
-        this.selectedPackList = this.addDrawableChild(new PackListWidget(this.client, this, 200, this.height - 66, SELECTED_TITLE));
+        this.availablePackList = this.layout.addBody(new PackListWidget(this.client, this, 200, this.height - 66, AVAILABLE_TITLE));
+        this.selectedPackList = this.layout.addBody(new PackListWidget(this.client, this, 200, this.height - 66, SELECTED_TITLE));
         DirectionalLayoutWidget directionalLayoutWidget2 = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
         directionalLayoutWidget2.add(
             ButtonWidget.builder(OPEN_FOLDER, button -> Util.getOperatingSystem().open(this.file)).tooltip(Tooltip.of(FOLDER_INFO)).build()
@@ -182,7 +177,7 @@ public class PackScreen extends Screen {
         }
     }
 
-    private void updatePackLists(@Nullable ResourcePackOrganizer.AbstractPack focused) {
+    private void updatePackLists(ResourcePackOrganizer.@Nullable AbstractPack focused) {
         if (this.selectedPackList != null) {
             this.selectedPackList.set(this.organizer.getEnabledPacks(), focused);
         }
@@ -197,16 +192,6 @@ public class PackScreen extends Screen {
 
         if (this.doneButton != null) {
             this.doneButton.active = !this.selectedPackList.children().isEmpty();
-        }
-    }
-
-    public void clearSelection() {
-        if (this.selectedPackList != null) {
-            this.selectedPackList.setSelected(null);
-        }
-
-        if (this.availablePackList != null) {
-            this.availablePackList.setSelected(null);
         }
     }
 
@@ -363,8 +348,7 @@ public class PackScreen extends Screen {
             }
         }
 
-        @Nullable
-        public static PackScreen.DirectoryWatcher create(Path path) {
+        public static PackScreen.@Nullable DirectoryWatcher create(Path path) {
             try {
                 return new PackScreen.DirectoryWatcher(path);
             } catch (IOException iOException) {

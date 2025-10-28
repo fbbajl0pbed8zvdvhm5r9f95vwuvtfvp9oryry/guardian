@@ -1,7 +1,6 @@
 package net.minecraft.block.entity;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -24,6 +23,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.feature.EndConfiguredFeatures;
 import net.minecraft.world.gen.feature.EndGatewayFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EndGatewayBlockEntity extends EndPortalBlockEntity {
@@ -37,8 +37,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
     private static final boolean DEFAULT_EXACT_TELEPORT = false;
     private long age = 0L;
     private int teleportCooldown;
-    @Nullable
-    private BlockPos exitPortalPos;
+    private @Nullable BlockPos exitPortalPos;
     private boolean exactTeleport = false;
 
     public EndGatewayBlockEntity(BlockPos blockPos, BlockState blockState) {
@@ -128,8 +127,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
         }
     }
 
-    @Nullable
-    public Vec3d getOrCreateExitPortalPos(ServerWorld world, BlockPos pos) {
+    public @Nullable Vec3d getOrCreateExitPortalPos(ServerWorld world, BlockPos pos) {
         if (this.exitPortalPos == null && world.getRegistryKey() == World.END) {
             BlockPos blockPos = setupExitPortalLocation(world, pos);
             blockPos = blockPos.up(10);
@@ -226,8 +224,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
         return world.getChunk(MathHelper.floor(pos.x / 16.0), MathHelper.floor(pos.z / 16.0));
     }
 
-    @Nullable
-    private static BlockPos findPortalPosition(WorldChunk chunk) {
+    private static @Nullable BlockPos findPortalPosition(WorldChunk chunk) {
         ChunkPos chunkPos = chunk.getPos();
         BlockPos blockPos = new BlockPos(chunkPos.getStartX(), 30, chunkPos.getStartZ());
         int i = chunk.getHighestNonEmptySectionYOffset() + 16 - 1;

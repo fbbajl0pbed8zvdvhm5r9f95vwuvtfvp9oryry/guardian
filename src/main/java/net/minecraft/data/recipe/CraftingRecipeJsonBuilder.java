@@ -1,6 +1,5 @@
 package net.minecraft.data.recipe;
 
-import javax.annotation.Nullable;
 import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
@@ -11,6 +10,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public interface CraftingRecipeJsonBuilder {
     Identifier ROOT = Identifier.ofVanilla("recipes/root");

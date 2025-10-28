@@ -17,7 +17,6 @@ import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -34,6 +33,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.TranslatableOption;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -607,8 +607,7 @@ public final class SimpleOption<T> {
         private final SimpleOption.SliderCallbacks<N> callbacks;
         private final SimpleOption.TooltipFactory<N> tooltipFactory;
         private final Consumer<N> changeCallback;
-        @Nullable
-        private Long timeToApply;
+        private @Nullable Long timeToApply;
         private final boolean shouldApplyImmediately;
 
         OptionSliderWidgetImpl(
@@ -779,8 +778,7 @@ public final class SimpleOption<T> {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface TooltipFactory<T> {
-        @Nullable
-        Tooltip apply(T value);
+        @Nullable Tooltip apply(T value);
     }
 
     @Environment(EnvType.CLIENT)

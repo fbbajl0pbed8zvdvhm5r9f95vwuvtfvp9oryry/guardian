@@ -29,7 +29,6 @@ import java.util.function.IntFunction;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -77,6 +76,7 @@ import net.minecraft.entity.boss.CommandBossBar;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SlotRange;
 import net.minecraft.inventory.StackReference;
+import net.minecraft.inventory.StackReferenceGetter;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
@@ -118,6 +118,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.timer.stopwatch.Stopwatch;
 import net.minecraft.world.timer.stopwatch.StopwatchPersistentState;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ExecuteCommand {
@@ -831,18 +832,20 @@ public class ExecuteCommand {
         return argumentBuilder;
     }
 
-    private static int countMatchingItems(Iterable<? extends Entity> entities, SlotRange slotRange, Predicate<ItemStack> predicate) {
+    private static int countMatchingItems(Iterable<? extends StackReferenceGetter> entities, SlotRange slotRange, Predicate<ItemStack> predicate) {
         int i = 0;
 
-        for (Entity entity : entities) {
+        for (StackReferenceGetter stackReferenceGetter : entities) {
             IntList intList = slotRange.getSlotIds();
 
             for (int j = 0; j < intList.size(); j++) {
                 int k = intList.getInt(j);
-                StackReference stackReference = entity.getStackReference(k);
-                ItemStack itemStack = stackReference.get();
-                if (predicate.test(itemStack)) {
-                    i += itemStack.getCount();
+                StackReference stackReference = stackReferenceGetter.getStackReference(k);
+                if (stackReference != null) {
+                    ItemStack itemStack = stackReference.get();
+                    if (predicate.test(itemStack)) {
+                        i += itemStack.getCount();
+                    }
                 }
             }
         }

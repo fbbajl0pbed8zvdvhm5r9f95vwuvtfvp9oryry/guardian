@@ -1,10 +1,9 @@
 package net.minecraft.util;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ThrowableDeliverer<T extends Throwable> {
-    @Nullable
-    private T throwable;
+    private @Nullable T throwable;
 
     public void add(T throwable) {
         if (this.throwable == null) {

@@ -11,7 +11,6 @@ import java.lang.reflect.Type;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonHelper;
@@ -19,6 +18,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record ModelElement(
@@ -63,8 +63,7 @@ public record ModelElement(
             return new ModelElement(vector3f, vector3f2, map, modelRotation, bl, i);
         }
 
-        @Nullable
-        private ModelRotation deserializeRotation(JsonObject object) {
+        private @Nullable ModelRotation deserializeRotation(JsonObject object) {
             ModelRotation modelRotation = null;
             if (object.has("rotation")) {
                 JsonObject jsonObject = JsonHelper.getObject(object, "rotation");

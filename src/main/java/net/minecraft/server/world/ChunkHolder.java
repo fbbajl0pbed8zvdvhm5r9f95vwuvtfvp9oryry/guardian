@@ -9,7 +9,6 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.Packet;
@@ -30,6 +29,7 @@ import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkHolder extends AbstractChunkHolder {
     public static final OptionalChunk<WorldChunk> UNLOADED_WORLD_CHUNK = OptionalChunk.of("Unloaded level chunk");
@@ -51,7 +51,7 @@ public class ChunkHolder extends AbstractChunkHolder {
      * <p>
      * Entries for a section are null if the section has no positions marked for update.
      */
-    private final ShortSet[] blockUpdatesBySection;
+    private final @Nullable ShortSet[] blockUpdatesBySection;
     private final BitSet blockLightUpdateBits = new BitSet();
     private final BitSet skyLightUpdateBits = new BitSet();
     private final LightingProvider lightingProvider;
@@ -94,13 +94,11 @@ public class ChunkHolder extends AbstractChunkHolder {
         return this.accessibleFuture;
     }
 
-    @Nullable
-    public WorldChunk getWorldChunk() {
+    public @Nullable WorldChunk getWorldChunk() {
         return this.getTickingFuture().getNow(UNLOADED_WORLD_CHUNK).orElse(null);
     }
 
-    @Nullable
-    public WorldChunk getPostProcessedChunk() {
+    public @Nullable WorldChunk getPostProcessedChunk() {
         return !this.postProcessingFuture.isDone() ? null : this.getWorldChunk();
     }
 
@@ -142,12 +140,14 @@ public class ChunkHolder extends AbstractChunkHolder {
 
         boolean bl = this.pendingBlockUpdates;
         int i = this.world.getSectionIndex(pos.getY());
-        if (this.blockUpdatesBySection[i] == null) {
+        ShortSet shortSet = this.blockUpdatesBySection[i];
+        if (shortSet == null) {
             this.pendingBlockUpdates = true;
-            this.blockUpdatesBySection[i] = new ShortOpenHashSet();
+            shortSet = new ShortOpenHashSet();
+            this.blockUpdatesBySection[i] = shortSet;
         }
 
-        this.blockUpdatesBySection[i].add(ChunkSectionPos.packLocal(pos));
+        shortSet.add(ChunkSectionPos.packLocal(pos));
         return !bl;
     }
 

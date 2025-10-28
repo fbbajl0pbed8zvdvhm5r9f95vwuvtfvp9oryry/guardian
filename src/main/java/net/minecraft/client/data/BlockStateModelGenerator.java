@@ -19,7 +19,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BeehiveBlock;
@@ -97,6 +96,7 @@ import net.minecraft.util.collection.Pool;
 import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Direction;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockStateModelGenerator {
@@ -4457,10 +4457,8 @@ public class BlockStateModelGenerator {
     class BlockTexturePool {
         private final TextureMap textures;
         private final Map<Model, Identifier> knownModels = new HashMap<>();
-        @Nullable
-        private BlockFamily family;
-        @Nullable
-        private ModelVariant baseModelId;
+        private @Nullable BlockFamily family;
+        private @Nullable ModelVariant baseModelId;
         private final Set<Block> children = new HashSet<>();
 
         public BlockTexturePool(final TextureMap textures) {

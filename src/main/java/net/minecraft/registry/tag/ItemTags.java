@@ -99,6 +99,7 @@ public final class ItemTags {
     public static final TagKey<Item> HAPPY_GHAST_FOOD = of("happy_ghast_food");
     public static final TagKey<Item> HAPPY_GHAST_TEMPT_ITEMS = of("happy_ghast_tempt_items");
     public static final TagKey<Item> CAMEL_FOOD = of("camel_food");
+    public static final TagKey<Item> CAMEL_HUSK_FOOD = of("camel_husk_food");
     public static final TagKey<Item> ARMADILLO_FOOD = of("armadillo_food");
     public static final TagKey<Item> CHICKEN_FOOD = of("chicken_food");
     public static final TagKey<Item> FROG_FOOD = of("frog_food");

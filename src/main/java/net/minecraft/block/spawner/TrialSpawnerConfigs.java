@@ -2,7 +2,6 @@ package net.minecraft.block.spawner;
 
 import java.util.Optional;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentTable;
@@ -15,6 +14,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.Pool;
+import org.jspecify.annotations.Nullable;
 
 public class TrialSpawnerConfigs {
     private static final TrialSpawnerConfigs.ConfigKeyPair BREEZE = TrialSpawnerConfigs.ConfigKeyPair.of("trial_chamber/breeze");

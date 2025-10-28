@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -33,6 +32,7 @@ import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.TridentEntity;
+import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -56,6 +56,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
+import org.jspecify.annotations.Nullable;
 
 public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     public static final float field_30460 = 0.03F;
@@ -216,14 +217,15 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public void travel(Vec3d movementInput) {
-        if (this.isSubmergedInWater() && this.isTargetingUnderwater()) {
-            this.updateVelocity(0.01F, movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            this.setVelocity(this.getVelocity().multiply(0.9));
-        } else {
-            super.travel(movementInput);
-        }
+    protected boolean isTravellingInFluid(FluidState state) {
+        return this.isSubmergedInWater() && this.isTargetingUnderwater();
+    }
+
+    @Override
+    protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
+        this.updateVelocity(0.01F, movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        this.setVelocity(this.getVelocity().multiply(0.9));
     }
 
     @Override
@@ -512,8 +514,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
             this.mob.getNavigation().startMovingTo(this.x, this.y, this.z, this.speed);
         }
 
-        @Nullable
-        private Vec3d getWanderTarget() {
+        private @Nullable Vec3d getWanderTarget() {
             Random random = this.mob.getRandom();
             BlockPos blockPos = this.mob.getBlockPos();
 

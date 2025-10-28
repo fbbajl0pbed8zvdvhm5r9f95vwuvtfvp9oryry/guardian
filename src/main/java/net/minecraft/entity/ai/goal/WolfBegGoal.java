@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -9,11 +8,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
+import org.jspecify.annotations.Nullable;
 
 public class WolfBegGoal extends Goal {
     private final WolfEntity wolf;
-    @Nullable
-    private PlayerEntity begFrom;
+    private @Nullable PlayerEntity begFrom;
     private final ServerWorld world;
     private final float begDistance;
     private int timer;

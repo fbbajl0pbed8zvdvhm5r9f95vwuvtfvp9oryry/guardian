@@ -60,7 +60,7 @@ public final class EntityPredicates {
 
     public static Predicate<Entity> maxDistance(double x, double y, double z, double max) {
         double d = max * max;
-        return entity -> entity != null && entity.squaredDistanceTo(x, y, z) <= d;
+        return entity -> entity.squaredDistanceTo(x, y, z) <= d;
     }
 
     public static Predicate<Entity> canBePushedBy(Entity entity) {

@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.InfestedBlock;
@@ -26,14 +25,14 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class SilverfishEntity extends HostileEntity {
-    @Nullable
-    private SilverfishEntity.CallForHelpGoal callForHelpGoal;
+    private SilverfishEntity.@Nullable CallForHelpGoal callForHelpGoal;
 
     public SilverfishEntity(EntityType<? extends SilverfishEntity> entityType, World world) {
         super(entityType, world);
@@ -160,7 +159,7 @@ public class SilverfishEntity extends HostileEntity {
                             BlockState blockState = world.getBlockState(blockPos2);
                             Block block = blockState.getBlock();
                             if (block instanceof InfestedBlock) {
-                                if (castToServerWorld(world).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                                if (castToServerWorld(world).getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                                     world.breakBlock(blockPos2, true, this.silverfish);
                                 } else {
                                     world.setBlockState(blockPos2, ((InfestedBlock)block).toRegularState(world.getBlockState(blockPos2)), Block.NOTIFY_ALL);
@@ -178,8 +177,7 @@ public class SilverfishEntity extends HostileEntity {
     }
 
     static class WanderAndInfestGoal extends WanderAroundGoal {
-        @Nullable
-        private Direction direction;
+        private @Nullable Direction direction;
         private boolean canInfest;
 
         public WanderAndInfestGoal(SilverfishEntity silverfish) {
@@ -198,7 +196,7 @@ public class SilverfishEntity extends HostileEntity {
             }
 
             Random random = this.mob.getRandom();
-            if (getServerWorld(this.mob).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && random.nextInt(toGoalTicks(10)) == 0) {
+            if (getServerWorld(this.mob).getGameRules().getValue(GameRules.DO_MOB_GRIEFING) && random.nextInt(toGoalTicks(10)) == 0) {
                 this.direction = Direction.random(random);
                 BlockPos blockPos = BlockPos.ofFloored(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).offset(this.direction);
                 BlockState blockState = this.mob.getEntityWorld().getBlockState(blockPos);

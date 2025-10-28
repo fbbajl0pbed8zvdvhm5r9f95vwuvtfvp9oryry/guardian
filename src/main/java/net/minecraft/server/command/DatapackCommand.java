@@ -190,7 +190,7 @@ public class DatapackCommand {
 
     private static int executeCreate(ServerCommandSource source, String id, Text description) throws CommandSyntaxException {
         Path path = source.getServer().getSavePath(WorldSavePath.DATAPACKS);
-        if (!PathUtil.isFileNameValid(id)) {
+        if (!PathUtil.isPathSegmentValid(id)) {
             throw INVALID_NAME_EXCEPTION.create(id);
         }
 

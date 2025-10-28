@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -28,6 +27,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends ContainerWidget {
@@ -38,10 +38,8 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     protected final int itemHeight;
     private final List<E> children = new EntryListWidget.Entries();
     protected boolean centerListVertically = true;
-    @Nullable
-    private E selected;
-    @Nullable
-    private E hoveredEntry;
+    private @Nullable E selected;
+    private @Nullable E hoveredEntry;
 
     public EntryListWidget(MinecraftClient client, int width, int height, int y, int itemHeight) {
         super(0, y, width, height, ScreenTexts.EMPTY);
@@ -52,8 +50,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     /**
      * {@return the selected entry of this entry list, or {@code null} if there is none}
      */
-    @Nullable
-    public E getSelectedOrNull() {
+    public @Nullable E getSelectedOrNull() {
         return this.selected;
     }
 
@@ -68,8 +65,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
     }
 
-    @Nullable
-    public E getFocused() {
+    public @Nullable E getFocused() {
         return (E)super.getFocused();
     }
 
@@ -173,8 +169,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return true;
     }
 
-    @Nullable
-    protected final E getEntryAtPosition(double x, double y) {
+    protected final @Nullable E getEntryAtPosition(double x, double y) {
         for (E entry : this.children) {
             if (entry.isMouseOver(x, y)) {
                 return entry;
@@ -327,18 +322,15 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
     }
 
-    @Nullable
-    protected E getNeighboringEntry(NavigationDirection direction) {
+    protected @Nullable E getNeighboringEntry(NavigationDirection direction) {
         return this.getNeighboringEntry(direction, entry -> true);
     }
 
-    @Nullable
-    protected E getNeighboringEntry(NavigationDirection direction, Predicate<E> predicate) {
+    protected @Nullable E getNeighboringEntry(NavigationDirection direction, Predicate<E> predicate) {
         return this.getNeighboringEntry(direction, predicate, this.getSelectedOrNull());
     }
 
-    @Nullable
-    protected E getNeighboringEntry(NavigationDirection direction, Predicate<E> predicate, @Nullable E selected) {
+    protected @Nullable E getNeighboringEntry(NavigationDirection direction, Predicate<E> predicate, @Nullable E selected) {
         int i = switch (direction) {
             case RIGHT, LEFT -> 0;
             case UP -> -1;
@@ -433,8 +425,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
     }
 
-    @Nullable
-    protected E getHoveredEntry() {
+    protected @Nullable E getHoveredEntry() {
         return this.hoveredEntry;
     }
 

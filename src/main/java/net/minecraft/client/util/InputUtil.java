@@ -1,5 +1,6 @@
 package net.minecraft.client.util;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -16,13 +17,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Language;
-import net.minecraft.util.Lazy;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWCharModsCallbackI;
 import org.lwjgl.glfw.GLFWCursorPosCallbackI;
@@ -33,8 +34,7 @@ import org.lwjgl.glfw.GLFWScrollCallbackI;
 
 @Environment(EnvType.CLIENT)
 public class InputUtil {
-    @Nullable
-    private static final MethodHandle GLFW_RAW_MOUSE_MOTION_SUPPORTED_HANDLE;
+    private static final @Nullable MethodHandle GLFW_RAW_MOUSE_MOTION_SUPPORTED_HANDLE;
     private static final int GLFW_RAW_MOUSE_MOTION;
     public static final int GLFW_KEY_0 = 48;
     public static final int GLFW_KEY_1 = 49;
@@ -263,14 +263,14 @@ public class InputUtil {
         private final String translationKey;
         private final InputUtil.Type type;
         private final int code;
-        private final Lazy<Text> localizedText;
+        private final Supplier<Text> localizedText;
         static final Map<String, InputUtil.Key> KEYS = Maps.newHashMap();
 
         Key(String translationKey, InputUtil.Type type, int code) {
             this.translationKey = translationKey;
             this.type = type;
             this.code = code;
-            this.localizedText = new Lazy<>(() -> type.textTranslator.apply(code, translationKey));
+            this.localizedText = Suppliers.memoize(() -> type.textTranslator.apply(code, translationKey));
             KEYS.put(translationKey, this);
         }
 

@@ -165,97 +165,86 @@ public class FluidRenderer {
                     mb = sprite2.getFrameV(0.5F + (-pb - ob));
                 }
 
-                float zb = (fb + hb + jb + lb) / 4.0F;
-                float ac = (gb + ib + kb + mb) / 4.0F;
-                float bc = sprites[0].getUvScaleDelta();
-                fb = MathHelper.lerp(bc, fb, zb);
-                hb = MathHelper.lerp(bc, hb, zb);
-                jb = MathHelper.lerp(bc, jb, zb);
-                lb = MathHelper.lerp(bc, lb, zb);
-                gb = MathHelper.lerp(bc, gb, ac);
-                ib = MathHelper.lerp(bc, ib, ac);
-                kb = MathHelper.lerp(bc, kb, ac);
-                mb = MathHelper.lerp(bc, mb, ac);
-                int cc = this.getLight(world, pos);
-                float dc = k * f;
-                float ec = k * g;
-                float fc = k * h;
-                this.vertex(vertexConsumer, ab + 0.0F, bb + p, cb + 0.0F, dc, ec, fc, fb, gb, cc);
-                this.vertex(vertexConsumer, ab + 0.0F, bb + r, cb + 1.0F, dc, ec, fc, hb, ib, cc);
-                this.vertex(vertexConsumer, ab + 1.0F, bb + q, cb + 1.0F, dc, ec, fc, jb, kb, cc);
-                this.vertex(vertexConsumer, ab + 1.0F, bb + o, cb + 0.0F, dc, ec, fc, lb, mb, cc);
+                int zb = this.getLight(world, pos);
+                float ac = k * f;
+                float bc = k * g;
+                float cc = k * h;
+                this.vertex(vertexConsumer, ab + 0.0F, bb + p, cb + 0.0F, ac, bc, cc, fb, gb, zb);
+                this.vertex(vertexConsumer, ab + 0.0F, bb + r, cb + 1.0F, ac, bc, cc, hb, ib, zb);
+                this.vertex(vertexConsumer, ab + 1.0F, bb + q, cb + 1.0F, ac, bc, cc, jb, kb, zb);
+                this.vertex(vertexConsumer, ab + 1.0F, bb + o, cb + 0.0F, ac, bc, cc, lb, mb, zb);
                 if (fluidState.canFlowTo(world, pos.up())) {
-                    this.vertex(vertexConsumer, ab + 0.0F, bb + p, cb + 0.0F, dc, ec, fc, fb, gb, cc);
-                    this.vertex(vertexConsumer, ab + 1.0F, bb + o, cb + 0.0F, dc, ec, fc, lb, mb, cc);
-                    this.vertex(vertexConsumer, ab + 1.0F, bb + q, cb + 1.0F, dc, ec, fc, jb, kb, cc);
-                    this.vertex(vertexConsumer, ab + 0.0F, bb + r, cb + 1.0F, dc, ec, fc, hb, ib, cc);
+                    this.vertex(vertexConsumer, ab + 0.0F, bb + p, cb + 0.0F, ac, bc, cc, fb, gb, zb);
+                    this.vertex(vertexConsumer, ab + 1.0F, bb + o, cb + 0.0F, ac, bc, cc, lb, mb, zb);
+                    this.vertex(vertexConsumer, ab + 1.0F, bb + q, cb + 1.0F, ac, bc, cc, jb, kb, zb);
+                    this.vertex(vertexConsumer, ab + 0.0F, bb + r, cb + 1.0F, ac, bc, cc, hb, ib, zb);
                 }
             }
 
             if (bl3) {
-                float gc = sprites[0].getMinU();
-                float hc = sprites[0].getMaxU();
-                float ic = sprites[0].getMinV();
-                float jc = sprites[0].getMaxV();
-                int kc = this.getLight(world, pos.down());
-                float lc = j * f;
-                float mc = j * g;
-                float nc = j * h;
-                this.vertex(vertexConsumer, ab, bb + eb, cb + 1.0F, lc, mc, nc, gc, jc, kc);
-                this.vertex(vertexConsumer, ab, bb + eb, cb, lc, mc, nc, gc, ic, kc);
-                this.vertex(vertexConsumer, ab + 1.0F, bb + eb, cb, lc, mc, nc, hc, ic, kc);
-                this.vertex(vertexConsumer, ab + 1.0F, bb + eb, cb + 1.0F, lc, mc, nc, hc, jc, kc);
+                float dc = sprites[0].getMinU();
+                float ec = sprites[0].getMaxU();
+                float fc = sprites[0].getMinV();
+                float gc = sprites[0].getMaxV();
+                int hc = this.getLight(world, pos.down());
+                float ic = j * f;
+                float jc = j * g;
+                float kc = j * h;
+                this.vertex(vertexConsumer, ab, bb + eb, cb + 1.0F, ic, jc, kc, dc, gc, hc);
+                this.vertex(vertexConsumer, ab, bb + eb, cb, ic, jc, kc, dc, fc, hc);
+                this.vertex(vertexConsumer, ab + 1.0F, bb + eb, cb, ic, jc, kc, ec, fc, hc);
+                this.vertex(vertexConsumer, ab + 1.0F, bb + eb, cb + 1.0F, ic, jc, kc, ec, gc, hc);
             }
 
-            int oc = this.getLight(world, pos);
+            int lc = this.getLight(world, pos);
 
             for (Direction direction : Direction.Type.HORIZONTAL) {
-                float pc;
+                float mc;
+                float nc;
+                float oc;
                 float qc;
+                float pc;
                 float rc;
-                float tc;
-                float sc;
-                float uc;
                 boolean bl8;
                 switch (direction) {
                     case NORTH:
-                        pc = p;
-                        qc = o;
-                        rc = ab;
-                        sc = ab + 1.0F;
-                        tc = cb + 0.001F;
-                        uc = cb + 0.001F;
+                        mc = p;
+                        nc = o;
+                        oc = ab;
+                        pc = ab + 1.0F;
+                        qc = cb + 0.001F;
+                        rc = cb + 0.001F;
                         bl8 = bl4;
                         break;
                     case SOUTH:
-                        pc = q;
-                        qc = r;
-                        rc = ab + 1.0F;
-                        sc = ab;
-                        tc = cb + 1.0F - 0.001F;
-                        uc = cb + 1.0F - 0.001F;
+                        mc = q;
+                        nc = r;
+                        oc = ab + 1.0F;
+                        pc = ab;
+                        qc = cb + 1.0F - 0.001F;
+                        rc = cb + 1.0F - 0.001F;
                         bl8 = bl5;
                         break;
                     case WEST:
-                        pc = r;
-                        qc = p;
-                        rc = ab + 0.001F;
-                        sc = ab + 0.001F;
-                        tc = cb + 1.0F;
-                        uc = cb;
+                        mc = r;
+                        nc = p;
+                        oc = ab + 0.001F;
+                        pc = ab + 0.001F;
+                        qc = cb + 1.0F;
+                        rc = cb;
                         bl8 = bl6;
                         break;
                     default:
-                        pc = o;
-                        qc = q;
-                        rc = ab + 1.0F - 0.001F;
-                        sc = ab + 1.0F - 0.001F;
-                        tc = cb;
-                        uc = cb + 1.0F;
+                        mc = o;
+                        nc = q;
+                        oc = ab + 1.0F - 0.001F;
+                        pc = ab + 1.0F - 0.001F;
+                        qc = cb;
+                        rc = cb + 1.0F;
                         bl8 = bl7;
                 }
 
-                if (bl8 && !shouldSkipRendering(direction, Math.max(pc, qc), world.getBlockState(pos.offset(direction)))) {
+                if (bl8 && !shouldSkipRendering(direction, Math.max(mc, nc), world.getBlockState(pos.offset(direction)))) {
                     BlockPos blockPos = pos.offset(direction);
                     Sprite sprite3 = sprites[1];
                     if (!bl) {
@@ -265,24 +254,24 @@ public class FluidRenderer {
                         }
                     }
 
-                    float nd = sprite3.getFrameU(0.0F);
-                    float od = sprite3.getFrameU(0.5F);
-                    float pd = sprite3.getFrameV((1.0F - pc) * 0.5F);
-                    float qd = sprite3.getFrameV((1.0F - qc) * 0.5F);
-                    float rd = sprite3.getFrameV(0.5F);
-                    float sd = direction.getAxis() == Direction.Axis.Z ? l : m;
-                    float td = k * sd * f;
-                    float ud = k * sd * g;
-                    float vd = k * sd * h;
-                    this.vertex(vertexConsumer, rc, bb + pc, tc, td, ud, vd, nd, pd, oc);
-                    this.vertex(vertexConsumer, sc, bb + qc, uc, td, ud, vd, od, qd, oc);
-                    this.vertex(vertexConsumer, sc, bb + eb, uc, td, ud, vd, od, rd, oc);
-                    this.vertex(vertexConsumer, rc, bb + eb, tc, td, ud, vd, nd, rd, oc);
+                    float kd = sprite3.getFrameU(0.0F);
+                    float ld = sprite3.getFrameU(0.5F);
+                    float md = sprite3.getFrameV((1.0F - mc) * 0.5F);
+                    float nd = sprite3.getFrameV((1.0F - nc) * 0.5F);
+                    float od = sprite3.getFrameV(0.5F);
+                    float pd = direction.getAxis() == Direction.Axis.Z ? l : m;
+                    float qd = k * pd * f;
+                    float rd = k * pd * g;
+                    float sd = k * pd * h;
+                    this.vertex(vertexConsumer, oc, bb + mc, qc, qd, rd, sd, kd, md, lc);
+                    this.vertex(vertexConsumer, pc, bb + nc, rc, qd, rd, sd, ld, nd, lc);
+                    this.vertex(vertexConsumer, pc, bb + eb, rc, qd, rd, sd, ld, od, lc);
+                    this.vertex(vertexConsumer, oc, bb + eb, qc, qd, rd, sd, kd, od, lc);
                     if (sprite3 != this.waterOverlaySprite) {
-                        this.vertex(vertexConsumer, rc, bb + eb, tc, td, ud, vd, nd, rd, oc);
-                        this.vertex(vertexConsumer, sc, bb + eb, uc, td, ud, vd, od, rd, oc);
-                        this.vertex(vertexConsumer, sc, bb + qc, uc, td, ud, vd, od, qd, oc);
-                        this.vertex(vertexConsumer, rc, bb + pc, tc, td, ud, vd, nd, pd, oc);
+                        this.vertex(vertexConsumer, oc, bb + eb, qc, qd, rd, sd, kd, od, lc);
+                        this.vertex(vertexConsumer, pc, bb + eb, rc, qd, rd, sd, ld, od, lc);
+                        this.vertex(vertexConsumer, pc, bb + nc, rc, qd, rd, sd, ld, nd, lc);
+                        this.vertex(vertexConsumer, oc, bb + mc, qc, qd, rd, sd, kd, md, lc);
                     }
                 }
             }

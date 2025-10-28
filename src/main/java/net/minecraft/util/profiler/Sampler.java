@@ -8,7 +8,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.ToDoubleFunction;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class Sampler {
     private final String name;
@@ -17,14 +17,12 @@ public class Sampler {
     private final ByteBuf ticksBuffer;
     private final ByteBuf valueBuffer;
     private volatile boolean active;
-    @Nullable
-    private final Runnable startAction;
-    @Nullable
-    final Sampler.DeviationChecker deviationChecker;
+    private final @Nullable Runnable startAction;
+    final Sampler.@Nullable DeviationChecker deviationChecker;
     private double currentSample;
 
     protected Sampler(
-        String name, SampleType type, DoubleSupplier retriever, @Nullable Runnable startAction, @Nullable Sampler.DeviationChecker deviationChecker
+        String name, SampleType type, DoubleSupplier retriever, @Nullable Runnable startAction, Sampler.@Nullable DeviationChecker deviationChecker
     ) {
         this.name = name;
         this.type = type;
@@ -138,10 +136,8 @@ public class Sampler {
         private final SampleType type;
         private final DoubleSupplier timeGetter;
         private final T context;
-        @Nullable
-        private Runnable startAction;
-        @Nullable
-        private Sampler.DeviationChecker deviationChecker;
+        private @Nullable Runnable startAction;
+        private Sampler.@Nullable DeviationChecker deviationChecker;
 
         public Builder(String name, SampleType type, ToDoubleFunction<T> timeFunction, T context) {
             this.name = name;

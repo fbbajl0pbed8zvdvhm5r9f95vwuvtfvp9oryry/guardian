@@ -1,6 +1,5 @@
 package net.minecraft.entity.mob;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -37,6 +36,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class IllusionerEntity extends SpellcastingIllagerEntity implements RangedAttackMob {
     private static final int field_30473 = 4;
@@ -272,9 +272,8 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
             IllusionerEntity.this.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 1200));
         }
 
-        @Nullable
         @Override
-        protected SoundEvent getSoundPrepare() {
+        protected @Nullable SoundEvent getSoundPrepare() {
             return SoundEvents.ENTITY_ILLUSIONER_PREPARE_MIRROR;
         }
 

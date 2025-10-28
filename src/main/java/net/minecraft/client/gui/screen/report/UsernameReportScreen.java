@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.report;
 
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Click;
@@ -13,13 +12,13 @@ import net.minecraft.client.session.report.AbuseReportContext;
 import net.minecraft.client.session.report.UsernameAbuseReport;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class UsernameReportScreen extends ReportScreen<UsernameAbuseReport.Builder> {
     private static final Text TITLE_TEXT = Text.translatable("gui.abuseReport.name.title");
     private static final Text field_52851 = Text.translatable("gui.abuseReport.name.comment_box_label");
-    @Nullable
-    private EditBoxWidget commentsBox;
+    private @Nullable EditBoxWidget commentsBox;
 
     private UsernameReportScreen(Screen parent, AbuseReportContext context, UsernameAbuseReport.Builder reportBuilder) {
         super(TITLE_TEXT, parent, context, reportBuilder);

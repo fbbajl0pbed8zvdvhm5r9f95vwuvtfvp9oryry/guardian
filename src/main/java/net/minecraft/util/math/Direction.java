@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -26,6 +25,7 @@ import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An enum representing 6 cardinal directions in Minecraft.
@@ -294,8 +294,7 @@ public enum Direction implements StringIdentifiable {
      * {@return a direction with the given {@code name}, or {@code null} if there is
      * no such direction}
      */
-    @Nullable
-    public static Direction byId(@Nullable String id) {
+    public static @Nullable Direction byId(String id) {
         return CODEC.byId(id);
     }
 
@@ -353,9 +352,8 @@ public enum Direction implements StringIdentifiable {
     /**
      * {@return the closest direction of the vector, or {@code fallback} for zero vector}
      */
-    @Nullable
     @Contract("_,_,_,!null->!null;_,_,_,_->_")
-    public static Direction fromVector(int x, int y, int z, @Nullable Direction fallback) {
+    public static @Nullable Direction fromVector(int x, int y, int z, @Nullable Direction fallback) {
         int i = Math.abs(x);
         int j = Math.abs(y);
         int k = Math.abs(z);
@@ -370,9 +368,8 @@ public enum Direction implements StringIdentifiable {
         }
     }
 
-    @Nullable
     @Contract("_,!null->!null;_,_->_")
-    public static Direction fromVector(Vec3i vec, @Nullable Direction fallback) {
+    public static @Nullable Direction fromVector(Vec3i vec, @Nullable Direction fallback) {
         return fromVector(vec.getX(), vec.getY(), vec.getZ(), fallback);
     }
 
@@ -518,8 +515,7 @@ public enum Direction implements StringIdentifiable {
             this.id = id;
         }
 
-        @Nullable
-        public static Direction.Axis fromId(String id) {
+        public static Direction.@Nullable Axis fromId(String id) {
             return CODEC.byId(id);
         }
 

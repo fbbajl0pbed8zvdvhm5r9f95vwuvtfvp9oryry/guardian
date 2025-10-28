@@ -1,18 +1,17 @@
 package net.minecraft.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.RangedAttackMob;
 import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
+import org.jspecify.annotations.Nullable;
 
 public interface CrossbowUser extends RangedAttackMob {
     void setCharging(boolean charging);
 
-    @Nullable
-    LivingEntity getTarget();
+    @Nullable LivingEntity getTarget();
 
     void postShoot();
 

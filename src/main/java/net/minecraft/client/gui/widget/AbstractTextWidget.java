@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.widget;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextConsumer;
@@ -11,11 +10,11 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTextWidget extends ClickableWidget {
-    @Nullable
-    private Consumer<Style> clickedStyleConsumer = null;
+    private @Nullable Consumer<Style> clickedStyleConsumer = null;
     private final TextRenderer textRenderer;
 
     public AbstractTextWidget(int x, int y, int width, int height, Text message, TextRenderer textRenderer) {

@@ -1,10 +1,10 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public interface FluidModificationItem {
     default void onEmptied(@Nullable LivingEntity user, World world, ItemStack stack, BlockPos pos) {

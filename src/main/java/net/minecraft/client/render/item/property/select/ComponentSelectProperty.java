@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.item.model.SelectItemModel;
@@ -14,6 +13,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record ComponentSelectProperty<T>(ComponentType<T> componentType) implements SelectProperty<T> {
@@ -46,9 +46,8 @@ public record ComponentSelectProperty<T>(ComponentType<T> componentType) impleme
         return (SelectProperty.Type<ComponentSelectProperty<T>, T>)TYPE;
     }
 
-    @Nullable
     @Override
-    public T getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ItemDisplayContext displayContext) {
+    public @Nullable T getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ItemDisplayContext displayContext) {
         return stack.get(this.componentType);
     }
 

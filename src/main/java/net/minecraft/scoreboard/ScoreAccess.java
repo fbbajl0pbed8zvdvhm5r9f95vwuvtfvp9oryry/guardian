@@ -1,8 +1,8 @@
 package net.minecraft.scoreboard;
 
-import javax.annotation.Nullable;
 import net.minecraft.scoreboard.number.NumberFormat;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 public interface ScoreAccess {
     int getScore();
@@ -29,8 +29,7 @@ public interface ScoreAccess {
 
     void lock();
 
-    @Nullable
-    Text getDisplayText();
+    @Nullable Text getDisplayText();
 
     void setDisplayText(@Nullable Text text);
 

@@ -3,7 +3,6 @@ package net.minecraft.block.entity;
 import com.mojang.datafixers.util.Either;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -39,6 +38,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class CreakingHeartBlockEntity extends BlockEntity {
     private static final int field_54776 = 32;
@@ -57,13 +57,11 @@ public class CreakingHeartBlockEntity extends BlockEntity {
     private static final int field_55086 = 64;
     private static final int field_55499 = 30;
     private static final Optional<CreakingEntity> DEFAULT_CREAKING_PUPPET = Optional.empty();
-    @Nullable
-    private Either<CreakingEntity, UUID> creakingPuppet;
+    private @Nullable Either<CreakingEntity, UUID> creakingPuppet;
     private long ticks;
     private int creakingUpdateTimer;
     private int trailParticlesSpawnTimer;
-    @Nullable
-    private Vec3d lastCreakingPuppetPos;
+    private @Nullable Vec3d lastCreakingPuppetPos;
     private int comparatorOutput;
 
     public CreakingHeartBlockEntity(BlockPos pos, BlockState state) {
@@ -197,8 +195,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
         }
     }
 
-    @Nullable
-    private static CreakingEntity spawnCreakingPuppet(ServerWorld world, CreakingHeartBlockEntity blockEntity) {
+    private static @Nullable CreakingEntity spawnCreakingPuppet(ServerWorld world, CreakingHeartBlockEntity blockEntity) {
         BlockPos blockPos = blockEntity.getPos();
         Optional<CreakingEntity> optional = LargeEntitySpawnHelper.trySpawnAt(
             EntityType.CREAKING, SpawnReason.SPAWNER, world, blockPos, 5, 16, 8, LargeEntitySpawnHelper.Requirements.CREAKING, true
@@ -232,7 +229,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                         int i = this.world.getRandom().nextBetween(2, 3);
 
                         for (int j = 0; j < i; j++) {
-                            this.findResinGenerationPos().ifPresent(pos -> {
+                            this.findResinGenerationPos(serverWorld).ifPresent(pos -> {
                                 this.world.playSound(null, pos, SoundEvents.BLOCK_RESIN_PLACE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                                 this.world.emitGameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Emitter.of(this.getCachedState()));
                             });
@@ -246,23 +243,23 @@ public class CreakingHeartBlockEntity extends BlockEntity {
         }
     }
 
-    private Optional<BlockPos> findResinGenerationPos() {
+    private Optional<BlockPos> findResinGenerationPos(ServerWorld world) {
         Mutable<BlockPos> mutable = new MutableObject<>(null);
         BlockPos.iterateRecursively(this.pos, 2, 64, (pos, consumer) -> {
-            for (Direction direction : Util.copyShuffled(Direction.values(), this.world.random)) {
+            for (Direction direction : Util.copyShuffled(Direction.values(), world.random)) {
                 BlockPos blockPos = pos.offset(direction);
-                if (this.world.getBlockState(blockPos).isIn(BlockTags.PALE_OAK_LOGS)) {
+                if (world.getBlockState(blockPos).isIn(BlockTags.PALE_OAK_LOGS)) {
                     consumer.accept(blockPos);
                 }
             }
         }, pos -> {
-            if (!this.world.getBlockState(pos).isIn(BlockTags.PALE_OAK_LOGS)) {
+            if (!world.getBlockState(pos).isIn(BlockTags.PALE_OAK_LOGS)) {
                 return BlockPos.IterationState.ACCEPT;
             }
 
-            for (Direction direction : Util.copyShuffled(Direction.values(), this.world.random)) {
+            for (Direction direction : Util.copyShuffled(Direction.values(), world.random)) {
                 BlockPos blockPos = pos.offset(direction);
-                BlockState blockState = this.world.getBlockState(blockPos);
+                BlockState blockState = world.getBlockState(blockPos);
                 Direction direction2 = direction.getOpposite();
                 if (blockState.isAir()) {
                     blockState = Blocks.RESIN_CLUMP.getDefaultState();
@@ -271,7 +268,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                 }
 
                 if (blockState.isOf(Blocks.RESIN_CLUMP) && !MultifaceBlock.hasDirection(blockState, direction2)) {
-                    this.world.setBlockState(blockPos, blockState.with(MultifaceBlock.getProperty(direction2), true), Block.NOTIFY_ALL);
+                    world.setBlockState(blockPos, blockState.with(MultifaceBlock.getProperty(direction2), true), Block.NOTIFY_ALL);
                     mutable.setValue(blockPos);
                     return BlockPos.IterationState.STOP;
                 }
@@ -279,7 +276,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
 
             return BlockPos.IterationState.ACCEPT;
         });
-        return Optional.ofNullable(mutable.getValue());
+        return Optional.ofNullable(mutable.get());
     }
 
     private void spawnTrailParticles(ServerWorld world, int count, boolean towardsPuppet) {

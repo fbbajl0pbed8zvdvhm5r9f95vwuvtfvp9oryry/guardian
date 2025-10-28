@@ -5,12 +5,12 @@ import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import java.util.Locale;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.dedicated.management.dispatch.ManagementHandlerDispatcher;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.server.dedicated.management.schema.RpcSchema;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public interface IncomingRpcMethod<Params, Result> {
     RpcMethodInfo<Params, Result> info();
@@ -36,16 +36,12 @@ public interface IncomingRpcMethod<Params, Result> {
 
     class Builder<Params, Result> {
         private String description = "";
-        @Nullable
-        private RpcRequestParameter<Params> params;
-        @Nullable
-        private RpcResponseResult<Result> result;
+        private @Nullable RpcRequestParameter<Params> params;
+        private @Nullable RpcResponseResult<Result> result;
         private boolean runOnMainThread = true;
         private boolean discoverable = true;
-        @Nullable
-        private IncomingRpcMethod.ParameterlessHandler<Result> parameterlessHandler;
-        @Nullable
-        private IncomingRpcMethod.ParameterizedHandler<Params, Result> parameterizedHandler;
+        private IncomingRpcMethod.@Nullable ParameterlessHandler<Result> parameterlessHandler;
+        private IncomingRpcMethod.@Nullable ParameterizedHandler<Params, Result> parameterizedHandler;
 
         public Builder(IncomingRpcMethod.ParameterlessHandler<Result> parameterlessHandler) {
             this.parameterlessHandler = parameterlessHandler;

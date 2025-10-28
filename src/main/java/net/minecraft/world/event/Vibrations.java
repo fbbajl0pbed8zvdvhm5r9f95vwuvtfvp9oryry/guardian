@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.entity.Entity;
 import net.minecraft.particle.VibrationParticleEffect;
@@ -30,6 +29,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.event.listener.GameEventListener;
 import net.minecraft.world.event.listener.Vibration;
 import net.minecraft.world.event.listener.VibrationSelector;
+import org.jspecify.annotations.Nullable;
 
 public interface Vibrations {
     List<RegistryKey<GameEvent>> RESONATIONS = List.of(
@@ -191,8 +191,7 @@ public interface Vibrations {
                 .apply(instance, (vibration, selector, delay) -> new Vibrations.ListenerData(vibration.orElse(null), selector, delay, true))
         );
         public static final String LISTENER_NBT_KEY = "listener";
-        @Nullable
-        Vibration vibration;
+        @Nullable Vibration vibration;
         private int delay;
         final VibrationSelector vibrationSelector;
         private boolean spawnParticle;
@@ -212,8 +211,7 @@ public interface Vibrations {
             return this.vibrationSelector;
         }
 
-        @Nullable
-        public Vibration getVibration() {
+        public @Nullable Vibration getVibration() {
             return this.vibration;
         }
 

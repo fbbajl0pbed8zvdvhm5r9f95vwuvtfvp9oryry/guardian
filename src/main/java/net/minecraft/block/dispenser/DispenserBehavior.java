@@ -31,6 +31,7 @@ import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.passive.AbstractDonkeyEntity;
 import net.minecraft.entity.passive.ArmadilloEntity;
+import net.minecraft.inventory.StackReference;
 import net.minecraft.item.BoneMealItem;
 import net.minecraft.item.FluidModificationItem;
 import net.minecraft.item.HoneycombItem;
@@ -53,11 +54,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationPropertyHelper;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
 import org.slf4j.Logger;
 
 public interface DispenserBehavior {
@@ -137,10 +138,13 @@ public interface DispenserBehavior {
 
                     for (AbstractDonkeyEntity abstractDonkeyEntity : pointer.world()
                         .getEntitiesByClass(AbstractDonkeyEntity.class, new Box(blockPos), donkey -> donkey.isAlive() && !donkey.hasChest())) {
-                        if (abstractDonkeyEntity.isTame() && abstractDonkeyEntity.getStackReference(499).set(stack)) {
-                            stack.decrement(1);
-                            this.setSuccess(true);
-                            return stack;
+                        if (abstractDonkeyEntity.isTame()) {
+                            StackReference stackReference = abstractDonkeyEntity.getStackReference(499);
+                            if (stackReference != null && stackReference.set(stack)) {
+                                stack.decrement(1);
+                                this.setSuccess(true);
+                                return stack;
+                            }
                         }
                     }
 
@@ -265,7 +269,7 @@ public interface DispenserBehavior {
                 @Override
                 protected ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
                     ServerWorld serverWorld = pointer.world();
-                    if (!serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+                    if (!serverWorld.getGameRules().getValue(GameRules.TNT_EXPLODES)) {
                         this.setSuccess(false);
                         return stack;
                     } else {

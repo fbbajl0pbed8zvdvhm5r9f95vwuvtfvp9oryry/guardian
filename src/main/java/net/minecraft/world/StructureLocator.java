@@ -12,7 +12,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
@@ -35,6 +34,7 @@ import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.storage.NbtScannable;
 import net.minecraft.world.storage.VersionedChunkStorage;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StructureLocator {
@@ -121,8 +121,7 @@ public class StructureLocator {
             .isPresent();
     }
 
-    @Nullable
-    private StructurePresence getStructurePresence(ChunkPos pos, Structure structure, boolean skipReferencedStructures, long posLong) {
+    private @Nullable StructurePresence getStructurePresence(ChunkPos pos, Structure structure, boolean skipReferencedStructures, long posLong) {
         SelectiveNbtCollector selectiveNbtCollector = new SelectiveNbtCollector(
             new NbtScanQuery(NbtInt.TYPE, "DataVersion"),
             new NbtScanQuery("Level", "Structures", NbtCompound.TYPE, "Starts"),
@@ -164,8 +163,7 @@ public class StructureLocator {
         }
     }
 
-    @Nullable
-    private Object2IntMap<Structure> collectStructuresAndReferences(NbtCompound nbt) {
+    private @Nullable Object2IntMap<Structure> collectStructuresAndReferences(NbtCompound nbt) {
         Optional<NbtCompound> optional = nbt.getCompound("structures").flatMap(nbtCompoundx -> nbtCompoundx.getCompound("starts"));
         if (optional.isEmpty()) {
             return null;

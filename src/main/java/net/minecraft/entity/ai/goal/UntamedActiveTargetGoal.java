@@ -1,9 +1,9 @@
 package net.minecraft.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.passive.TameableEntity;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An active target goal that only starts for untamed tameable animals.
@@ -14,7 +14,7 @@ public class UntamedActiveTargetGoal<T extends LivingEntity> extends ActiveTarge
     private final TameableEntity tameable;
 
     public UntamedActiveTargetGoal(
-        TameableEntity tameable, Class<T> targetClass, boolean checkVisibility, @Nullable TargetPredicate.EntityPredicate targetPredicate
+        TameableEntity tameable, Class<T> targetClass, boolean checkVisibility, TargetPredicate.@Nullable EntityPredicate targetPredicate
     ) {
         super(tameable, targetClass, 10, checkVisibility, false, targetPredicate);
         this.tameable = tameable;

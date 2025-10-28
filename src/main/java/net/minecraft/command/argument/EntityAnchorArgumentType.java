@@ -13,13 +13,13 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class EntityAnchorArgumentType implements ArgumentType<EntityAnchorArgumentType.EntityAnchor> {
     private static final Collection<String> EXAMPLES = Arrays.asList("eyes", "feet");
@@ -74,8 +74,7 @@ public class EntityAnchorArgumentType implements ArgumentType<EntityAnchorArgume
             this.offset = offset;
         }
 
-        @Nullable
-        public static EntityAnchorArgumentType.EntityAnchor fromId(String id) {
+        public static EntityAnchorArgumentType.@Nullable EntityAnchor fromId(String id) {
             return ANCHORS.get(id);
         }
 

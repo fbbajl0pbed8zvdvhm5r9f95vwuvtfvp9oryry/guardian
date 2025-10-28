@@ -12,7 +12,6 @@ import java.io.Reader;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Geometry;
@@ -22,11 +21,12 @@ import net.minecraft.client.render.model.UnbakedModel;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record JsonUnbakedModel(
     @Nullable Geometry geometry,
-    @Nullable UnbakedModel.GuiLight guiLight,
+    UnbakedModel.@Nullable GuiLight guiLight,
     @Nullable Boolean ambientOcclusion,
     @Nullable ModelTransformation transformations,
     ModelTextures.Textures textures,
@@ -81,13 +81,11 @@ public record JsonUnbakedModel(
             return JsonHelper.getString(json, "parent", "");
         }
 
-        @Nullable
-        protected Boolean ambientOcclusionFromJson(JsonObject json) {
+        protected @Nullable Boolean ambientOcclusionFromJson(JsonObject json) {
             return json.has("ambientocclusion") ? JsonHelper.getBoolean(json, "ambientocclusion") : null;
         }
 
-        @Nullable
-        protected Geometry elementsFromJson(JsonDeserializationContext context, JsonObject json) {
+        protected @Nullable Geometry elementsFromJson(JsonDeserializationContext context, JsonObject json) {
             if (!json.has("elements")) {
                 return null;
             }

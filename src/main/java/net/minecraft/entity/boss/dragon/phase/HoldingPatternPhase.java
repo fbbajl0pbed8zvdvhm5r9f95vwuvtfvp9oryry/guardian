@@ -1,6 +1,5 @@
 package net.minecraft.entity.boss.dragon.phase;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
@@ -13,13 +12,12 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.feature.EndPortalFeature;
+import org.jspecify.annotations.Nullable;
 
 public class HoldingPatternPhase extends AbstractPhase {
     private static final TargetPredicate PLAYERS_IN_RANGE_PREDICATE = TargetPredicate.createAttackable().ignoreVisibility();
-    @Nullable
-    private Path path;
-    @Nullable
-    private Vec3d pathTarget;
+    private @Nullable Path path;
+    private @Nullable Vec3d pathTarget;
     private boolean shouldFindNewPath;
 
     public HoldingPatternPhase(EnderDragonEntity enderDragonEntity) {
@@ -45,9 +43,8 @@ public class HoldingPatternPhase extends AbstractPhase {
         this.pathTarget = null;
     }
 
-    @Nullable
     @Override
-    public Vec3d getPathTarget() {
+    public @Nullable Vec3d getPathTarget() {
         return this.pathTarget;
     }
 

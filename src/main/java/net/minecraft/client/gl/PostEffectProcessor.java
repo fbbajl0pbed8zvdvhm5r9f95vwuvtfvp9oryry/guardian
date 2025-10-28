@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.FrameGraphBuilder;
@@ -23,6 +22,7 @@ import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.Handle;
 import net.minecraft.client.util.ObjectAllocator;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PostEffectProcessor implements AutoCloseable {
@@ -182,9 +182,8 @@ public class PostEffectProcessor implements AutoCloseable {
                     }
                 }
 
-                @Nullable
                 @Override
-                public Handle<Framebuffer> get(Identifier idx) {
+                public @Nullable Handle<Framebuffer> get(Identifier idx) {
                     return id.equals(id) ? this.framebuffer : null;
                 }
             };
@@ -192,8 +191,7 @@ public class PostEffectProcessor implements AutoCloseable {
 
         void set(Identifier id, Handle<Framebuffer> framebuffer);
 
-        @Nullable
-        Handle<Framebuffer> get(Identifier id);
+        @Nullable Handle<Framebuffer> get(Identifier id);
 
         default Handle<Framebuffer> getOrThrow(Identifier id) {
             Handle<Framebuffer> handle = this.get(id);

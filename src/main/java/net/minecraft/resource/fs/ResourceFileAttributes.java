@@ -2,7 +2,7 @@ package net.minecraft.resource.fs;
 
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 abstract class ResourceFileAttributes implements BasicFileAttributes {
     private static final FileTime EPOCH = FileTime.fromMillis(0L);
@@ -37,9 +37,8 @@ abstract class ResourceFileAttributes implements BasicFileAttributes {
         return 0L;
     }
 
-    @Nullable
     @Override
-    public Object fileKey() {
+    public @Nullable Object fileKey() {
         return null;
     }
 }

@@ -1,9 +1,9 @@
 package net.minecraft.entity.ai;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Similar to {@link FuzzyTargeting}, but the positions this class' utility methods
@@ -19,8 +19,7 @@ public class NoPenaltyTargeting {
      * @param horizontalRange the horizontal pathing range (how far the point can be from the entity's starting position on the X or Z range)
      * @param verticalRange the vertical pathing range (how far the point can be from the entity's starting position on the Y range)
      */
-    @Nullable
-    public static Vec3d find(PathAwareEntity entity, int horizontalRange, int verticalRange) {
+    public static @Nullable Vec3d find(PathAwareEntity entity, int horizontalRange, int verticalRange) {
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
         return FuzzyPositions.guessBestPathTarget(entity, () -> {
             BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), horizontalRange, verticalRange);
@@ -39,8 +38,7 @@ public class NoPenaltyTargeting {
      * @param end the position to path towards
      * @param angleRange the minimum angle of approach
      */
-    @Nullable
-    public static Vec3d findTo(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d end, double angleRange) {
+    public static @Nullable Vec3d findTo(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d end, double angleRange) {
         Vec3d vec3d = end.subtract(entity.getX(), entity.getY(), entity.getZ());
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
         return FuzzyPositions.guessBestPathTarget(entity, () -> {
@@ -59,8 +57,7 @@ public class NoPenaltyTargeting {
      * @param verticalRange the vertical pathing range (how far the point can be from the entity's starting position on the Y range)
      * @param start the position to path away from
      */
-    @Nullable
-    public static Vec3d findFrom(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d start) {
+    public static @Nullable Vec3d findFrom(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d start) {
         Vec3d vec3d = entity.getEntityPos().subtract(start);
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
         return FuzzyPositions.guessBestPathTarget(entity, () -> {
@@ -69,8 +66,7 @@ public class NoPenaltyTargeting {
         });
     }
 
-    @Nullable
-    private static BlockPos tryMake(PathAwareEntity entity, int horizontalRange, boolean posTargetInRange, BlockPos fuzz) {
+    private static @Nullable BlockPos tryMake(PathAwareEntity entity, int horizontalRange, boolean posTargetInRange, BlockPos fuzz) {
         BlockPos blockPos = FuzzyPositions.towardTarget(entity, horizontalRange, entity.getRandom(), fuzz);
         return !NavigationConditions.isHeightInvalid(blockPos, entity)
                 && !NavigationConditions.isPositionTargetOutOfWalkRange(posTargetInRange, entity, blockPos)

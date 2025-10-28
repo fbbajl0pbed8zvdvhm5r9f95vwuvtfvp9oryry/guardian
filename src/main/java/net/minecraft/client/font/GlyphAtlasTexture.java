@@ -7,12 +7,12 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.nio.file.Path;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.DynamicTexture;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture {
@@ -31,8 +31,7 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
         this.textRenderLayers = textRenderLayers;
     }
 
-    @Nullable
-    public BakedGlyphImpl bake(GlyphMetrics metrics, UploadableGlyph glyph) {
+    public @Nullable BakedGlyphImpl bake(GlyphMetrics metrics, UploadableGlyph glyph) {
         if (glyph.hasColor() != this.hasColor) {
             return null;
         } else {
@@ -75,10 +74,8 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
         final int y;
         private final int width;
         private final int height;
-        @Nullable
-        private GlyphAtlasTexture.Slot subSlot1;
-        @Nullable
-        private GlyphAtlasTexture.Slot subSlot2;
+        private GlyphAtlasTexture.@Nullable Slot subSlot1;
+        private GlyphAtlasTexture.@Nullable Slot subSlot2;
         private boolean occupied;
 
         Slot(int x, int y, int width, int height) {
@@ -88,8 +85,7 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
             this.height = height;
         }
 
-        @Nullable
-        GlyphAtlasTexture.Slot findSlotFor(UploadableGlyph glyph) {
+        GlyphAtlasTexture.@Nullable Slot findSlotFor(UploadableGlyph glyph) {
             if (this.subSlot1 != null && this.subSlot2 != null) {
                 GlyphAtlasTexture.Slot slot = this.subSlot1.findSlotFor(glyph);
                 if (slot == null) {

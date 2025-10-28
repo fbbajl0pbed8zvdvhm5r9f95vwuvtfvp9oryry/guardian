@@ -9,11 +9,11 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ArrayListDeque<T> extends AbstractList<T> implements ListDeque<T> {
     private static final int MISSING = 1;
-    private Object[] array;
+    private @Nullable Object[] array;
     private int startIndex;
     private int size;
 
@@ -217,15 +217,13 @@ public class ArrayListDeque<T> extends AbstractList<T> implements ListDeque<T> {
         return new ArrayListDeque.ReversedWrapper(this);
     }
 
-    @Nullable
     @Override
-    public T pollFirst() {
+    public @Nullable T pollFirst() {
         return this.size == 0 ? null : this.removeFirst();
     }
 
-    @Nullable
     @Override
-    public T pollLast() {
+    public @Nullable T pollLast() {
         return this.size == 0 ? null : this.removeLast();
     }
 
@@ -247,15 +245,13 @@ public class ArrayListDeque<T> extends AbstractList<T> implements ListDeque<T> {
         }
     }
 
-    @Nullable
     @Override
-    public T peekFirst() {
+    public @Nullable T peekFirst() {
         return this.size == 0 ? null : this.getFirst();
     }
 
-    @Nullable
     @Override
-    public T peekLast() {
+    public @Nullable T peekLast() {
         return this.size == 0 ? null : this.getLast();
     }
 
@@ -355,22 +351,22 @@ public class ArrayListDeque<T> extends AbstractList<T> implements ListDeque<T> {
         }
 
         @Override
-        public T pollFirst() {
+        public @Nullable T pollFirst() {
             return this.original.pollLast();
         }
 
         @Override
-        public T pollLast() {
+        public @Nullable T pollLast() {
             return this.original.pollFirst();
         }
 
         @Override
-        public T peekFirst() {
+        public @Nullable T peekFirst() {
             return this.original.peekLast();
         }
 
         @Override
-        public T peekLast() {
+        public @Nullable T peekLast() {
             return this.original.peekFirst();
         }
 

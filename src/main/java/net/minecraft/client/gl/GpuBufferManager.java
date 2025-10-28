@@ -5,9 +5,9 @@ import com.mojang.blaze3d.opengl.GlStateManager;
 import java.nio.ByteBuffer;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryUtil;
@@ -50,8 +50,7 @@ public abstract class GpuBufferManager {
             return new GlGpuBuffer(debugLabelSupplier, bufferManager, usage, j, i, byteBuffer);
         }
 
-        @Nullable
-        private ByteBuffer mapBufferRange(BufferManager bufferManager, @GpuBuffer.Usage int usage, int buffer, int length) {
+        private @Nullable ByteBuffer mapBufferRange(BufferManager bufferManager, @GpuBuffer.Usage int usage, int buffer, int length) {
             int i = 0;
             if ((usage & GpuBuffer.USAGE_MAP_READ) != 0) {
                 i |= GL30.GL_MAP_READ_BIT;

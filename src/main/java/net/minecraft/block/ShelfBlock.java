@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ShelfBlockEntity;
 import net.minecraft.block.enums.SideChainPart;
@@ -43,6 +42,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class ShelfBlock extends BlockWithEntity implements InteractibleSlotContainer, SideChaining, Waterloggable {
     public static final MapCodec<ShelfBlock> CODEC = createCodec(ShelfBlock::new);
@@ -90,9 +90,8 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
         return type == NavigationType.WATER && state.getFluidState().isIn(FluidTags.WATER);
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new ShelfBlockEntity(pos, state);
     }
 

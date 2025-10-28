@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class LogWriter<T> implements Closeable {
     private static final Gson GSON = new Gson();
@@ -50,9 +50,8 @@ public class LogWriter<T> implements Closeable {
         return new LogReader<T>() {
             private volatile long pos;
 
-            @Nullable
             @Override
-            public T read() throws IOException {
+            public @Nullable T read() throws IOException {
                 try {
                     LogWriter.this.channel.position(this.pos);
                     return logReader.read();

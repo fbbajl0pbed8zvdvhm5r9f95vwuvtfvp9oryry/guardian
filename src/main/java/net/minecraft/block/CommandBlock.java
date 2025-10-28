@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.component.DataComponentTypes;
@@ -26,9 +25,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.CommandBlockExecutor;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.block.WireOrientation;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class CommandBlock extends BlockWithEntity implements OperatorBlock {
@@ -145,12 +145,12 @@ public class CommandBlock extends BlockWithEntity implements OperatorBlock {
     }
 
     @Override
-    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
+    public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
         if (world.getBlockEntity(pos) instanceof CommandBlockBlockEntity commandBlockBlockEntity) {
             CommandBlockExecutor commandBlockExecutor = commandBlockBlockEntity.getCommandExecutor();
             if (world instanceof ServerWorld serverWorld) {
                 if (!itemStack.contains(DataComponentTypes.BLOCK_ENTITY_DATA)) {
-                    commandBlockExecutor.setTrackOutput(serverWorld.getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK));
+                    commandBlockExecutor.setTrackOutput(serverWorld.getGameRules().getValue(GameRules.SEND_COMMAND_FEEDBACK));
                     commandBlockBlockEntity.setAuto(this.auto);
                 }
 
@@ -183,7 +183,7 @@ public class CommandBlock extends BlockWithEntity implements OperatorBlock {
     private static void executeCommandChain(ServerWorld world, BlockPos pos, Direction facing) {
         BlockPos.Mutable mutable = pos.mutableCopy();
         GameRules gameRules = world.getGameRules();
-        int i = gameRules.getInt(GameRules.MAX_COMMAND_CHAIN_LENGTH);
+        int i = gameRules.getValue(GameRules.MAX_COMMAND_SEQUENCE_LENGTH);
 
         while (i-- > 0) {
             mutable.move(facing);
@@ -212,7 +212,7 @@ public class CommandBlock extends BlockWithEntity implements OperatorBlock {
         }
 
         if (i <= 0) {
-            int j = Math.max(gameRules.getInt(GameRules.MAX_COMMAND_CHAIN_LENGTH), 0);
+            int j = Math.max(gameRules.getValue(GameRules.MAX_COMMAND_SEQUENCE_LENGTH), 0);
             LOGGER.warn("Command Block chain tried to execute more than {} steps!", j);
         }
     }

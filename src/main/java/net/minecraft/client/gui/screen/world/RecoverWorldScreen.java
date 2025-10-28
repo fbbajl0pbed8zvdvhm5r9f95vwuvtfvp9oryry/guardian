@@ -5,7 +5,8 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.time.Instant;
-import javax.annotation.Nullable;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -28,6 +29,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Urls;
 import net.minecraft.world.level.storage.LevelStorage;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -108,7 +110,7 @@ public class RecoverWorldScreen extends Screen {
         MutableText mutableText = Text.empty();
         Instant instant = session.getLastModifiedTime(old);
         MutableText mutableText2 = instant != null
-            ? Text.literal(WorldListWidget.DATE_FORMAT.format(instant))
+            ? Text.literal(WorldListWidget.DATE_FORMAT.format(ZonedDateTime.ofInstant(instant, ZoneId.systemDefault())))
             : Text.translatable("recover_world.state_entry.unknown");
         mutableText.append(Text.translatable("recover_world.state_entry", mutableText2.formatted(Formatting.GRAY)));
         if (exception == null) {
@@ -124,8 +126,7 @@ public class RecoverWorldScreen extends Screen {
         return mutableText;
     }
 
-    @Nullable
-    private Exception getLoadingException(LevelStorage.Session session, boolean old) {
+    private @Nullable Exception getLoadingException(LevelStorage.Session session, boolean old) {
         try {
             if (!old) {
                 session.getLevelSummary(session.readLevelProperties());

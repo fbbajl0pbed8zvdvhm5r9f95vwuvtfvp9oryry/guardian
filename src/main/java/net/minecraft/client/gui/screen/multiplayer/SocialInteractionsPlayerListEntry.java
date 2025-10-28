@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -32,6 +31,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<SocialInteractionsPlayerListEntry> {
@@ -58,12 +58,9 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
     private final boolean canSendReports;
     private boolean hasDraftReport;
     private final boolean reportable;
-    @Nullable
-    private ButtonWidget hideButton;
-    @Nullable
-    private ButtonWidget showButton;
-    @Nullable
-    private ButtonWidget reportButton;
+    private @Nullable ButtonWidget hideButton;
+    private @Nullable ButtonWidget showButton;
+    private @Nullable ButtonWidget reportButton;
     private float timeCounter;
     private static final Text HIDDEN_TEXT = Text.translatable("gui.socialInteractions.status_hidden").formatted(Formatting.ITALIC);
     private static final Text BLOCKED_TEXT = Text.translatable("gui.socialInteractions.status_blocked").formatted(Formatting.ITALIC);

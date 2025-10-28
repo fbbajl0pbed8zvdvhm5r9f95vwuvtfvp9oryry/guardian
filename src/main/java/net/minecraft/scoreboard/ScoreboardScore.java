@@ -4,19 +4,17 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.scoreboard.number.NumberFormat;
 import net.minecraft.scoreboard.number.NumberFormatTypes;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
+import org.jspecify.annotations.Nullable;
 
 public class ScoreboardScore implements ReadableScoreboardScore {
     private int score;
     private boolean locked = true;
-    @Nullable
-    private Text displayText;
-    @Nullable
-    private NumberFormat numberFormat;
+    private @Nullable Text displayText;
+    private @Nullable NumberFormat numberFormat;
 
     public ScoreboardScore() {
     }
@@ -50,8 +48,7 @@ public class ScoreboardScore implements ReadableScoreboardScore {
         this.locked = locked;
     }
 
-    @Nullable
-    public Text getDisplayText() {
+    public @Nullable Text getDisplayText() {
         return this.displayText;
     }
 
@@ -59,9 +56,8 @@ public class ScoreboardScore implements ReadableScoreboardScore {
         this.displayText = text;
     }
 
-    @Nullable
     @Override
-    public NumberFormat getNumberFormat() {
+    public @Nullable NumberFormat getNumberFormat() {
         return this.numberFormat;
     }
 

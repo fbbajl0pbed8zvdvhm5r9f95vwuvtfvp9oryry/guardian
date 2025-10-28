@@ -4,35 +4,35 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.util.ResourceLeakDetector;
 import io.netty.util.ResourceLeakDetector.Level;
 import java.time.Duration;
-import javax.annotation.Nullable;
 import net.minecraft.command.TranslatableBuiltInExceptions;
 import net.minecraft.util.annotation.SuppressLinter;
 import net.minecraft.util.math.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 @SuppressLinter(a = "System.out needed before bootstrap")
 public class SharedConstants {
     @Deprecated
     public static final boolean IS_DEVELOPMENT_VERSION = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4655;
+    public static final int WORLD_VERSION = 4659;
     @Deprecated
     public static final String CURRENT_SERIES = "main";
     @Deprecated
     public static final int RELEASE_TARGET_PROTOCOL_VERSION = 774;
     @Deprecated
-    public static final int field_29736 = 275;
+    public static final int field_29736 = 276;
     public static final int SNBT_TOO_OLD_THRESHOLD = 4650;
     private static final int field_29708 = 30;
     public static final boolean CRASH_ON_UNCAUGHT_THREAD_EXCEPTION = true;
     @Deprecated
-    public static final int RESOURCE_PACK_VERSION = 71;
+    public static final int RESOURCE_PACK_VERSION = 72;
     @Deprecated
     public static final int field_61077 = 0;
     @Deprecated
-    public static final int DATA_PACK_VERSION = 91;
+    public static final int DATA_PACK_VERSION = 92;
     @Deprecated
     public static final int field_61078 = 0;
-    public static final String field_62277 = "1.1.0";
+    public static final String field_62277 = "2.0.0";
     @Deprecated
     public static final int field_39963 = 1;
     public static final int field_39964 = 1;
@@ -135,17 +135,18 @@ public class SharedConstants {
     public static final int field_49170 = 16;
     public static final int field_38052 = 1000000;
     public static final int field_39898 = 32;
+    public static final int field_64254 = 128;
     public static final char[] INVALID_CHARS_LEVEL_NAME = new char[]{'/', '\n', '\r', '\t', '\u0000', '\f', '`', '?', '*', '\\', '<', '>', '|', '"', ':'};
     public static final int TICKS_PER_SECOND = 20;
     public static final int field_44973 = 50;
     public static final int TICKS_PER_MINUTE = 1200;
     public static final int TICKS_PER_IN_GAME_DAY = 24000;
+    public static final int field_64255 = 3;
     public static final float field_29705 = 1365.3334F;
     public static final float field_29706 = 0.87890625F;
     public static final float field_29707 = 17.578125F;
     public static final int field_44922 = 64;
-    @Nullable
-    private static GameVersion gameVersion;
+    private static @Nullable GameVersion gameVersion;
 
     private static String getDebugPropertyName(String name) {
         return "MC_DEBUG_" + name;
@@ -205,7 +206,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742099;
+        return 1073742100;
     }
 
     public static boolean isOutsideGenerationArea(ChunkPos pos) {

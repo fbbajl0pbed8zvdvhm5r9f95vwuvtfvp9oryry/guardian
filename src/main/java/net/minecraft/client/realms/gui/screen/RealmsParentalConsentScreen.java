@@ -1,6 +1,5 @@
 package net.minecraft.client.realms.gui.screen;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
@@ -14,6 +13,7 @@ import net.minecraft.client.util.NarratorManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Urls;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsParentalConsentScreen extends RealmsScreen {
@@ -21,8 +21,7 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
     private static final int field_46850 = 15;
     private final DirectionalLayoutWidget layout = DirectionalLayoutWidget.vertical();
     private final Screen parent;
-    @Nullable
-    private MultilineTextWidget privacyInfoWidget;
+    private @Nullable MultilineTextWidget privacyInfoWidget;
 
     public RealmsParentalConsentScreen(Screen parent) {
         super(NarratorManager.EMPTY);

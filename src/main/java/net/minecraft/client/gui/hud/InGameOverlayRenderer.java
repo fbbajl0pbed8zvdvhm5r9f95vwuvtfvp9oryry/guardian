@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.hud;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
@@ -29,6 +28,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.random.Random;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class InGameOverlayRenderer {
@@ -37,8 +37,7 @@ public class InGameOverlayRenderer {
     private final SpriteHolder spriteHolder;
     private final VertexConsumerProvider vertexConsumers;
     public static final int field_59969 = 40;
-    @Nullable
-    private ItemStack floatingItem;
+    private @Nullable ItemStack floatingItem;
     private int floatingItemTimer;
     private float floatingItemOffsetX;
     private float floatingItemOffsetY;
@@ -123,8 +122,7 @@ public class InGameOverlayRenderer {
         this.floatingItemOffsetY = random.nextFloat() * 2.0F - 1.0F;
     }
 
-    @Nullable
-    private static BlockState getInWallBlockState(PlayerEntity player) {
+    private static @Nullable BlockState getInWallBlockState(PlayerEntity player) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int i = 0; i < 8; i++) {
@@ -185,31 +183,24 @@ public class InGameOverlayRenderer {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayers.fireScreenEffect(sprite.getAtlasId()));
         float f = sprite.getMinU();
         float g = sprite.getMaxU();
-        float h = (f + g) / 2.0F;
-        float i = sprite.getMinV();
-        float j = sprite.getMaxV();
-        float k = (i + j) / 2.0F;
-        float l = sprite.getUvScaleDelta();
-        float m = MathHelper.lerp(l, f, h);
-        float n = MathHelper.lerp(l, g, h);
-        float o = MathHelper.lerp(l, i, k);
-        float p = MathHelper.lerp(l, j, k);
-        float q = 1.0F;
+        float h = sprite.getMinV();
+        float i = sprite.getMaxV();
+        float j = 1.0F;
 
-        for (int r = 0; r < 2; r++) {
+        for (int k = 0; k < 2; k++) {
             matrices.push();
-            float s = -0.5F;
-            float t = 0.5F;
-            float u = -0.5F;
-            float v = 0.5F;
-            float w = -0.5F;
-            matrices.translate(-(r * 2 - 1) * 0.24F, -0.3F, 0.0F);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((r * 2 - 1) * 10.0F));
+            float l = -0.5F;
+            float m = 0.5F;
+            float n = -0.5F;
+            float o = 0.5F;
+            float p = -0.5F;
+            matrices.translate(-(k * 2 - 1) * 0.24F, -0.3F, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((k * 2 - 1) * 10.0F));
             Matrix4f matrix4f = matrices.peek().getPositionMatrix();
-            vertexConsumer.vertex(matrix4f, -0.5F, -0.5F, -0.5F).texture(n, p).color(1.0F, 1.0F, 1.0F, 0.9F);
-            vertexConsumer.vertex(matrix4f, 0.5F, -0.5F, -0.5F).texture(m, p).color(1.0F, 1.0F, 1.0F, 0.9F);
-            vertexConsumer.vertex(matrix4f, 0.5F, 0.5F, -0.5F).texture(m, o).color(1.0F, 1.0F, 1.0F, 0.9F);
-            vertexConsumer.vertex(matrix4f, -0.5F, 0.5F, -0.5F).texture(n, o).color(1.0F, 1.0F, 1.0F, 0.9F);
+            vertexConsumer.vertex(matrix4f, -0.5F, -0.5F, -0.5F).texture(g, i).color(1.0F, 1.0F, 1.0F, 0.9F);
+            vertexConsumer.vertex(matrix4f, 0.5F, -0.5F, -0.5F).texture(f, i).color(1.0F, 1.0F, 1.0F, 0.9F);
+            vertexConsumer.vertex(matrix4f, 0.5F, 0.5F, -0.5F).texture(f, h).color(1.0F, 1.0F, 1.0F, 0.9F);
+            vertexConsumer.vertex(matrix4f, -0.5F, 0.5F, -0.5F).texture(g, h).color(1.0F, 1.0F, 1.0F, 0.9F);
             matrices.pop();
         }
     }

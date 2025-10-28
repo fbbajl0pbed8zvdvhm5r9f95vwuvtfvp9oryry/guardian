@@ -18,7 +18,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import java.util.stream.Stream.Builder;
-import javax.annotation.Nullable;
 import net.minecraft.command.argument.RegistrySelectorArgumentType;
 import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.command.permission.PermissionPredicate;
@@ -56,7 +55,6 @@ import net.minecraft.util.profiler.MultiValueDebugSampleLogImpl;
 import net.minecraft.util.profiler.log.DebugSampleLog;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.chunk.LoggingChunkLoadProgress;
 import net.minecraft.world.debug.gizmo.GizmoCollector;
@@ -68,6 +66,8 @@ import net.minecraft.world.gen.WorldPresets;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.LevelStorage;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TestServer extends MinecraftServer {
@@ -86,8 +86,7 @@ public class TestServer extends MinecraftServer {
     private List<GameTestBatch> batches = new ArrayList<>();
     private final Stopwatch stopwatch = Stopwatch.createUnstarted();
     private static final GeneratorOptions TEST_LEVEL = new GeneratorOptions(0L, false, false);
-    @Nullable
-    private TestSet testSet;
+    private @Nullable TestSet testSet;
 
     public static TestServer create(
         Thread thread, LevelStorage.Session session, ResourcePackManager resourcePackManager, Optional<String> tests, boolean verify

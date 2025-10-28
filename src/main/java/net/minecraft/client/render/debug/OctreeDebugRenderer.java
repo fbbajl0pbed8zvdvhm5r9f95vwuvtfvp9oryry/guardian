@@ -36,7 +36,7 @@ public class OctreeDebugRenderer implements DebugRenderer.Renderer {
         if (l == 1L) {
             mutableInt.add(1);
             int j = bl2 ? -16711936 : -1;
-            GizmoDrawing.text(String.valueOf(mutableInt.getValue()), box.getCenter(), TextGizmo.Style.left(j).scaled(4.8F));
+            GizmoDrawing.text(String.valueOf(mutableInt.intValue()), box.getCenter(), TextGizmo.Style.left(j).scaled(4.8F));
         }
 
         long m = l + 5L;

@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -16,6 +15,7 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.ChunkProvider;
 import net.minecraft.world.chunk.ChunkToNibbleArrayMap;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S extends LightStorage<M>> implements ChunkLightingView {
     public static final int field_44729 = 15;
@@ -84,8 +84,7 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
         return VoxelShapes.unionCoversFullCube(voxelShape, voxelShape2);
     }
 
-    @Nullable
-    protected LightSourceView getChunk(int chunkX, int chunkZ) {
+    protected @Nullable LightSourceView getChunk(int chunkX, int chunkZ) {
         long l = ChunkPos.toLong(chunkX, chunkZ);
 
         for (int i = 0; i < 2; i++) {
@@ -199,9 +198,8 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
         return this.lightStorage.hasLightUpdates() || !this.blockPositionsToCheck.isEmpty() || !this.field_44734.isEmpty() || !this.field_44735.isEmpty();
     }
 
-    @Nullable
     @Override
-    public ChunkNibbleArray getLightSection(ChunkSectionPos pos) {
+    public @Nullable ChunkNibbleArray getLightSection(ChunkSectionPos pos) {
         return this.lightStorage.getLightSection(pos.asLong());
     }
 

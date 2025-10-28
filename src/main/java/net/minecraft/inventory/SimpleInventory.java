@@ -3,7 +3,6 @@ package net.minecraft.inventory;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -12,6 +11,7 @@ import net.minecraft.recipe.RecipeInputProvider;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.collection.DefaultedList;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A generic implementation of {@link Inventory}. This is used in a number of
@@ -35,8 +35,7 @@ import net.minecraft.util.collection.DefaultedList;
 public class SimpleInventory implements Inventory, RecipeInputProvider {
     private final int size;
     private final DefaultedList<ItemStack> heldStacks;
-    @Nullable
-    private List<InventoryChangedListener> listeners;
+    private @Nullable List<InventoryChangedListener> listeners;
 
     public SimpleInventory(int size) {
         this.size = size;

@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.util.Formatting;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents an RGB color of a {@link Text}.
@@ -29,8 +29,7 @@ public final class TextColor {
         .stream()
         .collect(ImmutableMap.toImmutableMap(textColor -> textColor.name, Function.identity()));
     private final int rgb;
-    @Nullable
-    private final String name;
+    private final @Nullable String name;
 
     private TextColor(int rgb, String name) {
         this.rgb = rgb & 16777215;
@@ -90,8 +89,7 @@ public final class TextColor {
      * 
      * @param formatting the formatting
      */
-    @Nullable
-    public static TextColor fromFormatting(Formatting formatting) {
+    public static @Nullable TextColor fromFormatting(Formatting formatting) {
         return FORMATTING_TO_COLOR.get(formatting);
     }
 

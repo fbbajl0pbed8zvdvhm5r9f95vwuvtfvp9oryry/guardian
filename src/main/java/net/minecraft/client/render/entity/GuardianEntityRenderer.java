@@ -1,6 +1,5 @@
 package net.minecraft.client.render.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -25,6 +24,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, GuardianEntityRenderState, GuardianEntityModel> {
@@ -183,8 +183,7 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         }
     }
 
-    @Nullable
-    private static Entity getBeamTarget(GuardianEntity guardian) {
+    private static @Nullable Entity getBeamTarget(GuardianEntity guardian) {
         Entity entity = MinecraftClient.getInstance().getCameraEntity();
         return guardian.hasBeamTarget() ? guardian.getBeamTarget() : entity;
     }

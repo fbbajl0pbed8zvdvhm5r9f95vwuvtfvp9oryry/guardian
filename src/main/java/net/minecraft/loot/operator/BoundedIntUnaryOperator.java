@@ -10,13 +10,13 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.LootNumberProvider;
 import net.minecraft.loot.provider.number.LootNumberProviderTypes;
 import net.minecraft.util.context.ContextParameter;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 public class BoundedIntUnaryOperator {
     private static final Codec<BoundedIntUnaryOperator> OPERATOR_CODEC = RecordCodecBuilder.create(
@@ -31,10 +31,8 @@ public class BoundedIntUnaryOperator {
             OptionalInt optionalInt = operator.getConstantValue();
             return optionalInt.isPresent() ? Either.left(optionalInt.getAsInt()) : Either.right(operator);
         });
-    @Nullable
-    private final LootNumberProvider min;
-    @Nullable
-    private final LootNumberProvider max;
+    private final @Nullable LootNumberProvider min;
+    private final @Nullable LootNumberProvider max;
     private final BoundedIntUnaryOperator.Applier applier;
     private final BoundedIntUnaryOperator.Tester tester;
 

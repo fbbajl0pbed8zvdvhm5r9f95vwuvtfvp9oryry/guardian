@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -41,6 +40,7 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderManager implements SynchronousResourceReloader {
@@ -48,8 +48,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
     private Map<PlayerSkinType, PlayerEntityRenderer<AbstractClientPlayerEntity>> playerRenderers = Map.of();
     private Map<PlayerSkinType, PlayerEntityRenderer<ClientMannequinEntity>> mannequinRenderers = Map.of();
     public final TextureManager textureManager;
-    @Nullable
-    public Camera camera;
+    public @Nullable Camera camera;
     public Entity targetedEntity;
     private final ItemModelManager itemModelManager;
     private final MapRenderer mapRenderer;

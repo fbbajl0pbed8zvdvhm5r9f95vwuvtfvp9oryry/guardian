@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.state.StateManager;
@@ -17,6 +16,7 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class DeadCoralWallFanBlock extends DeadCoralFanBlock {
     public static final MapCodec<DeadCoralWallFanBlock> CODEC = createCodec(DeadCoralWallFanBlock::new);
@@ -81,9 +81,8 @@ public class DeadCoralWallFanBlock extends DeadCoralFanBlock {
         return blockState.isSideSolidFullSquare(world, blockPos, direction);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = super.getPlacementState(ctx);
         WorldView worldView = ctx.getWorld();
         BlockPos blockPos = ctx.getBlockPos();

@@ -6,7 +6,7 @@ import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A list of parsed {@linkplain SignedArgumentType signed arguments}.
@@ -55,8 +55,7 @@ public record SignedArgumentList<S>(List<SignedArgumentList.ParsedArgument<S>> a
         return list;
     }
 
-    @Nullable
-    public SignedArgumentList.ParsedArgument<S> get(String name) {
+    public SignedArgumentList.@Nullable ParsedArgument<S> get(String name) {
         for (SignedArgumentList.ParsedArgument<S> parsedArgument : this.arguments) {
             if (name.equals(parsedArgument.getNodeName())) {
                 return parsedArgument;

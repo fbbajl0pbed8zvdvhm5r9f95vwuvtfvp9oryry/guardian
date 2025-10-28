@@ -1,9 +1,9 @@
 package net.minecraft.client.session;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public enum BanReason {
@@ -31,8 +31,7 @@ public enum BanReason {
         return this.description;
     }
 
-    @Nullable
-    public static BanReason byId(int id) {
+    public static @Nullable BanReason byId(int id) {
         return switch (id) {
             case 2 -> FALSE_REPORTING;
             default -> null;

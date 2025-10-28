@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -8,6 +7,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.event.listener.GameEventListener;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A block with a {@link BlockEntity}. If a block has a corresponding block entity,
@@ -39,8 +39,7 @@ public interface BlockEntityProvider {
      * {@code null}. {@link PistonExtensionBlock} is the only block in vanilla that
      * returns {@code null} inside the implementation.
      */
-    @Nullable
-    BlockEntity createBlockEntity(BlockPos pos, BlockState state);
+    @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state);
 
     /**
      * {@return the "ticker" for the block's block entity, or {@code null} if
@@ -64,8 +63,7 @@ public interface BlockEntityProvider {
      * }
      * }</pre>
      */
-    @Nullable
-    default <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+    default <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return null;
     }
 
@@ -77,8 +75,7 @@ public interface BlockEntityProvider {
      * for this block, and return {@code null} if it isn't. This is to prevent crashes in
      * rare cases where a mismatch occurs between the position's block and block entity.
      */
-    @Nullable
-    default <T extends BlockEntity> GameEventListener getGameEventListener(ServerWorld world, T blockEntity) {
+    default <T extends BlockEntity> @Nullable GameEventListener getGameEventListener(ServerWorld world, T blockEntity) {
         return blockEntity instanceof GameEventListener.Holder<?> holder ? holder.getEventListener() : null;
     }
 }

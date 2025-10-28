@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
@@ -52,6 +51,7 @@ import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.realms.util.UploadTokenCache;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @net.fabricmc.api.Environment(EnvType.CLIENT)
@@ -61,8 +61,7 @@ public class RealmsClient {
         .flatMap(RealmsClient.Environment::fromName)
         .orElse(RealmsClient.Environment.PRODUCTION);
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private static volatile RealmsClient instance = null;
+    private static volatile @Nullable RealmsClient instance = null;
     private final CompletableFuture<Set<String>> featureFlagsFuture;
     private final String sessionId;
     private final String username;
@@ -432,8 +431,7 @@ public class RealmsClient {
         return WorldDownload.parse(string2);
     }
 
-    @Nullable
-    public UploadInfo upload(long worldId) throws RealmsServiceException {
+    public @Nullable UploadInfo upload(long worldId) throws RealmsServiceException {
         String string = this.url("worlds" + "/$WORLD_ID/backups/upload".replace("$WORLD_ID", String.valueOf(worldId)));
         String string2 = UploadTokenCache.get(worldId);
         UploadInfo uploadInfo = UploadInfo.parse(this.execute(Request.put(string, UploadInfo.createRequestContent(string2))));

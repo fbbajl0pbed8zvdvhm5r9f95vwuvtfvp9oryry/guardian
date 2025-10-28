@@ -38,7 +38,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class CopperGolemStatueBlock extends BlockWithEntity implements Waterloggable {
     public static final MapCodec<CopperGolemStatueBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -116,9 +116,8 @@ public class CopperGolemStatueBlock extends BlockWithEntity implements Waterlogg
         return type == NavigationType.WATER && state.getFluidState().isIn(FluidTags.WATER);
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new CopperGolemStatueBlockEntity(pos, state);
     }
 

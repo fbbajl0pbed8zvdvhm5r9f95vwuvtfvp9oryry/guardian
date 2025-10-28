@@ -5,7 +5,6 @@ import io.netty.channel.ChannelFuture;
 import java.net.InetSocketAddress;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -35,6 +34,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -54,10 +54,8 @@ public class ConnectScreen extends Screen {
      * 
      * @see net.minecraft.client.MinecraftClient#integratedServerConnection
      */
-    @Nullable
-    volatile ClientConnection connection;
-    @Nullable
-    ChannelFuture future;
+    volatile @Nullable ClientConnection connection;
+    @Nullable ChannelFuture future;
     volatile boolean connectingCancelled;
     final Screen parent;
     private Text status = Text.translatable("connect.connecting");
@@ -99,7 +97,7 @@ public class ConnectScreen extends Screen {
         }
     }
 
-    private void connect(final MinecraftClient client, final ServerAddress address, final ServerInfo info, @Nullable final CookieStorage cookieStorage) {
+    private void connect(final MinecraftClient client, final ServerAddress address, final ServerInfo info, final @Nullable CookieStorage cookieStorage) {
         LOGGER.info("Connecting to {}, {}", address.getAddress(), address.getPort());
         Thread thread = new Thread("Server Connector #" + CONNECTOR_THREADS_COUNT.incrementAndGet()) {
             @Override

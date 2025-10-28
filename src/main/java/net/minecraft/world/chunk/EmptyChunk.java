@@ -1,6 +1,5 @@
 package net.minecraft.world.chunk;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -13,6 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import org.jspecify.annotations.Nullable;
 
 public class EmptyChunk extends WorldChunk {
     private final RegistryEntry<Biome> biomeEntry;
@@ -27,9 +27,8 @@ public class EmptyChunk extends WorldChunk {
         return Blocks.VOID_AIR.getDefaultState();
     }
 
-    @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
+    public @Nullable BlockState setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags) {
         return null;
     }
 
@@ -43,9 +42,8 @@ public class EmptyChunk extends WorldChunk {
         return 0;
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos, WorldChunk.CreationType creationType) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos, WorldChunk.CreationType creationType) {
         return null;
     }
 

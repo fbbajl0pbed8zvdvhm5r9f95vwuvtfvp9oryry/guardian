@@ -14,13 +14,13 @@ import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.MemoryQuery;
 import net.minecraft.entity.ai.brain.MemoryQueryResult;
 import net.minecraft.server.world.ServerWorld;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A lambda-based alternative to subclassing {@link Task}.
@@ -155,8 +155,7 @@ public class TaskTriggerer<E extends LivingEntity, M> implements App<TaskTrigger
         extends TaskTriggerer<E, MemoryQueryResult<F, Value>> {
         QueryMemory(final MemoryQuery<F, Value> query) {
             super(new TaskTriggerer.TaskFunction<E, MemoryQueryResult<F, Value>>() {
-                @Nullable
-                public MemoryQueryResult<F, Value> run(ServerWorld serverWorld, E livingEntity, long l) {
+                public @Nullable MemoryQueryResult<F, Value> run(ServerWorld serverWorld, E livingEntity, long l) {
                     Brain<?> brain = livingEntity.getBrain();
                     Optional<Value> optional = brain.getOptionalMemory(query.memory());
                     return optional == null ? null : query.toQueryResult(brain, optional);
@@ -431,8 +430,7 @@ public class TaskTriggerer<E extends LivingEntity, M> implements App<TaskTrigger
     }
 
     interface TaskFunction<E extends LivingEntity, R> {
-        @Nullable
-        R run(ServerWorld world, E entity, long time);
+        @Nullable R run(ServerWorld world, E entity, long time);
 
         String asString();
     }
@@ -440,8 +438,7 @@ public class TaskTriggerer<E extends LivingEntity, M> implements App<TaskTrigger
     static final class Trigger<E extends LivingEntity> extends TaskTriggerer<E, Unit> {
         Trigger(final TaskRunnable<? super E> taskRunnable) {
             super(new TaskTriggerer.TaskFunction<E, Unit>() {
-                @Nullable
-                public Unit run(ServerWorld serverWorld, E livingEntity, long l) {
+                public @Nullable Unit run(ServerWorld serverWorld, E livingEntity, long l) {
                     return taskRunnable.trigger(serverWorld, livingEntity, l) ? Unit.INSTANCE : null;
                 }
 

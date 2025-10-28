@@ -1,7 +1,6 @@
 package net.minecraft.client.render.entity.feature;
 
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -13,6 +12,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends EntityModel<? super S>, EM extends EntityModel<? super S>>
@@ -21,8 +21,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
     private final EquipmentModel.LayerType layerType;
     private final Function<S, ItemStack> saddleStackGetter;
     private final EM adultModel;
-    @Nullable
-    private final EM babyModel;
+    private final @Nullable EM babyModel;
     private final int field_61938;
 
     public SaddleFeatureRenderer(

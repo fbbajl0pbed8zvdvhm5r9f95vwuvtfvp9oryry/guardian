@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.entity.Entity;
@@ -46,6 +45,7 @@ import net.minecraft.network.packet.s2c.play.ProjectilePowerS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EntityTrackerEntry {
@@ -69,8 +69,7 @@ public class EntityTrackerEntry {
     private List<Entity> lastPassengers = Collections.emptyList();
     private boolean hadVehicle;
     private boolean lastOnGround;
-    @Nullable
-    private List<DataTracker.SerializedEntry<?>> changedEntries;
+    private @Nullable List<DataTracker.SerializedEntry<?>> changedEntries;
 
     public EntityTrackerEntry(
         ServerWorld world, Entity entity, int tickInterval, boolean alwaysUpdateVelocity, EntityTrackerEntry.TrackerPacketSender packetSender

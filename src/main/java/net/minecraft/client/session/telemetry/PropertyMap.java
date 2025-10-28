@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PropertyMap {
@@ -73,8 +73,7 @@ public class PropertyMap {
         };
     }
 
-    @Nullable
-    public <T> T get(TelemetryEventProperty<T> property) {
+    public <T> @Nullable T get(TelemetryEventProperty<T> property) {
         return (T)this.backingMap.get(property);
     }
 

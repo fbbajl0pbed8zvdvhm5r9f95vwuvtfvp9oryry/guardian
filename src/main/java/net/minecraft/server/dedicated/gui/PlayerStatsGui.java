@@ -10,12 +10,13 @@ import javax.swing.JComponent;
 import javax.swing.Timer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.TimeHelper;
+import org.jspecify.annotations.Nullable;
 
 public class PlayerStatsGui extends JComponent {
     private static final DecimalFormat AVG_TICK_FORMAT = new DecimalFormat("########0.000", DecimalFormatSymbols.getInstance(Locale.ROOT));
     private final int[] memoryUsePercentage = new int[256];
     private int memoryUsePercentagePos;
-    private final String[] lines = new String[11];
+    private final @Nullable String[] lines = new String[11];
     private final MinecraftServer server;
     private final Timer timer;
 

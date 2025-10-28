@@ -2,12 +2,12 @@ package net.minecraft.block;
 
 import com.google.common.annotations.VisibleForTesting;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 
 public class MultifaceGrower {
     public static final MultifaceGrower.GrowType[] GROW_TYPES = new MultifaceGrower.GrowType[]{
@@ -97,8 +97,7 @@ public class MultifaceGrower {
     }
 
     public interface GrowChecker {
-        @Nullable
-        BlockState getStateWithDirection(BlockState state, BlockView world, BlockPos pos, Direction direction);
+        @Nullable BlockState getStateWithDirection(BlockState state, BlockView world, BlockPos pos, Direction direction);
 
         boolean canGrow(BlockView world, BlockPos pos, MultifaceGrower.GrowPos growPos);
 
@@ -170,9 +169,8 @@ public class MultifaceGrower {
             this.lichen = lichen;
         }
 
-        @Nullable
         @Override
-        public BlockState getStateWithDirection(BlockState state, BlockView world, BlockPos pos, Direction direction) {
+        public @Nullable BlockState getStateWithDirection(BlockState state, BlockView world, BlockPos pos, Direction direction) {
             return this.lichen.withDirection(state, world, pos, direction);
         }
 

@@ -11,7 +11,6 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
-import javax.annotation.Nullable;
 import net.minecraft.command.CommandFunctionAction;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.ControlFlowAware;
@@ -33,6 +32,7 @@ import net.minecraft.server.function.Procedure;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class FunctionCommand {
     private static final DynamicCommandExceptionType ARGUMENT_NOT_COMPOUND_EXCEPTION = new DynamicCommandExceptionType(
@@ -80,9 +80,8 @@ public class FunctionCommand {
                     CommandManager.argument("name", CommandFunctionArgumentType.commandFunction())
                         .suggests(SUGGESTION_PROVIDER)
                         .executes(new FunctionCommand.Command() {
-                            @Nullable
                             @Override
-                            protected NbtCompound getArguments(CommandContext<ServerCommandSource> context) {
+                            protected @Nullable NbtCompound getArguments(CommandContext<ServerCommandSource> context) {
                                 return null;
                             }
                         })
@@ -227,8 +226,7 @@ public class FunctionCommand {
     }
 
     abstract static class Command extends ControlFlowAware.Helper<ServerCommandSource> implements ControlFlowAware.Command<ServerCommandSource> {
-        @Nullable
-        protected abstract NbtCompound getArguments(CommandContext<ServerCommandSource> context) throws CommandSyntaxException;
+        protected abstract @Nullable NbtCompound getArguments(CommandContext<ServerCommandSource> context) throws CommandSyntaxException;
 
         public void executeInner(
             ServerCommandSource serverCommandSource,

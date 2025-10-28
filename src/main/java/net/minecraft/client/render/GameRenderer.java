@@ -1,7 +1,6 @@
 package net.minecraft.client.render;
 
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,8 +11,6 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.function.BiFunction;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -30,6 +27,7 @@ import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlobalSettings;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gl.ShaderSourceGetter;
 import net.minecraft.client.gui.CubeMapRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.RotatingCubeMapRenderer;
@@ -99,7 +97,6 @@ import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.waypoint.TrackedWaypoint;
 import org.apache.commons.io.IOUtils;
 import org.joml.Matrix4f;
@@ -107,6 +104,7 @@ import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -152,8 +150,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private final WorldRenderState worldRenderState = new WorldRenderState();
     private final OrderedRenderCommandQueueImpl orderedRenderCommandQueue;
     private final RenderDispatcher entityRenderDispatcher;
-    @Nullable
-    private Identifier postProcessorId;
+    private @Nullable Identifier postProcessorId;
     private boolean postProcessorEnabled;
     private final Camera camera = new Camera();
     private final DiffuseLighting diffuseLighting = new DiffuseLighting();
@@ -277,7 +274,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
 
     public void preloadPrograms(ResourceFactory factory) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        BiFunction<Identifier, ShaderType, String> biFunction = (id, type) -> {
+        ShaderSourceGetter shaderSourceGetter = (id, type) -> {
             Identifier identifier = type.idConverter().toResourcePath(id);
 
             try (Reader reader = factory.getResourceOrThrow(identifier).getReader()) {
@@ -287,10 +284,10 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                 return null;
             }
         };
-        gpuDevice.precompilePipeline(RenderPipelines.GUI, biFunction);
-        gpuDevice.precompilePipeline(RenderPipelines.GUI_TEXTURED, biFunction);
+        gpuDevice.precompilePipeline(RenderPipelines.GUI, shaderSourceGetter);
+        gpuDevice.precompilePipeline(RenderPipelines.GUI_TEXTURED, shaderSourceGetter);
         if (TracyClient.isAvailable()) {
-            gpuDevice.precompilePipeline(RenderPipelines.TRACY_BLIT, biFunction);
+            gpuDevice.precompilePipeline(RenderPipelines.TRACY_BLIT, shaderSourceGetter);
         }
     }
 
@@ -332,8 +329,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         }
     }
 
-    @Nullable
-    public Identifier getPostProcessorId() {
+    public @Nullable Identifier getPostProcessorId() {
         return this.postProcessorId;
     }
 
@@ -529,6 +525,10 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         }
 
         if (!this.client.skipGameRender) {
+            Profiler profiler = Profilers.get();
+            profiler.push("camera");
+            this.method_76295(tickCounter);
+            profiler.pop();
             this.globalSettings
                 .set(
                     this.client.getWindow().getFramebufferWidth(),
@@ -536,9 +536,9 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                     this.client.options.getGlintStrength().getValue(),
                     this.client.world == null ? 0L : this.client.world.getTime(),
                     tickCounter,
-                    this.client.options.getMenuBackgroundBlurrinessValue()
+                    this.client.options.getMenuBackgroundBlurrinessValue(),
+                    this.camera
                 );
-            Profiler profiler = Profilers.get();
             boolean bl = this.client.isFinishedLoading();
             int i = (int)this.client.mouse.getScaledX(this.client.getWindow());
             int j = (int)this.client.mouse.getScaledY(this.client.getWindow());
@@ -755,27 +755,33 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         return bl;
     }
 
+    public void method_76295(RenderTickCounter renderTickCounter) {
+        float f = renderTickCounter.getTickProgress(true);
+        ClientPlayerEntity clientPlayerEntity = this.client.player;
+        if (clientPlayerEntity != null && this.client.world != null) {
+            if (this.client.getCameraEntity() == null) {
+                this.client.setCameraEntity(clientPlayerEntity);
+            }
+
+            Entity entity = this.client.getCameraEntity() == null ? clientPlayerEntity : this.client.getCameraEntity();
+            float g = this.client.world.getTickManager().shouldSkipTick(entity) ? 1.0F : f;
+            this.camera
+                .update(this.client.world, entity, !this.client.options.getPerspective().isFirstPerson(), this.client.options.getPerspective().isFrontView(), g);
+        }
+    }
+
     public void renderWorld(RenderTickCounter renderTickCounter) {
         float f = renderTickCounter.getTickProgress(true);
         ClientPlayerEntity clientPlayerEntity = this.client.player;
         this.lightmapTextureManager.update(f);
-        if (this.client.getCameraEntity() == null) {
-            this.client.setCameraEntity(clientPlayerEntity);
-        }
-
         this.updateCrosshairTarget(f);
         Profiler profiler = Profilers.get();
-        profiler.push("center");
         boolean bl = this.shouldRenderBlockOutline();
-        profiler.swap("camera");
-        Entity entity = this.client.getCameraEntity() == null ? clientPlayerEntity : this.client.getCameraEntity();
-        float g = this.client.world.getTickManager().shouldSkipTick(entity) ? 1.0F : f;
-        this.camera
-            .update(this.client.world, entity, !this.client.options.getPerspective().isFirstPerson(), this.client.options.getPerspective().isFrontView(), g);
         this.updateCameraState(f);
         this.viewDistanceBlocks = this.client.options.getClampedViewDistance() * 16;
-        float h = this.getFov(this.camera, f, true);
-        Matrix4f matrix4f = this.getBasicProjectionMatrix(h);
+        profiler.push("matrices");
+        float g = this.getFov(this.camera, f, true);
+        Matrix4f matrix4f = this.getBasicProjectionMatrix(g);
         MatrixStack matrixStack = new MatrixStack();
         this.tiltViewWhenHurt(matrixStack, this.camera.getLastTickProgress());
         if (this.client.options.getBobView().getValue()) {
@@ -783,33 +789,32 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         }
 
         matrix4f.mul(matrixStack.peek().getPositionMatrix());
-        float i = this.client.options.getDistortionEffectScale().getValue().floatValue();
-        float j = MathHelper.lerp(f, clientPlayerEntity.lastNauseaIntensity, clientPlayerEntity.nauseaIntensity);
-        float k = clientPlayerEntity.getEffectFadeFactor(StatusEffects.NAUSEA, f);
-        float l = Math.max(j, k) * (i * i);
-        if (l > 0.0F) {
-            float m = 5.0F / (l * l + 5.0F) - l * 0.04F;
-            m *= m;
+        float h = this.client.options.getDistortionEffectScale().getValue().floatValue();
+        float i = MathHelper.lerp(f, clientPlayerEntity.lastNauseaIntensity, clientPlayerEntity.nauseaIntensity);
+        float j = clientPlayerEntity.getEffectFadeFactor(StatusEffects.NAUSEA, f);
+        float k = Math.max(i, j) * (h * h);
+        if (k > 0.0F) {
+            float l = 5.0F / (k * k + 5.0F) - k * 0.04F;
+            l *= l;
             Vector3f vector3f = new Vector3f(0.0F, MathHelper.SQUARE_ROOT_OF_TWO / 2.0F, MathHelper.SQUARE_ROOT_OF_TWO / 2.0F);
-            float n = (this.nauseaEffectTime + f * this.nauseaEffectSpeed) * (float) (Math.PI / 180.0);
-            matrix4f.rotate(n, vector3f);
-            matrix4f.scale(1.0F / m, 1.0F, 1.0F);
-            matrix4f.rotate(-n, vector3f);
+            float m = (this.nauseaEffectTime + f * this.nauseaEffectSpeed) * (float) (Math.PI / 180.0);
+            matrix4f.rotate(m, vector3f);
+            matrix4f.scale(1.0F / l, 1.0F, 1.0F);
+            matrix4f.rotate(-m, vector3f);
         }
 
         RenderSystem.setProjectionMatrix(this.worldProjectionMatrix.set(matrix4f), ProjectionType.PERSPECTIVE);
         Quaternionf quaternionf = this.camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         profiler.swap("fog");
-        boolean bl2 = this.camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.EXTRA_FOG_VISUAL, f)
-            || this.client.inGameHud.getBossBarHud().shouldThickenFog();
         Vector4f vector4f = this.fogRenderer
-            .applyFog(this.camera, this.client.options.getClampedViewDistance(), bl2, renderTickCounter, this.getSkyDarkness(f), this.client.world);
+            .applyFog(this.camera, this.client.options.getClampedViewDistance(), renderTickCounter, this.getSkyDarkness(f), this.client.world);
         GpuBufferSlice gpuBufferSlice = this.fogRenderer.getFogBuffer(FogRenderer.FogType.WORLD);
         profiler.swap("level");
+        boolean bl2 = this.client.inGameHud.getBossBarHud().shouldThickenFog();
         this.client
             .worldRenderer
-            .render(this.pool, renderTickCounter, bl, this.camera, matrix4f2, matrix4f, this.getProjectionMatrix(h), gpuBufferSlice, vector4f, !bl2);
+            .render(this.pool, renderTickCounter, bl, this.camera, matrix4f2, matrix4f, this.getProjectionMatrix(g), gpuBufferSlice, vector4f, !bl2);
         profiler.swap("hand");
         boolean bl3 = this.client.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.client.getCameraEntity()).isSleeping();
         RenderSystem.setProjectionMatrix(

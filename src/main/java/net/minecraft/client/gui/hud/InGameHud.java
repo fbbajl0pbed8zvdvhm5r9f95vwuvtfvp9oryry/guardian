@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -75,6 +74,7 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.border.WorldBorder;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Responsible for rendering the HUD elements while the player is in game.
@@ -146,8 +146,7 @@ public class InGameHud {
     private final MinecraftClient client;
     private final ChatHud chatHud;
     private int ticks;
-    @Nullable
-    private Text overlayMessage;
+    private @Nullable Text overlayMessage;
     private int overlayRemaining;
     private boolean overlayTinted;
     private boolean canShowChatDisabledScreen;
@@ -160,10 +159,8 @@ public class InGameHud {
     private final PlayerListHud playerListHud;
     private final BossBarHud bossBarHud;
     private int titleRemainTicks;
-    @Nullable
-    private Text title;
-    @Nullable
-    private Text subtitle;
+    private @Nullable Text title;
+    private @Nullable Text subtitle;
     private int titleFadeInTicks;
     private int titleStayTicks;
     private int titleFadeOutTicks;
@@ -172,8 +169,7 @@ public class InGameHud {
     private long lastHealthCheckTime;
     private long heartJumpEndTick;
     private int lastBurstBubble;
-    @Nullable
-    private Runnable deferredSubtitleRenderer;
+    private @Nullable Runnable deferredSubtitleRenderer;
     private float autosaveIndicatorAlpha;
     private float lastAutosaveIndicatorAlpha;
     private Pair<InGameHud.BarType, Bar> currentBar = Pair.of(InGameHud.BarType.EMPTY, Bar.EMPTY);
@@ -723,13 +719,11 @@ public class InGameHud {
         }
     }
 
-    @Nullable
-    private PlayerEntity getCameraPlayer() {
+    private @Nullable PlayerEntity getCameraPlayer() {
         return this.client.getCameraEntity() instanceof PlayerEntity playerEntity ? playerEntity : null;
     }
 
-    @Nullable
-    private LivingEntity getRiddenEntity() {
+    private @Nullable LivingEntity getRiddenEntity() {
         PlayerEntity playerEntity = this.getCameraPlayer();
         if (playerEntity != null) {
             Entity entity = playerEntity.getVehicle();
@@ -1066,7 +1060,7 @@ public class InGameHud {
         if (entity != null) {
             float g = (float)worldBorder.getDistanceInsideBorder(entity);
             double d = Math.min(
-                worldBorder.getShrinkingSpeed() * worldBorder.getWarningTime() * 20.0, Math.abs(worldBorder.getSizeLerpTarget() - worldBorder.getSize())
+                worldBorder.getShrinkingSpeed() * worldBorder.getWarningTime(), Math.abs(worldBorder.getSizeLerpTarget() - worldBorder.getSize())
             );
             double e = Math.max(worldBorder.getWarningBlocks(), d);
             if (g < e) {

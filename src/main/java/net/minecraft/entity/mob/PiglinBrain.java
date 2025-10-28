@@ -74,7 +74,7 @@ import net.minecraft.util.TimeHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 
 public class PiglinBrain {
     public static final int field_30565 = 8;
@@ -534,7 +534,7 @@ public class PiglinBrain {
             .filter(PiglinBrain::hasIdleActivity)
             .filter(piglin -> !blockOpen || TargetUtil.isVisibleInMemory(piglin, player))
             .forEach(nearbyPiglin -> {
-                if (world.getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER)) {
+                if (world.getGameRules().getValue(GameRules.UNIVERSAL_ANGER)) {
                     becomeAngryWithPlayer(world, nearbyPiglin, player);
                 } else {
                     becomeAngryWith(world, nearbyPiglin, player);
@@ -596,7 +596,7 @@ public class PiglinBrain {
         if (!piglin.getBrain().hasActivity(Activity.AVOID)) {
             if (Sensor.testAttackableTargetPredicateIgnoreVisibility(world, piglin, target)) {
                 if (!TargetUtil.isNewTargetTooFar(piglin, target, 4.0)) {
-                    if (target.getType() == EntityType.PLAYER && world.getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER)) {
+                    if (target.getType() == EntityType.PLAYER && world.getGameRules().getValue(GameRules.UNIVERSAL_ANGER)) {
                         becomeAngryWithPlayer(world, piglin, target);
                         angerNearbyPiglins(world, piglin);
                     } else {
@@ -691,7 +691,7 @@ public class PiglinBrain {
                 rememberHunting(piglin);
             }
 
-            if (target.getType() == EntityType.PLAYER && world.getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER)) {
+            if (target.getType() == EntityType.PLAYER && world.getGameRules().getValue(GameRules.UNIVERSAL_ANGER)) {
                 piglin.getBrain().remember(MemoryModuleType.UNIVERSAL_ANGER, true, 600L);
             }
         }

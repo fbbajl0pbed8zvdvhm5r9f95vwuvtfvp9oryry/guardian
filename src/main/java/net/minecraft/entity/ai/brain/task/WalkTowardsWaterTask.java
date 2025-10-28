@@ -27,7 +27,7 @@ public class WalkTowardsWaterTask {
                             return false;
                         }
 
-                        if (time < mutableLong.getValue()) {
+                        if (time < mutableLong.longValue()) {
                             mutableLong.setValue(time + 40L);
                             return true;
                         }

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.structure.StructureLiquidSettings;
@@ -25,14 +24,14 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.feature.PlacedFeature;
+import org.jspecify.annotations.Nullable;
 
 public abstract class StructurePoolElement {
     public static final Codec<StructurePoolElement> CODEC = Registries.STRUCTURE_POOL_ELEMENT
         .getCodec()
         .dispatch("element_type", StructurePoolElement::getType, StructurePoolElementType::codec);
     private static final RegistryEntry<StructureProcessorList> EMPTY_PROCESSORS = RegistryEntry.of(new StructureProcessorList(List.of()));
-    @Nullable
-    private volatile StructurePool.Projection projection;
+    private volatile StructurePool.@Nullable Projection projection;
 
     protected static <E extends StructurePoolElement> RecordCodecBuilder<E, StructurePool.Projection> projectionGetter() {
         return StructurePool.Projection.CODEC.fieldOf("projection").forGetter(StructurePoolElement::getProjection);

@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.component.type.ConsumableComponent;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.EntityType;
@@ -45,11 +44,11 @@ import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradeOffers;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 public class WanderingTraderEntity extends MerchantEntity implements ConsumableComponent.ConsumableSoundProvider {
     private static final int DEFAULT_DESPAWN_DELAY = 0;
-    @Nullable
-    private BlockPos wanderTarget;
+    private @Nullable BlockPos wanderTarget;
     private int despawnDelay = 0;
 
     public WanderingTraderEntity(EntityType<? extends WanderingTraderEntity> entityType, World world) {
@@ -96,9 +95,8 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
         this.goalSelector.add(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         return null;
     }
 
@@ -224,8 +222,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
         this.wanderTarget = wanderTarget;
     }
 
-    @Nullable
-    BlockPos getWanderTarget() {
+    @Nullable BlockPos getWanderTarget() {
         return this.wanderTarget;
     }
 

@@ -1,19 +1,18 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.RecipeUnlocker;
 import net.minecraft.util.collection.DefaultedList;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents an inventory for the crafting output slot.
  */
 public class CraftingResultInventory implements Inventory, RecipeUnlocker {
     private final DefaultedList<ItemStack> stacks = DefaultedList.ofSize(1, ItemStack.EMPTY);
-    @Nullable
-    private RecipeEntry<?> lastRecipe;
+    private @Nullable RecipeEntry<?> lastRecipe;
 
     @Override
     public int size() {
@@ -70,9 +69,8 @@ public class CraftingResultInventory implements Inventory, RecipeUnlocker {
         this.lastRecipe = recipe;
     }
 
-    @Nullable
     @Override
-    public RecipeEntry<?> getLastRecipe() {
+    public @Nullable RecipeEntry<?> getLastRecipe() {
         return this.lastRecipe;
     }
 }

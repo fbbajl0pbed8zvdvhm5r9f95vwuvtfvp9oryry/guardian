@@ -1,6 +1,5 @@
 package net.minecraft.client.tutorial;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -14,6 +13,7 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CraftPlanksTutorialStepHandler implements TutorialStepHandler {
@@ -21,8 +21,7 @@ public class CraftPlanksTutorialStepHandler implements TutorialStepHandler {
     private static final Text TITLE = Text.translatable("tutorial.craft_planks.title");
     private static final Text DESCRIPTION = Text.translatable("tutorial.craft_planks.description");
     private final TutorialManager manager;
-    @Nullable
-    private TutorialToast toast;
+    private @Nullable TutorialToast toast;
     private int ticks;
 
     public CraftPlanksTutorialStepHandler(TutorialManager manager) {

@@ -8,7 +8,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.dynamic.CodecHolder;
 import net.minecraft.util.math.ChunkPos;
@@ -24,6 +23,7 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.minecraft.world.gen.densityfunction.DensityFunctionTypes;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.gen.noise.NoiseRouter;
+import org.jspecify.annotations.Nullable;
 
 /**
  * {@code ChunkNoiseSampler} is responsible for sampling the density functions for
@@ -203,8 +203,7 @@ public class ChunkNoiseSampler implements DensityFunction.EachApplier, DensityFu
         );
     }
 
-    @Nullable
-    protected BlockState sampleBlockState() {
+    protected @Nullable BlockState sampleBlockState() {
         return this.blockStateSampler.sample(this);
     }
 
@@ -573,8 +572,7 @@ public class ChunkNoiseSampler implements DensityFunction.EachApplier, DensityFu
 
     @FunctionalInterface
     public interface BlockStateSampler {
-        @Nullable
-        BlockState sample(DensityFunction.NoisePos pos);
+        @Nullable BlockState sample(DensityFunction.NoisePos pos);
     }
 
     static class Cache2D implements DensityFunctionTypes.Wrapper, ChunkNoiseSampler.ParentedNoiseType {
@@ -622,8 +620,7 @@ public class ChunkNoiseSampler implements DensityFunction.EachApplier, DensityFu
         private long sampleUniqueIndex;
         private long cacheOnceUniqueIndex;
         private double lastSamplingResult;
-        @Nullable
-        private double[] cache;
+        private double @Nullable [] cache;
 
         CacheOnce(final DensityFunction delegate) {
             this.delegate = delegate;

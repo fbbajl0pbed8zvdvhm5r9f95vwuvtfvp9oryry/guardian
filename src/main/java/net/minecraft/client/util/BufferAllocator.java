@@ -4,10 +4,10 @@ import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.system.MemoryUtil.MemoryAllocator;
 import org.slf4j.Logger;
@@ -78,8 +78,7 @@ public class BufferAllocator implements AutoCloseable {
         this.size = newSize;
     }
 
-    @Nullable
-    public BufferAllocator.CloseableBuffer getAllocated() {
+    public BufferAllocator.@Nullable CloseableBuffer getAllocated() {
         this.ensureNotFreed();
         long l = this.lastOffset;
         long m = this.offset - l;

@@ -16,7 +16,6 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.AtlasManager;
@@ -37,6 +36,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -45,8 +45,7 @@ public class ParticleSpriteManager implements ResourceReloader {
     private static final ResourceFinder PARTICLE_RESOURCE_FINDER = ResourceFinder.json("particles");
     private final Map<Identifier, ParticleSpriteManager.SimpleSpriteProvider> spriteAwareParticleFactories = Maps.newHashMap();
     private final Int2ObjectMap<ParticleFactory<?>> particleFactories = new Int2ObjectOpenHashMap<>();
-    @Nullable
-    private Runnable onPreparedTask;
+    private @Nullable Runnable onPreparedTask;
 
     public ParticleSpriteManager() {
         this.init();

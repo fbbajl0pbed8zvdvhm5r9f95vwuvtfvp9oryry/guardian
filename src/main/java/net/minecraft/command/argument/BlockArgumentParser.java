@@ -16,7 +16,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.command.CommandSource;
@@ -32,6 +31,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class BlockArgumentParser {
     public static final SimpleCommandExceptionType DISALLOWED_TAG_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("argument.block.tag.disallowed"));
@@ -70,14 +70,10 @@ public class BlockArgumentParser {
     private final Map<Property<?>, Comparable<?>> blockProperties = Maps.newHashMap();
     private final Map<String, String> tagProperties = Maps.newHashMap();
     private Identifier blockId = Identifier.ofVanilla("");
-    @Nullable
-    private StateManager<Block, BlockState> stateFactory;
-    @Nullable
-    private BlockState blockState;
-    @Nullable
-    private NbtCompound data;
-    @Nullable
-    private RegistryEntryList<Block> tagId;
+    private @Nullable StateManager<Block, BlockState> stateFactory;
+    private @Nullable BlockState blockState;
+    private @Nullable NbtCompound data;
+    private @Nullable RegistryEntryList<Block> tagId;
     private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = SUGGEST_DEFAULT;
 
     private BlockArgumentParser(RegistryWrapper<Block> registryWrapper, StringReader reader, boolean allowTag, boolean allowSnbt) {

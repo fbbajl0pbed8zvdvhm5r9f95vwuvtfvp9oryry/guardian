@@ -16,6 +16,13 @@ public class UploadProgress {
         this.totalBytes = totalBytes;
     }
 
+    public void clear() {
+        this.bytesWritten = 0L;
+        this.startTimeMs = Util.getMeasuringTimeMs();
+        this.lastBytesWritten = 0L;
+        this.bytesPerSecond = 0L;
+    }
+
     public long getTotalBytes() {
         return this.totalBytes;
     }
@@ -25,15 +32,15 @@ public class UploadProgress {
     }
 
     public void addBytesWritten(long bytesWritten) {
-        this.bytesWritten += bytesWritten;
+        this.bytesWritten = bytesWritten;
     }
 
     public boolean hasWrittenBytes() {
-        return this.bytesWritten != 0L;
+        return this.bytesWritten > 0L;
     }
 
     public boolean hasWrittenAllBytes() {
-        return this.bytesWritten == this.getTotalBytes();
+        return this.bytesWritten >= this.totalBytes;
     }
 
     public double getFractionBytesWritten() {

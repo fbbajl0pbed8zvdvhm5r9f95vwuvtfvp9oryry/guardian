@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import com.mojang.serialization.Dynamic;
-import java.util.function.Predicate;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -46,7 +45,7 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class HappyGhastEntity extends AnimalEntity {
     public static final float field_59681 = 0.2375F;
@@ -60,7 +59,6 @@ public class HappyGhastEntity extends AnimalEntity {
     private static final int field_61061 = 60;
     private static final int field_60551 = 10;
     public static final float field_59689 = 2.0F;
-    public static final Predicate<ItemStack> FOOD_PREDICATE = stack -> stack.isIn(ItemTags.HAPPY_GHAST_FOOD);
     private int ropeRemovalTimer = 0;
     private int stillTimeout;
     private static final TrackedData<Boolean> HAS_ROPES = DataTracker.registerData(HappyGhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -96,7 +94,9 @@ public class HappyGhastEntity extends AnimalEntity {
                 new TemptGoal.HappyGhastTemptGoal(
                     this,
                     1.0,
-                    stack -> !this.isWearingBodyArmor() && !this.isBaby() ? stack.isIn(ItemTags.HAPPY_GHAST_TEMPT_ITEMS) : FOOD_PREDICATE.test(stack),
+                    stack -> !this.isWearingBodyArmor() && !this.isBaby()
+                        ? stack.isIn(ItemTags.HAPPY_GHAST_TEMPT_ITEMS)
+                        : stack.isIn(ItemTags.HAPPY_GHAST_FOOD),
                     false,
                     7.0
                 )
@@ -229,9 +229,8 @@ public class HappyGhastEntity extends AnimalEntity {
         return 1;
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         return EntityType.HAPPY_GHAST.create(world, SpawnReason.BREEDING);
     }
 
@@ -247,7 +246,7 @@ public class HappyGhastEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack stack) {
-        return FOOD_PREDICATE.test(stack);
+        return stack.isIn(ItemTags.HAPPY_GHAST_FOOD);
     }
 
     @Override
@@ -326,9 +325,8 @@ public class HappyGhastEntity extends AnimalEntity {
         return this.getPassengerList().size() < 4;
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.isWearingBodyArmor() && !this.isStill() && this.getFirstPassenger() instanceof PlayerEntity playerEntity
             ? playerEntity
             : super.getControllingPassenger();

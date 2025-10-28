@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import javax.annotation.Nullable;
 import jdk.jfr.Configuration;
 import jdk.jfr.Event;
 import jdk.jfr.FlightRecorder;
@@ -49,6 +48,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.storage.ChunkCompressionFormat;
 import net.minecraft.world.storage.StorageKey;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class JfrProfiler implements FlightProfiler {
@@ -76,8 +76,7 @@ public class JfrProfiler implements FlightProfiler {
         .toFormatter(Locale.ROOT)
         .withZone(ZoneId.systemDefault());
     private static final JfrProfiler INSTANCE = new JfrProfiler();
-    @Nullable
-    Recording currentRecording;
+    @Nullable Recording currentRecording;
     private int fps;
     private float tickTime;
     private final Map<String, NetworkSummaryEvent.Recorder> summaryRecorderByAddress = new ConcurrentHashMap<>();
@@ -272,9 +271,8 @@ public class JfrProfiler implements FlightProfiler {
         }
     }
 
-    @Nullable
     @Override
-    public Finishable startWorldLoadProfiling() {
+    public @Nullable Finishable startWorldLoadProfiling() {
         if (!WorldLoadFinishedEvent.TYPE.isEnabled()) {
             return null;
         }
@@ -284,9 +282,8 @@ public class JfrProfiler implements FlightProfiler {
         return success -> worldLoadFinishedEvent.commit();
     }
 
-    @Nullable
     @Override
-    public Finishable startChunkGenerationProfiling(ChunkPos chunkPos, RegistryKey<World> world, String targetStatus) {
+    public @Nullable Finishable startChunkGenerationProfiling(ChunkPos chunkPos, RegistryKey<World> world, String targetStatus) {
         if (!ChunkGenerationEvent.TYPE.isEnabled()) {
             return null;
         }
@@ -296,9 +293,8 @@ public class JfrProfiler implements FlightProfiler {
         return success -> chunkGenerationEvent.commit();
     }
 
-    @Nullable
     @Override
-    public Finishable startStructureGenerationProfiling(ChunkPos chunkPos, RegistryKey<World> world, RegistryEntry<Structure> structure) {
+    public @Nullable Finishable startStructureGenerationProfiling(ChunkPos chunkPos, RegistryKey<World> world, RegistryEntry<Structure> structure) {
         if (!StructureGenerationEvent.TYPE.isEnabled()) {
             return null;
         }

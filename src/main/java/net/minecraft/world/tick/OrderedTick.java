@@ -2,8 +2,8 @@ package net.minecraft.world.tick;
 
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import java.util.Comparator;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public record OrderedTick<T>(T type, BlockPos pos, long triggerTick, TickPriority priority, long subTickOrder) {
     public static final Comparator<OrderedTick<?>> TRIGGER_TICK_COMPARATOR = (first, second) -> {

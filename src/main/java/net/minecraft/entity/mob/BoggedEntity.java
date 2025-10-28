@@ -1,6 +1,5 @@
 package net.minecraft.entity.mob;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Shearable;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -27,10 +26,9 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class BoggedEntity extends AbstractSkeletonEntity implements Shearable {
-    private static final int HARD_ATTACK_INTERVAL = 50;
-    private static final int REGULAR_ATTACK_INTERVAL = 70;
     private static final TrackedData<Boolean> SHEARED = DataTracker.registerData(BoggedEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final String SHEARED_KEY = "sheared";
     private static final boolean DEFAULT_SHEARED = false;

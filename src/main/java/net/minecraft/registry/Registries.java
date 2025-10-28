@@ -72,6 +72,8 @@ import net.minecraft.loot.provider.number.LootNumberProviderType;
 import net.minecraft.loot.provider.number.LootNumberProviderTypes;
 import net.minecraft.loot.provider.score.LootScoreProviderType;
 import net.minecraft.loot.provider.score.LootScoreProviderTypes;
+import net.minecraft.loot.slot.SlotSource;
+import net.minecraft.loot.slot.SlotSources;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.potion.Potion;
@@ -150,6 +152,8 @@ import net.minecraft.world.gen.treedecorator.TreeDecoratorType;
 import net.minecraft.world.gen.trunk.TrunkPlacerType;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.minecraft.world.poi.PointOfInterestTypes;
+import net.minecraft.world.rule.GameRule;
+import net.minecraft.world.rule.GameRules;
 import org.slf4j.Logger;
 
 public class Registries {
@@ -268,6 +272,7 @@ public class Registries {
     public static final Registry<Criterion<?>> CRITERION = create(RegistryKeys.CRITERION, Criteria::getDefault);
     public static final Registry<NumberFormatType<?>> NUMBER_FORMAT_TYPE = create(RegistryKeys.NUMBER_FORMAT_TYPE, NumberFormatTypes::registerAndGetDefault);
     public static final Registry<ComponentType<?>> DATA_COMPONENT_TYPE = create(RegistryKeys.DATA_COMPONENT_TYPE, DataComponentTypes::getDefault);
+    public static final Registry<GameRule<?>> GAME_RULE = create(RegistryKeys.GAME_RULE, GameRules::registerAndGetDefault);
     public static final Registry<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATE_TYPE = create(
         RegistryKeys.ENTITY_SUB_PREDICATE_TYPE, EntitySubPredicateTypes::getDefault
     );
@@ -339,6 +344,7 @@ public class Registries {
     public static final Registry<EnvironmentAttributeType<?>> ATTRIBUTE_TYPE = create(
         RegistryKeys.ATTRIBUTE_TYPE, EnvironmentAttributeTypes::registerAndGetDefault
     );
+    public static final Registry<MapCodec<? extends SlotSource>> SLOT_SOURCE_TYPE = create(RegistryKeys.SLOT_SOURCE_TYPE, SlotSources::registerAndGetDefault);
     public static final Registry<Consumer<TestContext>> TEST_FUNCTION = create(RegistryKeys.TEST_FUNCTION, BuiltinTestFunctions::registerAndGetDefault);
     public static final Registry<? extends Registry<?>> REGISTRIES = ROOT;
 

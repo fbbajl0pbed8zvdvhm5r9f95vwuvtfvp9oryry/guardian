@@ -9,9 +9,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A simple implementation of resource reload.
@@ -34,8 +34,7 @@ public class SimpleResourceReload<S> implements ResourceReload {
      */
     private static final int RELOADER_WEIGHT = 1;
     final CompletableFuture<Unit> prepareStageFuture = new CompletableFuture<>();
-    @Nullable
-    private CompletableFuture<List<S>> applyStageFuture;
+    private @Nullable CompletableFuture<List<S>> applyStageFuture;
     final Set<ResourceReloader> waitingReloaders;
     private final int reloaderCount;
     private final AtomicInteger toPrepareCount = new AtomicInteger();

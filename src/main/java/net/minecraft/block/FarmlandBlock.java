@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.NavigationType;
@@ -18,11 +17,12 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class FarmlandBlock extends Block {
     public static final MapCodec<FarmlandBlock> CODEC = createCodec(FarmlandBlock::new);
@@ -105,7 +105,7 @@ public class FarmlandBlock extends Block {
         if (world instanceof ServerWorld serverWorld
             && world.random.nextFloat() < fallDistance - 0.5
             && entity instanceof LivingEntity
-            && (entity instanceof PlayerEntity || serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING))
+            && (entity instanceof PlayerEntity || serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING))
             && entity.getWidth() * entity.getWidth() * entity.getHeight() > 0.512F) {
             setToDirt(entity, state, world, pos);
         }

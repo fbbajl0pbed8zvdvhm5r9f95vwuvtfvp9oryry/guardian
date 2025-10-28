@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.entity.CollisionEvent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
@@ -26,10 +25,11 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class PowderSnowBlock extends Block implements FluidDrainable {
     public static final MapCodec<PowderSnowBlock> CODEC = createCodec(PowderSnowBlock::new);
@@ -82,7 +82,7 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
             entityx -> {
                 if (world instanceof ServerWorld serverWorld
                     && entityx.isOnFire()
-                    && (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) || entityx instanceof PlayerEntity)
+                    && (serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING) || entityx instanceof PlayerEntity)
                     && entityx.canModifyAt(serverWorld, blockPos)) {
                     world.breakBlock(blockPos, false);
                 }

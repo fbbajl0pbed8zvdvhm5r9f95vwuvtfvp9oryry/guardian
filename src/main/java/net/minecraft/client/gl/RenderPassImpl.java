@@ -11,11 +11,11 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.texture.GlTextureView;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RenderPassImpl implements RenderPass {
@@ -24,11 +24,9 @@ public class RenderPassImpl implements RenderPass {
     private final GlCommandEncoder resourceManager;
     private final boolean hasDepth;
     private boolean closed;
-    @Nullable
-    protected CompiledShaderPipeline pipeline;
-    protected final GpuBuffer[] vertexBuffers = new GpuBuffer[1];
-    @Nullable
-    protected GpuBuffer indexBuffer;
+    protected @Nullable CompiledShaderPipeline pipeline;
+    protected final @Nullable GpuBuffer[] vertexBuffers = new GpuBuffer[1];
+    protected @Nullable GpuBuffer indexBuffer;
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
     private final ScissorState scissorState = new ScissorState();
     protected final HashMap<String, GpuBufferSlice> simpleUniforms = new HashMap<>();
@@ -80,7 +78,7 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Override
-    public void bindTexture(String name, @Nullable GpuTextureView gpuTextureView, GpuSampler sampler) {
+    public void bindTexture(String name, @Nullable GpuTextureView gpuTextureView, @Nullable GpuSampler sampler) {
         if (sampler == null) {
             this.samplerUniforms.remove(name);
         } else {
@@ -165,7 +163,7 @@ public class RenderPassImpl implements RenderPass {
     public <T> void drawMultipleIndexed(
         Collection<RenderPass.RenderObject<T>> objects,
         @Nullable GpuBuffer buffer,
-        @Nullable VertexFormat.IndexType indexType,
+        VertexFormat.@Nullable IndexType indexType,
         Collection<String> validationSkippedUniforms,
         T object
     ) {

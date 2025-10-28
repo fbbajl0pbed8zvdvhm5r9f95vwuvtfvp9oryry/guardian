@@ -19,8 +19,8 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
-import javax.annotation.Nullable;
 import net.minecraft.util.JsonHelper;
+import org.jspecify.annotations.Nullable;
 
 public class V1TextFilterer extends AbstractTextFilterer {
     private final ConfidentialClientApplication application;
@@ -45,8 +45,7 @@ public class V1TextFilterer extends AbstractTextFilterer {
         this.readTimeout = readTimeout;
     }
 
-    @Nullable
-    public static AbstractTextFilterer load(String response) {
+    public static @Nullable AbstractTextFilterer load(String response) {
         JsonObject jsonObject = JsonHelper.deserialize(response);
         URI uRI = URI.create(JsonHelper.getString(jsonObject, "apiServer"));
         String string = JsonHelper.getString(jsonObject, "apiPath");

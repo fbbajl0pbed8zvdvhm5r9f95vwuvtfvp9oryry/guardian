@@ -1,6 +1,5 @@
 package net.minecraft.entity.projectile;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -15,6 +14,7 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     public static final double DEFAULT_ACCELERATION_POWER = 0.1;
@@ -136,8 +136,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
         return true;
     }
 
-    @Nullable
-    protected ParticleEffect getParticleType() {
+    protected @Nullable ParticleEffect getParticleType() {
         return ParticleTypes.SMOKE;
     }
 

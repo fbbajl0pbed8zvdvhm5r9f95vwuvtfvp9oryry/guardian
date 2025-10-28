@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -10,6 +9,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractPlantPartBlock extends Block {
     protected final Direction growthDirection;
@@ -26,9 +26,8 @@ public abstract class AbstractPlantPartBlock extends Block {
     @Override
     protected abstract MapCodec<? extends AbstractPlantPartBlock> getCodec();
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos().offset(this.growthDirection));
         return !blockState.isOf(this.getStem()) && !blockState.isOf(this.getPlant())
             ? this.getRandomGrowthState(ctx.getWorld().random)

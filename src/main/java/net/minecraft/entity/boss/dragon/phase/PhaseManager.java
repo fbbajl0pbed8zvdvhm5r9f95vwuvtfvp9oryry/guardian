@@ -1,16 +1,16 @@
 package net.minecraft.entity.boss.dragon.phase;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
+import java.util.Objects;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PhaseManager {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final EnderDragonEntity dragon;
-    private final Phase[] phases = new Phase[PhaseType.count()];
-    @Nullable
-    private Phase current;
+    private final @Nullable Phase[] phases = new Phase[PhaseType.count()];
+    private @Nullable Phase current;
 
     public PhaseManager(EnderDragonEntity dragon) {
         this.dragon = dragon;
@@ -34,16 +34,18 @@ public class PhaseManager {
     }
 
     public Phase getCurrent() {
-        return this.current;
+        return Objects.requireNonNull(this.current);
     }
 
     public <T extends Phase> T create(PhaseType<T> type) {
         int i = type.getTypeId();
-        if (this.phases[i] == null) {
-            this.phases[i] = type.create(this.dragon);
+        Phase phase = this.phases[i];
+        if (phase == null) {
+            phase = type.create(this.dragon);
+            this.phases[i] = phase;
         }
 
-        return (T)this.phases[i];
+        return (T)phase;
     }
 }
 

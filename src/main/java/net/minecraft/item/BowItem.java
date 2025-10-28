@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -14,6 +13,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class BowItem extends RangedWeaponItem {
     public static final int TICKS_PER_SECOND = 20;

@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.netty.channel.ChannelFutureListener;
 import java.util.function.Supplier;
 import net.minecraft.network.packet.Packet;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -27,7 +28,7 @@ public class PacketCallbacks {
     /**
      * {@return a callback that sends {@code failurePacket} when failed}
      */
-    public static ChannelFutureListener of(Supplier<Packet<?>> failurePacket) {
+    public static ChannelFutureListener of(Supplier<@Nullable Packet<?>> failurePacket) {
         return channelFuture -> {
             if (!channelFuture.isSuccess()) {
                 Packet<?> packet = failurePacket.get();

@@ -2,9 +2,9 @@ package net.minecraft.client.font;
 
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlankFont implements Font {
@@ -20,9 +20,8 @@ public class BlankFont implements Font {
         }
     };
 
-    @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public @Nullable Glyph getGlyph(int codePoint) {
         return MISSING;
     }
 

@@ -15,7 +15,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -56,6 +55,7 @@ import net.minecraft.world.gen.feature.EndConfiguredFeatures;
 import net.minecraft.world.gen.feature.EndPortalFeature;
 import net.minecraft.world.gen.feature.EndSpikeFeature;
 import net.minecraft.world.gen.feature.FeatureConfig;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EnderDragonFight {
@@ -85,16 +85,12 @@ public class EnderDragonFight {
     private boolean dragonKilled;
     private boolean previouslyKilled;
     private boolean skipChunksLoadedCheck = false;
-    @Nullable
-    private UUID dragonUuid;
+    private @Nullable UUID dragonUuid;
     private boolean doLegacyCheck = true;
-    @Nullable
-    private BlockPos exitPortalLocation;
-    @Nullable
-    private EnderDragonSpawnState dragonSpawnState;
+    private @Nullable BlockPos exitPortalLocation;
+    private @Nullable EnderDragonSpawnState dragonSpawnState;
     private int spawnStateTimer;
-    @Nullable
-    private List<EndCrystalEntity> crystals;
+    private @Nullable List<EndCrystalEntity> crystals;
 
     public EnderDragonFight(ServerWorld world, long gatewaysSeed, EnderDragonFight.Data data) {
         this(world, gatewaysSeed, data, BlockPos.ORIGIN);
@@ -267,8 +263,7 @@ public class EnderDragonFight {
         return false;
     }
 
-    @Nullable
-    private BlockPattern.Result findEndPortal() {
+    private BlockPattern.@Nullable Result findEndPortal() {
         ChunkPos chunkPos = new ChunkPos(this.origin);
 
         for (int i = -8 + chunkPos.x; i <= 8 + chunkPos.x; i++) {
@@ -422,8 +417,7 @@ public class EnderDragonFight {
         }
     }
 
-    @Nullable
-    private EnderDragonEntity createDragon() {
+    private @Nullable EnderDragonEntity createDragon() {
         this.world.getWorldChunk(new BlockPos(this.origin.getX(), 128 + this.origin.getY(), this.origin.getZ()));
         EnderDragonEntity enderDragonEntity = EntityType.ENDER_DRAGON.create(this.world, SpawnReason.EVENT);
         if (enderDragonEntity != null) {
@@ -537,8 +531,7 @@ public class EnderDragonFight {
         }
     }
 
-    @Nullable
-    public UUID getDragonUuid() {
+    public @Nullable UUID getDragonUuid() {
         return this.dragonUuid;
     }
 

@@ -3,7 +3,6 @@ package net.minecraft.client.util;
 import java.util.Comparator;
 import java.util.Objects;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
@@ -12,6 +11,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpriteIdentifier {
@@ -19,8 +19,7 @@ public class SpriteIdentifier {
         .thenComparing(SpriteIdentifier::getTextureId);
     private final Identifier atlas;
     private final Identifier texture;
-    @Nullable
-    private RenderLayer layer;
+    private @Nullable RenderLayer layer;
 
     public SpriteIdentifier(Identifier atlas, Identifier texture) {
         this.atlas = atlas;

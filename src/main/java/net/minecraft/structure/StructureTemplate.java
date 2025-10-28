@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -62,6 +61,7 @@ import net.minecraft.world.EmptyBlockView;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StructureTemplate {
@@ -874,8 +874,7 @@ public class StructureTemplate {
             return i;
         }
 
-        @Nullable
-        public BlockState getState(int id) {
+        public @Nullable BlockState getState(int id) {
             BlockState blockState = this.ids.get(id);
             return blockState == null ? AIR : blockState;
         }
@@ -893,8 +892,7 @@ public class StructureTemplate {
     public static final class PalettedBlockInfoList {
         private final List<StructureTemplate.StructureBlockInfo> infos;
         private final Map<Block, List<StructureTemplate.StructureBlockInfo>> blockToInfos = Maps.newHashMap();
-        @Nullable
-        private List<StructureTemplate.JigsawBlockInfo> jigsawBlockInfos;
+        private @Nullable List<StructureTemplate.JigsawBlockInfo> jigsawBlockInfos;
 
         PalettedBlockInfoList(List<StructureTemplate.StructureBlockInfo> infos) {
             this.infos = infos;

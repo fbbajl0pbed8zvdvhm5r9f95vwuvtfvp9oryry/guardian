@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -54,6 +53,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScreen.CreativeScreenHandler> {
@@ -107,10 +107,8 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     private float scrollPosition;
     private boolean scrolling;
     private TextFieldWidget searchBox;
-    @Nullable
-    private List<Slot> slots;
-    @Nullable
-    private Slot deleteItemSlot;
+    private @Nullable List<Slot> slots;
+    private @Nullable Slot deleteItemSlot;
     private CreativeInventoryListener listener;
     private boolean ignoreTypedCharacter;
     private boolean lastClickOutsideBounds;
@@ -997,9 +995,8 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             return this.slot.getMaxItemCount(stack);
         }
 
-        @Nullable
         @Override
-        public Identifier getBackgroundSprite() {
+        public @Nullable Identifier getBackgroundSprite() {
             return this.slot.getBackgroundSprite();
         }
 

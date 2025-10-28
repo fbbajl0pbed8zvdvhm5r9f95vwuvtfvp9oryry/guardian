@@ -3,19 +3,18 @@ package net.minecraft.entity.ai.pathing;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public final class Path {
     public static final PacketCodec<PacketByteBuf, Path> PACKET_CODEC = PacketCodec.ofStatic((buf, path) -> path.toBuf(buf), Path::fromBuf);
     private final List<PathNode> nodes;
-    @Nullable
-    private Path.DebugNodeInfo debugNodeInfos;
+    private Path.@Nullable DebugNodeInfo debugNodeInfos;
     private int currentNodeIndex;
     private final BlockPos target;
     private final float manhattanDistanceFromTarget;
@@ -40,8 +39,7 @@ public final class Path {
         return this.currentNodeIndex >= this.nodes.size();
     }
 
-    @Nullable
-    public PathNode getEnd() {
+    public @Nullable PathNode getEnd() {
         return !this.nodes.isEmpty() ? this.nodes.get(this.nodes.size() - 1) : null;
     }
 
@@ -95,8 +93,7 @@ public final class Path {
         return this.nodes.get(this.currentNodeIndex);
     }
 
-    @Nullable
-    public PathNode getLastNode() {
+    public @Nullable PathNode getLastNode() {
         return this.currentNodeIndex > 0 ? this.nodes.get(this.currentNodeIndex - 1) : null;
     }
 
@@ -129,8 +126,7 @@ public final class Path {
         this.debugNodeInfos = new Path.DebugNodeInfo(debugNodes, debugSecondNodes, debugTargetNodes);
     }
 
-    @Nullable
-    public Path.DebugNodeInfo getDebugNodeInfos() {
+    public Path.@Nullable DebugNodeInfo getDebugNodeInfos() {
         return this.debugNodeInfos;
     }
 

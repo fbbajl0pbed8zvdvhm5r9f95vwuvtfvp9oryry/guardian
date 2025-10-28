@@ -3,7 +3,6 @@ package net.minecraft.client.render.item.model.special;
 import com.mojang.serialization.MapCodec;
 import java.util.Objects;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
@@ -22,6 +21,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Unit;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
@@ -33,8 +33,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         this.model = model;
     }
 
-    @Nullable
-    public ComponentMap getData(ItemStack itemStack) {
+    public @Nullable ComponentMap getData(ItemStack itemStack) {
         return itemStack.getImmutableComponents();
     }
 

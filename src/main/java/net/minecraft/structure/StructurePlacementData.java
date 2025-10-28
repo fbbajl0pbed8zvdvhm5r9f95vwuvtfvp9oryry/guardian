@@ -2,7 +2,6 @@ package net.minecraft.structure;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.structure.processor.StructureProcessor;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
@@ -11,17 +10,16 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public class StructurePlacementData {
     private BlockMirror mirror = BlockMirror.NONE;
     private BlockRotation rotation = BlockRotation.NONE;
     private BlockPos position = BlockPos.ORIGIN;
     private boolean ignoreEntities;
-    @Nullable
-    private BlockBox boundingBox;
+    private @Nullable BlockBox boundingBox;
     private StructureLiquidSettings liquidSettings = StructureLiquidSettings.APPLY_WATERLOGGING;
-    @Nullable
-    private Random random;
+    private @Nullable Random random;
     private int field_15575;
     private final List<StructureProcessor> processors = Lists.newArrayList();
     private boolean updateNeighbors;
@@ -122,8 +120,7 @@ public class StructurePlacementData {
         return this.ignoreEntities;
     }
 
-    @Nullable
-    public BlockBox getBoundingBox() {
+    public @Nullable BlockBox getBoundingBox() {
         return this.boundingBox;
     }
 

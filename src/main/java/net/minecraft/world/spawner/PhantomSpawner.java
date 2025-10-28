@@ -13,9 +13,9 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.SpawnHelper;
+import net.minecraft.world.rule.GameRules;
 
 public class PhantomSpawner implements SpecialSpawner {
     private int cooldown;
@@ -23,7 +23,7 @@ public class PhantomSpawner implements SpecialSpawner {
     @Override
     public void spawn(ServerWorld world, boolean spawnMonsters) {
         if (spawnMonsters) {
-            if (world.getGameRules().getBoolean(GameRules.DO_INSOMNIA)) {
+            if (world.getGameRules().getValue(GameRules.SPAWN_PHANTOMS)) {
                 Random random = world.random;
                 this.cooldown--;
                 if (this.cooldown <= 0) {

@@ -2,7 +2,6 @@ package net.minecraft.entity;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentEffectContext;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -26,6 +25,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ExperienceOrbEntity extends Entity {
     protected static final TrackedData<Integer> VALUE = DataTracker.registerData(ExperienceOrbEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -41,8 +41,7 @@ public class ExperienceOrbEntity extends Entity {
     private int orbAge = 0;
     private int health = 5;
     private int pickingCount = 1;
-    @Nullable
-    private PlayerEntity target;
+    private @Nullable PlayerEntity target;
     private final PositionInterpolator interpolator = new PositionInterpolator(this);
 
     public ExperienceOrbEntity(World world, double x, double y, double z, int amount) {

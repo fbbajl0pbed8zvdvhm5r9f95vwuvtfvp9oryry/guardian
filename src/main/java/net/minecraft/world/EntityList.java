@@ -5,8 +5,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A storage of entities that supports modification during iteration.
@@ -18,8 +18,7 @@ import net.minecraft.entity.Entity;
 public class EntityList {
     private Int2ObjectMap<Entity> entities = new Int2ObjectLinkedOpenHashMap<>();
     private Int2ObjectMap<Entity> temp = new Int2ObjectLinkedOpenHashMap<>();
-    @Nullable
-    private Int2ObjectMap<Entity> iterating;
+    private @Nullable Int2ObjectMap<Entity> iterating;
 
     /**
      * Ensures that the modified {@code entities} map is not currently iterated.

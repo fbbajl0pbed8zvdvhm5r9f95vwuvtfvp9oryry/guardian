@@ -1,9 +1,9 @@
 package net.minecraft.util;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public interface HeldItemContext {
     World getEntityWorld();
@@ -12,8 +12,7 @@ public interface HeldItemContext {
 
     float getBodyYaw();
 
-    @Nullable
-    default LivingEntity getEntity() {
+    default @Nullable LivingEntity getEntity() {
         return null;
     }
 
@@ -37,9 +36,8 @@ public interface HeldItemContext {
             return this.owner.getBodyYaw();
         }
 
-        @Nullable
         @Override
-        public LivingEntity getEntity() {
+        public @Nullable LivingEntity getEntity() {
             return this.owner.getEntity();
         }
     }

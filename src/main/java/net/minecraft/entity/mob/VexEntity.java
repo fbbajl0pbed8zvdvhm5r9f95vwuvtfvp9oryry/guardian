@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -39,16 +38,15 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class VexEntity extends HostileEntity implements Ownable {
     public static final float field_30502 = 45.836624F;
     public static final int field_28645 = MathHelper.ceil((float) (Math.PI * 5.0 / 4.0));
     protected static final TrackedData<Byte> VEX_FLAGS = DataTracker.registerData(VexEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final int CHARGING_FLAG = 1;
-    @Nullable
-    private LazyEntityReference<MobEntity> owner;
-    @Nullable
-    private BlockPos bounds;
+    private @Nullable LazyEntityReference<MobEntity> owner;
+    private @Nullable BlockPos bounds;
     private boolean alive;
     private int lifeTicks;
 
@@ -130,13 +128,11 @@ public class VexEntity extends HostileEntity implements Ownable {
         LazyEntityReference.writeData(this.owner, view, "owner");
     }
 
-    @Nullable
-    public MobEntity getOwner() {
+    public @Nullable MobEntity getOwner() {
         return LazyEntityReference.resolve(this.owner, this.getEntityWorld(), MobEntity.class);
     }
 
-    @Nullable
-    public BlockPos getBounds() {
+    public @Nullable BlockPos getBounds() {
         return this.bounds;
     }
 
@@ -197,9 +193,8 @@ public class VexEntity extends HostileEntity implements Ownable {
         return 1.0F;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Random random = world.getRandom();
         this.initEquipment(random, difficulty);
         this.updateEnchantments(world, random, difficulty);

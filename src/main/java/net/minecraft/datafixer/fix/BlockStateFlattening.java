@@ -7,10 +7,11 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
 import net.minecraft.nbt.NbtOps;
+import org.jspecify.annotations.Nullable;
 
 public class BlockStateFlattening {
-    private static final Dynamic<?>[] OLD_STATE_TO_DYNAMIC = new Dynamic[4096];
-    private static final Dynamic<?>[] OLD_BLOCK_TO_DYNAMIC = new Dynamic[256];
+    private static final @Nullable Dynamic<?>[] OLD_STATE_TO_DYNAMIC = new Dynamic[4096];
+    private static final @Nullable Dynamic<?>[] OLD_BLOCK_TO_DYNAMIC = new Dynamic[256];
     private static final Object2IntMap<Dynamic<?>> OLD_STATE_TO_ID = DataFixUtils.make(
         new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
     );

@@ -3,7 +3,6 @@ package net.minecraft.client.network;
 import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.PlayerSkinCache;
@@ -15,6 +14,7 @@ import net.minecraft.entity.passive.ParrotEntity;
 import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -22,8 +22,7 @@ public class ClientMannequinEntity extends MannequinEntity implements ClientPlay
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final SkinTextures DEFAULT_TEXTURES = DefaultSkinHelper.getSkinTextures(MannequinEntity.DEFAULT_INFO.getGameProfile());
     private final ClientPlayerLikeState state = new ClientPlayerLikeState();
-    @Nullable
-    private CompletableFuture<Optional<SkinTextures>> skinLookup;
+    private @Nullable CompletableFuture<Optional<SkinTextures>> skinLookup;
     private SkinTextures skin = DEFAULT_TEXTURES;
     private final PlayerSkinCache skinCache;
 
@@ -82,15 +81,13 @@ public class ClientMannequinEntity extends MannequinEntity implements ClientPlay
         this.skin = skin;
     }
 
-    @Nullable
     @Override
-    public Text getMannequinName() {
+    public @Nullable Text getMannequinName() {
         return this.getDescription();
     }
 
-    @Nullable
     @Override
-    public ParrotEntity.Variant getShoulderParrotVariant(boolean leftShoulder) {
+    public ParrotEntity.@Nullable Variant getShoulderParrotVariant(boolean leftShoulder) {
         return null;
     }
 

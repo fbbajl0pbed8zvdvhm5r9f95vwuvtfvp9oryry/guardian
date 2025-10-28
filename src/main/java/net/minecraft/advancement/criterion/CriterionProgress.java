@@ -1,12 +1,11 @@
 package net.minecraft.advancement.criterion;
 
 import java.time.Instant;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
+import org.jspecify.annotations.Nullable;
 
 public class CriterionProgress {
-    @Nullable
-    private Instant obtainedTime;
+    private @Nullable Instant obtainedTime;
 
     public CriterionProgress() {
     }
@@ -27,8 +26,7 @@ public class CriterionProgress {
         this.obtainedTime = null;
     }
 
-    @Nullable
-    public Instant getObtainedTime() {
+    public @Nullable Instant getObtainedTime() {
         return this.obtainedTime;
     }
 

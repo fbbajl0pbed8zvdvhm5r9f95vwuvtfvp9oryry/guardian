@@ -3,10 +3,10 @@ package net.minecraft.client.font;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public enum BuiltinEmptyGlyph implements GlyphMetrics {
@@ -44,8 +44,7 @@ public enum BuiltinEmptyGlyph implements GlyphMetrics {
         return this.image.getWidth() + 1;
     }
 
-    @Nullable
-    public BakedGlyphImpl bake(GlyphBaker glyphBaker) {
+    public @Nullable BakedGlyphImpl bake(GlyphBaker glyphBaker) {
         return glyphBaker.bake(
             this,
             new UploadableGlyph() {

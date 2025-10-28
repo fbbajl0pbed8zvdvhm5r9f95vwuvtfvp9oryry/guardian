@@ -2,7 +2,6 @@ package net.minecraft.nbt.scanner;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtByte;
 import net.minecraft.nbt.NbtByteArray;
 import net.minecraft.nbt.NbtCompound;
@@ -18,6 +17,7 @@ import net.minecraft.nbt.NbtLongArray;
 import net.minecraft.nbt.NbtShort;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.nbt.NbtType;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An NBT collector scans an NBT structure and builds an object
@@ -30,8 +30,7 @@ public class NbtCollector implements NbtScanner {
         this.queue.addLast(new NbtCollector.RootNode());
     }
 
-    @Nullable
-    public NbtElement getRoot() {
+    public @Nullable NbtElement getRoot() {
         return this.queue.getFirst().getValue();
     }
 
@@ -197,22 +196,19 @@ public class NbtCollector implements NbtScanner {
 
         void append(NbtElement value);
 
-        @Nullable
-        NbtElement getValue();
+        @Nullable NbtElement getValue();
     }
 
     static class RootNode implements NbtCollector.Node {
-        @Nullable
-        private NbtElement value;
+        private @Nullable NbtElement value;
 
         @Override
         public void append(NbtElement value) {
             this.value = value;
         }
 
-        @Nullable
         @Override
-        public NbtElement getValue() {
+        public @Nullable NbtElement getValue() {
             return this.value;
         }
     }

@@ -114,6 +114,7 @@ public record EquipmentModel(Map<EquipmentModel.LayerType, List<EquipmentModel.L
         PIG_SADDLE("pig_saddle"),
         STRIDER_SADDLE("strider_saddle"),
         CAMEL_SADDLE("camel_saddle"),
+        CAMEL_HUSK_SADDLE("camel_husk_saddle"),
         HORSE_SADDLE("horse_saddle"),
         DONKEY_SADDLE("donkey_saddle"),
         MULE_SADDLE("mule_saddle"),

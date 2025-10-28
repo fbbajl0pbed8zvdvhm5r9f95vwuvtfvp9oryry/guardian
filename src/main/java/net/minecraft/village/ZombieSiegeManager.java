@@ -1,7 +1,6 @@
 package net.minecraft.village;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.HostileEntity;
@@ -14,6 +13,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.spawner.SpecialSpawner;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ZombieSiegeManager implements SpecialSpawner {
@@ -103,8 +103,7 @@ public class ZombieSiegeManager implements SpecialSpawner {
         }
     }
 
-    @Nullable
-    private Vec3d getSpawnVector(ServerWorld world, BlockPos pos) {
+    private @Nullable Vec3d getSpawnVector(ServerWorld world, BlockPos pos) {
         for (int i = 0; i < 10; i++) {
             int j = pos.getX() + world.random.nextInt(16) - 8;
             int k = pos.getZ() + world.random.nextInt(16) - 8;

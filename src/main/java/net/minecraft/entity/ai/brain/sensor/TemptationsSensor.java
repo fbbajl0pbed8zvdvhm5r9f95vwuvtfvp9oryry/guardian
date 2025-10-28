@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.entity.ai.TargetPredicate;
@@ -11,6 +12,7 @@ import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.entity.EntityPredicates;
@@ -18,9 +20,17 @@ import net.minecraft.server.world.ServerWorld;
 
 public class TemptationsSensor extends Sensor<PathAwareEntity> {
     private static final TargetPredicate TEMPTER_PREDICATE = TargetPredicate.createNonAttackable().ignoreVisibility();
-    private final Predicate<ItemStack> predicate;
+    private final BiPredicate<PathAwareEntity, ItemStack> predicate;
 
     public TemptationsSensor(Predicate<ItemStack> predicate) {
+        this((entity, stack) -> predicate.test(stack));
+    }
+
+    public static TemptationsSensor breedingItem() {
+        return new TemptationsSensor((entity, stack) -> entity instanceof AnimalEntity animalEntity ? animalEntity.isBreedingItem(stack) : false);
+    }
+
+    private TemptationsSensor(BiPredicate<PathAwareEntity, ItemStack> predicate) {
         this.predicate = predicate;
     }
 
@@ -31,7 +41,7 @@ public class TemptationsSensor extends Sensor<PathAwareEntity> {
             .stream()
             .filter(EntityPredicates.EXCEPT_SPECTATOR)
             .filter(player -> targetPredicate.test(serverWorld, pathAwareEntity, player))
-            .filter(this::test)
+            .filter(player -> this.test(pathAwareEntity, player))
             .filter(playerx -> !pathAwareEntity.hasPassenger(playerx))
             .sorted(Comparator.comparingDouble(pathAwareEntity::squaredDistanceTo))
             .collect(Collectors.toList());
@@ -43,12 +53,12 @@ public class TemptationsSensor extends Sensor<PathAwareEntity> {
         }
     }
 
-    private boolean test(PlayerEntity player) {
-        return this.test(player.getMainHandStack()) || this.test(player.getOffHandStack());
+    private boolean test(PathAwareEntity entity, PlayerEntity player) {
+        return this.test(entity, player.getMainHandStack()) || this.test(entity, player.getOffHandStack());
     }
 
-    private boolean test(ItemStack stack) {
-        return this.predicate.test(stack);
+    private boolean test(PathAwareEntity entity, ItemStack stack) {
+        return this.predicate.test(entity, stack);
     }
 
     @Override

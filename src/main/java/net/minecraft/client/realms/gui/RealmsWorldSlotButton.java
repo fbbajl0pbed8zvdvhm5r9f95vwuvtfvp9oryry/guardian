@@ -1,6 +1,5 @@
 package net.minecraft.client.realms.gui;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -18,6 +17,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldSlotButton extends ButtonWidget {
@@ -146,8 +146,7 @@ public class RealmsWorldSlotButton extends ButtonWidget {
         final String version;
         final RealmsServer.Compatibility compatibility;
         final long imageId;
-        @Nullable
-        final String image;
+        final @Nullable String image;
         public final boolean empty;
         public final boolean minigame;
         public final RealmsWorldSlotButton.Action action;

@@ -2,7 +2,6 @@ package net.minecraft.client.world;
 
 import com.mojang.logging.LogUtils;
 import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -15,6 +14,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkLoadMap;
 import net.minecraft.world.chunk.ChunkLoadProgress;
 import net.minecraft.world.chunk.DeltaChunkLoadProgress;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -23,12 +23,9 @@ public class ClientChunkLoadProgress implements ChunkLoadProgress {
     private static final long THIRTY_SECONDS = TimeUnit.SECONDS.toMillis(30L);
     public static final long WAIT_UNTIL_READY_MILLIS = 500L;
     private final DeltaChunkLoadProgress delegate = new DeltaChunkLoadProgress(true);
-    @Nullable
-    private ChunkLoadMap chunkLoadMap;
-    @Nullable
-    private volatile ChunkLoadProgress.Stage stage;
-    @Nullable
-    private ClientChunkLoadProgress.State state;
+    private @Nullable ChunkLoadMap chunkLoadMap;
+    private volatile ChunkLoadProgress.@Nullable Stage stage;
+    private ClientChunkLoadProgress.@Nullable State state;
     private final long field_61937;
 
     public ClientChunkLoadProgress() {
@@ -86,8 +83,7 @@ public class ClientChunkLoadProgress implements ChunkLoadProgress {
         }
     }
 
-    @Nullable
-    public ChunkLoadMap getChunkLoadMap() {
+    public @Nullable ChunkLoadMap getChunkLoadMap() {
         return this.chunkLoadMap;
     }
 

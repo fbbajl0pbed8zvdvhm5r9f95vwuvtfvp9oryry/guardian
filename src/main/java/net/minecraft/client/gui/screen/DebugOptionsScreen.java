@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -38,6 +37,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugOptionsScreen extends Screen {
@@ -49,8 +49,7 @@ public class DebugOptionsScreen extends Screen {
     static final Text NOT_ALLOWED_TEXT = Text.translatable("debug.options.notAllowed.tooltip");
     private static final Text SEARCH_TEXT = Text.translatable("debug.options.search").fillStyle(TextFieldWidget.SEARCH_STYLE);
     final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, 61, 33);
-    @Nullable
-    private DebugOptionsScreen.OptionsListWidget optionsListWidget;
+    private DebugOptionsScreen.@Nullable OptionsListWidget optionsListWidget;
     private TextFieldWidget searchStringWidget;
     final List<ButtonWidget> profileButtons = new ArrayList<>();
 
@@ -121,9 +120,8 @@ public class DebugOptionsScreen extends Screen {
         }
     }
 
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        super.render(context, mouseX, mouseY, deltaTicks);
+    public DebugOptionsScreen.@Nullable OptionsListWidget getOptionsListWidget() {
+        return this.optionsListWidget;
     }
 
     @Environment(EnvType.CLIENT)
@@ -281,7 +279,7 @@ public class DebugOptionsScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class OptionsListWidget extends ElementListWidget<DebugOptionsScreen.AbstractEntry> {
+    public class OptionsListWidget extends ElementListWidget<DebugOptionsScreen.AbstractEntry> {
         private static final Comparator<Map.Entry<Identifier, DebugHudEntry>> ENTRY_COMPARATOR = (a, b) -> {
             int i = FloatComparators.NATURAL_COMPARATOR.compare(a.getValue().getCategory().sortKey(), b.getValue().getCategory().sortKey());
             return i != 0 ? i : a.getKey().compareTo(b.getKey());

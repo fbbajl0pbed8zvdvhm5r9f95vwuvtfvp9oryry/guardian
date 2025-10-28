@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.navigation;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ParentElement;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a path of currently navigating elements from the root element
@@ -16,8 +16,7 @@ public interface GuiNavigationPath {
         return new GuiNavigationPath.Leaf(leaf);
     }
 
-    @Nullable
-    static GuiNavigationPath of(ParentElement element, @Nullable GuiNavigationPath childPath) {
+    static @Nullable GuiNavigationPath of(ParentElement element, @Nullable GuiNavigationPath childPath) {
         return childPath == null ? null : new GuiNavigationPath.IntermediaryNode(element, childPath);
     }
 

@@ -3,7 +3,6 @@ package net.minecraft.entity.mob;
 import com.google.common.annotations.VisibleForTesting;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -62,6 +61,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class ZombieEntity extends HostileEntity {
     private static final Identifier BABY_SPEED_MODIFIER_ID = Identifier.ofVanilla("baby");
@@ -445,9 +445,8 @@ public class ZombieEntity extends HostileEntity {
         return stack.isOf(Items.GLOW_INK_SAC) ? false : super.canGather(world, stack);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Random random = world.getRandom();
         entityData = super.initialize(world, difficulty, spawnReason, entityData);
         float f = difficulty.getClampedLocalDifficulty();

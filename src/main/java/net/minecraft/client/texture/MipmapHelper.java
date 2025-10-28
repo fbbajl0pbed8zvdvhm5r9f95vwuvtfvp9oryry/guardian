@@ -3,10 +3,12 @@ package net.minecraft.client.texture;
 import com.mojang.blaze3d.platform.TextureUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class MipmapHelper {
+    private static final String field_64234 = "item/";
     private static final float DEFAULT_ALPHA_THRESHOLD = 0.2F;
     private static final float STRICT_CUTOUT_ALPHA_THRESHOLD = 0.6F;
     private static final int MIN_ALPHA = 96;
@@ -14,57 +16,61 @@ public class MipmapHelper {
     private MipmapHelper() {
     }
 
-    public static NativeImage[] getMipmapLevelsImages(NativeImage[] originals, int mipmap, MipmapStrategy strategy) {
-        if (mipmap + 1 <= originals.length) {
-            return originals;
+    public static NativeImage[] getMipmapLevelsImages(Identifier identifier, NativeImage[] nativeImages, int i, MipmapStrategy mipmapStrategy) {
+        if (i + 1 <= nativeImages.length) {
+            return nativeImages;
         }
 
-        NativeImage[] nativeImages = new NativeImage[mipmap + 1];
-        if (strategy == MipmapStrategy.AUTO) {
-            strategy = hasAlpha(originals[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
-        }
-
-        if (originals.length == 1 && (strategy == MipmapStrategy.CUTOUT || strategy == MipmapStrategy.STRICT_CUTOUT)) {
-            TextureUtil.solidify(originals[0]);
-        }
-
-        nativeImages[0] = originals[0];
-
-        for (int i = 1; i <= mipmap; i++) {
-            if (i < originals.length) {
-                nativeImages[i] = originals[i];
+        NativeImage[] nativeImages2 = new NativeImage[i + 1];
+        if (mipmapStrategy == MipmapStrategy.AUTO) {
+            if (identifier.getPath().startsWith("item/")) {
+                mipmapStrategy = MipmapStrategy.STRICT_CUTOUT;
             } else {
-                NativeImage nativeImage = nativeImages[i - 1];
-                NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
-                int j = nativeImage2.getWidth();
-                int k = nativeImage2.getHeight();
-
-                for (int l = 0; l < j; l++) {
-                    for (int m = 0; m < k; m++) {
-                        int t;
-                        if (strategy != MipmapStrategy.MEAN && strategy != MipmapStrategy.DARK_CUTOUT) {
-                            t = blend(l, m, nativeImages[0], i, strategy);
-                        } else {
-                            int n = nativeImage.getColorArgb(l * 2 + 0, m * 2 + 0);
-                            int o = nativeImage.getColorArgb(l * 2 + 1, m * 2 + 0);
-                            int p = nativeImage.getColorArgb(l * 2 + 0, m * 2 + 1);
-                            int q = nativeImage.getColorArgb(l * 2 + 1, m * 2 + 1);
-                            if (strategy == MipmapStrategy.DARK_CUTOUT) {
-                                t = blendDarkenedCutout(n, o, p, q);
-                            } else {
-                                t = ColorHelper.interpolate(n, o, p, q);
-                            }
-                        }
-
-                        nativeImage2.setColorArgb(l, m, t);
-                    }
-                }
-
-                nativeImages[i] = nativeImage2;
+                mipmapStrategy = hasAlpha(nativeImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
             }
         }
 
-        return nativeImages;
+        if (nativeImages.length == 1 && (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT)) {
+            TextureUtil.solidify(nativeImages[0]);
+        }
+
+        nativeImages2[0] = nativeImages[0];
+
+        for (int j = 1; j <= i; j++) {
+            if (j < nativeImages.length) {
+                nativeImages2[j] = nativeImages[j];
+            } else {
+                NativeImage nativeImage = nativeImages2[j - 1];
+                NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
+                int k = nativeImage2.getWidth();
+                int l = nativeImage2.getHeight();
+
+                for (int m = 0; m < k; m++) {
+                    for (int n = 0; n < l; n++) {
+                        int u;
+                        if (mipmapStrategy != MipmapStrategy.MEAN && mipmapStrategy != MipmapStrategy.DARK_CUTOUT) {
+                            u = blend(m, n, nativeImages2[0], j, mipmapStrategy);
+                        } else {
+                            int o = nativeImage.getColorArgb(m * 2 + 0, n * 2 + 0);
+                            int p = nativeImage.getColorArgb(m * 2 + 1, n * 2 + 0);
+                            int q = nativeImage.getColorArgb(m * 2 + 0, n * 2 + 1);
+                            int r = nativeImage.getColorArgb(m * 2 + 1, n * 2 + 1);
+                            if (mipmapStrategy == MipmapStrategy.DARK_CUTOUT) {
+                                u = blendDarkenedCutout(o, p, q, r);
+                            } else {
+                                u = ColorHelper.interpolate(o, p, q, r);
+                            }
+                        }
+
+                        nativeImage2.setColorArgb(m, n, u);
+                    }
+                }
+
+                nativeImages2[j] = nativeImage2;
+            }
+        }
+
+        return nativeImages2;
     }
 
     private static boolean hasAlpha(NativeImage image) {

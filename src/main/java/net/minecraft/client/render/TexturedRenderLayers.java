@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DecoratedPotPattern;
@@ -24,6 +23,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TexturedRenderLayers {
@@ -198,8 +198,7 @@ public class TexturedRenderLayers {
         return SHIELD_PATTERN_TEXTURES.computeIfAbsent(pattern.value().assetId(), SHIELD_PATTERN_SPRITE_MAPPER::map);
     }
 
-    @Nullable
-    public static SpriteIdentifier getDecoratedPotPatternTextureId(@Nullable RegistryKey<DecoratedPotPattern> potPatternKey) {
+    public static @Nullable SpriteIdentifier getDecoratedPotPatternTextureId(@Nullable RegistryKey<DecoratedPotPattern> potPatternKey) {
         return potPatternKey == null ? null : DECORATED_POT_PATTERN_TEXTURES.get(potPatternKey);
     }
 

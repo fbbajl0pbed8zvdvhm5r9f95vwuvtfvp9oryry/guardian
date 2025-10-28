@@ -1,18 +1,17 @@
 package net.minecraft.server.dedicated.management.handler;
 
-import java.util.Map.Entry;
 import java.util.stream.Stream;
 import net.minecraft.server.dedicated.management.dispatch.GameRuleRpcDispatcher;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRule;
 
 public interface GameRuleManagementHandler {
-    GameRuleRpcDispatcher.TypedRule updateRule(GameRuleRpcDispatcher.UntypedRule untypedRule, ManagementConnectionId remote);
+    <T> GameRuleRpcDispatcher.RuleEntry<T> updateRule(GameRuleRpcDispatcher.RuleEntry<T> entry, ManagementConnectionId remote);
 
-    <T extends GameRules.Rule<T>> T getRule(GameRules.Key<T> key);
+    <T> T getValue(GameRule<T> rule);
 
-    GameRuleRpcDispatcher.TypedRule toTypedRule(String name, GameRules.Rule<?> gameRule);
+    <T> GameRuleRpcDispatcher.RuleEntry<T> toEntry(GameRule<T> rule, T value);
 
-    Stream<Entry<GameRules.Key<?>, GameRules.Type<?>>> getRules();
+    Stream<GameRule<?>> getRules();
 }
 

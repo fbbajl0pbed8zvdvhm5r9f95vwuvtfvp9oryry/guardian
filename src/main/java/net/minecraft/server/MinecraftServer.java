@@ -46,7 +46,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
@@ -65,6 +64,8 @@ import net.minecraft.network.message.MessageDecorator;
 import net.minecraft.network.message.MessageType;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.obfuscate.DontObfuscate;
@@ -103,6 +104,7 @@ import net.minecraft.server.function.CommandFunctionManager;
 import net.minecraft.server.network.DemoServerPlayerInteractionManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.network.ServerPlayerInteractionManager;
+import net.minecraft.server.network.ServerWaypointHandler;
 import net.minecraft.server.network.SpawnLocating;
 import net.minecraft.server.world.ChunkErrorHandler;
 import net.minecraft.server.world.ChunkTicketManager;
@@ -154,7 +156,6 @@ import net.minecraft.util.thread.ReentrantThreadExecutor;
 import net.minecraft.village.ZombieSiegeManager;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.PlayerSaveHandler;
@@ -175,12 +176,16 @@ import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.ServerWorldProperties;
 import net.minecraft.world.level.UnmodifiableLevelProperties;
 import net.minecraft.world.level.storage.LevelStorage;
+import net.minecraft.world.rule.GameRule;
+import net.minecraft.world.rule.GameRuleVisitor;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.spawner.CatSpawner;
 import net.minecraft.world.spawner.PatrolSpawner;
 import net.minecraft.world.spawner.PhantomSpawner;
 import net.minecraft.world.spawner.SpecialSpawner;
 import net.minecraft.world.storage.StorageKey;
 import net.minecraft.world.timer.stopwatch.StopwatchPersistentState;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -230,15 +235,12 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private Consumer<ProfileResult> recorderResultConsumer = profileResult -> this.resetRecorder();
     private Consumer<Path> recorderDumpConsumer = path -> {};
     private boolean needsRecorderSetup;
-    @Nullable
-    private MinecraftServer.DebugStart debugStart;
+    private MinecraftServer.@Nullable DebugStart debugStart;
     private boolean needsDebugSetup;
     private final ServerNetworkIo networkIo;
     private final ChunkLoadProgress chunkLoadProgress;
-    @Nullable
-    private ServerMetadata metadata;
-    @Nullable
-    private ServerMetadata.Favicon favicon;
+    private @Nullable ServerMetadata metadata;
+    private ServerMetadata.@Nullable Favicon favicon;
     private final Random random = Random.create();
     private final DataFixer dataFixer;
     private String serverIp;
@@ -253,15 +255,12 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     protected final Proxy proxy;
     private boolean onlineMode;
     private boolean preventProxyConnections;
-    @Nullable
-    private String motd;
+    private @Nullable String motd;
     private int playerIdleTimeout;
     private final long[] tickTimes = new long[100];
     private long recentTickTimesNanos = 0L;
-    @Nullable
-    private KeyPair keyPair;
-    @Nullable
-    private GameProfile hostProfile;
+    private @Nullable KeyPair keyPair;
+    private @Nullable GameProfile hostProfile;
     private boolean demo;
     private volatile boolean loading;
     private long lastOverloadWarningNanos;
@@ -279,18 +278,15 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private boolean hasJustExecutedTask;
     private final ResourcePackManager dataPackManager;
     private final ServerScoreboard scoreboard = new ServerScoreboard(this);
-    @Nullable
-    private StopwatchPersistentState stopwatchPersistentState;
-    @Nullable
-    private DataCommandStorage dataCommandStorage;
+    private @Nullable StopwatchPersistentState stopwatchPersistentState;
+    private @Nullable DataCommandStorage dataCommandStorage;
     private final BossBarManager bossBarManager = new BossBarManager();
     private final CommandFunctionManager commandFunctionManager;
     private boolean enforceWhitelist;
     private boolean useAllowlist;
     private float averageTickTime;
     private final Executor workerExecutor;
-    @Nullable
-    private String serverId;
+    private @Nullable String serverId;
     private MinecraftServer.ResourceManagerHolder resourceManagerHolder;
     private final StructureTemplateManager structureTemplateManager;
     private final ServerTickManager tickManager;
@@ -301,7 +297,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private FuelRegistry fuelRegistry;
     private int idleTickCount;
     private volatile boolean saving;
-    private static final AtomicReference<RuntimeException> WORLD_GEN_EXCEPTION = new AtomicReference<>();
+    private static final AtomicReference<@Nullable RuntimeException> WORLD_GEN_EXCEPTION = new AtomicReference<>();
     private final SuppressedExceptionsTracker suppressedExceptionsTracker = new SuppressedExceptionsTracker();
     private final DiscontinuousFrame discontinuousFrame;
     private final PacketApplyBatcher packetApplyBatcher;
@@ -377,8 +373,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
      */
     public ChunkLoadMap createChunkLoadMap(final int radius) {
         return new ChunkLoadMap() {
-            @Nullable
-            private ServerChunkLoadingManager chunkLoadingManager;
+            private @Nullable ServerChunkLoadingManager chunkLoadingManager;
             private int spawnChunkX;
             private int spawnChunkZ;
 
@@ -390,9 +385,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                 this.spawnChunkZ = spawnPos.z;
             }
 
-            @Nullable
             @Override
-            public ChunkStatus getStatus(int x, int z) {
+            public @Nullable ChunkStatus getStatus(int x, int z) {
                 return this.chunkLoadingManager == null
                     ? null
                     : this.chunkLoadingManager.getStatus(ChunkPos.toLong(x + this.spawnChunkX - radius, z + this.spawnChunkZ - radius));
@@ -1235,7 +1229,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private void sendTimeUpdatePackets(ServerWorld world) {
         this.playerManager
             .sendToDimension(
-                new WorldTimeUpdateS2CPacket(world.getTime(), world.getTimeOfDay(), world.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)),
+                new WorldTimeUpdateS2CPacket(world.getTime(), world.getTimeOfDay(), world.getGameRules().getValue(GameRules.ADVANCE_TIME)),
                 world.getRegistryKey()
             );
     }
@@ -1274,8 +1268,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.worlds.get(World.OVERWORLD);
     }
 
-    @Nullable
-    public ServerWorld getWorld(RegistryKey<World> key) {
+    public @Nullable ServerWorld getWorld(RegistryKey<World> key) {
         return this.worlds.get(key);
     }
 
@@ -1358,8 +1351,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.serverPort = serverPort;
     }
 
-    @Nullable
-    public GameProfile getHostProfile() {
+    public @Nullable GameProfile getHostProfile() {
         return this.hostProfile;
     }
 
@@ -1598,8 +1590,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.apiServices;
     }
 
-    @Nullable
-    public ServerMetadata getServerMetadata() {
+    public @Nullable ServerMetadata getServerMetadata() {
         return this.metadata;
     }
 
@@ -2020,10 +2011,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         try (Writer writer = Files.newBufferedWriter(path)) {
             final List<String> list = Lists.newArrayList();
             final GameRules gameRules = this.saveProperties.getGameRules();
-            gameRules.accept(new GameRules.Visitor() {
+            gameRules.accept(new GameRuleVisitor() {
                 @Override
-                public <T extends GameRules.Rule<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
-                    list.add(String.format(Locale.ROOT, "%s=%s\n", key.getName(), gameRules.get(key)));
+                public <T> void visit(GameRule<T> rule) {
+                    list.add(String.format(Locale.ROOT, "%s=%s\n", rule.getId(), gameRules.getRuleValueName(rule)));
                 }
             });
 
@@ -2165,8 +2156,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     /**
      * Returns the game mode a player should be set to when connecting to the server, or {@code null} if none is set.
      */
-    @Nullable
-    public GameMode getForcedGameMode() {
+    public @Nullable GameMode getForcedGameMode() {
         return null;
     }
 
@@ -2253,8 +2243,32 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return false;
     }
 
-    public void onGameRuleUpdated(String untypedGameRuleKey, GameRules.Rule<?> rule) {
-        this.getManagementListener().onGameRuleUpdated(untypedGameRuleKey, rule);
+    public <T> void onGameRuleUpdated(GameRule<T> gameRule, T object) {
+        this.getManagementListener().onGameRuleUpdated(gameRule, object);
+        if (gameRule == GameRules.REDUCED_DEBUG_INFO) {
+            byte b = (byte)((Boolean)object ? 22 : 23);
+
+            for (ServerPlayerEntity serverPlayerEntity : this.getPlayerManager().getPlayerList()) {
+                serverPlayerEntity.networkHandler.sendPacket(new EntityStatusS2CPacket(serverPlayerEntity, b));
+            }
+        } else if (gameRule == GameRules.LIMITED_CRAFTING || gameRule == GameRules.DO_IMMEDIATE_RESPAWN) {
+            GameStateChangeS2CPacket.Reason reason = gameRule == GameRules.LIMITED_CRAFTING
+                ? GameStateChangeS2CPacket.LIMITED_CRAFTING_TOGGLED
+                : GameStateChangeS2CPacket.IMMEDIATE_RESPAWN;
+            GameStateChangeS2CPacket gameStateChangeS2CPacket = new GameStateChangeS2CPacket(reason, (Boolean)object ? 1.0F : 0.0F);
+            this.getPlayerManager().getPlayerList().forEach(serverPlayerEntityx -> serverPlayerEntityx.networkHandler.sendPacket(gameStateChangeS2CPacket));
+        } else if (gameRule == GameRules.LOCATOR_BAR) {
+            this.getWorlds().forEach(serverWorld -> {
+                ServerWaypointHandler serverWaypointHandler = serverWorld.getWaypointHandler();
+                if ((Boolean)object) {
+                    serverWorld.getPlayers().forEach(serverWaypointHandler::updatePlayerPos);
+                } else {
+                    serverWaypointHandler.clear();
+                }
+            });
+        } else if (gameRule == GameRules.SPAWN_MONSTERS) {
+            this.updateMobSpawnOptions();
+        }
     }
 
     public boolean acceptsTransfers() {

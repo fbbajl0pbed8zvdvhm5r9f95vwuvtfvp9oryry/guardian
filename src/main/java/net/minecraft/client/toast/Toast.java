@@ -1,6 +1,5 @@
 package net.minecraft.client.toast;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
@@ -10,6 +9,7 @@ import net.minecraft.client.sound.SoundManager;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface Toast {
@@ -21,8 +21,7 @@ public interface Toast {
 
     void update(ToastManager manager, long time);
 
-    @Nullable
-    default SoundEvent getSoundEvent() {
+    default @Nullable SoundEvent getSoundEvent() {
         return null;
     }
 

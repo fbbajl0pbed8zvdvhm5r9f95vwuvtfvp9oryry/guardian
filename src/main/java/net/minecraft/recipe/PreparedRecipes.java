@@ -7,10 +7,10 @@ import com.google.common.collect.ImmutableMultimap.Builder;
 import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.recipe.input.RecipeInput;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class PreparedRecipes {
     public static final PreparedRecipes EMPTY = new PreparedRecipes(ImmutableMultimap.of(), Map.of());
@@ -42,8 +42,7 @@ public class PreparedRecipes {
         return this.byKey.values();
     }
 
-    @Nullable
-    public RecipeEntry<?> get(RegistryKey<Recipe<?>> key) {
+    public @Nullable RecipeEntry<?> get(RegistryKey<Recipe<?>> key) {
         return this.byKey.get(key);
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -22,12 +21,12 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 
 public abstract class PatrolEntity extends HostileEntity {
     private static final boolean DEFAULT_PATROL_LEADER = false;
     private static final boolean DEFAULT_PATROLLING = false;
-    @Nullable
-    private BlockPos patrolTarget;
+    private @Nullable BlockPos patrolTarget;
     private boolean patrolLeader = false;
     private boolean patrolling = false;
 
@@ -61,9 +60,8 @@ public abstract class PatrolEntity extends HostileEntity {
         return true;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (spawnReason != SpawnReason.PATROL
             && spawnReason != SpawnReason.EVENT
             && spawnReason != SpawnReason.STRUCTURE
@@ -101,7 +99,7 @@ public abstract class PatrolEntity extends HostileEntity {
     /**
      * Returns the position this patrol entity is walking to.
      */
-    public BlockPos getPatrolTarget() {
+    public @Nullable BlockPos getPatrolTarget() {
         return this.patrolTarget;
     }
 

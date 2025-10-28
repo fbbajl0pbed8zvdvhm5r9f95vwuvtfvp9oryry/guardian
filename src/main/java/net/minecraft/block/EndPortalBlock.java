@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.entity.Entity;
@@ -25,6 +24,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.feature.EndPlatformFeature;
+import org.jspecify.annotations.Nullable;
 
 public class EndPortalBlock extends BlockWithEntity implements Portal {
     public static final MapCodec<EndPortalBlock> CODEC = createCodec(EndPortalBlock::new);
@@ -68,9 +68,8 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
         }
     }
 
-    @Nullable
     @Override
-    public TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
+    public @Nullable TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
         WorldProperties.SpawnPoint spawnPoint = world.getSpawnPoint();
         RegistryKey<World> registryKey = world.getRegistryKey();
         boolean bl = registryKey == World.END;

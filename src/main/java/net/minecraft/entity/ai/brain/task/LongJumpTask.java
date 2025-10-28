@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.ai.brain.BlockPosLookTarget;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
@@ -28,6 +27,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
     protected static final int MAX_TARGET_SEARCH_TIME = 20;
@@ -41,8 +41,7 @@ public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
     protected final float maxRange;
     protected List<LongJumpTask.Target> potentialTargets = Lists.newArrayList();
     protected Optional<Vec3d> startPos = Optional.empty();
-    @Nullable
-    protected Vec3d currentTarget;
+    protected @Nullable Vec3d currentTarget;
     protected int targetSearchTime;
     protected long targetPickedTime;
     private final Function<E, SoundEvent> entityToSound;
@@ -186,8 +185,7 @@ public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
         return i == pos.getX() && j == pos.getZ() ? false : this.jumpToPredicate.test(entity, pos);
     }
 
-    @Nullable
-    protected Vec3d getJumpingVelocity(MobEntity entity, Vec3d targetPos) {
+    protected @Nullable Vec3d getJumpingVelocity(MobEntity entity, Vec3d targetPos) {
         List<Integer> list = Lists.newArrayList(RAM_RANGES);
         Collections.shuffle(list);
         float f = (float)(entity.getAttributeValue(EntityAttributes.JUMP_STRENGTH) * this.maxRange);

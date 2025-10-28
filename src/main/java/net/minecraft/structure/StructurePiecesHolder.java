@@ -1,7 +1,7 @@
 package net.minecraft.structure;
 
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockBox;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A holder of structure pieces to be added.
@@ -22,7 +22,6 @@ public interface StructurePiecesHolder {
      * 
      * @param box the box to check intersection against
      */
-    @Nullable
-    StructurePiece getIntersecting(BlockBox box);
+    @Nullable StructurePiece getIntersecting(BlockBox box);
 }
 

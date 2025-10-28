@@ -13,7 +13,6 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.collection.EmptyPaletteStorage;
 import net.minecraft.util.collection.IndexedIterable;
@@ -21,6 +20,7 @@ import net.minecraft.util.collection.PackedIntegerArray;
 import net.minecraft.util.collection.PaletteStorage;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.thread.LockHelper;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A paletted container stores objects in 3D voxels as small integer indices,
@@ -105,7 +105,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
      * @param previousData the previous data, may be reused if suitable
      * @param bits the number of bits each entry uses
      */
-    private PalettedContainer.Data<T> getCompatibleData(@Nullable PalettedContainer.Data<T> previousData, int bits) {
+    private PalettedContainer.Data<T> getCompatibleData(PalettedContainer.@Nullable Data<T> previousData, int bits) {
         PaletteType paletteType = this.paletteProvider.createType(bits);
         if (previousData != null && paletteType.equals(previousData.configuration())) {
             return previousData;

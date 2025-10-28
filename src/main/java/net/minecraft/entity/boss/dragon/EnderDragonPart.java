@@ -1,6 +1,5 @@
 package net.minecraft.entity.boss.dragon;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
@@ -13,6 +12,7 @@ import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
+import org.jspecify.annotations.Nullable;
 
 public class EnderDragonPart extends Entity {
     public final EnderDragonEntity owner;
@@ -44,9 +44,8 @@ public class EnderDragonPart extends Entity {
         return true;
     }
 
-    @Nullable
     @Override
-    public ItemStack getPickBlockStack() {
+    public @Nullable ItemStack getPickBlockStack() {
         return this.owner.getPickBlockStack();
     }
 

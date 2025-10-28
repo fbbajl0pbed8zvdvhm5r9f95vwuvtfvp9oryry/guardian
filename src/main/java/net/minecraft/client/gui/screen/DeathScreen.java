@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.Alignment;
@@ -20,20 +19,19 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen {
     private static final int field_63892 = 2;
     private static final Identifier DRAFT_REPORT_ICON_TEXTURE = Identifier.ofVanilla("icon/draft_report");
     private int ticksSinceDeath;
-    @Nullable
-    private final Text message;
+    private final @Nullable Text message;
     private final boolean isHardcore;
     private final ClientPlayerEntity decedent;
     private final Text scoreText;
     private final List<ButtonWidget> buttons = Lists.newArrayList();
-    @Nullable
-    private ButtonWidget titleScreenButton;
+    private @Nullable ButtonWidget titleScreenButton;
 
     public DeathScreen(@Nullable Text message, boolean isHardcore, ClientPlayerEntity decedent) {
         super(Text.translatable(isHardcore ? "deathScreen.title.hardcore" : "deathScreen.title"));

@@ -1,7 +1,6 @@
 package net.minecraft.client.session.report;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.session.report.log.ChatLog;
@@ -11,18 +10,17 @@ import net.minecraft.network.message.MessageLink;
 import net.minecraft.network.message.SignedMessage;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MessagesListAdder {
     private final ChatLog log;
     private final ContextMessageCollector contextMessageCollector;
     private final Predicate<ReceivedMessage.ChatMessage> reportablePredicate;
-    @Nullable
-    private MessageLink link = null;
+    private @Nullable MessageLink link = null;
     private int maxLogIndex;
     private int foldedMessageCount;
-    @Nullable
-    private SignedMessage lastMessage;
+    private @Nullable SignedMessage lastMessage;
 
     public MessagesListAdder(AbuseReportContext context, Predicate<ReceivedMessage.ChatMessage> reportablePredicate) {
         this.log = context.getChatLog();

@@ -2,7 +2,6 @@ package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -13,6 +12,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SpecialModelRenderer<T> {
@@ -29,8 +29,7 @@ public interface SpecialModelRenderer<T> {
 
     void collectVertices(Set<Vector3f> vertices);
 
-    @Nullable
-    T getData(ItemStack stack);
+    @Nullable T getData(ItemStack stack);
 
     @Environment(EnvType.CLIENT)
     interface BakeContext {
@@ -48,8 +47,7 @@ public interface SpecialModelRenderer<T> {
 
     @Environment(EnvType.CLIENT)
     interface Unbaked {
-        @Nullable
-        SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context);
+        @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context);
 
         MapCodec<? extends SpecialModelRenderer.Unbaked> getCodec();
     }

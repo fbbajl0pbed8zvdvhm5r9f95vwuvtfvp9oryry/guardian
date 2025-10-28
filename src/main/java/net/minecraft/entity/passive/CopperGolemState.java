@@ -7,7 +7,6 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
-import org.jetbrains.annotations.NotNull;
 
 public enum CopperGolemState implements StringIdentifiable {
     IDLE("idle", 0),
@@ -29,7 +28,6 @@ public enum CopperGolemState implements StringIdentifiable {
         this.index = index;
     }
 
-    @NotNull
     @Override
     public String asString() {
         return this.id;

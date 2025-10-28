@@ -6,9 +6,10 @@ import java.util.List;
 import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.ChunkRandom;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public class OctaveSimplexNoiseSampler {
-    private final SimplexNoiseSampler[] octaveSamplers;
+    private final @Nullable SimplexNoiseSampler[] octaveSamplers;
     private final double persistence;
     private final double lacunarity;
 

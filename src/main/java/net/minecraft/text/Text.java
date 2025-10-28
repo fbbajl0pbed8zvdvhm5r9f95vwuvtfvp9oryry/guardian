@@ -10,11 +10,11 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.object.TextObjectContents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A text. Can be converted to and from JSON format.
@@ -76,8 +76,7 @@ public interface Text extends Message, StringVisitable {
      * <p>A literal text is an unstyled {@link PlainTextContent} without any siblings.
      * Such texts are serialized as a string instead of an object.
      */
-    @Nullable
-    default String getLiteralString() {
+    default @Nullable String getLiteralString() {
         return this.getContent() instanceof PlainTextContent plainTextContent && this.getSiblings().isEmpty() && this.getStyle().isEmpty()
             ? plainTextContent.string()
             : null;

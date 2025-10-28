@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityStatuses;
@@ -28,17 +27,17 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AnimalEntity extends PassiveEntity {
     protected static final int BREEDING_COOLDOWN = 6000;
     private static final int DEFAULT_LOVE_TICKS = 0;
     private int loveTicks = 0;
-    @Nullable
-    private LazyEntityReference<ServerPlayerEntity> lovingPlayer;
+    private @Nullable LazyEntityReference<ServerPlayerEntity> lovingPlayer;
 
     protected AnimalEntity(EntityType<? extends AnimalEntity> entityType, World world) {
         super(entityType, world);
@@ -180,8 +179,7 @@ public abstract class AnimalEntity extends PassiveEntity {
         return this.loveTicks;
     }
 
-    @Nullable
-    public ServerPlayerEntity getLovingPlayer() {
+    public @Nullable ServerPlayerEntity getLovingPlayer() {
         return LazyEntityReference.resolve(this.lovingPlayer, this.getEntityWorld(), ServerPlayerEntity.class);
     }
 
@@ -221,7 +219,7 @@ public abstract class AnimalEntity extends PassiveEntity {
         this.resetLoveTicks();
         other.resetLoveTicks();
         world.sendEntityStatus(this, EntityStatuses.ADD_BREEDING_PARTICLES);
-        if (world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
+        if (world.getGameRules().getValue(GameRules.DO_MOB_LOOT)) {
             world.spawnEntity(new ExperienceOrbEntity(world, this.getX(), this.getY(), this.getZ(), this.getRandom().nextInt(7) + 1));
         }
     }

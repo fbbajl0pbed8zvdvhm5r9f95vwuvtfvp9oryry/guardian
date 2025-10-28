@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ScaffoldingBlock;
@@ -11,15 +10,15 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class ScaffoldingItem extends BlockItem {
     public ScaffoldingItem(Block block, Item.Settings settings) {
         super(block, settings);
     }
 
-    @Nullable
     @Override
-    public ItemPlacementContext getPlacementContext(ItemPlacementContext context) {
+    public @Nullable ItemPlacementContext getPlacementContext(ItemPlacementContext context) {
         BlockPos blockPos = context.getBlockPos();
         World world = context.getWorld();
         BlockState blockState = world.getBlockState(blockPos);

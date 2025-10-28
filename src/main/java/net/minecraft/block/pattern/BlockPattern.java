@@ -6,11 +6,11 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class BlockPattern {
     private final Predicate<CachedBlockPosition>[][][] pattern;
@@ -51,15 +51,15 @@ public class BlockPattern {
         return this.pattern;
     }
 
-    @Nullable
     @VisibleForTesting
-    public BlockPattern.Result testTransform(WorldView world, BlockPos frontTopLeft, Direction forwards, Direction up) {
+    public BlockPattern.@Nullable Result testTransform(WorldView world, BlockPos frontTopLeft, Direction forwards, Direction up) {
         LoadingCache<BlockPos, CachedBlockPosition> loadingCache = makeCache(world, false);
         return this.testTransform(frontTopLeft, forwards, up, loadingCache);
     }
 
-    @Nullable
-    private BlockPattern.Result testTransform(BlockPos frontTopLeft, Direction forwards, Direction up, LoadingCache<BlockPos, CachedBlockPosition> cache) {
+    private BlockPattern.@Nullable Result testTransform(
+        BlockPos frontTopLeft, Direction forwards, Direction up, LoadingCache<BlockPos, CachedBlockPosition> cache
+    ) {
         for (int i = 0; i < this.width; i++) {
             for (int j = 0; j < this.height; j++) {
                 for (int k = 0; k < this.depth; k++) {
@@ -73,8 +73,7 @@ public class BlockPattern {
         return new BlockPattern.Result(frontTopLeft, forwards, up, cache, this.width, this.height, this.depth);
     }
 
-    @Nullable
-    public BlockPattern.Result searchAround(WorldView world, BlockPos pos) {
+    public BlockPattern.@Nullable Result searchAround(WorldView world, BlockPos pos) {
         LoadingCache<BlockPos, CachedBlockPosition> loadingCache = makeCache(world, false);
         int i = Math.max(Math.max(this.width, this.height), this.depth);
 

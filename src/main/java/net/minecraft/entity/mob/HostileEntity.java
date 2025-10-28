@@ -18,13 +18,13 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LightType;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.dimension.DimensionType;
+import net.minecraft.world.rule.GameRules;
 
 public abstract class HostileEntity extends PathAwareEntity implements Monster {
     protected HostileEntity(EntityType<? extends HostileEntity> entityType, World world) {
@@ -108,6 +108,12 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
         return world.getDifficulty() != Difficulty.PEACEFUL && canMobSpawn(type, world, spawnReason, pos, random);
     }
 
+    public static boolean canSpawnInDarkUnderSky(
+        EntityType<? extends MobEntity> type, ServerWorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random
+    ) {
+        return canSpawnInDark(type, world, spawnReason, pos, random) && (SpawnReason.isAnySpawner(spawnReason) || world.isSkyVisible(pos));
+    }
+
     public static DefaultAttributeContainer.Builder createHostileAttributes() {
         return MobEntity.createMobAttributes().add(EntityAttributes.ATTACK_DAMAGE);
     }
@@ -119,7 +125,7 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
 
     @Override
     protected boolean shouldDropLoot(ServerWorld world) {
-        return world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT);
+        return world.getGameRules().getValue(GameRules.DO_MOB_LOOT);
     }
 
     public boolean isAngryAt(ServerWorld world, PlayerEntity player) {

@@ -5,7 +5,7 @@ import com.mojang.serialization.Dynamic;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class InvalidLockComponentPredicateFix extends ComponentFix {
     private static final Optional<String> DOUBLE_QUOTES = Optional.of("\"\"");
@@ -14,14 +14,12 @@ public class InvalidLockComponentPredicateFix extends ComponentFix {
         super(outputSchema, "InvalidLockComponentPredicateFix", "minecraft:lock");
     }
 
-    @Nullable
     @Override
-    protected <T> Dynamic<T> fixComponent(Dynamic<T> dynamic) {
+    protected <T> @Nullable Dynamic<T> fixComponent(Dynamic<T> dynamic) {
         return validateLock(dynamic);
     }
 
-    @Nullable
-    public static <T> Dynamic<T> validateLock(Dynamic<T> dynamic) {
+    public static <T> @Nullable Dynamic<T> validateLock(Dynamic<T> dynamic) {
         return isLockInvalid(dynamic) ? null : dynamic;
     }
 

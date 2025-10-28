@@ -3,7 +3,6 @@ package net.minecraft.server.network;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
@@ -30,6 +29,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerPlayerInteractionManager {
@@ -38,8 +38,7 @@ public class ServerPlayerInteractionManager {
     protected ServerWorld world;
     protected final ServerPlayerEntity player;
     private GameMode gameMode = GameMode.DEFAULT;
-    @Nullable
-    private GameMode previousGameMode;
+    private @Nullable GameMode previousGameMode;
     private boolean mining;
     private int startMiningTime;
     private BlockPos miningPos = BlockPos.ORIGIN;
@@ -101,8 +100,7 @@ public class ServerPlayerInteractionManager {
         return this.gameMode;
     }
 
-    @Nullable
-    public GameMode getPreviousGameMode() {
+    public @Nullable GameMode getPreviousGameMode() {
         return this.previousGameMode;
     }
 

@@ -32,8 +32,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -126,7 +124,6 @@ import net.minecraft.village.raid.RaidManager;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.EntityList;
 import net.minecraft.world.EntityLookupView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.IdCountsState;
 import net.minecraft.world.LocalDifficulty;
@@ -166,6 +163,8 @@ import net.minecraft.world.poi.PointOfInterest;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.minecraft.world.poi.PointOfInterestTypes;
+import net.minecraft.world.rule.GameRule;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.spawner.SpecialSpawner;
 import net.minecraft.world.storage.ChunkDataAccess;
 import net.minecraft.world.storage.EntityChunkDataAccess;
@@ -174,6 +173,7 @@ import net.minecraft.world.storage.VersionedChunkStorage;
 import net.minecraft.world.tick.TickManager;
 import net.minecraft.world.tick.WorldTickScheduler;
 import net.minecraft.world.waypoint.ServerWaypoint;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerWorld extends World implements EntityLookupView, StructureWorldAccess {
@@ -211,8 +211,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     private final List<BlockEvent> blockEventQueue = new ArrayList<>(64);
     private boolean inBlockTick;
     private final List<SpecialSpawner> spawners;
-    @Nullable
-    private EnderDragonFight enderDragonFight;
+    private @Nullable EnderDragonFight enderDragonFight;
     final Int2ObjectMap<EnderDragonPart> enderDragonParts = new Int2ObjectOpenHashMap<>();
     private final StructureAccessor structureAccessor;
     private final StructureLocator structureLocator;
@@ -365,15 +364,15 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             profiler.pop();
         }
 
-        int i = this.getGameRules().getInt(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
+        int i = this.getGameRules().getValue(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
         if (this.sleepManager.canSkipNight(i) && this.sleepManager.canResetTime(i, this.players)) {
-            if (this.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
+            if (this.getGameRules().getValue(GameRules.ADVANCE_TIME)) {
                 long l = this.properties.getTimeOfDay() + 24000L;
                 this.setTimeOfDay(l - l % 24000L);
             }
 
             this.wakeSleepingPlayers();
-            if (this.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE) && this.isRaining()) {
+            if (this.getGameRules().getValue(GameRules.ADVANCE_WEATHER) && this.isRaining()) {
                 this.resetWeather();
             }
         }
@@ -483,7 +482,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             Profilers.get().push("scheduledFunctions");
             this.worldProperties.getScheduledEvents().processEvents(this.server, l);
             Profilers.get().pop();
-            if (this.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
+            if (this.getGameRules().getValue(GameRules.ADVANCE_TIME)) {
                 this.setTimeOfDay(this.properties.getTimeOfDay() + 1L);
             }
         }
@@ -575,7 +574,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             BlockPos blockPos = this.getLightningPos(this.getRandomPosInChunk(i, 0, j, 15));
             if (this.hasRain(blockPos)) {
                 LocalDifficulty localDifficulty = this.getLocalDifficulty(blockPos);
-                boolean bl2 = this.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)
+                boolean bl2 = this.getGameRules().getValue(GameRules.DO_MOB_SPAWNING)
                     && this.random.nextDouble() < localDifficulty.getLocalDifficulty() * 0.01
                     && !this.getBlockState(blockPos.down()).isIn(BlockTags.LIGHTNING_RODS);
                 if (bl2) {
@@ -610,7 +609,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         }
 
         if (this.isRaining()) {
-            int i = this.getGameRules().getInt(GameRules.SNOW_ACCUMULATION_HEIGHT);
+            int i = this.getGameRules().getValue(GameRules.MAX_SNOW_ACCUMULATION_HEIGHT);
             if (i > 0 && biome.canSetSnow(this, blockPos)) {
                 BlockState blockState = this.getBlockState(blockPos);
                 if (blockState.isOf(Blocks.SNOW)) {
@@ -653,9 +652,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         }
 
         Box box = Box.enclosing(blockPos, blockPos.withY(this.getTopYInclusive() + 1)).expand(3.0);
-        List<LivingEntity> list = this.getEntitiesByClass(
-            LivingEntity.class, box, entity -> entity != null && entity.isAlive() && this.isSkyVisible(entity.getBlockPos())
-        );
+        List<LivingEntity> list = this.getEntitiesByClass(LivingEntity.class, box, entity -> entity.isAlive() && this.isSkyVisible(entity.getBlockPos()));
         if (!list.isEmpty()) {
             return list.get(this.random.nextInt(list.size())).getBlockPos();
         }
@@ -675,7 +672,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      * {@return whether sleeping can cause the night to skip}
      */
     public boolean isSleepingEnabled() {
-        return this.getGameRules().getInt(GameRules.PLAYERS_SLEEPING_PERCENTAGE) <= 100;
+        return this.getGameRules().getValue(GameRules.PLAYERS_SLEEPING_PERCENTAGE) <= 100;
     }
 
     /**
@@ -684,7 +681,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     private void sendSleepingStatus() {
         if (this.isSleepingEnabled()) {
             if (!this.getServer().isSingleplayer() || this.getServer().isRemote()) {
-                int i = this.getGameRules().getInt(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
+                int i = this.getGameRules().getValue(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
                 Text text;
                 if (this.sleepManager.canSkipNight(i)) {
                     text = Text.translatable("sleep.skipping_night");
@@ -729,7 +726,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     private void tickWeather() {
         boolean bl = this.isRaining();
         if (this.getDimension().hasSkyLight()) {
-            if (this.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE)) {
+            if (this.getGameRules().getValue(GameRules.ADVANCE_WEATHER)) {
                 int i = this.worldProperties.getClearWeatherTime();
                 int j = this.worldProperties.getThunderTime();
                 int k = this.worldProperties.getRainTime();
@@ -1006,8 +1003,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     /**
      * {@return a randomly selected alive player, or {@code null} if there is none}
      */
-    @Nullable
-    public ServerPlayerEntity getRandomAlivePlayer() {
+    public @Nullable ServerPlayerEntity getRandomAlivePlayer() {
         List<ServerPlayerEntity> list = this.getPlayers(LivingEntity::isAlive);
         return list.isEmpty() ? null : list.get(this.random.nextInt(list.size()));
     }
@@ -1098,7 +1094,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     @Override
     public void setBlockBreakingInfo(int entityId, BlockPos pos, int progress) {
         for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getPlayerList()) {
-            if (serverPlayerEntity != null && serverPlayerEntity.getEntityWorld() == this && serverPlayerEntity.getId() != entityId) {
+            if (serverPlayerEntity.getEntityWorld() == this && serverPlayerEntity.getId() != entityId) {
                 double d = pos.getX() - serverPlayerEntity.getX();
                 double e = pos.getY() - serverPlayerEntity.getY();
                 double f = pos.getZ() - serverPlayerEntity.getZ();
@@ -1145,7 +1141,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     @Override
     public void syncGlobalEvent(int eventId, BlockPos pos, int data) {
-        if (this.getGameRules().getBoolean(GameRules.GLOBAL_SOUND_EVENTS)) {
+        if (this.getGameRules().getValue(GameRules.GLOBAL_SOUND_EVENTS)) {
             this.server.getPlayerManager().getPlayerList().forEach(player -> {
                 Vec3d vec3d2;
                 if (player.getEntityWorld() == this) {
@@ -1282,7 +1278,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         Explosion.DestructionType destructionType = switch (explosionSourceType) {
             case NONE -> Explosion.DestructionType.KEEP;
             case BLOCK -> this.getDestructionType(GameRules.BLOCK_EXPLOSION_DROP_DECAY);
-            case MOB -> this.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)
+            case MOB -> this.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)
                 ? this.getDestructionType(GameRules.MOB_EXPLOSION_DROP_DECAY)
                 : Explosion.DestructionType.KEEP;
             case TNT -> this.getDestructionType(GameRules.TNT_EXPLOSION_DROP_DECAY);
@@ -1301,8 +1297,8 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         }
     }
 
-    private Explosion.DestructionType getDestructionType(GameRules.Key<GameRules.BooleanRule> decayRule) {
-        return this.getGameRules().getBoolean(decayRule) ? Explosion.DestructionType.DESTROY_WITH_DECAY : Explosion.DestructionType.DESTROY;
+    private Explosion.DestructionType getDestructionType(GameRule<Boolean> decayRule) {
+        return this.getGameRules().getValue(decayRule) ? Explosion.DestructionType.DESTROY_WITH_DECAY : Explosion.DestructionType.DESTROY;
     }
 
     @Override
@@ -1350,7 +1346,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.fluidTickScheduler;
     }
 
-    @Nonnull
     @Override
     public MinecraftServer getServer() {
         return this.server;
@@ -1446,15 +1441,13 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         }
     }
 
-    @Nullable
     @Override
-    public Entity getEntityById(int id) {
+    public @Nullable Entity getEntityById(int id) {
         return this.getEntityLookup().get(id);
     }
 
-    @Nullable
     @Override
-    public Entity getEntityAnyDimension(UUID uuid) {
+    public @Nullable Entity getEntityAnyDimension(UUID uuid) {
         Entity entity = this.getEntity(uuid);
         if (entity != null) {
             return entity;
@@ -1472,15 +1465,13 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return null;
     }
 
-    @Nullable
     @Override
-    public PlayerEntity getPlayerAnyDimension(UUID uuid) {
+    public @Nullable PlayerEntity getPlayerAnyDimension(UUID uuid) {
         return this.getServer().getPlayerManager().getPlayer(uuid);
     }
 
     @Deprecated
-    @Nullable
-    public Entity getEntityOrDragonPart(int id) {
+    public @Nullable Entity getEntityOrDragonPart(int id) {
         Entity entity = this.getEntityLookup().get(id);
         return entity != null ? entity : this.enderDragonParts.get(id);
     }
@@ -1506,8 +1497,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      * @param skipReferencedStructures whether to exclude structures that were previously located (has positive
      * {@link net.minecraft.structure.StructureStart#references})
      */
-    @Nullable
-    public BlockPos locateStructure(TagKey<Structure> structureTag, BlockPos pos, int radius, boolean skipReferencedStructures) {
+    public @Nullable BlockPos locateStructure(TagKey<Structure> structureTag, BlockPos pos, int radius, boolean skipReferencedStructures) {
         if (!this.server.getSaveProperties().getGeneratorOptions().shouldGenerateStructures()) {
             return null;
         }
@@ -1523,8 +1513,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return pair != null ? pair.getFirst() : null;
     }
 
-    @Nullable
-    public Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
+    public @Nullable Pair<BlockPos, RegistryEntry<Biome>> locateBiome(
         Predicate<RegistryEntry<Biome>> predicate, BlockPos pos, int radius, int horizontalBlockCheckInterval, int verticalBlockCheckInterval
     ) {
         return this.getChunkManager()
@@ -1566,9 +1555,8 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.getChunkManager().getPersistentStateManager();
     }
 
-    @Nullable
     @Override
-    public MapState getMapState(MapIdComponent id) {
+    public @Nullable MapState getMapState(MapIdComponent id) {
         return this.getServer().getOverworld().getPersistentStateManager().get(MapState.createStateType(id));
     }
 
@@ -1667,8 +1655,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     /**
      * {@return the raid occurring within 96 block radius, or {@code null} if there is none}
      */
-    @Nullable
-    public Raid getRaidAt(BlockPos pos) {
+    public @Nullable Raid getRaidAt(BlockPos pos) {
         return this.raidManager.getRaidAt(pos, 9216);
     }
 
@@ -1800,8 +1787,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.server.getSaveProperties().getGeneratorOptions().getSeed();
     }
 
-    @Nullable
-    public EnderDragonFight getEnderDragonFight() {
+    public @Nullable EnderDragonFight getEnderDragonFight() {
         return this.enderDragonFight;
     }
 
@@ -1895,8 +1881,8 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     public boolean shouldSpawnMonsters() {
         return this.getLevelProperties().getDifficulty() != Difficulty.PEACEFUL
-            && this.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)
-            && this.getGameRules().getBoolean(GameRules.SPAWN_MONSTERS);
+            && this.getGameRules().getValue(GameRules.DO_MOB_SPAWNING)
+            && this.getGameRules().getValue(GameRules.SPAWN_MONSTERS);
     }
 
     @Override
@@ -1938,6 +1924,11 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     public boolean shouldTickChunkAt(ChunkPos pos) {
         return this.chunkManager.chunkLoadingManager.shouldTick(pos);
+    }
+
+    public boolean canFireSpread(BlockPos pos) {
+        int i = this.getGameRules().getValue(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER);
+        return i == -1 || this.chunkManager.chunkLoadingManager.isAnyNonSpectatorWithin(pos, i);
     }
 
     public boolean canSpawnEntitiesAt(ChunkPos pos) {
@@ -1994,19 +1985,19 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     public boolean isEnterableWithPortal(World destination) {
-        return destination.getRegistryKey() == World.NETHER ? this.getGameRules().getBoolean(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS) : true;
+        return destination.getRegistryKey() == World.NETHER ? this.getGameRules().getValue(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS) : true;
     }
 
     public boolean isPvpEnabled() {
-        return this.getGameRules().getBoolean(GameRules.PVP);
+        return this.getGameRules().getValue(GameRules.PVP);
     }
 
     public boolean areCommandBlocksEnabled() {
-        return this.getGameRules().getBoolean(GameRules.COMMAND_BLOCKS_ENABLED);
+        return this.getGameRules().getValue(GameRules.COMMAND_BLOCKS_WORK);
     }
 
     public boolean areSpawnerBlocksEnabled() {
-        return this.getGameRules().getBoolean(GameRules.SPAWNER_BLOCKS_ENABLED);
+        return this.getGameRules().getValue(GameRules.SPAWNER_BLOCKS_WORK);
     }
 
     final class ServerEntityHandler implements EntityHandler<Entity> {

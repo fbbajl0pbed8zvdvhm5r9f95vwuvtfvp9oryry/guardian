@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -21,6 +20,7 @@ import net.minecraft.state.property.Property;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public record BlockStateComponent(Map<String, String> properties) implements TooltipAppender {
     public static final BlockStateComponent DEFAULT = new BlockStateComponent(Map.of());
@@ -41,8 +41,7 @@ public record BlockStateComponent(Map<String, String> properties) implements Too
         return this.with(property, fromState.get(property));
     }
 
-    @Nullable
-    public <T extends Comparable<T>> T getValue(Property<T> property) {
+    public <T extends Comparable<T>> @Nullable T getValue(Property<T> property) {
         String string = this.properties.get(property.getName());
         return string == null ? null : property.parse(string).orElse(null);
     }

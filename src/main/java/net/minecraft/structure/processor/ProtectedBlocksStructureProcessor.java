@@ -1,7 +1,6 @@
 package net.minecraft.structure.processor;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -10,6 +9,7 @@ import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.feature.Feature;
+import org.jspecify.annotations.Nullable;
 
 public class ProtectedBlocksStructureProcessor extends StructureProcessor {
     public final TagKey<Block> protectedBlocksTag;
@@ -21,9 +21,8 @@ public class ProtectedBlocksStructureProcessor extends StructureProcessor {
         this.protectedBlocksTag = protectedBlocksTag;
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo process(
+    public StructureTemplate.@Nullable StructureBlockInfo process(
         WorldView world,
         BlockPos pos,
         BlockPos pivot,

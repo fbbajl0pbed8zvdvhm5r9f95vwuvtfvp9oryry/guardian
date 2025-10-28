@@ -7,7 +7,6 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -22,6 +21,7 @@ import net.minecraft.util.TypeFilter;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class EntitySelector {
     public static final int MAX_VALUE = Integer.MAX_VALUE;
@@ -40,17 +40,13 @@ public class EntitySelector {
     private final boolean includesNonPlayers;
     private final boolean localWorldOnly;
     private final List<Predicate<Entity>> predicates;
-    @Nullable
-    private final NumberRange.DoubleRange distance;
+    private final NumberRange.@Nullable DoubleRange distance;
     private final Function<Vec3d, Vec3d> positionOffset;
-    @Nullable
-    private final Box box;
+    private final @Nullable Box box;
     private final BiConsumer<Vec3d, List<? extends Entity>> sorter;
     private final boolean senderOnly;
-    @Nullable
-    private final String playerName;
-    @Nullable
-    private final UUID uuid;
+    private final @Nullable String playerName;
+    private final @Nullable UUID uuid;
     private final TypeFilter<Entity, ?> entityFilter;
     private final boolean usesAt;
 
@@ -59,7 +55,7 @@ public class EntitySelector {
         boolean includesNonPlayers,
         boolean localWorldOnly,
         List<Predicate<Entity>> predicates,
-        @Nullable NumberRange.DoubleRange distance,
+        NumberRange.@Nullable DoubleRange distance,
         Function<Vec3d, Vec3d> positionOffset,
         @Nullable Box box,
         BiConsumer<Vec3d, List<? extends Entity>> sorter,
@@ -233,8 +229,7 @@ public class EntitySelector {
         return this.getEntities(vec3d, list);
     }
 
-    @Nullable
-    private Box getOffsetBox(Vec3d offset) {
+    private @Nullable Box getOffsetBox(Vec3d offset) {
         return this.box != null ? this.box.offset(offset) : null;
     }
 

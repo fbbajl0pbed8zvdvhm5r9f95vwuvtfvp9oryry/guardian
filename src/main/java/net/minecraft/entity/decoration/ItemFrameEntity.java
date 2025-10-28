@@ -1,7 +1,6 @@
 package net.minecraft.entity.decoration;
 
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRedstoneGateBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -37,9 +36,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class ItemFrameEntity extends AbstractDecorationEntity {
     private static final TrackedData<ItemStack> ITEM_STACK = DataTracker.registerData(ItemFrameEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
@@ -224,7 +224,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         if (!this.fixed) {
             ItemStack itemStack = this.getHeldItemStack();
             this.setHeldItemStack(ItemStack.EMPTY);
-            if (!world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+            if (!world.getGameRules().getValue(GameRules.ENTITY_DROPS)) {
                 if (entity == null) {
                     this.removeFromFrame(itemStack);
                 }
@@ -262,8 +262,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         return this.getDataTracker().get(ITEM_STACK);
     }
 
-    @Nullable
-    public MapIdComponent getMapId(ItemStack stack) {
+    public @Nullable MapIdComponent getMapId(ItemStack stack) {
         return stack.get(DataComponentTypes.MAP_ID);
     }
 
@@ -296,8 +295,8 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        return mappedIndex == 0 ? StackReference.of(this::getHeldItemStack, this::setHeldItemStack) : super.getStackReference(mappedIndex);
+    public @Nullable StackReference getStackReference(int slot) {
+        return slot == 0 ? StackReference.of(this::getHeldItemStack, this::setHeldItemStack) : super.getStackReference(slot);
     }
 
     @Override

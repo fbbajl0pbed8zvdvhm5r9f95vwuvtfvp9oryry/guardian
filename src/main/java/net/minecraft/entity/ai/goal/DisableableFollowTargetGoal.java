@@ -1,9 +1,9 @@
 package net.minecraft.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.raid.RaiderEntity;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An active target goal that can be disabled so that it cannot start.
@@ -17,7 +17,7 @@ public class DisableableFollowTargetGoal<T extends LivingEntity> extends ActiveT
         int reciprocalChance,
         boolean checkVisibility,
         boolean checkCanNavigate,
-        @Nullable TargetPredicate.EntityPredicate targetPredicate
+        TargetPredicate.@Nullable EntityPredicate targetPredicate
     ) {
         super(actor, targetEntityClass, reciprocalChance, checkVisibility, checkCanNavigate, targetPredicate);
     }

@@ -3,8 +3,6 @@ package net.minecraft.entity.projectile;
 import com.mojang.logging.LogUtils;
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -48,6 +46,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class FishingBobberEntity extends ProjectileEntity {
@@ -64,8 +63,7 @@ public class FishingBobberEntity extends ProjectileEntity {
     private int fishTravelCountdown;
     private float fishAngle;
     private boolean inOpenWater = true;
-    @Nullable
-    private Entity hookedEntity;
+    private @Nullable Entity hookedEntity;
     private FishingBobberEntity.State state = FishingBobberEntity.State.FLYING;
     private final int luckBonus;
     private final int waitTimeReductionTicks;
@@ -108,7 +106,6 @@ public class FishingBobberEntity extends ProjectileEntity {
         this.lastPitch = this.getPitch();
     }
 
-    @Nonnull
     @Override
     public PositionInterpolator getInterpolator() {
         return this.positionInterpolator;
@@ -543,13 +540,11 @@ public class FishingBobberEntity extends ProjectileEntity {
         }
     }
 
-    @Nullable
-    public PlayerEntity getPlayerOwner() {
+    public @Nullable PlayerEntity getPlayerOwner() {
         return this.getOwner() instanceof PlayerEntity playerEntity ? playerEntity : null;
     }
 
-    @Nullable
-    public Entity getHookedEntity() {
+    public @Nullable Entity getHookedEntity() {
         return this.hookedEntity;
     }
 

@@ -19,7 +19,6 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.chunk.AbstractChunkRenderData;
@@ -37,6 +36,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HeightLimitView;
 import org.joml.Vector3d;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -47,12 +47,10 @@ public class ChunkRenderingDataPreparer {
     private static final int SECTION_DISTANCE = ChunkSectionPos.getSectionCoord(60);
     private static final double CHUNK_INNER_DIAGONAL_LENGTH = Math.ceil(Math.sqrt(3.0) * 16.0);
     private boolean terrainUpdateScheduled = true;
-    @Nullable
-    private Future<?> terrainUpdateFuture;
-    @Nullable
-    private BuiltChunkStorage builtChunkStorage;
-    private final AtomicReference<ChunkRenderingDataPreparer.PreparerState> state = new AtomicReference<>();
-    private final AtomicReference<ChunkRenderingDataPreparer.Events> events = new AtomicReference<>();
+    private @Nullable Future<?> terrainUpdateFuture;
+    private @Nullable BuiltChunkStorage builtChunkStorage;
+    private final AtomicReference<ChunkRenderingDataPreparer.@Nullable PreparerState> state = new AtomicReference<>();
+    private final AtomicReference<ChunkRenderingDataPreparer.@Nullable Events> events = new AtomicReference<>();
     private final AtomicBoolean needsUpdate = new AtomicBoolean(false);
 
     public void setStorage(@Nullable BuiltChunkStorage storage) {
@@ -352,8 +350,7 @@ public class ChunkRenderingDataPreparer {
         );
     }
 
-    @Nullable
-    private ChunkBuilder.BuiltChunk getRenderedChunk(long sectionPos, ChunkBuilder.BuiltChunk chunk, Direction direction) {
+    private ChunkBuilder.@Nullable BuiltChunk getRenderedChunk(long sectionPos, ChunkBuilder.BuiltChunk chunk, Direction direction) {
         long l = chunk.getOffsetSectionPos(direction);
         if (!this.isWithinViewDistance(sectionPos, l)) {
             return null;
@@ -364,9 +361,8 @@ public class ChunkRenderingDataPreparer {
         }
     }
 
-    @Nullable
     @Debug
-    public ChunkRenderingDataPreparer.ChunkInfo getInfo(ChunkBuilder.BuiltChunk chunk) {
+    public ChunkRenderingDataPreparer.@Nullable ChunkInfo getInfo(ChunkBuilder.BuiltChunk chunk) {
         return this.state.get().storage.infoList.getInfo(chunk);
     }
 
@@ -437,8 +433,7 @@ public class ChunkRenderingDataPreparer {
             this.current[chunk.index] = info;
         }
 
-        @Nullable
-        public ChunkRenderingDataPreparer.ChunkInfo getInfo(ChunkBuilder.BuiltChunk chunk) {
+        public ChunkRenderingDataPreparer.@Nullable ChunkInfo getInfo(ChunkBuilder.BuiltChunk chunk) {
             int i = chunk.index;
             return i >= 0 && i < this.current.length ? this.current[i] : null;
         }

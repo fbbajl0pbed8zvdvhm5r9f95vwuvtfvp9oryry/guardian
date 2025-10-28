@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SculkSensorBlock;
 import net.minecraft.entity.Entity;
@@ -14,6 +13,7 @@ import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.event.PositionSource;
 import net.minecraft.world.event.Vibrations;
 import net.minecraft.world.event.listener.GameEventListener;
+import org.jspecify.annotations.Nullable;
 
 public class SculkSensorBlockEntity extends BlockEntity implements GameEventListener.Holder<Vibrations.VibrationListener>, Vibrations {
     private static final int DEFAULT_LAST_VIBRATION_FREQUENCY = 0;
@@ -99,7 +99,7 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
         }
 
         @Override
-        public boolean accepts(ServerWorld world, BlockPos pos, RegistryEntry<GameEvent> event, @Nullable GameEvent.Emitter emitter) {
+        public boolean accepts(ServerWorld world, BlockPos pos, RegistryEntry<GameEvent> event, GameEvent.@Nullable Emitter emitter) {
             if (!pos.equals(this.pos) || !event.matches(GameEvent.BLOCK_DESTROY) && !event.matches(GameEvent.BLOCK_PLACE)) {
                 return Vibrations.getFrequency(event) == 0 ? false : SculkSensorBlock.isInactive(SculkSensorBlockEntity.this.getCachedState());
             } else {

@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -20,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PistonBlockEntityRenderer implements BlockEntityRenderer<PistonBlockEntity, PistonBlockEntityRenderState> {
@@ -32,7 +32,7 @@ public class PistonBlockEntityRenderer implements BlockEntityRenderer<PistonBloc
         PistonBlockEntityRenderState pistonBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(pistonBlockEntity, pistonBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         pistonBlockEntityRenderState.offsetX = pistonBlockEntity.getRenderOffsetX(f);

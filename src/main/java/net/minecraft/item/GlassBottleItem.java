@@ -29,9 +29,7 @@ public class GlassBottleItem extends Item {
     @Override
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
         List<AreaEffectCloudEntity> list = world.getEntitiesByClass(
-            AreaEffectCloudEntity.class,
-            user.getBoundingBox().expand(2.0),
-            entity -> entity != null && entity.isAlive() && entity.getOwner() instanceof EnderDragonEntity
+            AreaEffectCloudEntity.class, user.getBoundingBox().expand(2.0), entity -> entity.isAlive() && entity.getOwner() instanceof EnderDragonEntity
         );
         ItemStack itemStack = user.getStackInHand(hand);
         if (!list.isEmpty()) {

@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
@@ -26,6 +25,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class MultifaceBlock extends Block implements Waterloggable {
     public static final MapCodec<MultifaceBlock> CODEC = createCodec(MultifaceBlock::new);
@@ -175,9 +175,8 @@ public class MultifaceBlock extends Block implements Waterloggable {
         return !context.getStack().isOf(this.asItem()) || isNotFullBlock(state);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         World world = ctx.getWorld();
         BlockPos blockPos = ctx.getBlockPos();
         BlockState blockState = world.getBlockState(blockPos);
@@ -197,8 +196,7 @@ public class MultifaceBlock extends Block implements Waterloggable {
         }
     }
 
-    @Nullable
-    public BlockState withDirection(BlockState state, BlockView world, BlockPos pos, Direction direction) {
+    public @Nullable BlockState withDirection(BlockState state, BlockView world, BlockPos pos, Direction direction) {
         if (!this.canGrowWithDirection(world, state, pos, direction)) {
             return null;
         }

@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.state.StateManager;
@@ -19,6 +18,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class WallRedstoneTorchBlock extends RedstoneTorchBlock {
     public static final MapCodec<WallRedstoneTorchBlock> CODEC = createCodec(WallRedstoneTorchBlock::new);
@@ -59,9 +59,8 @@ public class WallRedstoneTorchBlock extends RedstoneTorchBlock {
         return direction.getOpposite() == state.get(FACING) && !state.canPlaceAt(world, pos) ? Blocks.AIR.getDefaultState() : state;
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = Blocks.WALL_TORCH.getPlacementState(ctx);
         return blockState == null ? null : this.getDefaultState().with(FACING, blockState.get(FACING));
     }
@@ -104,9 +103,8 @@ public class WallRedstoneTorchBlock extends RedstoneTorchBlock {
         builder.add(FACING, LIT);
     }
 
-    @Nullable
     @Override
-    protected WireOrientation getEmissionOrientation(World world, BlockState state) {
+    protected @Nullable WireOrientation getEmissionOrientation(World world, BlockState state) {
         return OrientationHelper.getEmissionOrientation(world, state.get(FACING).getOpposite(), Direction.UP);
     }
 }

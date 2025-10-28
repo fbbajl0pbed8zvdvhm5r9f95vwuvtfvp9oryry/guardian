@@ -18,7 +18,6 @@ import java.nio.IntBuffer;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
@@ -26,6 +25,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.FixedBufferInputStream;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -44,9 +44,8 @@ public class UnihexFont implements Font {
         this.glyphs = glyphs;
     }
 
-    @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public @Nullable Glyph getGlyph(int codePoint) {
         return this.glyphs.get(codePoint);
     }
 

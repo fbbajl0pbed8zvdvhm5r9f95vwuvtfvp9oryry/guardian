@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -81,7 +80,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -90,6 +88,8 @@ import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class FoxEntity extends AnimalEntity {
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(FoxEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -302,8 +302,7 @@ public class FoxEntity extends AnimalEntity {
             .add(EntityAttributes.FOLLOW_RANGE, 32.0);
     }
 
-    @Nullable
-    public FoxEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable FoxEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         FoxEntity foxEntity = EntityType.FOX.create(serverWorld, SpawnReason.BREEDING);
         if (foxEntity != null) {
             foxEntity.setVariant(this.random.nextBoolean() ? this.getVariant() : ((FoxEntity)passiveEntity).getVariant());
@@ -316,9 +315,8 @@ public class FoxEntity extends AnimalEntity {
         return world.getBlockState(pos.down()).isIn(BlockTags.FOXES_SPAWNABLE_ON) && isLightLevelValidForNaturalSpawn(world, pos);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         RegistryEntry<Biome> registryEntry = world.getBiome(this.getBlockPos());
         FoxEntity.Variant variant = FoxEntity.Variant.fromBiome(registryEntry);
         boolean bl = false;
@@ -374,9 +372,8 @@ public class FoxEntity extends AnimalEntity {
         this.dataTracker.set(VARIANT, variant.getIndex());
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.FOX_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
@@ -654,9 +651,8 @@ public class FoxEntity extends AnimalEntity {
         }
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         if (this.isSleeping()) {
             return SoundEvents.ENTITY_FOX_SLEEP;
         }
@@ -672,15 +668,13 @@ public class FoxEntity extends AnimalEntity {
         return SoundEvents.ENTITY_FOX_AMBIENT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.ENTITY_FOX_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_FOX_DEATH;
     }
 
@@ -808,17 +802,15 @@ public class FoxEntity extends AnimalEntity {
     }
 
     class DefendFriendGoal extends ActiveTargetGoal<LivingEntity> {
-        @Nullable
-        private LivingEntity offender;
-        @Nullable
-        private LivingEntity friend;
+        private @Nullable LivingEntity offender;
+        private @Nullable LivingEntity friend;
         private int lastAttackedTime;
 
         public DefendFriendGoal(
             final Class<LivingEntity> targetEntityClass,
             final boolean checkVisibility,
             final boolean checkCanNavigate,
-            @Nullable final TargetPredicate.EntityPredicate targetPredicate
+            final TargetPredicate.@Nullable EntityPredicate targetPredicate
         ) {
             super(FoxEntity.this, targetEntityClass, 10, checkVisibility, checkCanNavigate, targetPredicate);
         }
@@ -946,7 +938,7 @@ public class FoxEntity extends AnimalEntity {
         }
 
         protected void eatBerries() {
-            if (castToServerWorld(FoxEntity.this.getEntityWorld()).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+            if (castToServerWorld(FoxEntity.this.getEntityWorld()).getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                 BlockState blockState = FoxEntity.this.getEntityWorld().getBlockState(this.targetPos);
                 if (blockState.isOf(Blocks.SWEET_BERRY_BUSH)) {
                     this.pickSweetBerries(blockState);
@@ -1269,7 +1261,7 @@ public class FoxEntity extends AnimalEntity {
                 foxEntity.refreshPositionAndAngles(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
                 this.world.spawnEntityAndPassengers(foxEntity);
                 this.world.sendEntityStatus(this.animal, EntityStatuses.ADD_BREEDING_PARTICLES);
-                if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
+                if (this.world.getGameRules().getValue(GameRules.DO_MOB_LOOT)) {
                     this.world
                         .spawnEntity(
                             new ExperienceOrbEntity(

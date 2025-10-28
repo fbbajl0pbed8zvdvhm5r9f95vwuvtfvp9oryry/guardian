@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
@@ -48,6 +47,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class SheepEntity extends AnimalEntity implements Shearable {
     private static final int MAX_GRASS_TIMER = 40;
@@ -224,9 +224,8 @@ public class SheepEntity extends AnimalEntity implements Shearable {
         this.dataTracker.set(COLOR, (byte)(b & 240 | color.getIndex() & 15));
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.SHEEP_COLOR ? castComponentValue((ComponentType<T>)type, this.getColor()) : super.get(type);
     }
 
@@ -264,8 +263,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
         return SheepColors.select(registryEntry, world.getRandom());
     }
 
-    @Nullable
-    public SheepEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable SheepEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         SheepEntity sheepEntity = EntityType.SHEEP.create(serverWorld, SpawnReason.BREEDING);
         if (sheepEntity != null) {
             DyeColor dyeColor = this.getColor();
@@ -285,9 +283,8 @@ public class SheepEntity extends AnimalEntity implements Shearable {
         }
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         this.setColor(selectSpawnColor(world, this.getBlockPos()));
         return super.initialize(world, difficulty, spawnReason, entityData);
     }

@@ -9,7 +9,6 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderLayerSet;
@@ -19,6 +18,7 @@ import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.server.GameProfileResolver;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerSkinCache {
@@ -89,12 +89,9 @@ public class PlayerSkinCache {
     public final class Entry {
         private final GameProfile profile;
         private final SkinTextures textures;
-        @Nullable
-        private RenderLayer renderLayer;
-        @Nullable
-        private GpuTextureView textureView;
-        @Nullable
-        private TextRenderLayerSet textRenderLayers;
+        private @Nullable RenderLayer renderLayer;
+        private @Nullable GpuTextureView textureView;
+        private @Nullable TextRenderLayerSet textRenderLayers;
 
         public Entry(final GameProfile profile, final SkinTextures textures, final SkinTextures.SkinOverride skinOverride) {
             this.profile = profile;

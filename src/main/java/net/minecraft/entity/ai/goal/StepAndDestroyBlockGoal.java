@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
@@ -14,12 +13,13 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
     private final Block targetBlock;
@@ -35,7 +35,7 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
 
     @Override
     public boolean canStart() {
-        if (!getServerWorld(this.stepAndDestroyMob).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+        if (!getServerWorld(this.stepAndDestroyMob).getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
             return false;
         } else if (this.cooldown > 0) {
             this.cooldown--;
@@ -122,8 +122,7 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
         }
     }
 
-    @Nullable
-    private BlockPos tweakToProperPos(BlockPos pos, BlockView world) {
+    private @Nullable BlockPos tweakToProperPos(BlockPos pos, BlockView world) {
         if (world.getBlockState(pos).isOf(this.targetBlock)) {
             return pos;
         }

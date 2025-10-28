@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -33,9 +32,10 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class ExplosionImpl implements Explosion {
     private static final ExplosionBehavior DEFAULT_BEHAVIOR = new ExplosionBehavior();
@@ -45,8 +45,7 @@ public class ExplosionImpl implements Explosion {
     private final Explosion.DestructionType destructionType;
     private final ServerWorld world;
     private final Vec3d pos;
-    @Nullable
-    private final Entity entity;
+    private final @Nullable Entity entity;
     private final float power;
     private final DamageSource damageSource;
     private final ExplosionBehavior behavior;
@@ -280,15 +279,13 @@ public class ExplosionImpl implements Explosion {
         return this.world;
     }
 
-    @Nullable
     @Override
-    public LivingEntity getCausingEntity() {
+    public @Nullable LivingEntity getCausingEntity() {
         return Explosion.getCausingEntity(this.entity);
     }
 
-    @Nullable
     @Override
-    public Entity getEntity() {
+    public @Nullable Entity getEntity() {
         return this.entity;
     }
 
@@ -307,14 +304,14 @@ public class ExplosionImpl implements Explosion {
             return false;
         } else {
             return this.entity != null && this.entity.getType() == EntityType.BREEZE_WIND_CHARGE
-                ? this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)
+                ? this.world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)
                 : true;
         }
     }
 
     @Override
     public boolean preservesDecorativeEntities() {
-        boolean bl = this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
+        boolean bl = this.world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING);
         boolean bl2 = this.entity == null || this.entity.getType() != EntityType.BREEZE_WIND_CHARGE && this.entity.getType() != EntityType.WIND_CHARGE;
         return bl ? bl2 : this.destructionType.destroysBlocks() && bl2;
     }

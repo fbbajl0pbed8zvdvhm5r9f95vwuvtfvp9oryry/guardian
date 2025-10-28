@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -10,11 +9,11 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
+import org.jspecify.annotations.Nullable;
 
 public class TrackIronGolemTargetGoal extends TrackTargetGoal {
     private final IronGolemEntity golem;
-    @Nullable
-    private LivingEntity target;
+    private @Nullable LivingEntity target;
     private final TargetPredicate targetPredicate = TargetPredicate.createAttackable().setBaseMaxDistance(64.0);
 
     public TrackIronGolemTargetGoal(IronGolemEntity golem) {

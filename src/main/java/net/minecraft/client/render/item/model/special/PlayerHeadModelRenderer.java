@@ -2,7 +2,6 @@ package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.SkullBlock;
@@ -17,6 +16,7 @@ import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerSkinCache.Entry> {
@@ -29,7 +29,7 @@ public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerSkinC
     }
 
     public void render(
-        @Nullable PlayerSkinCache.Entry entry,
+        PlayerSkinCache.@Nullable Entry entry,
         ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
         OrderedRenderCommandQueue orderedRenderCommandQueue,
@@ -50,8 +50,7 @@ public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerSkinC
         this.model.getRootPart().collectVertices(matrixStack, vertices);
     }
 
-    @Nullable
-    public PlayerSkinCache.Entry getData(ItemStack itemStack) {
+    public PlayerSkinCache.@Nullable Entry getData(ItemStack itemStack) {
         ProfileComponent profileComponent = itemStack.get(DataComponentTypes.PROFILE);
         return profileComponent == null ? null : this.playerSkinCache.get(profileComponent);
     }
@@ -65,9 +64,8 @@ public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerSkinC
             return CODEC;
         }
 
-        @Nullable
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
+        public @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
             SkullBlockEntityModel skullBlockEntityModel = SkullBlockEntityRenderer.getModels(context.entityModelSet(), SkullBlock.Type.PLAYER);
             return skullBlockEntityModel == null ? null : new PlayerHeadModelRenderer(context.playerSkinRenderCache(), skullBlockEntityModel);
         }

@@ -15,7 +15,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
@@ -60,6 +59,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.LocalDifficulty;
+import org.jspecify.annotations.Nullable;
 
 public class Raid {
     public static final SpawnLocation RAVAGER_SPAWN_LOCATION = SpawnRestriction.getLocation(EntityType.RAVAGER);
@@ -646,13 +646,11 @@ public class Raid {
         return itemStack;
     }
 
-    @Nullable
-    public RaiderEntity getCaptain(int wave) {
+    public @Nullable RaiderEntity getCaptain(int wave) {
         return this.waveToCaptain.get(wave);
     }
 
-    @Nullable
-    private BlockPos findRandomRaidersSpawnLocation(ServerWorld world, int proximity) {
+    private @Nullable BlockPos findRandomRaidersSpawnLocation(ServerWorld world, int proximity) {
         int i = this.preRaidTicks / 20;
         float f = 0.22F * i - 0.24F;
         BlockPos.Mutable mutable = new BlockPos.Mutable();

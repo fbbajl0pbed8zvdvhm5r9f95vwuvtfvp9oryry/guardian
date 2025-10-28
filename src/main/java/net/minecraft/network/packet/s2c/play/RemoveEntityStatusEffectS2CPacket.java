@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.s2c.play;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.network.RegistryByteBuf;
@@ -12,6 +11,7 @@ import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public record RemoveEntityStatusEffectS2CPacket(int entityId, RegistryEntry<StatusEffect> effect) implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<RegistryByteBuf, RemoveEntityStatusEffectS2CPacket> CODEC = PacketCodec.tuple(
@@ -31,8 +31,7 @@ public record RemoveEntityStatusEffectS2CPacket(int entityId, RegistryEntry<Stat
         clientPlayPacketListener.onRemoveEntityStatusEffect(this);
     }
 
-    @Nullable
-    public Entity getEntity(World world) {
+    public @Nullable Entity getEntity(World world) {
         return world.getEntityById(this.entityId);
     }
 }

@@ -7,7 +7,6 @@ import it.unimi.dsi.fastutil.objects.Reference2IntMap.Entry;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractFurnaceBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -41,6 +40,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockEntity implements SidedInventory, RecipeUnlocker, RecipeInputProvider {
     protected static final int INPUT_SLOT_INDEX = 0;
@@ -342,9 +342,8 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         }
     }
 
-    @Nullable
     @Override
-    public RecipeEntry<?> getLastRecipe() {
+    public @Nullable RecipeEntry<?> getLastRecipe() {
         return null;
     }
 
@@ -357,9 +356,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         player.unlockRecipes((Collection<RecipeEntry<?>>)list);
 
         for (RecipeEntry<?> recipeEntry : list) {
-            if (recipeEntry != null) {
-                player.onRecipeCrafted(recipeEntry, this.inventory);
-            }
+            player.onRecipeCrafted(recipeEntry, this.inventory);
         }
 
         this.recipesUsed.clear();

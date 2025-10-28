@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -25,6 +24,7 @@ import net.minecraft.network.message.MessageLink;
 import net.minecraft.network.message.MessageSignatureData;
 import net.minecraft.util.Nullables;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChatAbuseReport extends AbuseReport {
@@ -83,9 +83,8 @@ public class ChatAbuseReport extends AbuseReport {
             return StringUtils.isNotEmpty(this.getOpinionComments()) || !this.getSelectedMessages().isEmpty() || this.getReason() != null;
         }
 
-        @Nullable
         @Override
-        public AbuseReport.ValidationError validate() {
+        public AbuseReport.@Nullable ValidationError validate() {
             if (this.report.selectedMessages.isEmpty()) {
                 return AbuseReport.ValidationError.NO_REPORTED_MESSAGES;
             } else if (this.report.selectedMessages.size() > this.limits.maxReportedMessageCount()) {

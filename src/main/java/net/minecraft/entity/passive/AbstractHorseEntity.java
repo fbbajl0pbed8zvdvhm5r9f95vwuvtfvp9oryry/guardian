@@ -2,7 +2,6 @@ package net.minecraft.entity.passive;
 
 import java.util.function.DoubleSupplier;
 import java.util.function.IntUnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -73,6 +72,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractHorseEntity extends AnimalEntity implements RideableInventory, Tameable, JumpingMount {
     public static final int field_30414 = 499;
@@ -120,8 +120,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     private float lastEatingAnimationProgress;
     protected boolean playExtraHorseSounds = true;
     protected int soundTicks;
-    @Nullable
-    private LazyEntityReference<LivingEntity> ownerReference;
+    private @Nullable LazyEntityReference<LivingEntity> ownerReference;
 
     protected AbstractHorseEntity(EntityType<? extends AbstractHorseEntity> entityType, World world) {
         super(entityType, world);
@@ -172,9 +171,8 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         return this.getHorseFlag(TAMED_FLAG);
     }
 
-    @Nullable
     @Override
-    public LazyEntityReference<LivingEntity> getOwnerReference() {
+    public @Nullable LazyEntityReference<LivingEntity> getOwnerReference() {
         return this.ownerReference;
     }
 
@@ -334,13 +332,11 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         return true;
     }
 
-    @Nullable
-    protected SoundEvent getEatSound() {
+    protected @Nullable SoundEvent getEatSound() {
         return null;
     }
 
-    @Nullable
-    protected SoundEvent getAngrySound() {
+    protected @Nullable SoundEvent getAngrySound() {
         return null;
     }
 
@@ -700,8 +696,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         this.angryTicks = 0;
     }
 
-    @Nullable
-    public SoundEvent getAmbientStandSound() {
+    public @Nullable SoundEvent getAmbientStandSound() {
         return this.getAmbientSound();
     }
 
@@ -829,9 +824,8 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         return false;
     }
 
-    @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         return null;
     }
 
@@ -959,19 +953,17 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        int i = mappedIndex - 500;
-        return i >= 0 && i < this.items.size() ? StackReference.of(this.items, i) : super.getStackReference(mappedIndex);
+    public @Nullable StackReference getStackReference(int slot) {
+        int i = slot - 500;
+        return i >= 0 && i < this.items.size() ? this.items.getStackReference(i) : super.getStackReference(slot);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof PlayerEntity playerEntity ? playerEntity : super.getControllingPassenger();
     }
 
-    @Nullable
-    private Vec3d locateSafeDismountingPos(Vec3d offset, LivingEntity passenger) {
+    private @Nullable Vec3d locateSafeDismountingPos(Vec3d offset, LivingEntity passenger) {
         double d = this.getX() + offset.x;
         double e = this.getBoundingBox().minY;
         double f = this.getZ() + offset.z;
@@ -1019,9 +1011,8 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     protected void initAttributes(Random random) {
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (entityData == null) {
             entityData = new PassiveEntity.PassiveData(0.2F);
         }

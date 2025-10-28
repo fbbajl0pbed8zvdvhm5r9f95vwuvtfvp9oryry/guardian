@@ -6,7 +6,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.PosArgument;
@@ -14,6 +13,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public record BlockNbtDataSource(String rawPos, @Nullable PosArgument pos) implements NbtDataSource {
     public static final MapCodec<BlockNbtDataSource> CODEC = RecordCodecBuilder.mapCodec(
@@ -24,8 +24,7 @@ public record BlockNbtDataSource(String rawPos, @Nullable PosArgument pos) imple
         this(rawPath, parsePos(rawPath));
     }
 
-    @Nullable
-    private static PosArgument parsePos(String string) {
+    private static @Nullable PosArgument parsePos(String string) {
         try {
             return BlockPosArgumentType.blockPos().parse(new StringReader(string));
         } catch (CommandSyntaxException commandSyntaxException) {

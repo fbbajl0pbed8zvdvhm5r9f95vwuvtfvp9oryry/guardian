@@ -25,13 +25,13 @@ import java.util.OptionalInt;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.GlTexture;
 import net.minecraft.client.texture.GlTextureView;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.math.ColorHelper;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL12;
@@ -48,13 +48,10 @@ public class GlCommandEncoder implements CommandEncoder {
     private final GlBackend backend;
     private final int temporaryFb1;
     private final int temporaryFb2;
-    @Nullable
-    private RenderPipeline currentPipeline;
+    private @Nullable RenderPipeline currentPipeline;
     private boolean renderPassOpen;
-    @Nullable
-    private ShaderProgram currentProgram;
-    @Nullable
-    private GlTimerQuery timerQuery;
+    private @Nullable ShaderProgram currentProgram;
+    private @Nullable GlTimerQuery timerQuery;
 
     protected GlCommandEncoder(GlBackend backend) {
         this.backend = backend;
@@ -111,8 +108,7 @@ public class GlCommandEncoder implements CommandEncoder {
 
         this.renderPassOpen = true;
         this.backend.getDebugLabelManager().pushDebugGroup(labelGetter);
-        int i = ((GlTexture)colorAttachment.texture())
-            .getOrCreateFramebuffer(this.backend.getBufferManager(), depthAttachment == null ? null : depthAttachment.texture());
+        int i = ((GlTextureView)colorAttachment).method_76232(this.backend.getBufferManager(), depthAttachment == null ? null : depthAttachment.texture());
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, i);
         int j = 0;
         if (clearColor.isPresent()) {
@@ -834,7 +830,7 @@ public class GlCommandEncoder implements CommandEncoder {
         RenderPassImpl pass,
         Collection<RenderPass.RenderObject<T>> objects,
         @Nullable GpuBuffer indexBuffer,
-        @Nullable VertexFormat.IndexType indexType,
+        VertexFormat.@Nullable IndexType indexType,
         Collection<String> validationSkippedUniforms,
         T object
     ) {
@@ -885,7 +881,7 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     protected void drawBoundObjectWithRenderPass(
-        RenderPassImpl pass, int baseVertex, int firstIndex, int count, @Nullable VertexFormat.IndexType indexType, int instanceCount
+        RenderPassImpl pass, int baseVertex, int firstIndex, int count, VertexFormat.@Nullable IndexType indexType, int instanceCount
     ) {
         if (this.setupRenderPass(pass, Collections.emptyList())) {
             if (RenderPassImpl.IS_DEVELOPMENT) {
@@ -928,7 +924,7 @@ public class GlCommandEncoder implements CommandEncoder {
         int baseVertex,
         int firstIndex,
         int count,
-        @Nullable VertexFormat.IndexType indexType,
+        VertexFormat.@Nullable IndexType indexType,
         CompiledShaderPipeline pipeline,
         int instanceCount
     ) {

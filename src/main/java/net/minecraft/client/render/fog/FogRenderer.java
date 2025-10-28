@@ -35,7 +35,6 @@ public class FogRenderer implements AutoCloseable {
         new BlindnessEffectFogModifier(),
         new DarknessEffectFogModifier(),
         new WaterFogModifier(),
-        new DimensionOrBossFogModifier(),
         new AtmosphericFogModifier()
     );
     private static boolean fogEnabled = true;
@@ -78,8 +77,8 @@ public class FogRenderer implements AutoCloseable {
         };
     }
 
-    private Vector4f getFogColor(Camera camera, float tickProgress, ClientWorld world, int viewDistance, float skyDarkness, boolean thick) {
-        CameraSubmersionType cameraSubmersionType = this.getCameraSubmersionType(camera, thick);
+    private Vector4f getFogColor(Camera camera, float tickProgress, ClientWorld world, int viewDistance, float skyDarkness) {
+        CameraSubmersionType cameraSubmersionType = this.getCameraSubmersionType(camera);
         Entity entity = camera.getFocusedEntity();
         FogModifier fogModifier = null;
         FogModifier fogModifier2 = null;
@@ -153,24 +152,24 @@ public class FogRenderer implements AutoCloseable {
         return fogEnabled = !fogEnabled;
     }
 
-    public Vector4f applyFog(Camera camera, int viewDistance, boolean thick, RenderTickCounter tickCounter, float skyDarkness, ClientWorld world) {
-        float f = tickCounter.getTickProgress(false);
-        Vector4f vector4f = this.getFogColor(camera, f, world, viewDistance, skyDarkness, thick);
-        float g = viewDistance * 16;
-        CameraSubmersionType cameraSubmersionType = this.getCameraSubmersionType(camera, thick);
+    public Vector4f applyFog(Camera camera, int viewDistance, RenderTickCounter renderTickCounter, float f, ClientWorld clientWorld) {
+        float g = renderTickCounter.getTickProgress(false);
+        Vector4f vector4f = this.getFogColor(camera, g, clientWorld, viewDistance, f);
+        float h = viewDistance * 16;
+        CameraSubmersionType cameraSubmersionType = this.getCameraSubmersionType(camera);
         Entity entity = camera.getFocusedEntity();
         FogData fogData = new FogData();
 
         for (FogModifier fogModifier : FOG_MODIFIERS) {
             if (fogModifier.shouldApply(cameraSubmersionType, entity)) {
-                fogModifier.applyStartEndModifier(fogData, camera, world, g, tickCounter);
+                fogModifier.applyStartEndModifier(fogData, camera, clientWorld, h, renderTickCounter);
                 break;
             }
         }
 
-        float h = MathHelper.clamp(g / 10.0F, 4.0F, 64.0F);
-        fogData.renderDistanceStart = g - h;
-        fogData.renderDistanceEnd = g;
+        float i = MathHelper.clamp(h / 10.0F, 4.0F, 64.0F);
+        fogData.renderDistanceStart = h - i;
+        fogData.renderDistanceEnd = h;
 
         try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.fogBuffer.getBlocking(), false, true)) {
             this.applyFog(
@@ -189,13 +188,9 @@ public class FogRenderer implements AutoCloseable {
         return vector4f;
     }
 
-    private CameraSubmersionType getCameraSubmersionType(Camera camera, boolean thick) {
+    private CameraSubmersionType getCameraSubmersionType(Camera camera) {
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
-        if (cameraSubmersionType == CameraSubmersionType.NONE) {
-            return thick ? CameraSubmersionType.DIMENSION_OR_BOSS : CameraSubmersionType.ATMOSPHERIC;
-        } else {
-            return cameraSubmersionType;
-        }
+        return cameraSubmersionType == CameraSubmersionType.NONE ? CameraSubmersionType.ATMOSPHERIC : cameraSubmersionType;
     }
 
     private void applyFog(

@@ -6,7 +6,6 @@ import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -43,6 +42,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.BlockLocating;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractMinecartEntity extends VehicleEntity {
     private static final Vec3d VILLAGER_PASSENGER_ATTACHMENT_POS = new Vec3d(0.0, 0.0, 0.0);
@@ -117,8 +117,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         this.lastZ = z;
     }
 
-    @Nullable
-    public static <T extends AbstractMinecartEntity> T create(
+    public static <T extends AbstractMinecartEntity> @Nullable T create(
         World world, double x, double y, double z, EntityType<T> type, SpawnReason reason, ItemStack stack, @Nullable PlayerEntity player
     ) {
         T abstractMinecartEntity = (T)type.create(world, reason);

@@ -3,7 +3,6 @@ package net.minecraft.client.realms;
 import com.mojang.logging.LogUtils;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -15,13 +14,13 @@ import net.minecraft.client.realms.gui.screen.RealmsGenericErrorScreen;
 import net.minecraft.client.realms.gui.screen.RealmsParentalConsentScreen;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsAvailability {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private static CompletableFuture<RealmsAvailability.Info> currentFuture;
+    private static @Nullable CompletableFuture<RealmsAvailability.Info> currentFuture;
 
     public static CompletableFuture<RealmsAvailability.Info> check() {
         if (currentFuture == null || wasUnsuccessful(currentFuture)) {
@@ -76,8 +75,7 @@ public class RealmsAvailability {
             this(RealmsAvailability.Type.UNEXPECTED_ERROR, exception);
         }
 
-        @Nullable
-        public Screen createScreen(Screen parent) {
+        public @Nullable Screen createScreen(Screen parent) {
             return switch (this.type) {
                 case SUCCESS -> null;
                 case INCOMPATIBLE_CLIENT -> new RealmsClientIncompatibleScreen(parent);

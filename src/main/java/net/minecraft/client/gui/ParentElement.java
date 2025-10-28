@@ -9,7 +9,6 @@ import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.GuiNavigation;
@@ -19,6 +18,7 @@ import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
 import org.joml.Vector2i;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A GUI interface which handles keyboard and mouse callbacks for child GUI elements.
@@ -100,8 +100,7 @@ public interface ParentElement extends Element {
         return this.getFocused() != null && this.getFocused().charTyped(input);
     }
 
-    @Nullable
-    Element getFocused();
+    @Nullable Element getFocused();
 
     void setFocused(@Nullable Element focused);
 
@@ -114,16 +113,14 @@ public interface ParentElement extends Element {
         return this.getFocused() != null;
     }
 
-    @Nullable
     @Override
-    default GuiNavigationPath getFocusedPath() {
+    default @Nullable GuiNavigationPath getFocusedPath() {
         Element element = this.getFocused();
         return element != null ? GuiNavigationPath.of(this, element.getFocusedPath()) : null;
     }
 
-    @Nullable
     @Override
-    default GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+    default @Nullable GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
         Element element = this.getFocused();
         if (element != null) {
             GuiNavigationPath guiNavigationPath = element.getNavigationPath(navigation);
@@ -139,8 +136,7 @@ public interface ParentElement extends Element {
         }
     }
 
-    @Nullable
-    private GuiNavigationPath computeNavigationPath(GuiNavigation.Tab navigation) {
+    private @Nullable GuiNavigationPath computeNavigationPath(GuiNavigation.Tab navigation) {
         boolean bl = navigation.forward();
         Element element = this.getFocused();
         List<? extends Element> list = new ArrayList<>(this.children());
@@ -170,8 +166,7 @@ public interface ParentElement extends Element {
         return null;
     }
 
-    @Nullable
-    private GuiNavigationPath computeNavigationPath(GuiNavigation.Arrow navigation) {
+    private @Nullable GuiNavigationPath computeNavigationPath(GuiNavigation.Arrow navigation) {
         Element element = this.getFocused();
         if (element == null) {
             NavigationDirection navigationDirection = navigation.direction();
@@ -183,8 +178,7 @@ public interface ParentElement extends Element {
         }
     }
 
-    @Nullable
-    private GuiNavigationPath computeChildPath(ScreenRect focus, NavigationDirection direction, @Nullable Element focused, GuiNavigation navigation) {
+    private @Nullable GuiNavigationPath computeChildPath(ScreenRect focus, NavigationDirection direction, @Nullable Element focused, GuiNavigation navigation) {
         NavigationAxis navigationAxis = direction.getAxis();
         NavigationAxis navigationAxis2 = navigationAxis.getOther();
         NavigationDirection navigationDirection = navigationAxis2.getPositiveDirection();
@@ -223,8 +217,9 @@ public interface ParentElement extends Element {
         return this.computeInitialChildPath(focus, direction, focused, navigation);
     }
 
-    @Nullable
-    private GuiNavigationPath computeInitialChildPath(ScreenRect focus, NavigationDirection direction, @Nullable Element focused, GuiNavigation navigation) {
+    private @Nullable GuiNavigationPath computeInitialChildPath(
+        ScreenRect focus, NavigationDirection direction, @Nullable Element focused, GuiNavigation navigation
+    ) {
         NavigationAxis navigationAxis = direction.getAxis();
         NavigationAxis navigationAxis2 = navigationAxis.getOther();
         List<Pair<Element, Long>> list = new ArrayList<>();

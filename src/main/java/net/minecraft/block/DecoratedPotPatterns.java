@@ -1,13 +1,13 @@
 package net.minecraft.block;
 
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class DecoratedPotPatterns {
     public static final RegistryKey<DecoratedPotPattern> BLANK = of("blank");
@@ -61,8 +61,7 @@ public class DecoratedPotPatterns {
         Map.entry(Items.SNORT_POTTERY_SHERD, SNORT)
     );
 
-    @Nullable
-    public static RegistryKey<DecoratedPotPattern> fromSherd(Item sherd) {
+    public static @Nullable RegistryKey<DecoratedPotPattern> fromSherd(Item sherd) {
         return SHERD_TO_PATTERN.get(sherd);
     }
 

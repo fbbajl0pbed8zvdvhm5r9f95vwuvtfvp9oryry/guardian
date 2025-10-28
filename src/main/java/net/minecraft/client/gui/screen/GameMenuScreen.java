@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import java.net.URI;
 import java.util.Optional;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -35,6 +34,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Urls;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GameMenuScreen extends Screen {
@@ -57,8 +57,7 @@ public class GameMenuScreen extends Screen {
     private static final Text PAUSED_TEXT = Text.translatable("menu.paused");
     private static final Tooltip CUSTOM_OPTIONS_TOOLTIP = Tooltip.of(Text.translatable("menu.custom_options.tooltip"));
     private final boolean showMenu;
-    @Nullable
-    private ButtonWidget exitButton;
+    private @Nullable ButtonWidget exitButton;
 
     public GameMenuScreen(boolean showMenu) {
         super(showMenu ? GAME_TEXT : PAUSED_TEXT);

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerAbilities;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -12,6 +11,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 public enum GameMode implements StringIdentifiable {
     SURVIVAL(0, "survival"),
@@ -101,9 +101,8 @@ public enum GameMode implements StringIdentifiable {
         return byId(id, SURVIVAL);
     }
 
-    @Nullable
     @Contract("_,!null->!null;_,null->_")
-    public static GameMode byId(String id, @Nullable GameMode fallback) {
+    public static @Nullable GameMode byId(String id, @Nullable GameMode fallback) {
         GameMode gameMode = CODEC.byId(id);
         return gameMode != null ? gameMode : fallback;
     }
@@ -112,8 +111,7 @@ public enum GameMode implements StringIdentifiable {
         return gameMode != null ? gameMode.index : -1;
     }
 
-    @Nullable
-    public static GameMode getOrNull(int index) {
+    public static @Nullable GameMode getOrNull(int index) {
         return index == -1 ? null : byIndex(index);
     }
 

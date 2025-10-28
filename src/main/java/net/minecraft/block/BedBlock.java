@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.BedPart;
@@ -46,6 +45,7 @@ import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.tick.ScheduledTickView;
 import org.apache.commons.lang3.ArrayUtils;
+import org.jspecify.annotations.Nullable;
 
 public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvider {
     public static final MapCodec<BedBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -71,8 +71,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         this.setDefaultState(this.stateManager.getDefaultState().with(PART, BedPart.FOOT).with(OCCUPIED, false));
     }
 
-    @Nullable
-    public static Direction getDirection(BlockView world, BlockPos pos) {
+    public static @Nullable Direction getDirection(BlockView world, BlockPos pos) {
         BlockState blockState = world.getBlockState(pos);
         return blockState.getBlock() instanceof BedBlock ? blockState.get(FACING) : null;
     }
@@ -197,9 +196,8 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         return super.onBreak(world, pos, state, player);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         Direction direction = ctx.getHorizontalPlayerFacing();
         BlockPos blockPos = ctx.getBlockPos();
         BlockPos blockPos2 = blockPos.offset(direction);

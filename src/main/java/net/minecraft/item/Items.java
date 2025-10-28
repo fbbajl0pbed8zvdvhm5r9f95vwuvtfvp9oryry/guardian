@@ -1614,6 +1614,7 @@ public class Items {
     public static final Item BREEZE_SPAWN_EGG = register("breeze_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.BREEZE));
     public static final Item CAT_SPAWN_EGG = register("cat_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.CAT));
     public static final Item CAMEL_SPAWN_EGG = register("camel_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.CAMEL));
+    public static final Item CAMEL_HUSK_SPAWN_EGG = register("camel_husk_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.CAMEL_HUSK));
     public static final Item CAVE_SPIDER_SPAWN_EGG = register("cave_spider_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.CAVE_SPIDER));
     public static final Item CHICKEN_SPAWN_EGG = register("chicken_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.CHICKEN));
     public static final Item COD_SPAWN_EGG = register("cod_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.COD));
@@ -1652,6 +1653,7 @@ public class Items {
     public static final Item NAUTILUS_SPAWN_EGG = register("nautilus_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.NAUTILUS));
     public static final Item OCELOT_SPAWN_EGG = register("ocelot_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.OCELOT));
     public static final Item PANDA_SPAWN_EGG = register("panda_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.PANDA));
+    public static final Item PARCHED_SPAWN_EGG = register("parched_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.PARCHED));
     public static final Item PARROT_SPAWN_EGG = register("parrot_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.PARROT));
     public static final Item PHANTOM_SPAWN_EGG = register("phantom_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.PHANTOM));
     public static final Item PIG_SPAWN_EGG = register("pig_spawn_egg", SpawnEggItem::new, new Item.Settings().spawnEgg(EntityType.PIG));

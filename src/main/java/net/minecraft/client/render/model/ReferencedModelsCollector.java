@@ -16,12 +16,12 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -145,10 +145,9 @@ public class ReferencedModelsCollector {
         private static final int PROPERTY_COUNT = 7;
         private final Identifier id;
         boolean valid;
-        @Nullable
-        ReferencedModelsCollector.Holder parent;
+        ReferencedModelsCollector.@Nullable Holder parent;
         final UnbakedModel model;
-        private final AtomicReferenceArray<Object> properties = new AtomicReferenceArray<>(7);
+        private final AtomicReferenceArray<@Nullable Object> properties = new AtomicReferenceArray<>(7);
         private final Map<ModelBakeSettings, BakedGeometry> bakeCache = new ConcurrentHashMap<>();
 
         private static <T> ReferencedModelsCollector.Property<T> createProperty(int i) {
@@ -167,9 +166,8 @@ public class ReferencedModelsCollector {
             return this.model;
         }
 
-        @Nullable
         @Override
-        public BakedSimpleModel getParent() {
+        public @Nullable BakedSimpleModel getParent() {
             return this.parent;
         }
 
@@ -178,8 +176,7 @@ public class ReferencedModelsCollector {
             return this.id.toString();
         }
 
-        @Nullable
-        private <T> T getProperty(ReferencedModelsCollector.Property<T> property) {
+        private <T> @Nullable T getProperty(ReferencedModelsCollector.Property<T> property) {
             return (T)this.properties.get(property.index);
         }
 

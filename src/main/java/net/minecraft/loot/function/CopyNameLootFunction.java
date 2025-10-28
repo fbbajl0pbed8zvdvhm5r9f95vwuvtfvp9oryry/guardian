@@ -1,6 +1,5 @@
 package net.minecraft.loot.function;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -9,18 +8,21 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.context.LootEntityValueSource;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.context.ContextParameter;
-import net.minecraft.util.dynamic.Codecs;
 
 public class CopyNameLootFunction extends ConditionalLootFunction {
-    private static final Codecs.IdMapper<String, CopyNameLootFunction.NameSource> SOURCES = new Codecs.IdMapper<>();
-    public static final MapCodec<CopyNameLootFunction> CODEC;
-    private final CopyNameLootFunction.NameSource source;
+    public static final MapCodec<CopyNameLootFunction> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> addConditionsField(instance)
+            .and(LootEntityValueSource.ENTITY_OR_BLOCK_ENTITY_CODEC.fieldOf("source").forGetter(function -> function.source))
+            .apply(instance, CopyNameLootFunction::new)
+    );
+    private final LootEntityValueSource<Object> source;
 
-    private CopyNameLootFunction(List<LootCondition> conditions, CopyNameLootFunction.NameSource source) {
+    private CopyNameLootFunction(List<LootCondition> conditions, LootEntityValueSource<?> source) {
         super(conditions);
-        this.source = source;
+        this.source = LootEntityValueSource.cast((LootEntityValueSource<? extends Object>)source);
     }
 
     @Override
@@ -30,39 +32,20 @@ public class CopyNameLootFunction extends ConditionalLootFunction {
 
     @Override
     public Set<ContextParameter<?>> getAllowedParameters() {
-        return Set.of(this.source.param);
+        return Set.of(this.source.contextParam());
     }
 
     @Override
     public ItemStack process(ItemStack stack, LootContext context) {
-        if (context.get(this.source.param) instanceof Nameable nameable) {
+        if (this.source.get(context) instanceof Nameable nameable) {
             stack.set(DataComponentTypes.CUSTOM_NAME, nameable.getCustomName());
         }
 
         return stack;
     }
 
-    public static ConditionalLootFunction.Builder<?> builder(CopyNameLootFunction.NameSource source) {
+    public static ConditionalLootFunction.Builder<?> builder(LootEntityValueSource<?> source) {
         return builder(conditions -> new CopyNameLootFunction(conditions, source));
-    }
-
-    static {
-        for (LootContext.EntityReference entityReference : LootContext.EntityReference.values()) {
-            SOURCES.put(entityReference.asString(), new CopyNameLootFunction.NameSource(entityReference.getParameter()));
-        }
-
-        for (LootContext.BlockEntityReference blockEntityReference : LootContext.BlockEntityReference.values()) {
-            SOURCES.put(blockEntityReference.asString(), new CopyNameLootFunction.NameSource(blockEntityReference.getParameter()));
-        }
-
-        CODEC = RecordCodecBuilder.mapCodec(
-            instance -> addConditionsField(instance)
-                .and(SOURCES.getCodec(Codec.STRING).fieldOf("source").forGetter(function -> function.source))
-                .apply(instance, CopyNameLootFunction::new)
-        );
-    }
-
-    public record NameSource(ContextParameter<?> param) {
     }
 }
 

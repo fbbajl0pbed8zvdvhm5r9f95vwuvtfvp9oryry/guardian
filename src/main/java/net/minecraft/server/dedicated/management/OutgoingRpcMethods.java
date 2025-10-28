@@ -64,7 +64,7 @@ public class OutgoingRpcMethods {
         .requestParameter("player", RpcSchema.PLAYER.ref())
         .description("Player was removed from ban list")
         .buildAndRegisterVanilla("bans/removed");
-    public static final RegistryEntry.Reference<OutgoingRpcMethod<GameRuleRpcDispatcher.TypedRule, Void>> GAMERULE_UPDATED = OutgoingRpcMethod.<GameRuleRpcDispatcher.TypedRule>createNotificationBuilder()
+    public static final RegistryEntry.Reference<OutgoingRpcMethod<GameRuleRpcDispatcher.RuleEntry<?>, Void>> GAMERULE_UPDATED = OutgoingRpcMethod.<GameRuleRpcDispatcher.RuleEntry<?>>createNotificationBuilder()
         .requestParameter("gamerule", RpcSchema.TYPED_GAME_RULE.ref())
         .description("Gamerule was changed")
         .buildAndRegisterVanilla("gamerules/updated");

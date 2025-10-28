@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.advancement;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AdvancementEntry;
@@ -11,6 +10,7 @@ import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
@@ -23,6 +23,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementsScreen extends Screen implements ClientAdvancementManager.Listener {
@@ -46,12 +47,10 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
     private static final Text EMPTY_TEXT = Text.translatable("advancements.empty");
     private static final Text ADVANCEMENTS_TEXT = Text.translatable("gui.advancements");
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
-    @Nullable
-    private final Screen parent;
+    private final @Nullable Screen parent;
     private final ClientAdvancementManager advancementHandler;
     private final Map<AdvancementEntry, AdvancementTab> tabs = Maps.newLinkedHashMap();
-    @Nullable
-    private AdvancementTab selectedTab;
+    private @Nullable AdvancementTab selectedTab;
     private boolean movingTab;
 
     public AdvancementsScreen(ClientAdvancementManager advancementHandler) {
@@ -140,6 +139,16 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
         this.drawAdvancementTree(context, i, j);
         context.createNewRootLayer();
         this.drawWindow(context, i, j);
+        if (this.movingTab && this.selectedTab != null) {
+            if (this.selectedTab.canScrollHorizontally() && this.selectedTab.canScrollVertically()) {
+                context.setCursor(StandardCursors.RESIZE_ALL);
+            } else if (this.selectedTab.canScrollHorizontally()) {
+                context.setCursor(StandardCursors.RESIZE_EW);
+            } else if (this.selectedTab.canScrollVertically()) {
+                context.setCursor(StandardCursors.RESIZE_NS);
+            }
+        }
+
         this.drawWidgetTooltip(context, mouseX, mouseY, i, j);
     }
 
@@ -157,6 +166,12 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
         }
 
         return true;
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        this.movingTab = false;
+        return super.mouseReleased(click);
     }
 
     @Override
@@ -257,14 +272,12 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
         this.selectedTab = null;
     }
 
-    @Nullable
-    public AdvancementWidget getAdvancementWidget(PlacedAdvancement advancement) {
+    public @Nullable AdvancementWidget getAdvancementWidget(PlacedAdvancement advancement) {
         AdvancementTab advancementTab = this.getTab(advancement);
         return advancementTab == null ? null : advancementTab.getWidget(advancement.getAdvancementEntry());
     }
 
-    @Nullable
-    private AdvancementTab getTab(PlacedAdvancement advancement) {
+    private @Nullable AdvancementTab getTab(PlacedAdvancement advancement) {
         PlacedAdvancement placedAdvancement = advancement.getRoot();
         return this.tabs.get(placedAdvancement.getAdvancementEntry());
     }

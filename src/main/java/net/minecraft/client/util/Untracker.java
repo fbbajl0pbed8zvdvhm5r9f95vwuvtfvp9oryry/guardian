@@ -6,15 +6,14 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodHandles.Lookup;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.Pointer;
 
 @Environment(EnvType.CLIENT)
 public class Untracker {
-    @Nullable
-    private static final MethodHandle ALLOCATOR_UNTRACK = GLX.make(() -> {
+    private static final @Nullable MethodHandle ALLOCATOR_UNTRACK = GLX.make(() -> {
         try {
             Lookup lookup = MethodHandles.lookup();
             Class<?> class_ = Class.forName("org.lwjgl.system.MemoryManage$DebugAllocator");

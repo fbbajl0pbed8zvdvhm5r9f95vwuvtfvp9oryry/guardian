@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
@@ -19,6 +18,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jspecify.annotations.Nullable;
 
 public class PropaguleBlock extends SaplingBlock implements Waterloggable {
     public static final MapCodec<PropaguleBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -52,9 +52,8 @@ public class PropaguleBlock extends SaplingBlock implements Waterloggable {
         return super.canPlantOnTop(floor, world, pos) || floor.isOf(Blocks.CLAY);
     }
 
-    @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
+    public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
         FluidState fluidState = ctx.getWorld().getFluidState(ctx.getBlockPos());
         boolean bl = fluidState.getFluid() == Fluids.WATER;
         return super.getPlacementState(ctx).with(WATERLOGGED, bl).with(AGE, 4);

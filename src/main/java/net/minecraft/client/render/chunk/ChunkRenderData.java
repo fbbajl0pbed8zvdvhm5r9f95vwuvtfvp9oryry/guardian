@@ -7,7 +7,6 @@ import java.nio.ByteBuffer;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -16,6 +15,7 @@ import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChunkRenderData implements AbstractChunkRenderData {
@@ -33,10 +33,8 @@ public class ChunkRenderData implements AbstractChunkRenderData {
     };
     private final List<BlockEntity> blockEntities;
     private final ChunkOcclusionData chunkOcclusionData;
-    @Nullable
-    private final BuiltBuffer.SortState translucencySortingData;
-    @Nullable
-    private NormalizedRelativePos pos;
+    private final BuiltBuffer.@Nullable SortState translucencySortingData;
+    private @Nullable NormalizedRelativePos pos;
     private final Map<BlockRenderLayer, Buffers> buffersByLayer = new EnumMap<>(BlockRenderLayer.class);
 
     public ChunkRenderData(NormalizedRelativePos pos, SectionBuilder.RenderData renderData) {
@@ -75,9 +73,8 @@ public class ChunkRenderData implements AbstractChunkRenderData {
         return this.chunkOcclusionData.isVisibleThrough(from, to);
     }
 
-    @Nullable
     @Override
-    public Buffers getBuffersForLayer(BlockRenderLayer layer) {
+    public @Nullable Buffers getBuffersForLayer(BlockRenderLayer layer) {
         return this.buffersByLayer.get(layer);
     }
 
@@ -208,8 +205,7 @@ public class ChunkRenderData implements AbstractChunkRenderData {
         return this.buffersByLayer.containsKey(BlockRenderLayer.TRANSLUCENT);
     }
 
-    @Nullable
-    public BuiltBuffer.SortState getTranslucencySortingData() {
+    public BuiltBuffer.@Nullable SortState getTranslucencySortingData() {
         return this.translucencySortingData;
     }
 

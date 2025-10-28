@@ -10,11 +10,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.Backoff;
 import net.minecraft.util.TimeSupplier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -49,10 +49,8 @@ public class PeriodicRunnerFactory {
         private final Callable<T> task;
         private final long unitDuration;
         private final Backoff backoff;
-        @Nullable
-        private CompletableFuture<PeriodicRunnerFactory.TimedErrableResult<T>> resultFuture;
-        @Nullable
-        PeriodicRunnerFactory.TimedResult<T> lastResult;
+        private @Nullable CompletableFuture<PeriodicRunnerFactory.TimedErrableResult<T>> resultFuture;
+        PeriodicRunnerFactory.@Nullable TimedResult<T> lastResult;
         private long nextTime = -1L;
 
         PeriodicRunner(final String name, final Callable<T> task, final long unitDuration, final Backoff backoff) {

@@ -12,13 +12,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.server.BannedIpEntry;
 import net.minecraft.server.dedicated.management.RpcPlayer;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 public class IpBansRpcDispatcher {
     private static final String DEFAULT_SOURCE = "Management server";
@@ -120,8 +120,7 @@ public class IpBansRpcDispatcher {
             return new IpBansRpcDispatcher.IpBanInfo(player.getIp(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires());
         }
 
-        @Nullable
-        IpBansRpcDispatcher.IpBanInfo toIpBanInfoOrNull() {
+        IpBansRpcDispatcher.@Nullable IpBanInfo toIpBanInfoOrNull() {
             return !this.ipAddress().isEmpty() && InetAddresses.isInetAddress(this.ipAddress().get())
                 ? new IpBansRpcDispatcher.IpBanInfo(
                     this.ipAddress().get(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires()

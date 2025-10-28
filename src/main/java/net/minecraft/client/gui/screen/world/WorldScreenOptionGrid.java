@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -20,6 +19,7 @@ import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 class WorldScreenOptionGrid {
@@ -115,10 +115,8 @@ class WorldScreenOptionGrid {
         private final Text text;
         private final BooleanSupplier getter;
         private final Consumer<Boolean> setter;
-        @Nullable
-        private Text tooltip;
-        @Nullable
-        private BooleanSupplier toggleable;
+        private @Nullable Text tooltip;
+        private @Nullable BooleanSupplier toggleable;
         private final int buttonWidth;
 
         OptionBuilder(Text text, BooleanSupplier getter, Consumer<Boolean> setter, int buttonWidth) {

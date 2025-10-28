@@ -2,7 +2,6 @@ package net.minecraft.world.dimension;
 
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -23,6 +22,7 @@ import net.minecraft.world.BlockLocating;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jspecify.annotations.Nullable;
 
 public class NetherPortal {
     private static final int MIN_WIDTH = 2;
@@ -76,11 +76,10 @@ public class NetherPortal {
 
         MutableInt mutableInt = new MutableInt();
         int j = getHeight(world, blockPos, direction, i, mutableInt);
-        return new NetherPortal(axis, mutableInt.getValue(), direction, blockPos, i, j);
+        return new NetherPortal(axis, mutableInt.intValue(), direction, blockPos, i, j);
     }
 
-    @Nullable
-    private static BlockPos getLowerCorner(BlockView world, Direction direction, BlockPos pow) {
+    private static @Nullable BlockPos getLowerCorner(BlockView world, Direction direction, BlockPos pow) {
         int i = Math.max(world.getBottomY(), pow.getY() - 21);
 
         while (pow.getY() > i && validStateInsidePortal(world.getBlockState(pow.down()))) {

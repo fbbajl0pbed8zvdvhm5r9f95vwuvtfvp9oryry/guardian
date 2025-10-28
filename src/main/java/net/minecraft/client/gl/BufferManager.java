@@ -5,9 +5,9 @@ import com.mojang.blaze3d.opengl.GlConst;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import java.nio.ByteBuffer;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.ARBDirectStateAccess;
 import org.lwjgl.opengl.GL30;
@@ -37,8 +37,7 @@ public abstract class BufferManager {
 
     abstract void setBufferStorage(int buffer, ByteBuffer data, @GpuBuffer.Usage int usage);
 
-    @Nullable
-    abstract ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, @GpuBuffer.Usage int usage);
+    abstract @Nullable ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, @GpuBuffer.Usage int usage);
 
     abstract void unmapBuffer(int buffer, @GpuBuffer.Usage int usage);
 
@@ -87,9 +86,8 @@ public abstract class BufferManager {
             ARBDirectStateAccess.glNamedBufferStorage(buffer, data, GlConst.bufferUsageToGlFlag(usage));
         }
 
-        @Nullable
         @Override
-        ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, @GpuBuffer.Usage int usage) {
+        @Nullable ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, @GpuBuffer.Usage int usage) {
             return ARBDirectStateAccess.glMapNamedBufferRange(buffer, offset, length, access);
         }
 
@@ -198,9 +196,8 @@ public abstract class BufferManager {
             GlStateManager._glBindBuffer(i, 0);
         }
 
-        @Nullable
         @Override
-        ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, @GpuBuffer.Usage int usage) {
+        @Nullable ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, @GpuBuffer.Usage int usage) {
             int i = this.getTarget(usage);
             GlStateManager._glBindBuffer(i, buffer);
             ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(i, offset, length, access);

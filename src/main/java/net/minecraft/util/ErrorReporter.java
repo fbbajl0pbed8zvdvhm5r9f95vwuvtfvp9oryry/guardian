@@ -10,8 +10,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.registry.RegistryKey;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public interface ErrorReporter {
@@ -48,8 +48,7 @@ public interface ErrorReporter {
 
     class Impl implements ErrorReporter {
         public static final ErrorReporter.Context CONTEXT = () -> "";
-        @Nullable
-        private final ErrorReporter.Impl parent;
+        private final ErrorReporter.@Nullable Impl parent;
         private final ErrorReporter.Context context;
         private final Set<ErrorReporter.Impl.ErrorEntry> errors;
 

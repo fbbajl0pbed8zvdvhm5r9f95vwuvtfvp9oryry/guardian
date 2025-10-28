@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
@@ -28,6 +27,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.chunk.placement.StructurePlacement;
 import net.minecraft.world.gen.structure.Structure;
+import org.jspecify.annotations.Nullable;
 
 public class StructureAccessor {
     private final WorldAccess world;
@@ -87,8 +87,7 @@ public class StructureAccessor {
         }
     }
 
-    @Nullable
-    public StructureStart getStructureStart(ChunkSectionPos pos, Structure structure, StructureHolder holder) {
+    public @Nullable StructureStart getStructureStart(ChunkSectionPos pos, Structure structure, StructureHolder holder) {
         return holder.getStructureStart(structure);
     }
 

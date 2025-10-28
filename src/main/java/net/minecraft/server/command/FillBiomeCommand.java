@@ -22,12 +22,12 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.BiomeSupplier;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.rule.GameRules;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class FillBiomeCommand {
@@ -72,7 +72,7 @@ public class FillBiomeCommand {
                                                                 RegistryEntryReferenceArgumentType.getRegistryEntry(context, "biome", RegistryKeys.BIOME),
                                                                 RegistryEntryPredicateArgumentType.getRegistryEntryPredicate(
                                                                     context, "filter", RegistryKeys.BIOME
-                                                                )::test
+                                                                )
                                                             )
                                                         )
                                                 )
@@ -124,7 +124,7 @@ public class FillBiomeCommand {
         BlockPos blockPos2 = convertPos(to);
         BlockBox blockBox = BlockBox.create(blockPos, blockPos2);
         int i = blockBox.getBlockCountX() * blockBox.getBlockCountY() * blockBox.getBlockCountZ();
-        int j = world.getGameRules().getInt(GameRules.COMMAND_MODIFICATION_BLOCK_LIMIT);
+        int j = world.getGameRules().getValue(GameRules.MAX_BLOCK_MODIFICATIONS);
         if (i > j) {
             return Either.right(TOO_BIG_EXCEPTION.create(j, i));
         }
@@ -155,7 +155,7 @@ public class FillBiomeCommand {
         feedbackConsumer.accept(
             () -> Text.translatable(
                 "commands.fillbiome.success.count",
-                mutableInt.getValue(),
+                mutableInt.intValue(),
                 blockBox.getMinX(),
                 blockBox.getMinY(),
                 blockBox.getMinZ(),
@@ -164,7 +164,7 @@ public class FillBiomeCommand {
                 blockBox.getMaxZ()
             )
         );
-        return Either.left(mutableInt.getValue());
+        return Either.left(mutableInt.intValue());
     }
 
     private static int execute(

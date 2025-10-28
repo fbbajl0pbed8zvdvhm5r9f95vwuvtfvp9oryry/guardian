@@ -6,14 +6,13 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
 import io.netty.handler.codec.CorruptedFrameException;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.network.encoding.VarInts;
+import org.jspecify.annotations.Nullable;
 
 public class SplitterHandler extends ByteToMessageDecoder {
     private static final int LENGTH_BYTES = 3;
     private final ByteBuf reusableBuf = Unpooled.directBuffer(3);
-    @Nullable
-    private final PacketSizeLogger packetSizeLogger;
+    private final @Nullable PacketSizeLogger packetSizeLogger;
 
     public SplitterHandler(@Nullable PacketSizeLogger packetSizeLogger) {
         this.packetSizeLogger = packetSizeLogger;

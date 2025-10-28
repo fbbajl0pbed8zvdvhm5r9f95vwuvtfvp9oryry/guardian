@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.report;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -22,6 +21,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Nullables;
 import net.minecraft.util.Urls;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AbuseReportReasonScreen extends Screen {
@@ -31,12 +31,9 @@ public class AbuseReportReasonScreen extends Screen {
     private static final int field_49546 = 320;
     private static final int field_49547 = 62;
     private static final int TOP_MARGIN = 4;
-    @Nullable
-    private final Screen parent;
-    @Nullable
-    private AbuseReportReasonScreen.ReasonListWidget reasonList;
-    @Nullable
-    AbuseReportReason reason;
+    private final @Nullable Screen parent;
+    private AbuseReportReasonScreen.@Nullable ReasonListWidget reasonList;
+    @Nullable AbuseReportReason reason;
     private final Consumer<AbuseReportReason> reasonConsumer;
     final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
     final AbuseReportType reportType;
@@ -153,8 +150,7 @@ public class AbuseReportReasonScreen extends Screen {
             }
         }
 
-        @Nullable
-        public AbuseReportReasonScreen.ReasonListWidget.ReasonEntry getEntry(AbuseReportReason reason) {
+        public AbuseReportReasonScreen.ReasonListWidget.@Nullable ReasonEntry getEntry(AbuseReportReason reason) {
             return this.children().stream().filter(entry -> entry.reason == reason).findFirst().orElse(null);
         }
 
@@ -163,7 +159,7 @@ public class AbuseReportReasonScreen extends Screen {
             return 320;
         }
 
-        public void setSelected(@Nullable AbuseReportReasonScreen.ReasonListWidget.ReasonEntry reasonEntry) {
+        public void setSelected(AbuseReportReasonScreen.ReasonListWidget.@Nullable ReasonEntry reasonEntry) {
             super.setSelected(reasonEntry);
             AbuseReportReasonScreen.this.reason = reasonEntry != null ? reasonEntry.getReason() : null;
         }

@@ -1,9 +1,9 @@
 package net.minecraft.entity.effect;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
+import org.jspecify.annotations.Nullable;
 
 class InstantHealthOrDamageStatusEffect extends InstantStatusEffect {
     private final boolean damage;

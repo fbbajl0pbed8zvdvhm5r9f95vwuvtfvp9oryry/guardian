@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.provider.EnchantmentProvider;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
@@ -42,6 +41,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class VindicatorEntity extends IllagerEntity {
     private static final String JOHNNY_KEY = "Johnny";
@@ -119,9 +119,8 @@ public class VindicatorEntity extends IllagerEntity {
         return SoundEvents.ENTITY_VINDICATOR_CELEBRATE;
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         EntityData entityData2 = super.initialize(world, difficulty, spawnReason, entityData);
         this.getNavigation().setCanOpenDoors(true);
         Random random = world.getRandom();

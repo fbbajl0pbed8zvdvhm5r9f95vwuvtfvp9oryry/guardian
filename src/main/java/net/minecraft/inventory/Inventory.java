@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Clearable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A container of {@link ItemStack}s. In general, when a player stores an item stack
@@ -46,7 +47,7 @@ import net.minecraft.world.World;
  * @see net.minecraft.entity.vehicle.VehicleInventory
  * @see net.minecraft.block.entity.LockableContainerBlockEntity
  */
-public interface Inventory extends Clearable, Iterable<ItemStack> {
+public interface Inventory extends Clearable, StackReferenceGetter, Iterable<ItemStack> {
     float DEFAULT_MAX_INTERACTION_RANGE = 4.0F;
 
     /**
@@ -258,6 +259,22 @@ public interface Inventory extends Clearable, Iterable<ItemStack> {
         } else {
             return world.getBlockEntity(blockPos) != blockEntity ? false : player.canInteractWithBlockAt(blockPos, range);
         }
+    }
+
+    @Override
+    default @Nullable StackReference getStackReference(final int slot) {
+        return slot >= 0 && slot < this.size() ? new StackReference() {
+            @Override
+            public ItemStack get() {
+                return Inventory.this.getStack(slot);
+            }
+
+            @Override
+            public boolean set(ItemStack stack) {
+                Inventory.this.setStack(slot, stack);
+                return true;
+            }
+        } : null;
     }
 
     @Override

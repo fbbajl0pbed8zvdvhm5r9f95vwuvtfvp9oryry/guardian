@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import javax.annotation.Nullable;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
@@ -19,6 +18,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
+import org.jspecify.annotations.Nullable;
 
 public class RedstoneTorchBlock extends AbstractTorchBlock {
     public static final MapCodec<RedstoneTorchBlock> CODEC = createCodec(RedstoneTorchBlock::new);
@@ -139,8 +139,7 @@ public class RedstoneTorchBlock extends AbstractTorchBlock {
         return false;
     }
 
-    @Nullable
-    protected WireOrientation getEmissionOrientation(World world, BlockState state) {
+    protected @Nullable WireOrientation getEmissionOrientation(World world, BlockState state) {
         return OrientationHelper.getEmissionOrientation(world, null, Direction.UP);
     }
 

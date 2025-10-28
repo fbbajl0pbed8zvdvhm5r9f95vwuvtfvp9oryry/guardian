@@ -1,7 +1,6 @@
 package net.minecraft.entity.decoration;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -19,6 +18,7 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class EndCrystalEntity extends Entity {
     private static final TrackedData<Optional<BlockPos>> BEAM_TARGET = DataTracker.registerData(
@@ -125,8 +125,7 @@ public class EndCrystalEntity extends Entity {
         this.getDataTracker().set(BEAM_TARGET, Optional.ofNullable(beamTarget));
     }
 
-    @Nullable
-    public BlockPos getBeamTarget() {
+    public @Nullable BlockPos getBeamTarget() {
         return this.getDataTracker().get(BEAM_TARGET).orElse(null);
     }
 

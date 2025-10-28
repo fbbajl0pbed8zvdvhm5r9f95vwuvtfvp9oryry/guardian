@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CampfireBlock;
@@ -18,6 +17,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BeesComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LoadedEntityProcessor;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.TypedEntityData;
 import net.minecraft.entity.passive.BeeEntity;
@@ -43,6 +43,7 @@ import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.debug.DebugTrackable;
 import net.minecraft.world.debug.data.BeeHiveDebugData;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class BeehiveBlockEntity extends BlockEntity {
@@ -82,8 +83,7 @@ public class BeehiveBlockEntity extends BlockEntity {
     private static final int MIN_OCCUPATION_TICKS_WITH_NECTAR = 2400;
     public static final int MIN_OCCUPATION_TICKS_WITHOUT_NECTAR = 600;
     private final List<BeehiveBlockEntity.Bee> bees = Lists.newArrayList();
-    @Nullable
-    private BlockPos flowerPos;
+    private @Nullable BlockPos flowerPos;
 
     public BeehiveBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.BEEHIVE, pos, state);
@@ -382,11 +382,10 @@ public class BeehiveBlockEntity extends BlockEntity {
             return new BeehiveBlockEntity.BeeData(TypedEntityData.create(EntityType.BEE, new NbtCompound()), ticksInHive, 600);
         }
 
-        @Nullable
-        public Entity loadEntity(World world, BlockPos pos) {
+        public @Nullable Entity loadEntity(World world, BlockPos pos) {
             NbtCompound nbtCompound = this.entityData.copyNbtWithoutId();
             BeehiveBlockEntity.IRRELEVANT_BEE_NBT_KEYS.forEach(nbtCompound::remove);
-            Entity entity = EntityType.loadEntityWithPassengers(this.entityData.getType(), nbtCompound, world, SpawnReason.LOAD, entityx -> entityx);
+            Entity entity = EntityType.loadEntityWithPassengers(this.entityData.getType(), nbtCompound, world, SpawnReason.LOAD, LoadedEntityProcessor.NOOP);
             if (entity != null && entity.getType().isIn(EntityTypeTags.BEEHIVE_INHABITORS)) {
                 entity.setNoGravity(true);
                 if (entity instanceof BeeEntity beeEntity) {

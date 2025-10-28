@@ -18,7 +18,6 @@ import java.util.SequencedSet;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.MutableRegistry;
 import net.minecraft.registry.Registry;
@@ -33,6 +32,7 @@ import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StrictJsonParser;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TagGroupLoader<T> {
@@ -89,15 +89,13 @@ public class TagGroupLoader<T> {
     public Map<Identifier, List<T>> buildGroup(Map<Identifier, List<TagGroupLoader.TrackedEntry>> tags) {
         final Map<Identifier, List<T>> map = new HashMap<>();
         TagEntry.ValueGetter<T> valueGetter = new TagEntry.ValueGetter<T>() {
-            @Nullable
             @Override
-            public T direct(Identifier id, boolean required) {
+            public @Nullable T direct(Identifier id, boolean required) {
                 return (T)TagGroupLoader.this.entrySupplier.get(id, required).orElse(null);
             }
 
-            @Nullable
             @Override
-            public Collection<T> tag(Identifier id) {
+            public @Nullable Collection<T> tag(Identifier id) {
                 return map.get(id);
             }
         };
@@ -163,8 +161,7 @@ public class TagGroupLoader<T> {
         return list;
     }
 
-    @Nullable
-    private static Registry.PendingTagLoad<?> find(List<Registry.PendingTagLoad<?>> pendingTags, RegistryKey<? extends Registry<?>> registryRef) {
+    private static Registry.@Nullable PendingTagLoad<?> find(List<Registry.PendingTagLoad<?>> pendingTags, RegistryKey<? extends Registry<?>> registryRef) {
         for (Registry.PendingTagLoad<?> pendingTagLoad : pendingTags) {
             if (pendingTagLoad.getKey() == registryRef) {
                 return pendingTagLoad;

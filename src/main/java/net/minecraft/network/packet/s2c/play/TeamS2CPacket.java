@@ -3,7 +3,6 @@ package net.minecraft.network.packet.s2c.play;
 import com.google.common.collect.ImmutableList;
 import java.util.Collection;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -16,6 +15,7 @@ import net.minecraft.scoreboard.Team;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Formatting;
+import org.jspecify.annotations.Nullable;
 
 public class TeamS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<RegistryByteBuf, TeamS2CPacket> CODEC = Packet.createCodec(TeamS2CPacket::write, TeamS2CPacket::new);
@@ -121,8 +121,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketListener> {
         return packetType == 0 || packetType == UPDATE;
     }
 
-    @Nullable
-    public TeamS2CPacket.Operation getPlayerListOperation() {
+    public TeamS2CPacket.@Nullable Operation getPlayerListOperation() {
         return switch (this.packetType) {
             case 0, 3 -> TeamS2CPacket.Operation.ADD;
             default -> null;
@@ -130,8 +129,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketListener> {
         };
     }
 
-    @Nullable
-    public TeamS2CPacket.Operation getTeamOperation() {
+    public TeamS2CPacket.@Nullable Operation getTeamOperation() {
         return switch (this.packetType) {
             case 0 -> TeamS2CPacket.Operation.ADD;
             case 1 -> TeamS2CPacket.Operation.REMOVE;

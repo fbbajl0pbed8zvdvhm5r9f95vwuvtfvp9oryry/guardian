@@ -3,7 +3,6 @@ package net.minecraft.entity.vehicle;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LilyPadBlock;
 import net.minecraft.entity.Dismounting;
@@ -46,6 +45,7 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockLocating;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractBoatEntity extends VehicleEntity implements Leashable {
     private static final TrackedData<Boolean> LEFT_PADDLE_MOVING = DataTracker.registerData(AbstractBoatEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -78,8 +78,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     private float bubbleWobbleStrength;
     private float bubbleWobble;
     private float lastBubbleWobble;
-    @Nullable
-    private Leashable.LeashData leashData;
+    private Leashable.@Nullable LeashData leashData;
     private final Supplier<Item> itemSupplier;
 
     public AbstractBoatEntity(EntityType<? extends AbstractBoatEntity> type, World world, Supplier<Item> itemSupplier) {
@@ -342,8 +341,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         }
     }
 
-    @Nullable
-    protected SoundEvent getPaddleSound() {
+    protected @Nullable SoundEvent getPaddleSound() {
         return switch (this.checkLocation()) {
             case IN_WATER, UNDER_WATER, UNDER_FLOWING_WATER -> SoundEvents.ENTITY_BOAT_PADDLE_WATER;
             case ON_LAND -> SoundEvents.ENTITY_BOAT_PADDLE_LAND;
@@ -362,14 +360,13 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             : 0.0F;
     }
 
-    @Nullable
     @Override
-    public Leashable.LeashData getLeashData() {
+    public Leashable.@Nullable LeashData getLeashData() {
         return this.leashData;
     }
 
     @Override
-    public void setLeashData(@Nullable Leashable.LeashData leashData) {
+    public void setLeashData(Leashable.@Nullable LeashData leashData) {
         this.leashData = leashData;
     }
 
@@ -509,8 +506,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         return bl;
     }
 
-    @Nullable
-    private AbstractBoatEntity.Location getUnderWaterLocation() {
+    private AbstractBoatEntity.@Nullable Location getUnderWaterLocation() {
         Box box = this.getBoundingBox();
         double d = box.maxY + 0.001;
         int i = MathHelper.floor(box.minX);
@@ -762,9 +758,8 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         return 2;
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : super.getControllingPassenger();
     }
 

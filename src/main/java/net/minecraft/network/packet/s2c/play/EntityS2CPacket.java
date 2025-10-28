@@ -1,6 +1,5 @@
 package net.minecraft.network.packet.s2c.play;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -10,6 +9,7 @@ import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class EntityS2CPacket implements Packet<ClientPlayPacketListener> {
     protected final int id;
@@ -48,8 +48,7 @@ public abstract class EntityS2CPacket implements Packet<ClientPlayPacketListener
         return "Entity_" + super.toString();
     }
 
-    @Nullable
-    public Entity getEntity(World world) {
+    public @Nullable Entity getEntity(World world) {
         return world.getEntityById(this.id);
     }
 

@@ -7,7 +7,7 @@ import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRule;
 
 public class CompositeManagementListener implements ManagementListener {
     private final List<ManagementListener> listeners = Lists.newArrayList();
@@ -92,8 +92,8 @@ public class CompositeManagementListener implements ManagementListener {
     }
 
     @Override
-    public void onGameRuleUpdated(String gameRuleKey, GameRules.Rule<?> gameRule) {
-        this.listeners.forEach(listener -> listener.onGameRuleUpdated(gameRuleKey, gameRule));
+    public <T> void onGameRuleUpdated(GameRule<T> rule, T value) {
+        this.listeners.forEach(listener -> listener.onGameRuleUpdated(rule, value));
     }
 
     @Override

@@ -2,13 +2,13 @@ package net.minecraft.world;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.shape.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A world view or {@link World}'s superinterface that exposes access to

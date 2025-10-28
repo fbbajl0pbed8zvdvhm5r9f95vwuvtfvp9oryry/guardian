@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import io.netty.buffer.ByteBuf;
 import java.util.BitSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -13,6 +12,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.light.LightingProvider;
+import org.jspecify.annotations.Nullable;
 
 public class LightData {
     private static final PacketCodec<ByteBuf, byte[]> CODEC = PacketCodecs.byteArray(2048);

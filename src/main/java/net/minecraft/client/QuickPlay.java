@@ -3,7 +3,6 @@ package net.minecraft.client;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
@@ -27,6 +26,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.StringHelper;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.level.storage.LevelSummary;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -70,8 +70,7 @@ public class QuickPlay {
         }
     }
 
-    @Nullable
-    private static String getLatestLevelName(LevelStorage storage) {
+    private static @Nullable String getLatestLevelName(LevelStorage storage) {
         try {
             List<LevelSummary> list = storage.loadSummaries(storage.getLevelList()).get();
             if (list.isEmpty()) {

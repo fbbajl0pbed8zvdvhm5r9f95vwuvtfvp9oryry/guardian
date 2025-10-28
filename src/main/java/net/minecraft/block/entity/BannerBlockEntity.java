@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractBannerBlock;
 import net.minecraft.block.BannerBlock;
 import net.minecraft.block.BlockState;
@@ -19,13 +18,13 @@ import net.minecraft.text.TextCodecs;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
     public static final int MAX_PATTERN_COUNT = 6;
     private static final String PATTERNS_KEY = "patterns";
     private static final Text BLOCK_NAME = Text.translatable("block.minecraft.banner");
-    @Nullable
-    private Text customName;
+    private @Nullable Text customName;
     private final DyeColor baseColor;
     private BannerPatternsComponent patterns = BannerPatternsComponent.DEFAULT;
 
@@ -43,9 +42,8 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return this.customName != null ? this.customName : BLOCK_NAME;
     }
 
-    @Nullable
     @Override
-    public Text getCustomName() {
+    public @Nullable Text getCustomName() {
         return this.customName;
     }
 

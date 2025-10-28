@@ -3,7 +3,7 @@ package net.minecraft.server.world;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface OptionalChunk<T> {
     static <T> OptionalChunk<T> of(T chunk) {
@@ -20,17 +20,14 @@ public interface OptionalChunk<T> {
 
     boolean isPresent();
 
-    @Nullable
-    T orElse(@Nullable T other);
+    @Nullable T orElse(@Nullable T other);
 
-    @Nullable
-    static <R> R orElse(OptionalChunk<? extends R> optionalChunk, @Nullable R other) {
+    static <R> @Nullable R orElse(OptionalChunk<? extends R> optionalChunk, @Nullable R other) {
         R object = (R)optionalChunk.orElse(null);
         return object != null ? object : other;
     }
 
-    @Nullable
-    String getError();
+    @Nullable String getError();
 
     OptionalChunk<T> ifPresent(Consumer<T> callback);
 
@@ -49,9 +46,8 @@ public interface OptionalChunk<T> {
             return this.value;
         }
 
-        @Nullable
         @Override
-        public String getError() {
+        public @Nullable String getError() {
             return null;
         }
 
@@ -78,9 +74,8 @@ public interface OptionalChunk<T> {
             return false;
         }
 
-        @Nullable
         @Override
-        public T orElse(@Nullable T other) {
+        public @Nullable T orElse(@Nullable T other) {
             return other;
         }
 

@@ -3,9 +3,9 @@ package net.minecraft.network.message;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.command.argument.SignedArgumentList;
 import net.minecraft.network.PacketByteBuf;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A record holding the signatures for all signable arguments of an executed command.
@@ -42,8 +42,7 @@ public record ArgumentSignatureDataMap(List<ArgumentSignatureDataMap.Entry> entr
      */
     @FunctionalInterface
     public interface ArgumentSigner {
-        @Nullable
-        MessageSignatureData sign(String value);
+        @Nullable MessageSignatureData sign(String value);
     }
 
     /**

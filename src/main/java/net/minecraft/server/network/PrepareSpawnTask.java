@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.MinecraftServer;
@@ -21,6 +20,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.chunk.ChunkLoadProgress;
 import net.minecraft.world.chunk.ChunkLoadingCounter;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
@@ -30,8 +30,7 @@ public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
     final MinecraftServer server;
     final PlayerConfigEntry player;
     final ChunkLoadProgress chunkLoadProgress;
-    @Nullable
-    private PrepareSpawnTask.Stage stage;
+    private PrepareSpawnTask.@Nullable Stage stage;
 
     public PrepareSpawnTask(MinecraftServer server, PlayerConfigEntry player) {
         this.server = server;
@@ -110,8 +109,7 @@ public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
         private final ServerWorld world;
         private final CompletableFuture<Vec3d> spawnPos;
         private final Vec2f rotation;
-        @Nullable
-        private CompletableFuture<?> chunkLoadingFuture;
+        private @Nullable CompletableFuture<?> chunkLoadingFuture;
         private final ChunkLoadingCounter chunkCounter = new ChunkLoadingCounter();
 
         LoadPlayerChunks(final ServerWorld world, final CompletableFuture<Vec3d> spawnPos, final Vec2f rotation) {
@@ -124,8 +122,7 @@ public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
             this.spawnPos.cancel(false);
         }
 
-        @Nullable
-        public PrepareSpawnTask.PlayerSpawn tryFinish() {
+        public PrepareSpawnTask.@Nullable PlayerSpawn tryFinish() {
             if (!this.spawnPos.isDone()) {
                 return null;
             }

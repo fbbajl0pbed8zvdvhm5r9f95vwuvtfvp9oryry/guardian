@@ -4,7 +4,6 @@ import com.mojang.authlib.minecraft.BanDetails;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -39,6 +38,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorage;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -47,10 +47,8 @@ public class TitleScreen extends Screen {
     private static final Text NARRATOR_SCREEN_TITLE = Text.translatable("narrator.screen.title");
     private static final Text COPYRIGHT = Text.translatable("title.credits");
     private static final String DEMO_WORLD_NAME = "Demo_World";
-    @Nullable
-    private SplashTextRenderer splashText;
-    @Nullable
-    private RealmsNotificationsScreen realmsNotificationGui;
+    private @Nullable SplashTextRenderer splashText;
+    private @Nullable RealmsNotificationsScreen realmsNotificationGui;
     private boolean doBackgroundFade;
     private long backgroundFadeStart;
     private final LogoDrawer logoDrawer;
@@ -187,8 +185,7 @@ public class TitleScreen extends Screen {
         return y;
     }
 
-    @Nullable
-    private Text getMultiplayerDisabledText() {
+    private @Nullable Text getMultiplayerDisabledText() {
         if (this.client.isMultiplayerEnabled()) {
             return null;
         } else if (this.client.isUsernameBanned()) {

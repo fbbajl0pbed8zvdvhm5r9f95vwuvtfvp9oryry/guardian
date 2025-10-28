@@ -1,11 +1,11 @@
 package net.minecraft.world.dimension;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Portal;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.TeleportTarget;
+import org.jspecify.annotations.Nullable;
 
 public class PortalManager {
     private final Portal portal;
@@ -29,8 +29,7 @@ public class PortalManager {
         }
     }
 
-    @Nullable
-    public TeleportTarget createTeleportTarget(ServerWorld world, Entity entity) {
+    public @Nullable TeleportTarget createTeleportTarget(ServerWorld world, Entity entity) {
         return this.portal.createTeleportTarget(world, entity, this.pos);
     }
 

@@ -14,9 +14,9 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ZipResourcePack extends AbstractFileResourcePack {
@@ -34,9 +34,8 @@ public class ZipResourcePack extends AbstractFileResourcePack {
         return String.format(Locale.ROOT, "%s/%s/%s", type.getDirectory(), id.getNamespace(), id.getPath());
     }
 
-    @Nullable
     @Override
-    public InputSupplier<InputStream> openRoot(String... segments) {
+    public @Nullable InputSupplier<InputStream> openRoot(String... segments) {
         return this.openFile(String.join("/", segments));
     }
 
@@ -49,8 +48,7 @@ public class ZipResourcePack extends AbstractFileResourcePack {
         return this.overlay.isEmpty() ? path : this.overlay + "/" + path;
     }
 
-    @Nullable
-    private InputSupplier<InputStream> openFile(String path) {
+    private @Nullable InputSupplier<InputStream> openFile(String path) {
         ZipFile zipFile = this.zipFile.open();
         if (zipFile == null) {
             return null;
@@ -167,16 +165,14 @@ public class ZipResourcePack extends AbstractFileResourcePack {
 
     static class ZipFileWrapper implements AutoCloseable {
         final File file;
-        @Nullable
-        private ZipFile zip;
+        private @Nullable ZipFile zip;
         private boolean closed;
 
         ZipFileWrapper(File file) {
             this.file = file;
         }
 
-        @Nullable
-        ZipFile open() {
+        @Nullable ZipFile open() {
             if (this.closed) {
                 return null;
             }

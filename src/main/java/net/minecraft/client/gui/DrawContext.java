@@ -9,7 +9,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.WoodType;
@@ -87,6 +86,7 @@ import org.joml.Matrix3x2fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector2ic;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DrawContext {
@@ -100,12 +100,9 @@ public class DrawContext {
     private Cursor cursor = Cursor.DEFAULT;
     final int mouseX;
     final int mouseY;
-    @Nullable
-    private Runnable tooltipDrawer;
-    @Nullable
-    Style hoverStyle;
-    @Nullable
-    Style clickStyle;
+    private @Nullable Runnable tooltipDrawer;
+    @Nullable Style hoverStyle;
+    @Nullable Style clickStyle;
 
     private DrawContext(MinecraftClient client, Matrix3x2fStack matrices, GuiRenderState state, int mouseX, int mouseY) {
         this.client = client;
@@ -1141,8 +1138,7 @@ public class DrawContext {
             }
         }
 
-        @Nullable
-        public ScreenRect pop() {
+        public @Nullable ScreenRect pop() {
             if (this.stack.isEmpty()) {
                 throw new IllegalStateException("Scissor stack underflow");
             }
@@ -1151,8 +1147,7 @@ public class DrawContext {
             return this.stack.peekLast();
         }
 
-        @Nullable
-        public ScreenRect peekLast() {
+        public @Nullable ScreenRect peekLast() {
             return this.stack.peekLast();
         }
 
@@ -1165,10 +1160,9 @@ public class DrawContext {
     class TextConsumerImpl implements TextConsumer, Consumer<Style> {
         private TextConsumer.Transformation transformation;
         private final DrawContext.HoverType hoverType;
-        @Nullable
-        private final Consumer<Style> styleCallback;
+        private final @Nullable Consumer<Style> styleCallback;
 
-        TextConsumerImpl(final TextConsumer.Transformation transformation, final DrawContext.HoverType hoverType, @Nullable final Consumer<Style> styleCallback) {
+        TextConsumerImpl(final TextConsumer.Transformation transformation, final DrawContext.HoverType hoverType, final @Nullable Consumer<Style> styleCallback) {
             this.transformation = transformation;
             this.hoverType = hoverType;
             this.styleCallback = styleCallback;

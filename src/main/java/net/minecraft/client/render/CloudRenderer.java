@@ -16,7 +16,6 @@ import java.nio.ByteBuffer;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -36,13 +35,13 @@ import net.minecraft.util.profiler.Profiler;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class CloudRenderer extends SinglePreparationResourceReloader<Optional<CloudRenderer.CloudCells>> implements AutoCloseable {
     private static final int field_60075 = 16;
     private static final int field_60076 = 32;
-    private static final int field_60319 = 128;
     private static final float field_53043 = 12.0F;
     private static final int UBO_SIZE = new Std140SizeCalculator().putVec4().putVec3().putVec3().get();
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -58,15 +57,12 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     private int centerX = Integer.MIN_VALUE;
     private int centerZ = Integer.MIN_VALUE;
     private CloudRenderer.ViewMode viewMode = CloudRenderer.ViewMode.INSIDE_CLOUDS;
-    @Nullable
-    private CloudRenderMode renderMode;
-    @Nullable
-    private CloudRenderer.CloudCells cells;
+    private @Nullable CloudRenderMode renderMode;
+    private CloudRenderer.@Nullable CloudCells cells;
     private int instanceCount = 0;
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
     private final MappableRingBuffer cloudInfoBuffer = new MappableRingBuffer(() -> "Cloud UBO", 130, UBO_SIZE);
-    @Nullable
-    private MappableRingBuffer cloudFacesBuffer;
+    private @Nullable MappableRingBuffer cloudFacesBuffer;
 
     protected Optional<CloudRenderer.CloudCells> prepare(ResourceManager resourceManager, Profiler profiler) {
         try (
@@ -137,7 +133,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
 
     public void renderClouds(int color, CloudRenderMode mode, float cloudHeight, Vec3d cameraPos, float cloudPhase) {
         if (this.cells != null) {
-            int i = Math.min(MinecraftClient.getInstance().options.getCloudRenderDistance().getValue(), 128) * 16;
+            int i = MinecraftClient.getInstance().options.getCloudRenderDistance().getValue() * 16;
             int j = MathHelper.ceil(i / 12.0F);
             int k = calcCloudBufferSize(j);
             if (this.cloudFacesBuffer == null || this.cloudFacesBuffer.getBlocking().size() != k) {

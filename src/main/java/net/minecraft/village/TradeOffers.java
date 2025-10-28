@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
@@ -56,6 +55,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.gen.structure.Structure;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 public class TradeOffers {
     private static final int DEFAULT_MAX_USES = 12;
@@ -1319,8 +1319,7 @@ public class TradeOffers {
          * 
          * @return a new trade offer, or {@code null} if none should be created
          */
-        @Nullable
-        TradeOffer create(ServerWorld world, Entity entity, Random random);
+        @Nullable TradeOffer create(ServerWorld world, Entity entity, Random random);
     }
 
     static class ProcessItemFactory implements TradeOffers.Factory {
@@ -1382,9 +1381,8 @@ public class TradeOffers {
             this.enchantmentProviderKey = enchantmentProviderKey;
         }
 
-        @Nullable
         @Override
-        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
+        public @Nullable TradeOffer create(ServerWorld world, Entity entity, Random random) {
             ItemStack itemStack = this.processed.copy();
             this.enchantmentProviderKey
                 .ifPresent(
@@ -1559,9 +1557,8 @@ public class TradeOffers {
             this.experience = experience;
         }
 
-        @Nullable
         @Override
-        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
+        public @Nullable TradeOffer create(ServerWorld world, Entity entity, Random random) {
             BlockPos blockPos = world.locateStructure(this.structure, entity.getBlockPos(), 100, true);
             if (blockPos != null) {
                 ItemStack itemStack = FilledMapItem.createMap(world, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
@@ -1629,9 +1626,8 @@ public class TradeOffers {
             this.multiplier = multiplier;
         }
 
-        @Nullable
         @Override
-        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
+        public @Nullable TradeOffer create(ServerWorld world, Entity entity, Random random) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
             itemStack.set(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, this.stewEffects);
             return new TradeOffer(new TradedItem(Items.EMERALD), itemStack, 12, this.experience, this.multiplier);
@@ -1654,9 +1650,8 @@ public class TradeOffers {
             this.experience = experience;
         }
 
-        @Nullable
         @Override
-        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
+        public @Nullable TradeOffer create(ServerWorld world, Entity entity, Random random) {
             if (entity instanceof VillagerDataContainer villagerDataContainer) {
                 RegistryKey<VillagerType> registryKey = villagerDataContainer.getVillagerData().type().getKey().orElse(null);
                 if (registryKey == null) {
@@ -1677,9 +1672,8 @@ public class TradeOffers {
             return new TradeOffers.TypedWrapperFactory(Arrays.stream(types).collect(Collectors.toMap(registryKey -> registryKey, registryKey -> factory)));
         }
 
-        @Nullable
         @Override
-        public TradeOffer create(ServerWorld world, Entity entity, Random random) {
+        public @Nullable TradeOffer create(ServerWorld world, Entity entity, Random random) {
             if (entity instanceof VillagerDataContainer villagerDataContainer) {
                 RegistryKey<VillagerType> registryKey = villagerDataContainer.getVillagerData().type().getKey().orElse(null);
                 if (registryKey == null) {

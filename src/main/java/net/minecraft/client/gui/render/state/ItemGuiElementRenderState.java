@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.render.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ScreenRect;
@@ -8,6 +7,7 @@ import net.minecraft.client.render.item.KeyedItemRenderState;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class ItemGuiElementRenderState implements GuiElementRenderState {
@@ -16,12 +16,9 @@ public final class ItemGuiElementRenderState implements GuiElementRenderState {
     private final KeyedItemRenderState state;
     private final int x;
     private final int y;
-    @Nullable
-    private final ScreenRect scissorArea;
-    @Nullable
-    private final ScreenRect oversizedBounds;
-    @Nullable
-    private final ScreenRect bounds;
+    private final @Nullable ScreenRect scissorArea;
+    private final @Nullable ScreenRect oversizedBounds;
+    private final @Nullable ScreenRect bounds;
 
     public ItemGuiElementRenderState(String name, Matrix3x2f pose, KeyedItemRenderState state, int x, int y, @Nullable ScreenRect scissor) {
         this.name = name;
@@ -34,8 +31,7 @@ public final class ItemGuiElementRenderState implements GuiElementRenderState {
         this.bounds = this.createBounds(this.oversizedBounds != null ? this.oversizedBounds : new ScreenRect(this.x, this.y, 16, 16));
     }
 
-    @Nullable
-    private ScreenRect createOversizedBounds() {
+    private @Nullable ScreenRect createOversizedBounds() {
         Box box = this.state.getModelBoundingBox();
         int i = MathHelper.ceil(box.getLengthX() * 16.0);
         int j = MathHelper.ceil(box.getLengthY() * 16.0);
@@ -52,8 +48,7 @@ public final class ItemGuiElementRenderState implements GuiElementRenderState {
         return new ScreenRect(m, n, i, j);
     }
 
-    @Nullable
-    private ScreenRect createBounds(ScreenRect rect) {
+    private @Nullable ScreenRect createBounds(ScreenRect rect) {
         ScreenRect screenRect = rect.transformEachVertex(this.pose);
         return this.scissorArea != null ? this.scissorArea.intersection(screenRect) : screenRect;
     }
@@ -78,19 +73,16 @@ public final class ItemGuiElementRenderState implements GuiElementRenderState {
         return this.y;
     }
 
-    @Nullable
-    public ScreenRect scissorArea() {
+    public @Nullable ScreenRect scissorArea() {
         return this.scissorArea;
     }
 
-    @Nullable
-    public ScreenRect oversizedBounds() {
+    public @Nullable ScreenRect oversizedBounds() {
         return this.oversizedBounds;
     }
 
-    @Nullable
     @Override
-    public ScreenRect bounds() {
+    public @Nullable ScreenRect bounds() {
         return this.bounds;
     }
 }

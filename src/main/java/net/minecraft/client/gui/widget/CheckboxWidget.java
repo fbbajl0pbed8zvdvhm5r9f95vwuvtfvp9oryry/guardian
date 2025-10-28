@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.widget;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -15,6 +14,7 @@ import net.minecraft.client.option.SimpleOption;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CheckboxWidget extends PressableWidget {
@@ -30,11 +30,18 @@ public class CheckboxWidget extends PressableWidget {
 
     CheckboxWidget(int x, int y, int maxWidth, Text message, TextRenderer textRenderer, boolean checked, CheckboxWidget.Callback callback) {
         super(x, y, 0, 0, message);
-        this.width = this.calculateWidth(maxWidth, message, textRenderer);
-        this.textWidget = new MultilineTextWidget(message, textRenderer).setMaxWidth(this.width);
+        this.textWidget = new MultilineTextWidget(message, textRenderer);
+        this.textWidget.setMaxRows(2);
+        this.width = this.setMaxWidth(maxWidth, textRenderer);
         this.height = this.calculateHeight(textRenderer);
         this.checked = checked;
         this.callback = callback;
+    }
+
+    public int setMaxWidth(int max, TextRenderer textRenderer) {
+        this.width = this.calculateWidth(max, this.getMessage(), textRenderer);
+        this.textWidget.setMaxWidth(this.width);
+        return this.width;
     }
 
     private int calculateWidth(int max, Text text, TextRenderer textRenderer) {
@@ -113,10 +120,8 @@ public class CheckboxWidget extends PressableWidget {
         private int y = 0;
         private CheckboxWidget.Callback callback = CheckboxWidget.Callback.EMPTY;
         private boolean checked = false;
-        @Nullable
-        private SimpleOption<Boolean> option = null;
-        @Nullable
-        private Tooltip tooltip = null;
+        private @Nullable SimpleOption<Boolean> option = null;
+        private @Nullable Tooltip tooltip = null;
 
         Builder(Text message, TextRenderer textRenderer) {
             this.message = message;

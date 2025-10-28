@@ -8,10 +8,10 @@ import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -22,8 +22,7 @@ public class DynamicUniformStorage<T extends DynamicUniformStorage.Uploadable> i
     private MappableRingBuffer buffer;
     private int size;
     private int capacity;
-    @Nullable
-    private T lastWrittenValue;
+    private @Nullable T lastWrittenValue;
     private final String name;
 
     public DynamicUniformStorage(String name, int blockSize, int capacity) {

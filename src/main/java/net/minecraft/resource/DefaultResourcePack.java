@@ -11,11 +11,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.resource.metadata.ResourceMetadataMap;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.path.PathUtil;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DefaultResourcePack implements ResourcePack {
@@ -36,9 +36,8 @@ public class DefaultResourcePack implements ResourcePack {
         this.namespacePaths = namespacePaths;
     }
 
-    @Nullable
     @Override
-    public InputSupplier<InputStream> openRoot(String... segments) {
+    public @Nullable InputSupplier<InputStream> openRoot(String... segments) {
         PathUtil.validatePath(segments);
         List<String> list = List.of(segments);
 
@@ -93,9 +92,8 @@ public class DefaultResourcePack implements ResourcePack {
         DirectoryResourcePack.findResources(namespace, path, prefixSegments, consumer);
     }
 
-    @Nullable
     @Override
-    public InputSupplier<InputStream> open(ResourceType type, Identifier id) {
+    public @Nullable InputSupplier<InputStream> open(ResourceType type, Identifier id) {
         return PathUtil.split(id.getPath()).mapOrElse(segments -> {
             String string = id.getNamespace();
 
@@ -118,9 +116,8 @@ public class DefaultResourcePack implements ResourcePack {
         return this.namespaces;
     }
 
-    @Nullable
     @Override
-    public <T> T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer) {
+    public <T> @Nullable T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer) {
         InputSupplier<InputStream> inputSupplier = this.openRoot("pack.mcmeta");
         if (inputSupplier != null) {
             try (InputStream inputStream = inputSupplier.get()) {

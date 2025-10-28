@@ -8,11 +8,11 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.util.annotation.DeobfuscateClass;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
@@ -23,7 +23,7 @@ public interface RenderPass extends AutoCloseable {
 
     void setPipeline(RenderPipeline pipeline);
 
-    void bindTexture(String name, @Nullable GpuTextureView gpuTextureView, GpuSampler sampler);
+    void bindTexture(String name, @Nullable GpuTextureView gpuTextureView, @Nullable GpuSampler sampler);
 
     void setUniform(String name, GpuBuffer buffer);
 
@@ -42,7 +42,7 @@ public interface RenderPass extends AutoCloseable {
     <T> void drawMultipleIndexed(
         Collection<RenderPass.RenderObject<T>> objects,
         @Nullable GpuBuffer buffer,
-        @Nullable VertexFormat.IndexType indexType,
+        VertexFormat.@Nullable IndexType indexType,
         Collection<String> validationSkippedUniforms,
         T object
     );
@@ -57,7 +57,7 @@ public interface RenderPass extends AutoCloseable {
         int slot,
         GpuBuffer vertexBuffer,
         @Nullable GpuBuffer indexBuffer,
-        @Nullable VertexFormat.IndexType indexType,
+        VertexFormat.@Nullable IndexType indexType,
         int firstIndex,
         int indexCount,
         @Nullable BiConsumer<T, RenderPass.UniformUploader> uniformUploaderConsumer

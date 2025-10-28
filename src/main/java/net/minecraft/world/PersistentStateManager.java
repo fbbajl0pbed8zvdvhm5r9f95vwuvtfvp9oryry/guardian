@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -32,6 +31,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.FixedBufferInputStream;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PersistentStateManager implements AutoCloseable {
@@ -63,8 +63,7 @@ public class PersistentStateManager implements AutoCloseable {
         return persistentState2;
     }
 
-    @Nullable
-    public <T extends PersistentState> T get(PersistentStateType<T> type) {
+    public <T extends PersistentState> @Nullable T get(PersistentStateType<T> type) {
         Optional<PersistentState> optional = this.loadedStates.get(type);
         if (optional == null) {
             optional = Optional.ofNullable(this.readFromFile(type));
@@ -74,8 +73,7 @@ public class PersistentStateManager implements AutoCloseable {
         return (T)optional.orElse(null);
     }
 
-    @Nullable
-    private <T extends PersistentState> T readFromFile(PersistentStateType<T> type) {
+    private <T extends PersistentState> @Nullable T readFromFile(PersistentStateType<T> type) {
         try {
             Path path = this.getFile(type.id());
             if (Files.exists(path)) {

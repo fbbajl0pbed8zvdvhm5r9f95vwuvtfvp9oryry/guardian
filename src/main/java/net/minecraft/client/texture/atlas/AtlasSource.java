@@ -1,12 +1,10 @@
 package net.minecraft.client.texture.atlas;
 
 import com.mojang.serialization.MapCodec;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.SpriteContents;
-import net.minecraft.client.texture.SpriteOpener;
+import net.minecraft.class_7948$class_12299;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
@@ -21,7 +19,7 @@ public interface AtlasSource {
     MapCodec<? extends AtlasSource> getCodec();
 
     @Environment(EnvType.CLIENT)
-    interface SpriteRegion extends Function<SpriteOpener, SpriteContents> {
+    interface SpriteRegion extends class_7948$class_12299 {
         default void close() {
         }
     }

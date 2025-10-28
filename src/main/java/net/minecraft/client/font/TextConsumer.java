@@ -1,7 +1,6 @@
 package net.minecraft.client.font;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ScreenRect;
@@ -16,6 +15,7 @@ import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 import org.joml.Vector2f;
 import org.joml.Vector2fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface TextConsumer {
@@ -120,8 +120,7 @@ public interface TextConsumer {
         private final int clickX;
         private final int clickY;
         private TextConsumer.Transformation transformation = DEFAULT_TRANSFORMATION;
-        @Nullable
-        private Style style;
+        private @Nullable Style style;
         private final Consumer<Style> setStyleCallback = style -> {
             if (style.getClickEvent() != null) {
                 this.style = style;
@@ -160,8 +159,7 @@ public interface TextConsumer {
             this.marqueedText(text, x, left, right, top, bottom, i, j, transformation);
         }
 
-        @Nullable
-        public Style getStyle() {
+        public @Nullable Style getStyle() {
             return this.style;
         }
     }

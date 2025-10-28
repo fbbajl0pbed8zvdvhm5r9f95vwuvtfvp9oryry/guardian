@@ -26,6 +26,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
     private static final TrackedData<Boolean> CHEST = DataTracker.registerData(AbstractDonkeyEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -108,8 +109,8 @@ public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        return mappedIndex == 499 ? new StackReference() {
+    public @Nullable StackReference getStackReference(int slot) {
+        return slot == 499 ? new StackReference() {
             @Override
             public ItemStack get() {
                 return AbstractDonkeyEntity.this.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
@@ -135,7 +136,7 @@ public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
                     return false;
                 }
             }
-        } : super.getStackReference(mappedIndex);
+        } : super.getStackReference(slot);
     }
 
     @Override

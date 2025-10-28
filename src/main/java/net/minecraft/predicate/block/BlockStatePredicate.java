@@ -4,11 +4,11 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
+import org.jspecify.annotations.Nullable;
 
 public class BlockStatePredicate implements Predicate<BlockState> {
     public static final Predicate<BlockState> ANY = state -> true;

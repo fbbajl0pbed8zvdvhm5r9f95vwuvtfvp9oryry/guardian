@@ -8,9 +8,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Channel {
@@ -64,8 +64,7 @@ public class Channel {
 
     @Environment(EnvType.CLIENT)
     public class SourceManager {
-        @Nullable
-        Source source;
+        @Nullable Source source;
         private boolean stopped;
 
         public boolean isStopped() {

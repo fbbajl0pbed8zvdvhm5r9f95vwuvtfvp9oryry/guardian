@@ -1,16 +1,15 @@
 package net.minecraft.entity.ai.pathing;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.CollisionView;
+import org.jspecify.annotations.Nullable;
 
 public class PathContext {
     private final CollisionView world;
-    @Nullable
-    private final PathNodeTypeCache nodeTypeCache;
+    private final @Nullable PathNodeTypeCache nodeTypeCache;
     private final BlockPos entityPos;
     private final BlockPos.Mutable lastNodePos = new BlockPos.Mutable();
 

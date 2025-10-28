@@ -37,7 +37,7 @@ public class GoToHomeTask {
                 .apply(
                     taskContext,
                     (walkTarget, home) -> (world, entity, time) -> {
-                        if (world.getTime() - mutableLong.getValue() < 20L) {
+                        if (world.getTime() - mutableLong.longValue() < 20L) {
                             return false;
                         }
 
@@ -58,7 +58,7 @@ public class GoToHomeTask {
                                     return false;
                                 }
 
-                                long2LongMap.put(l, mutableLong.getValue() + 40L);
+                                long2LongMap.put(l, mutableLong.longValue() + 40L);
                                 return true;
                             };
                             Set<Pair<RegistryEntry<PointOfInterestType>, BlockPos>> set = pointOfInterestStorage.getTypesAndPositions(
@@ -77,8 +77,8 @@ public class GoToHomeTask {
                                     walkTarget.remember(new WalkTarget(blockPos, speed, 1));
                                     world.getSubscriptionTracker().onPoiUpdated(blockPos);
                                 }
-                            } else if (mutableInt.getValue() < 5) {
-                                long2LongMap.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < mutableLong.getValue());
+                            } else if (mutableInt.intValue() < 5) {
+                                long2LongMap.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < mutableLong.longValue());
                             }
 
                             return true;

@@ -93,7 +93,7 @@ public abstract class FishEntity extends WaterCreatureEntity implements Bucketab
     protected void initGoals() {
         super.initGoals();
         this.goalSelector.add(0, new EscapeDangerGoal(this, 1.25));
-        this.goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 8.0F, 1.6, 1.4, EntityPredicates.EXCEPT_SPECTATOR::test));
+        this.goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 8.0F, 1.6, 1.4, EntityPredicates.EXCEPT_SPECTATOR));
         this.goalSelector.add(4, new FishEntity.SwimToRandomPlaceGoal(this));
     }
 
@@ -103,16 +103,12 @@ public abstract class FishEntity extends WaterCreatureEntity implements Bucketab
     }
 
     @Override
-    public void travel(Vec3d movementInput) {
-        if (this.isTouchingWater()) {
-            this.updateVelocity(0.01F, movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            this.setVelocity(this.getVelocity().multiply(0.9));
-            if (this.getTarget() == null) {
-                this.setVelocity(this.getVelocity().add(0.0, -0.005, 0.0));
-            }
-        } else {
-            super.travel(movementInput);
+    protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
+        this.updateVelocity(0.01F, movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        this.setVelocity(this.getVelocity().multiply(0.9));
+        if (this.getTarget() == null) {
+            this.setVelocity(this.getVelocity().add(0.0, -0.005, 0.0));
         }
     }
 

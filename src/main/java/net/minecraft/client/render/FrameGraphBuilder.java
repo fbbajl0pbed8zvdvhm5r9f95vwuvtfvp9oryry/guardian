@@ -8,11 +8,11 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.ClosableFactory;
 import net.minecraft.client.util.ObjectAllocator;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FrameGraphBuilder {
@@ -36,7 +36,7 @@ public class FrameGraphBuilder {
         return this.createResourceNode(name, factory, null).handle;
     }
 
-    <T> FrameGraphBuilder.ResourceNode<T> createResourceNode(String name, ClosableFactory<T> factory, @Nullable FrameGraphBuilder.FramePassImpl stageNode) {
+    <T> FrameGraphBuilder.ResourceNode<T> createResourceNode(String name, ClosableFactory<T> factory, FrameGraphBuilder.@Nullable FramePassImpl stageNode) {
         int i = this.resourceNodes.size();
         FrameGraphBuilder.ResourceNode<T> resourceNode = new FrameGraphBuilder.ResourceNode<>(i, name, stageNode, factory);
         this.resourceNodes.add(resourceNode);
@@ -241,13 +241,11 @@ public class FrameGraphBuilder {
     static class Handle<T> implements net.minecraft.client.util.Handle<T> {
         final FrameGraphBuilder.Node<T> parent;
         private final int id;
-        @Nullable
-        final FrameGraphBuilder.FramePassImpl from;
+        final FrameGraphBuilder.@Nullable FramePassImpl from;
         final BitSet dependents = new BitSet();
-        @Nullable
-        private FrameGraphBuilder.Handle<T> movedTo;
+        private FrameGraphBuilder.@Nullable Handle<T> movedTo;
 
-        Handle(FrameGraphBuilder.Node<T> parent, int id, @Nullable FrameGraphBuilder.FramePassImpl from) {
+        Handle(FrameGraphBuilder.Node<T> parent, int id, FrameGraphBuilder.@Nullable FramePassImpl from) {
             this.parent = parent;
             this.id = id;
             this.from = from;
@@ -280,7 +278,7 @@ public class FrameGraphBuilder {
         public final String name;
         public FrameGraphBuilder.Handle<T> handle;
 
-        public Node(String name, @Nullable FrameGraphBuilder.FramePassImpl from) {
+        public Node(String name, FrameGraphBuilder.@Nullable FramePassImpl from) {
             this.name = name;
             this.handle = new FrameGraphBuilder.Handle<>(this, 0, from);
         }
@@ -297,7 +295,7 @@ public class FrameGraphBuilder {
     static class ObjectNode<T> extends FrameGraphBuilder.Node<T> {
         private final T value;
 
-        public ObjectNode(String name, @Nullable FrameGraphBuilder.FramePassImpl parent, T value) {
+        public ObjectNode(String name, FrameGraphBuilder.@Nullable FramePassImpl parent, T value) {
             super(name, parent);
             this.value = value;
         }
@@ -329,10 +327,9 @@ public class FrameGraphBuilder {
     static class ResourceNode<T> extends FrameGraphBuilder.Node<T> {
         final int id;
         private final ClosableFactory<T> factory;
-        @Nullable
-        private T resource;
+        private @Nullable T resource;
 
-        public ResourceNode(int id, String name, @Nullable FrameGraphBuilder.FramePassImpl from, ClosableFactory<T> factory) {
+        public ResourceNode(int id, String name, FrameGraphBuilder.@Nullable FramePassImpl from, ClosableFactory<T> factory) {
             super(name, from);
             this.id = id;
             this.factory = factory;

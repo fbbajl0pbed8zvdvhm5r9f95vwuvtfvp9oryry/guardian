@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.time.MonthDay;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -20,6 +19,7 @@ import net.minecraft.util.Holidays;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SplashTextResourceSupplier extends SinglePreparationResourceReloader<List<Text>> {
@@ -56,8 +56,7 @@ public class SplashTextResourceSupplier extends SinglePreparationResourceReloade
         this.splashTexts = List.copyOf(list);
     }
 
-    @Nullable
-    public SplashTextRenderer get() {
+    public @Nullable SplashTextRenderer get() {
         MonthDay monthDay = Holidays.now();
         if (monthDay.equals(Holidays.CHRISTMAS_EVE)) {
             return SplashTextRenderer.MERRY_X_MAS;

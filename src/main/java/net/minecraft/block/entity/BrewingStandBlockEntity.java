@@ -1,7 +1,6 @@
 package net.minecraft.block.entity;
 
 import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BrewingStandBlock;
@@ -25,6 +24,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class BrewingStandBlockEntity extends LockableContainerBlockEntity implements SidedInventory {
     private static final int INPUT_SLOT_INDEX = 3;

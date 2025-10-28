@@ -1,14 +1,13 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.CreeperEntity;
+import org.jspecify.annotations.Nullable;
 
 public class CreeperIgniteGoal extends Goal {
     private final CreeperEntity creeper;
-    @Nullable
-    private LivingEntity target;
+    private @Nullable LivingEntity target;
 
     public CreeperIgniteGoal(CreeperEntity creeper) {
         this.creeper = creeper;

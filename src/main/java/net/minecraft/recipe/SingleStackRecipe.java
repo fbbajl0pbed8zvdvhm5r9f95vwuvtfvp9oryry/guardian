@@ -3,7 +3,6 @@ package net.minecraft.recipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -11,6 +10,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A recipe that has only one input ingredient. It can be used by any type
@@ -20,8 +20,7 @@ public abstract class SingleStackRecipe implements Recipe<SingleStackRecipeInput
     private final Ingredient ingredient;
     private final ItemStack result;
     private final String group;
-    @Nullable
-    private IngredientPlacement ingredientPlacement;
+    private @Nullable IngredientPlacement ingredientPlacement;
 
     public SingleStackRecipe(String group, Ingredient ingredient, ItemStack result) {
         this.group = group;

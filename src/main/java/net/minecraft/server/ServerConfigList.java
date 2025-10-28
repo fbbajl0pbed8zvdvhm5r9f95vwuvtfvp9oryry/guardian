@@ -18,10 +18,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.server.dedicated.management.listener.ManagementListener;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class ServerConfigList<K, V extends ServerConfigEntry<K>> {
@@ -58,8 +58,7 @@ public abstract class ServerConfigList<K, V extends ServerConfigEntry<K>> {
         return true;
     }
 
-    @Nullable
-    public V get(K key) {
+    public @Nullable V get(K key) {
         this.removeInvalidEntries();
         return this.map.get(this.toString(key));
     }

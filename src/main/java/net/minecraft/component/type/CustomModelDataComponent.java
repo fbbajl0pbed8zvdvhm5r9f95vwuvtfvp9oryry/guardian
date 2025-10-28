@@ -4,10 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 public record CustomModelDataComponent(List<Float> floats, List<Boolean> flags, List<String> strings, List<Integer> colors) {
     public static final CustomModelDataComponent DEFAULT = new CustomModelDataComponent(List.of(), List.of(), List.of(), List.of());
@@ -32,28 +32,23 @@ public record CustomModelDataComponent(List<Float> floats, List<Boolean> flags, 
         CustomModelDataComponent::new
     );
 
-    @Nullable
-    private static <T> T getValue(List<T> values, int index) {
+    private static <T> @Nullable T getValue(List<T> values, int index) {
         return index >= 0 && index < values.size() ? values.get(index) : null;
     }
 
-    @Nullable
-    public Float getFloat(int index) {
+    public @Nullable Float getFloat(int index) {
         return getValue(this.floats, index);
     }
 
-    @Nullable
-    public Boolean getFlag(int index) {
+    public @Nullable Boolean getFlag(int index) {
         return getValue(this.flags, index);
     }
 
-    @Nullable
-    public String getString(int index) {
+    public @Nullable String getString(int index) {
         return getValue(this.strings, index);
     }
 
-    @Nullable
-    public Integer getColor(int index) {
+    public @Nullable Integer getColor(int index) {
         return getValue(this.colors, index);
     }
 }

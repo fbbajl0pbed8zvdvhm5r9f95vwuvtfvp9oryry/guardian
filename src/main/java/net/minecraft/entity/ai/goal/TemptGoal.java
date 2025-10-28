@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -11,6 +10,7 @@ import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class TemptGoal extends Goal {
     private static final TargetPredicate TEMPTING_ENTITY_PREDICATE = TargetPredicate.createNonAttackable().ignoreVisibility();
@@ -23,8 +23,7 @@ public class TemptGoal extends Goal {
     private double lastPlayerZ;
     private double lastPlayerPitch;
     private double lastPlayerYaw;
-    @Nullable
-    protected PlayerEntity closestPlayer;
+    protected @Nullable PlayerEntity closestPlayer;
     private int cooldown;
     private boolean active;
     private final Predicate<ItemStack> temptItemPredicate;

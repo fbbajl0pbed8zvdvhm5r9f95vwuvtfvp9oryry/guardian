@@ -2,7 +2,6 @@ package net.minecraft.entity.passive;
 
 import com.google.common.collect.Sets;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidBlock;
@@ -68,6 +67,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class StriderEntity extends AnimalEntity implements ItemSteerable {
     private static final Identifier SUFFOCATING_MODIFIER_ID = Identifier.ofVanilla("suffocating");
@@ -79,8 +79,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
     private static final TrackedData<Integer> BOOST_TIME = DataTracker.registerData(StriderEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> COLD = DataTracker.registerData(StriderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private final SaddledComponent saddledComponent = new SaddledComponent(this.dataTracker, BOOST_TIME);
-    @Nullable
-    private TemptGoal temptGoal;
+    private @Nullable TemptGoal temptGoal;
 
     public StriderEntity(EntityType<? extends StriderEntity> entityType, World world) {
         super(entityType, world);
@@ -184,9 +183,8 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
         return world.doesNotIntersectEntities(this);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.hasSaddleEquipped()
                 && this.getFirstPassenger() instanceof PlayerEntity playerEntity
                 && playerEntity.isHolding(Items.WARPED_FUNGUS_ON_A_STICK)
@@ -328,9 +326,8 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
         return AnimalEntity.createAnimalAttributes().add(EntityAttributes.MOVEMENT_SPEED, 0.175F);
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return !this.isPanicking() && !this.isBeingTempted() ? SoundEvents.ENTITY_STRIDER_AMBIENT : null;
     }
 
@@ -373,8 +370,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
         }
     }
 
-    @Nullable
-    public StriderEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable StriderEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         return EntityType.STRIDER.create(serverWorld, SpawnReason.BREEDING);
     }
 
@@ -422,9 +418,8 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
         return new Vec3d(0.0, 0.6F * this.getStandingEyeHeight(), this.getWidth() * 0.4F);
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (this.isBaby()) {
             return super.initialize(world, difficulty, spawnReason, entityData);
         }

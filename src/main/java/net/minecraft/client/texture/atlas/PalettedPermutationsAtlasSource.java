@@ -16,7 +16,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
@@ -27,6 +26,7 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -123,8 +123,8 @@ public record PalettedPermutationsAtlasSource(List<Identifier> textures, Identif
 
     @Environment(EnvType.CLIENT)
     record PalettedSpriteRegion(AtlasSprite baseImage, Supplier<IntUnaryOperator> palette, Identifier permutationLocation) implements AtlasSource.SpriteRegion {
-        @Nullable
-        public SpriteContents apply(SpriteOpener spriteOpener) {
+        @Override
+        public @Nullable SpriteContents method_52853(SpriteOpener spriteOpener) {
             try {
                 NativeImage nativeImage = this.baseImage.read().applyToCopy(this.palette.get());
                 return new SpriteContents(this.permutationLocation, new SpriteDimensions(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage);

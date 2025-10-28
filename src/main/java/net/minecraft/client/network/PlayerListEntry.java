@@ -2,7 +2,6 @@ package net.minecraft.client.network;
 
 import com.mojang.authlib.GameProfile;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -13,19 +12,17 @@ import net.minecraft.network.message.MessageVerifier;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.text.Text;
 import net.minecraft.world.GameMode;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerListEntry {
     private final GameProfile profile;
-    @Nullable
-    private Supplier<SkinTextures> texturesSupplier;
+    private @Nullable Supplier<SkinTextures> texturesSupplier;
     private GameMode gameMode = GameMode.DEFAULT;
     private int latency;
-    @Nullable
-    private Text displayName;
+    private @Nullable Text displayName;
     private boolean showHat = true;
-    @Nullable
-    private PublicPlayerSession session;
+    private @Nullable PublicPlayerSession session;
     private MessageVerifier messageVerifier;
     private int listOrder;
 
@@ -44,8 +41,7 @@ public class PlayerListEntry {
         return this.profile;
     }
 
-    @Nullable
-    public PublicPlayerSession getSession() {
+    public @Nullable PublicPlayerSession getSession() {
         return this.session;
     }
 
@@ -95,8 +91,7 @@ public class PlayerListEntry {
         return this.texturesSupplier.get();
     }
 
-    @Nullable
-    public Team getScoreboardTeam() {
+    public @Nullable Team getScoreboardTeam() {
         return MinecraftClient.getInstance().world.getScoreboard().getScoreHolderTeam(this.getProfile().name());
     }
 
@@ -104,8 +99,7 @@ public class PlayerListEntry {
         this.displayName = displayName;
     }
 
-    @Nullable
-    public Text getDisplayName() {
+    public @Nullable Text getDisplayName() {
         return this.displayName;
     }
 

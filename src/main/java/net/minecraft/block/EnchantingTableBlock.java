@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -23,6 +22,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 
 public class EnchantingTableBlock extends BlockWithEntity {
     public static final MapCodec<EnchantingTableBlock> CODEC = createCodec(EnchantingTableBlock::new);
@@ -81,9 +81,8 @@ public class EnchantingTableBlock extends BlockWithEntity {
         return new EnchantingTableBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return world.isClient() ? validateTicker(type, BlockEntityType.ENCHANTING_TABLE, EnchantingTableBlockEntity::tick) : null;
     }
 
@@ -96,9 +95,8 @@ public class EnchantingTableBlock extends BlockWithEntity {
         return ActionResult.SUCCESS;
     }
 
-    @Nullable
     @Override
-    protected NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
+    protected @Nullable NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
         if (world.getBlockEntity(pos) instanceof EnchantingTableBlockEntity enchantingTableBlockEntity) {
             Text text = enchantingTableBlockEntity.getDisplayName();
             return new SimpleNamedScreenHandlerFactory(

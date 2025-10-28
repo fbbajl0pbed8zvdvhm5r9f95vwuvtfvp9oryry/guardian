@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.tooltip;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
@@ -15,6 +14,7 @@ import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.math.Fraction;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BundleTooltipComponent implements TooltipComponent {
@@ -194,8 +194,7 @@ public class BundleTooltipComponent implements TooltipComponent {
         return this.bundleContents.getOccupancy().compareTo(Fraction.ONE) >= 0 ? BUNDLE_PROGRESS_BAR_FULL_TEXTURE : BUNDLE_PROGRESS_BAR_FILL_TEXTURE;
     }
 
-    @Nullable
-    private Text getProgressBarLabel() {
+    private @Nullable Text getProgressBarLabel() {
         if (this.bundleContents.isEmpty()) {
             return BUNDLE_EMPTY;
         } else {

@@ -1,6 +1,5 @@
 package net.minecraft.client.render.chunk;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Frustum;
@@ -9,6 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Octree {
@@ -77,7 +77,7 @@ public class Octree {
 
     @Environment(EnvType.CLIENT)
     class Branch implements Octree.Node {
-        private final Octree.Node[] children = new Octree.Node[8];
+        private final Octree.@Nullable Node[] children = new Octree.Node[8];
         private final BlockBox box;
         private final int centerX;
         private final int centerY;
@@ -212,9 +212,8 @@ public class Octree {
             }
         }
 
-        @Nullable
         @Override
-        public ChunkBuilder.BuiltChunk getBuiltChunk() {
+        public ChunkBuilder.@Nullable BuiltChunk getBuiltChunk() {
             return null;
         }
 
@@ -256,8 +255,7 @@ public class Octree {
     public interface Node {
         void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int margin, boolean nearCenter);
 
-        @Nullable
-        ChunkBuilder.BuiltChunk getBuiltChunk();
+        ChunkBuilder.@Nullable BuiltChunk getBuiltChunk();
 
         Box getBoundingBox();
     }

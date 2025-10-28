@@ -2,7 +2,6 @@ package net.minecraft.client.font;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.screen.ScreenTexts;
@@ -10,6 +9,7 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Text;
 import net.minecraft.util.Language;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface MultilineText {
@@ -46,10 +46,8 @@ public interface MultilineText {
         return texts.length == 0
             ? EMPTY
             : new MultilineText() {
-                @Nullable
-                private List<MultilineText.Line> lines;
-                @Nullable
-                private Language language;
+                private @Nullable List<MultilineText.Line> lines;
+                private @Nullable Language language;
 
                 @Override
                 public int draw(Alignment alignment, int x, int y, int lineHeight, TextConsumer consumer) {
@@ -88,7 +86,9 @@ public interface MultilineText {
                             StringVisitable stringVisitable2 = textRenderer.trimToWidth(
                                 stringVisitable, textRenderer.getWidth(stringVisitable) - textRenderer.getWidth(ScreenTexts.ELLIPSIS)
                             );
-                            StringVisitable stringVisitable3 = StringVisitable.concat(stringVisitable2, ScreenTexts.ELLIPSIS);
+                            StringVisitable stringVisitable3 = StringVisitable.concat(
+                                stringVisitable2, ScreenTexts.ELLIPSIS.copy().fillStyle(texts[texts.length - 1].getStyle())
+                            );
                             this.lines.add(new MultilineText.Line(Language.getInstance().reorder(stringVisitable3), textRenderer.getWidth(stringVisitable3)));
                         } else {
                             this.lines.add(new MultilineText.Line(orderedText, textRenderer.getWidth(orderedText)));

@@ -5,6 +5,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.MusicType;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.attribute.AmbientSounds;
@@ -19,7 +20,7 @@ public class DimensionTypeRegistrar {
         EnvironmentAttributeMap environmentAttributeMap = EnvironmentAttributeMap.builder()
             .with(EnvironmentAttributes.FOG_COLOR_VISUAL, -4138753)
             .with(EnvironmentAttributes.SKY_COLOR_VISUAL, OverworldBiomeCreator.getSkyColor(0.8F))
-            .with(EnvironmentAttributes.CLOUD_OPACITY_VISUAL, 0.8F)
+            .with(EnvironmentAttributes.CLOUD_COLOR_VISUAL, ColorHelper.getWhite(0.8F))
             .with(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, 192.33F)
             .with(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, BackgroundMusic.DEFAULT)
             .with(EnvironmentAttributes.BED_RULE_GAMEPLAY, BedRule.OVERWORLD)
@@ -61,7 +62,8 @@ public class DimensionTypeRegistrar {
                 0.1F,
                 new DimensionType.MonsterSettings(ConstantIntProvider.create(7), 15),
                 EnvironmentAttributeMap.builder()
-                    .with(EnvironmentAttributes.EXTRA_FOG_VISUAL, true)
+                    .with(EnvironmentAttributes.FOG_START_DISTANCE_VISUAL, 10.0F)
+                    .with(EnvironmentAttributes.FOG_END_DISTANCE_VISUAL, 96.0F)
                     .with(EnvironmentAttributes.DEFAULT_DRIPSTONE_PARTICLE_VISUAL, ParticleTypes.DRIPPING_DRIPSTONE_LAVA)
                     .with(EnvironmentAttributes.BED_RULE_GAMEPLAY, BedRule.OTHER_DIMENSION)
                     .with(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS_GAMEPLAY, true)

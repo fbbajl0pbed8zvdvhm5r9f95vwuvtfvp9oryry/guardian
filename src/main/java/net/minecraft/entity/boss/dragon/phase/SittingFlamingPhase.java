@@ -1,6 +1,5 @@
 package net.minecraft.entity.boss.dragon.phase;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -11,6 +10,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 public class SittingFlamingPhase extends AbstractSittingPhase {
     private static final int DURATION = 200;
@@ -18,8 +18,7 @@ public class SittingFlamingPhase extends AbstractSittingPhase {
     private static final int DRAGON_BREATH_MAX_TICK = 10;
     private int ticks;
     private int timesRun;
-    @Nullable
-    private AreaEffectCloudEntity dragonBreathEntity;
+    private @Nullable AreaEffectCloudEntity dragonBreathEntity;
 
     public SittingFlamingPhase(EnderDragonEntity enderDragonEntity) {
         super(enderDragonEntity);

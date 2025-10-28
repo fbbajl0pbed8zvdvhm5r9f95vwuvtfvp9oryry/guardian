@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
@@ -29,6 +28,7 @@ import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -40,8 +40,7 @@ public class InputControlHandlers {
         INPUT_CONTROL_HANDLERS.put(inputControlCodec, inputControlHandler);
     }
 
-    @Nullable
-    private static <T extends InputControl> InputControlHandler<T> getHandler(T inputControl) {
+    private static <T extends InputControl> @Nullable InputControlHandler<T> getHandler(T inputControl) {
         return (InputControlHandler<T>)INPUT_CONTROL_HANDLERS.get(inputControl.getCodec());
     }
 

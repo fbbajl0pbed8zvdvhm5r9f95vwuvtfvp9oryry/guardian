@@ -3,7 +3,6 @@ package net.minecraft.entity.mob;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CreakingHeartBlock;
@@ -51,6 +50,7 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class CreakingEntity extends HostileEntity {
     private static final TrackedData<Boolean> UNROOTED = DataTracker.registerData(CreakingEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -387,8 +387,7 @@ public class CreakingEntity extends HostileEntity {
         this.dataTracker.set(HOME_POS, Optional.of(pos));
     }
 
-    @Nullable
-    public BlockPos getHomePos() {
+    public @Nullable BlockPos getHomePos() {
         return this.dataTracker.get(HOME_POS).orElse(null);
     }
 
@@ -438,9 +437,8 @@ public class CreakingEntity extends HostileEntity {
         this.playSound(SoundEvents.ENTITY_CREAKING_STEP, 0.15F, 1.0F);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.getTargetInBrain();
     }
 

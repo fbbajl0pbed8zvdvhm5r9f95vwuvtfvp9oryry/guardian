@@ -1,27 +1,24 @@
 package net.minecraft.client.render.model;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface UnbakedModel {
     String PARTICLE_TEXTURE = "particle";
 
-    @Nullable
-    default Boolean ambientOcclusion() {
+    default @Nullable Boolean ambientOcclusion() {
         return null;
     }
 
-    @Nullable
-    default UnbakedModel.GuiLight guiLight() {
+    default UnbakedModel.@Nullable GuiLight guiLight() {
         return null;
     }
 
-    @Nullable
-    default ModelTransformation transformations() {
+    default @Nullable ModelTransformation transformations() {
         return null;
     }
 
@@ -29,13 +26,11 @@ public interface UnbakedModel {
         return ModelTextures.Textures.EMPTY;
     }
 
-    @Nullable
-    default Geometry geometry() {
+    default @Nullable Geometry geometry() {
         return null;
     }
 
-    @Nullable
-    default Identifier parent() {
+    default @Nullable Identifier parent() {
         return null;
     }
 

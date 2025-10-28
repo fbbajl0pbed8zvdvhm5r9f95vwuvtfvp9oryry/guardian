@@ -1,7 +1,6 @@
 package net.minecraft.client.render.entity;
 
 import java.util.ArrayList;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
@@ -31,6 +30,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer<T extends Entity, S extends EntityRenderState> {
@@ -132,8 +132,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         }
     }
 
-    @Nullable
-    protected Text getDisplayName(T entity) {
+    protected @Nullable Text getDisplayName(T entity) {
         return entity.getDisplayName();
     }
 
@@ -310,8 +309,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         }
     }
 
-    @Nullable
-    private static Entity getServerEntity(Entity clientEntity) {
+    private static @Nullable Entity getServerEntity(Entity clientEntity) {
         IntegratedServer integratedServer = MinecraftClient.getInstance().getServer();
         if (integratedServer != null) {
             ServerWorld serverWorld = integratedServer.getWorld(clientEntity.getEntityWorld().getRegistryKey());

@@ -7,10 +7,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An identifier used to identify things. This is also known as "resource location",
@@ -137,8 +137,7 @@ public final class Identifier implements Comparable<Identifier> {
      * 
      * @see #tryParse(String, String)
      */
-    @Nullable
-    public static Identifier tryParse(String id) {
+    public static @Nullable Identifier tryParse(String id) {
         return trySplitOn(id, ':');
     }
 
@@ -148,8 +147,7 @@ public final class Identifier implements Comparable<Identifier> {
      * 
      * @see #tryParse(String)
      */
-    @Nullable
-    public static Identifier tryParse(String namespace, String path) {
+    public static @Nullable Identifier tryParse(String namespace, String path) {
         return isNamespaceValid(namespace) && isPathValid(path) ? new Identifier(namespace, path) : null;
     }
 
@@ -168,8 +166,7 @@ public final class Identifier implements Comparable<Identifier> {
         }
     }
 
-    @Nullable
-    public static Identifier trySplitOn(String id, char delimiter) {
+    public static @Nullable Identifier trySplitOn(String id, char delimiter) {
         int i = id.indexOf(delimiter);
         if (i >= 0) {
             String string = id.substring(i + 1);
@@ -274,6 +271,10 @@ public final class Identifier implements Comparable<Identifier> {
      */
     public String toShortTranslationKey() {
         return this.namespace.equals("minecraft") ? this.path : this.toTranslationKey();
+    }
+
+    public String toShortString() {
+        return this.namespace.equals("minecraft") ? this.path : this.toString();
     }
 
     /**

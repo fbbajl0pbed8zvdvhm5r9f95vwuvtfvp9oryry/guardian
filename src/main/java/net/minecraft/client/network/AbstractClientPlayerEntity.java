@@ -1,7 +1,6 @@
 package net.minecraft.client.network;
 
 import com.mojang.authlib.GameProfile;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -21,11 +20,11 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractClientPlayerEntity extends PlayerEntity implements ClientPlayerLikeEntity {
-    @Nullable
-    private PlayerListEntry playerListEntry;
+    private @Nullable PlayerListEntry playerListEntry;
     private final boolean deadmau5;
     private final ClientPlayerLikeState state = new ClientPlayerLikeState();
 
@@ -34,15 +33,13 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity implements
         this.deadmau5 = "deadmau5".equals(this.getGameProfile().name());
     }
 
-    @Nullable
     @Override
-    public GameMode getGameMode() {
+    public @Nullable GameMode getGameMode() {
         PlayerListEntry playerListEntry = this.getPlayerListEntry();
         return playerListEntry != null ? playerListEntry.getGameMode() : null;
     }
 
-    @Nullable
-    protected PlayerListEntry getPlayerListEntry() {
+    protected @Nullable PlayerListEntry getPlayerListEntry() {
         if (this.playerListEntry == null) {
             this.playerListEntry = MinecraftClient.getInstance().getNetworkHandler().getPlayerListEntry(this.getUuid());
         }
@@ -65,9 +62,8 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity implements
         return this.state;
     }
 
-    @Nullable
     @Override
-    public Text getMannequinName() {
+    public @Nullable Text getMannequinName() {
         Scoreboard scoreboard = this.getEntityWorld().getScoreboard();
         ScoreboardObjective scoreboardObjective = scoreboard.getObjectiveForSlot(ScoreboardDisplaySlot.BELOW_NAME);
         if (scoreboardObjective != null) {
@@ -85,9 +81,8 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity implements
         return playerListEntry == null ? DefaultSkinHelper.getSkinTextures(this.getUuid()) : playerListEntry.getSkinTextures();
     }
 
-    @Nullable
     @Override
-    public ParrotEntity.Variant getShoulderParrotVariant(boolean leftShoulder) {
+    public ParrotEntity.@Nullable Variant getShoulderParrotVariant(boolean leftShoulder) {
         return (leftShoulder ? this.getLeftShoulderParrotVariant() : this.getRightShoulderParrotVariant()).orElse(null);
     }
 

@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.dialog;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -10,6 +9,7 @@ import net.minecraft.client.gui.widget.SimplePositioningWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WaitingForResponseScreen extends Screen {
@@ -24,8 +24,7 @@ public class WaitingForResponseScreen extends Screen {
     };
     private static final int SECONDS_BEFORE_BACK_BUTTON_APPEARS = 1;
     private static final int SECONDS_BEFORE_BACK_BUTTON_ACTIVATES = 5;
-    @Nullable
-    private final Screen parent;
+    private final @Nullable Screen parent;
     private final ThreePartsLayoutWidget layout;
     private final ButtonWidget backButton;
     private int inactiveTicks;
@@ -85,8 +84,7 @@ public class WaitingForResponseScreen extends Screen {
         this.client.setScreen(this.parent);
     }
 
-    @Nullable
-    public Screen getParentScreen() {
+    public @Nullable Screen getParentScreen() {
         return this.parent;
     }
 }

@@ -15,8 +15,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
+import org.jspecify.annotations.Nullable;
 
 public class AttributeIdFix extends DataFix {
     private static final Map<UUID, String> UUID_TO_ID = ImmutableMap.<UUID, String>builder()
@@ -183,8 +183,7 @@ public class AttributeIdFix extends DataFix {
         );
     }
 
-    @Nullable
-    public static UUID getUuidFromIntArray(int[] uuidArray) {
+    public static @Nullable UUID getUuidFromIntArray(int[] uuidArray) {
         return uuidArray.length != 4
             ? null
             : new UUID((long)uuidArray[0] << 32 | uuidArray[1] & 4294967295L, (long)uuidArray[2] << 32 | uuidArray[3] & 4294967295L);

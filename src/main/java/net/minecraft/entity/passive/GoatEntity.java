@@ -2,7 +2,6 @@ package net.minecraft.entity.passive;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
@@ -52,6 +51,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.jspecify.annotations.Nullable;
 
 public class GoatEntity extends AnimalEntity {
     public static final EntityDimensions LONG_JUMPING_DIMENSIONS = EntityDimensions.changing(0.9F, 1.3F).scaled(0.7F);
@@ -63,7 +63,7 @@ public class GoatEntity extends AnimalEntity {
         SensorType.NEAREST_ITEMS,
         SensorType.NEAREST_ADULT,
         SensorType.HURT_BY,
-        SensorType.GOAT_TEMPTATIONS
+        SensorType.FOOD_TEMPTATIONS
     );
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_MODULES = ImmutableList.of(
         MemoryModuleType.LOOK_TARGET,
@@ -170,8 +170,7 @@ public class GoatEntity extends AnimalEntity {
         return this.isScreaming() ? SoundEvents.ENTITY_GOAT_SCREAMING_MILK : SoundEvents.ENTITY_GOAT_MILK;
     }
 
-    @Nullable
-    public GoatEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable GoatEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         GoatEntity goatEntity = EntityType.GOAT.create(serverWorld, SpawnReason.BREEDING);
         if (goatEntity != null) {
             GoatBrain.resetLongJumpCooldown(goatEntity, serverWorld.getRandom());

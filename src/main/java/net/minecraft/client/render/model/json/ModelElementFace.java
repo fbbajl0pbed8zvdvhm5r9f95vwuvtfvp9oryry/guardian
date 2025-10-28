@@ -7,15 +7,15 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Direction;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public record ModelElementFace(@Nullable Direction cullFace, int tintIndex, String textureId, @Nullable ModelElementFace.UV uvs, AxisRotation rotation) {
+public record ModelElementFace(@Nullable Direction cullFace, int tintIndex, String textureId, ModelElementFace.@Nullable UV uvs, AxisRotation rotation) {
     public static final int field_32789 = -1;
 
     public static float getUValue(ModelElementFace.UV uV, AxisRotation axisRotation, int i) {
@@ -49,8 +49,7 @@ public record ModelElementFace(@Nullable Direction cullFace, int tintIndex, Stri
             return JsonHelper.getString(jsonObject, "texture");
         }
 
-        @Nullable
-        private static Direction deserializeCullFace(JsonObject jsonObject) {
+        private static @Nullable Direction deserializeCullFace(JsonObject jsonObject) {
             String string = JsonHelper.getString(jsonObject, "cullface", "");
             return Direction.byId(string);
         }
@@ -60,8 +59,7 @@ public record ModelElementFace(@Nullable Direction cullFace, int tintIndex, Stri
             return AxisRotation.fromDegrees(i);
         }
 
-        @Nullable
-        private static ModelElementFace.UV getUV(JsonObject jsonObject) {
+        private static ModelElementFace.@Nullable UV getUV(JsonObject jsonObject) {
             if (!jsonObject.has("uv")) {
                 return null;
             }

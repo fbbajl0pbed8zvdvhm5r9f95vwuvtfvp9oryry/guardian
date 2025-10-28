@@ -5,7 +5,6 @@ import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SuspiciousStewIngredient;
@@ -48,15 +47,14 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class MooshroomEntity extends AbstractCowEntity implements Shearable {
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(MooshroomEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final int MUTATION_CHANCE = 1024;
     private static final String STEW_EFFECTS_NBT_KEY = "stew_effects";
-    @Nullable
-    private SuspiciousStewEffectsComponent stewEffects;
-    @Nullable
-    private UUID lightningId;
+    private @Nullable SuspiciousStewEffectsComponent stewEffects;
+    private @Nullable UUID lightningId;
 
     public MooshroomEntity(EntityType<? extends MooshroomEntity> entityType, World world) {
         super(entityType, world);
@@ -212,9 +210,8 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
         return MooshroomEntity.Variant.fromIndex(this.dataTracker.get(VARIANT));
     }
 
-    @Nullable
     @Override
-    public <T> T get(ComponentType<? extends T> type) {
+    public <T> @Nullable T get(ComponentType<? extends T> type) {
         return type == DataComponentTypes.MOOSHROOM_VARIANT ? castComponentValue((ComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
@@ -234,8 +231,7 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
         }
     }
 
-    @Nullable
-    public MooshroomEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+    public @Nullable MooshroomEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         MooshroomEntity mooshroomEntity = EntityType.MOOSHROOM.create(serverWorld, SpawnReason.BREEDING);
         if (mooshroomEntity != null) {
             mooshroomEntity.setVariant(this.chooseBabyVariant((MooshroomEntity)passiveEntity));

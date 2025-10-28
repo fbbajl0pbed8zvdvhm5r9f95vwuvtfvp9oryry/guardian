@@ -10,18 +10,17 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 public final class Pool<E> {
     private static final int FLATTENED_CONTENT_THRESHOLD = 64;
     private final int totalWeight;
     private final List<Weighted<E>> entries;
-    @Nullable
-    private final Pool.Content<E> content;
+    private final Pool.@Nullable Content<E> content;
 
     Pool(List<? extends Weighted<E>> entries) {
         this.entries = List.copyOf(entries);

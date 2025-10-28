@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -37,10 +36,11 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAttackMob {
     private static final TrackedData<Byte> SNOW_GOLEM_FLAGS = DataTracker.registerData(SnowGolemEntity.class, TrackedDataHandlerRegistry.BYTE);
@@ -95,7 +95,7 @@ public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAtt
                 this.damage(serverWorld, this.getDamageSources().onFire(), 1.0F);
             }
 
-            if (!serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+            if (!serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                 return;
             }
 
@@ -176,21 +176,18 @@ public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAtt
         }
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_SNOW_GOLEM_AMBIENT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.ENTITY_SNOW_GOLEM_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_SNOW_GOLEM_DEATH;
     }
 

@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -35,6 +34,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.world.level.storage.LevelSummary;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTracker {
@@ -46,26 +46,21 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
     private static final Text VERIFYING_TEXT = Text.translatable("mco.upload.verifying");
     private final RealmsCreateWorldScreen parent;
     private final LevelSummary selectedLevel;
-    @Nullable
-    private final WorldCreationTask creationTask;
+    private final @Nullable WorldCreationTask creationTask;
     private final long worldId;
     private final int slotId;
-    final AtomicReference<RealmsUploader> uploader = new AtomicReference<>();
+    final AtomicReference<@Nullable RealmsUploader> uploader = new AtomicReference<>();
     private final UploadProgress uploadProgress;
     private final RateLimiter narrationRateLimiter;
-    @Nullable
-    private volatile Text[] statusTexts;
+    private volatile Text @Nullable [] statusTexts;
     private volatile Text status = Text.translatable("mco.upload.preparing");
-    @Nullable
-    private volatile String progress;
+    private volatile @Nullable String progress;
     private volatile boolean cancelled;
     private volatile boolean uploadFinished;
     private volatile boolean showDots = true;
     private volatile boolean uploadStarted;
-    @Nullable
-    private ButtonWidget backButton;
-    @Nullable
-    private ButtonWidget cancelButton;
+    private @Nullable ButtonWidget backButton;
+    private @Nullable ButtonWidget cancelButton;
     private int animTick;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
 
@@ -275,7 +270,7 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
         }, this.client);
     }
 
-    private void setStatusTexts(@Nullable Text... statusTexts) {
+    private void setStatusTexts(Text @Nullable ... statusTexts) {
         this.statusTexts = statusTexts;
     }
 

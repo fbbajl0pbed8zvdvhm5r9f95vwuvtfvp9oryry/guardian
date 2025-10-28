@@ -30,7 +30,7 @@ public class WalkTowardsLandTask {
                             return false;
                         }
 
-                        if (time < mutableLong.getValue()) {
+                        if (time < mutableLong.longValue()) {
                             mutableLong.setValue(time + 60L);
                             return true;
                         }

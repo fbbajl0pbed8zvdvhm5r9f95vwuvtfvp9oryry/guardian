@@ -4,10 +4,10 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.Objects;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.StringIdentifiable;
+import org.jspecify.annotations.Nullable;
 
 public enum PlayerSkinType implements StringIdentifiable {
     SLIM("slim", "slim"),

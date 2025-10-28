@@ -6,7 +6,9 @@ import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.File;
+import java.io.IOException;
 import java.net.SocketAddress;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -19,7 +21,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancementTracker;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -91,13 +92,14 @@ import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.path.PathUtil;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.PlayerSaveHandler;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class PlayerManager {
@@ -165,9 +167,9 @@ public abstract class PlayerManager {
         );
         serverPlayNetworkHandler.disableFlush();
         GameRules gameRules = serverWorld.getGameRules();
-        boolean bl = gameRules.getBoolean(GameRules.DO_IMMEDIATE_RESPAWN);
-        boolean bl2 = gameRules.getBoolean(GameRules.REDUCED_DEBUG_INFO);
-        boolean bl3 = gameRules.getBoolean(GameRules.DO_LIMITED_CRAFTING);
+        boolean bl = gameRules.getValue(GameRules.DO_IMMEDIATE_RESPAWN);
+        boolean bl2 = gameRules.getValue(GameRules.REDUCED_DEBUG_INFO);
+        boolean bl3 = gameRules.getValue(GameRules.LIMITED_CRAFTING);
         serverPlayNetworkHandler.sendPacket(
             new GameJoinS2CPacket(
                 player.getId(),
@@ -336,8 +338,7 @@ public abstract class PlayerManager {
         this.sendToAll(new PlayerRemoveS2CPacket(List.of(player.getUuid())));
     }
 
-    @Nullable
-    public Text checkCanJoin(SocketAddress address, PlayerConfigEntry configEntry) {
+    public @Nullable Text checkCanJoin(SocketAddress address, PlayerConfigEntry configEntry) {
         if (this.bannedProfiles.contains(configEntry)) {
             BannedPlayerEntry bannedPlayerEntry = this.bannedProfiles.get(configEntry);
             MutableText mutableText = Text.translatable("multiplayer.disconnect.banned.reason", bannedPlayerEntry.getReasonText());
@@ -591,8 +592,7 @@ public abstract class PlayerManager {
         return this.ops.contains(player) || this.server.isHost(player) && this.server.getSaveProperties().areCommandsAllowed() || this.cheatsAllowed;
     }
 
-    @Nullable
-    public ServerPlayerEntity getPlayer(String name) {
+    public @Nullable ServerPlayerEntity getPlayer(String name) {
         int i = this.players.size();
 
         for (int j = 0; j < i; j++) {
@@ -648,7 +648,7 @@ public abstract class PlayerManager {
         WorldBorder worldBorder = world.getWorldBorder();
         player.networkHandler.sendPacket(new WorldBorderInitializeS2CPacket(worldBorder));
         player.networkHandler
-            .sendPacket(new WorldTimeUpdateS2CPacket(world.getTime(), world.getTimeOfDay(), world.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)));
+            .sendPacket(new WorldTimeUpdateS2CPacket(world.getTime(), world.getTimeOfDay(), world.getGameRules().getValue(GameRules.ADVANCE_TIME)));
         player.networkHandler.sendPacket(new PlayerSpawnPositionS2CPacket(world.getSpawnPoint()));
         if (world.isRaining()) {
             player.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.RAIN_STARTED, 0.0F));
@@ -707,8 +707,7 @@ public abstract class PlayerManager {
      * 
      * @return the user data of the host of the server if the server is an integrated server, otherwise {@code null}
      */
-    @Nullable
-    public NbtCompound getUserData() {
+    public @Nullable NbtCompound getUserData() {
         return null;
     }
 
@@ -843,24 +842,33 @@ public abstract class PlayerManager {
 
     public ServerStatHandler createStatHandler(PlayerEntity player) {
         GameProfile gameProfile = player.getGameProfile();
-        UUID uUID = gameProfile.id();
-        ServerStatHandler serverStatHandler = this.statisticsMap.get(uUID);
-        if (serverStatHandler == null) {
-            File file = this.server.getSavePath(WorldSavePath.STATS).toFile();
-            File file2 = new File(file, uUID + ".json");
-            if (!file2.exists()) {
-                File file3 = new File(file, gameProfile.name() + ".json");
-                Path path = file3.toPath();
-                if (PathUtil.isNormal(path) && PathUtil.isAllowedName(path) && path.startsWith(file.getPath()) && file3.isFile()) {
-                    file3.renameTo(file2);
-                }
-            }
+        return this.statisticsMap.computeIfAbsent(gameProfile.id(), uuid -> {
+            Path path = this.locateStatFilePath(gameProfile);
+            return new ServerStatHandler(this.server, path);
+        });
+    }
 
-            serverStatHandler = new ServerStatHandler(this.server, file2);
-            this.statisticsMap.put(uUID, serverStatHandler);
+    private Path locateStatFilePath(GameProfile profile) {
+        Path path = this.server.getSavePath(WorldSavePath.STATS);
+        Path path2 = path.resolve(profile.id() + ".json");
+        if (Files.exists(path2)) {
+            return path2;
         }
 
-        return serverStatHandler;
+        String string = profile.name() + ".json";
+        if (PathUtil.isPathSegmentValid(string)) {
+            Path path3 = path.resolve(string);
+            if (Files.isRegularFile(path3)) {
+                try {
+                    return Files.move(path3, path2);
+                } catch (IOException iOException) {
+                    LOGGER.warn("Failed to copy file {} to {}", string, path2);
+                    return path3;
+                }
+            }
+        }
+
+        return path2;
     }
 
     public PlayerAdvancementTracker getAdvancementTracker(ServerPlayerEntity player) {
@@ -881,9 +889,7 @@ public abstract class PlayerManager {
         this.sendToAll(new ChunkLoadDistanceS2CPacket(viewDistance));
 
         for (ServerWorld serverWorld : this.server.getWorlds()) {
-            if (serverWorld != null) {
-                serverWorld.getChunkManager().applyViewDistance(viewDistance);
-            }
+            serverWorld.getChunkManager().applyViewDistance(viewDistance);
         }
     }
 
@@ -892,9 +898,7 @@ public abstract class PlayerManager {
         this.sendToAll(new SimulationDistanceS2CPacket(simulationDistance));
 
         for (ServerWorld serverWorld : this.server.getWorlds()) {
-            if (serverWorld != null) {
-                serverWorld.getChunkManager().applySimulationDistance(simulationDistance);
-            }
+            serverWorld.getChunkManager().applySimulationDistance(simulationDistance);
         }
     }
 
@@ -906,13 +910,11 @@ public abstract class PlayerManager {
         return this.players;
     }
 
-    @Nullable
-    public ServerPlayerEntity getPlayer(UUID uuid) {
+    public @Nullable ServerPlayerEntity getPlayer(UUID uuid) {
         return this.playerMap.get(uuid);
     }
 
-    @Nullable
-    public ServerPlayerEntity isAlreadyConnected(String playerName) {
+    public @Nullable ServerPlayerEntity isAlreadyConnected(String playerName) {
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
             if (serverPlayerEntity.getGameProfile().name().equalsIgnoreCase(playerName)) {
                 return serverPlayerEntity;

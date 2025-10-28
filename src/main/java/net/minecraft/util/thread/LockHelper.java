@@ -8,10 +8,10 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class LockHelper {
@@ -19,10 +19,8 @@ public class LockHelper {
     private final String name;
     private final Semaphore semaphore = new Semaphore(1);
     private final Lock lock = new ReentrantLock();
-    @Nullable
-    private volatile Thread thread;
-    @Nullable
-    private volatile CrashException crashException;
+    private volatile @Nullable Thread thread;
+    private volatile @Nullable CrashException crashException;
 
     public LockHelper(String name) {
         this.name = name;

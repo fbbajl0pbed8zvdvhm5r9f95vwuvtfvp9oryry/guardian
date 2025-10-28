@@ -29,6 +29,7 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.IllusionerEntity;
 import net.minecraft.entity.mob.MagmaCubeEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.ParchedEntity;
 import net.minecraft.entity.mob.PiglinBruteEntity;
 import net.minecraft.entity.mob.PiglinEntity;
 import net.minecraft.entity.mob.PillagerEntity;
@@ -101,6 +102,7 @@ public class DefaultAttributeRegistry {
         .put(EntityType.BOGGED, BoggedEntity.createBoggedAttributes().build())
         .put(EntityType.CAT, CatEntity.createCatAttributes().build())
         .put(EntityType.CAMEL, CamelEntity.createCamelAttributes().build())
+        .put(EntityType.CAMEL_HUSK, CamelEntity.createCamelAttributes().build())
         .put(EntityType.CAVE_SPIDER, CaveSpiderEntity.createCaveSpiderAttributes().build())
         .put(EntityType.CHICKEN, ChickenEntity.createChickenAttributes().build())
         .put(EntityType.COD, FishEntity.createFishAttributes().build())
@@ -138,6 +140,7 @@ public class DefaultAttributeRegistry {
         .put(EntityType.NAUTILUS, NautilusEntity.createNautilusAttributes().build())
         .put(EntityType.OCELOT, OcelotEntity.createOcelotAttributes().build())
         .put(EntityType.PANDA, PandaEntity.createPandaAttributes().build())
+        .put(EntityType.PARCHED, ParchedEntity.createParchedAttributes().build())
         .put(EntityType.PARROT, ParrotEntity.createParrotAttributes().build())
         .put(EntityType.PHANTOM, HostileEntity.createHostileAttributes().build())
         .put(EntityType.PIG, PigEntity.createPigAttributes().build())

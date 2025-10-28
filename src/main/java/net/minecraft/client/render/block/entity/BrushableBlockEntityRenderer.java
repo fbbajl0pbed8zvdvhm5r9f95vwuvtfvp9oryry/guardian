@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BrushableBlockEntity;
@@ -17,6 +16,7 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BrushableBlockEntityRenderer implements BlockEntityRenderer<BrushableBlockEntity, BrushableBlockEntityRenderState> {
@@ -35,7 +35,7 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
         BrushableBlockEntityRenderState brushableBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(brushableBlockEntity, brushableBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         brushableBlockEntityRenderState.face = brushableBlockEntity.getHitDirection();

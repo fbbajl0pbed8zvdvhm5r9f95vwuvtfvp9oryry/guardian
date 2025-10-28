@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.EnchantmentEffectContext;
 import net.minecraft.enchantment.EnchantmentLevelBasedValue;
@@ -25,6 +24,7 @@ import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.AdvancedExplosionBehavior;
+import org.jspecify.annotations.Nullable;
 
 public record ExplodeEnchantmentEffect(
     boolean attributeToUser,
@@ -85,8 +85,7 @@ public record ExplodeEnchantmentEffect(
         );
     }
 
-    @Nullable
-    private DamageSource getDamageSource(Entity user, Vec3d pos) {
+    private @Nullable DamageSource getDamageSource(Entity user, Vec3d pos) {
         if (this.damageType.isEmpty()) {
             return null;
         } else {

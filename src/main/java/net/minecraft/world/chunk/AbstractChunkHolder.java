@@ -8,7 +8,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicReferenceArray;
-import javax.annotation.Nullable;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ChunkLevelType;
 import net.minecraft.server.world.ChunkLevels;
@@ -20,6 +19,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.ChunkLoadingManager;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractChunkHolder {
     private static final List<ChunkStatus> STATUSES = ChunkStatus.createOrderedList();
@@ -27,11 +27,10 @@ public abstract class AbstractChunkHolder {
     public static final OptionalChunk<Chunk> UNLOADED = OptionalChunk.of("Unloaded chunk");
     public static final CompletableFuture<OptionalChunk<Chunk>> UNLOADED_FUTURE = CompletableFuture.completedFuture(UNLOADED);
     protected final ChunkPos pos;
-    @Nullable
-    private volatile ChunkStatus status;
-    private final AtomicReference<ChunkStatus> currentStatus = new AtomicReference<>();
-    private final AtomicReferenceArray<CompletableFuture<OptionalChunk<Chunk>>> chunkFuturesByStatus = new AtomicReferenceArray<>(STATUSES.size());
-    private final AtomicReference<ChunkLoader> chunkLoader = new AtomicReference<>();
+    private volatile @Nullable ChunkStatus status;
+    private final AtomicReference<@Nullable ChunkStatus> currentStatus = new AtomicReference<>();
+    private final AtomicReferenceArray<@Nullable CompletableFuture<OptionalChunk<Chunk>>> chunkFuturesByStatus = new AtomicReferenceArray<>(STATUSES.size());
+    private final AtomicReference<@Nullable ChunkLoader> chunkLoader = new AtomicReference<>();
     private final AtomicInteger refCount = new AtomicInteger();
     private volatile CompletableFuture<Void> referenceFuture = CompletableFuture.completedFuture(null);
 
@@ -193,8 +192,7 @@ public abstract class AbstractChunkHolder {
         }
     }
 
-    @Nullable
-    private ChunkStatus getMaxPendingStatus(@Nullable ChunkStatus checkUpperBound) {
+    private @Nullable ChunkStatus getMaxPendingStatus(@Nullable ChunkStatus checkUpperBound) {
         if (checkUpperBound == null) {
             return null;
         }
@@ -264,19 +262,16 @@ public abstract class AbstractChunkHolder {
         }
     }
 
-    @Nullable
-    public Chunk getUncheckedOrNull(ChunkStatus requestedStatus) {
+    public @Nullable Chunk getUncheckedOrNull(ChunkStatus requestedStatus) {
         CompletableFuture<OptionalChunk<Chunk>> completableFuture = this.chunkFuturesByStatus.get(requestedStatus.getIndex());
         return completableFuture == null ? null : completableFuture.getNow(NOT_DONE).orElse(null);
     }
 
-    @Nullable
-    public Chunk getOrNull(ChunkStatus requestedStatus) {
+    public @Nullable Chunk getOrNull(ChunkStatus requestedStatus) {
         return this.cannotBeLoaded(requestedStatus) ? null : this.getUncheckedOrNull(requestedStatus);
     }
 
-    @Nullable
-    public Chunk getLatest() {
+    public @Nullable Chunk getLatest() {
         ChunkStatus chunkStatus = this.currentStatus.get();
         if (chunkStatus == null) {
             return null;
@@ -286,8 +281,7 @@ public abstract class AbstractChunkHolder {
         return chunk != null ? chunk : this.getUncheckedOrNull(chunkStatus.getPrevious());
     }
 
-    @Nullable
-    public ChunkStatus getActualStatus() {
+    public @Nullable ChunkStatus getActualStatus() {
         CompletableFuture<OptionalChunk<Chunk>> completableFuture = this.chunkFuturesByStatus.get(ChunkStatus.EMPTY.getIndex());
         Chunk chunk = completableFuture == null ? null : completableFuture.getNow(NOT_DONE).orElse(null);
         return chunk == null ? null : chunk.getStatus();
@@ -306,7 +300,7 @@ public abstract class AbstractChunkHolder {
     public abstract int getCompletedLevel();
 
     @Debug
-    public List<Pair<ChunkStatus, CompletableFuture<OptionalChunk<Chunk>>>> enumerateFutures() {
+    public List<Pair<ChunkStatus, @Nullable CompletableFuture<OptionalChunk<Chunk>>>> enumerateFutures() {
         List<Pair<ChunkStatus, CompletableFuture<OptionalChunk<Chunk>>>> list = new ArrayList<>();
 
         for (int i = 0; i < STATUSES.size(); i++) {
@@ -316,9 +310,8 @@ public abstract class AbstractChunkHolder {
         return list;
     }
 
-    @Nullable
     @Debug
-    public ChunkStatus getLatestStatus() {
+    public @Nullable ChunkStatus getLatestStatus() {
         ChunkStatus chunkStatus = this.currentStatus.get();
         if (chunkStatus == null) {
             return null;

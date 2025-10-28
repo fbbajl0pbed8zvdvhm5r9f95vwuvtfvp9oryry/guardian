@@ -17,9 +17,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ProfilerSystem implements ReadableProfiler {
@@ -34,8 +34,7 @@ public class ProfilerSystem implements ReadableProfiler {
     private final int startTick;
     private String fullPath = "";
     private boolean tickStarted;
-    @Nullable
-    private ProfilerSystem.LocatedInfo currentInfo;
+    private ProfilerSystem.@Nullable LocatedInfo currentInfo;
     private final BooleanSupplier timeoutDisabled;
     private final Set<Pair<String, SampleType>> sampleTypes = new ObjectArraySet<>();
 
@@ -165,9 +164,8 @@ public class ProfilerSystem implements ReadableProfiler {
         return new ProfileResultImpl(this.locationInfos, this.startTime, this.startTick, this.timeGetter.getAsLong(), this.endTickGetter.getAsInt());
     }
 
-    @Nullable
     @Override
-    public ProfilerSystem.LocatedInfo getInfo(String name) {
+    public ProfilerSystem.@Nullable LocatedInfo getInfo(String name) {
         return this.locationInfos.get(name);
     }
 

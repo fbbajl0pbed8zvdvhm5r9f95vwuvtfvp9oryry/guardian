@@ -2,7 +2,7 @@ package net.minecraft.network.message;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A class that validates the clients' message acknowledgment.
@@ -16,8 +16,7 @@ import javax.annotation.Nullable;
 public class AcknowledgmentValidator {
     private final int size;
     private final ObjectList<AcknowledgedMessage> messages = new ObjectArrayList<>();
-    @Nullable
-    private MessageSignatureData lastSignature;
+    private @Nullable MessageSignatureData lastSignature;
 
     public AcknowledgmentValidator(int size) {
         this.size = size;

@@ -19,7 +19,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
@@ -100,6 +99,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -217,11 +217,9 @@ public final class ItemStack implements ComponentHolder {
     private int count;
     private int bobbingAnimationTime;
     @Deprecated
-    @Nullable
-    private final Item item;
+    private final @Nullable Item item;
     final MergedComponentMap components;
-    @Nullable
-    private Entity holder;
+    private @Nullable Entity holder;
 
     public static DataResult<ItemStack> validate(ItemStack stack) {
         DataResult<Unit> dataResult = validateComponents(stack.getComponents());
@@ -1025,13 +1023,11 @@ public final class ItemStack implements ComponentHolder {
      * @see #apply(DataComponentType, Object, UnaryOperator)
      * @see #apply(DataComponentType, Object, Object, BiFunction)
      */
-    @Nullable
-    public <T> T set(ComponentType<T> type, @Nullable T value) {
+    public <T> @Nullable T set(ComponentType<T> type, @Nullable T value) {
         return this.components.set(type, value);
     }
 
-    @Nullable
-    public <T> T set(Component<T> component) {
+    public <T> @Nullable T set(Component<T> component) {
         return this.components.set(component);
     }
 
@@ -1057,8 +1053,7 @@ public final class ItemStack implements ComponentHolder {
      * @see #apply(DataComponentType, Object, UnaryOperator)
      * @see #set
      */
-    @Nullable
-    public <T, U> T apply(ComponentType<T> type, T defaultValue, U change, BiFunction<T, U, T> applier) {
+    public <T, U> @Nullable T apply(ComponentType<T> type, T defaultValue, U change, BiFunction<T, U, T> applier) {
         return this.set(type, applier.apply(this.getOrDefault(type, defaultValue), change));
     }
 
@@ -1073,8 +1068,7 @@ public final class ItemStack implements ComponentHolder {
      * @see #set
      * @see #apply(DataComponentType, Object, Object, BiFunction)
      */
-    @Nullable
-    public <T> T apply(ComponentType<T> type, T defaultValue, UnaryOperator<T> applier) {
+    public <T> @Nullable T apply(ComponentType<T> type, T defaultValue, UnaryOperator<T> applier) {
         T object = this.getOrDefault(type, defaultValue);
         return this.set(type, applier.apply(object));
     }
@@ -1086,8 +1080,7 @@ public final class ItemStack implements ComponentHolder {
      * 
      * @return the previous value set
      */
-    @Nullable
-    public <T> T remove(ComponentType<? extends T> type) {
+    public <T> @Nullable T remove(ComponentType<? extends T> type) {
         return this.components.remove(type);
     }
 
@@ -1120,8 +1113,7 @@ public final class ItemStack implements ComponentHolder {
     /**
      * {@return the custom name or book title of the stack if it exists, or {@code null}}
      */
-    @Nullable
-    public Text getCustomName() {
+    public @Nullable Text getCustomName() {
         Text text = this.get(DataComponentTypes.CUSTOM_NAME);
         if (text != null) {
             return text;
@@ -1366,8 +1358,7 @@ public final class ItemStack implements ComponentHolder {
      * @see #setHolder
      * @see #getHolder
      */
-    @Nullable
-    public ItemFrameEntity getFrame() {
+    public @Nullable ItemFrameEntity getFrame() {
         return this.holder instanceof ItemFrameEntity ? (ItemFrameEntity)this.getHolder() : null;
     }
 
@@ -1378,8 +1369,7 @@ public final class ItemStack implements ComponentHolder {
      * @see #getFrame
      * @see #setHolder
      */
-    @Nullable
-    public Entity getHolder() {
+    public @Nullable Entity getHolder() {
         return !this.isEmpty() ? this.holder : null;
     }
 

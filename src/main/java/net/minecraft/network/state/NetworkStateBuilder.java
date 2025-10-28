@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.NetworkPhase;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.codec.PacketCodec;
@@ -19,13 +18,13 @@ import net.minecraft.network.packet.BundleSplitterPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketCodecModifier;
 import net.minecraft.util.Unit;
+import org.jspecify.annotations.Nullable;
 
 public class NetworkStateBuilder<T extends PacketListener, B extends ByteBuf, C> {
     final NetworkPhase phase;
     final NetworkSide side;
     private final List<NetworkStateBuilder.PacketType<T, ?, B, C>> packetTypes = new ArrayList<>();
-    @Nullable
-    private PacketBundleHandler bundleHandler;
+    private @Nullable PacketBundleHandler bundleHandler;
 
     public NetworkStateBuilder(NetworkPhase phase, NetworkSide side) {
         this.phase = phase;

@@ -30,8 +30,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -135,13 +133,14 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockLocating;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.waypoint.ServerWaypoint;
 import net.minecraft.world.waypoint.Waypoint;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -198,6 +197,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     protected static final EntityDimensions SLEEPING_DIMENSIONS = EntityDimensions.fixed(0.2F, 0.2F).withEyeHeight(0.2F);
     public static final float BABY_SCALE_FACTOR = 0.5F;
     public static final float field_47756 = 0.5F;
+    private static final float field_64133 = 0.04F;
     public static final Predicate<LivingEntity> NOT_WEARING_GAZE_DISGUISE_PREDICATE = entity -> {
         if (entity instanceof PlayerEntity playerEntity) {
             ItemStack itemStack = playerEntity.getEquippedStack(EquipmentSlot.HEAD);
@@ -230,8 +230,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     public float headYaw;
     public float lastHeadYaw;
     public final ElytraFlightController elytraFlightController = new ElytraFlightController(this);
-    @Nullable
-    protected LazyEntityReference<PlayerEntity> attackingPlayer;
+    protected @Nullable LazyEntityReference<PlayerEntity> attackingPlayer;
     protected int playerHitTimer;
     protected boolean dead;
     protected int despawnCounter;
@@ -244,11 +243,9 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     protected double serverHeadYaw;
     protected int headTrackingIncrements;
     private boolean effectsChanged = true;
-    @Nullable
-    private LazyEntityReference<LivingEntity> attackerReference;
+    private @Nullable LazyEntityReference<LivingEntity> attackerReference;
     private int lastAttackedTime;
-    @Nullable
-    private LivingEntity attacking;
+    private @Nullable LivingEntity attacking;
     private int lastAttackTime;
     private float movementSpeed;
     private int jumpingCooldown;
@@ -259,15 +256,12 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     private long lastKineticAttackTime = -2147483648L;
     private BlockPos lastBlockPos;
     private Optional<BlockPos> climbingPos = Optional.empty();
-    @Nullable
-    private DamageSource lastDamageSource;
+    private @Nullable DamageSource lastDamageSource;
     private long lastDamageTime;
     protected int riptideTicks;
     protected float riptideAttackDamage;
-    @Nullable
-    protected ItemStack riptideStack;
-    @Nullable
-    protected Object2LongMap<Entity> piercingCooldowns;
+    protected @Nullable ItemStack riptideStack;
+    protected @Nullable Object2LongMap<Entity> piercingCooldowns;
     private float leaningPitch;
     private float lastLeaningPitch;
     protected Brain<?> brain;
@@ -290,9 +284,8 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.brain = this.deserializeBrain(BRAIN);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getEntity() {
+    public @Nullable LivingEntity getEntity() {
         return this;
     }
 
@@ -589,7 +582,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     protected boolean shouldDropLoot(ServerWorld world) {
-        return !this.isBaby() && world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT);
+        return !this.isBaby() && world.getGameRules().getValue(GameRules.DO_MOB_LOOT);
     }
 
     protected int getNextAirUnderwater(int air) {
@@ -635,13 +628,11 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         return false;
     }
 
-    @Nullable
-    public LivingEntity getAttacker() {
+    public @Nullable LivingEntity getAttacker() {
         return LazyEntityReference.getLivingEntity(this.attackerReference, this.getEntityWorld());
     }
 
-    @Nullable
-    public PlayerEntity getAttackingPlayer() {
+    public @Nullable PlayerEntity getAttackingPlayer() {
         return LazyEntityReference.getPlayerEntity(this.attackingPlayer, this.getEntityWorld());
     }
 
@@ -672,8 +663,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.lastAttackedTime = this.age;
     }
 
-    @Nullable
-    public LivingEntity getAttacking() {
+    public @Nullable LivingEntity getAttacking() {
         return this.attacking;
     }
 
@@ -802,8 +792,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         }
     }
 
-    @Nullable
-    public ItemEntity dropItem(ItemStack stack, boolean dropAtSelf, boolean retainOwnership) {
+    public @Nullable ItemEntity dropItem(ItemStack stack, boolean dropAtSelf, boolean retainOwnership) {
         if (stack.isEmpty()) {
             return null;
         }
@@ -1027,8 +1016,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         return this.activeStatusEffects.containsKey(effect);
     }
 
-    @Nullable
-    public StatusEffectInstance getStatusEffect(RegistryEntry<StatusEffect> effect) {
+    public @Nullable StatusEffectInstance getStatusEffect(RegistryEntry<StatusEffect> effect) {
         return this.activeStatusEffects.get(effect);
     }
 
@@ -1135,8 +1123,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
      * 
      * @return the status effect removed
      */
-    @Nullable
-    public final StatusEffectInstance removeStatusEffectInternal(RegistryEntry<StatusEffect> effect) {
+    public final @Nullable StatusEffectInstance removeStatusEffectInternal(RegistryEntry<StatusEffect> effect) {
         return this.activeStatusEffects.remove(effect);
     }
 
@@ -1450,8 +1437,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         }
     }
 
-    @Nullable
-    protected PlayerEntity setAttackingPlayer(DamageSource damageSource) {
+    protected @Nullable PlayerEntity setAttackingPlayer(DamageSource damageSource) {
         Entity entity = damageSource.getAttacker();
         if (entity instanceof PlayerEntity playerEntity) {
             this.setAttacking(playerEntity, 100);
@@ -1508,8 +1494,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         return deathProtectionComponent != null;
     }
 
-    @Nullable
-    public DamageSource getRecentDamageSource() {
+    public @Nullable DamageSource getRecentDamageSource() {
         if (this.getEntityWorld().getTime() - this.lastDamageTime > 40L) {
             this.lastDamageSource = null;
         }
@@ -1591,7 +1576,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             boolean bl = false;
             if (adversary instanceof WitherEntity) {
-                if (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                if (serverWorld.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
                     BlockPos blockPos = this.getBlockPos();
                     BlockState blockState = Blocks.WITHER_ROSE.getDefaultState();
                     if (this.getEntityWorld().getBlockState(blockPos).isAir() && blockState.canPlaceAt(this.getEntityWorld(), blockPos)) {
@@ -1633,7 +1618,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         if (!this.isExperienceDroppingDisabled()
             && (
                 this.shouldAlwaysDropExperience()
-                    || this.playerHitTimer > 0 && this.shouldDropExperience() && world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)
+                    || this.playerHitTimer > 0 && this.shouldDropExperience() && world.getGameRules().getValue(GameRules.DO_MOB_LOOT)
             )) {
             ExperienceOrbEntity.spawn(world, this.getEntityPos(), this.getExperienceToDrop(world, attacker));
         }
@@ -1760,13 +1745,11 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     public void tiltScreen(double deltaX, double deltaZ) {
     }
 
-    @Nullable
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.ENTITY_GENERIC_HURT;
     }
 
-    @Nullable
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_GENERIC_DEATH;
     }
 
@@ -2038,8 +2021,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         return this.damageTracker;
     }
 
-    @Nullable
-    public LivingEntity getPrimeAdversary() {
+    public @Nullable LivingEntity getPrimeAdversary() {
         if (this.attackingPlayer != null) {
             return this.attackingPlayer.getEntityByClass(this.getEntityWorld(), PlayerEntity.class);
         } else {
@@ -2245,8 +2227,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.handSwingProgress = (float)this.handSwingTicks / i;
     }
 
-    @Nullable
-    public EntityAttributeInstance getAttributeInstance(RegistryEntry<EntityAttribute> attribute) {
+    public @Nullable EntityAttributeInstance getAttributeInstance(RegistryEntry<EntityAttribute> attribute) {
         return this.getAttributes().getCustomInstance(attribute);
     }
 
@@ -2274,7 +2255,6 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         return this.getMainArm() == arm ? this.getMainHandStack() : this.getOffHandStack();
     }
 
-    @Nonnull
     @Override
     public ItemStack getWeaponStack() {
         return this.getMainHandStack();
@@ -2478,14 +2458,17 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
      * @param movementInput represents the sidewaysSpeed, upwardSpeed, and forwardSpeed of the entity in that order
      */
     public void travel(Vec3d movementInput) {
-        FluidState fluidState = this.getEntityWorld().getFluidState(this.getBlockPos());
-        if ((this.isTouchingWater() || this.isInLava()) && this.shouldSwimInFluids() && !this.canWalkOnFluid(fluidState)) {
+        if (this.isTravellingInFluid(this.getEntityWorld().getFluidState(this.getBlockPos()))) {
             this.travelInFluid(movementInput);
         } else if (this.isGliding()) {
             this.travelGliding(movementInput);
         } else {
             this.travelMidAir(movementInput);
         }
+    }
+
+    protected boolean isTravellingInFluid(FluidState state) {
+        return (this.isTouchingWater() || this.isInLava()) && this.shouldSwimInFluids() && !this.canWalkOnFluid(state);
     }
 
     protected void travelFlying(Vec3d movementInput, float speed) {
@@ -2538,50 +2521,71 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         double d = this.getY();
         double e = this.getEffectiveGravity();
         if (this.isTouchingWater()) {
-            float f = this.isSprinting() ? 0.9F : this.getBaseWaterMovementSpeedMultiplier();
-            float g = 0.02F;
-            float h = (float)this.getAttributeValue(EntityAttributes.WATER_MOVEMENT_EFFICIENCY);
-            if (!this.isOnGround()) {
-                h *= 0.5F;
-            }
-
-            if (h > 0.0F) {
-                f += (0.54600006F - f) * h;
-                g += (this.getMovementSpeed() - g) * h;
-            }
-
-            if (this.hasStatusEffect(StatusEffects.DOLPHINS_GRACE)) {
-                f = 0.96F;
-            }
-
-            this.updateVelocity(g, movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            Vec3d vec3d = this.getVelocity();
-            if (this.horizontalCollision && this.isClimbing()) {
-                vec3d = new Vec3d(vec3d.x, 0.2, vec3d.z);
-            }
-
-            vec3d = vec3d.multiply(f, 0.8F, f);
-            this.setVelocity(this.applyFluidMovingSpeed(e, bl, vec3d));
+            this.travelInWater(movementInput, e, bl, d);
+            this.floatIfRidden();
         } else {
-            this.updateVelocity(0.02F, movementInput);
-            this.move(MovementType.SELF, this.getVelocity());
-            if (this.getFluidHeight(FluidTags.LAVA) <= this.getSwimHeight()) {
-                this.setVelocity(this.getVelocity().multiply(0.5, 0.8F, 0.5));
-                Vec3d vec3d2 = this.applyFluidMovingSpeed(e, bl, this.getVelocity());
-                this.setVelocity(vec3d2);
-            } else {
-                this.setVelocity(this.getVelocity().multiply(0.5));
-            }
+            this.travelInLava(movementInput, e, bl, d);
+        }
+    }
 
-            if (e != 0.0) {
-                this.setVelocity(this.getVelocity().add(0.0, -e / 4.0, 0.0));
-            }
+    protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
+        float f = this.isSprinting() ? 0.9F : this.getBaseWaterMovementSpeedMultiplier();
+        float g = 0.02F;
+        float h = (float)this.getAttributeValue(EntityAttributes.WATER_MOVEMENT_EFFICIENCY);
+        if (!this.isOnGround()) {
+            h *= 0.5F;
         }
 
-        Vec3d vec3d3 = this.getVelocity();
-        if (this.horizontalCollision && this.doesNotCollide(vec3d3.x, vec3d3.y + 0.6F - this.getY() + d, vec3d3.z)) {
-            this.setVelocity(vec3d3.x, 0.3F, vec3d3.z);
+        if (h > 0.0F) {
+            f += (0.54600006F - f) * h;
+            g += (this.getMovementSpeed() - g) * h;
+        }
+
+        if (this.hasStatusEffect(StatusEffects.DOLPHINS_GRACE)) {
+            f = 0.96F;
+        }
+
+        this.updateVelocity(g, movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        Vec3d vec3d = this.getVelocity();
+        if (this.horizontalCollision && this.isClimbing()) {
+            vec3d = new Vec3d(vec3d.x, 0.2, vec3d.z);
+        }
+
+        vec3d = vec3d.multiply(f, 0.8F, f);
+        this.setVelocity(this.applyFluidMovingSpeed(gravity, falling, vec3d));
+        this.resetVerticalVelocityInFluid(y);
+    }
+
+    private void travelInLava(Vec3d movementInput, double gravity, boolean falling, double y) {
+        this.updateVelocity(0.02F, movementInput);
+        this.move(MovementType.SELF, this.getVelocity());
+        if (this.getFluidHeight(FluidTags.LAVA) <= this.getSwimHeight()) {
+            this.setVelocity(this.getVelocity().multiply(0.5, 0.8F, 0.5));
+            Vec3d vec3d = this.applyFluidMovingSpeed(gravity, falling, this.getVelocity());
+            this.setVelocity(vec3d);
+        } else {
+            this.setVelocity(this.getVelocity().multiply(0.5));
+        }
+
+        if (gravity != 0.0) {
+            this.setVelocity(this.getVelocity().add(0.0, -gravity / 4.0, 0.0));
+        }
+
+        this.resetVerticalVelocityInFluid(y);
+    }
+
+    private void resetVerticalVelocityInFluid(double y) {
+        Vec3d vec3d = this.getVelocity();
+        if (this.horizontalCollision && this.doesNotCollide(vec3d.x, vec3d.y + 0.6F - this.getY() + y, vec3d.z)) {
+            this.setVelocity(vec3d.x, 0.3F, vec3d.z);
+        }
+    }
+
+    private void floatIfRidden() {
+        boolean bl = this.getType().isIn(EntityTypeTags.CAN_FLOAT_WHILE_RIDDEN);
+        if (bl && this.hasPassengers() && this.getFluidHeight(FluidTags.WATER) > this.getSwimHeight()) {
+            this.setVelocity(this.getVelocity().add(0.0, 0.04F, 0.0));
         }
     }
 
@@ -2944,8 +2948,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
      * {@return the difference between the last sent equipment set and the
      * current one}
      */
-    @Nullable
-    private Map<EquipmentSlot, ItemStack> getEquipmentChanges() {
+    private @Nullable Map<EquipmentSlot, ItemStack> getEquipmentChanges() {
         Map<EquipmentSlot, ItemStack> map = null;
 
         for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
@@ -3233,7 +3236,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         List<Entity> list = this.getEntityWorld().getCrammedEntities(this, this.getBoundingBox());
         if (!list.isEmpty()) {
             if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
-                int i = serverWorld.getGameRules().getInt(GameRules.MAX_ENTITY_CRAMMING);
+                int i = serverWorld.getGameRules().getValue(GameRules.MAX_ENTITY_CRAMMING);
                 if (i > 0 && list.size() > i - 1 && this.random.nextInt(4) == 0) {
                     int j = 0;
 
@@ -3447,8 +3450,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         }
     }
 
-    @Nullable
-    private ItemEntity createItemEntity(ItemStack stack, boolean atSelf, boolean retainOwnership) {
+    private @Nullable ItemEntity createItemEntity(ItemStack stack, boolean atSelf, boolean retainOwnership) {
         if (stack.isEmpty()) {
             return null;
         }
@@ -3642,8 +3644,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     /**
      * {@return the item stack currently being used for blocking, such as shields}
      */
-    @Nullable
-    public ItemStack getBlockingItem() {
+    public @Nullable ItemStack getBlockingItem() {
         if (!this.isUsingItem()) {
             return null;
         }
@@ -3845,8 +3846,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.clearSleepingPosition();
     }
 
-    @Nullable
-    public Direction getSleepingDirection() {
+    public @Nullable Direction getSleepingDirection() {
         BlockPos blockPos = this.getSleepingPosition().orElse(null);
         return blockPos != null ? BedBlock.getDirection(this.getEntityWorld(), blockPos) : null;
     }
@@ -3926,8 +3926,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             : StackReference.of(entity, slot);
     }
 
-    @Nullable
-    private static EquipmentSlot getEquipmentSlot(int slotId) {
+    private static @Nullable EquipmentSlot getEquipmentSlot(int slotId) {
         if (slotId == 100 + EquipmentSlot.HEAD.getEntitySlotId()) {
             return EquipmentSlot.HEAD;
         } else if (slotId == 100 + EquipmentSlot.CHEST.getEntitySlotId()) {
@@ -3948,9 +3947,9 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     @Override
-    public StackReference getStackReference(int mappedIndex) {
-        EquipmentSlot equipmentSlot = getEquipmentSlot(mappedIndex);
-        return equipmentSlot != null ? getStackReference(this, equipmentSlot) : super.getStackReference(mappedIndex);
+    public @Nullable StackReference getStackReference(int slot) {
+        EquipmentSlot equipmentSlot = getEquipmentSlot(slot);
+        return equipmentSlot != null ? getStackReference(this, equipmentSlot) : super.getStackReference(slot);
     }
 
     @Override

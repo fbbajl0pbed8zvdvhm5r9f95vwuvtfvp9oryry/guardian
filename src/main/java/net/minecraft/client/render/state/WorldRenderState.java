@@ -2,11 +2,11 @@ package net.minecraft.client.render.state;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WorldRenderState {
@@ -14,8 +14,7 @@ public class WorldRenderState {
     public final List<EntityRenderState> entityRenderStates = new ArrayList<>();
     public final List<BlockEntityRenderState> blockEntityRenderStates = new ArrayList<>();
     public boolean hasOutline;
-    @Nullable
-    public OutlineRenderState outlineRenderState;
+    public @Nullable OutlineRenderState outlineRenderState;
     public final List<BreakingBlockRenderState> breakingBlockRenderStates = new ArrayList<>();
     public final WeatherRenderState weatherRenderState = new WeatherRenderState();
     public final WorldBorderRenderState worldBorderRenderState = new WorldBorderRenderState();

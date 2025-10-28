@@ -23,7 +23,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.message.FilterMask;
 import net.minecraft.server.dedicated.ServerPropertiesHandler;
@@ -32,6 +31,7 @@ import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
 import net.minecraft.util.thread.SimpleConsecutiveExecutor;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class AbstractTextFilterer implements AutoCloseable {
@@ -69,8 +69,7 @@ public abstract class AbstractTextFilterer implements AutoCloseable {
         return endpoints != null ? JsonHelper.getString(endpoints, key, defaultPath) : defaultPath;
     }
 
-    @Nullable
-    public static AbstractTextFilterer createTextFilter(ServerPropertiesHandler properties) {
+    public static @Nullable AbstractTextFilterer createTextFilter(ServerPropertiesHandler properties) {
         String string = properties.textFilteringConfig;
         if (StringHelper.isBlank(string)) {
             return null;

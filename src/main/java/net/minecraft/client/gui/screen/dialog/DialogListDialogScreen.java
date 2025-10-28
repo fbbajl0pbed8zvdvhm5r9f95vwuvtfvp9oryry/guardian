@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.dialog;
 
 import java.util.Optional;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
@@ -13,6 +12,7 @@ import net.minecraft.dialog.type.Dialog;
 import net.minecraft.dialog.type.DialogListDialog;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.ClickEvent;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DialogListDialogScreen extends ColumnsDialogScreen<DialogListDialog> {

@@ -18,12 +18,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.server.dedicated.management.listener.BlankManagementListener;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.WorldSavePath;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerConfigHandler {
@@ -240,8 +240,7 @@ public class ServerConfigHandler {
         }
     }
 
-    @Nullable
-    public static UUID getPlayerUuidByName(final MinecraftServer server, String name) {
+    public static @Nullable UUID getPlayerUuidByName(final MinecraftServer server, String name) {
         if (!StringHelper.isEmpty(name) && name.length() <= 16) {
             Optional<UUID> optional = server.getApiServices().nameToIdCache().findByName(name).map(PlayerConfigEntry::id);
             if (optional.isPresent()) {

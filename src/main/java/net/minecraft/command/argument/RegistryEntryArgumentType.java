@@ -15,7 +15,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
 import net.minecraft.dialog.type.Dialog;
@@ -40,6 +39,7 @@ import net.minecraft.util.packrat.ParsingRuleEntry;
 import net.minecraft.util.packrat.ParsingRules;
 import net.minecraft.util.packrat.Symbol;
 import net.minecraft.util.packrat.Term;
+import org.jspecify.annotations.Nullable;
 
 public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<T>> {
     private static final Collection<String> EXAMPLES = List.of("foo", "foo:bar", "012", "{}", "true");
@@ -122,13 +122,11 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
         return context.getArgument(argument, RegistryEntry.class);
     }
 
-    @Nullable
-    public RegistryEntry<T> parse(StringReader stringReader) throws CommandSyntaxException {
+    public @Nullable RegistryEntry<T> parse(StringReader stringReader) throws CommandSyntaxException {
         return this.parse(stringReader, this.parser, OPS);
     }
 
-    @Nullable
-    private <O> RegistryEntry<T> parse(StringReader reader, PackratParser<RegistryEntryArgumentType.EntryParser<T, O>> parser, DynamicOps<O> ops) throws CommandSyntaxException {
+    private <O> @Nullable RegistryEntry<T> parse(StringReader reader, PackratParser<RegistryEntryArgumentType.EntryParser<T, O>> parser, DynamicOps<O> ops) throws CommandSyntaxException {
         RegistryEntryArgumentType.EntryParser<T, O> entryParser = parser.parse(reader);
         return this.registry.isEmpty() ? null : entryParser.parse(reader, this.registries, ops, this.entryCodec, (RegistryWrapper.Impl<T>)this.registry.get());
     }

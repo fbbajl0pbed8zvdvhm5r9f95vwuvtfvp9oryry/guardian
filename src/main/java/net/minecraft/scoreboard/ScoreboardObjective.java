@@ -4,13 +4,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.scoreboard.number.NumberFormat;
 import net.minecraft.scoreboard.number.NumberFormatTypes;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
+import org.jspecify.annotations.Nullable;
 
 public class ScoreboardObjective {
     private final Scoreboard scoreboard;
@@ -20,8 +20,7 @@ public class ScoreboardObjective {
     private Text bracketedDisplayName;
     private ScoreboardCriterion.RenderType renderType;
     private boolean displayAutoUpdate;
-    @Nullable
-    private NumberFormat numberFormat;
+    private @Nullable NumberFormat numberFormat;
 
     public ScoreboardObjective(
         Scoreboard scoreboard,
@@ -68,8 +67,7 @@ public class ScoreboardObjective {
         return this.displayAutoUpdate;
     }
 
-    @Nullable
-    public NumberFormat getNumberFormat() {
+    public @Nullable NumberFormat getNumberFormat() {
         return this.numberFormat;
     }
 

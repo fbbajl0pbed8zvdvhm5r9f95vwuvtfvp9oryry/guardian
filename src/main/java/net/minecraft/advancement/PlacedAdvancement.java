@@ -3,12 +3,11 @@ package net.minecraft.advancement;
 import com.google.common.annotations.VisibleForTesting;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Set;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class PlacedAdvancement {
     private final AdvancementEntry advancementEntry;
-    @Nullable
-    private final PlacedAdvancement parent;
+    private final @Nullable PlacedAdvancement parent;
     private final Set<PlacedAdvancement> children = new ReferenceOpenHashSet<>();
 
     @VisibleForTesting
@@ -25,8 +24,7 @@ public class PlacedAdvancement {
         return this.advancementEntry;
     }
 
-    @Nullable
-    public PlacedAdvancement getParent() {
+    public @Nullable PlacedAdvancement getParent() {
         return this.parent;
     }
 

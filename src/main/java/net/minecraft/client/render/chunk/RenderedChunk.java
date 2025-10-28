@@ -2,7 +2,6 @@ package net.minecraft.client.render.chunk;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -18,12 +17,12 @@ import net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.world.chunk.PalettedContainer;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 class RenderedChunk {
     private final Map<BlockPos, BlockEntity> blockEntities;
-    @Nullable
-    private final PalettedContainer<BlockState> blockPalette;
+    private final @Nullable PalettedContainer<BlockState> blockPalette;
     private final boolean debugWorld;
     private final HeightLimitView heightLimitView;
 
@@ -44,8 +43,7 @@ class RenderedChunk {
         }
     }
 
-    @Nullable
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         return this.blockEntities.get(pos);
     }
 

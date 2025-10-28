@@ -8,11 +8,11 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Util;
 import net.minecraft.util.logging.LogFileCompressor;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -21,8 +21,7 @@ public class TelemetryLogManager implements AutoCloseable {
     private static final String FILE_EXTENSION = ".json";
     private static final int RETENTION_DAYS = 7;
     private final LogFileCompressor compressor;
-    @Nullable
-    private CompletableFuture<Optional<ThreadedLogWriter>> writer;
+    private @Nullable CompletableFuture<Optional<ThreadedLogWriter>> writer;
 
     private TelemetryLogManager(LogFileCompressor compressor) {
         this.compressor = compressor;

@@ -15,13 +15,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.minecraft.world.gen.densityfunction.DensityFunctionTypes;
+import org.jspecify.annotations.Nullable;
 
 public class MultiNoiseUtil {
     private static final boolean field_34477 = false;
@@ -378,7 +378,7 @@ public class MultiNoiseUtil {
             return l > 0L ? l : Math.max(m, 0L);
         }
 
-        public MultiNoiseUtil.ParameterRange combine(@Nullable MultiNoiseUtil.ParameterRange other) {
+        public MultiNoiseUtil.ParameterRange combine(MultiNoiseUtil.@Nullable ParameterRange other) {
             return other == null ? this : new MultiNoiseUtil.ParameterRange(Math.min(this.min, other.min()), Math.max(this.max, other.max()));
         }
     }
@@ -386,7 +386,7 @@ public class MultiNoiseUtil {
     protected static final class SearchTree<T> {
         private static final int MAX_NODES_FOR_SIMPLE_TREE = 6;
         private final MultiNoiseUtil.SearchTree.TreeNode<T> firstNode;
-        private final ThreadLocal<MultiNoiseUtil.SearchTree.TreeLeafNode<T>> previousResultNode = new ThreadLocal<>();
+        private final ThreadLocal<MultiNoiseUtil.SearchTree.@Nullable TreeLeafNode<T>> previousResultNode = new ThreadLocal<>();
 
         private SearchTree(MultiNoiseUtil.SearchTree.TreeNode<T> firstNode) {
             this.firstNode = firstNode;
@@ -548,7 +548,7 @@ public class MultiNoiseUtil {
             @Override
             protected MultiNoiseUtil.SearchTree.TreeLeafNode<T> getResultingNode(
                 long[] otherParameters,
-                @Nullable MultiNoiseUtil.SearchTree.TreeLeafNode<T> alternative,
+                MultiNoiseUtil.SearchTree.@Nullable TreeLeafNode<T> alternative,
                 MultiNoiseUtil.NodeDistanceFunction<T> distanceFunction
             ) {
                 long l = alternative == null ? Long.MAX_VALUE : distanceFunction.getDistance(alternative, otherParameters);
@@ -581,7 +581,7 @@ public class MultiNoiseUtil {
             @Override
             protected MultiNoiseUtil.SearchTree.TreeLeafNode<T> getResultingNode(
                 long[] otherParameters,
-                @Nullable MultiNoiseUtil.SearchTree.TreeLeafNode<T> alternative,
+                MultiNoiseUtil.SearchTree.@Nullable TreeLeafNode<T> alternative,
                 MultiNoiseUtil.NodeDistanceFunction<T> distanceFunction
             ) {
                 return this;
@@ -597,7 +597,7 @@ public class MultiNoiseUtil {
 
             protected abstract MultiNoiseUtil.SearchTree.TreeLeafNode<T> getResultingNode(
                 long[] otherParameters,
-                @Nullable MultiNoiseUtil.SearchTree.TreeLeafNode<T> alternative,
+                MultiNoiseUtil.SearchTree.@Nullable TreeLeafNode<T> alternative,
                 MultiNoiseUtil.NodeDistanceFunction<T> distanceFunction
             );
 

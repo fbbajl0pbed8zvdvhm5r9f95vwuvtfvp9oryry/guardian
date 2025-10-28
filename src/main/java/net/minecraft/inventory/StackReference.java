@@ -1,5 +1,6 @@
 package net.minecraft.inventory;
 
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -18,19 +19,18 @@ import net.minecraft.item.ItemStack;
  */
 public interface StackReference {
     /**
-     * An immutable empty stack reference.
+     * Gets the current item stack.
      */
-    StackReference EMPTY = new StackReference() {
-        @Override
-        public ItemStack get() {
-            return ItemStack.EMPTY;
-        }
+    ItemStack get();
 
-        @Override
-        public boolean set(ItemStack stack) {
-            return false;
-        }
-    };
+    /**
+     * Sets the {@code stack}.
+     * 
+     * @return {@code true} if the setting is successful, {@code false} if rejected
+     * 
+     * @param stack the item stack to set
+     */
+    boolean set(ItemStack stack);
 
     static StackReference of(final Supplier<ItemStack> getter, final Consumer<ItemStack> setter) {
         return new StackReference() {
@@ -45,38 +45,6 @@ public interface StackReference {
                 return true;
             }
         };
-    }
-
-    /**
-     * Creates a stack reference backed by an index within an inventory and guarded
-     * by a condition for setting stacks into the inventory.
-     * 
-     * @param stackFilter the condition to guard stack setting
-     */
-    static StackReference of(final Inventory inventory, final int index, final Predicate<ItemStack> stackFilter) {
-        return new StackReference() {
-            @Override
-            public ItemStack get() {
-                return inventory.getStack(index);
-            }
-
-            @Override
-            public boolean set(ItemStack stack) {
-                if (!stackFilter.test(stack)) {
-                    return false;
-                }
-
-                inventory.setStack(index, stack);
-                return true;
-            }
-        };
-    }
-
-    /**
-     * Creates a stack reference backed by an index within an inventory.
-     */
-    static StackReference of(Inventory inventory, int index) {
-        return of(inventory, index, stack -> true);
     }
 
     /**
@@ -113,17 +81,21 @@ public interface StackReference {
     }
 
     /**
-     * Gets the current item stack.
+     * Creates a stack reference that points to a specific index of the passed list.
      */
-    ItemStack get();
+    static StackReference of(final List<ItemStack> stacks, final int index) {
+        return new StackReference() {
+            @Override
+            public ItemStack get() {
+                return stacks.get(index);
+            }
 
-    /**
-     * Sets the {@code stack}.
-     * 
-     * @return {@code true} if the setting is successful, {@code false} if rejected
-     * 
-     * @param stack the item stack to set
-     */
-    boolean set(ItemStack stack);
+            @Override
+            public boolean set(ItemStack stack) {
+                stacks.set(index, stack);
+                return true;
+            }
+        };
+    }
 }
 

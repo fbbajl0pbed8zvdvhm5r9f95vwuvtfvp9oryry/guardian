@@ -5,13 +5,13 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
+import com.mojang.serialization.DataResult;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -34,7 +34,11 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRule;
+import net.minecraft.world.rule.GameRuleCategory;
+import net.minecraft.world.rule.GameRuleVisitor;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EditGameRulesScreen extends Screen {
@@ -43,11 +47,9 @@ public class EditGameRulesScreen extends Screen {
     final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
     private final Consumer<Optional<GameRules>> ruleSaver;
     private final Set<EditGameRulesScreen.AbstractRuleWidget> invalidRuleWidgets = Sets.newHashSet();
-    private final GameRules gameRules;
-    @Nullable
-    private EditGameRulesScreen.RuleListWidget ruleListWidget;
-    @Nullable
-    private ButtonWidget doneButton;
+    final GameRules gameRules;
+    private EditGameRulesScreen.@Nullable RuleListWidget ruleListWidget;
+    private @Nullable ButtonWidget doneButton;
 
     public EditGameRulesScreen(GameRules gameRules, Consumer<Optional<GameRules>> ruleSaveConsumer) {
         super(TITLE);
@@ -101,8 +103,7 @@ public class EditGameRulesScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public abstract static class AbstractRuleWidget extends ElementListWidget.Entry<EditGameRulesScreen.AbstractRuleWidget> {
-        @Nullable
-        final List<OrderedText> description;
+        final @Nullable List<OrderedText> description;
 
         public AbstractRuleWidget(@Nullable List<OrderedText> description) {
             this.description = description;
@@ -113,12 +114,12 @@ public class EditGameRulesScreen extends Screen {
     public class BooleanRuleWidget extends EditGameRulesScreen.NamedRuleWidget {
         private final CyclingButtonWidget<Boolean> toggleButton;
 
-        public BooleanRuleWidget(final Text name, final List<OrderedText> description, final String ruleName, final GameRules.BooleanRule rule) {
+        public BooleanRuleWidget(final Text name, final List<OrderedText> description, final String ruleName, final GameRule<Boolean> rule) {
             super(description, name);
-            this.toggleButton = CyclingButtonWidget.onOffBuilder(rule.get())
+            this.toggleButton = CyclingButtonWidget.onOffBuilder(EditGameRulesScreen.this.gameRules.getValue(rule))
                 .omitKeyText()
                 .narration(button -> button.getGenericNarrationMessage().append("\n").append(ruleName))
-                .build(10, 5, 44, 20, name, (button, value) -> rule.set(value, null));
+                .build(10, 5, 44, 20, name, (button, value) -> EditGameRulesScreen.this.gameRules.setValue(rule, value, null));
             this.children.add(this.toggleButton);
         }
 
@@ -135,16 +136,18 @@ public class EditGameRulesScreen extends Screen {
     public class IntRuleWidget extends EditGameRulesScreen.NamedRuleWidget {
         private final TextFieldWidget valueWidget;
 
-        public IntRuleWidget(final Text name, final List<OrderedText> description, final String ruleName, final GameRules.IntRule rule) {
+        public IntRuleWidget(final Text name, final List<OrderedText> description, final String ruleName, final GameRule<Integer> rule) {
             super(description, name);
             this.valueWidget = new TextFieldWidget(
                 EditGameRulesScreen.this.client.textRenderer, 10, 5, 44, 20, name.copy().append("\n").append(ruleName).append("\n")
             );
-            this.valueWidget.setText(Integer.toString(rule.get()));
+            this.valueWidget.setText(EditGameRulesScreen.this.gameRules.getRuleValueName(rule));
             this.valueWidget.setChangedListener(value -> {
-                if (rule.validateAndSet(value)) {
+                DataResult<Integer> dataResult = rule.deserialize(value);
+                if (dataResult.isSuccess()) {
                     this.valueWidget.setEditableColor(-2039584);
                     EditGameRulesScreen.this.markValid(this);
+                    EditGameRulesScreen.this.gameRules.setValue(rule, dataResult.getOrThrow(), null);
                 } else {
                     this.valueWidget.setEditableColor(-65536);
                     EditGameRulesScreen.this.markInvalid(this);
@@ -167,7 +170,7 @@ public class EditGameRulesScreen extends Screen {
         private final List<OrderedText> name;
         protected final List<ClickableWidget> children = Lists.newArrayList();
 
-        public NamedRuleWidget(@Nullable final List<OrderedText> description, final Text name) {
+        public NamedRuleWidget(final @Nullable List<OrderedText> description, final Text name) {
             super(description);
             this.name = EditGameRulesScreen.this.client.textRenderer.wrapLines(name, 175);
         }
@@ -241,61 +244,56 @@ public class EditGameRulesScreen extends Screen {
                 EditGameRulesScreen.this.layout.getHeaderHeight(),
                 24
             );
-            final Map<GameRules.Category, Map<GameRules.Key<?>, EditGameRulesScreen.AbstractRuleWidget>> map = Maps.newHashMap();
+            final Map<GameRuleCategory, Map<GameRule<?>, EditGameRulesScreen.AbstractRuleWidget>> map = Maps.newHashMap();
             gameRules.accept(
-                new GameRules.Visitor() {
+                new GameRuleVisitor() {
                     @Override
-                    public void visitBoolean(GameRules.Key<GameRules.BooleanRule> key, GameRules.Type<GameRules.BooleanRule> type) {
+                    public void visitBoolean(GameRule<Boolean> rule) {
                         this.createRuleWidget(
-                            key, (name, description, ruleName, rule) -> EditGameRulesScreen.this.new BooleanRuleWidget(name, description, ruleName, rule)
+                            rule, (name, description, ruleName, rulex) -> EditGameRulesScreen.this.new BooleanRuleWidget(name, description, ruleName, rulex)
                         );
                     }
 
                     @Override
-                    public void visitInt(GameRules.Key<GameRules.IntRule> key, GameRules.Type<GameRules.IntRule> type) {
+                    public void visitInt(GameRule<Integer> rule) {
                         this.createRuleWidget(
-                            key, (name, description, ruleName, rule) -> EditGameRulesScreen.this.new IntRuleWidget(name, description, ruleName, rule)
+                            rule, (name, description, ruleName, rulex) -> EditGameRulesScreen.this.new IntRuleWidget(name, description, ruleName, rulex)
                         );
                     }
 
-                    private <T extends GameRules.Rule<T>> void createRuleWidget(GameRules.Key<T> key, EditGameRulesScreen.RuleWidgetFactory<T> widgetFactory) {
+                    private <T> void createRuleWidget(GameRule<T> key, EditGameRulesScreen.RuleWidgetFactory<T> widgetFactory) {
                         Text text = Text.translatable(key.getTranslationKey());
-                        Text text2 = Text.literal(key.getName()).formatted(Formatting.YELLOW);
-                        T rule = gameRules.get(key);
-                        String string = rule.serialize();
-                        Text text3 = Text.translatable("editGamerule.default", Text.literal(string)).formatted(Formatting.GRAY);
-                        String string2 = key.getTranslationKey() + ".description";
+                        Text text2 = Text.literal(key.toShortString()).formatted(Formatting.YELLOW);
+                        Text text3 = Text.translatable("editGamerule.default", Text.literal(key.getValueName(key.getDefaultValue())))
+                            .formatted(Formatting.GRAY);
+                        String string = key.getTranslationKey() + ".description";
                         List<OrderedText> list;
-                        String string3;
-                        if (I18n.hasTranslation(string2)) {
+                        String string2;
+                        if (I18n.hasTranslation(string)) {
                             Builder<OrderedText> builder = ImmutableList.<OrderedText>builder().add(text2.asOrderedText());
-                            Text text4 = Text.translatable(string2);
+                            Text text4 = Text.translatable(string);
                             EditGameRulesScreen.this.textRenderer.wrapLines(text4, 150).forEach(builder::add);
                             list = builder.add(text3.asOrderedText()).build();
-                            string3 = text4.getString() + "\n" + text3.getString();
+                            string2 = text4.getString() + "\n" + text3.getString();
                         } else {
                             list = ImmutableList.of(text2.asOrderedText(), text3.asOrderedText());
-                            string3 = text3.getString();
+                            string2 = text3.getString();
                         }
 
-                        map.computeIfAbsent(key.getCategory(), category -> Maps.newHashMap()).put(key, widgetFactory.create(text, list, string3, rule));
+                        map.computeIfAbsent(key.getCategory(), category -> Maps.newHashMap()).put(key, widgetFactory.create(text, list, string2, key));
                     }
                 }
             );
             map.entrySet()
                 .stream()
-                .sorted(Map.Entry.comparingByKey())
+                .sorted(Map.Entry.comparingByKey(Comparator.comparing(GameRuleCategory::getCategory)))
                 .forEach(
                     entry -> {
-                        this.addEntry(
-                            EditGameRulesScreen.this.new RuleCategoryWidget(
-                                Text.translatable(entry.getKey().getCategory()).formatted(Formatting.BOLD, Formatting.YELLOW)
-                            )
-                        );
+                        this.addEntry(EditGameRulesScreen.this.new RuleCategoryWidget(entry.getKey().getText().formatted(Formatting.BOLD, Formatting.YELLOW)));
                         entry.getValue()
                             .entrySet()
                             .stream()
-                            .sorted(Map.Entry.comparingByKey(Comparator.comparing(GameRules.Key::getName)))
+                            .sorted(Map.Entry.comparingByKey(Comparator.comparing(GameRule::getTranslationKey)))
                             .forEach(e -> this.addEntry(e.getValue()));
                     }
                 );
@@ -313,8 +311,8 @@ public class EditGameRulesScreen extends Screen {
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    interface RuleWidgetFactory<T extends GameRules.Rule<T>> {
-        EditGameRulesScreen.AbstractRuleWidget create(Text name, List<OrderedText> description, String ruleName, T rule);
+    interface RuleWidgetFactory<T> {
+        EditGameRulesScreen.AbstractRuleWidget create(Text name, List<OrderedText> description, String ruleName, GameRule<T> rule);
     }
 }
 

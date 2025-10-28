@@ -34,13 +34,13 @@ public record EntityScoresLootCondition(Map<String, BoundedIntUnaryOperator> sco
     @Override
     public Set<ContextParameter<?>> getAllowedParameters() {
         return Stream.concat(
-                Stream.of(this.entity.getParameter()), this.scores.values().stream().flatMap(operator -> operator.getRequiredParameters().stream())
+                Stream.of(this.entity.contextParam()), this.scores.values().stream().flatMap(operator -> operator.getRequiredParameters().stream())
             )
             .collect(ImmutableSet.toImmutableSet());
     }
 
     public boolean test(LootContext lootContext) {
-        Entity entity = lootContext.get(this.entity.getParameter());
+        Entity entity = lootContext.get(this.entity.contextParam());
         if (entity == null) {
             return false;
         }

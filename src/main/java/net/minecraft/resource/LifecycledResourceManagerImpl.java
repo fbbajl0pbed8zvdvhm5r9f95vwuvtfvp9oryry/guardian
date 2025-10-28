@@ -10,9 +10,9 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.resource.metadata.ResourceFilter;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -62,8 +62,7 @@ public class LifecycledResourceManagerImpl implements LifecycledResourceManager 
         this.subManagers = map;
     }
 
-    @Nullable
-    private ResourceFilter parseResourceFilter(ResourcePack pack) {
+    private @Nullable ResourceFilter parseResourceFilter(ResourcePack pack) {
         try {
             return pack.parseMetadata(ResourceFilter.SERIALIZER);
         } catch (IOException iOException) {

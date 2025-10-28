@@ -2,7 +2,6 @@ package net.minecraft.client.render.command;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -25,6 +24,7 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue {
@@ -90,7 +90,7 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
         int tintedColor,
         @Nullable Sprite sprite,
         int outlineColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay
     ) {
         this.getBatchingQueue(0).submitModel(model, state, matrices, renderLayer, light, overlay, tintedColor, sprite, outlineColor, crumblingOverlay);
     }
@@ -106,7 +106,7 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
         boolean sheeted,
         boolean hasGlint,
         int tintedColor,
-        ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay,
         int i
     ) {
         this.getBatchingQueue(0).submitModelPart(part, matrices, renderLayer, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlay, i);
@@ -229,7 +229,7 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
         int tintedColor,
         @Nullable Sprite sprite,
         int outlineColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay
     ) {
     }
 
@@ -243,7 +243,7 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
         boolean sheeted,
         boolean hasGlint,
         int tintedColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay,
         int outlineColor
     ) {
     }

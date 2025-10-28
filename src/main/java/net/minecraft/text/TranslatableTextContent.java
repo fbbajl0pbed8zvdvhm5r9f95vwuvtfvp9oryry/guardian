@@ -15,11 +15,11 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.util.Language;
 import net.minecraft.util.dynamic.Codecs;
+import org.jspecify.annotations.Nullable;
 
 public class TranslatableTextContent implements TextContent {
     public static final Object[] EMPTY_ARGUMENTS = new Object[0];
@@ -40,11 +40,9 @@ public class TranslatableTextContent implements TextContent {
     private static final StringVisitable LITERAL_PERCENT_SIGN = StringVisitable.plain("%");
     private static final StringVisitable NULL_ARGUMENT = StringVisitable.plain("null");
     private final String key;
-    @Nullable
-    private final String fallback;
+    private final @Nullable String fallback;
     private final Object[] args;
-    @Nullable
-    private Language languageCache;
+    private @Nullable Language languageCache;
     private List<StringVisitable> translations = ImmutableList.of();
     private static final Pattern ARG_FORMAT = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
 
@@ -239,8 +237,7 @@ public class TranslatableTextContent implements TextContent {
         return this.key;
     }
 
-    @Nullable
-    public String getFallback() {
+    public @Nullable String getFallback() {
         return this.fallback;
     }
 

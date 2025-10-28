@@ -1,7 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
@@ -17,6 +16,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractEndPortalBlockEntityRenderer<T extends EndPortalBlockEntity, S extends EndPortalBlockEntityRenderState>
@@ -29,7 +29,7 @@ public abstract class AbstractEndPortalBlockEntityRenderer<T extends EndPortalBl
         S endPortalBlockEntityRenderState,
         float f,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         BlockEntityRenderer.super.updateRenderState(endPortalBlockEntity, endPortalBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         endPortalBlockEntityRenderState.sides.clear();

@@ -5,10 +5,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
+import org.jspecify.annotations.Nullable;
 
 public record Tick<T>(T type, BlockPos pos, int delay, TickPriority priority) {
     public static final Strategy<Tick<?>> HASH_STRATEGY = new Strategy<Tick<?>>() {

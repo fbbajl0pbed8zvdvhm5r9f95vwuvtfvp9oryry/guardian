@@ -14,11 +14,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -31,8 +31,7 @@ public class ModelTextures {
         this.textures = textures;
     }
 
-    @Nullable
-    public SpriteIdentifier get(String textureId) {
+    public @Nullable SpriteIdentifier get(String textureId) {
         if (isTextureReference(textureId)) {
             textureId = textureId.substring(1);
         }

@@ -2,12 +2,11 @@ package net.minecraft.registry;
 
 import com.mojang.serialization.Lifecycle;
 import java.util.Optional;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryInfo;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An implementation of {@link Registry} with a default ID and value for unknown lookups.
@@ -37,14 +36,12 @@ public class SimpleDefaultedRegistry<T> extends SimpleRegistry<T> implements Def
         return i == -1 ? super.getRawId(this.defaultEntry.value()) : i;
     }
 
-    @Nonnull
     @Override
     public Identifier getId(T value) {
         Identifier identifier = super.getId(value);
         return identifier == null ? this.defaultId : identifier;
     }
 
-    @Nonnull
     @Override
     public T get(@Nullable Identifier id) {
         T object = super.get(id);
@@ -61,7 +58,6 @@ public class SimpleDefaultedRegistry<T> extends SimpleRegistry<T> implements Def
         return Optional.ofNullable(this.defaultEntry);
     }
 
-    @Nonnull
     @Override
     public T get(int index) {
         T object = super.get(index);

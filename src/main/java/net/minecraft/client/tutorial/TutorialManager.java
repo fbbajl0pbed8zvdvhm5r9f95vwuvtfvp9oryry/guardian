@@ -1,6 +1,5 @@
 package net.minecraft.client.tutorial;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -15,12 +14,12 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameMode;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TutorialManager {
     private final MinecraftClient client;
-    @Nullable
-    private TutorialStepHandler currentHandler;
+    private @Nullable TutorialStepHandler currentHandler;
 
     public TutorialManager(MinecraftClient client, GameOptions options) {
         this.client = client;

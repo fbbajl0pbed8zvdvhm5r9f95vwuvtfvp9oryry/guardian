@@ -5,8 +5,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.util.profiler.Sampler;
+import org.jspecify.annotations.Nullable;
 
 public class ExecutorSampling {
     public static final ExecutorSampling INSTANCE = new ExecutorSampling();

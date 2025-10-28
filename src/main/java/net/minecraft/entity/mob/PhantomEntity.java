@@ -3,7 +3,6 @@ package net.minecraft.entity.mob;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -40,14 +39,14 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
+import org.jspecify.annotations.Nullable;
 
 public class PhantomEntity extends MobEntity implements Monster {
     public static final float field_30475 = 7.448451F;
     public static final int WING_FLAP_TICKS = MathHelper.ceil(24.166098F);
     private static final TrackedData<Integer> SIZE = DataTracker.registerData(PhantomEntity.class, TrackedDataHandlerRegistry.INTEGER);
     Vec3d targetPosition = Vec3d.ZERO;
-    @Nullable
-    BlockPos circlingCenter;
+    @Nullable BlockPos circlingCenter;
     PhantomEntity.PhantomMovementType movementType = PhantomEntity.PhantomMovementType.CIRCLE;
 
     public PhantomEntity(EntityType<? extends PhantomEntity> entityType, World world) {

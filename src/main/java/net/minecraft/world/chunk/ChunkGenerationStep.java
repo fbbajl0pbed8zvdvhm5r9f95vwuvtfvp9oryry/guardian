@@ -3,10 +3,10 @@ package net.minecraft.world.chunk;
 import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.util.collection.BoundedRegionArray;
 import net.minecraft.util.function.Finishable;
 import net.minecraft.util.profiling.jfr.FlightProfiler;
+import org.jspecify.annotations.Nullable;
 
 public record ChunkGenerationStep(
     ChunkStatus targetStatus,
@@ -43,8 +43,7 @@ public record ChunkGenerationStep(
 
     public static class Builder {
         private final ChunkStatus targetStatus;
-        @Nullable
-        private final ChunkGenerationStep previousStep;
+        private final @Nullable ChunkGenerationStep previousStep;
         private ChunkStatus[] directDependencies;
         private int blockStateWriteRadius = -1;
         private GenerationTask task = ChunkGenerating::noop;

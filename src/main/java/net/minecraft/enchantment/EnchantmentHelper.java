@@ -10,7 +10,6 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
@@ -47,6 +46,7 @@ import net.minecraft.world.LocalDifficulty;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class EnchantmentHelper {
     /**
@@ -231,7 +231,7 @@ public class EnchantmentHelper {
     }
 
     public static void onTargetDamaged(
-        ServerWorld world, Entity target, DamageSource damageSource, @Nullable ItemStack weapon, @Nullable java.util.function.Consumer<Item> breakCallback
+        ServerWorld world, Entity target, DamageSource damageSource, @Nullable ItemStack weapon, @Nullable Consumer<Item> breakCallback
     ) {
         if (target instanceof LivingEntity livingEntity) {
             forEachEnchantment(
@@ -463,18 +463,17 @@ public class EnchantmentHelper {
         }
     }
 
-    @Nullable
     public static <T> Pair<T, Integer> getHighestLevelEffect(ItemStack stack, ComponentType<T> componentType) {
         MutableObject<Pair<T, Integer>> mutableObject = new MutableObject<>();
         forEachEnchantment(stack, (enchantment, level) -> {
-            if (mutableObject.getValue() == null || mutableObject.getValue().getSecond() < level) {
+            if (mutableObject.get() == null || mutableObject.get().getSecond() < level) {
                 T object = enchantment.value().effects().get(componentType);
                 if (object != null) {
                     mutableObject.setValue(Pair.of(object, level));
                 }
             }
         });
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     /**
@@ -588,7 +587,7 @@ public class EnchantmentHelper {
 
             while (random.nextInt(50) <= level) {
                 if (!list.isEmpty()) {
-                    removeConflicts(list2, Util.getLast(list));
+                    removeConflicts(list2, list.getLast());
                 }
 
                 if (list2.isEmpty()) {

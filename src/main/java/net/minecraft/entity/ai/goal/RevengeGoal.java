@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.goal;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
@@ -12,7 +11,8 @@ import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.util.math.Box;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class RevengeGoal extends TrackTargetGoal {
     private static final TargetPredicate VALID_AVOIDABLES_PREDICATE = TargetPredicate.createAttackable().ignoreVisibility().ignoreDistanceScalingFactor();
@@ -20,8 +20,7 @@ public class RevengeGoal extends TrackTargetGoal {
     private boolean groupRevenge;
     private int lastAttackedTime;
     private final Class<?>[] noRevengeTypes;
-    @Nullable
-    private Class<?>[] noHelpTypes;
+    private Class<?> @Nullable [] noHelpTypes;
 
     public RevengeGoal(PathAwareEntity mob, Class<?>... noRevengeTypes) {
         super(mob, true);
@@ -34,7 +33,7 @@ public class RevengeGoal extends TrackTargetGoal {
         int i = this.mob.getLastAttackedTime();
         LivingEntity livingEntity = this.mob.getAttacker();
         if (i != this.lastAttackedTime && livingEntity != null) {
-            if (livingEntity.getType() == EntityType.PLAYER && getServerWorld(this.mob).getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER)) {
+            if (livingEntity.getType() == EntityType.PLAYER && getServerWorld(this.mob).getGameRules().getValue(GameRules.UNIVERSAL_ANGER)) {
                 return false;
             }
 

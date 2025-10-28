@@ -1,6 +1,5 @@
 package net.minecraft.block.jukebox;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKeys;
@@ -11,12 +10,12 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class JukeboxManager {
     public static final int TICKS_PER_SECOND = 20;
     private long ticksSinceSongStarted;
-    @Nullable
-    private RegistryEntry<JukeboxSong> song;
+    private @Nullable RegistryEntry<JukeboxSong> song;
     private final BlockPos pos;
     private final JukeboxManager.ChangeNotifier changeNotifier;
 
@@ -29,8 +28,7 @@ public class JukeboxManager {
         return this.song != null;
     }
 
-    @Nullable
-    public JukeboxSong getSong() {
+    public @Nullable JukeboxSong getSong() {
         return this.song == null ? null : this.song.value();
     }
 

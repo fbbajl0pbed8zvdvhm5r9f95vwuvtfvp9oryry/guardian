@@ -77,7 +77,7 @@ public class AccessibilityOptionsScreen extends GameOptionsScreen {
             )
             .build();
         SimpleOption<?> simpleOption = simpleOptions[0];
-        this.body.addWidgetEntry(simpleOption.createWidget(this.gameOptions), buttonWidget);
+        this.body.addWidgetEntry(simpleOption.createWidget(this.gameOptions), this.gameOptions.getNarrator(), buttonWidget);
         this.body.addAll(Arrays.stream(simpleOptions).filter(simpleOption2 -> simpleOption2 != simpleOption).toArray(SimpleOption[]::new));
     }
 

@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -97,6 +96,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -139,8 +139,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
     protected static final int DEFAULT_BLOCKS_ATTACKS_MAX_USE_TIME = 72000;
     private final RegistryEntry.Reference<Item> registryEntry = Registries.ITEM.createEntry(this);
     private final ComponentMap components;
-    @Nullable
-    private final Item recipeRemainder;
+    private final @Nullable Item recipeRemainder;
     protected final String translationKey;
     private final FeatureSet requiredFeatures;
 
@@ -405,8 +404,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
     }
 
     @Deprecated
-    @Nullable
-    public DamageSource getDamageSource(LivingEntity user) {
+    public @Nullable DamageSource getDamageSource(LivingEntity user) {
         return null;
     }
 
@@ -626,11 +624,9 @@ public class Item implements ToggleableFeature, ItemConvertible {
         private static final RegistryKeyedValue<Item, String> BLOCK_PREFIXED_TRANSLATION_KEY = key -> Util.createTranslationKey("block", key.getValue());
         private static final RegistryKeyedValue<Item, String> ITEM_PREFIXED_TRANSLATION_KEY = key -> Util.createTranslationKey("item", key.getValue());
         private final ComponentMap.Builder components = ComponentMap.builder().addAll(DataComponentTypes.DEFAULT_ITEM_COMPONENTS);
-        @Nullable
-        Item recipeRemainder;
+        @Nullable Item recipeRemainder;
         FeatureSet requiredFeatures = FeatureFlags.VANILLA_FEATURES;
-        @Nullable
-        private RegistryKey<Item> registryKey;
+        private @Nullable RegistryKey<Item> registryKey;
         private RegistryKeyedValue<Item, String> translationKey = ITEM_PREFIXED_TRANSLATION_KEY;
         private final RegistryKeyedValue<Item, Identifier> modelId = RegistryKey::getValue;
 
@@ -966,9 +962,8 @@ public class Item implements ToggleableFeature, ItemConvertible {
 
     public interface TooltipContext {
         Item.TooltipContext DEFAULT = new Item.TooltipContext() {
-            @Nullable
             @Override
-            public RegistryWrapper.WrapperLookup getRegistryLookup() {
+            public RegistryWrapper.@Nullable WrapperLookup getRegistryLookup() {
                 return null;
             }
 
@@ -977,9 +972,8 @@ public class Item implements ToggleableFeature, ItemConvertible {
                 return 20.0F;
             }
 
-            @Nullable
             @Override
-            public MapState getMapState(MapIdComponent mapIdComponent) {
+            public @Nullable MapState getMapState(MapIdComponent mapIdComponent) {
                 return null;
             }
 
@@ -989,17 +983,15 @@ public class Item implements ToggleableFeature, ItemConvertible {
             }
         };
 
-        @Nullable
-        RegistryWrapper.WrapperLookup getRegistryLookup();
+        RegistryWrapper.@Nullable WrapperLookup getRegistryLookup();
 
         float getUpdateTickRate();
 
-        @Nullable
-        MapState getMapState(MapIdComponent mapIdComponent);
+        @Nullable MapState getMapState(MapIdComponent mapIdComponent);
 
         boolean isDifficultyPeaceful();
 
-        static Item.TooltipContext create(@Nullable final World world) {
+        static Item.TooltipContext create(final @Nullable World world) {
             return world == null ? DEFAULT : new Item.TooltipContext() {
                 @Override
                 public RegistryWrapper.WrapperLookup getRegistryLookup() {
@@ -1035,9 +1027,8 @@ public class Item implements ToggleableFeature, ItemConvertible {
                     return 20.0F;
                 }
 
-                @Nullable
                 @Override
-                public MapState getMapState(MapIdComponent mapIdComponent) {
+                public @Nullable MapState getMapState(MapIdComponent mapIdComponent) {
                     return null;
                 }
 

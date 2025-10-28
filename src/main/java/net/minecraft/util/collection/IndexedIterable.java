@@ -1,14 +1,13 @@
 package net.minecraft.util.collection;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface IndexedIterable<T> extends Iterable<T> {
     int ABSENT_RAW_ID = -1;
 
     int getRawId(T value);
 
-    @Nullable
-    T get(int index);
+    @Nullable T get(int index);
 
     /**
      * {@return the value at {@code index}}

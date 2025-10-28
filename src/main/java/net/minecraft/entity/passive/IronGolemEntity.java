@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -47,6 +46,7 @@ import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import org.jspecify.annotations.Nullable;
 
 public class IronGolemEntity extends GolemEntity implements Angerable {
     /**
@@ -60,8 +60,7 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
     private int lookingAtVillagerTicksLeft;
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
     private long angerEndTime;
-    @Nullable
-    private LazyEntityReference<LivingEntity> angryAt;
+    private @Nullable LazyEntityReference<LivingEntity> angryAt;
 
     public IronGolemEntity(EntityType<? extends IronGolemEntity> entityType, World world) {
         super(entityType, world);
@@ -182,9 +181,8 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
         this.angryAt = angryAt;
     }
 
-    @Nullable
     @Override
-    public LazyEntityReference<LivingEntity> getAngryAt() {
+    public @Nullable LazyEntityReference<LivingEntity> getAngryAt() {
         return this.angryAt;
     }
 

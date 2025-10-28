@@ -1,20 +1,19 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents an inventory used for ender chests.
  * A new instance is created for each player.
  */
 public class EnderChestInventory extends SimpleInventory {
-    @Nullable
-    private EnderChestBlockEntity activeBlockEntity;
+    private @Nullable EnderChestBlockEntity activeBlockEntity;
 
     public EnderChestInventory() {
         super(27);

@@ -10,10 +10,10 @@ import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.rule.GameRules;
 
 /**
  * A spawner for pillager patrols.
@@ -27,7 +27,7 @@ public class PatrolSpawner implements SpecialSpawner {
     @Override
     public void spawn(ServerWorld world, boolean spawnMonsters) {
         if (spawnMonsters) {
-            if (world.getGameRules().getBoolean(GameRules.DO_PATROL_SPAWNING)) {
+            if (world.getGameRules().getValue(GameRules.SPAWN_PATROLS)) {
                 Random random = world.random;
                 this.cooldown--;
                 if (this.cooldown <= 0) {

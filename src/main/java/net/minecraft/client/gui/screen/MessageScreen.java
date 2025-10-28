@@ -1,16 +1,15 @@
 package net.minecraft.client.gui.screen;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.NarratedMultilineTextWidget;
 import net.minecraft.text.Text;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MessageScreen extends Screen {
-    @Nullable
-    private NarratedMultilineTextWidget textWidget;
+    private @Nullable NarratedMultilineTextWidget textWidget;
 
     public MessageScreen(Text text) {
         super(text);

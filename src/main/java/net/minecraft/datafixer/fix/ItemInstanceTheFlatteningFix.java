@@ -16,9 +16,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.datafixer.schema.IdentifierNormalizingSchema;
+import org.jspecify.annotations.Nullable;
 
 public class ItemInstanceTheFlatteningFix extends DataFix {
     private static final Map<String, String> FLATTENING_MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
@@ -438,8 +438,7 @@ public class ItemInstanceTheFlatteningFix extends DataFix {
         });
     }
 
-    @Nullable
-    public static String getItem(@Nullable String originalName, int damage) {
+    public static @Nullable String getItem(@Nullable String originalName, int damage) {
         if (ORIGINAL_ITEM_NAMES.contains(originalName)) {
             String string = FLATTENING_MAP.get(originalName + "." + damage);
             return string == null ? FLATTENING_MAP.get(originalName + ".0") : string;

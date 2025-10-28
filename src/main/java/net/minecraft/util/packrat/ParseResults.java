@@ -4,8 +4,8 @@ import com.google.common.annotations.VisibleForTesting;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public final class ParseResults {
     private static final int MISSING = -1;
@@ -16,7 +16,7 @@ public final class ParseResults {
         }
     };
     private static final int ENTRY_SIZE = 2;
-    private Object[] stack = new Object[128];
+    private @Nullable Object[] stack = new Object[128];
     private int stackTop = 0;
     private int stackBottom = 0;
 
@@ -159,8 +159,7 @@ public final class ParseResults {
         assert this.isValid();
     }
 
-    @Nullable
-    public <T> T get(Symbol<T> symbol) {
+    public <T> @Nullable T get(Symbol<T> symbol) {
         int i = this.indexOf(symbol);
         return (T)(i != -1 ? this.stack[i] : null);
     }
@@ -179,9 +178,8 @@ public final class ParseResults {
         return (T)(i != -1 ? this.stack[i] : fallback);
     }
 
-    @Nullable
     @SafeVarargs
-    public final <T> T getAny(Symbol<? extends T>... symbols) {
+    public final <T> @Nullable T getAny(Symbol<? extends T>... symbols) {
         int i = this.indexOf(symbols);
         return (T)(i != -1 ? this.stack[i] : null);
     }
