@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public final class PatchedDataComponentMap implements DataComponentMap {
     private final DataComponentMap prototype;
@@ -55,9 +55,8 @@ public final class PatchedDataComponentMap implements DataComponentMap {
         return true;
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         Optional<? extends T> optional = (Optional<? extends T>)this.patch.get(dataComponentType);
         return (T)(optional != null ? optional.orElse(null) : this.prototype.get(dataComponentType));
     }
@@ -66,8 +65,7 @@ public final class PatchedDataComponentMap implements DataComponentMap {
         return this.patch.containsKey(dataComponentType);
     }
 
-    @Nullable
-    public <T> T set(DataComponentType<T> dataComponentType, @Nullable T object) {
+    public <T> @Nullable T set(DataComponentType<T> dataComponentType, @Nullable T object) {
         this.ensureMapOwnership();
         T object2 = this.prototype.get(dataComponentType);
         Optional<T> optional;
@@ -80,13 +78,11 @@ public final class PatchedDataComponentMap implements DataComponentMap {
         return optional != null ? optional.orElse(object2) : object2;
     }
 
-    @Nullable
-    public <T> T set(TypedDataComponent<T> typedDataComponent) {
+    public <T> @Nullable T set(TypedDataComponent<T> typedDataComponent) {
         return this.set(typedDataComponent.type(), typedDataComponent.value());
     }
 
-    @Nullable
-    public <T> T remove(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T remove(DataComponentType<? extends T> dataComponentType) {
         this.ensureMapOwnership();
         T object = this.prototype.get(dataComponentType);
         Optional<? extends T> optional;

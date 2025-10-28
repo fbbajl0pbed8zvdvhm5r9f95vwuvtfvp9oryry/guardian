@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -35,6 +34,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jspecify.annotations.Nullable;
 
 public class MineshaftPieces {
     private static final int DEFAULT_SHAFT_WIDTH = 3;
@@ -45,15 +45,8 @@ public class MineshaftPieces {
     private static final int MAX_DEPTH = 8;
     public static final int MAGIC_START_Y = 50;
 
-    private static MineshaftPieces.MineShaftPiece createRandomShaftPiece(
-        StructurePieceAccessor structurePieceAccessor,
-        RandomSource randomSource,
-        int i,
-        int j,
-        int k,
-        @Nullable Direction direction,
-        int l,
-        MineshaftStructure.Type type
+    private static MineshaftPieces.@Nullable MineShaftPiece createRandomShaftPiece(
+        StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction, int l, MineshaftStructure.Type type
     ) {
         int m = randomSource.nextInt(100);
         if (m >= 80) {
@@ -76,7 +69,7 @@ public class MineshaftPieces {
         return null;
     }
 
-    static MineshaftPieces.MineShaftPiece generateAndAddPiece(
+    static MineshaftPieces.@Nullable MineShaftPiece generateAndAddPiece(
         StructurePiece structurePiece,
         StructurePieceAccessor structurePieceAccessor,
         RandomSource randomSource,
@@ -139,8 +132,7 @@ public class MineshaftPieces {
             }
         }
 
-        @Nullable
-        public static BoundingBox findCorridorSize(
+        public static @Nullable BoundingBox findCorridorSize(
             StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction
         ) {
             for (int l = randomSource.nextInt(3) + 2; l > 0; l--) {
@@ -649,8 +641,7 @@ public class MineshaftPieces {
             this.isTwoFloored = boundingBox.getYSpan() > 3;
         }
 
-        @Nullable
-        public static BoundingBox findCrossing(
+        public static @Nullable BoundingBox findCrossing(
             StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction
         ) {
             int l;
@@ -1346,8 +1337,9 @@ public class MineshaftPieces {
             super(StructurePieceType.MINE_SHAFT_STAIRS, compoundTag);
         }
 
-        @Nullable
-        public static BoundingBox findStairs(StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction) {
+        public static @Nullable BoundingBox findStairs(
+            StructurePieceAccessor structurePieceAccessor, RandomSource randomSource, int i, int j, int k, Direction direction
+        ) {
             BoundingBox boundingBox4 = switch (direction) {
                 default -> new BoundingBox(0, -5, -8, 2, 2, 0);
                 case SOUTH -> new BoundingBox(0, -5, 0, 2, 2, 8);

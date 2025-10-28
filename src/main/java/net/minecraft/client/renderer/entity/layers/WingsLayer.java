@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ElytraModel;
@@ -18,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
@@ -58,8 +58,7 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
         }
     }
 
-    @Nullable
-    private static ResourceLocation getPlayerElytraTexture(HumanoidRenderState humanoidRenderState) {
+    private static @Nullable ResourceLocation getPlayerElytraTexture(HumanoidRenderState humanoidRenderState) {
         if (humanoidRenderState instanceof AvatarRenderState avatarRenderState) {
             PlayerSkin playerSkin = avatarRenderState.skin;
             if (playerSkin.elytra() != null) {

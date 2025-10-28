@@ -7,7 +7,6 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
@@ -23,6 +22,7 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class EntitySelector {
     public static final int INFINITE = Integer.MAX_VALUE;
@@ -41,17 +41,13 @@ public class EntitySelector {
     private final boolean includesEntities;
     private final boolean worldLimited;
     private final List<Predicate<Entity>> contextFreePredicates;
-    @Nullable
-    private final MinMaxBounds.Doubles range;
+    private final MinMaxBounds.@Nullable Doubles range;
     private final Function<Vec3, Vec3> position;
-    @Nullable
-    private final AABB aabb;
+    private final @Nullable AABB aabb;
     private final BiConsumer<Vec3, List<? extends Entity>> order;
     private final boolean currentEntity;
-    @Nullable
-    private final String playerName;
-    @Nullable
-    private final UUID entityUUID;
+    private final @Nullable String playerName;
+    private final @Nullable UUID entityUUID;
     private final EntityTypeTest<Entity, ?> type;
     private final boolean usesSelector;
 
@@ -60,7 +56,7 @@ public class EntitySelector {
         boolean bl,
         boolean bl2,
         List<Predicate<Entity>> list,
-        @Nullable MinMaxBounds.Doubles doubles,
+        MinMaxBounds.@Nullable Doubles doubles,
         Function<Vec3, Vec3> function,
         @Nullable AABB aABB,
         BiConsumer<Vec3, List<? extends Entity>> biConsumer,
@@ -234,8 +230,7 @@ public class EntitySelector {
         return this.sortAndLimit(vec3, list);
     }
 
-    @Nullable
-    private AABB getAbsoluteAabb(Vec3 vec3) {
+    private @Nullable AABB getAbsoluteAabb(Vec3 vec3) {
         return this.aabb != null ? this.aabb.move(vec3) : null;
     }
 

@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 public class AttributeMap {
     private final Map<Holder<Attribute>, AttributeInstance> attributes = new Object2ObjectOpenHashMap<>();
@@ -46,8 +46,7 @@ public class AttributeMap {
             .collect(Collectors.toList());
     }
 
-    @Nullable
-    public AttributeInstance getInstance(Holder<Attribute> holder) {
+    public @Nullable AttributeInstance getInstance(Holder<Attribute> holder) {
         return this.attributes.computeIfAbsent(holder, holderx -> this.supplier.createInstance(this::onAttributeModified, holderx));
     }
 

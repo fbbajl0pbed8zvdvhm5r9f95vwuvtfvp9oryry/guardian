@@ -6,7 +6,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
-import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -18,8 +18,6 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.function.BiFunction;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -74,7 +72,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -103,6 +100,7 @@ import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -142,8 +140,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     private final LevelRenderState levelRenderState = new LevelRenderState();
     private final SubmitNodeStorage submitNodeStorage;
     private final FeatureRenderDispatcher featureRenderDispatcher;
-    @Nullable
-    private ResourceLocation postEffectId;
+    private @Nullable ResourceLocation postEffectId;
     private boolean effectActive;
     private final Camera mainCamera = new Camera();
     private final Lighting lighting = new Lighting();
@@ -265,7 +262,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
     public void preloadUiShader(ResourceProvider resourceProvider) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        BiFunction<ResourceLocation, ShaderType, String> biFunction = (resourceLocation, shaderType) -> {
+        ShaderSource shaderSource = (resourceLocation, shaderType) -> {
             ResourceLocation resourceLocation2 = shaderType.idConverter().idToFile(resourceLocation);
 
             try (Reader reader = resourceProvider.getResourceOrThrow(resourceLocation2).openAsReader()) {
@@ -275,10 +272,10 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                 return null;
             }
         };
-        gpuDevice.precompilePipeline(RenderPipelines.GUI, biFunction);
-        gpuDevice.precompilePipeline(RenderPipelines.GUI_TEXTURED, biFunction);
+        gpuDevice.precompilePipeline(RenderPipelines.GUI, shaderSource);
+        gpuDevice.precompilePipeline(RenderPipelines.GUI_TEXTURED, shaderSource);
         if (TracyClient.isAvailable()) {
-            gpuDevice.precompilePipeline(RenderPipelines.TRACY_BLIT, biFunction);
+            gpuDevice.precompilePipeline(RenderPipelines.TRACY_BLIT, shaderSource);
         }
     }
 
@@ -320,8 +317,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         }
     }
 
-    @Nullable
-    public ResourceLocation currentPostEffect() {
+    public @Nullable ResourceLocation currentPostEffect() {
         return this.postEffectId;
     }
 
@@ -512,6 +508,10 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         }
 
         if (!this.minecraft.noRender) {
+            ProfilerFiller profilerFiller = Profiler.get();
+            profilerFiller.push("camera");
+            this.updateCamera(deltaTracker);
+            profilerFiller.pop();
             this.globalSettingsUniform
                 .update(
                     this.minecraft.getWindow().getWidth(),
@@ -519,9 +519,9 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                     this.minecraft.options.glintStrength().get(),
                     this.minecraft.level == null ? 0L : this.minecraft.level.getGameTime(),
                     deltaTracker,
-                    this.minecraft.options.getMenuBackgroundBlurriness()
+                    this.minecraft.options.getMenuBackgroundBlurriness(),
+                    this.mainCamera
                 );
-            ProfilerFiller profilerFiller = Profiler.get();
             boolean bl2 = this.minecraft.isGameLoadFinished();
             int i = (int)this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
             int j = (int)this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
@@ -737,29 +737,39 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         return bl;
     }
 
+    public void updateCamera(DeltaTracker deltaTracker) {
+        float f = deltaTracker.getGameTimeDeltaPartialTick(true);
+        LocalPlayer localPlayer = this.minecraft.player;
+        if (localPlayer != null && this.minecraft.level != null) {
+            if (this.minecraft.getCameraEntity() == null) {
+                this.minecraft.setCameraEntity(localPlayer);
+            }
+
+            Entity entity = this.minecraft.getCameraEntity() == null ? localPlayer : this.minecraft.getCameraEntity();
+            float g = this.minecraft.level.tickRateManager().isEntityFrozen(entity) ? 1.0F : f;
+            this.mainCamera
+                .setup(
+                    this.minecraft.level,
+                    entity,
+                    !this.minecraft.options.getCameraType().isFirstPerson(),
+                    this.minecraft.options.getCameraType().isMirrored(),
+                    g
+                );
+        }
+    }
+
     public void renderLevel(DeltaTracker deltaTracker) {
         float f = deltaTracker.getGameTimeDeltaPartialTick(true);
         LocalPlayer localPlayer = this.minecraft.player;
         this.lightTexture.updateLightTexture(f);
-        if (this.minecraft.getCameraEntity() == null) {
-            this.minecraft.setCameraEntity(localPlayer);
-        }
-
         this.pick(f);
         ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("center");
         boolean bl = this.shouldRenderBlockOutline();
-        profilerFiller.popPush("camera");
-        Entity entity = this.minecraft.getCameraEntity() == null ? localPlayer : this.minecraft.getCameraEntity();
-        float g = this.minecraft.level.tickRateManager().isEntityFrozen(entity) ? 1.0F : f;
-        this.mainCamera
-            .setup(
-                this.minecraft.level, entity, !this.minecraft.options.getCameraType().isFirstPerson(), this.minecraft.options.getCameraType().isMirrored(), g
-            );
         this.extractCamera(f);
         this.renderDistance = this.minecraft.options.getEffectiveRenderDistance() * 16;
-        float h = this.getFov(this.mainCamera, f, true);
-        Matrix4f matrix4f = this.getProjectionMatrix(h);
+        profilerFiller.push("matrices");
+        float g = this.getFov(this.mainCamera, f, true);
+        Matrix4f matrix4f = this.getProjectionMatrix(g);
         PoseStack poseStack = new PoseStack();
         this.bobHurt(poseStack, this.mainCamera.getPartialTickTime());
         if (this.minecraft.options.bobView().get()) {
@@ -767,32 +777,29 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         }
 
         matrix4f.mul(poseStack.last().pose());
-        float i = this.minecraft.options.screenEffectScale().get().floatValue();
-        float j = Mth.lerp(f, localPlayer.oPortalEffectIntensity, localPlayer.portalEffectIntensity);
-        float k = localPlayer.getEffectBlendFactor(MobEffects.NAUSEA, f);
-        float l = Math.max(j, k) * (i * i);
-        if (l > 0.0F) {
-            float m = 5.0F / (l * l + 5.0F) - l * 0.04F;
-            m *= m;
+        float h = this.minecraft.options.screenEffectScale().get().floatValue();
+        float i = Mth.lerp(f, localPlayer.oPortalEffectIntensity, localPlayer.portalEffectIntensity);
+        float j = localPlayer.getEffectBlendFactor(MobEffects.NAUSEA, f);
+        float k = Math.max(i, j) * (h * h);
+        if (k > 0.0F) {
+            float l = 5.0F / (k * k + 5.0F) - k * 0.04F;
+            l *= l;
             Vector3f vector3f = new Vector3f(0.0F, Mth.SQRT_OF_TWO / 2.0F, Mth.SQRT_OF_TWO / 2.0F);
-            float n = (this.spinningEffectTime + f * this.spinningEffectSpeed) * (float) (Math.PI / 180.0);
-            matrix4f.rotate(n, vector3f);
-            matrix4f.scale(1.0F / m, 1.0F, 1.0F);
-            matrix4f.rotate(-n, vector3f);
+            float m = (this.spinningEffectTime + f * this.spinningEffectSpeed) * (float) (Math.PI / 180.0);
+            matrix4f.rotate(m, vector3f);
+            matrix4f.scale(1.0F / l, 1.0F, 1.0F);
+            matrix4f.rotate(-m, vector3f);
         }
 
         RenderSystem.setProjectionMatrix(this.levelProjectionMatrixBuffer.getBuffer(matrix4f), ProjectionType.PERSPECTIVE);
         Quaternionf quaternionf = this.mainCamera.rotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         profilerFiller.popPush("fog");
-        boolean bl2 = this.mainCamera.attributeProbe().getValue(EnvironmentAttributes.EXTRA_FOG, f)
-            || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
         Vector4f vector4f = this.fogRenderer
-            .setupFog(
-                this.mainCamera, this.minecraft.options.getEffectiveRenderDistance(), bl2, deltaTracker, this.getDarkenWorldAmount(f), this.minecraft.level
-            );
+            .setupFog(this.mainCamera, this.minecraft.options.getEffectiveRenderDistance(), deltaTracker, this.getDarkenWorldAmount(f), this.minecraft.level);
         GpuBufferSlice gpuBufferSlice = this.fogRenderer.getBuffer(FogRenderer.FogMode.WORLD);
         profilerFiller.popPush("level");
+        boolean bl2 = this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
         this.minecraft
             .levelRenderer
             .renderLevel(
@@ -802,7 +809,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                 this.mainCamera,
                 matrix4f2,
                 matrix4f,
-                this.getProjectionMatrixForCulling(h),
+                this.getProjectionMatrixForCulling(g),
                 gpuBufferSlice,
                 vector4f,
                 !bl2

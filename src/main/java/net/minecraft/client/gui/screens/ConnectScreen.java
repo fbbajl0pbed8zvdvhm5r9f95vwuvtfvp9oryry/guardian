@@ -5,7 +5,6 @@ import io.netty.channel.ChannelFuture;
 import java.net.InetSocketAddress;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.DefaultUncaughtExceptionHandler;
@@ -32,6 +31,7 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.login.LoginProtocols;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.server.network.EventLoopGroupHolder;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -41,10 +41,8 @@ public class ConnectScreen extends Screen {
     private static final long NARRATION_DELAY_MS = 2000L;
     public static final Component ABORT_CONNECTION = Component.translatable("connect.aborted");
     public static final Component UNKNOWN_HOST_MESSAGE = Component.translatable("disconnect.genericReason", Component.translatable("disconnect.unknownHost"));
-    @Nullable
-    volatile Connection connection;
-    @Nullable
-    ChannelFuture channelFuture;
+    volatile @Nullable Connection connection;
+    @Nullable ChannelFuture channelFuture;
     volatile boolean aborted;
     final Screen parent;
     private Component status = Component.translatable("connect.connecting");
@@ -86,7 +84,7 @@ public class ConnectScreen extends Screen {
         }
     }
 
-    private void connect(final Minecraft minecraft, final ServerAddress serverAddress, final ServerData serverData, @Nullable final TransferState transferState) {
+    private void connect(final Minecraft minecraft, final ServerAddress serverAddress, final ServerData serverData, final @Nullable TransferState transferState) {
         LOGGER.info("Connecting to {}, {}", serverAddress.getHost(), serverAddress.getPort());
         Thread thread = new Thread("Server Connector #" + UNIQUE_THREAD_ID.incrementAndGet()) {
             @Override

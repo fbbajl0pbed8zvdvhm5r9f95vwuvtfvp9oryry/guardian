@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.render.state.pip;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.state.ScreenArea;
 import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface PictureInPictureRenderState extends ScreenArea {
@@ -25,11 +25,9 @@ public interface PictureInPictureRenderState extends ScreenArea {
         return IDENTITY_POSE;
     }
 
-    @Nullable
-    ScreenRectangle scissorArea();
+    @Nullable ScreenRectangle scissorArea();
 
-    @Nullable
-    static ScreenRectangle getBounds(int i, int j, int k, int l, @Nullable ScreenRectangle screenRectangle) {
+    static @Nullable ScreenRectangle getBounds(int i, int j, int k, int l, @Nullable ScreenRectangle screenRectangle) {
         ScreenRectangle screenRectangle2 = new ScreenRectangle(i, j, k - i, l - j);
         return screenRectangle != null ? screenRectangle.intersection(screenRectangle2) : screenRectangle2;
     }

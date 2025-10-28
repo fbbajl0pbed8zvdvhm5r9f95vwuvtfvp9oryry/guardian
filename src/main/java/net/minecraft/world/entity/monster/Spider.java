@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -41,6 +40,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Spider extends Monster {
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Spider.class, EntityDataSerializers.BYTE);
@@ -139,9 +139,8 @@ public class Spider extends Monster {
         this.entityData.set(DATA_FLAGS_ID, b);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -203,8 +202,7 @@ public class Spider extends Monster {
     }
 
     public static class SpiderEffectsGroupData implements SpawnGroupData {
-        @Nullable
-        public Holder<MobEffect> effect;
+        public @Nullable Holder<MobEffect> effect;
 
         public void setRandomEffect(RandomSource randomSource) {
             int i = randomSource.nextInt(5);

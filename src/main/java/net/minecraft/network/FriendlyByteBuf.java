@@ -40,7 +40,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -67,6 +66,7 @@ import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 public class FriendlyByteBuf extends ByteBuf {
     public static final int DEFAULT_NBT_QUOTA = 2097152;
@@ -251,13 +251,11 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.readBoolean() ? Either.left(streamDecoder.decode(this)) : Either.right(streamDecoder2.decode(this));
     }
 
-    @Nullable
-    public <T> T readNullable(StreamDecoder<? super FriendlyByteBuf, T> streamDecoder) {
+    public <T> @Nullable T readNullable(StreamDecoder<? super FriendlyByteBuf, T> streamDecoder) {
         return readNullable(this, streamDecoder);
     }
 
-    @Nullable
-    public static <T, B extends ByteBuf> T readNullable(B byteBuf, StreamDecoder<? super B, T> streamDecoder) {
+    public static <T, B extends ByteBuf> @Nullable T readNullable(B byteBuf, StreamDecoder<? super B, T> streamDecoder) {
         return byteBuf.readBoolean() ? streamDecoder.decode(byteBuf) : null;
     }
 
@@ -562,13 +560,11 @@ public class FriendlyByteBuf extends ByteBuf {
         }
     }
 
-    @Nullable
-    public CompoundTag readNbt() {
+    public @Nullable CompoundTag readNbt() {
         return readNbt(this);
     }
 
-    @Nullable
-    public static CompoundTag readNbt(ByteBuf byteBuf) {
+    public static @Nullable CompoundTag readNbt(ByteBuf byteBuf) {
         Tag tag = readNbt(byteBuf, NbtAccounter.create(2097152L));
         if (tag != null && !(tag instanceof CompoundTag)) {
             throw new DecoderException("Not a compound tag: " + tag);
@@ -577,8 +573,7 @@ public class FriendlyByteBuf extends ByteBuf {
         }
     }
 
-    @Nullable
-    public static Tag readNbt(ByteBuf byteBuf, NbtAccounter nbtAccounter) {
+    public static @Nullable Tag readNbt(ByteBuf byteBuf, NbtAccounter nbtAccounter) {
         try {
             Tag tag = NbtIo.readAnyTag(new ByteBufInputStream(byteBuf), nbtAccounter);
             return tag.getId() == 0 ? null : tag;
@@ -587,8 +582,7 @@ public class FriendlyByteBuf extends ByteBuf {
         }
     }
 
-    @Nullable
-    public Tag readNbt(NbtAccounter nbtAccounter) {
+    public @Nullable Tag readNbt(NbtAccounter nbtAccounter) {
         return readNbt(this, nbtAccounter);
     }
 

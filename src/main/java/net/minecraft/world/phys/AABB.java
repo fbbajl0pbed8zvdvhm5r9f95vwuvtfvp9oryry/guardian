@@ -2,13 +2,13 @@ package net.minecraft.world.phys;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 public class AABB {
     private static final double EPSILON = 1.0E-7;
@@ -315,8 +315,7 @@ public class AABB {
         return Optional.of(vec3.add(m * j, m * k, m * l));
     }
 
-    @Nullable
-    public static BlockHitResult clip(Iterable<AABB> iterable, Vec3 vec3, Vec3 vec32, BlockPos blockPos) {
+    public static @Nullable BlockHitResult clip(Iterable<AABB> iterable, Vec3 vec3, Vec3 vec32, BlockPos blockPos) {
         double[] ds = new double[]{1.0};
         Direction direction = null;
         double d = vec32.x - vec3.x;
@@ -335,13 +334,11 @@ public class AABB {
         return new BlockHitResult(vec3.add(g * d, g * e, g * f), direction, blockPos, false);
     }
 
-    @Nullable
-    private static Direction getDirection(AABB aABB, Vec3 vec3, double[] ds, @Nullable Direction direction, double d, double e, double f) {
+    private static @Nullable Direction getDirection(AABB aABB, Vec3 vec3, double[] ds, @Nullable Direction direction, double d, double e, double f) {
         return getDirection(aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, vec3, ds, direction, d, e, f);
     }
 
-    @Nullable
-    private static Direction getDirection(
+    private static @Nullable Direction getDirection(
         double d, double e, double f, double g, double h, double i, Vec3 vec3, double[] ds, @Nullable Direction direction, double j, double k, double l
     ) {
         if (j > 1.0E-7) {
@@ -365,8 +362,7 @@ public class AABB {
         return direction;
     }
 
-    @Nullable
-    private static Direction clipPoint(
+    private static @Nullable Direction clipPoint(
         double[] ds,
         @Nullable Direction direction,
         double d,

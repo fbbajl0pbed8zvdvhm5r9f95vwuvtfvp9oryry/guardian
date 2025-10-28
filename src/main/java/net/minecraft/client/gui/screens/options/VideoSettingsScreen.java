@@ -31,9 +31,10 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     private static final Component BUTTON_CANCEL = Component.translatable("options.graphics.warning.cancel");
     private static final Component DISPLAY_HEADER = Component.translatable("options.video.display.header");
     private static final Component QUALITY_HEADER = Component.translatable("options.video.quality.header");
-    private static final Component INTERFACE_HEADER = Component.translatable("options.video.interface.header");
+    private static final Component PREFERENCES_HEADER = Component.translatable("options.video.preferences.header");
     private final GpuWarnlistManager gpuWarnlistManager;
     private final int oldMipmaps;
+    private final int oldAnisotropyBit;
 
     private static OptionInstance<?>[] qualityOptions(Options options) {
         return new OptionInstance[]{
@@ -51,7 +52,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             options.cloudRange(),
             options.cutoutLeaves(),
             options.improvedTransparency(),
-            options.weatherRadius()
+            options.weatherRadius(),
+            options.maxAnisotropyBit()
         };
     }
 
@@ -61,8 +63,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         };
     }
 
-    private static OptionInstance<?>[] interfaceOptions(Options options) {
-        return new OptionInstance[]{options.showAutosaveIndicator(), options.vignette(), options.attackIndicator()};
+    private static OptionInstance<?>[] preferenceOptions(Options options) {
+        return new OptionInstance[]{options.showAutosaveIndicator(), options.vignette(), options.attackIndicator(), options.chunkSectionFadeInTime()};
     }
 
     public VideoSettingsScreen(Screen screen, Minecraft minecraft, Options options) {
@@ -74,6 +76,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         }
 
         this.oldMipmaps = options.mipmapLevels().get();
+        this.oldAnisotropyBit = options.maxAnisotropyBit().get();
     }
 
     @Override
@@ -127,8 +130,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         this.list.addHeader(QUALITY_HEADER);
         this.list.addBig(this.options.graphicsPreset());
         this.list.addSmall(qualityOptions(this.options));
-        this.list.addHeader(INTERFACE_HEADER);
-        this.list.addSmall(interfaceOptions(this.options));
+        this.list.addHeader(PREFERENCES_HEADER);
+        this.list.addSmall(preferenceOptions(this.options));
     }
 
     @Override
@@ -139,7 +142,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
     @Override
     public void removed() {
-        if (this.options.mipmapLevels().get() != this.oldMipmaps) {
+        if (this.options.mipmapLevels().get() != this.oldMipmaps || this.options.maxAnisotropyBit().get() != this.oldAnisotropyBit) {
             this.minecraft.updateMaxMipLevel(this.options.mipmapLevels().get());
             this.minecraft.delayTextureReload();
         }

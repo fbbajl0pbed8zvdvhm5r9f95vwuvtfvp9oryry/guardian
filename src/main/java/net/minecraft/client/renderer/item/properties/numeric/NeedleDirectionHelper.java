@@ -1,12 +1,12 @@
 package net.minecraft.client.renderer.item.properties.numeric;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class NeedleDirectionHelper {

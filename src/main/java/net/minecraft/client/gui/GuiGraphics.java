@@ -13,7 +13,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -84,6 +83,7 @@ import org.joml.Matrix3x2fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector2ic;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GuiGraphics {
@@ -97,12 +97,9 @@ public class GuiGraphics {
     private CursorType pendingCursor = CursorType.DEFAULT;
     final int mouseX;
     final int mouseY;
-    @Nullable
-    private Runnable deferredTooltip;
-    @Nullable
-    Style hoveredTextStyle;
-    @Nullable
-    Style clickableTextStyle;
+    private @Nullable Runnable deferredTooltip;
+    @Nullable Style hoveredTextStyle;
+    @Nullable Style clickableTextStyle;
 
     private GuiGraphics(Minecraft minecraft, Matrix3x2fStack matrix3x2fStack, GuiRenderState guiRenderState, int i, int j) {
         this.minecraft = minecraft;
@@ -1105,11 +1102,10 @@ public class GuiGraphics {
     class RenderingTextCollector implements ActiveTextCollector, Consumer<Style> {
         private ActiveTextCollector.Parameters defaultParameters;
         private final GuiGraphics.HoveredTextEffects hoveredTextEffects;
-        @Nullable
-        private final Consumer<Style> additionalConsumer;
+        private final @Nullable Consumer<Style> additionalConsumer;
 
         RenderingTextCollector(
-            final ActiveTextCollector.Parameters parameters, final GuiGraphics.HoveredTextEffects hoveredTextEffects, @Nullable final Consumer<Style> consumer
+            final ActiveTextCollector.Parameters parameters, final GuiGraphics.HoveredTextEffects hoveredTextEffects, final @Nullable Consumer<Style> consumer
         ) {
             this.defaultParameters = parameters;
             this.hoveredTextEffects = hoveredTextEffects;
@@ -1189,8 +1185,7 @@ public class GuiGraphics {
             }
         }
 
-        @Nullable
-        public ScreenRectangle pop() {
+        public @Nullable ScreenRectangle pop() {
             if (this.stack.isEmpty()) {
                 throw new IllegalStateException("Scissor stack underflow");
             }
@@ -1199,8 +1194,7 @@ public class GuiGraphics {
             return this.stack.peekLast();
         }
 
-        @Nullable
-        public ScreenRectangle peek() {
+        public @Nullable ScreenRectangle peek() {
             return this.stack.peekLast();
         }
 

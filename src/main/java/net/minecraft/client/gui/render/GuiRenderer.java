@@ -37,7 +37,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -68,6 +67,7 @@ import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -109,26 +109,18 @@ public class GuiRenderer implements AutoCloseable {
     private final SubmitNodeCollector submitNodeCollector;
     private final FeatureRenderDispatcher featureRenderDispatcher;
     private final Map<Class<? extends PictureInPictureRenderState>, PictureInPictureRenderer<?>> pictureInPictureRenderers;
-    @Nullable
-    private GpuTexture itemsAtlas;
-    @Nullable
-    private GpuTextureView itemsAtlasView;
-    @Nullable
-    private GpuTexture itemsAtlasDepth;
-    @Nullable
-    private GpuTextureView itemsAtlasDepthView;
+    private @Nullable GpuTexture itemsAtlas;
+    private @Nullable GpuTextureView itemsAtlasView;
+    private @Nullable GpuTexture itemsAtlasDepth;
+    private @Nullable GpuTextureView itemsAtlasDepthView;
     private int itemAtlasX;
     private int itemAtlasY;
     private int cachedGuiScale;
     private int frameNumber;
-    @Nullable
-    private ScreenRectangle previousScissorArea = null;
-    @Nullable
-    private RenderPipeline previousPipeline = null;
-    @Nullable
-    private TextureSetup previousTextureSetup = null;
-    @Nullable
-    private BufferBuilder bufferBuilder = null;
+    private @Nullable ScreenRectangle previousScissorArea = null;
+    private @Nullable RenderPipeline previousPipeline = null;
+    private @Nullable TextureSetup previousTextureSetup = null;
+    private @Nullable BufferBuilder bufferBuilder = null;
 
     public GuiRenderer(
         GuiRenderState guiRenderState,
@@ -403,7 +395,7 @@ public class GuiRenderer implements AutoCloseable {
                 );
             RenderSystem.outputColorTextureOverride = null;
             RenderSystem.outputDepthTextureOverride = null;
-            if (mutableBoolean2.getValue()) {
+            if (mutableBoolean2.booleanValue()) {
                 this.renderState
                     .forEachItem(
                         guiItemRenderState -> {
@@ -668,7 +660,7 @@ public class GuiRenderer implements AutoCloseable {
         return new BufferBuilder(this.byteBufferBuilder, renderPipeline.getVertexFormatMode(), renderPipeline.getVertexFormat());
     }
 
-    private boolean scissorChanged(ScreenRectangle screenRectangle, @Nullable ScreenRectangle screenRectangle2) {
+    private boolean scissorChanged(@Nullable ScreenRectangle screenRectangle, @Nullable ScreenRectangle screenRectangle2) {
         if (screenRectangle == screenRectangle2) {
             return false;
         } else {

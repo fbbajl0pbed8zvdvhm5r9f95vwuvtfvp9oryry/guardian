@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
@@ -11,6 +10,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class ImageWidget extends AbstractWidget {
@@ -41,9 +41,8 @@ public abstract class ImageWidget extends AbstractWidget {
 
     public abstract void updateResource(ResourceLocation resourceLocation);
 
-    @Nullable
     @Override
-    public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
         return null;
     }
 

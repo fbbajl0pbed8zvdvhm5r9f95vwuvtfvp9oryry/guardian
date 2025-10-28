@@ -1,8 +1,8 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.time.Duration;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -25,6 +25,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvents;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractWidget implements Renderable, GuiEventListener, LayoutElement, NarratableEntry {
@@ -60,6 +61,12 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
             this.isHovered = guiGraphics.containsPointInScissor(i, j) && this.areCoordinatesInRectangle(i, j);
             this.renderWidget(guiGraphics, i, j, f);
             this.tooltip.refreshTooltipForNextRenderPass(guiGraphics, i, j, this.isHovered(), this.isFocused(), this.getRectangle());
+        }
+    }
+
+    protected void handleCursor(GuiGraphics guiGraphics) {
+        if (this.isHovered()) {
+            guiGraphics.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
         }
     }
 
@@ -140,9 +147,8 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    @Nullable
     @Override
-    public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
         if (!this.isActive()) {
             return null;
         } else {

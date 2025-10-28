@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -78,7 +77,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -90,10 +88,12 @@ import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Fox extends Animal {
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.INT);
@@ -302,8 +302,7 @@ public class Fox extends Animal {
             .add(Attributes.FOLLOW_RANGE, 32.0);
     }
 
-    @Nullable
-    public Fox getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Fox getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Fox fox = EntityType.FOX.create(serverLevel, EntitySpawnReason.BREEDING);
         if (fox != null) {
             fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)ageableMob).getVariant());
@@ -318,9 +317,8 @@ public class Fox extends Animal {
         return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.FOXES_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -381,9 +379,8 @@ public class Fox extends Animal {
         this.entityData.set(DATA_TYPE_ID, variant.getId());
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.FOX_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
             : super.get(dataComponentType);
@@ -663,9 +660,8 @@ public class Fox extends Animal {
         }
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         if (this.isSleeping()) {
             return SoundEvents.FOX_SLEEP;
         }
@@ -680,15 +676,13 @@ public class Fox extends Animal {
         return SoundEvents.FOX_AMBIENT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected @Nullable SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.FOX_HURT;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.FOX_DEATH;
     }
 
@@ -733,14 +727,12 @@ public class Fox extends Animal {
     }
 
     class DefendTrustedTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
-        @Nullable
-        private LivingEntity trustedLastHurtBy;
-        @Nullable
-        private LivingEntity trustedLastHurt;
+        private @Nullable LivingEntity trustedLastHurtBy;
+        private @Nullable LivingEntity trustedLastHurt;
         private int timestamp;
 
         public DefendTrustedTargetGoal(
-            final Class<LivingEntity> class_, final boolean bl, final boolean bl2, @Nullable final TargetingConditions.Selector selector
+            final Class<LivingEntity> class_, final boolean bl, final boolean bl2, final TargetingConditions.@Nullable Selector selector
         ) {
             super(Fox.this, class_, 10, bl, bl2, selector);
         }
@@ -891,7 +883,7 @@ public class Fox extends Animal {
                 fox.snapTo(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
                 this.level.addFreshEntityWithPassengers(fox);
                 this.level.broadcastEntityEvent(this.animal, (byte)18);
-                if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+                if (this.level.getGameRules().get(GameRules.MOB_DROPS)) {
                     this.level
                         .addFreshEntity(
                             new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), this.animal.getRandom().nextInt(7) + 1)
@@ -941,7 +933,7 @@ public class Fox extends Animal {
         }
 
         protected void onReachedTarget() {
-            if (getServerLevel(Fox.this.level()).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            if (getServerLevel(Fox.this.level()).getGameRules().get(GameRules.MOB_GRIEFING)) {
                 BlockState blockState = Fox.this.level().getBlockState(this.blockPos);
                 if (blockState.is(Blocks.SWEET_BERRY_BUSH)) {
                     this.pickSweetBerries(blockState);

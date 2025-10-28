@@ -2,11 +2,10 @@ package net.minecraft.core;
 
 import com.mojang.serialization.Lifecycle;
 import java.util.Optional;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements DefaultedRegistry<T> {
     private final ResourceLocation defaultKey;
@@ -33,14 +32,12 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
         return i == -1 ? super.getId(this.defaultValue.value()) : i;
     }
 
-    @Nonnull
     @Override
     public ResourceLocation getKey(T object) {
         ResourceLocation resourceLocation = super.getKey(object);
         return resourceLocation == null ? this.defaultKey : resourceLocation;
     }
 
-    @Nonnull
     @Override
     public T getValue(@Nullable ResourceLocation resourceLocation) {
         T object = super.getValue(resourceLocation);
@@ -57,7 +54,6 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
         return Optional.ofNullable(this.defaultValue);
     }
 
-    @Nonnull
     @Override
     public T byId(int i) {
         T object = super.byId(i);

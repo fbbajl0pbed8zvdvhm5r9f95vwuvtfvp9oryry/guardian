@@ -12,7 +12,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.FormatStyle;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -30,6 +29,7 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -58,8 +58,7 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
     private RealmsServer serverData;
     private Component daysLeft = UNKNOWN;
     private Component startDate = UNKNOWN;
-    @Nullable
-    private Subscription.SubscriptionType type;
+    private Subscription.@Nullable SubscriptionType type;
 
     RealmsSubscriptionTab(RealmsConfigureWorldScreen realmsConfigureWorldScreen, Minecraft minecraft, RealmsServer realmsServer) {
         super(TITLE);

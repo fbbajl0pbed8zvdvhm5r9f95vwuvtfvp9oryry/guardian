@@ -9,7 +9,6 @@ import com.mojang.realmsclient.gui.screens.RealmsPopups;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -26,6 +25,7 @@ import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurationTab {

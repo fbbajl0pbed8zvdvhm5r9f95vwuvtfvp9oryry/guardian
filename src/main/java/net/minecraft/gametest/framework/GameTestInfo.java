@@ -12,7 +12,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
@@ -27,11 +26,11 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public class GameTestInfo {
     private final Holder.Reference<GameTestInstance> test;
-    @Nullable
-    private BlockPos testBlockPos;
+    private @Nullable BlockPos testBlockPos;
     private final ServerLevel level;
     private final Collection<GameTestListener> listeners = Lists.newArrayList();
     private final int timeoutTicks;
@@ -45,10 +44,8 @@ public class GameTestInfo {
     private final Stopwatch timer = Stopwatch.createUnstarted();
     private boolean done;
     private final Rotation extraRotation;
-    @Nullable
-    private GameTestException error;
-    @Nullable
-    private TestInstanceBlockEntity testInstanceBlockEntity;
+    private @Nullable GameTestException error;
+    private @Nullable TestInstanceBlockEntity testInstanceBlockEntity;
 
     public GameTestInfo(Holder.Reference<GameTestInstance> reference, Rotation rotation, ServerLevel serverLevel, RetryOptions retryOptions) {
         this.test = reference;
@@ -176,8 +173,7 @@ public class GameTestInfo {
         return this.test.key().location();
     }
 
-    @Nullable
-    public BlockPos getTestBlockPos() {
+    public @Nullable BlockPos getTestBlockPos() {
         return this.testBlockPos;
     }
 
@@ -258,8 +254,7 @@ public class GameTestInfo {
         this.error = gameTestException;
     }
 
-    @Nullable
-    public GameTestException getError() {
+    public @Nullable GameTestException getError() {
         return this.error;
     }
 
@@ -272,8 +267,7 @@ public class GameTestInfo {
         this.listeners.add(gameTestListener);
     }
 
-    @Nullable
-    public GameTestInfo prepareTestStructure() {
+    public @Nullable GameTestInfo prepareTestStructure() {
         TestInstanceBlockEntity testInstanceBlockEntity = this.createTestInstanceBlock(
             Objects.requireNonNull(this.testBlockPos), this.extraRotation, this.level
         );
@@ -286,8 +280,7 @@ public class GameTestInfo {
         }
     }
 
-    @Nullable
-    private TestInstanceBlockEntity createTestInstanceBlock(BlockPos blockPos, Rotation rotation, ServerLevel serverLevel) {
+    private @Nullable TestInstanceBlockEntity createTestInstanceBlock(BlockPos blockPos, Rotation rotation, ServerLevel serverLevel) {
         serverLevel.setBlockAndUpdate(blockPos, Blocks.TEST_INSTANCE_BLOCK.defaultBlockState());
         if (serverLevel.getBlockEntity(blockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
             ResourceKey<GameTestInstance> resourceKey = this.getTestHolder().key();

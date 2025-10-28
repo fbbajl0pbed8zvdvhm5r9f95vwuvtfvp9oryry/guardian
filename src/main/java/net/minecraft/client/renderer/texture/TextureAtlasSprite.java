@@ -1,33 +1,40 @@
 package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import javax.annotation.Nullable;
+import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SpriteCoordinateExpander;
 import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
-public class TextureAtlasSprite {
+public class TextureAtlasSprite implements AutoCloseable {
     private final ResourceLocation atlasLocation;
     private final SpriteContents contents;
-    final int x;
-    final int y;
+    private final int x;
+    private final int y;
     private final float u0;
     private final float u1;
     private final float v0;
     private final float v1;
+    private final int padding;
 
-    protected TextureAtlasSprite(ResourceLocation resourceLocation, SpriteContents spriteContents, int i, int j, int k, int l) {
+    protected TextureAtlasSprite(ResourceLocation resourceLocation, SpriteContents spriteContents, int i, int j, int k, int l, int m) {
         this.atlasLocation = resourceLocation;
         this.contents = spriteContents;
+        this.padding = m;
         this.x = k;
         this.y = l;
-        this.u0 = (float)k / i;
-        this.u1 = (float)(k + spriteContents.width()) / i;
-        this.v0 = (float)l / j;
-        this.v1 = (float)(l + spriteContents.height()) / j;
+        this.u0 = (float)(k + m) / i;
+        this.u1 = (float)(k + m + spriteContents.width()) / i;
+        this.v0 = (float)(l + m) / j;
+        this.v1 = (float)(l + m + spriteContents.height()) / j;
     }
 
     public int getX() {
@@ -50,30 +57,13 @@ public class TextureAtlasSprite {
         return this.contents;
     }
 
-    @Nullable
-    public TextureAtlasSprite.Ticker createTicker() {
-        final SpriteTicker spriteTicker = this.contents.createTicker();
-        return spriteTicker != null ? new TextureAtlasSprite.Ticker() {
-            @Override
-            public void tickAndUpload(GpuTexture gpuTexture) {
-                spriteTicker.tickAndUpload(TextureAtlasSprite.this.x, TextureAtlasSprite.this.y, gpuTexture);
-            }
-
-            @Override
-            public void close() {
-                spriteTicker.close();
-            }
-        } : null;
+    public SpriteContents.@Nullable AnimationState createAnimationState(GpuBufferSlice gpuBufferSlice, int i) {
+        return this.contents.createAnimationState(gpuBufferSlice, i);
     }
 
     public float getU(float f) {
         float g = this.u1 - this.u0;
         return this.u0 + g * f;
-    }
-
-    public float getUOffset(float f) {
-        float g = this.u1 - this.u0;
-        return (f - this.u0) / g;
     }
 
     public float getV0() {
@@ -89,11 +79,6 @@ public class TextureAtlasSprite {
         return this.v0 + g * f;
     }
 
-    public float getVOffset(float f) {
-        float g = this.v1 - this.v0;
-        return (f - this.v0) / g;
-    }
-
     public ResourceLocation atlasLocation() {
         return this.atlasLocation;
     }
@@ -103,30 +88,36 @@ public class TextureAtlasSprite {
         return "TextureAtlasSprite{contents='" + this.contents + "', u0=" + this.u0 + ", u1=" + this.u1 + ", v0=" + this.v0 + ", v1=" + this.v1 + "}";
     }
 
-    public void uploadFirstFrame(GpuTexture gpuTexture) {
-        this.contents.uploadFirstFrame(this.x, this.y, gpuTexture);
-    }
-
-    private float atlasSize() {
-        float f = this.contents.width() / (this.u1 - this.u0);
-        float g = this.contents.height() / (this.v1 - this.v0);
-        return Math.max(g, f);
-    }
-
-    public float uvShrinkRatio() {
-        return 4.0F / this.atlasSize();
+    public void uploadFirstFrame(GpuTexture gpuTexture, int i) {
+        this.contents.uploadFirstFrame(gpuTexture, i);
     }
 
     public VertexConsumer wrap(VertexConsumer vertexConsumer) {
         return new SpriteCoordinateExpander(vertexConsumer, this);
     }
 
-    @Environment(EnvType.CLIENT)
-    public interface Ticker extends AutoCloseable {
-        void tickAndUpload(GpuTexture gpuTexture);
+    boolean isAnimated() {
+        return this.contents.isAnimated();
+    }
 
-        @Override
-        void close();
+    public void uploadSpriteUbo(ByteBuffer byteBuffer, int i, int j, int k, int l, int m) {
+        for (int n = 0; n <= j; n++) {
+            Std140Builder.intoBuffer(MemoryUtil.memSlice(byteBuffer, i + n * m, m))
+                .putMat4f(new Matrix4f().ortho2D(0.0F, k >> n, 0.0F, l >> n))
+                .putMat4f(
+                    new Matrix4f()
+                        .translate(this.x >> n, this.y >> n, 0.0F)
+                        .scale(this.contents.width() + this.padding * 2 >> n, this.contents.height() + this.padding * 2 >> n, 1.0F)
+                )
+                .putFloat((float)this.padding / this.contents.width())
+                .putFloat((float)this.padding / this.contents.height())
+                .putInt(n);
+        }
+    }
+
+    @Override
+    public void close() {
+        this.contents.close();
     }
 }
 

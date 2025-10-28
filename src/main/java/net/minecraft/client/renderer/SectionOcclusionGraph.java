@@ -19,7 +19,6 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -38,6 +37,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,12 +48,10 @@ public class SectionOcclusionGraph {
     private static final int MINIMUM_ADVANCED_CULLING_SECTION_DISTANCE = SectionPos.blockToSectionCoord(60);
     private static final double CEILED_SECTION_DIAGONAL = Math.ceil(Math.sqrt(3.0) * 16.0);
     private boolean needsFullUpdate = true;
-    @Nullable
-    private Future<?> fullUpdateTask;
-    @Nullable
-    private ViewArea viewArea;
-    private final AtomicReference<SectionOcclusionGraph.GraphState> currentGraph = new AtomicReference<>();
-    private final AtomicReference<SectionOcclusionGraph.GraphEvents> nextGraphEvents = new AtomicReference<>();
+    private @Nullable Future<?> fullUpdateTask;
+    private @Nullable ViewArea viewArea;
+    private final AtomicReference<SectionOcclusionGraph.@Nullable GraphState> currentGraph = new AtomicReference<>();
+    private final AtomicReference<SectionOcclusionGraph.@Nullable GraphEvents> nextGraphEvents = new AtomicReference<>();
     private final AtomicBoolean needsFrustumUpdate = new AtomicBoolean(false);
 
     public void waitAndReset(@Nullable ViewArea viewArea) {
@@ -341,8 +339,7 @@ public class SectionOcclusionGraph {
         return ChunkTrackingView.isInViewDistance(SectionPos.x(l), SectionPos.z(l), this.viewArea.getViewDistance(), SectionPos.x(m), SectionPos.z(m));
     }
 
-    @Nullable
-    private SectionRenderDispatcher.RenderSection getRelativeFrom(long l, SectionRenderDispatcher.RenderSection renderSection, Direction direction) {
+    private SectionRenderDispatcher.@Nullable RenderSection getRelativeFrom(long l, SectionRenderDispatcher.RenderSection renderSection, Direction direction) {
         long m = renderSection.getNeighborSectionNode(direction);
         if (!this.isInViewDistance(l, m)) {
             return null;
@@ -351,9 +348,8 @@ public class SectionOcclusionGraph {
         }
     }
 
-    @Nullable
     @VisibleForDebug
-    public SectionOcclusionGraph.Node getNode(SectionRenderDispatcher.RenderSection renderSection) {
+    public SectionOcclusionGraph.@Nullable Node getNode(SectionRenderDispatcher.RenderSection renderSection) {
         return this.currentGraph.get().storage.sectionToNodeMap.get(renderSection);
     }
 
@@ -451,8 +447,7 @@ public class SectionOcclusionGraph {
             this.nodes[renderSection.index] = node;
         }
 
-        @Nullable
-        public SectionOcclusionGraph.Node get(SectionRenderDispatcher.RenderSection renderSection) {
+        public SectionOcclusionGraph.@Nullable Node get(SectionRenderDispatcher.RenderSection renderSection) {
             int i = renderSection.index;
             return i >= 0 && i < this.nodes.length ? this.nodes[i] : null;
         }

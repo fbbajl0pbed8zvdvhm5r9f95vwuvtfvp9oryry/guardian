@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.texture.atlas;
 
 import com.mojang.serialization.MapCodec;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,6 +9,7 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SpriteSource {
@@ -20,20 +20,26 @@ public interface SpriteSource {
     MapCodec<? extends SpriteSource> codec();
 
     @Environment(EnvType.CLIENT)
+    interface DiscardableLoader extends SpriteSource.Loader {
+        default void discard() {
+        }
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    interface Loader {
+        @Nullable SpriteContents get(SpriteResourceLoader spriteResourceLoader);
+    }
+
+    @Environment(EnvType.CLIENT)
     interface Output {
         default void add(ResourceLocation resourceLocation, Resource resource) {
             this.add(resourceLocation, spriteResourceLoader -> spriteResourceLoader.loadSprite(resourceLocation, resource));
         }
 
-        void add(ResourceLocation resourceLocation, SpriteSource.SpriteSupplier spriteSupplier);
+        void add(ResourceLocation resourceLocation, SpriteSource.DiscardableLoader discardableLoader);
 
         void removeAll(Predicate<ResourceLocation> predicate);
-    }
-
-    @Environment(EnvType.CLIENT)
-    interface SpriteSupplier extends Function<SpriteResourceLoader, SpriteContents> {
-        default void discard() {
-        }
     }
 }
 

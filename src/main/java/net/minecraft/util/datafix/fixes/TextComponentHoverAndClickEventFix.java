@@ -14,9 +14,9 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
+import org.jspecify.annotations.Nullable;
 
 public class TextComponentHoverAndClickEventFix extends DataFix {
     public TextComponentHoverAndClickEventFix(Schema schema) {
@@ -105,8 +105,7 @@ public class TextComponentHoverAndClickEventFix extends DataFix {
         };
     }
 
-    @Nullable
-    private static <T> Dynamic<T> fixClickEvent(Dynamic<T> dynamic) {
+    private static <T> @Nullable Dynamic<T> fixClickEvent(Dynamic<T> dynamic) {
         String string = dynamic.get("action").asString("");
         String string2 = dynamic.get("value").asString("");
 
@@ -127,8 +126,7 @@ public class TextComponentHoverAndClickEventFix extends DataFix {
         };
     }
 
-    @Nullable
-    private static Integer parseOldPage(Dynamic<?> dynamic) {
+    private static @Nullable Integer parseOldPage(Dynamic<?> dynamic) {
         Optional<Number> optional = dynamic.asNumber().result();
         if (optional.isPresent()) {
             return optional.get().intValue();

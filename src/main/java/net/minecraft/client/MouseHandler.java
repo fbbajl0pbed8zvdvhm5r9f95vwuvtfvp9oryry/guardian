@@ -10,7 +10,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -28,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.SmoothDouble;
 import net.minecraft.world.entity.player.Inventory;
 import org.joml.Vector2i;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFWDropCallback;
 import org.slf4j.Logger;
 
@@ -41,11 +41,10 @@ public class MouseHandler {
     private boolean isRightPressed;
     private double xpos;
     private double ypos;
-    protected long lastClickTime;
+    private MouseHandler.@Nullable LastClick lastClick;
     protected int lastClickButton;
     private int fakeRightMouse;
-    @Nullable
-    private MouseButtonInfo activeButton = null;
+    private @Nullable MouseButtonInfo activeButton = null;
     private boolean ignoreFirstMove = true;
     private int clickDepth;
     private double mousePressedTime;
@@ -102,9 +101,12 @@ public class MouseHandler {
 
                         try {
                             long m = Util.getMillis();
-                            boolean bl2 = m - this.lastClickTime < 250L && this.lastClickButton == mouseButtonEvent.button();
+                            boolean bl2 = this.lastClick != null
+                                && m - this.lastClick.time() < 250L
+                                && this.lastClick.screen() == screen
+                                && this.lastClickButton == mouseButtonEvent.button();
                             if (screen.mouseClicked(mouseButtonEvent, bl2)) {
-                                this.lastClickTime = m;
+                                this.lastClick = new MouseHandler.LastClick(m, screen);
                                 this.lastClickButton = mouseButtonInfo2.button();
                                 return;
                             }
@@ -442,6 +444,10 @@ public class MouseHandler {
         double e = this.getScaledYPos(window) - 8.0;
         String string = String.format(Locale.ROOT, "%.0f,%.0f", d, e);
         guiGraphics.drawString(font, string, (int)d, (int)e, -1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    record LastClick(long time, Screen screen) {
     }
 }
 

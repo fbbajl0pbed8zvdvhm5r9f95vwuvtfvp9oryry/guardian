@@ -4,14 +4,13 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import java.util.BitSet;
 import java.util.Objects;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class LastSeenMessagesTracker {
-    private final LastSeenTrackedEntry[] trackedMessages;
+    private final @Nullable LastSeenTrackedEntry[] trackedMessages;
     private int tail;
     private int offset;
-    @Nullable
-    private MessageSignature lastTrackedMessage;
+    private @Nullable MessageSignature lastTrackedMessage;
 
     public LastSeenMessagesTracker(int i) {
         this.trackedMessages = new LastSeenTrackedEntry[i];

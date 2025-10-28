@@ -21,7 +21,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleMap;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 
 public interface TestEnvironmentDefinition {
@@ -112,21 +114,9 @@ public interface TestEnvironmentDefinition {
         }
     }
 
-    record SetGameRules(
-        List<TestEnvironmentDefinition.SetGameRules.Entry<Boolean, GameRules.BooleanValue>> boolRules,
-        List<TestEnvironmentDefinition.SetGameRules.Entry<Integer, GameRules.IntegerValue>> intRules
-    ) implements TestEnvironmentDefinition {
+    record SetGameRules(GameRuleMap gameRulesMap) implements TestEnvironmentDefinition {
         public static final MapCodec<TestEnvironmentDefinition.SetGameRules> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    TestEnvironmentDefinition.SetGameRules.Entry.codec(GameRules.BooleanValue.class, Codec.BOOL)
-                        .listOf()
-                        .fieldOf("bool_rules")
-                        .forGetter(TestEnvironmentDefinition.SetGameRules::boolRules),
-                    TestEnvironmentDefinition.SetGameRules.Entry.codec(GameRules.IntegerValue.class, Codec.INT)
-                        .listOf()
-                        .fieldOf("int_rules")
-                        .forGetter(TestEnvironmentDefinition.SetGameRules::intRules)
-                )
+            instance -> instance.group(GameRuleMap.CODEC.fieldOf("rules").forGetter(TestEnvironmentDefinition.SetGameRules::gameRulesMap))
                 .apply(instance, TestEnvironmentDefinition.SetGameRules::new)
         );
 
@@ -134,49 +124,21 @@ public interface TestEnvironmentDefinition {
         public void setup(ServerLevel serverLevel) {
             GameRules gameRules = serverLevel.getGameRules();
             MinecraftServer minecraftServer = serverLevel.getServer();
-
-            for (TestEnvironmentDefinition.SetGameRules.Entry<Boolean, GameRules.BooleanValue> entry : this.boolRules) {
-                gameRules.getRule(entry.key()).set(entry.value(), minecraftServer);
-            }
-
-            for (TestEnvironmentDefinition.SetGameRules.Entry<Integer, GameRules.IntegerValue> entry2 : this.intRules) {
-                gameRules.getRule(entry2.key()).set(entry2.value(), minecraftServer);
-            }
+            gameRules.setAll(this.gameRulesMap, minecraftServer);
         }
 
         @Override
         public void teardown(ServerLevel serverLevel) {
-            GameRules gameRules = serverLevel.getGameRules();
-            MinecraftServer minecraftServer = serverLevel.getServer();
+            this.gameRulesMap.keySet().forEach(gameRule -> this.resetRule(serverLevel, (GameRule<?>)gameRule));
+        }
 
-            for (TestEnvironmentDefinition.SetGameRules.Entry<Boolean, GameRules.BooleanValue> entry : this.boolRules) {
-                gameRules.getRule(entry.key()).setFrom(GameRules.getType(entry.key()).createRule(), minecraftServer);
-            }
-
-            for (TestEnvironmentDefinition.SetGameRules.Entry<Integer, GameRules.IntegerValue> entry2 : this.intRules) {
-                gameRules.getRule(entry2.key()).setFrom(GameRules.getType(entry2.key()).createRule(), minecraftServer);
-            }
+        private <T> void resetRule(ServerLevel serverLevel, GameRule<T> gameRule) {
+            serverLevel.getGameRules().set(gameRule, gameRule.defaultValue(), serverLevel.getServer());
         }
 
         @Override
         public MapCodec<TestEnvironmentDefinition.SetGameRules> codec() {
             return CODEC;
-        }
-
-        public static <S, T extends GameRules.Value<T>> TestEnvironmentDefinition.SetGameRules.Entry<S, T> entry(GameRules.Key<T> key, S object) {
-            return new TestEnvironmentDefinition.SetGameRules.Entry<>(key, object);
-        }
-
-        public record Entry<S, T extends GameRules.Value<T>>(GameRules.Key<T> key, S value) {
-            public static <S, T extends GameRules.Value<T>> Codec<TestEnvironmentDefinition.SetGameRules.Entry<S, T>> codec(Class<T> class_, Codec<S> codec) {
-                return RecordCodecBuilder.create(
-                    instance -> instance.group(
-                            GameRules.keyCodec(class_).fieldOf("rule").forGetter(TestEnvironmentDefinition.SetGameRules.Entry::key),
-                            codec.fieldOf("value").forGetter(TestEnvironmentDefinition.SetGameRules.Entry::value)
-                        )
-                        .apply(instance, TestEnvironmentDefinition.SetGameRules.Entry::new)
-                );
-            }
         }
     }
 

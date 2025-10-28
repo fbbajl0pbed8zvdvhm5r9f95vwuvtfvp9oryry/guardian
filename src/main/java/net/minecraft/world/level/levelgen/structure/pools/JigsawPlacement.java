@@ -346,7 +346,7 @@ public class JigsawPlacement {
                             MutableObject<VoxelShape> mutableObject3;
                             if (bl3) {
                                 mutableObject3 = mutableObject2;
-                                if (mutableObject2.getValue() == null) {
+                                if (mutableObject2.get() == null) {
                                     mutableObject2.setValue(Shapes.create(AABB.of(boundingBox)));
                                 }
                             } else {
@@ -442,12 +442,10 @@ public class JigsawPlacement {
                                             }
 
                                             if (!Shapes.joinIsNotEmpty(
-                                                mutableObject3.getValue(), Shapes.create(AABB.of(boundingBox4).deflate(0.25)), BooleanOp.ONLY_SECOND
+                                                mutableObject3.get(), Shapes.create(AABB.of(boundingBox4).deflate(0.25)), BooleanOp.ONLY_SECOND
                                             )) {
                                                 mutableObject3.setValue(
-                                                    Shapes.joinUnoptimized(
-                                                        mutableObject3.getValue(), Shapes.create(AABB.of(boundingBox4)), BooleanOp.ONLY_FIRST
-                                                    )
+                                                    Shapes.joinUnoptimized(mutableObject3.get(), Shapes.create(AABB.of(boundingBox4)), BooleanOp.ONLY_FIRST)
                                                 );
                                                 int w = poolElementStructurePiece.getGroundLevelDelta();
                                                 int x;

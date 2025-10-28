@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,6 +47,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.ArrayUtils;
+import org.jspecify.annotations.Nullable;
 
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<BedBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -73,8 +73,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         this.registerDefaultState(this.stateDefinition.any().setValue(PART, BedPart.FOOT).setValue(OCCUPIED, false));
     }
 
-    @Nullable
-    public static Direction getBedOrientation(BlockGetter blockGetter, BlockPos blockPos) {
+    public static @Nullable Direction getBedOrientation(BlockGetter blockGetter, BlockPos blockPos) {
         BlockState blockState = blockGetter.getBlockState(blockPos);
         return blockState.getBlock() instanceof BedBlock ? blockState.getValue(FACING) : null;
     }
@@ -194,9 +193,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return super.playerWillDestroy(level, blockPos, blockState, player);
     }
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         Direction direction = blockPlaceContext.getHorizontalDirection();
         BlockPos blockPos = blockPlaceContext.getClickedPos();
         BlockPos blockPos2 = blockPos.relative(direction);

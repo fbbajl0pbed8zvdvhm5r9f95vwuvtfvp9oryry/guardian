@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -20,6 +19,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.ItemBody;
 import net.minecraft.server.dialog.body.PlainMessage;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -31,13 +31,11 @@ public class DialogBodyHandlers {
         HANDLERS.put(mapCodec, dialogBodyHandler);
     }
 
-    @Nullable
-    private static <B extends DialogBody> DialogBodyHandler<B> getHandler(B dialogBody) {
+    private static <B extends DialogBody> @Nullable DialogBodyHandler<B> getHandler(B dialogBody) {
         return (DialogBodyHandler<B>)HANDLERS.get(dialogBody.mapCodec());
     }
 
-    @Nullable
-    public static <B extends DialogBody> LayoutElement createBodyElement(DialogScreen<?> dialogScreen, B dialogBody) {
+    public static <B extends DialogBody> @Nullable LayoutElement createBodyElement(DialogScreen<?> dialogScreen, B dialogBody) {
         DialogBodyHandler<B> dialogBodyHandler = getHandler(dialogBody);
         if (dialogBodyHandler == null) {
             LOGGER.warn("Unrecognized dialog body {}", dialogBody);

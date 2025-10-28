@@ -5,7 +5,6 @@ import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -49,15 +48,14 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import org.jspecify.annotations.Nullable;
 
 public class MushroomCow extends AbstractCow implements Shearable {
     private static final EntityDataAccessor<Integer> DATA_TYPE = SynchedEntityData.defineId(MushroomCow.class, EntityDataSerializers.INT);
     private static final int MUTATE_CHANCE = 1024;
     private static final String TAG_STEW_EFFECTS = "stew_effects";
-    @Nullable
-    private SuspiciousStewEffects stewEffects;
-    @Nullable
-    private UUID lastLightningBoltUUID;
+    private @Nullable SuspiciousStewEffects stewEffects;
+    private @Nullable UUID lastLightningBoltUUID;
 
     public MushroomCow(EntityType<? extends MushroomCow> entityType, Level level) {
         super(entityType, level);
@@ -215,9 +213,8 @@ public class MushroomCow extends AbstractCow implements Shearable {
         return MushroomCow.Variant.byId(this.entityData.get(DATA_TYPE));
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.MOOSHROOM_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
             : super.get(dataComponentType);
@@ -239,8 +236,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
         }
     }
 
-    @Nullable
-    public MushroomCow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable MushroomCow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         MushroomCow mushroomCow = EntityType.MOOSHROOM.create(serverLevel, EntitySpawnReason.BREEDING);
         if (mushroomCow != null) {
             mushroomCow.setVariant(this.getOffspringVariant((MushroomCow)ageableMob));

@@ -1,13 +1,12 @@
 package net.minecraft.world.level.redstone;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 public class ExperimentalRedstoneUtils {
-    @Nullable
-    public static Orientation initialOrientation(Level level, @Nullable Direction direction, @Nullable Direction direction2) {
+    public static @Nullable Orientation initialOrientation(Level level, @Nullable Direction direction, @Nullable Direction direction2) {
         if (level.enabledFeatures().contains(FeatureFlags.REDSTONE_EXPERIMENTS)) {
             Orientation orientation = Orientation.random(level.random).withSideBias(Orientation.SideBias.LEFT);
             if (direction2 != null) {
@@ -24,8 +23,7 @@ public class ExperimentalRedstoneUtils {
         }
     }
 
-    @Nullable
-    public static Orientation withFront(@Nullable Orientation orientation, Direction direction) {
+    public static @Nullable Orientation withFront(@Nullable Orientation orientation, Direction direction) {
         return orientation == null ? null : orientation.withFront(direction);
     }
 }

@@ -117,7 +117,26 @@ public class ARGB {
 
     public static int greyscale(int i) {
         int j = (int)(red(i) * 0.3F + green(i) * 0.59F + blue(i) * 0.11F);
-        return color(j, j, j);
+        return color(alpha(i), j, j, j);
+    }
+
+    public static int alphaBlend(int i, int j) {
+        int k = alpha(i);
+        int l = alpha(j);
+        if (l == 255) {
+            return j;
+        }
+
+        if (l == 0) {
+            return i;
+        }
+
+        int m = l + k * (255 - l) / 255;
+        return color(m, alphaBlendChannel(m, l, red(i), red(j)), alphaBlendChannel(m, l, green(i), green(j)), alphaBlendChannel(m, l, blue(i), blue(j)));
+    }
+
+    private static int alphaBlendChannel(int i, int j, int k, int l) {
+        return (l * j + k * (i - j)) / i;
     }
 
     public static int srgbLerp(float f, int i, int j) {

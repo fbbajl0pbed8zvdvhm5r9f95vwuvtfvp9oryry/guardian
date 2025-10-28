@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -36,6 +35,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import org.joml.Matrix3x2f;
 import org.joml.Vector2f;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -58,10 +58,8 @@ public class ChatComponent {
     private final List<GuiMessage.Line> trimmedMessages = Lists.newArrayList();
     private int chatScrollbarPos;
     private boolean newMessageSinceScroll;
-    @Nullable
-    private ChatComponent.Draft latestDraft;
-    @Nullable
-    private ChatScreen preservedScreen;
+    private ChatComponent.@Nullable Draft latestDraft;
+    private @Nullable ChatScreen preservedScreen;
     private final List<ChatComponent.DelayedMessageDeletion> messageDeletionQueue = new ArrayList<>();
 
     public ChatComponent(Minecraft minecraft) {
@@ -82,12 +80,10 @@ public class ChatComponent {
         for (int k = Math.min(this.trimmedMessages.size() - this.chatScrollbarPos, i) - 1; k >= 0; k--) {
             int l = k + this.chatScrollbarPos;
             GuiMessage.Line line = this.trimmedMessages.get(l);
-            if (line != null) {
-                float f = alphaCalculator.calculate(line);
-                if (f > 1.0E-5F) {
-                    j++;
-                    lineConsumer.accept(line, k, f);
-                }
+            float f = alphaCalculator.calculate(line);
+            if (f > 1.0E-5F) {
+                j++;
+                lineConsumer.accept(line, k, f);
             }
         }
 
@@ -271,8 +267,7 @@ public class ChatComponent {
         }
     }
 
-    @Nullable
-    private ChatComponent.DelayedMessageDeletion deleteMessageOrDelay(MessageSignature messageSignature) {
+    private ChatComponent.@Nullable DelayedMessageDeletion deleteMessageOrDelay(MessageSignature messageSignature) {
         int i = this.minecraft.gui.getGuiTicks();
         ListIterator<GuiMessage> listIterator = this.allMessages.listIterator();
 
@@ -413,8 +408,7 @@ public class ChatComponent {
         }
     }
 
-    @Nullable
-    public ChatScreen restoreChatScreen() {
+    public @Nullable ChatScreen restoreChatScreen() {
         ChatScreen chatScreen = this.preservedScreen;
         this.preservedScreen = null;
         return chatScreen;
@@ -547,8 +541,7 @@ public class ChatComponent {
         private final int globalMouseX;
         private final int globalMouseY;
         private final Vector2f localMousePos = new Vector2f();
-        @Nullable
-        private Style hoveredStyle;
+        private @Nullable Style hoveredStyle;
 
         public DrawingGraphicsAccess(GuiGraphics guiGraphics, Font font, int i, int j) {
             this.graphics = guiGraphics;

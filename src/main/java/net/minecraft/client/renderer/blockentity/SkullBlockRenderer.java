@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -33,6 +32,7 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity, SkullBlockRenderState> {
@@ -48,8 +48,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity,
     });
     private final PlayerSkinRenderCache playerSkinRenderCache;
 
-    @Nullable
-    public static SkullModelBase createModel(EntityModelSet entityModelSet, SkullBlock.Type type) {
+    public static @Nullable SkullModelBase createModel(EntityModelSet entityModelSet, SkullBlock.Type type) {
         if (type instanceof SkullBlock.Types types) {
             return switch (types) {
                 case SKELETON -> new SkullModel(entityModelSet.bakeLayer(ModelLayers.SKELETON_SKULL));
@@ -80,7 +79,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity,
         SkullBlockRenderState skullBlockRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(skullBlockEntity, skullBlockRenderState, f, vec3, crumblingOverlay);
         skullBlockRenderState.animationProgress = skullBlockEntity.getAnimation(f);
@@ -121,7 +120,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity,
         SkullModelBase skullModelBase,
         RenderType renderType,
         int j,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         poseStack.pushPose();
         if (direction == null) {

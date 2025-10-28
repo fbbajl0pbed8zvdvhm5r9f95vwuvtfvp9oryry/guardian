@@ -20,7 +20,6 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -30,6 +29,7 @@ import net.minecraft.util.CryptException;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.world.entity.player.ProfileKeyPair;
 import net.minecraft.world.entity.player.ProfilePublicKey;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -117,8 +117,7 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
         }
     }
 
-    @Nullable
-    private ProfileKeyPair fetchProfileKeyPair(UserApiService userApiService) throws CryptException, IOException {
+    private @Nullable ProfileKeyPair fetchProfileKeyPair(UserApiService userApiService) throws CryptException, IOException {
         KeyPairResponse keyPairResponse = userApiService.getKeyPair();
         if (keyPairResponse != null) {
             ProfilePublicKey.Data data = parsePublicKey(keyPairResponse);

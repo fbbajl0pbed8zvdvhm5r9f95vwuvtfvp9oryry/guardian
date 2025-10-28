@@ -4,9 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChatLog {
@@ -49,8 +49,7 @@ public class ChatLog {
         this.buffer[this.index(this.nextId++)] = loggedChatEvent;
     }
 
-    @Nullable
-    public LoggedChatEvent lookup(int i) {
+    public @Nullable LoggedChatEvent lookup(int i) {
         return i >= this.start() && i <= this.end() ? this.buffer[this.index(i)] : null;
     }
 

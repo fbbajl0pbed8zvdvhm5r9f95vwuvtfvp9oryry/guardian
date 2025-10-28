@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
@@ -64,6 +63,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public class Cat extends TamableAnimal {
     public static final double TEMPT_SPEED_MOD = 0.6;
@@ -75,10 +75,8 @@ public class Cat extends TamableAnimal {
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.INT);
     private static final ResourceKey<CatVariant> DEFAULT_VARIANT = CatVariants.BLACK;
     private static final DyeColor DEFAULT_COLLAR_COLOR = DyeColor.RED;
-    @Nullable
-    private Cat.CatAvoidEntityGoal<Player> avoidPlayersGoal;
-    @Nullable
-    private TemptGoal temptGoal;
+    private Cat.@Nullable CatAvoidEntityGoal<Player> avoidPlayersGoal;
+    private @Nullable TemptGoal temptGoal;
     private float lieDownAmount;
     private float lieDownAmountO;
     private float lieDownAmountTail;
@@ -120,9 +118,8 @@ public class Cat extends TamableAnimal {
         this.entityData.set(DATA_VARIANT_ID, holder);
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         if (dataComponentType == DataComponents.CAT_VARIANT) {
             return castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant());
         } else {
@@ -219,9 +216,8 @@ public class Cat extends TamableAnimal {
         }
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         if (this.isTame()) {
             if (this.isInLove()) {
                 return SoundEvents.CAT_PURR;
@@ -328,8 +324,7 @@ public class Cat extends TamableAnimal {
         return Mth.lerp(f, this.relaxStateOneAmountO, this.relaxStateOneAmount);
     }
 
-    @Nullable
-    public Cat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Cat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Cat cat = EntityType.CAT.create(serverLevel, EntitySpawnReason.BREEDING);
         if (cat != null && ageableMob instanceof Cat cat2) {
             if (this.random.nextBoolean()) {
@@ -359,9 +354,8 @@ public class Cat extends TamableAnimal {
         }
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -473,7 +467,7 @@ public class Cat extends TamableAnimal {
         private final Cat cat;
 
         public CatAvoidEntityGoal(Cat cat, Class<T> class_, float f, double d, double e) {
-            super(cat, class_, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
+            super(cat, class_, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
             this.cat = cat;
         }
 
@@ -490,10 +484,8 @@ public class Cat extends TamableAnimal {
 
     static class CatRelaxOnOwnerGoal extends Goal {
         private final Cat cat;
-        @Nullable
-        private Player ownerPlayer;
-        @Nullable
-        private BlockPos goalPos;
+        private @Nullable Player ownerPlayer;
+        private @Nullable BlockPos goalPos;
         private int onBedTicks;
 
         public CatRelaxOnOwnerGoal(Cat cat) {
@@ -629,8 +621,7 @@ public class Cat extends TamableAnimal {
     }
 
     static class CatTemptGoal extends TemptGoal {
-        @Nullable
-        private Player selectedPlayer;
+        private @Nullable Player selectedPlayer;
         private final Cat cat;
 
         public CatTemptGoal(Cat cat, double d, Predicate<ItemStack> predicate, boolean bl) {

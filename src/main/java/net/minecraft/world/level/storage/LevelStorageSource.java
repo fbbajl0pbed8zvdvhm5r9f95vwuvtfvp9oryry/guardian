@@ -32,7 +32,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.FileUtil;
@@ -73,6 +72,7 @@ import net.minecraft.world.level.validation.ContentValidationException;
 import net.minecraft.world.level.validation.DirectoryValidator;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import net.minecraft.world.level.validation.PathAllowList;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class LevelStorageSource {
@@ -260,8 +260,7 @@ public class LevelStorageSource {
         return instant == null ? -1L : instant.toEpochMilli();
     }
 
-    @Nullable
-    static Instant getFileModificationTime(Path path) {
+    static @Nullable Instant getFileModificationTime(Path path) {
         try {
             return Files.getLastModifiedTime(path).toInstant();
         } catch (IOException var2) {
@@ -293,8 +292,7 @@ public class LevelStorageSource {
         return FeatureFlags.REGISTRY.fromNames(set, resourceLocation -> {});
     }
 
-    @Nullable
-    private static Tag readLightweightData(Path path) throws IOException {
+    private static @Nullable Tag readLightweightData(Path path) throws IOException {
         SkipFields skipFields = new SkipFields(
             new FieldSelector("Data", CompoundTag.TYPE, "Player"), new FieldSelector("Data", CompoundTag.TYPE, "WorldGenSettings")
         );
@@ -625,8 +623,7 @@ public class LevelStorageSource {
             );
         }
 
-        @Nullable
-        public Instant getFileModificationTime(boolean bl) {
+        public @Nullable Instant getFileModificationTime(boolean bl) {
             return LevelStorageSource.getFileModificationTime(bl ? this.levelDirectory.oldDataFile() : this.levelDirectory.dataFile());
         }
     }

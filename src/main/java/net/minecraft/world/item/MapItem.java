@@ -4,7 +4,6 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.LinkedHashMultiset;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import org.jspecify.annotations.Nullable;
 
 public class MapItem extends Item {
     public static final int IMAGE_WIDTH = 128;
@@ -47,13 +47,11 @@ public class MapItem extends Item {
         return itemStack;
     }
 
-    @Nullable
-    public static MapItemSavedData getSavedData(@Nullable MapId mapId, Level level) {
+    public static @Nullable MapItemSavedData getSavedData(@Nullable MapId mapId, Level level) {
         return mapId == null ? null : level.getMapData(mapId);
     }
 
-    @Nullable
-    public static MapItemSavedData getSavedData(ItemStack itemStack, Level level) {
+    public static @Nullable MapItemSavedData getSavedData(ItemStack itemStack, Level level) {
         MapId mapId = itemStack.get(DataComponents.MAP_ID);
         return getSavedData(mapId, level);
     }

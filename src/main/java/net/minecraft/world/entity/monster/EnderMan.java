@@ -2,7 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -50,13 +49,13 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProviders;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -65,6 +64,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class EnderMan extends Monster implements NeutralMob {
     private static final ResourceLocation SPEED_MODIFIER_ATTACKING_ID = ResourceLocation.withDefaultNamespace("attacking");
@@ -82,8 +82,7 @@ public class EnderMan extends Monster implements NeutralMob {
     private int targetChangeTime;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private long persistentAngerEndTime;
-    @Nullable
-    private EntityReference<LivingEntity> persistentAngerTarget;
+    private @Nullable EntityReference<LivingEntity> persistentAngerTarget;
 
     public EnderMan(EntityType<? extends EnderMan> entityType, Level level) {
         super(entityType, level);
@@ -166,9 +165,8 @@ public class EnderMan extends Monster implements NeutralMob {
         this.persistentAngerTarget = entityReference;
     }
 
-    @Nullable
     @Override
-    public EntityReference<LivingEntity> getPersistentAngerTarget() {
+    public @Nullable EntityReference<LivingEntity> getPersistentAngerTarget() {
         return this.persistentAngerTarget;
     }
 
@@ -346,8 +344,7 @@ public class EnderMan extends Monster implements NeutralMob {
         this.entityData.set(DATA_CARRY_STATE, Optional.ofNullable(blockState));
     }
 
-    @Nullable
-    public BlockState getCarriedBlock() {
+    public @Nullable BlockState getCarriedBlock() {
         return this.entityData.get(DATA_CARRY_STATE).orElse(null);
     }
 
@@ -405,8 +402,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     static class EndermanFreezeWhenLookedAt extends Goal {
         private final EnderMan enderman;
-        @Nullable
-        private LivingEntity target;
+        private @Nullable LivingEntity target;
 
         public EndermanFreezeWhenLookedAt(EnderMan enderMan) {
             this.enderman = enderMan;
@@ -447,7 +443,7 @@ public class EnderMan extends Monster implements NeutralMob {
             if (this.enderman.getCarriedBlock() == null) {
                 return false;
             } else {
-                return !getServerLevel(this.enderman).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                return !getServerLevel(this.enderman).getGameRules().get(GameRules.MOB_GRIEFING)
                     ? false
                     : this.enderman.getRandom().nextInt(reducedTickDelay(2000)) == 0;
             }
@@ -487,15 +483,14 @@ public class EnderMan extends Monster implements NeutralMob {
 
     static class EndermanLookForPlayerGoal extends NearestAttackableTargetGoal<Player> {
         private final EnderMan enderman;
-        @Nullable
-        private Player pendingTarget;
+        private @Nullable Player pendingTarget;
         private int aggroTime;
         private int teleportTime;
         private final TargetingConditions startAggroTargetConditions;
         private final TargetingConditions continueAggroTargetConditions = TargetingConditions.forCombat().ignoreLineOfSight();
         private final TargetingConditions.Selector isAngerInducing;
 
-        public EndermanLookForPlayerGoal(EnderMan enderMan, @Nullable TargetingConditions.Selector selector) {
+        public EndermanLookForPlayerGoal(EnderMan enderMan, TargetingConditions.@Nullable Selector selector) {
             super(enderMan, Player.class, 10, false, false, selector);
             this.enderman = enderMan;
             this.isAngerInducing = (livingEntity, serverLevel) -> (
@@ -592,7 +587,7 @@ public class EnderMan extends Monster implements NeutralMob {
             if (this.enderman.getCarriedBlock() != null) {
                 return false;
             } else {
-                return !getServerLevel(this.enderman).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                return !getServerLevel(this.enderman).getGameRules().get(GameRules.MOB_GRIEFING)
                     ? false
                     : this.enderman.getRandom().nextInt(reducedTickDelay(20)) == 0;
             }

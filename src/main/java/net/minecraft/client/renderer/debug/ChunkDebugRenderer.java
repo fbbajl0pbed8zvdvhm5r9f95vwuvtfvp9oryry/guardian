@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -25,14 +24,14 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     final Minecraft minecraft;
     private double lastUpdateTime = Double.MIN_VALUE;
     private final int radius = 12;
-    @Nullable
-    private ChunkDebugRenderer.ChunkData data;
+    private ChunkDebugRenderer.@Nullable ChunkData data;
 
     public ChunkDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;

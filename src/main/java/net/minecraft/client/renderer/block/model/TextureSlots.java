@@ -15,12 +15,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -33,8 +33,7 @@ public class TextureSlots {
         this.resolvedValues = map;
     }
 
-    @Nullable
-    public Material getMaterial(String string) {
+    public @Nullable Material getMaterial(String string) {
         if (isTextureReference(string)) {
             string = string.substring(1);
         }

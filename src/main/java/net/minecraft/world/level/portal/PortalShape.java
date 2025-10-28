@@ -2,7 +2,6 @@ package net.minecraft.world.level.portal;
 
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jspecify.annotations.Nullable;
 
 public class PortalShape {
     private static final int MIN_WIDTH = 2;
@@ -75,11 +75,10 @@ public class PortalShape {
 
         MutableInt mutableInt = new MutableInt();
         int j = calculateHeight(blockGetter, blockPos2, direction, i, mutableInt);
-        return new PortalShape(axis, mutableInt.getValue(), direction, blockPos2, i, j);
+        return new PortalShape(axis, mutableInt.intValue(), direction, blockPos2, i, j);
     }
 
-    @Nullable
-    private static BlockPos calculateBottomLeft(BlockGetter blockGetter, Direction direction, BlockPos blockPos) {
+    private static @Nullable BlockPos calculateBottomLeft(BlockGetter blockGetter, Direction direction, BlockPos blockPos) {
         int i = Math.max(blockGetter.getMinY(), blockPos.getY() - 21);
 
         while (blockPos.getY() > i && isEmpty(blockGetter.getBlockState(blockPos.below()))) {

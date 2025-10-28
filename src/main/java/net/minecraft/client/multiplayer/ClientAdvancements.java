@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementHolder;
@@ -19,6 +18,7 @@ import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -28,10 +28,8 @@ public class ClientAdvancements {
     private final WorldSessionTelemetryManager telemetryManager;
     private final AdvancementTree tree = new AdvancementTree();
     private final Map<AdvancementHolder, AdvancementProgress> progress = new Object2ObjectOpenHashMap<>();
-    @Nullable
-    private ClientAdvancements.Listener listener;
-    @Nullable
-    private AdvancementHolder selectedTab;
+    private ClientAdvancements.@Nullable Listener listener;
+    private @Nullable AdvancementHolder selectedTab;
 
     public ClientAdvancements(Minecraft minecraft, WorldSessionTelemetryManager worldSessionTelemetryManager) {
         this.minecraft = minecraft;
@@ -91,7 +89,7 @@ public class ClientAdvancements {
         }
     }
 
-    public void setListener(@Nullable ClientAdvancements.Listener listener) {
+    public void setListener(ClientAdvancements.@Nullable Listener listener) {
         this.listener = listener;
         this.tree.setListener(listener);
         if (listener != null) {
@@ -105,8 +103,7 @@ public class ClientAdvancements {
         }
     }
 
-    @Nullable
-    public AdvancementHolder get(ResourceLocation resourceLocation) {
+    public @Nullable AdvancementHolder get(ResourceLocation resourceLocation) {
         AdvancementNode advancementNode = this.tree.get(resourceLocation);
         return advancementNode != null ? advancementNode.holder() : null;
     }

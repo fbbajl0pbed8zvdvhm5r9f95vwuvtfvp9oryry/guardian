@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.debug;
 
 import java.time.Duration;
 import java.time.Instant;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -19,6 +18,7 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -29,8 +29,7 @@ public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRende
     private final Minecraft minecraft;
     private final LightLayer lightLayer;
     private Instant lastUpdateTime = Instant.now();
-    @Nullable
-    private LightSectionDebugRenderer.SectionData data;
+    private LightSectionDebugRenderer.@Nullable SectionData data;
 
     public LightSectionDebugRenderer(Minecraft minecraft, LightLayer lightLayer) {
         this.minecraft = minecraft;

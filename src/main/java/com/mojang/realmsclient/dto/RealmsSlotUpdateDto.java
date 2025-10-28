@@ -1,9 +1,9 @@
 package com.mojang.realmsclient.dto;
 
 import com.google.gson.annotations.SerializedName;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record RealmsSlotUpdateDto(
@@ -16,7 +16,7 @@ public record RealmsSlotUpdateDto(
     @SerializedName("version") String version,
     @SerializedName("compatibility") RealmsServer.Compatibility compatibility,
     @SerializedName("worldTemplateId") long templateId,
-    @Nullable @SerializedName("worldTemplateImage") String templateImage,
+    @SerializedName("worldTemplateImage") @Nullable String templateImage,
     @SerializedName("hardcore") boolean hardcore
 ) implements ReflectionBasedSerialization {
     public RealmsSlotUpdateDto(int i, RealmsWorldOptions realmsWorldOptions, boolean bl) {

@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -9,6 +8,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 public class Mule extends AbstractChestedHorse {
     public Mule(EntityType<? extends Mule> entityType, Level level) {
@@ -30,7 +30,6 @@ public class Mule extends AbstractChestedHorse {
         return SoundEvents.MULE_DEATH;
     }
 
-    @Nullable
     @Override
     protected SoundEvent getEatingSound() {
         return SoundEvents.MULE_EAT;
@@ -51,9 +50,8 @@ public class Mule extends AbstractChestedHorse {
         this.playSound(SoundEvents.MULE_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.MULE.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 }

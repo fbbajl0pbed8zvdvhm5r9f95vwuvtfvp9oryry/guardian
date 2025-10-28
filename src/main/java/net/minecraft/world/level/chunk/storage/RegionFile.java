@@ -15,11 +15,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class RegionFile implements AutoCloseable {
@@ -109,8 +109,7 @@ public class RegionFile implements AutoCloseable {
         return this.externalFileDir.resolve(string);
     }
 
-    @Nullable
-    public synchronized DataInputStream getChunkDataInputStream(ChunkPos chunkPos) throws IOException {
+    public synchronized @Nullable DataInputStream getChunkDataInputStream(ChunkPos chunkPos) throws IOException {
         int i = this.getOffset(chunkPos);
         if (i == 0) {
             return null;
@@ -165,8 +164,7 @@ public class RegionFile implements AutoCloseable {
         return (byte)(b & -129);
     }
 
-    @Nullable
-    private DataInputStream createChunkInputStream(ChunkPos chunkPos, byte b, InputStream inputStream) throws IOException {
+    private @Nullable DataInputStream createChunkInputStream(ChunkPos chunkPos, byte b, InputStream inputStream) throws IOException {
         RegionFileVersion regionFileVersion = RegionFileVersion.fromId(b);
         if (regionFileVersion == RegionFileVersion.VERSION_CUSTOM) {
             String string = new DataInputStream(inputStream).readUTF();
@@ -186,8 +184,7 @@ public class RegionFile implements AutoCloseable {
         }
     }
 
-    @Nullable
-    private DataInputStream createExternalChunkInputStream(ChunkPos chunkPos, byte b) throws IOException {
+    private @Nullable DataInputStream createExternalChunkInputStream(ChunkPos chunkPos, byte b) throws IOException {
         Path path = this.getExternalChunkPath(chunkPos);
         if (!Files.isRegularFile(path)) {
             LOGGER.error("External chunk path {} is not file", path);

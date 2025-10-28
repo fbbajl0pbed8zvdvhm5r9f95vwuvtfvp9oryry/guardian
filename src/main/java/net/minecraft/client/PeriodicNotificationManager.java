@@ -17,7 +17,6 @@ import java.util.Map.Entry;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -28,6 +27,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiling.ProfilerFiller;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -50,10 +50,8 @@ public class PeriodicNotificationManager
     private static final Logger LOGGER = LogUtils.getLogger();
     private final ResourceLocation notifications;
     private final Object2BooleanFunction<String> selector;
-    @Nullable
-    private Timer timer;
-    @Nullable
-    private PeriodicNotificationManager.NotificationTask notificationTask;
+    private @Nullable Timer timer;
+    private PeriodicNotificationManager.@Nullable NotificationTask notificationTask;
 
     public PeriodicNotificationManager(ResourceLocation resourceLocation, Object2BooleanFunction<String> object2BooleanFunction) {
         this.notifications = resourceLocation;

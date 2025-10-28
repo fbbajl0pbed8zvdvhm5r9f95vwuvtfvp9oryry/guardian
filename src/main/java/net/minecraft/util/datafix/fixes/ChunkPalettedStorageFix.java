@@ -24,10 +24,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 import net.minecraft.util.datafix.PackedBitStorage;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ChunkPalettedStorageFix extends DataFix {
@@ -786,7 +786,7 @@ public class ChunkPalettedStorageFix extends DataFix {
 
     static final class UpgradeChunk {
         private int sides;
-        private final ChunkPalettedStorageFix.Section[] sections = new ChunkPalettedStorageFix.Section[16];
+        private final ChunkPalettedStorageFix.@Nullable Section[] sections = new ChunkPalettedStorageFix.Section[16];
         private final Dynamic<?> level;
         private final int x;
         private final int z;
@@ -1027,13 +1027,11 @@ public class ChunkPalettedStorageFix extends DataFix {
             }
         }
 
-        @Nullable
-        private Dynamic<?> getBlockEntity(int i) {
+        private @Nullable Dynamic<?> getBlockEntity(int i) {
             return this.blockEntities.get(i);
         }
 
-        @Nullable
-        private Dynamic<?> removeBlockEntity(int i) {
+        private @Nullable Dynamic<?> removeBlockEntity(int i) {
             return this.blockEntities.remove(i);
         }
 
@@ -1063,8 +1061,7 @@ public class ChunkPalettedStorageFix extends DataFix {
             }
         }
 
-        @Nullable
-        private ChunkPalettedStorageFix.Section getSection(int i) {
+        private ChunkPalettedStorageFix.@Nullable Section getSection(int i) {
             int j = i >> 12;
             return j < this.sections.length ? this.sections[j] : null;
         }

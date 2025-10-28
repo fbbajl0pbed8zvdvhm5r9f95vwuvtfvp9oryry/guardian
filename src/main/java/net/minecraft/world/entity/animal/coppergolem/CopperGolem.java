@@ -2,7 +2,6 @@ package net.minecraft.world.entity.animal.coppergolem;
 
 import com.mojang.serialization.Dynamic;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -38,7 +37,6 @@ import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -50,10 +48,12 @@ import net.minecraft.world.level.block.entity.CopperGolemStatueBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class CopperGolem extends AbstractGolem implements ContainerUser, Shearable {
     private static final long IGNORE_WEATHERING_TICK = -2L;
@@ -72,10 +72,8 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     private static final EntityDataAccessor<CopperGolemState> COPPER_GOLEM_STATE = SynchedEntityData.defineId(
         CopperGolem.class, EntityDataSerializers.COPPER_GOLEM_STATE
     );
-    @Nullable
-    private BlockPos openedChestPos;
-    @Nullable
-    private UUID lastLightningBoltUUID;
+    private @Nullable BlockPos openedChestPos;
+    private @Nullable UUID lastLightningBoltUUID;
     private long nextWeatheringTick = -1L;
     private int idleAnimationStartTick = 0;
     private final AnimationState idleAnimationState = new AnimationState();
@@ -305,7 +303,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
             this.discard();
             this.playSound(SoundEvents.COPPER_GOLEM_BECOME_STATUE);
             if (this.isLeashed()) {
-                if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                if (serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
                     this.dropLeash();
                 } else {
                     this.removeLeash();
@@ -371,9 +369,8 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
         this.playSpawnSound();
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,

@@ -1,7 +1,6 @@
 package net.minecraft.world.level;
 
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -22,10 +21,10 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public interface LevelReader extends BlockAndTintGetter, CollisionGetter, SignalGetter, BiomeManager.NoiseBiomeSource {
-    @Nullable
-    ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl);
+    @Nullable ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl);
 
     @Deprecated
     boolean hasChunk(int i, int j);
@@ -134,9 +133,8 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
         return this.getChunk(i, j, chunkStatus, true);
     }
 
-    @Nullable
     @Override
-    default BlockGetter getChunkForCollisions(int i, int j) {
+    default @Nullable BlockGetter getChunkForCollisions(int i, int j) {
         return this.getChunk(i, j, ChunkStatus.EMPTY, false);
     }
 

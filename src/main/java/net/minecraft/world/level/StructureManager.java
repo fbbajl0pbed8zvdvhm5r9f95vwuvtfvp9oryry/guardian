@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -27,6 +26,7 @@ import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import org.jspecify.annotations.Nullable;
 
 public class StructureManager {
     private final LevelAccessor level;
@@ -80,8 +80,7 @@ public class StructureManager {
         }
     }
 
-    @Nullable
-    public StructureStart getStartForStructure(SectionPos sectionPos, Structure structure, StructureAccess structureAccess) {
+    public @Nullable StructureStart getStartForStructure(SectionPos sectionPos, Structure structure, StructureAccess structureAccess) {
         return structureAccess.getStartForStructure(structure);
     }
 

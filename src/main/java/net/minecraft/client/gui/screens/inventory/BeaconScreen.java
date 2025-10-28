@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Gui;
@@ -28,6 +27,7 @@ import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
@@ -41,10 +41,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     private static final Component PRIMARY_EFFECT_LABEL = Component.translatable("block.minecraft.beacon.primary");
     private static final Component SECONDARY_EFFECT_LABEL = Component.translatable("block.minecraft.beacon.secondary");
     private final List<BeaconScreen.BeaconButton> beaconButtons = Lists.newArrayList();
-    @Nullable
-    Holder<MobEffect> primary;
-    @Nullable
-    Holder<MobEffect> secondary;
+    @Nullable Holder<MobEffect> primary;
+    @Nullable Holder<MobEffect> secondary;
 
     public BeaconScreen(final BeaconMenu beaconMenu, Inventory inventory, Component component) {
         super(beaconMenu, inventory, component);

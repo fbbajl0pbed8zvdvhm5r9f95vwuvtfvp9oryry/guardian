@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -89,6 +88,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Villager extends AbstractVillager implements ReputationEventHandler, VillagerDataHolder {
@@ -113,8 +113,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private static final boolean DEFAULT_ASSIGN_PROFESSION_WHEN_SPAWNED = false;
     private int updateMerchantTimer;
     private boolean increaseProfessionLevelOnUpdate;
-    @Nullable
-    private Player lastTradedPlayer;
+    private @Nullable Player lastTradedPlayer;
     private boolean chasing;
     private int foodLevel = 0;
     private final GossipContainer gossips = new GossipContainer();
@@ -540,9 +539,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return false;
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         if (this.isSleeping()) {
             return null;
         } else {
@@ -733,9 +731,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         }
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -761,8 +758,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 
-    @Nullable
-    public Villager getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Villager getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         double d = this.random.nextDouble();
         Holder<VillagerType> holder;
         if (d < 0.5) {
@@ -952,9 +948,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return optional.filter(long_ -> l - long_ < 24000L).isPresent();
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.VILLAGER_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVillagerData().type())
             : super.get(dataComponentType);

@@ -2,16 +2,14 @@ package net.minecraft.world.level.entity;
 
 import java.util.UUID;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public interface LevelEntityGetter<T extends EntityAccess> {
-    @Nullable
-    T get(int i);
+    @Nullable T get(int i);
 
-    @Nullable
-    T get(UUID uUID);
+    @Nullable T get(UUID uUID);
 
     Iterable<T> getAll();
 

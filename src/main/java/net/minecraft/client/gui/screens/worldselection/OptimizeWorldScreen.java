@@ -5,7 +5,6 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -25,6 +24,7 @@ import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -39,8 +39,7 @@ public class OptimizeWorldScreen extends Screen {
     private final BooleanConsumer callback;
     private final WorldUpgrader upgrader;
 
-    @Nullable
-    public static OptimizeWorldScreen create(
+    public static @Nullable OptimizeWorldScreen create(
         Minecraft minecraft, BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl
     ) {
         try {

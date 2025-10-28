@@ -22,10 +22,10 @@ import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class FallbackResourceManager implements ResourceManager {

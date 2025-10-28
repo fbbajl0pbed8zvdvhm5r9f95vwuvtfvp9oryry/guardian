@@ -3,7 +3,6 @@ package net.minecraft.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -26,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SubmitNodeStorage implements SubmitNodeCollector {
@@ -84,7 +84,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         int k,
         @Nullable TextureAtlasSprite textureAtlasSprite,
         int l,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         this.order(0).submitModel(model, object, poseStack, renderType, i, j, k, textureAtlasSprite, l, crumblingOverlay);
     }
@@ -100,7 +100,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         boolean bl,
         boolean bl2,
         int k,
-        ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int l
     ) {
         this.order(0).submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, bl, bl2, k, crumblingOverlay, l);
@@ -205,7 +205,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         boolean sheeted,
         boolean hasFoil,
         int tintedColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int outlineColor
     ) {
     }
@@ -220,7 +220,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         int tintedColor,
         @Nullable TextureAtlasSprite sprite,
         int outlineColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
     }
 

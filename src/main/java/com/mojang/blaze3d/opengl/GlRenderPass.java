@@ -13,10 +13,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlRenderPass implements RenderPass {
@@ -25,11 +25,9 @@ public class GlRenderPass implements RenderPass {
     private final GlCommandEncoder encoder;
     private final boolean hasDepthTexture;
     private boolean closed;
-    @Nullable
-    protected GlRenderPipeline pipeline;
-    protected final GpuBuffer[] vertexBuffers = new GpuBuffer[1];
-    @Nullable
-    protected GpuBuffer indexBuffer;
+    protected @Nullable GlRenderPipeline pipeline;
+    protected final @Nullable GpuBuffer[] vertexBuffers = new GpuBuffer[1];
+    protected @Nullable GpuBuffer indexBuffer;
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
     private final ScissorState scissorState = new ScissorState();
     protected final HashMap<String, GpuBufferSlice> uniforms = new HashMap<>();
@@ -81,7 +79,7 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void bindTexture(String string, @Nullable GpuTextureView gpuTextureView, GpuSampler gpuSampler) {
+    public void bindTexture(String string, @Nullable GpuTextureView gpuTextureView, @Nullable GpuSampler gpuSampler) {
         if (gpuSampler == null) {
             this.samplers.remove(string);
         } else {
@@ -166,7 +164,7 @@ public class GlRenderPass implements RenderPass {
     public <T> void drawMultipleIndexed(
         Collection<RenderPass.Draw<T>> collection,
         @Nullable GpuBuffer gpuBuffer,
-        @Nullable VertexFormat.IndexType indexType,
+        VertexFormat.@Nullable IndexType indexType,
         Collection<String> collection2,
         T object
     ) {

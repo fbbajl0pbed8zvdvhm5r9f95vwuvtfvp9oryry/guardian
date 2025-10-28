@@ -2,12 +2,12 @@ package net.minecraft.world;
 
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
+import org.jspecify.annotations.Nullable;
 
 public enum Difficulty implements StringRepresentable {
     PEACEFUL(0, "peaceful"),
@@ -43,8 +43,7 @@ public enum Difficulty implements StringRepresentable {
         return BY_ID.apply(i);
     }
 
-    @Nullable
-    public static Difficulty byName(String string) {
+    public static @Nullable Difficulty byName(String string) {
         return CODEC.byName(string);
     }
 

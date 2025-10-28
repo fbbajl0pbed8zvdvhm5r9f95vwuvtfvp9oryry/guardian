@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.dialog;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -30,6 +29,7 @@ import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.Input;
 import net.minecraft.server.dialog.body.DialogBody;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class DialogScreen<T extends Dialog> extends Screen {
@@ -42,10 +42,8 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     );
     private final T dialog;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    @Nullable
-    private final Screen previousScreen;
-    @Nullable
-    private ScrollableLayout bodyScroll;
+    private final @Nullable Screen previousScreen;
+    private @Nullable ScrollableLayout bodyScroll;
     private Button warningButton;
     private final DialogConnectionAccess connectionAccess;
     private Supplier<Optional<ClickEvent>> onClose = DialogControlSet.EMPTY_ACTION;
@@ -187,8 +185,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         }
     }
 
-    @Nullable
-    public Screen previousScreen() {
+    public @Nullable Screen previousScreen() {
         return this.previousScreen;
     }
 
@@ -220,7 +217,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
 
     @Environment(EnvType.CLIENT)
     public static class WarningScreen extends ConfirmScreen {
-        private final MutableObject<Screen> returnScreen;
+        private final MutableObject<@Nullable Screen> returnScreen;
 
         public static Screen create(Minecraft minecraft, DialogConnectionAccess dialogConnectionAccess, Screen screen) {
             return new DialogScreen.WarningScreen(minecraft, dialogConnectionAccess, new MutableObject<>(screen));
@@ -232,7 +229,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
                     if (bl) {
                         dialogConnectionAccess.disconnect(DialogScreen.DISCONNECT);
                     } else {
-                        minecraft.setScreen(mutableObject.getValue());
+                        minecraft.setScreen(mutableObject.get());
                     }
                 },
                 Component.translatable("menu.custom_screen_info.title"),
@@ -243,9 +240,8 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             this.returnScreen = mutableObject;
         }
 
-        @Nullable
-        public Screen returnScreen() {
-            return this.returnScreen.getValue();
+        public @Nullable Screen returnScreen() {
+            return this.returnScreen.get();
         }
 
         public void updateReturnScreen(@Nullable Screen screen) {

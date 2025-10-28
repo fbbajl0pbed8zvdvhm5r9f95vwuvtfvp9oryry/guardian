@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.reporting;
 
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -13,13 +12,13 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.chat.report.NameReport;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class NameReportScreen extends AbstractReportScreen<NameReport.Builder> {
     private static final Component TITLE = Component.translatable("gui.abuseReport.name.title");
     private static final Component COMMENT_BOX_LABEL = Component.translatable("gui.abuseReport.name.comment_box_label");
-    @Nullable
-    private MultiLineEditBox commentBox;
+    private @Nullable MultiLineEditBox commentBox;
 
     private NameReportScreen(Screen screen, ReportingContext reportingContext, NameReport.Builder builder) {
         super(TITLE, screen, reportingContext, builder);

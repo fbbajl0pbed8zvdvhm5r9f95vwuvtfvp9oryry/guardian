@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractChestedHorse extends AbstractHorse {
     private static final EntityDataAccessor<Boolean> DATA_ID_CHEST = SynchedEntityData.defineId(AbstractChestedHorse.class, EntityDataSerializers.BOOLEAN);
@@ -108,7 +109,7 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
+    public @Nullable SlotAccess getSlot(int i) {
         return i == 499 ? new SlotAccess() {
             @Override
             public ItemStack get() {

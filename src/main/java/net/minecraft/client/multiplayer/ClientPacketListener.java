@@ -29,7 +29,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -328,6 +327,7 @@ import net.minecraft.world.scores.ScoreAccess;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -399,21 +399,17 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private FuelValues fuelValues;
     private final HashedPatchMap.HashGenerator decoratedHashOpsGenerator;
     private OptionalInt removedPlayerVehicleId = OptionalInt.empty();
-    @Nullable
-    private LocalChatSession chatSession;
+    private @Nullable LocalChatSession chatSession;
     private SignedMessageChain.Encoder signedMessageEncoder = SignedMessageChain.Encoder.UNSIGNED;
     private int nextChatIndex;
     private LastSeenMessagesTracker lastSeenMessages = new LastSeenMessagesTracker(20);
     private MessageSignatureCache messageSignatureCache = MessageSignatureCache.createDefault();
-    @Nullable
-    private CompletableFuture<Optional<ProfileKeyPair>> keyPairFuture;
-    @Nullable
-    private ClientInformation remoteClientInformation;
+    private @Nullable CompletableFuture<Optional<ProfileKeyPair>> keyPairFuture;
+    private @Nullable ClientInformation remoteClientInformation;
     private final ChunkBatchSizeCalculator chunkBatchSizeCalculator = new ChunkBatchSizeCalculator();
     private final PingDebugMonitor pingDebugMonitor;
     private final ClientDebugSubscriber debugSubscriber;
-    @Nullable
-    private LevelLoadTracker levelLoadTracker;
+    private @Nullable LevelLoadTracker levelLoadTracker;
     private boolean serverEnforcesSecureChat;
     private volatile boolean closed;
     private final Scoreboard scoreboard = new Scoreboard();
@@ -579,8 +575,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         }
     }
 
-    @Nullable
-    private Entity createEntityFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+    private @Nullable Entity createEntityFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
         EntityType<?> entityType = clientboundAddEntityPacket.getType();
         if (entityType == EntityType.PLAYER) {
             PlayerInfo playerInfo = this.getPlayerInfo(clientboundAddEntityPacket.getUUID());
@@ -2611,13 +2606,11 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         return this.playerInfoMap.keySet();
     }
 
-    @Nullable
-    public PlayerInfo getPlayerInfo(UUID uUID) {
+    public @Nullable PlayerInfo getPlayerInfo(UUID uUID) {
         return this.playerInfoMap.get(uUID);
     }
 
-    @Nullable
-    public PlayerInfo getPlayerInfo(String string) {
+    public @Nullable PlayerInfo getPlayerInfo(String string) {
         for (PlayerInfo playerInfo : this.playerInfoMap.values()) {
             if (playerInfo.getProfile().name().equals(string)) {
                 return playerInfo;
@@ -2631,8 +2624,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         return this.seenPlayers;
     }
 
-    @Nullable
-    public PlayerInfo getPlayerInfoIgnoreCase(String string) {
+    public @Nullable PlayerInfo getPlayerInfoIgnoreCase(String string) {
         for (PlayerInfo playerInfo : this.playerInfoMap.values()) {
             if (playerInfo.getProfile().name().equalsIgnoreCase(string)) {
                 return playerInfo;
@@ -2858,8 +2850,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         };
     }
 
-    @Nullable
-    public ServerData getServerData() {
+    public @Nullable ServerData getServerData() {
         return this.serverData;
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.client.server;
 
 import com.mojang.logging.LogUtils;
 import java.net.SocketAddress;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -15,13 +14,13 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import net.minecraft.world.level.storage.TagValueOutput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedPlayerList extends PlayerList {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private CompoundTag playerData;
+    private @Nullable CompoundTag playerData;
 
     public IntegratedPlayerList(
         IntegratedServer integratedServer, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, PlayerDataStorage playerDataStorage
@@ -54,9 +53,8 @@ public class IntegratedPlayerList extends PlayerList {
         return (IntegratedServer)super.getServer();
     }
 
-    @Nullable
     @Override
-    public CompoundTag getSingleplayerData() {
+    public @Nullable CompoundTag getSingleplayerData() {
         return this.playerData;
     }
 }

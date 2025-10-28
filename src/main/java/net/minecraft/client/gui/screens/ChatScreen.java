@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -22,6 +21,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen {
@@ -233,8 +233,7 @@ public class ChatScreen extends Screen {
         }
     }
 
-    @Nullable
-    private FormattedCharSequence formatChat(String string, int i) {
+    private @Nullable FormattedCharSequence formatChat(String string, int i) {
         return this.isDraft ? FormattedCharSequence.forward(string, Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true)) : null;
     }
 

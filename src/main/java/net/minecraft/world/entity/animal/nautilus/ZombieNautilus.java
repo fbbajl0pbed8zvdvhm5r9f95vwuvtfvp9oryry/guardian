@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.nautilus;
 
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -15,6 +14,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 public class ZombieNautilus extends AbstractNautilus {
     public ZombieNautilus(EntityType<? extends ZombieNautilus> entityType, Level level) {
@@ -25,8 +25,7 @@ public class ZombieNautilus extends AbstractNautilus {
         return AbstractNautilus.createAttributes().add(Attributes.MOVEMENT_SPEED, 1.1F);
     }
 
-    @Nullable
-    public ZombieNautilus getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable ZombieNautilus getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return null;
     }
 

@@ -24,7 +24,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.VisibleForDebug;
@@ -39,6 +38,7 @@ import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.entity.schedule.Schedule;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Brain<E extends LivingEntity> {
@@ -93,14 +93,14 @@ public class Brain<E extends LivingEntity> {
                                     DataResult<? extends Brain.MemoryValue<?>> dataResult2 = dataResult.flatMap(
                                         memoryModuleType -> this.captureRead((MemoryModuleType<T>)memoryModuleType, dynamicOps, (T)pair.getSecond())
                                     );
-                                    mutableObject.setValue(mutableObject.getValue().apply2(Builder::add, dataResult2));
+                                    mutableObject.setValue(mutableObject.get().apply2(Builder::add, dataResult2));
                                 }
                             );
-                        ImmutableList<Brain.MemoryValue<?>> immutableList = mutableObjectx.getValue()
+                        ImmutableList<Brain.MemoryValue<?>> immutableList = mutableObjectx.get()
                             .resultOrPartial(Brain.LOGGER::error)
                             .map(Builder::build)
                             .orElseGet(ImmutableList::of);
-                        return DataResult.success(new Brain<>(collection, collection2, immutableList, mutableObject::getValue));
+                        return DataResult.success(new Brain<>(collection, collection2, immutableList, mutableObject));
                     }
 
                     private <T, U> DataResult<Brain.MemoryValue<U>> captureRead(MemoryModuleType<U> memoryModuleType, DynamicOps<T> dynamicOps, T object) {
@@ -119,7 +119,7 @@ public class Brain<E extends LivingEntity> {
                 .fieldOf("memories")
                 .codec()
         );
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     public Brain(
@@ -200,8 +200,7 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
-    @Nullable
-    public <U> Optional<U> getMemoryInternal(MemoryModuleType<U> memoryModuleType) {
+    public <U> @Nullable Optional<U> getMemoryInternal(MemoryModuleType<U> memoryModuleType) {
         Optional<? extends ExpirableValue<?>> optional = this.memories.get(memoryModuleType);
         return optional == null ? null : optional.map(ExpirableValue::getValue);
     }

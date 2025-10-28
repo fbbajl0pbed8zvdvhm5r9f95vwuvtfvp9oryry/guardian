@@ -13,6 +13,8 @@ public abstract class GpuSampler implements AutoCloseable {
 
     public abstract FilterMode getMagFilter();
 
+    public abstract int getMaxAnisotropy();
+
     @Override
     public abstract void close();
 }

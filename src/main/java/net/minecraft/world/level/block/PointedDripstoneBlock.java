@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -43,6 +42,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class PointedDripstoneBlock extends Block implements Fallable, SimpleWaterloggedBlock {
     public static final MapCodec<PointedDripstoneBlock> CODEC = simpleCodec(PointedDripstoneBlock::new);
@@ -233,9 +233,8 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         }
     }
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         LevelAccessor levelAccessor = blockPlaceContext.getLevel();
         BlockPos blockPos = blockPlaceContext.getClickedPos();
         Direction direction = blockPlaceContext.getNearestLookingVerticalDirection().getOpposite();
@@ -246,12 +245,10 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
 
         boolean bl = !blockPlaceContext.isSecondaryUseActive();
         DripstoneThickness dripstoneThickness = calculateDripstoneThickness(levelAccessor, blockPos, direction2, bl);
-        return dripstoneThickness == null
-            ? null
-            : this.defaultBlockState()
-                .setValue(TIP_DIRECTION, direction2)
-                .setValue(THICKNESS, dripstoneThickness)
-                .setValue(WATERLOGGED, levelAccessor.getFluidState(blockPos).getType() == Fluids.WATER);
+        return this.defaultBlockState()
+            .setValue(TIP_DIRECTION, direction2)
+            .setValue(THICKNESS, dripstoneThickness)
+            .setValue(WATERLOGGED, levelAccessor.getFluidState(blockPos).getType() == Fluids.WATER);
     }
 
     @Override
@@ -405,8 +402,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         level.addParticle(particleOptions, e, f, g, 0.0, 0.0, 0.0);
     }
 
-    @Nullable
-    private static BlockPos findTip(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, int i, boolean bl) {
+    private static @Nullable BlockPos findTip(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, int i, boolean bl) {
         if (isTip(blockState, bl)) {
             return blockPos;
         }
@@ -417,8 +413,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return findBlockVertical(levelAccessor, blockPos, direction.getAxisDirection(), biPredicate, blockStatex -> isTip(blockStatex, bl), i).orElse(null);
     }
 
-    @Nullable
-    private static Direction calculateTipDirection(LevelReader levelReader, BlockPos blockPos, Direction direction) {
+    private static @Nullable Direction calculateTipDirection(LevelReader levelReader, BlockPos blockPos, Direction direction) {
         Direction direction2;
         if (isValidPointedDripstonePlacement(levelReader, blockPos, direction)) {
             direction2 = direction;
@@ -515,16 +510,14 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return blockState.is(Blocks.POINTED_DRIPSTONE) && blockState.getValue(TIP_DIRECTION) == direction;
     }
 
-    @Nullable
-    private static BlockPos findFillableCauldronBelowStalactiteTip(Level level, BlockPos blockPos, Fluid fluid) {
+    private static @Nullable BlockPos findFillableCauldronBelowStalactiteTip(Level level, BlockPos blockPos, Fluid fluid) {
         Predicate<BlockState> predicate = blockState -> blockState.getBlock() instanceof AbstractCauldronBlock
             && ((AbstractCauldronBlock)blockState.getBlock()).canReceiveStalactiteDrip(fluid);
         BiPredicate<BlockPos, BlockState> biPredicate = (blockPosx, blockState) -> canDripThrough(level, blockPosx, blockState);
         return findBlockVertical(level, blockPos, Direction.DOWN.getAxisDirection(), biPredicate, predicate, 11).orElse(null);
     }
 
-    @Nullable
-    public static BlockPos findStalactiteTipAboveCauldron(Level level, BlockPos blockPos) {
+    public static @Nullable BlockPos findStalactiteTipAboveCauldron(Level level, BlockPos blockPos) {
         BiPredicate<BlockPos, BlockState> biPredicate = (blockPosx, blockState) -> canDripThrough(level, blockPosx, blockState);
         return findBlockVertical(level, blockPos, Direction.UP.getAxisDirection(), biPredicate, PointedDripstoneBlock::canDrip, 11).orElse(null);
     }

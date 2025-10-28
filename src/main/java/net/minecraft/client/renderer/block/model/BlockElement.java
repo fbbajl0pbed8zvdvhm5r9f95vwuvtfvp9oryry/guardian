@@ -11,7 +11,6 @@ import java.lang.reflect.Type;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
@@ -19,6 +18,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record BlockElement(
@@ -63,8 +63,7 @@ public record BlockElement(
             return new BlockElement(vector3f, vector3f2, map, blockElementRotation, bl, i);
         }
 
-        @Nullable
-        private BlockElementRotation getRotation(JsonObject jsonObject) {
+        private @Nullable BlockElementRotation getRotation(JsonObject jsonObject) {
             BlockElementRotation blockElementRotation = null;
             if (jsonObject.has("rotation")) {
                 JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "rotation");

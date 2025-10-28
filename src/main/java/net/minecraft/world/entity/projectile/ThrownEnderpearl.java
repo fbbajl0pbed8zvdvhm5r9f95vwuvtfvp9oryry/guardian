@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,14 +18,15 @@ import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class ThrownEnderpearl extends ThrowableItemProjectile {
     private long ticketTimer = 0L;
@@ -63,14 +63,12 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         }
     }
 
-    @Nullable
     @Override
-    public Entity getOwner() {
+    public @Nullable Entity getOwner() {
         return this.owner != null && this.level() instanceof ServerLevel serverLevel ? this.owner.getEntity(serverLevel, Entity.class) : super.getOwner();
     }
 
-    @Nullable
-    private static Entity findOwnerIncludingDeadPlayer(ServerLevel serverLevel, UUID uUID) {
+    private static @Nullable Entity findOwnerIncludingDeadPlayer(ServerLevel serverLevel, UUID uUID) {
         Entity entity = serverLevel.getEntityInAnyDimension(uUID);
         return entity != null ? entity : serverLevel.getServer().getPlayerList().getPlayer(uUID);
     }
@@ -164,7 +162,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
             if (entity instanceof ServerPlayer serverPlayer
                 && !entity.isAlive()
                 && !serverPlayer.wonGame
-                && serverPlayer.level().getGameRules().getBoolean(GameRules.RULE_ENDER_PEARLS_VANISH_ON_DEATH)) {
+                && serverPlayer.level().getGameRules().get(GameRules.ENDER_PEARLS_VANISH_ON_DEATH)) {
                 this.discard();
             } else {
                 super.tick();
@@ -190,9 +188,8 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         level.playSound(null, vec3.x, vec3.y, vec3.z, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS);
     }
 
-    @Nullable
     @Override
-    public Entity teleport(TeleportTransition teleportTransition) {
+    public @Nullable Entity teleport(TeleportTransition teleportTransition) {
         Entity entity = super.teleport(teleportTransition);
         if (entity != null) {
             entity.placePortalTicket(BlockPos.containing(entity.position()));

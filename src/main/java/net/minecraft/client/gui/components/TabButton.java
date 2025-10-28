@@ -51,6 +51,7 @@ public class TabButton extends AbstractWidget.WithInactiveMessage {
         }
 
         this.renderLabel(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+        this.handleCursor(guiGraphics);
     }
 
     protected void renderMenuBackground(GuiGraphics guiGraphics, int i, int j, int k, int l) {

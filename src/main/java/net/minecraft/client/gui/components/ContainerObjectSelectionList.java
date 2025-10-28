@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.components;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -18,6 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class ContainerObjectSelectionList<E extends ContainerObjectSelectionList.Entry<E>> extends AbstractSelectionList<E> {
@@ -25,9 +25,8 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         super(minecraft, i, j, k, l);
     }
 
-    @Nullable
     @Override
-    public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
         if (this.getItemCount() == 0) {
             return null;
         } else if (!(focusNavigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation)) {
@@ -108,10 +107,8 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry<E extends ContainerObjectSelectionList.Entry<E>> extends AbstractSelectionList.Entry<E> implements ContainerEventHandler {
-        @Nullable
-        private GuiEventListener focused;
-        @Nullable
-        private NarratableEntry lastNarratable;
+        private @Nullable GuiEventListener focused;
+        private @Nullable NarratableEntry lastNarratable;
         private boolean dragging;
 
         @Override
@@ -142,14 +139,12 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
             this.focused = guiEventListener;
         }
 
-        @Nullable
         @Override
-        public GuiEventListener getFocused() {
+        public @Nullable GuiEventListener getFocused() {
             return this.focused;
         }
 
-        @Nullable
-        public ComponentPath focusPathAtIndex(FocusNavigationEvent focusNavigationEvent, int i) {
+        public @Nullable ComponentPath focusPathAtIndex(FocusNavigationEvent focusNavigationEvent, int i) {
             if (this.children().isEmpty()) {
                 return null;
             }
@@ -158,9 +153,8 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
             return ComponentPath.path(this, componentPath);
         }
 
-        @Nullable
         @Override
-        public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+        public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
             if (focusNavigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation) {
                 int i = switch (arrowNavigation.direction()) {
                     case LEFT -> -1;

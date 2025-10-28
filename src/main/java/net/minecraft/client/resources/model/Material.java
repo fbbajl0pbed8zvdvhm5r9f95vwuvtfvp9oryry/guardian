@@ -4,21 +4,20 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Comparator;
 import java.util.Objects;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Material {
     public static final Comparator<Material> COMPARATOR = Comparator.comparing(Material::atlasLocation).thenComparing(Material::texture);
     private final ResourceLocation atlasLocation;
     private final ResourceLocation texture;
-    @Nullable
-    private RenderType renderType;
+    private @Nullable RenderType renderType;
 
     public Material(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
         this.atlasLocation = resourceLocation;

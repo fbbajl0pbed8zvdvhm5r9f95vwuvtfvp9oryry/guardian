@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,6 +69,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID = SynchedEntityData.defineId(Parrot.class, EntityDataSerializers.INT);
@@ -82,6 +82,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         hashMap.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
         hashMap.put(EntityType.BOGGED, SoundEvents.PARROT_IMITATE_BOGGED);
         hashMap.put(EntityType.BREEZE, SoundEvents.PARROT_IMITATE_BREEZE);
+        hashMap.put(EntityType.CAMEL_HUSK, SoundEvents.PARROT_IMITATE_CAMEL_HUSK);
         hashMap.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
         hashMap.put(EntityType.CREAKING, SoundEvents.PARROT_IMITATE_CREAKING);
         hashMap.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
@@ -97,6 +98,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         hashMap.put(EntityType.HUSK, SoundEvents.PARROT_IMITATE_HUSK);
         hashMap.put(EntityType.ILLUSIONER, SoundEvents.PARROT_IMITATE_ILLUSIONER);
         hashMap.put(EntityType.MAGMA_CUBE, SoundEvents.PARROT_IMITATE_MAGMA_CUBE);
+        hashMap.put(EntityType.PARCHED, SoundEvents.PARROT_IMITATE_PARCHED);
         hashMap.put(EntityType.PHANTOM, SoundEvents.PARROT_IMITATE_PHANTOM);
         hashMap.put(EntityType.PIGLIN, SoundEvents.PARROT_IMITATE_PIGLIN);
         hashMap.put(EntityType.PIGLIN_BRUTE, SoundEvents.PARROT_IMITATE_PIGLIN_BRUTE);
@@ -116,6 +118,8 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         hashMap.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
         hashMap.put(EntityType.ZOGLIN, SoundEvents.PARROT_IMITATE_ZOGLIN);
         hashMap.put(EntityType.ZOMBIE, SoundEvents.PARROT_IMITATE_ZOMBIE);
+        hashMap.put(EntityType.ZOMBIE_HORSE, SoundEvents.PARROT_IMITATE_ZOMBIE_HORSE);
+        hashMap.put(EntityType.ZOMBIE_NAUTILUS, SoundEvents.PARROT_IMITATE_ZOMBIE_NAUTILUS);
         hashMap.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.PARROT_IMITATE_ZOMBIE_VILLAGER);
     });
     public float flap;
@@ -125,8 +129,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private float flapping = 1.0F;
     private float nextFlap = 1.0F;
     private boolean partyParrot;
-    @Nullable
-    private BlockPos jukebox;
+    private @Nullable BlockPos jukebox;
 
     public Parrot(EntityType<? extends Parrot> entityType, Level level) {
         super(entityType, level);
@@ -136,9 +139,8 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -316,15 +318,13 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return false;
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return null;
     }
 
-    @Nullable
     @Override
-    public SoundEvent getAmbientSound() {
+    public @Nullable SoundEvent getAmbientSound() {
         return getAmbient(this.level(), this.level().random);
     }
 
@@ -411,9 +411,8 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         this.entityData.set(DATA_VARIANT_ID, variant.id);
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.PARROT_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
             : super.get(dataComponentType);
@@ -473,9 +472,8 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
             super(pathfinderMob, d);
         }
 
-        @Nullable
         @Override
-        protected Vec3 getPosition() {
+        protected @Nullable Vec3 getPosition() {
             Vec3 vec3 = null;
             if (this.mob.isInWater()) {
                 vec3 = LandRandomPos.getPos(this.mob, 15, 15);
@@ -488,8 +486,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
             return vec3 == null ? super.getPosition() : vec3;
         }
 
-        @Nullable
-        private Vec3 getTreePos() {
+        private @Nullable Vec3 getTreePos() {
             BlockPos blockPos = this.mob.blockPosition();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
             BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -43,6 +42,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Guardian extends Monster {
     protected static final int ATTACK_TIME = 80;
@@ -53,12 +53,10 @@ public class Guardian extends Monster {
     private float clientSideTailAnimationSpeed;
     private float clientSideSpikesAnimation;
     private float clientSideSpikesAnimationO;
-    @Nullable
-    private LivingEntity clientSideCachedAttackTarget;
+    private @Nullable LivingEntity clientSideCachedAttackTarget;
     private int clientSideAttackTime;
     private boolean clientSideTouchedGround;
-    @Nullable
-    protected RandomStrollGoal randomStrollGoal;
+    protected @Nullable RandomStrollGoal randomStrollGoal;
 
     public Guardian(EntityType<? extends Guardian> entityType, Level level) {
         super(entityType, level);
@@ -120,8 +118,7 @@ public class Guardian extends Monster {
         return this.entityData.get(DATA_ID_ATTACK_TARGET) != 0;
     }
 
-    @Nullable
-    public LivingEntity getActiveAttackTarget() {
+    public @Nullable LivingEntity getActiveAttackTarget() {
         if (!this.hasActiveAttackTarget()) {
             return null;
         }
@@ -340,16 +337,12 @@ public class Guardian extends Monster {
     }
 
     @Override
-    public void travel(Vec3 vec3) {
-        if (this.isInWater()) {
-            this.moveRelative(0.1F, vec3);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
-            if (!this.isMoving() && this.getTarget() == null) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.005, 0.0));
-            }
-        } else {
-            super.travel(vec3);
+    protected void travelInWater(Vec3 vec3, double d, boolean bl, double e) {
+        this.moveRelative(0.1F, vec3);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+        if (!this.isMoving() && this.getTarget() == null) {
+            this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.005, 0.0));
         }
     }
 

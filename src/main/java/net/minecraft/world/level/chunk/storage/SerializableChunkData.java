@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.Optionull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -71,6 +70,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.ProtoChunkTicks;
 import net.minecraft.world.ticks.SavedTick;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public record SerializableChunkData(
@@ -80,13 +80,13 @@ public record SerializableChunkData(
     long lastUpdateTime,
     long inhabitedTime,
     ChunkStatus chunkStatus,
-    @Nullable BlendingData.Packed blendingData,
+    BlendingData.@Nullable Packed blendingData,
     @Nullable BelowZeroRetrogen belowZeroRetrogen,
     UpgradeData upgradeData,
-    @Nullable long[] carvingMask,
+    long @Nullable [] carvingMask,
     Map<Heightmap.Types, long[]> heightmaps,
     ChunkAccess.PackedTicks packedTicks,
-    ShortList[] postProcessingSections,
+    @Nullable ShortList[] postProcessingSections,
     boolean lightCorrect,
     List<SerializableChunkData.SectionData> sectionData,
     List<CompoundTag> entities,
@@ -107,7 +107,6 @@ public record SerializableChunkData(
     public static final String BLOCK_LIGHT_TAG = "BlockLight";
     public static final String SKY_LIGHT_TAG = "SkyLight";
 
-    @Nullable
     public static SerializableChunkData parse(
         LevelHeightAccessor levelHeightAccessor, PalettedContainerFactory palettedContainerFactory, CompoundTag compoundTag
     ) {
@@ -139,14 +138,16 @@ public record SerializableChunkData(
         ShortList[] shortLists = new ShortList[listTag.size()];
 
         for (int i = 0; i < listTag.size(); i++) {
-            ListTag listTag2 = listTag.getListOrEmpty(i);
-            ShortList shortList = new ShortArrayList(listTag2.size());
+            ListTag listTag2 = listTag.getList(i).orElse(null);
+            if (listTag2 != null && !listTag2.isEmpty()) {
+                ShortList shortList = new ShortArrayList(listTag2.size());
 
-            for (int j = 0; j < listTag2.size(); j++) {
-                shortList.add(listTag2.getShortOr(j, (short)0));
+                for (int j = 0; j < listTag2.size(); j++) {
+                    shortList.add(listTag2.getShortOr(j, (short)0));
+                }
+
+                shortLists[i] = shortList;
             }
-
-            shortLists[i] = shortList;
         }
 
         List<CompoundTag> list3 = compoundTag.getList("entities").stream().flatMap(ListTag::compoundStream).toList();
@@ -308,7 +309,10 @@ public record SerializableChunkData(
         chunkAccess.setAllReferences(unpackStructureReferences(serverLevel.registryAccess(), chunkPos, this.structureData));
 
         for (int j = 0; j < this.postProcessingSections.length; j++) {
-            chunkAccess.addPackedPostProcess(this.postProcessingSections[j], j);
+            ShortList shortList = this.postProcessingSections[j];
+            if (shortList != null) {
+                chunkAccess.addPackedPostProcess(shortList, j);
+            }
         }
 
         if (chunkType == ChunkType.LEVELCHUNK) {
@@ -390,7 +394,7 @@ public record SerializableChunkData(
 
         ChunkAccess.PackedTicks packedTicks = chunkAccess.getTicksForSerialization(serverLevel.getGameTime());
         ShortList[] shortLists = Arrays.stream(chunkAccess.getPostProcessing())
-            .map(shortList -> shortList != null ? new ShortArrayList(shortList) : null)
+            .map(shortList -> shortList != null && !shortList.isEmpty() ? new ShortArrayList(shortList) : null)
             .toArray(ShortList[]::new);
         CompoundTag compoundTag2 = packStructureData(
             StructurePieceSerializationContext.fromLevel(serverLevel), chunkPos, chunkAccess.getAllStarts(), chunkAccess.getAllReferences()
@@ -492,8 +496,7 @@ public record SerializableChunkData(
         return compoundTag != null ? compoundTag.read("Status", ChunkStatus.CODEC).orElse(ChunkStatus.EMPTY) : ChunkStatus.EMPTY;
     }
 
-    @Nullable
-    private static LevelChunk.PostLoadProcessor postLoadChunk(ServerLevel serverLevel, List<CompoundTag> list, List<CompoundTag> list2) {
+    private static LevelChunk.@Nullable PostLoadProcessor postLoadChunk(ServerLevel serverLevel, List<CompoundTag> list, List<CompoundTag> list2) {
         return list.isEmpty() && list2.isEmpty()
             ? null
             : levelChunk -> {
@@ -603,7 +606,7 @@ public record SerializableChunkData(
         return map;
     }
 
-    private static ListTag packOffsets(ShortList[] shortLists) {
+    private static ListTag packOffsets(@Nullable ShortList[] shortLists) {
         ListTag listTag = new ListTag();
 
         for (ShortList shortList : shortLists) {

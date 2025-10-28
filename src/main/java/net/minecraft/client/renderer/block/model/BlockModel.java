@@ -12,7 +12,6 @@ import java.io.Reader;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -20,11 +19,12 @@ import net.minecraft.client.resources.model.UnbakedGeometry;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record BlockModel(
     @Nullable UnbakedGeometry geometry,
-    @Nullable UnbakedModel.GuiLight guiLight,
+    UnbakedModel.@Nullable GuiLight guiLight,
     @Nullable Boolean ambientOcclusion,
     @Nullable ItemTransforms transforms,
     TextureSlots.Data textureSlots,
@@ -79,13 +79,11 @@ public record BlockModel(
             return GsonHelper.getAsString(jsonObject, "parent", "");
         }
 
-        @Nullable
-        protected Boolean getAmbientOcclusion(JsonObject jsonObject) {
+        protected @Nullable Boolean getAmbientOcclusion(JsonObject jsonObject) {
             return jsonObject.has("ambientocclusion") ? GsonHelper.getAsBoolean(jsonObject, "ambientocclusion") : null;
         }
 
-        @Nullable
-        protected UnbakedGeometry getElements(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject) {
+        protected @Nullable UnbakedGeometry getElements(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject) {
             if (!jsonObject.has("elements")) {
                 return null;
             }

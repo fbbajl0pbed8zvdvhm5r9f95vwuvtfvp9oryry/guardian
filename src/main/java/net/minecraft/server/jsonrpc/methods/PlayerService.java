@@ -5,11 +5,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.jsonrpc.api.PlayerDto;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
 import net.minecraft.server.level.ServerPlayer;
+import org.jspecify.annotations.Nullable;
 
 public class PlayerService {
     private static final Component DEFAULT_KICK_MESSAGE = Component.translatable("multiplayer.disconnect.kicked");
@@ -33,8 +33,7 @@ public class PlayerService {
         return list2;
     }
 
-    @Nullable
-    private static ServerPlayer getServerPlayer(MinecraftApi minecraftApi, PlayerDto playerDto) {
+    private static @Nullable ServerPlayer getServerPlayer(MinecraftApi minecraftApi, PlayerDto playerDto) {
         if (playerDto.id().isPresent()) {
             return minecraftApi.playerListService().getPlayer(playerDto.id().get());
         } else {

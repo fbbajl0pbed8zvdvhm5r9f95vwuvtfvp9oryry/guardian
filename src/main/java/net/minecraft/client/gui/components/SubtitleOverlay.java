@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -20,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SubtitleOverlay implements SoundEventListener {
@@ -151,8 +151,7 @@ public class SubtitleOverlay implements SoundEventListener {
             return this.text;
         }
 
-        @Nullable
-        public SubtitleOverlay.SoundPlayedAt getClosest(Vec3 vec3) {
+        public SubtitleOverlay.@Nullable SoundPlayedAt getClosest(Vec3 vec3) {
             if (this.playedAt.isEmpty()) {
                 return null;
             } else {

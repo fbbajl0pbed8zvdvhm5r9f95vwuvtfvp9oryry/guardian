@@ -2,7 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import com.google.common.collect.Sets;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -69,6 +68,7 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jspecify.annotations.Nullable;
 
 public class Strider extends Animal implements ItemSteerable {
     private static final ResourceLocation SUFFOCATING_MODIFIER_ID = ResourceLocation.withDefaultNamespace("suffocating");
@@ -80,8 +80,7 @@ public class Strider extends Animal implements ItemSteerable {
     private static final EntityDataAccessor<Integer> DATA_BOOST_TIME = SynchedEntityData.defineId(Strider.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_SUFFOCATING = SynchedEntityData.defineId(Strider.class, EntityDataSerializers.BOOLEAN);
     private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME);
-    @Nullable
-    private TemptGoal temptGoal;
+    private @Nullable TemptGoal temptGoal;
 
     public Strider(EntityType<? extends Strider> entityType, Level level) {
         super(entityType, level);
@@ -187,9 +186,8 @@ public class Strider extends Animal implements ItemSteerable {
         return levelReader.isUnobstructed(this);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.isSaddled() && this.getFirstPassenger() instanceof Player player && player.isHolding(Items.WARPED_FUNGUS_ON_A_STICK)
             ? player
             : super.getControllingPassenger();
@@ -327,9 +325,8 @@ public class Strider extends Animal implements ItemSteerable {
         return Animal.createAnimalAttributes().add(Attributes.MOVEMENT_SPEED, 0.175F);
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return !this.isPanicking() && !this.isBeingTempted() ? SoundEvents.STRIDER_AMBIENT : null;
     }
 
@@ -372,8 +369,7 @@ public class Strider extends Animal implements ItemSteerable {
         }
     }
 
-    @Nullable
-    public Strider getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Strider getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.STRIDER.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
@@ -423,9 +419,8 @@ public class Strider extends Animal implements ItemSteerable {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,

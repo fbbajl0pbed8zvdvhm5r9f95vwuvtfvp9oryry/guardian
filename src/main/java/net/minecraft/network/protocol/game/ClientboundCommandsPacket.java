@@ -17,7 +17,6 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
 import java.util.function.BiPredicate;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
@@ -27,6 +26,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 public class ClientboundCommandsPacket implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ClientboundCommandsPacket> STREAM_CODEC = Packet.codec(
@@ -117,8 +117,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         return new ClientboundCommandsPacket.Entry(nodeStub, b, i, is);
     }
 
-    @Nullable
-    private static ClientboundCommandsPacket.NodeStub read(FriendlyByteBuf friendlyByteBuf, byte b) {
+    private static ClientboundCommandsPacket.@Nullable NodeStub read(FriendlyByteBuf friendlyByteBuf, byte b) {
         int i = b & 3;
         if (i == 2) {
             String string = friendlyByteBuf.readUtf();
@@ -229,7 +228,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         }
     }
 
-    record Entry(@Nullable ClientboundCommandsPacket.NodeStub stub, int flags, int redirect, int[] children) {
+    record Entry(ClientboundCommandsPacket.@Nullable NodeStub stub, int flags, int redirect, int[] children) {
         public void write(FriendlyByteBuf friendlyByteBuf) {
             friendlyByteBuf.writeByte(this.flags);
             friendlyByteBuf.writeVarIntArray(this.children);
@@ -278,8 +277,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     public interface NodeInspector<S> {
-        @Nullable
-        ResourceLocation suggestionId(ArgumentCommandNode<S, ?> argumentCommandNode);
+        @Nullable ResourceLocation suggestionId(ArgumentCommandNode<S, ?> argumentCommandNode);
 
         boolean isExecutable(CommandNode<S> commandNode);
 

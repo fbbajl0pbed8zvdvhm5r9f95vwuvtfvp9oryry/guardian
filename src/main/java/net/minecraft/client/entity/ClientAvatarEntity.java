@@ -1,11 +1,11 @@
 package net.minecraft.client.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.entity.player.PlayerSkin;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface ClientAvatarEntity {
@@ -13,11 +13,9 @@ public interface ClientAvatarEntity {
 
     PlayerSkin getSkin();
 
-    @Nullable
-    Component belowNameDisplay();
+    @Nullable Component belowNameDisplay();
 
-    @Nullable
-    Parrot.Variant getParrotVariantOnShoulder(boolean bl);
+    Parrot.@Nullable Variant getParrotVariantOnShoulder(boolean bl);
 
     boolean showExtraEars();
 }

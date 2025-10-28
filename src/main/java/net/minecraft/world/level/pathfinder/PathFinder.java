@@ -11,13 +11,13 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.metrics.MetricCategory;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.PathNavigationRegion;
+import org.jspecify.annotations.Nullable;
 
 public class PathFinder {
     private static final float FUDGING = 1.5F;
@@ -40,8 +40,7 @@ public class PathFinder {
         this.maxVisitedNodes = i;
     }
 
-    @Nullable
-    public Path findPath(PathNavigationRegion pathNavigationRegion, Mob mob, Set<BlockPos> set, float f, int i, float g) {
+    public @Nullable Path findPath(PathNavigationRegion pathNavigationRegion, Mob mob, Set<BlockPos> set, float f, int i, float g) {
         this.openSet.clear();
         this.nodeEvaluator.prepare(pathNavigationRegion, mob);
         Node node = this.nodeEvaluator.getStart();
@@ -56,8 +55,7 @@ public class PathFinder {
         return path;
     }
 
-    @Nullable
-    private Path findPath(Node node, Map<Target, BlockPos> map, float f, int i, float g) {
+    private @Nullable Path findPath(Node node, Map<Target, BlockPos> map, float f, int i, float g) {
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("find_path");
         profilerFiller.markForCharting(MetricCategory.PATH_FINDING);

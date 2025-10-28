@@ -2,39 +2,33 @@ package com.mojang.realmsclient.client;
 
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
-import com.mojang.realmsclient.client.worldupload.RealmsUploadCanceledException;
 import com.mojang.realmsclient.dto.UploadInfo;
 import com.mojang.realmsclient.gui.screens.UploadResult;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpRequest.BodyPublisher;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.User;
 import net.minecraft.util.LenientJsonParser;
-import org.apache.http.HttpResponse;
-import org.apache.http.NameValuePair;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.InputStreamEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.util.Args;
-import org.apache.http.util.EntityUtils;
+import org.apache.commons.io.input.CountingInputStream;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class FileUpload {
+public class FileUpload implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_RETRIES = 5;
     private static final String UPLOAD_PATH = "/upload";
@@ -47,13 +41,7 @@ public class FileUpload {
     private final String clientVersion;
     private final String worldVersion;
     private final UploadStatus uploadStatus;
-    final AtomicBoolean cancelled = new AtomicBoolean(false);
-    @Nullable
-    private CompletableFuture<UploadResult> uploadTask;
-    private final RequestConfig requestConfig = RequestConfig.custom()
-        .setSocketTimeout((int)TimeUnit.MINUTES.toMillis(10L))
-        .setConnectTimeout((int)TimeUnit.SECONDS.toMillis(15L))
-        .build();
+    private final HttpClient client;
 
     public FileUpload(File file, long l, int i, UploadInfo uploadInfo, User user, String string, String string2, UploadStatus uploadStatus) {
         this.file = file;
@@ -65,179 +53,112 @@ public class FileUpload {
         this.clientVersion = string;
         this.worldVersion = string2;
         this.uploadStatus = uploadStatus;
+        this.client = HttpClient.newBuilder().executor(Util.nonCriticalIoPool()).connectTimeout(Duration.ofSeconds(15L)).build();
     }
 
-    public UploadResult upload() {
-        if (this.uploadTask != null) {
-            return new UploadResult.Builder().build();
-        } else {
-            this.uploadTask = CompletableFuture.supplyAsync(() -> this.requestUpload(0), Util.backgroundExecutor());
-            if (this.cancelled.get()) {
-                this.cancel();
-                return new UploadResult.Builder().build();
-            } else {
-                return this.uploadTask.join();
-            }
-        }
+    @Override
+    public void close() {
+        this.client.close();
     }
 
-    public void cancel() {
-        this.cancelled.set(true);
+    public CompletableFuture<UploadResult> startUpload() {
+        long l = this.file.length();
+        this.uploadStatus.setTotalBytes(l);
+        return this.requestUpload(0, l);
     }
 
-    private UploadResult requestUpload(int i) {
-        UploadResult.Builder builder = new UploadResult.Builder();
-        if (this.cancelled.get()) {
-            return builder.build();
-        }
-
-        this.uploadStatus.setTotalBytes(this.file.length());
-        HttpPost httpPost = new HttpPost(this.uploadInfo.uploadEndpoint().resolve("/upload/" + this.realmId + "/" + this.slotId));
-        CloseableHttpClient closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
-
-        UploadResult var8;
-        try {
-            this.setupRequest(httpPost);
-            HttpResponse httpResponse = closeableHttpClient.execute(httpPost);
-            long l = this.getRetryDelaySeconds(httpResponse);
-            if (!this.shouldRetry(l, i)) {
-                this.handleResponse(httpResponse, builder);
-                return builder.build();
-            }
-
-            var8 = this.retryUploadAfter(l, i);
-        } catch (Exception exception) {
-            if (!this.cancelled.get()) {
-                LOGGER.error("Caught exception while uploading: ", exception);
-                return builder.build();
-            }
-
-            throw new RealmsUploadCanceledException();
-        } finally {
-            this.cleanup(httpPost, closeableHttpClient);
-        }
-
-        return var8;
-    }
-
-    private void cleanup(HttpPost httpPost, @Nullable CloseableHttpClient closeableHttpClient) {
-        httpPost.releaseConnection();
-        if (closeableHttpClient != null) {
+    private CompletableFuture<UploadResult> requestUpload(int i, long l) {
+        BodyPublisher bodyPublisher = inputStreamPublisherWithSize(() -> {
             try {
-                closeableHttpClient.close();
+                return new FileUpload.UploadCountingInputStream(new FileInputStream(this.file), this.uploadStatus);
             } catch (IOException iOException) {
-                LOGGER.error("Failed to close Realms upload client");
+                LOGGER.warn("Failed to open file {}", this.file, iOException);
+                return null;
             }
-        }
-    }
+        }, l);
+        HttpRequest httpRequest = HttpRequest.newBuilder(this.uploadInfo.uploadEndpoint().resolve("/upload/" + this.realmId + "/" + this.slotId))
+            .timeout(Duration.ofMinutes(10L))
+            .setHeader("Cookie", this.uploadCookie())
+            .setHeader("Content-Type", "application/octet-stream")
+            .POST(bodyPublisher)
+            .build();
+        return this.client.sendAsync(httpRequest, BodyHandlers.ofString(StandardCharsets.UTF_8)).thenCompose(httpResponse -> {
+            long m = this.getRetryDelaySeconds((HttpResponse<?>)httpResponse);
+            if (this.shouldRetry(m, i)) {
+                this.uploadStatus.restart();
 
-    private void setupRequest(HttpPost httpPost) throws FileNotFoundException {
-        httpPost.setHeader(
-            "Cookie",
-            "sid="
-                + this.sessionId
-                + ";token="
-                + this.uploadInfo.token()
-                + ";user="
-                + this.username
-                + ";version="
-                + this.clientVersion
-                + ";worldVersion="
-                + this.worldVersion
-        );
-        FileUpload.CustomInputStreamEntity customInputStreamEntity = new FileUpload.CustomInputStreamEntity(
-            new FileInputStream(this.file), this.file.length(), this.uploadStatus
-        );
-        customInputStreamEntity.setContentType("application/octet-stream");
-        httpPost.setEntity(customInputStreamEntity);
-    }
-
-    private void handleResponse(HttpResponse httpResponse, UploadResult.Builder builder) throws IOException {
-        int i = httpResponse.getStatusLine().getStatusCode();
-        if (i == 401) {
-            LOGGER.debug("Realms server returned 401: {}", httpResponse.getFirstHeader("WWW-Authenticate"));
-        }
-
-        builder.withStatusCode(i);
-        if (httpResponse.getEntity() != null) {
-            String string = EntityUtils.toString(httpResponse.getEntity(), "UTF-8");
-            if (string != null) {
                 try {
-                    JsonElement jsonElement = LenientJsonParser.parse(string).getAsJsonObject().get("errorMsg");
-                    Optional<String> optional = Optional.ofNullable(jsonElement).map(JsonElement::getAsString);
-                    builder.withErrorMessage(optional.orElse(null));
-                } catch (Exception var7) {
+                    Thread.sleep(Duration.ofSeconds(m));
+                } catch (InterruptedException var8) {
                 }
+
+                return this.requestUpload(i + 1, l);
+            } else {
+                return CompletableFuture.completedFuture(this.handleResponse((HttpResponse<String>)httpResponse));
+            }
+        });
+    }
+
+    private static BodyPublisher inputStreamPublisherWithSize(Supplier<@Nullable InputStream> supplier, long l) {
+        return BodyPublishers.fromPublisher(BodyPublishers.ofInputStream(supplier), l);
+    }
+
+    private String uploadCookie() {
+        return "sid="
+            + this.sessionId
+            + ";token="
+            + this.uploadInfo.token()
+            + ";user="
+            + this.username
+            + ";version="
+            + this.clientVersion
+            + ";worldVersion="
+            + this.worldVersion;
+    }
+
+    private UploadResult handleResponse(HttpResponse<String> httpResponse) {
+        int i = httpResponse.statusCode();
+        if (i == 401) {
+            LOGGER.debug("Realms server returned 401: {}", httpResponse.headers().firstValue("WWW-Authenticate"));
+        }
+
+        String string = null;
+        String string2 = httpResponse.body();
+        if (string2 != null && !string2.isBlank()) {
+            try {
+                JsonElement jsonElement = LenientJsonParser.parse(string2).getAsJsonObject().get("errorMsg");
+                if (jsonElement != null) {
+                    string = jsonElement.getAsString();
+                }
+            } catch (Exception exception) {
+                LOGGER.warn("Failed to parse response {}", string2, exception);
             }
         }
+
+        return new UploadResult(i, string);
     }
 
     private boolean shouldRetry(long l, int i) {
         return l > 0L && i + 1 < 5;
     }
 
-    private UploadResult retryUploadAfter(long l, int i) throws InterruptedException {
-        Thread.sleep(Duration.ofSeconds(l).toMillis());
-        return this.requestUpload(i + 1);
-    }
-
-    private long getRetryDelaySeconds(HttpResponse httpResponse) {
-        return Optional.ofNullable(httpResponse.getFirstHeader("Retry-After")).map(NameValuePair::getValue).map(Long::valueOf).orElse(0L);
-    }
-
-    public boolean isFinished() {
-        return this.uploadTask.isDone() || this.uploadTask.isCancelled();
+    private long getRetryDelaySeconds(HttpResponse<?> httpResponse) {
+        return httpResponse.headers().firstValueAsLong("Retry-After").orElse(0L);
     }
 
     @Environment(EnvType.CLIENT)
-    class CustomInputStreamEntity extends InputStreamEntity {
-        private final long length;
-        private final InputStream content;
+    static class UploadCountingInputStream extends CountingInputStream {
         private final UploadStatus uploadStatus;
 
-        public CustomInputStreamEntity(final InputStream inputStream, final long l, final UploadStatus uploadStatus) {
+        UploadCountingInputStream(InputStream inputStream, UploadStatus uploadStatus) {
             super(inputStream);
-            this.content = inputStream;
-            this.length = l;
             this.uploadStatus = uploadStatus;
         }
 
         @Override
-        public void writeTo(OutputStream outputStream) throws IOException {
-            Args.notNull(outputStream, "Output stream");
-
-            try (InputStream inputStream = this.content) {
-                byte[] bs = new byte[4096];
-                int i;
-                if (this.length < 0L) {
-                    while ((i = inputStream.read(bs)) != -1) {
-                        if (FileUpload.this.cancelled.get()) {
-                            throw new RealmsUploadCanceledException();
-                        }
-
-                        outputStream.write(bs, 0, i);
-                        this.uploadStatus.onWrite(i);
-                    }
-                } else {
-                    long l = this.length;
-
-                    while (l > 0L) {
-                        i = inputStream.read(bs, 0, (int)Math.min(4096L, l));
-                        if (i == -1) {
-                            break;
-                        }
-
-                        if (FileUpload.this.cancelled.get()) {
-                            throw new RealmsUploadCanceledException();
-                        }
-
-                        outputStream.write(bs, 0, i);
-                        this.uploadStatus.onWrite(i);
-                        l -= i;
-                        outputStream.flush();
-                    }
-                }
-            }
+        protected void afterRead(int i) throws IOException {
+            super.afterRead(i);
+            this.uploadStatus.onWrite(this.getByteCount());
         }
     }
 }

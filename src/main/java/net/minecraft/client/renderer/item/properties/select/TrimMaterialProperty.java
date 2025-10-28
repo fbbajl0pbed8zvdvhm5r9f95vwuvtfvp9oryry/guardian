@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.item.properties.select;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,6 +13,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record TrimMaterialProperty() implements SelectItemModelProperty<ResourceKey<TrimMaterial>> {
@@ -22,8 +22,7 @@ public record TrimMaterialProperty() implements SelectItemModelProperty<Resource
         MapCodec.unit(new TrimMaterialProperty()), VALUE_CODEC
     );
 
-    @Nullable
-    public ResourceKey<TrimMaterial> get(
+    public @Nullable ResourceKey<TrimMaterial> get(
         ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
     ) {
         ArmorTrim armorTrim = itemStack.get(DataComponents.TRIM);

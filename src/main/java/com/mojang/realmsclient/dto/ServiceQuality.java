@@ -5,10 +5,10 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -27,8 +27,7 @@ public enum ServiceQuality {
         this.icon = ResourceLocation.withDefaultNamespace(string);
     }
 
-    @Nullable
-    public static ServiceQuality byValue(int i) {
+    public static @Nullable ServiceQuality byValue(int i) {
         for (ServiceQuality serviceQuality : values()) {
             if (serviceQuality.getValue() == i) {
                 return serviceQuality;

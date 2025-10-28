@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -37,6 +36,7 @@ import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerTabOverlay {
@@ -61,10 +61,8 @@ public class PlayerTabOverlay {
     public static final int MAX_ROWS_PER_COL = 20;
     private final Minecraft minecraft;
     private final Gui gui;
-    @Nullable
-    private Component footer;
-    @Nullable
-    private Component header;
+    private @Nullable Component footer;
+    private @Nullable Component header;
     private boolean visible;
     private final Map<UUID, PlayerTabOverlay.HealthState> healthStates = new Object2ObjectOpenHashMap<>();
 

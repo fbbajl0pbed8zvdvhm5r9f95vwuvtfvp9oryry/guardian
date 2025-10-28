@@ -1,12 +1,12 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 public class ClientboundSetCameraPacket implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ClientboundSetCameraPacket> STREAM_CODEC = Packet.codec(
@@ -35,8 +35,7 @@ public class ClientboundSetCameraPacket implements Packet<ClientGamePacketListen
         clientGamePacketListener.handleSetCamera(this);
     }
 
-    @Nullable
-    public Entity getEntity(Level level) {
+    public @Nullable Entity getEntity(Level level) {
         return level.getEntity(this.cameraId);
     }
 }

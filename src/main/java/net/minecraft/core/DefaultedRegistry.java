@@ -1,21 +1,18 @@
 package net.minecraft.core;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public interface DefaultedRegistry<T> extends Registry<T> {
-    @Nonnull
     @Override
-    ResourceLocation getKey(T object);
+    @NonNull ResourceLocation getKey(T object);
 
-    @Nonnull
     @Override
-    T getValue(@Nullable ResourceLocation resourceLocation);
+    @NonNull T getValue(@Nullable ResourceLocation resourceLocation);
 
-    @Nonnull
     @Override
-    T byId(int i);
+    @NonNull T byId(int i);
 
     ResourceLocation getDefaultKey();
 }

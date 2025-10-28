@@ -18,7 +18,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import java.util.stream.Stream.Builder;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportType;
 import net.minecraft.SystemReport;
@@ -56,18 +55,19 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.DataPackConfig;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class GameTestServer extends MinecraftServer {
@@ -86,8 +86,7 @@ public class GameTestServer extends MinecraftServer {
     private List<GameTestBatch> testBatches = new ArrayList<>();
     private final Stopwatch stopwatch = Stopwatch.createUnstarted();
     private static final WorldOptions WORLD_OPTIONS = new WorldOptions(0L, false, false);
-    @Nullable
-    private MultipleTestTracker testTracker;
+    private @Nullable MultipleTestTracker testTracker;
 
     public static GameTestServer create(
         Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, Optional<String> optional, boolean bl

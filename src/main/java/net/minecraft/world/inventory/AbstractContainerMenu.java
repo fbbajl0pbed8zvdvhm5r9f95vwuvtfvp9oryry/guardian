@@ -14,7 +14,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -33,6 +32,7 @@ import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class AbstractContainerMenu {
@@ -55,15 +55,13 @@ public abstract class AbstractContainerMenu {
     private final IntList remoteDataSlots = new IntArrayList();
     private RemoteSlot remoteCarried = RemoteSlot.PLACEHOLDER;
     private int stateId;
-    @Nullable
-    private final MenuType<?> menuType;
+    private final @Nullable MenuType<?> menuType;
     public final int containerId;
     private int quickcraftType = -1;
     private int quickcraftStatus;
     private final Set<Slot> quickcraftSlots = Sets.newHashSet();
     private final List<ContainerListener> containerListeners = Lists.newArrayList();
-    @Nullable
-    private ContainerSynchronizer synchronizer;
+    private @Nullable ContainerSynchronizer synchronizer;
     private boolean suppressRemoteUpdates;
 
     protected AbstractContainerMenu(@Nullable MenuType<?> menuType, int i) {

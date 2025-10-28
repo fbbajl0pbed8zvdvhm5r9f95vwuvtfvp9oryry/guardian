@@ -7,13 +7,16 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.SlotProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jspecify.annotations.Nullable;
 
-public interface Container extends Clearable, Iterable<ItemStack> {
+public interface Container extends Clearable, SlotProvider, Iterable<ItemStack> {
     float DEFAULT_DISTANCE_BUFFER = 4.0F;
 
     int getContainerSize();
@@ -96,6 +99,22 @@ public interface Container extends Clearable, Iterable<ItemStack> {
         } else {
             return level.getBlockEntity(blockPos) != blockEntity ? false : player.canInteractWithBlock(blockPos, f);
         }
+    }
+
+    @Override
+    default @Nullable SlotAccess getSlot(final int i) {
+        return i >= 0 && i < this.getContainerSize() ? new SlotAccess() {
+            @Override
+            public ItemStack get() {
+                return Container.this.getItem(i);
+            }
+
+            @Override
+            public boolean set(ItemStack itemStack) {
+                Container.this.setItem(i, itemStack);
+                return true;
+            }
+        } : null;
     }
 
     @Override

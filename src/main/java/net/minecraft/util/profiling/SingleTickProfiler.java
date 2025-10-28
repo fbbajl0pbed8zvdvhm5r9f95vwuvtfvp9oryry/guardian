@@ -3,9 +3,9 @@ package net.minecraft.util.profiling;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.util.function.LongSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SingleTickProfiler {
@@ -40,8 +40,7 @@ public class SingleTickProfiler {
         }
     }
 
-    @Nullable
-    public static SingleTickProfiler createTickProfiler(String string) {
+    public static @Nullable SingleTickProfiler createTickProfiler(String string) {
         return SharedConstants.DEBUG_MONITOR_TICK_TIMES ? new SingleTickProfiler(Util.timeSource, string, SharedConstants.MAXIMUM_TICK_TIME_NANOS) : null;
     }
 

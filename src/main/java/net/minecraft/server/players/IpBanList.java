@@ -3,8 +3,8 @@ package net.minecraft.server.players;
 import com.google.gson.JsonObject;
 import java.io.File;
 import java.net.SocketAddress;
-import javax.annotation.Nullable;
 import net.minecraft.server.notifications.NotificationService;
+import org.jspecify.annotations.Nullable;
 
 public class IpBanList extends StoredUserList<String, IpBanListEntry> {
     public IpBanList(File file, NotificationService notificationService) {
@@ -25,8 +25,7 @@ public class IpBanList extends StoredUserList<String, IpBanListEntry> {
         return this.contains(string);
     }
 
-    @Nullable
-    public IpBanListEntry get(SocketAddress socketAddress) {
+    public @Nullable IpBanListEntry get(SocketAddress socketAddress) {
         String string = this.getIpFromAddress(socketAddress);
         return this.get(string);
     }

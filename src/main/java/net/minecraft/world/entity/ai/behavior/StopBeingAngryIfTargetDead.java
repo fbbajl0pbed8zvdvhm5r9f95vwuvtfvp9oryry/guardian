@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class StopBeingAngryIfTargetDead {
     public static BehaviorControl<LivingEntity> create() {
@@ -18,8 +18,7 @@ public class StopBeingAngryIfTargetDead {
                             .map(entity -> entity instanceof LivingEntity livingEntityx ? livingEntityx : null)
                             .filter(LivingEntity::isDeadOrDying)
                             .filter(
-                                livingEntityx -> livingEntityx.getType() != EntityType.PLAYER
-                                    || serverLevel.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)
+                                livingEntityx -> livingEntityx.getType() != EntityType.PLAYER || serverLevel.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS)
                             )
                             .ifPresent(livingEntityx -> memoryAccessor.erase());
                         return true;

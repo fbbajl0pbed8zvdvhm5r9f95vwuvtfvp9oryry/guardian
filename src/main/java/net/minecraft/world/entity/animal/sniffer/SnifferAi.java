@@ -8,10 +8,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,14 +36,13 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.schedule.Activity;
-import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 
 public class SnifferAi {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_LOOK_DISTANCE = 6;
     static final List<SensorType<? extends Sensor<? super Sniffer>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.NEAREST_PLAYERS, SensorType.SNIFFER_TEMPTATIONS
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.NEAREST_PLAYERS, SensorType.FOOD_TEMPTATIONS
     );
     static final List<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
         MemoryModuleType.LOOK_TARGET,
@@ -69,10 +66,6 @@ public class SnifferAi {
     private static final float SPEED_MULTIPLIER_WHEN_PANICKING = 2.0F;
     private static final float SPEED_MULTIPLIER_WHEN_SNIFFING = 1.25F;
     private static final float SPEED_MULTIPLIER_WHEN_TEMPTED = 1.25F;
-
-    public static Predicate<ItemStack> getTemptations() {
-        return itemStack -> itemStack.is(ItemTags.SNIFFER_FOOD);
-    }
 
     protected static Brain<?> makeBrain(Brain<Sniffer> brain) {
         initCoreActivity(brain);

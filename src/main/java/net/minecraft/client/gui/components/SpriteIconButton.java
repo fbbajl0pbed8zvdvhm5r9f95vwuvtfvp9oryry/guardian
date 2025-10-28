@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ActiveTextCollector;
@@ -8,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class SpriteIconButton extends Button {
@@ -24,7 +24,7 @@ public abstract class SpriteIconButton extends Button {
         WidgetSprites widgetSprites,
         Button.OnPress onPress,
         @Nullable Component component2,
-        @Nullable Button.CreateNarration createNarration
+        Button.@Nullable CreateNarration createNarration
     ) {
         super(0, 0, i, j, component, onPress, createNarration == null ? DEFAULT_NARRATION : createNarration);
         if (component2 != null) {
@@ -53,14 +53,11 @@ public abstract class SpriteIconButton extends Button {
         private final boolean iconOnly;
         private int width = 150;
         private int height = 20;
-        @Nullable
-        private WidgetSprites sprite;
+        private @Nullable WidgetSprites sprite;
         private int spriteWidth;
         private int spriteHeight;
-        @Nullable
-        private Component tooltip;
-        @Nullable
-        private Button.CreateNarration narration;
+        private @Nullable Component tooltip;
+        private Button.@Nullable CreateNarration narration;
 
         public Builder(Component component, Button.OnPress onPress, boolean bl) {
             this.message = component;
@@ -129,7 +126,7 @@ public abstract class SpriteIconButton extends Button {
             WidgetSprites widgetSprites,
             Button.OnPress onPress,
             @Nullable Component component2,
-            @Nullable Button.CreateNarration createNarration
+            Button.@Nullable CreateNarration createNarration
         ) {
             super(i, j, component, k, l, widgetSprites, onPress, component2, createNarration);
         }
@@ -154,7 +151,7 @@ public abstract class SpriteIconButton extends Button {
             WidgetSprites widgetSprites,
             Button.OnPress onPress,
             @Nullable Component component2,
-            @Nullable Button.CreateNarration createNarration
+            Button.@Nullable CreateNarration createNarration
         ) {
             super(i, j, component, k, l, widgetSprites, onPress, component2, createNarration);
         }

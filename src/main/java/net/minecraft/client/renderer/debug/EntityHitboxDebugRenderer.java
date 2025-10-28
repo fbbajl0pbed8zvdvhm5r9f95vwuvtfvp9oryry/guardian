@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.debug;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -20,6 +19,7 @@ import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EntityHitboxDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -54,8 +54,7 @@ public class EntityHitboxDebugRenderer implements DebugRenderer.SimpleDebugRende
         }
     }
 
-    @Nullable
-    private Entity getServerEntity(Entity entity) {
+    private @Nullable Entity getServerEntity(Entity entity) {
         IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
         if (integratedServer != null) {
             ServerLevel serverLevel = integratedServer.getLevel(entity.level().dimension());

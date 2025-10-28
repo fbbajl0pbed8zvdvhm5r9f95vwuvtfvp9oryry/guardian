@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -12,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FallingDustParticle extends SingleQuadParticle {
@@ -72,8 +72,7 @@ public class FallingDustParticle extends SingleQuadParticle {
             this.sprite = spriteSet;
         }
 
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockParticleOption blockParticleOption,
             ClientLevel clientLevel,
             double d,

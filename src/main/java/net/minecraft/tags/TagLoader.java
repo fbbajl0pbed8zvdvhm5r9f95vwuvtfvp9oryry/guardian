@@ -18,7 +18,6 @@ import java.util.SequencedSet;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
@@ -33,6 +32,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.DependencySorter;
 import net.minecraft.util.StrictJsonParser;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TagLoader<T> {
@@ -89,15 +89,13 @@ public class TagLoader<T> {
     public Map<ResourceLocation, List<T>> build(Map<ResourceLocation, List<TagLoader.EntryWithSource>> map) {
         final Map<ResourceLocation, List<T>> map2 = new HashMap<>();
         TagEntry.Lookup<T> lookup = new TagEntry.Lookup<T>() {
-            @Nullable
             @Override
-            public T element(ResourceLocation resourceLocation, boolean bl) {
+            public @Nullable T element(ResourceLocation resourceLocation, boolean bl) {
                 return (T)TagLoader.this.elementLookup.get(resourceLocation, bl).orElse(null);
             }
 
-            @Nullable
             @Override
-            public Collection<T> tag(ResourceLocation resourceLocation) {
+            public @Nullable Collection<T> tag(ResourceLocation resourceLocation) {
                 return map2.get(resourceLocation);
             }
         };
@@ -157,8 +155,7 @@ public class TagLoader<T> {
         return list2;
     }
 
-    @Nullable
-    private static Registry.PendingTags<?> findTagsForRegistry(List<Registry.PendingTags<?>> list, ResourceKey<? extends Registry<?>> resourceKey) {
+    private static Registry.@Nullable PendingTags<?> findTagsForRegistry(List<Registry.PendingTags<?>> list, ResourceKey<? extends Registry<?>> resourceKey) {
         for (Registry.PendingTags<?> pendingTags : list) {
             if (pendingTags.key() == resourceKey) {
                 return pendingTags;

@@ -113,7 +113,9 @@ public class FileUtil {
         if (i == -1) {
             return switch (string) {
                 case "", ".", ".." -> DataResult.error(() -> "Invalid path '" + string + "'");
-                default -> !isValidStrictPathSegment(string) ? DataResult.error(() -> "Invalid path '" + string + "'") : DataResult.success(List.of(string));
+                default -> !containsAllowedCharactersOnly(string)
+                    ? DataResult.error(() -> "Invalid path '" + string + "'")
+                    : DataResult.success(List.of(string));
             };
         } else {
             List<String> list = new ArrayList<>();
@@ -129,7 +131,7 @@ public class FileUtil {
                         return DataResult.error(() -> "Invalid segment '" + string2 + "' in path '" + string + "'");
                 }
 
-                if (!isValidStrictPathSegment(string2)) {
+                if (!containsAllowedCharactersOnly(string2)) {
                     return DataResult.error(() -> "Invalid segment '" + string2 + "' in path '" + string + "'");
                 }
 
@@ -166,8 +168,12 @@ public class FileUtil {
         };
     }
 
-    public static boolean isValidStrictPathSegment(String string) {
+    private static boolean containsAllowedCharactersOnly(String string) {
         return STRICT_PATH_SEGMENT_CHECK.matcher(string).matches();
+    }
+
+    public static boolean isValidPathSegment(String string) {
+        return !string.equals("..") && !string.equals(".") && containsAllowedCharactersOnly(string);
     }
 
     public static void validatePath(String... strings) {
@@ -176,7 +182,7 @@ public class FileUtil {
         }
 
         for (String string : strings) {
-            if (string.equals("..") || string.equals(".") || !isValidStrictPathSegment(string)) {
+            if (!isValidPathSegment(string)) {
                 throw new IllegalArgumentException("Illegal segment " + string + " in path " + Arrays.toString(strings));
             }
         }

@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.special;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SkullModelBase;
@@ -17,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.SkullBlock;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSkinRenderCache.RenderInfo> {
@@ -29,7 +29,7 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSki
     }
 
     public void submit(
-        @Nullable PlayerSkinRenderCache.RenderInfo renderInfo,
+        PlayerSkinRenderCache.@Nullable RenderInfo renderInfo,
         ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
@@ -50,8 +50,7 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSki
         this.modelBase.root().getExtentsForGui(poseStack, set);
     }
 
-    @Nullable
-    public PlayerSkinRenderCache.RenderInfo extractArgument(ItemStack itemStack) {
+    public PlayerSkinRenderCache.@Nullable RenderInfo extractArgument(ItemStack itemStack) {
         ResolvableProfile resolvableProfile = itemStack.get(DataComponents.PROFILE);
         return resolvableProfile == null ? null : this.playerSkinRenderCache.getOrDefault(resolvableProfile);
     }
@@ -65,9 +64,8 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSki
             return MAP_CODEC;
         }
 
-        @Nullable
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+        public @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
             SkullModelBase skullModelBase = SkullBlockRenderer.createModel(bakingContext.entityModelSet(), SkullBlock.Types.PLAYER);
             return skullModelBase == null ? null : new PlayerHeadSpecialRenderer(bakingContext.playerSkinRenderCache(), skullModelBase);
         }

@@ -7,8 +7,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Map;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.util.AbortableIterationConsumer;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EntityLookup<T extends EntityAccess> {
@@ -44,13 +44,11 @@ public class EntityLookup<T extends EntityAccess> {
         this.byId.remove(entityAccess.getId());
     }
 
-    @Nullable
-    public T getEntity(int i) {
+    public @Nullable T getEntity(int i) {
         return this.byId.get(i);
     }
 
-    @Nullable
-    public T getEntity(UUID uUID) {
+    public @Nullable T getEntity(UUID uUID) {
         return this.byUuid.get(uUID);
     }
 

@@ -7,7 +7,6 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -37,6 +36,7 @@ import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class Display extends Entity {
@@ -102,8 +102,7 @@ public abstract class Display extends Entity {
     protected boolean updateRenderState;
     private boolean updateStartTick;
     private boolean updateInterpolationDuration;
-    @Nullable
-    private Display.RenderState renderState;
+    private Display.@Nullable RenderState renderState;
     private final InterpolationHandler interpolation = new InterpolationHandler(this, 0);
 
     public Display(EntityType<?> entityType, Level level) {
@@ -267,8 +266,7 @@ public abstract class Display extends Entity {
         return true;
     }
 
-    @Nullable
-    public Display.RenderState renderState() {
+    public Display.@Nullable RenderState renderState() {
         return this.renderState;
     }
 
@@ -308,8 +306,7 @@ public abstract class Display extends Entity {
         this.entityData.set(DATA_BRIGHTNESS_OVERRIDE_ID, brightness != null ? brightness.pack() : -1);
     }
 
-    @Nullable
-    private Brightness getBrightnessOverride() {
+    private @Nullable Brightness getBrightnessOverride() {
         int i = this.entityData.get(DATA_BRIGHTNESS_OVERRIDE_ID);
         return i != -1 ? Brightness.unpack(i) : null;
     }
@@ -465,8 +462,7 @@ public abstract class Display extends Entity {
         private static final EntityDataAccessor<BlockState> DATA_BLOCK_STATE_ID = SynchedEntityData.defineId(
             Display.BlockDisplay.class, EntityDataSerializers.BLOCK_STATE
         );
-        @Nullable
-        private Display.BlockDisplay.BlockRenderState blockRenderState;
+        private Display.BlockDisplay.@Nullable BlockRenderState blockRenderState;
 
         public BlockDisplay(EntityType<?> entityType, Level level) {
             super(entityType, level);
@@ -506,8 +502,7 @@ public abstract class Display extends Entity {
             valueOutput.store("block_state", BlockState.CODEC, this.getBlockState());
         }
 
-        @Nullable
-        public Display.BlockDisplay.BlockRenderState blockRenderState() {
+        public Display.BlockDisplay.@Nullable BlockRenderState blockRenderState() {
             return this.blockRenderState;
         }
 
@@ -562,8 +557,7 @@ public abstract class Display extends Entity {
         );
         private static final EntityDataAccessor<Byte> DATA_ITEM_DISPLAY_ID = SynchedEntityData.defineId(Display.ItemDisplay.class, EntityDataSerializers.BYTE);
         private final SlotAccess slot = SlotAccess.of(this::getItemStack, this::setItemStack);
-        @Nullable
-        private Display.ItemDisplay.ItemRenderState itemRenderState;
+        private Display.ItemDisplay.@Nullable ItemRenderState itemRenderState;
 
         public ItemDisplay(EntityType<?> entityType, Level level) {
             super(entityType, level);
@@ -619,12 +613,11 @@ public abstract class Display extends Entity {
         }
 
         @Override
-        public SlotAccess getSlot(int i) {
-            return i == 0 ? this.slot : SlotAccess.NULL;
+        public @Nullable SlotAccess getSlot(int i) {
+            return i == 0 ? this.slot : null;
         }
 
-        @Nullable
-        public Display.ItemDisplay.ItemRenderState itemRenderState() {
+        public Display.ItemDisplay.@Nullable ItemRenderState itemRenderState() {
             return this.itemRenderState;
         }
 
@@ -690,10 +683,8 @@ public abstract class Display extends Entity {
         private static final IntSet TEXT_RENDER_STATE_IDS = IntSet.of(
             DATA_TEXT_ID.id(), DATA_LINE_WIDTH_ID.id(), DATA_BACKGROUND_COLOR_ID.id(), DATA_TEXT_OPACITY_ID.id(), DATA_STYLE_FLAGS_ID.id()
         );
-        @Nullable
-        private Display.TextDisplay.CachedInfo clientDisplayCache;
-        @Nullable
-        private Display.TextDisplay.TextRenderState textRenderState;
+        private Display.TextDisplay.@Nullable CachedInfo clientDisplayCache;
+        private Display.TextDisplay.@Nullable TextRenderState textRenderState;
 
         public TextDisplay(EntityType<?> entityType, Level level) {
             super(entityType, level);
@@ -826,8 +817,7 @@ public abstract class Display extends Entity {
             this.clientDisplayCache = null;
         }
 
-        @Nullable
-        public Display.TextDisplay.TextRenderState textRenderState() {
+        public Display.TextDisplay.@Nullable TextRenderState textRenderState() {
             return this.textRenderState;
         }
 

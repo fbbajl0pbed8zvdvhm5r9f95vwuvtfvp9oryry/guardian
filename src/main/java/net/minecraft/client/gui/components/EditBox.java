@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -28,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EditBox extends AbstractWidget {
@@ -56,14 +56,11 @@ public class EditBox extends AbstractWidget {
     private int highlightPos;
     private int textColor = -2039584;
     private int textColorUneditable = -9408400;
-    @Nullable
-    private String suggestion;
-    @Nullable
-    private Consumer<String> responder;
+    private @Nullable String suggestion;
+    private @Nullable Consumer<String> responder;
     private Predicate<String> filter = Objects::nonNull;
     private final List<EditBox.TextFormatter> formatters = new ArrayList<>();
-    @Nullable
-    private Component hint;
+    private @Nullable Component hint;
     private long focusedTime = Util.getMillis();
     private int textX;
     private int textY;
@@ -627,8 +624,7 @@ public class EditBox extends AbstractWidget {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface TextFormatter {
-        @Nullable
-        FormattedCharSequence format(String string, int i);
+        @Nullable FormattedCharSequence format(String string, int i);
     }
 }
 

@@ -25,10 +25,10 @@ import java.util.OptionalInt;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL31;
@@ -43,13 +43,10 @@ public class GlCommandEncoder implements CommandEncoder {
     private final GlDevice device;
     private final int readFbo;
     private final int drawFbo;
-    @Nullable
-    private RenderPipeline lastPipeline;
+    private @Nullable RenderPipeline lastPipeline;
     private boolean inRenderPass;
-    @Nullable
-    private GlProgram lastProgram;
-    @Nullable
-    private GlTimerQuery activeTimerQuery;
+    private @Nullable GlProgram lastProgram;
+    private @Nullable GlTimerQuery activeTimerQuery;
 
     protected GlCommandEncoder(GlDevice glDevice) {
         this.device = glDevice;
@@ -106,7 +103,7 @@ public class GlCommandEncoder implements CommandEncoder {
 
         this.inRenderPass = true;
         this.device.debugLabels().pushDebugGroup(supplier);
-        int i = ((GlTexture)gpuTextureView.texture()).getFbo(this.device.directStateAccess(), gpuTextureView2 == null ? null : gpuTextureView2.texture());
+        int i = ((GlTextureView)gpuTextureView).getFbo(this.device.directStateAccess(), gpuTextureView2 == null ? null : gpuTextureView2.texture());
         GlStateManager._glBindFramebuffer(36160, i);
         int j = 0;
         if (optionalInt.isPresent()) {
@@ -807,7 +804,7 @@ public class GlCommandEncoder implements CommandEncoder {
         GlRenderPass glRenderPass,
         Collection<RenderPass.Draw<T>> collection,
         @Nullable GpuBuffer gpuBuffer,
-        @Nullable VertexFormat.IndexType indexType,
+        VertexFormat.@Nullable IndexType indexType,
         Collection<String> collection2,
         T object
     ) {
@@ -852,7 +849,7 @@ public class GlCommandEncoder implements CommandEncoder {
         }
     }
 
-    protected void executeDraw(GlRenderPass glRenderPass, int i, int j, int k, @Nullable VertexFormat.IndexType indexType, int l) {
+    protected void executeDraw(GlRenderPass glRenderPass, int i, int j, int k, VertexFormat.@Nullable IndexType indexType, int l) {
         if (this.trySetup(glRenderPass, Collections.emptyList())) {
             if (GlRenderPass.VALIDATION) {
                 if (indexType != null) {
@@ -888,7 +885,7 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     private void drawFromBuffers(
-        GlRenderPass glRenderPass, int i, int j, int k, @Nullable VertexFormat.IndexType indexType, GlRenderPipeline glRenderPipeline, int l
+        GlRenderPass glRenderPass, int i, int j, int k, VertexFormat.@Nullable IndexType indexType, GlRenderPipeline glRenderPipeline, int l
     ) {
         this.device.vertexArrayCache().bindVertexArray(glRenderPipeline.info().getVertexFormat(), (GlBuffer)glRenderPass.vertexBuffers[0]);
         if (indexType != null) {

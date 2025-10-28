@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components.spectator;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -15,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpectatorGui implements SpectatorMenuListener {
@@ -24,8 +24,7 @@ public class SpectatorGui implements SpectatorMenuListener {
     private static final long FADE_OUT_TIME = 2000L;
     private final Minecraft minecraft;
     private long lastSelectionTime;
-    @Nullable
-    private SpectatorMenu menu;
+    private @Nullable SpectatorMenu menu;
 
     public SpectatorGui(Minecraft minecraft) {
         this.minecraft = minecraft;

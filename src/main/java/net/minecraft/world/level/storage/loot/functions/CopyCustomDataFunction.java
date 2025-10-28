@@ -64,14 +64,14 @@ public class CopyCustomDataFunction extends LootItemConditionalFunction {
 
         MutableObject<CompoundTag> mutableObject = new MutableObject<>();
         Supplier<Tag> supplier = () -> {
-            if (mutableObject.getValue() == null) {
+            if (mutableObject.get() == null) {
                 mutableObject.setValue(itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
             }
 
-            return mutableObject.getValue();
+            return mutableObject.get();
         };
         this.operations.forEach(copyOperation -> copyOperation.apply(supplier, tag));
-        CompoundTag compoundTag = mutableObject.getValue();
+        CompoundTag compoundTag = mutableObject.get();
         if (compoundTag != null) {
             CustomData.set(DataComponents.CUSTOM_DATA, itemStack, compoundTag);
         }

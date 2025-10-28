@@ -2,14 +2,15 @@ package net.minecraft.client.gui.screens;
 
 import com.ibm.icu.text.Collator;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -25,12 +26,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CreateBuffetWorldScreen extends Screen {
-    private static final Component BIOME_SELECT_INFO = Component.translatable("createWorld.customize.buffet.biome").withColor(-8355712);
-    private static final int SPACING = 8;
-    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+    private static final Component SEARCH_HINT = Component.translatable("createWorld.customize.buffet.search").withStyle(EditBox.SEARCH_HINT_STYLE);
+    private static final int SPACING = 3;
+    private static final int SEARCH_BOX_HEIGHT = 15;
+    final HeaderAndFooterLayout layout;
     private final Screen parent;
     private final Consumer<Holder<Biome>> applySettings;
     final Registry<Biome> biomes;
@@ -42,6 +45,7 @@ public class CreateBuffetWorldScreen extends Screen {
         super(Component.translatable("createWorld.customize.buffet.title"));
         this.parent = screen;
         this.applySettings = consumer;
+        this.layout = new HeaderAndFooterLayout(this, 13 + 9 + 3 + 15, 33);
         this.biomes = worldCreationContext.worldgenLoadContext().lookupOrThrow(Registries.BIOME);
         Holder<Biome> holder = this.biomes.get(Biomes.PLAINS).or(() -> this.biomes.listElements().findAny()).orElseThrow();
         this.biome = worldCreationContext.selectedDimensions().overworld().getBiomeSource().possibleBiomes().stream().findFirst().orElse(holder);
@@ -54,11 +58,14 @@ public class CreateBuffetWorldScreen extends Screen {
 
     @Override
     protected void init() {
-        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(8));
+        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(3));
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
         linearLayout.addChild(new StringWidget(this.getTitle(), this.font));
-        linearLayout.addChild(new StringWidget(BIOME_SELECT_INFO, this.font));
-        this.list = this.layout.addToContents(new CreateBuffetWorldScreen.BiomeList());
+        EditBox editBox = linearLayout.addChild(new EditBox(this.font, 200, 15, Component.empty()));
+        CreateBuffetWorldScreen.BiomeList biomeList = new CreateBuffetWorldScreen.BiomeList();
+        editBox.setHint(SEARCH_HINT);
+        editBox.setResponder(biomeList::filterEntries);
+        this.list = this.layout.addToContents(biomeList);
         LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         this.doneButton = linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
             this.applySettings.accept(this.biome);
@@ -83,16 +90,30 @@ public class CreateBuffetWorldScreen extends Screen {
     @Environment(EnvType.CLIENT)
     class BiomeList extends ObjectSelectionList<CreateBuffetWorldScreen.BiomeList.Entry> {
         BiomeList() {
-            super(CreateBuffetWorldScreen.this.minecraft, CreateBuffetWorldScreen.this.width, CreateBuffetWorldScreen.this.height - 77, 40, 16);
+            super(
+                CreateBuffetWorldScreen.this.minecraft,
+                CreateBuffetWorldScreen.this.width,
+                CreateBuffetWorldScreen.this.layout.getContentHeight(),
+                CreateBuffetWorldScreen.this.layout.getHeaderHeight(),
+                15
+            );
+            this.filterEntries("");
+        }
+
+        private void filterEntries(String string) {
             Collator collator = Collator.getInstance(Locale.getDefault());
-            CreateBuffetWorldScreen.this.biomes
+            String string2 = string.toLowerCase(Locale.ROOT);
+            List<CreateBuffetWorldScreen.BiomeList.Entry> list = CreateBuffetWorldScreen.this.biomes
                 .listElements()
                 .map(reference -> new CreateBuffetWorldScreen.BiomeList.Entry((Holder.Reference<Biome>)reference))
                 .sorted(Comparator.comparing(entry -> entry.name.getString(), collator))
-                .forEach(entry -> this.addEntry(entry));
+                .filter(entry -> string.isEmpty() || entry.name.getString().toLowerCase(Locale.ROOT).contains(string2))
+                .toList();
+            this.replaceEntries(list);
+            this.refreshScrollAmount();
         }
 
-        public void setSelected(@Nullable CreateBuffetWorldScreen.BiomeList.Entry entry) {
+        public void setSelected(CreateBuffetWorldScreen.BiomeList.@Nullable Entry entry) {
             super.setSelected(entry);
             if (entry != null) {
                 CreateBuffetWorldScreen.this.biome = entry.biome;

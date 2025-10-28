@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,6 +15,7 @@ import net.minecraft.network.protocol.game.ServerboundSetTestBlockPacket;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.TestBlockEntity;
 import net.minecraft.world.level.block.state.properties.TestBlockMode;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TestBlockEditScreen extends Screen {
@@ -25,8 +25,7 @@ public class TestBlockEditScreen extends Screen {
     private final BlockPos position;
     private TestBlockMode mode;
     private String message;
-    @Nullable
-    private EditBox messageEdit;
+    private @Nullable EditBox messageEdit;
 
     public TestBlockEditScreen(TestBlockEntity testBlockEntity) {
         super(TITLE);

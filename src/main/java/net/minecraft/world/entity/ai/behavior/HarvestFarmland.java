@@ -3,7 +3,6 @@ package net.minecraft.world.entity.ai.behavior;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -17,18 +16,18 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public class HarvestFarmland extends Behavior<Villager> {
     private static final int HARVEST_DURATION = 200;
     public static final float SPEED_MODIFIER = 0.5F;
-    @Nullable
-    private BlockPos aboveFarmlandPos;
+    private @Nullable BlockPos aboveFarmlandPos;
     private long nextOkStartTime;
     private int timeWorkedSoFar;
     private final List<BlockPos> validFarmlandAroundVillager = Lists.newArrayList();
@@ -47,7 +46,7 @@ public class HarvestFarmland extends Behavior<Villager> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        if (!serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
             return false;
         }
 
@@ -73,8 +72,7 @@ public class HarvestFarmland extends Behavior<Villager> {
         return this.aboveFarmlandPos != null;
     }
 
-    @Nullable
-    private BlockPos getValidFarmland(ServerLevel serverLevel) {
+    private @Nullable BlockPos getValidFarmland(ServerLevel serverLevel) {
         return this.validFarmlandAroundVillager.isEmpty()
             ? null
             : this.validFarmlandAroundVillager.get(serverLevel.getRandom().nextInt(this.validFarmlandAroundVillager.size()));

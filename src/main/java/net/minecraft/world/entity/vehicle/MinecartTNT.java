@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -18,13 +17,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class MinecartTNT extends AbstractMinecart {
     private static final byte EVENT_PRIME = 10;
@@ -34,8 +34,7 @@ public class MinecartTNT extends AbstractMinecart {
     private static final float DEFAULT_EXPLOSION_POWER_BASE = 4.0F;
     private static final float DEFAULT_EXPLOSION_SPEED_FACTOR = 1.0F;
     private static final int NO_FUSE = -1;
-    @Nullable
-    private DamageSource ignitionSource;
+    private @Nullable DamageSource ignitionSource;
     private int fuse = -1;
     private float explosionPowerBase = 4.0F;
     private float explosionSpeedFactor = 1.0F;
@@ -102,7 +101,7 @@ public class MinecartTNT extends AbstractMinecart {
 
     protected void explode(@Nullable DamageSource damageSource, double d) {
         if (this.level() instanceof ServerLevel serverLevel) {
-            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
+            if (serverLevel.getGameRules().get(GameRules.TNT_EXPLODES)) {
                 double e = Math.min(Math.sqrt(d), 5.0);
                 serverLevel.explode(
                     this,
@@ -149,7 +148,7 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     public void primeFuse(@Nullable DamageSource damageSource) {
-        if (!(this.level() instanceof ServerLevel serverLevel && !serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES))) {
+        if (!(this.level() instanceof ServerLevel serverLevel && !serverLevel.getGameRules().get(GameRules.TNT_EXPLODES))) {
             this.fuse = 80;
             if (!this.level().isClientSide()) {
                 if (damageSource != null && this.ignitionSource == null) {

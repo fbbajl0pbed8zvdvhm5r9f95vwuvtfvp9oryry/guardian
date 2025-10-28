@@ -3,7 +3,6 @@ package net.minecraft.network.protocol.game;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -12,6 +11,7 @@ import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import org.jspecify.annotations.Nullable;
 
 public record ClientboundMapItemDataPacket(
     MapId mapId, byte scale, boolean locked, Optional<List<MapDecoration>> decorations, Optional<MapItemSavedData.MapPatch> colorPatch
@@ -31,7 +31,7 @@ public record ClientboundMapItemDataPacket(
     );
 
     public ClientboundMapItemDataPacket(
-        MapId mapId, byte b, boolean bl, @Nullable Collection<MapDecoration> collection, @Nullable MapItemSavedData.MapPatch mapPatch
+        MapId mapId, byte b, boolean bl, @Nullable Collection<MapDecoration> collection, MapItemSavedData.@Nullable MapPatch mapPatch
     ) {
         this(mapId, b, bl, collection != null ? Optional.of(List.copyOf(collection)) : Optional.empty(), Optional.ofNullable(mapPatch));
     }

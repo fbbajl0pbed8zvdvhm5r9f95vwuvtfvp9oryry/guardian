@@ -1,7 +1,6 @@
 package net.minecraft.client.gui;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -19,6 +18,7 @@ import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 import org.joml.Vector2f;
 import org.joml.Vector2fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface ActiveTextCollector {
@@ -120,8 +120,7 @@ public interface ActiveTextCollector {
         private final int testX;
         private final int testY;
         private ActiveTextCollector.Parameters defaultParameters = INITIAL;
-        @Nullable
-        private Style result;
+        private @Nullable Style result;
         private final Consumer<Style> styleScanner = style -> {
             if (style.getClickEvent() != null) {
                 this.result = style;
@@ -160,8 +159,7 @@ public interface ActiveTextCollector {
             this.defaultScrollingHelper(component, i, j, k, l, m, n, o, parameters);
         }
 
-        @Nullable
-        public Style result() {
+        public @Nullable Style result() {
             return this.result;
         }
     }

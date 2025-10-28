@@ -1,11 +1,15 @@
 package net.minecraft.client.gui.screens.options;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.SortedMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -22,6 +26,8 @@ import net.minecraft.network.chat.Component;
 public class LanguageSelectScreen extends OptionsSubScreen {
     private static final Component WARNING_LABEL = Component.translatable("options.languageAccuracyWarning").withColor(-4539718);
     private static final int FOOTER_HEIGHT = 53;
+    private static final Component SEARCH_HINT = Component.translatable("gui.language.search").withStyle(EditBox.SEARCH_HINT_STYLE);
+    private static final int SEARCH_BOX_HEIGHT = 15;
     private LanguageSelectScreen.LanguageSelectionList languageSelectionList;
     final LanguageManager languageManager;
 
@@ -29,6 +35,18 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         super(screen, options, Component.translatable("options.language.title"));
         this.languageManager = languageManager;
         this.layout.setFooterHeight(53);
+    }
+
+    @Override
+    protected void addTitle() {
+        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
+        linearLayout.defaultCellSetting().alignHorizontallyCenter();
+        linearLayout.addChild(new StringWidget(this.title, this.font));
+        EditBox editBox = linearLayout.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
+        editBox.setHint(SEARCH_HINT);
+        editBox.setResponder(string -> this.languageSelectionList.filterEntries(string));
+        this.setInitialFocus(editBox);
+        this.layout.setHeaderHeight((int)(12.0 + 9.0 + 15.0));
     }
 
     @Override
@@ -89,6 +107,21 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             if (this.getSelected() != null) {
                 this.centerScrollOn(this.getSelected());
             }
+        }
+
+        void filterEntries(String string) {
+            SortedMap<String, LanguageInfo> sortedMap = LanguageSelectScreen.this.languageManager.getLanguages();
+            List<LanguageSelectScreen.LanguageSelectionList.Entry> list = sortedMap.entrySet()
+                .stream()
+                .filter(
+                    entry -> string.isEmpty()
+                        || entry.getValue().name().toLowerCase(Locale.ROOT).contains(string.toLowerCase(Locale.ROOT))
+                        || entry.getValue().region().toLowerCase(Locale.ROOT).contains(string.toLowerCase(Locale.ROOT))
+                )
+                .map(entry -> new LanguageSelectScreen.LanguageSelectionList.Entry(entry.getKey(), entry.getValue()))
+                .toList();
+            this.replaceEntries(list);
+            this.refreshScrollAmount();
         }
 
         @Override

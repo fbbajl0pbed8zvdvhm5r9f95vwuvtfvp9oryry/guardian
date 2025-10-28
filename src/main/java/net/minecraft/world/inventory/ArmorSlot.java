@@ -1,6 +1,5 @@
 package net.minecraft.world.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -9,12 +8,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import org.jspecify.annotations.Nullable;
 
 class ArmorSlot extends Slot {
     private final LivingEntity owner;
     private final EquipmentSlot slot;
-    @Nullable
-    private final ResourceLocation emptyIcon;
+    private final @Nullable ResourceLocation emptyIcon;
 
     public ArmorSlot(
         Container container, LivingEntity livingEntity, EquipmentSlot equipmentSlot, int i, int j, int k, @Nullable ResourceLocation resourceLocation
@@ -54,9 +53,8 @@ class ArmorSlot extends Slot {
             : super.mayPickup(player);
     }
 
-    @Nullable
     @Override
-    public ResourceLocation getNoItemIcon() {
+    public @Nullable ResourceLocation getNoItemIcon() {
         return this.emptyIcon;
     }
 }

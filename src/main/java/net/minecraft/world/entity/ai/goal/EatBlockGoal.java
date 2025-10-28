@@ -5,11 +5,11 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class EatBlockGoal extends Goal {
     private static final int EAT_ANIMATION_TICKS = 40;
@@ -61,7 +61,7 @@ public class EatBlockGoal extends Goal {
         if (this.eatAnimationTick == this.adjustedTickDelay(4)) {
             BlockPos blockPos = this.mob.blockPosition();
             if (IS_EDIBLE.test(this.level.getBlockState(blockPos))) {
-                if (getServerLevel(this.level).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                if (getServerLevel(this.level).getGameRules().get(GameRules.MOB_GRIEFING)) {
                     this.level.destroyBlock(blockPos, false);
                 }
 
@@ -69,7 +69,7 @@ public class EatBlockGoal extends Goal {
             } else {
                 BlockPos blockPos2 = blockPos.below();
                 if (this.level.getBlockState(blockPos2).is(Blocks.GRASS_BLOCK)) {
-                    if (getServerLevel(this.level).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                    if (getServerLevel(this.level).getGameRules().get(GameRules.MOB_GRIEFING)) {
                         this.level.levelEvent(2001, blockPos2, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
                         this.level.setBlock(blockPos2, Blocks.DIRT.defaultBlockState(), 2);
                     }

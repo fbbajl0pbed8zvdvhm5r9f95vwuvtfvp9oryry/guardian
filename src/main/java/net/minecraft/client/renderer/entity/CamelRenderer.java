@@ -18,15 +18,17 @@ public class CamelRenderer extends AgeableMobRenderer<Camel, CamelRenderState, C
 
     public CamelRenderer(EntityRendererProvider.Context context) {
         super(context, new CamelModel(context.bakeLayer(ModelLayers.CAMEL)), new CamelModel(context.bakeLayer(ModelLayers.CAMEL_BABY)), 0.7F);
-        this.addLayer(
-            new SimpleEquipmentLayer<>(
-                this,
-                context.getEquipmentRenderer(),
-                EquipmentClientInfo.LayerType.CAMEL_SADDLE,
-                camelRenderState -> camelRenderState.saddle,
-                new CamelSaddleModel(context.bakeLayer(ModelLayers.CAMEL_SADDLE)),
-                new CamelSaddleModel(context.bakeLayer(ModelLayers.CAMEL_BABY_SADDLE))
-            )
+        this.addLayer(this.createCamelSaddleLayer(context));
+    }
+
+    protected SimpleEquipmentLayer<CamelRenderState, CamelModel, CamelSaddleModel> createCamelSaddleLayer(EntityRendererProvider.Context context) {
+        return new SimpleEquipmentLayer<>(
+            this,
+            context.getEquipmentRenderer(),
+            EquipmentClientInfo.LayerType.CAMEL_SADDLE,
+            camelRenderState -> camelRenderState.saddle,
+            new CamelSaddleModel(context.bakeLayer(ModelLayers.CAMEL_SADDLE)),
+            new CamelSaddleModel(context.bakeLayer(ModelLayers.CAMEL_BABY_SADDLE))
         );
     }
 

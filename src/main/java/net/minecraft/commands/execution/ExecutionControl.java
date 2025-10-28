@@ -1,15 +1,14 @@
 package net.minecraft.commands.execution;
 
-import javax.annotation.Nullable;
 import net.minecraft.commands.ExecutionCommandSource;
+import org.jspecify.annotations.Nullable;
 
 public interface ExecutionControl<T> {
     void queueNext(EntryAction<T> entryAction);
 
     void tracer(@Nullable TraceCallbacks traceCallbacks);
 
-    @Nullable
-    TraceCallbacks tracer();
+    @Nullable TraceCallbacks tracer();
 
     Frame currentFrame();
 
@@ -25,9 +24,8 @@ public interface ExecutionControl<T> {
                 executionContext.tracer(traceCallbacks);
             }
 
-            @Nullable
             @Override
-            public TraceCallbacks tracer() {
+            public @Nullable TraceCallbacks tracer() {
                 return executionContext.tracer();
             }
 

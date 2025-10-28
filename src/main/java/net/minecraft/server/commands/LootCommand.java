@@ -369,7 +369,7 @@ public class LootCommand {
         for (int k = 0; k < j; k++) {
             ItemStack itemStack = k < list.size() ? list.get(k) : ItemStack.EMPTY;
             SlotAccess slotAccess = entity.getSlot(i + k);
-            if (slotAccess != SlotAccess.NULL && slotAccess.set(itemStack.copy())) {
+            if (slotAccess != null && slotAccess.set(itemStack.copy())) {
                 list2.add(itemStack);
             }
         }

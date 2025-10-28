@@ -2,7 +2,6 @@ package com.mojang.realmsclient.gui.screens.configuration;
 
 import com.mojang.realmsclient.dto.RealmsServer;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -17,6 +16,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.StringUtil;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsInviteScreen extends RealmsScreen {
@@ -26,14 +26,11 @@ public class RealmsInviteScreen extends RealmsScreen {
     private static final Component NO_SUCH_PLAYER_ERROR_TEXT = Component.translatable("mco.configure.world.players.error").withColor(-65536);
     private static final Component DUPLICATE_PLAYER_TEXT = Component.translatable("mco.configure.world.players.invite.duplicate").withColor(-65536);
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    @Nullable
-    private EditBox profileName;
-    @Nullable
-    private Button inviteButton;
+    private @Nullable EditBox profileName;
+    private @Nullable Button inviteButton;
     private final RealmsServer serverData;
     private final RealmsConfigureWorldScreen configureScreen;
-    @Nullable
-    private Component message;
+    private @Nullable Component message;
 
     public RealmsInviteScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer realmsServer) {
         super(TITLE);

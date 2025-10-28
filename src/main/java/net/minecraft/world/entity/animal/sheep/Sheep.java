@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.sheep;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
@@ -49,6 +48,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import org.jspecify.annotations.Nullable;
 
 public class Sheep extends Animal implements Shearable {
     private static final int EAT_ANIMATION_TICKS = 40;
@@ -225,9 +225,8 @@ public class Sheep extends Animal implements Shearable {
         this.entityData.set(DATA_WOOL_ID, (byte)(b & 240 | dyeColor.getId() & 15));
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.SHEEP_COLOR
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getColor())
             : super.get(dataComponentType);
@@ -267,8 +266,7 @@ public class Sheep extends Animal implements Shearable {
         return SheepColorSpawnRules.getSheepColor(holder, serverLevelAccessor.getRandom());
     }
 
-    @Nullable
-    public Sheep getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Sheep getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Sheep sheep = EntityType.SHEEP.create(serverLevel, EntitySpawnReason.BREEDING);
         if (sheep != null) {
             DyeColor dyeColor = this.getColor();
@@ -288,9 +286,8 @@ public class Sheep extends Animal implements Shearable {
         }
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,

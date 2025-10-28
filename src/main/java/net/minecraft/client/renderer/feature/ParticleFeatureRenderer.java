@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Queue;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -22,6 +21,7 @@ import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureManager;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ParticleFeatureRenderer implements AutoCloseable {
@@ -102,8 +102,7 @@ public class ParticleFeatureRenderer implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public static class ParticleBufferCache implements AutoCloseable {
-        @Nullable
-        private MappableRingBuffer ringBuffer;
+        private @Nullable MappableRingBuffer ringBuffer;
 
         public void write(ByteBuffer byteBuffer) {
             if (this.ringBuffer == null || this.ringBuffer.size() < byteBuffer.remaining()) {

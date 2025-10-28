@@ -10,10 +10,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.packs.DownloadQueue;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ServerPackManager {
@@ -91,8 +91,7 @@ public class ServerPackManager {
         serverPackData.promptAccepted = true;
     }
 
-    @Nullable
-    private ServerPackManager.ServerPackData findPackInfo(UUID uUID) {
+    private ServerPackManager.@Nullable ServerPackData findPackInfo(UUID uUID) {
         for (ServerPackManager.ServerPackData serverPackData : this.packs) {
             if (!serverPackData.isRemoved() && serverPackData.id.equals(uUID)) {
                 return serverPackData;
@@ -354,10 +353,9 @@ public class ServerPackManager {
         SERVER_REMOVED(null),
         SERVER_REPLACED(null);
 
-        @Nullable
-        final PackLoadFeedback.FinalResult serverResponse;
+        final PackLoadFeedback.@Nullable FinalResult serverResponse;
 
-        RemovalReason(@Nullable final PackLoadFeedback.FinalResult finalResult) {
+        RemovalReason(final PackLoadFeedback.@Nullable FinalResult finalResult) {
             this.serverResponse = finalResult;
         }
     }
@@ -366,12 +364,9 @@ public class ServerPackManager {
     static class ServerPackData {
         final UUID id;
         final URL url;
-        @Nullable
-        final HashCode hash;
-        @Nullable
-        Path path;
-        @Nullable
-        ServerPackManager.RemovalReason removalReason;
+        final @Nullable HashCode hash;
+        @Nullable Path path;
+        ServerPackManager.@Nullable RemovalReason removalReason;
         ServerPackManager.PackDownloadStatus downloadStatus = ServerPackManager.PackDownloadStatus.REQUESTED;
         ServerPackManager.ActivationStatus activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
         boolean promptAccepted;

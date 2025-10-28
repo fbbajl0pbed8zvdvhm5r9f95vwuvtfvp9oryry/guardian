@@ -4,9 +4,9 @@ import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import java.nio.ByteBuffer;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.ARBDirectStateAccess;
 import org.lwjgl.opengl.GL30;
@@ -36,8 +36,7 @@ public abstract class DirectStateAccess {
 
     abstract void bufferStorage(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j);
 
-    @Nullable
-    abstract ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m);
+    abstract @Nullable ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m);
 
     abstract void unmapBuffer(int i, @GpuBuffer.Usage int j);
 
@@ -84,9 +83,8 @@ public abstract class DirectStateAccess {
             ARBDirectStateAccess.glNamedBufferStorage(i, byteBuffer, GlConst.bufferUsageToGlFlag(j));
         }
 
-        @Nullable
         @Override
-        ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
+        @Nullable ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
             return ARBDirectStateAccess.glMapNamedBufferRange(i, j, k, l);
         }
 
@@ -182,9 +180,8 @@ public abstract class DirectStateAccess {
             GlStateManager._glBindBuffer(k, 0);
         }
 
-        @Nullable
         @Override
-        ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
+        @Nullable ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
             int n = this.selectBufferBindTarget(m);
             GlStateManager._glBindBuffer(n, i);
             ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(n, j, k, l);

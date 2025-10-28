@@ -6,14 +6,14 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 public class ParallelMapTransform {
     private static final int DEFAULT_TASKS_PER_THREAD = 16;
 
-    public static <K, U, V> CompletableFuture<Map<K, V>> schedule(Map<K, U> map, BiFunction<K, U, V> biFunction, int i, Executor executor) {
+    public static <K, U, V> CompletableFuture<Map<K, V>> schedule(Map<K, U> map, BiFunction<K, U, @Nullable V> biFunction, int i, Executor executor) {
         int j = map.size();
         if (j == 0) {
             return CompletableFuture.completedFuture(Map.of());
@@ -33,7 +33,7 @@ public class ParallelMapTransform {
         }
     }
 
-    public static <K, U, V> CompletableFuture<Map<K, V>> schedule(Map<K, U> map, BiFunction<K, U, V> biFunction, Executor executor) {
+    public static <K, U, V> CompletableFuture<Map<K, V>> schedule(Map<K, U> map, BiFunction<K, U, @Nullable V> biFunction, Executor executor) {
         int i = Util.maxAllowedExecutorThreads() * 16;
         return schedule(map, biFunction, i, executor);
     }
@@ -89,7 +89,7 @@ public class ParallelMapTransform {
         }
     }
 
-    record Container<K, U, V>(BiFunction<K, U, V> operation, Object[] keys, Object[] values) {
+    record Container<K, U, V>(BiFunction<K, U, V> operation, @Nullable Object[] keys, @Nullable Object[] values) {
         public Container(BiFunction<K, U, V> biFunction, int i) {
             this(biFunction, new Object[i], new Object[i]);
         }
@@ -99,18 +99,15 @@ public class ParallelMapTransform {
             this.values[i] = object2;
         }
 
-        @Nullable
-        private K key(int i) {
+        private @Nullable K key(int i) {
             return (K)this.keys[i];
         }
 
-        @Nullable
-        private V output(int i) {
+        private @Nullable V output(int i) {
             return (V)this.values[i];
         }
 
-        @Nullable
-        private U input(int i) {
+        private @Nullable U input(int i) {
             return (U)this.values[i];
         }
 

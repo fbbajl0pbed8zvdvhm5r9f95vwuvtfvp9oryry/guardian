@@ -6,7 +6,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -21,6 +20,7 @@ import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ItemStackRenderState {
@@ -28,8 +28,7 @@ public class ItemStackRenderState {
     private int activeLayerCount;
     private boolean animated;
     private boolean oversizedInGui;
-    @Nullable
-    private AABB cachedModelBoundingBox;
+    private @Nullable AABB cachedModelBoundingBox;
     private ItemStackRenderState.LayerRenderState[] layers = new ItemStackRenderState.LayerRenderState[]{new ItemStackRenderState.LayerRenderState()};
 
     public void ensureCapacity(int i) {
@@ -85,8 +84,7 @@ public class ItemStackRenderState {
         return this.firstLayer().usesBlockLight;
     }
 
-    @Nullable
-    public TextureAtlasSprite pickParticleIcon(RandomSource randomSource) {
+    public @Nullable TextureAtlasSprite pickParticleIcon(RandomSource randomSource) {
         return this.activeLayerCount == 0 ? null : this.layers[randomSource.nextInt(this.activeLayerCount)].particleIcon;
     }
 
@@ -147,17 +145,13 @@ public class ItemStackRenderState {
         public static final Supplier<Vector3f[]> NO_EXTENTS_SUPPLIER = () -> NO_EXTENTS;
         private final List<BakedQuad> quads = new ArrayList<>();
         boolean usesBlockLight;
-        @Nullable
-        TextureAtlasSprite particleIcon;
+        @Nullable TextureAtlasSprite particleIcon;
         ItemTransform transform = ItemTransform.NO_TRANSFORM;
-        @Nullable
-        private RenderType renderType;
+        private @Nullable RenderType renderType;
         private ItemStackRenderState.FoilType foilType = ItemStackRenderState.FoilType.NONE;
         private int[] tintLayers = new int[0];
-        @Nullable
-        private SpecialModelRenderer<Object> specialRenderer;
-        @Nullable
-        private Object argumentForSpecialRendering;
+        private @Nullable SpecialModelRenderer<Object> specialRenderer;
+        private @Nullable Object argumentForSpecialRendering;
         Supplier<Vector3f[]> extents = NO_EXTENTS_SUPPLIER;
 
         public void clear() {

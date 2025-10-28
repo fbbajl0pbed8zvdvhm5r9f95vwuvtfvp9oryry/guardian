@@ -1,19 +1,17 @@
 package net.minecraft.world.entity.ai.util;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class AirAndWaterRandomPos {
-    @Nullable
-    public static Vec3 getPos(PathfinderMob pathfinderMob, int i, int j, int k, double d, double e, double f) {
+    public static @Nullable Vec3 getPos(PathfinderMob pathfinderMob, int i, int j, int k, double d, double e, double f) {
         boolean bl = GoalUtils.mobRestricted(pathfinderMob, i);
         return RandomPos.generateRandomPos(pathfinderMob, () -> generateRandomPos(pathfinderMob, i, j, k, d, e, f, bl));
     }
 
-    @Nullable
-    public static BlockPos generateRandomPos(PathfinderMob pathfinderMob, int i, int j, int k, double d, double e, double f, boolean bl) {
+    public static @Nullable BlockPos generateRandomPos(PathfinderMob pathfinderMob, int i, int j, int k, double d, double e, double f, boolean bl) {
         BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(pathfinderMob.getRandom(), 0.0, i, j, k, d, e, f);
         if (blockPos == null) {
             return null;

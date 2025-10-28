@@ -4,34 +4,34 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.util.ResourceLeakDetector;
 import io.netty.util.ResourceLeakDetector.Level;
 import java.time.Duration;
-import javax.annotation.Nullable;
 import net.minecraft.commands.BrigadierExceptions;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 @SuppressForbidden(a = "System.out needed before bootstrap")
 public class SharedConstants {
     @Deprecated
     public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4655;
+    public static final int WORLD_VERSION = 4659;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 774;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 275;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 276;
     public static final int SNBT_NAG_VERSION = 4650;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean CRASH_EAGERLY = true;
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT_MAJOR = 71;
+    public static final int RESOURCE_PACK_FORMAT_MAJOR = 72;
     @Deprecated
     public static final int RESOURCE_PACK_FORMAT_MINOR = 0;
     @Deprecated
-    public static final int DATA_PACK_FORMAT_MAJOR = 91;
+    public static final int DATA_PACK_FORMAT_MAJOR = 92;
     @Deprecated
     public static final int DATA_PACK_FORMAT_MINOR = 0;
-    public static final String RPC_MANAGEMENT_SERVER_API_VERSION = "1.1.0";
+    public static final String RPC_MANAGEMENT_SERVER_API_VERSION = "2.0.0";
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
     public static final int REPORT_FORMAT_VERSION = 1;
@@ -131,17 +131,18 @@ public class SharedConstants {
     public static final int MAX_PLAYER_NAME_LENGTH = 16;
     public static final int MAX_CHAINED_NEIGHBOR_UPDATES = 1000000;
     public static final int MAX_RENDER_DISTANCE = 32;
+    public static final int MAX_CLOUD_DISTANCE = 128;
     public static final char[] ILLEGAL_FILE_CHARACTERS = new char[]{'/', '\n', '\r', '\t', '\u0000', '\f', '`', '?', '*', '\\', '<', '>', '|', '"', ':'};
     public static final int TICKS_PER_SECOND = 20;
     public static final int MILLIS_PER_TICK = 50;
     public static final int TICKS_PER_MINUTE = 1200;
     public static final int TICKS_PER_GAME_DAY = 24000;
+    public static final int DEFAULT_RANDOM_TICK_SPEED = 3;
     public static final float AVERAGE_GAME_TICKS_PER_RANDOM_TICK_PER_BLOCK = 1365.3334F;
     public static final float AVERAGE_RANDOM_TICKS_PER_BLOCK_PER_MINUTE = 0.87890625F;
     public static final float AVERAGE_RANDOM_TICKS_PER_BLOCK_PER_GAME_DAY = 17.578125F;
     public static final int WORLD_ICON_SIZE = 64;
-    @Nullable
-    private static WorldVersion CURRENT_VERSION;
+    private static @Nullable WorldVersion CURRENT_VERSION;
 
     private static String prefixDebugFlagName(String string) {
         return "MC_DEBUG_" + string;
@@ -201,7 +202,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742099;
+        return 1073742100;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

@@ -11,7 +11,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -45,6 +44,7 @@ import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -55,12 +55,9 @@ public class IntegratedServer extends MinecraftServer {
     private final Minecraft minecraft;
     private boolean paused = true;
     private int publishedPort = -1;
-    @Nullable
-    private GameType publishedGameType;
-    @Nullable
-    private LanServerPinger lanPinger;
-    @Nullable
-    private UUID uuid;
+    private @Nullable GameType publishedGameType;
+    private @Nullable LanServerPinger lanPinger;
+    private @Nullable UUID uuid;
     private int previousSimulationDistance = 0;
     private volatile List<SimpleGizmoCollector.GizmoInstance> latestTicksGizmos = new ArrayList<>();
     private final SimpleGizmoCollector gizmoCollector = new SimpleGizmoCollector();
@@ -181,7 +178,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public boolean useNativeTransport() {
-        return false;
+        return this.minecraft.options.useNativeTransport();
     }
 
     @Override
@@ -296,9 +293,8 @@ public class IntegratedServer extends MinecraftServer {
         return this.minecraft.options.syncWrites;
     }
 
-    @Nullable
     @Override
-    public GameType getForcedGameType() {
+    public @Nullable GameType getForcedGameType() {
         return this.isPublished() && !this.isHardcore() ? MoreObjects.firstNonNull(this.publishedGameType, this.worldData.getGameType()) : null;
     }
 

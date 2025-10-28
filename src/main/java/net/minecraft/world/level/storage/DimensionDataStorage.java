@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
@@ -34,6 +33,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DimensionDataStorage implements AutoCloseable {
@@ -65,8 +65,7 @@ public class DimensionDataStorage implements AutoCloseable {
         return savedData2;
     }
 
-    @Nullable
-    public <T extends SavedData> T get(SavedDataType<T> savedDataType) {
+    public <T extends SavedData> @Nullable T get(SavedDataType<T> savedDataType) {
         Optional<SavedData> optional = this.cache.get(savedDataType);
         if (optional == null) {
             optional = Optional.ofNullable(this.readSavedData(savedDataType));
@@ -76,8 +75,7 @@ public class DimensionDataStorage implements AutoCloseable {
         return (T)optional.orElse(null);
     }
 
-    @Nullable
-    private <T extends SavedData> T readSavedData(SavedDataType<T> savedDataType) {
+    private <T extends SavedData> @Nullable T readSavedData(SavedDataType<T> savedDataType) {
         try {
             Path path = this.getDataFile(savedDataType.id());
             if (Files.exists(path)) {

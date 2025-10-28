@@ -1,9 +1,8 @@
 package net.minecraft.world.entity;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface Targeting {
-    @Nullable
-    LivingEntity getTarget();
+    @Nullable LivingEntity getTarget();
 }
 

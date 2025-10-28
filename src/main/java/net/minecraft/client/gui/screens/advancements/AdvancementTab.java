@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.advancements;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementHolder;
@@ -18,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementTab {
@@ -146,8 +146,7 @@ public class AdvancementTab {
         return this.type.isMouseOver(i, j, this.index, d, e);
     }
 
-    @Nullable
-    public static AdvancementTab create(Minecraft minecraft, AdvancementsScreen advancementsScreen, int i, AdvancementNode advancementNode) {
+    public static @Nullable AdvancementTab create(Minecraft minecraft, AdvancementsScreen advancementsScreen, int i, AdvancementNode advancementNode) {
         Optional<DisplayInfo> optional = advancementNode.advancement().display();
         if (optional.isEmpty()) {
             return null;
@@ -165,13 +164,21 @@ public class AdvancementTab {
     }
 
     public void scroll(double d, double e) {
-        if (this.maxX - this.minX > 234) {
+        if (this.canScrollHorizontally()) {
             this.scrollX = Mth.clamp(this.scrollX + d, -(this.maxX - 234), 0.0);
         }
 
-        if (this.maxY - this.minY > 113) {
+        if (this.canScrollVertically()) {
             this.scrollY = Mth.clamp(this.scrollY + e, -(this.maxY - 113), 0.0);
         }
+    }
+
+    public boolean canScrollHorizontally() {
+        return this.maxX - this.minX > 234;
+    }
+
+    public boolean canScrollVertically() {
+        return this.maxY - this.minY > 113;
     }
 
     public void addAdvancement(AdvancementNode advancementNode) {
@@ -198,8 +205,7 @@ public class AdvancementTab {
         }
     }
 
-    @Nullable
-    public AdvancementWidget getWidget(AdvancementHolder advancementHolder) {
+    public @Nullable AdvancementWidget getWidget(AdvancementHolder advancementHolder) {
         return this.widgets.get(advancementHolder);
     }
 

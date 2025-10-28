@@ -56,7 +56,7 @@ public class AllowlistService {
         List<CompletableFuture<Optional<NameAndId>>> list2 = list.stream()
             .map(playerDto -> minecraftApi.playerListService().getUser(playerDto.id(), playerDto.name()))
             .toList();
-        Set<NameAndId> set = Util.sequence(list2).join().stream().filter(Optional::isPresent).map(Optional::get).collect(Collectors.toSet());
+        Set<NameAndId> set = Util.sequence(list2).join().stream().flatMap(Optional::stream).collect(Collectors.toSet());
         Set<NameAndId> set2 = minecraftApi.allowListService().getEntries().stream().map(StoredUserEntry::getUser).collect(Collectors.toSet());
         set2.stream().filter(nameAndId -> !set.contains(nameAndId)).forEach(nameAndId -> minecraftApi.allowListService().remove(nameAndId, clientInfo));
         set.stream()

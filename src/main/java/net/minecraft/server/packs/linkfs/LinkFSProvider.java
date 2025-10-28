@@ -28,7 +28,7 @@ import java.nio.file.spi.FileSystemProvider;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 class LinkFSProvider extends FileSystemProvider {
     public static final String SCHEME = "x-mc-link";
@@ -157,9 +157,8 @@ class LinkFSProvider extends FileSystemProvider {
         }
     }
 
-    @Nullable
     @Override
-    public <V extends FileAttributeView> V getFileAttributeView(Path path, Class<V> class_, LinkOption... linkOptions) {
+    public <V extends FileAttributeView> @Nullable V getFileAttributeView(Path path, Class<V> class_, LinkOption... linkOptions) {
         LinkFSPath linkFSPath = toLinkPath(path);
         return (V)(class_ == BasicFileAttributeView.class ? linkFSPath.getBasicAttributeView() : null);
     }

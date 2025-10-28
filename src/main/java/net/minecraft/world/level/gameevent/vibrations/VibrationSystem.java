@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public interface VibrationSystem {
     List<ResourceKey<GameEvent>> RESONANCE_EVENTS = List.of(
@@ -129,8 +129,7 @@ public interface VibrationSystem {
                 .apply(instance, (optional, vibrationSelector, integer) -> new VibrationSystem.Data(optional.orElse(null), vibrationSelector, integer, true))
         );
         public static final String NBT_TAG_KEY = "listener";
-        @Nullable
-        VibrationInfo currentVibration;
+        @Nullable VibrationInfo currentVibration;
         private int travelTimeInTicks;
         final VibrationSelector selectionStrategy;
         private boolean reloadVibrationParticle;
@@ -150,8 +149,7 @@ public interface VibrationSystem {
             return this.selectionStrategy;
         }
 
-        @Nullable
-        public VibrationInfo getCurrentVibration() {
+        public @Nullable VibrationInfo getCurrentVibration() {
             return this.currentVibration;
         }
 

@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.nautilus;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -53,6 +52,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractNautilus extends TamableAnimal implements PlayerRideableJumping {
     public static final int SMALL_RESTRICTION_RADIUS = 16;
@@ -154,9 +154,8 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
         return !this.isVehicle();
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.isSaddled() && this.getFirstPassenger() instanceof Player player ? player : super.getControllingPassenger();
     }
 
@@ -204,15 +203,11 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
-    public void travel(Vec3 vec3) {
-        if (this.isInWater()) {
-            float f = this.getSpeed();
-            this.moveRelative(f, vec3);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
-        } else {
-            super.travel(vec3);
-        }
+    protected void travelInWater(Vec3 vec3, double d, boolean bl, double e) {
+        float f = this.getSpeed();
+        this.moveRelative(f, vec3);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
     }
 
     @Override
@@ -362,13 +357,11 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     protected void playStepSound(BlockPos blockPos, BlockState blockState) {
     }
 
-    @Nullable
-    protected SoundEvent getDashSound() {
+    protected @Nullable SoundEvent getDashSound() {
         return null;
     }
 
-    @Nullable
-    protected SoundEvent getDashReadySound() {
+    protected @Nullable SoundEvent getDashReadySound() {
         return null;
     }
 
@@ -390,6 +383,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
                 this.usePlayerItem(player, interactionHand, itemStack);
                 FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
                 this.heal(foodProperties != null ? 2 * foodProperties.nutrition() : 1.0F);
+                this.playEatingSound();
                 return InteractionResult.SUCCESS;
             }
 
@@ -415,6 +409,8 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
         } else {
             this.level().broadcastEntityEvent(this, (byte)6);
         }
+
+        this.playEatingSound();
     }
 
     @Override
@@ -456,9 +452,11 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
 
     @Override
     protected Holder<SoundEvent> getEquipSound(EquipmentSlot equipmentSlot, ItemStack itemStack, Equippable equippable) {
-        return equipmentSlot == EquipmentSlot.SADDLE && this.isUnderWater()
-            ? SoundEvents.UNDERWATER_SADDLE_EQUIP
-            : super.getEquipSound(equipmentSlot, itemStack, equippable);
+        if (equipmentSlot == EquipmentSlot.SADDLE && this.isUnderWater()) {
+            return SoundEvents.NAUTILUS_SADDLE_UNDERWATER_EQUIP;
+        } else {
+            return equipmentSlot == EquipmentSlot.SADDLE ? SoundEvents.NAUTILUS_SADDLE_EQUIP : super.getEquipSound(equipmentSlot, itemStack, equippable);
+        }
     }
 }
 

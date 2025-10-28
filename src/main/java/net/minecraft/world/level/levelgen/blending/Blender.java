@@ -6,7 +6,6 @@ import com.google.common.collect.ImmutableMap.Builder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,6 +31,7 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.material.FluidState;
 import org.apache.commons.lang3.mutable.MutableDouble;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class Blender {
     private static final Blender EMPTY = new Blender(new Long2ObjectOpenHashMap(), new Long2ObjectOpenHashMap()) {
@@ -228,7 +228,6 @@ public class Blender {
         };
     }
 
-    @Nullable
     private Holder<Biome> blendBiome(int i, int j, int k) {
         MutableDouble mutableDouble = new MutableDouble(Double.POSITIVE_INFINITY);
         MutableObject<Holder<Biome>> mutableObject = new MutableObject<>();
@@ -252,7 +251,7 @@ public class Blender {
 
         double d = SHIFT_NOISE.getValue(i, 0.0, k) * 12.0;
         double e = Mth.clamp((mutableDouble.doubleValue() + d) / (HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
-        return e > 0.5 ? null : mutableObject.getValue();
+        return e > 0.5 ? null : mutableObject.get();
     }
 
     public static void generateBorderTicks(WorldGenRegion worldGenRegion, ChunkAccess chunkAccess) {

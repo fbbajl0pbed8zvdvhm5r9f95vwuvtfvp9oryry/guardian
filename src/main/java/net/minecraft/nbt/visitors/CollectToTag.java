@@ -2,7 +2,6 @@ package net.minecraft.nbt.visitors;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
@@ -19,6 +18,7 @@ import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagType;
+import org.jspecify.annotations.Nullable;
 
 public class CollectToTag implements StreamTagVisitor {
     private final Deque<CollectToTag.ContainerBuilder> containerStack = new ArrayDeque<>();
@@ -27,8 +27,7 @@ public class CollectToTag implements StreamTagVisitor {
         this.containerStack.addLast(new CollectToTag.RootBuilder());
     }
 
-    @Nullable
-    public Tag getResult() {
+    public @Nullable Tag getResult() {
         return this.containerStack.getFirst().build();
     }
 
@@ -180,8 +179,7 @@ public class CollectToTag implements StreamTagVisitor {
 
         void acceptValue(Tag tag);
 
-        @Nullable
-        Tag build();
+        @Nullable Tag build();
     }
 
     static class ListBuilder implements CollectToTag.ContainerBuilder {
@@ -199,17 +197,15 @@ public class CollectToTag implements StreamTagVisitor {
     }
 
     static class RootBuilder implements CollectToTag.ContainerBuilder {
-        @Nullable
-        private Tag result;
+        private @Nullable Tag result;
 
         @Override
         public void acceptValue(Tag tag) {
             this.result = tag;
         }
 
-        @Nullable
         @Override
-        public Tag build() {
+        public @Nullable Tag build() {
             return this.result;
         }
     }

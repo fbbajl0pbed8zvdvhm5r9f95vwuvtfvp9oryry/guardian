@@ -17,13 +17,12 @@ import java.util.Spliterators;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataComponentGetter {
     DataComponentMap EMPTY = new DataComponentMap() {
-        @Nullable
         @Override
-        public <T> T get(DataComponentType<? extends T> dataComponentType) {
+        public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
             return null;
         }
 
@@ -64,9 +63,8 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
 
     static DataComponentMap composite(final DataComponentMap dataComponentMap, final DataComponentMap dataComponentMap2) {
         return new DataComponentMap() {
-            @Nullable
             @Override
-            public <T> T get(DataComponentType<? extends T> dataComponentType) {
+            public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
                 T object = dataComponentMap2.get(dataComponentType);
                 return object != null ? object : dataComponentMap.get(dataComponentType);
             }
@@ -109,9 +107,8 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
 
     default DataComponentMap filter(final Predicate<DataComponentType<?>> predicate) {
         return new DataComponentMap() {
-            @Nullable
             @Override
-            public <T> T get(DataComponentType<? extends T> dataComponentType) {
+            public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
                 return predicate.test(dataComponentType) ? DataComponentMap.this.get(dataComponentType) : null;
             }
 
@@ -164,9 +161,8 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
         }
 
         record SimpleMap(Reference2ObjectMap<DataComponentType<?>, Object> map) implements DataComponentMap {
-            @Nullable
             @Override
-            public <T> T get(DataComponentType<? extends T> dataComponentType) {
+            public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
                 return (T)this.map.get(dataComponentType);
             }
 

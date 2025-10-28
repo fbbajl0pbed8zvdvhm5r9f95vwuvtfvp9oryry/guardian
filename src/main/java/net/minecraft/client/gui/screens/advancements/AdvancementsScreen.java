@@ -1,8 +1,8 @@
 package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementHolder;
@@ -22,6 +22,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementsScreen extends Screen implements ClientAdvancements.Listener {
@@ -45,12 +46,10 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     private static final Component NO_ADVANCEMENTS_LABEL = Component.translatable("advancements.empty");
     private static final Component TITLE = Component.translatable("gui.advancements");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    @Nullable
-    private final Screen lastScreen;
+    private final @Nullable Screen lastScreen;
     private final ClientAdvancements advancements;
     private final Map<AdvancementHolder, AdvancementTab> tabs = Maps.newLinkedHashMap();
-    @Nullable
-    private AdvancementTab selectedTab;
+    private @Nullable AdvancementTab selectedTab;
     private boolean isScrolling;
 
     public AdvancementsScreen(ClientAdvancements clientAdvancements) {
@@ -139,6 +138,16 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         this.renderInside(guiGraphics, k, l);
         guiGraphics.nextStratum();
         this.renderWindow(guiGraphics, k, l);
+        if (this.isScrolling && this.selectedTab != null) {
+            if (this.selectedTab.canScrollHorizontally() && this.selectedTab.canScrollVertically()) {
+                guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
+            } else if (this.selectedTab.canScrollHorizontally()) {
+                guiGraphics.requestCursor(CursorTypes.RESIZE_EW);
+            } else if (this.selectedTab.canScrollVertically()) {
+                guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
+            }
+        }
+
         this.renderTooltips(guiGraphics, i, j, k, l);
     }
 
@@ -156,6 +165,12 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
 
         return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        this.isScrolling = false;
+        return super.mouseReleased(mouseButtonEvent);
     }
 
     @Override
@@ -256,14 +271,12 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         this.selectedTab = null;
     }
 
-    @Nullable
-    public AdvancementWidget getAdvancementWidget(AdvancementNode advancementNode) {
+    public @Nullable AdvancementWidget getAdvancementWidget(AdvancementNode advancementNode) {
         AdvancementTab advancementTab = this.getTab(advancementNode);
         return advancementTab == null ? null : advancementTab.getWidget(advancementNode.holder());
     }
 
-    @Nullable
-    private AdvancementTab getTab(AdvancementNode advancementNode) {
+    private @Nullable AdvancementTab getTab(AdvancementNode advancementNode) {
         AdvancementNode advancementNode2 = advancementNode.root();
         return this.tabs.get(advancementNode2.holder());
     }

@@ -28,7 +28,7 @@ public class StructureTemplatePool {
     private static final MutableObject<Codec<Holder<StructureTemplatePool>>> CODEC_REFERENCE = new MutableObject<>();
     public static final Codec<StructureTemplatePool> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.lazyInitialized(CODEC_REFERENCE::getValue).fieldOf("fallback").forGetter(StructureTemplatePool::getFallback),
+                Codec.lazyInitialized(CODEC_REFERENCE).fieldOf("fallback").forGetter(StructureTemplatePool::getFallback),
                 Codec.mapPair(StructurePoolElement.CODEC.fieldOf("element"), Codec.intRange(1, 150).fieldOf("weight"))
                     .codec()
                     .listOf()

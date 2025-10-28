@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -38,6 +37,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.MultipliedFloats;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -138,8 +138,7 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         }
     }
 
-    @Nullable
-    public WeighedSoundEvents getSoundEvent(ResourceLocation resourceLocation) {
+    public @Nullable WeighedSoundEvents getSoundEvent(ResourceLocation resourceLocation) {
         return this.registry.get(resourceLocation);
     }
 

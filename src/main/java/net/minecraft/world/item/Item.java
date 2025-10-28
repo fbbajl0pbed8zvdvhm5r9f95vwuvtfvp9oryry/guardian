@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -92,6 +91,7 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Item implements FeatureElement, ItemLike {
@@ -111,8 +111,7 @@ public class Item implements FeatureElement, ItemLike {
     protected static final int APPROXIMATELY_INFINITE_USE_DURATION = 72000;
     private final Holder.Reference<Item> builtInRegistryHolder = BuiltInRegistries.ITEM.createIntrusiveHolder(this);
     private final DataComponentMap components;
-    @Nullable
-    private final Item craftingRemainingItem;
+    private final @Nullable Item craftingRemainingItem;
     protected final String descriptionId;
     private final FeatureFlagSet requiredFeatures;
 
@@ -237,8 +236,7 @@ public class Item implements FeatureElement, ItemLike {
     }
 
     @Deprecated
-    @Nullable
-    public DamageSource getItemDamageSource(LivingEntity livingEntity) {
+    public @Nullable DamageSource getItemDamageSource(LivingEntity livingEntity) {
         return null;
     }
 
@@ -371,11 +369,9 @@ public class Item implements FeatureElement, ItemLike {
         private static final DependantName<Item, String> BLOCK_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("block", resourceKey.location());
         private static final DependantName<Item, String> ITEM_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("item", resourceKey.location());
         private final DataComponentMap.Builder components = DataComponentMap.builder().addAll(DataComponents.COMMON_ITEM_COMPONENTS);
-        @Nullable
-        Item craftingRemainingItem;
+        @Nullable Item craftingRemainingItem;
         FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
-        @Nullable
-        private ResourceKey<Item> id;
+        private @Nullable ResourceKey<Item> id;
         private DependantName<Item, String> descriptionId = ITEM_DESCRIPTION_ID;
         private final DependantName<Item, ResourceLocation> model = ResourceKey::location;
 
@@ -651,9 +647,8 @@ public class Item implements FeatureElement, ItemLike {
 
     public interface TooltipContext {
         Item.TooltipContext EMPTY = new Item.TooltipContext() {
-            @Nullable
             @Override
-            public HolderLookup.Provider registries() {
+            public HolderLookup.@Nullable Provider registries() {
                 return null;
             }
 
@@ -662,9 +657,8 @@ public class Item implements FeatureElement, ItemLike {
                 return 20.0F;
             }
 
-            @Nullable
             @Override
-            public MapItemSavedData mapData(MapId mapId) {
+            public @Nullable MapItemSavedData mapData(MapId mapId) {
                 return null;
             }
 
@@ -674,17 +668,15 @@ public class Item implements FeatureElement, ItemLike {
             }
         };
 
-        @Nullable
-        HolderLookup.Provider registries();
+        HolderLookup.@Nullable Provider registries();
 
         float tickRate();
 
-        @Nullable
-        MapItemSavedData mapData(MapId mapId);
+        @Nullable MapItemSavedData mapData(MapId mapId);
 
         boolean isPeaceful();
 
-        static Item.TooltipContext of(@Nullable final Level level) {
+        static Item.TooltipContext of(final @Nullable Level level) {
             return level == null ? EMPTY : new Item.TooltipContext() {
                 @Override
                 public HolderLookup.Provider registries() {
@@ -720,9 +712,8 @@ public class Item implements FeatureElement, ItemLike {
                     return 20.0F;
                 }
 
-                @Nullable
                 @Override
-                public MapItemSavedData mapData(MapId mapId) {
+                public @Nullable MapItemSavedData mapData(MapId mapId) {
                     return null;
                 }
 

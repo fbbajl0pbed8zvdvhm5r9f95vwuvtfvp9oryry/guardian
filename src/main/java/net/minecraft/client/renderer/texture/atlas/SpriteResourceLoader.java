@@ -7,7 +7,6 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.MipmapStrategy;
@@ -20,6 +19,7 @@ import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @FunctionalInterface
@@ -74,7 +74,6 @@ public interface SpriteResourceLoader {
         };
     }
 
-    @Nullable
-    SpriteContents loadSprite(ResourceLocation resourceLocation, Resource resource);
+    @Nullable SpriteContents loadSprite(ResourceLocation resourceLocation, Resource resource);
 }
 

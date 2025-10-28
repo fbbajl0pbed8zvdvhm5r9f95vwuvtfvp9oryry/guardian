@@ -5,7 +5,6 @@ import com.mojang.serialization.DataResult;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -23,6 +22,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class Mannequin extends Avatar {
     protected static final EntityDataAccessor<ResolvableProfile> DATA_PROFILE = SynchedEntityData.defineId(
@@ -64,8 +64,7 @@ public class Mannequin extends Avatar {
         this(EntityType.MANNEQUIN, level);
     }
 
-    @Nullable
-    public static Mannequin create(EntityType<Mannequin> entityType, Level level) {
+    public static @Nullable Mannequin create(EntityType<Mannequin> entityType, Level level) {
         return constructor.create(entityType, level);
     }
 
@@ -93,8 +92,7 @@ public class Mannequin extends Avatar {
         this.entityData.set(DATA_IMMOVABLE, bl);
     }
 
-    @Nullable
-    protected Component getDescription() {
+    protected @Nullable Component getDescription() {
         return this.entityData.get(DATA_DESCRIPTION).orElse(null);
     }
 
@@ -152,9 +150,8 @@ public class Mannequin extends Avatar {
         this.setDescription(valueInput.read("description", ComponentSerialization.CODEC).orElse(DEFAULT_DESCRIPTION));
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.PROFILE
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getProfile())
             : super.get(dataComponentType);

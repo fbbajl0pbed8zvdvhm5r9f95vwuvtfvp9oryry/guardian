@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.horse;
 
 import java.util.function.DoubleSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -33,6 +32,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class ZombieHorse extends AbstractHorse {
     private static final float SPEED_FACTOR = 42.16F;
@@ -105,9 +105,8 @@ public class ZombieHorse extends AbstractHorse {
         return SoundEvents.ZOMBIE_HORSE_ANGRY;
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.ZOMBIE_HORSE.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
@@ -117,9 +116,8 @@ public class ZombieHorse extends AbstractHorse {
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, itemStack -> itemStack.is(ItemTags.ZOMBIE_HORSE_FOOD), false));
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -183,6 +181,11 @@ public class ZombieHorse extends AbstractHorse {
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
+    }
+
+    @Override
+    public float chargeSpeedModifier() {
+        return 1.4F;
     }
 }
 

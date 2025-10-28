@@ -4,7 +4,6 @@ import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsSlot;
 import com.mojang.realmsclient.util.RealmsTextureManager;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -18,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldSlotButton extends Button {
@@ -148,8 +148,7 @@ public class RealmsWorldSlotButton extends Button {
         final String slotVersion;
         final RealmsServer.Compatibility compatibility;
         final long imageId;
-        @Nullable
-        final String image;
+        final @Nullable String image;
         public final boolean empty;
         public final boolean minigame;
         public final RealmsWorldSlotButton.Action action;

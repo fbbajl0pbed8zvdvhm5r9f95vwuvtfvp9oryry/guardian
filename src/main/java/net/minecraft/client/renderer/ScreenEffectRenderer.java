@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -26,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ScreenEffectRenderer {
@@ -34,8 +34,7 @@ public class ScreenEffectRenderer {
     private final MaterialSet materials;
     private final MultiBufferSource bufferSource;
     public static final int ITEM_ACTIVATION_ANIMATION_LENGTH = 40;
-    @Nullable
-    private ItemStack itemActivationItem;
+    private @Nullable ItemStack itemActivationItem;
     private int itemActivationTicks;
     private float itemActivationOffX;
     private float itemActivationOffY;
@@ -122,8 +121,7 @@ public class ScreenEffectRenderer {
         this.itemActivationOffY = randomSource.nextFloat() * 2.0F - 1.0F;
     }
 
-    @Nullable
-    private static BlockState getViewBlockingState(Player player) {
+    private static @Nullable BlockState getViewBlockingState(Player player) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < 8; i++) {
@@ -184,31 +182,24 @@ public class ScreenEffectRenderer {
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.fireScreenEffect(textureAtlasSprite.atlasLocation()));
         float f = textureAtlasSprite.getU0();
         float g = textureAtlasSprite.getU1();
-        float h = (f + g) / 2.0F;
-        float i = textureAtlasSprite.getV0();
-        float j = textureAtlasSprite.getV1();
-        float k = (i + j) / 2.0F;
-        float l = textureAtlasSprite.uvShrinkRatio();
-        float m = Mth.lerp(l, f, h);
-        float n = Mth.lerp(l, g, h);
-        float o = Mth.lerp(l, i, k);
-        float p = Mth.lerp(l, j, k);
-        float q = 1.0F;
+        float h = textureAtlasSprite.getV0();
+        float i = textureAtlasSprite.getV1();
+        float j = 1.0F;
 
-        for (int r = 0; r < 2; r++) {
+        for (int k = 0; k < 2; k++) {
             poseStack.pushPose();
-            float s = -0.5F;
-            float t = 0.5F;
-            float u = -0.5F;
-            float v = 0.5F;
-            float w = -0.5F;
-            poseStack.translate(-(r * 2 - 1) * 0.24F, -0.3F, 0.0F);
-            poseStack.mulPose(Axis.YP.rotationDegrees((r * 2 - 1) * 10.0F));
+            float l = -0.5F;
+            float m = 0.5F;
+            float n = -0.5F;
+            float o = 0.5F;
+            float p = -0.5F;
+            poseStack.translate(-(k * 2 - 1) * 0.24F, -0.3F, 0.0F);
+            poseStack.mulPose(Axis.YP.rotationDegrees((k * 2 - 1) * 10.0F));
             Matrix4f matrix4f = poseStack.last().pose();
-            vertexConsumer.addVertex(matrix4f, -0.5F, -0.5F, -0.5F).setUv(n, p).setColor(1.0F, 1.0F, 1.0F, 0.9F);
-            vertexConsumer.addVertex(matrix4f, 0.5F, -0.5F, -0.5F).setUv(m, p).setColor(1.0F, 1.0F, 1.0F, 0.9F);
-            vertexConsumer.addVertex(matrix4f, 0.5F, 0.5F, -0.5F).setUv(m, o).setColor(1.0F, 1.0F, 1.0F, 0.9F);
-            vertexConsumer.addVertex(matrix4f, -0.5F, 0.5F, -0.5F).setUv(n, o).setColor(1.0F, 1.0F, 1.0F, 0.9F);
+            vertexConsumer.addVertex(matrix4f, -0.5F, -0.5F, -0.5F).setUv(g, i).setColor(1.0F, 1.0F, 1.0F, 0.9F);
+            vertexConsumer.addVertex(matrix4f, 0.5F, -0.5F, -0.5F).setUv(f, i).setColor(1.0F, 1.0F, 1.0F, 0.9F);
+            vertexConsumer.addVertex(matrix4f, 0.5F, 0.5F, -0.5F).setUv(f, h).setColor(1.0F, 1.0F, 1.0F, 0.9F);
+            vertexConsumer.addVertex(matrix4f, -0.5F, 0.5F, -0.5F).setUv(g, h).setColor(1.0F, 1.0F, 1.0F, 0.9F);
             poseStack.popPose();
         }
     }

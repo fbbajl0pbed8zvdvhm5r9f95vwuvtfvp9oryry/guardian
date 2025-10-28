@@ -9,13 +9,13 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.nio.file.Path;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.Dumpable;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FontTexture extends AbstractTexture implements Dumpable {
@@ -34,8 +34,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
         this.renderTypes = glyphRenderTypes;
     }
 
-    @Nullable
-    public BakedSheetGlyph add(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
+    public @Nullable BakedSheetGlyph add(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
         if (glyphBitmap.isColored() != this.colored) {
             return null;
         } else {
@@ -78,10 +77,8 @@ public class FontTexture extends AbstractTexture implements Dumpable {
         final int y;
         private final int width;
         private final int height;
-        @Nullable
-        private FontTexture.Node left;
-        @Nullable
-        private FontTexture.Node right;
+        private FontTexture.@Nullable Node left;
+        private FontTexture.@Nullable Node right;
         private boolean occupied;
 
         Node(int i, int j, int k, int l) {
@@ -91,8 +88,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
             this.height = l;
         }
 
-        @Nullable
-        FontTexture.Node insert(GlyphBitmap glyphBitmap) {
+        FontTexture.@Nullable Node insert(GlyphBitmap glyphBitmap) {
             if (this.left != null && this.right != null) {
                 FontTexture.Node node = this.left.insert(glyphBitmap);
                 if (node == null) {

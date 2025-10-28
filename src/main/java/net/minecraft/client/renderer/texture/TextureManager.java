@@ -27,11 +27,11 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class TextureManager implements PreparableReloadListener, Tickable, AutoCloseable {
+public class TextureManager implements PreparableReloadListener, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final ResourceLocation INTENTIONAL_MISSING_TEXTURE = ResourceLocation.withDefaultNamespace("");
     private final Map<ResourceLocation, AbstractTexture> byPath = new HashMap<>();
-    private final Set<Tickable> tickableTextures = new HashSet<>();
+    private final Set<TickableTexture> tickableTextures = new HashSet<>();
     private final ResourceManager resourceManager;
 
     public TextureManager(ResourceManager resourceManager) {
@@ -74,8 +74,8 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
                 this.safeClose(resourceLocation, abstractTexture2);
             }
 
-            if (abstractTexture instanceof Tickable tickable) {
-                this.tickableTextures.add(tickable);
+            if (abstractTexture instanceof TickableTexture tickableTexture) {
+                this.tickableTextures.add(tickableTexture);
             }
         }
     }
@@ -101,10 +101,9 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         return simpleTexture;
     }
 
-    @Override
     public void tick() {
-        for (Tickable tickable : this.tickableTextures) {
-            tickable.tick();
+        for (TickableTexture tickableTexture : this.tickableTextures) {
+            tickableTexture.tick();
         }
     }
 

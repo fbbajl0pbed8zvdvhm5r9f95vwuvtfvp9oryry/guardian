@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -29,6 +28,7 @@ import net.minecraft.server.dialog.input.InputControl;
 import net.minecraft.server.dialog.input.NumberRangeInput;
 import net.minecraft.server.dialog.input.SingleOptionInput;
 import net.minecraft.server.dialog.input.TextInput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -40,8 +40,7 @@ public class InputControlHandlers {
         HANDLERS.put(mapCodec, inputControlHandler);
     }
 
-    @Nullable
-    private static <T extends InputControl> InputControlHandler<T> get(T inputControl) {
+    private static <T extends InputControl> @Nullable InputControlHandler<T> get(T inputControl) {
         return (InputControlHandler<T>)HANDLERS.get(inputControl.mapCodec());
     }
 

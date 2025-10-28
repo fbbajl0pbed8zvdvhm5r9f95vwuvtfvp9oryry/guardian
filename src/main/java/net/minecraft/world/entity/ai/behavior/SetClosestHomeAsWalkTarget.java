@@ -34,7 +34,7 @@ public class SetClosestHomeAsWalkTarget {
                 .apply(
                     instance,
                     (memoryAccessor, memoryAccessor2) -> (serverLevel, pathfinderMob, l) -> {
-                        if (serverLevel.getGameTime() - mutableLong.getValue() < 20L) {
+                        if (serverLevel.getGameTime() - mutableLong.longValue() < 20L) {
                             return false;
                         }
 
@@ -55,7 +55,7 @@ public class SetClosestHomeAsWalkTarget {
                                     return false;
                                 }
 
-                                long2LongMap.put(lx, mutableLong.getValue() + 40L);
+                                long2LongMap.put(lx, mutableLong.longValue() + 40L);
                                 return true;
                             };
                             Set<Pair<Holder<PoiType>, BlockPos>> set = poiManager.findAllWithType(
@@ -70,8 +70,8 @@ public class SetClosestHomeAsWalkTarget {
                                     memoryAccessor.set(new WalkTarget(blockPos, f, 1));
                                     serverLevel.debugSynchronizers().updatePoi(blockPos);
                                 }
-                            } else if (mutableInt.getValue() < 5) {
-                                long2LongMap.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < mutableLong.getValue());
+                            } else if (mutableInt.intValue() < 5) {
+                                long2LongMap.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < mutableLong.longValue());
                             }
 
                             return true;

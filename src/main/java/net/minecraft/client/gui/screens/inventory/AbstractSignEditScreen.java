@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSignEditScreen extends Screen {
@@ -31,8 +31,7 @@ public abstract class AbstractSignEditScreen extends Screen {
     protected final WoodType woodType;
     private int frame;
     private int line;
-    @Nullable
-    private TextFieldHelper signField;
+    private @Nullable TextFieldHelper signField;
 
     public AbstractSignEditScreen(SignBlockEntity signBlockEntity, boolean bl, boolean bl2) {
         this(signBlockEntity, bl, bl2, Component.translatable("sign.edit"));

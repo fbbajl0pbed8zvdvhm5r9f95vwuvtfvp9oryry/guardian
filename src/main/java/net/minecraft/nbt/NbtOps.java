@@ -21,8 +21,8 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
+import org.jspecify.annotations.Nullable;
 
 public class NbtOps implements DynamicOps<Tag> {
     public static final NbtOps INSTANCE = new NbtOps();
@@ -175,8 +175,7 @@ public class NbtOps implements DynamicOps<Tag> {
 
     public DataResult<MapLike<Tag>> getMap(Tag tag) {
         return tag instanceof CompoundTag compoundTag ? DataResult.success(new MapLike<Tag>() {
-            @Nullable
-            public Tag get(Tag tag) {
+            public @Nullable Tag get(Tag tag) {
                 if (tag instanceof StringTag(String string)) {
                     return compoundTag.get(string);
                 } else {
@@ -184,8 +183,7 @@ public class NbtOps implements DynamicOps<Tag> {
                 }
             }
 
-            @Nullable
-            public Tag get(String string) {
+            public @Nullable Tag get(String string) {
                 return compoundTag.get(string);
             }
 

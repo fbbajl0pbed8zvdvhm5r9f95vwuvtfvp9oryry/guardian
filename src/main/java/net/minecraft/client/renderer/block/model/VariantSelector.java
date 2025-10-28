@@ -7,12 +7,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.Property;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class VariantSelector {
@@ -54,8 +54,7 @@ public class VariantSelector {
         };
     }
 
-    @Nullable
-    private static <T extends Comparable<T>> T getValueHelper(Property<T> property, String string) {
+    private static <T extends Comparable<T>> @Nullable T getValueHelper(Property<T> property, String string) {
         return property.getValue(string).orElse(null);
     }
 }

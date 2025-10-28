@@ -36,7 +36,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -84,6 +83,7 @@ import net.minecraft.util.CommonLinks;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.GameType;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -131,8 +131,7 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final boolean SNAPSHOT = !SharedConstants.getCurrentVersion().stable();
     private static boolean snapshotToggle = SNAPSHOT;
     private final CompletableFuture<RealmsAvailability.Result> availability = RealmsAvailability.get();
-    @Nullable
-    private DataFetcher.Subscription dataSubscription;
+    private DataFetcher.@Nullable Subscription dataSubscription;
     private final Set<UUID> handledSeenNotifications = new HashSet<>();
     private static boolean regionsPinged;
     private final RateLimiter inviteNarrationLimiter;
@@ -147,15 +146,13 @@ public class RealmsMainScreen extends RealmsScreen {
     List<RealmsServer> availableSnapshotServers = List.of();
     RealmsServerPlayerLists onlinePlayersPerRealm = new RealmsServerPlayerLists(Map.of());
     private volatile boolean trialsAvailable;
-    @Nullable
-    private volatile String newsLink;
+    private volatile @Nullable String newsLink;
     final List<RealmsNotification> notifications = new ArrayList<>();
     private Button addRealmButton;
     private RealmsMainScreen.NotificationButton pendingInvitesButton;
     private RealmsMainScreen.NotificationButton newsButton;
     private RealmsMainScreen.LayoutState activeLayoutState;
-    @Nullable
-    private HeaderAndFooterLayout layout;
+    private @Nullable HeaderAndFooterLayout layout;
 
     public RealmsMainScreen(Screen screen) {
         super(TITLE);
@@ -512,8 +509,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
     }
 
-    @Nullable
-    private RealmsServer getSelectedServer() {
+    private @Nullable RealmsServer getSelectedServer() {
         return this.realmSelectionList.getSelected() instanceof RealmsMainScreen.ServerEntry serverEntry ? serverEntry.getServer() : null;
     }
 
@@ -993,8 +989,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public static final int HEIGHT_WITHOUT_TEXT = 38;
         private final Component text;
         private final List<AbstractWidget> children = new ArrayList<>();
-        @Nullable
-        private final RealmsMainScreen.CrossButton dismissButton;
+        private final RealmsMainScreen.@Nullable CrossButton dismissButton;
         private final MultiLineTextWidget textWidget;
         private final GridLayout gridLayout;
         private final FrameLayout textFrame;
@@ -1036,15 +1031,15 @@ public class RealmsMainScreen extends RealmsScreen {
 
         @Override
         public boolean keyPressed(KeyEvent keyEvent) {
-            if (this.dismissButton != null && this.dismissButton.keyPressed(keyEvent)) {
+            if (this.button.keyPressed(keyEvent)) {
                 return true;
             } else {
-                return this.button.keyPressed(keyEvent) ? true : super.keyPressed(keyEvent);
+                return this.dismissButton != null && this.dismissButton.keyPressed(keyEvent) ? true : super.keyPressed(keyEvent);
             }
         }
 
         private void updateEntryWidth() {
-            int i = this.getContentWidth();
+            int i = this.getWidth();
             if (this.lastEntryWidth != i) {
                 this.refreshLayout(i);
                 this.lastEntryWidth = i;
@@ -1066,7 +1061,13 @@ public class RealmsMainScreen extends RealmsScreen {
         public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
             this.gridLayout.setPosition(this.getContentX(), this.getContentY());
             this.updateEntryWidth();
-            this.children.forEach(abstractWidget -> abstractWidget.render(guiGraphics, i, j, f));
+            this.children.forEach(abstractWidget -> {
+                if (abstractWidget == this.button && this.isFocused()) {
+                    this.button.render(guiGraphics, this.button.getX(), this.button.getY(), f);
+                } else {
+                    abstractWidget.render(guiGraphics, i, j, f);
+                }
+            });
         }
 
         @Override
@@ -1130,7 +1131,7 @@ public class RealmsMainScreen extends RealmsScreen {
             super(Minecraft.getInstance(), RealmsMainScreen.this.width, RealmsMainScreen.this.height, 0, 36);
         }
 
-        public void setSelected(@Nullable RealmsMainScreen.Entry entry) {
+        public void setSelected(RealmsMainScreen.@Nullable Entry entry) {
             super.setSelected(entry);
             RealmsMainScreen.this.updateButtonStates();
         }
@@ -1155,7 +1156,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.refreshServerEntries(entry);
         }
 
-        private void addEntriesForNotification(RealmsNotification.VisitUrl visitUrl, RealmsMainScreen realmsMainScreen, @Nullable RealmsMainScreen.Entry entry) {
+        private void addEntriesForNotification(RealmsNotification.VisitUrl visitUrl, RealmsMainScreen realmsMainScreen, RealmsMainScreen.@Nullable Entry entry) {
             Component component = visitUrl.getMessage();
             int i = RealmsMainScreen.this.font.wordWrapHeight(component, RealmsMainScreen.NotificationMessageEntry.textWidth(this.getRowWidth()));
             RealmsMainScreen.NotificationMessageEntry notificationMessageEntry = RealmsMainScreen.this.new NotificationMessageEntry(
@@ -1167,7 +1168,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }
         }
 
-        private void refreshServerEntries(@Nullable RealmsMainScreen.Entry entry) {
+        private void refreshServerEntries(RealmsMainScreen.@Nullable Entry entry) {
             for (RealmsServer realmsServer : RealmsMainScreen.this.availableSnapshotServers) {
                 this.addEntry(RealmsMainScreen.this.new AvailableSnapshotEntry(realmsServer));
             }

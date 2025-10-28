@@ -15,18 +15,16 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class NullOps implements DynamicOps<Unit> {
     public static final NullOps INSTANCE = new NullOps();
     private static final MapLike<Unit> EMPTY_MAP = new MapLike<Unit>() {
-        @Nullable
-        public Unit get(Unit unit) {
+        public @Nullable Unit get(Unit unit) {
             return null;
         }
 
-        @Nullable
-        public Unit get(String string) {
+        public @Nullable Unit get(String string) {
             return null;
         }
 

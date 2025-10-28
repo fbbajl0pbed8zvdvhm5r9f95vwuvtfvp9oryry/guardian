@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class Cow extends AbstractCow {
     private static final EntityDataAccessor<Holder<CowVariant>> DATA_VARIANT_ID = SynchedEntityData.defineId(Cow.class, EntityDataSerializers.COW_VARIANT);
@@ -47,8 +47,7 @@ public class Cow extends AbstractCow {
         VariantUtils.readVariant(valueInput, Registries.COW_VARIANT).ifPresent(this::setVariant);
     }
 
-    @Nullable
-    public Cow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Cow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Cow cow = EntityType.COW.create(serverLevel, EntitySpawnReason.BREEDING);
         if (cow != null && ageableMob instanceof Cow cow2) {
             cow.setVariant(this.random.nextBoolean() ? this.getVariant() : cow2.getVariant());
@@ -76,9 +75,8 @@ public class Cow extends AbstractCow {
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.COW_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
             : super.get(dataComponentType);

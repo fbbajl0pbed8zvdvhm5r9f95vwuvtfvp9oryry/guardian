@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components.events;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface GuiEventListener extends TabOrderedElement {
@@ -45,8 +45,7 @@ public interface GuiEventListener extends TabOrderedElement {
         return false;
     }
 
-    @Nullable
-    default ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    default @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
         return null;
     }
 
@@ -62,8 +61,7 @@ public interface GuiEventListener extends TabOrderedElement {
         return true;
     }
 
-    @Nullable
-    default ComponentPath getCurrentFocusPath() {
+    default @Nullable ComponentPath getCurrentFocusPath() {
         return this.isFocused() ? ComponentPath.leaf(this) : null;
     }
 

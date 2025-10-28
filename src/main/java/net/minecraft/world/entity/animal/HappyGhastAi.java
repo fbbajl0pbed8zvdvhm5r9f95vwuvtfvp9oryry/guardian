@@ -28,11 +28,7 @@ public class HappyGhastAi {
     private static final double BABY_GHAST_CLOSE_ENOUGH_DIST = 3.0;
     private static final UniformInt ADULT_FOLLOW_RANGE = UniformInt.of(3, 16);
     private static final ImmutableList<SensorType<? extends Sensor<? super HappyGhast>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES,
-        SensorType.HURT_BY,
-        SensorType.HAPPY_GHAST_TEMPTATIONS,
-        SensorType.NEAREST_ADULT_ANY_TYPE,
-        SensorType.NEAREST_PLAYERS
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FOOD_TEMPTATIONS, SensorType.NEAREST_ADULT_ANY_TYPE, SensorType.NEAREST_PLAYERS
     );
     private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
         MemoryModuleType.WALK_TARGET,

@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.Lighting;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -30,6 +29,7 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
@@ -55,8 +55,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private static final float BANNER_PATTERN_WIDTH = 21.0F;
     private static final float BANNER_PATTERN_HEIGHT = 40.0F;
     private BannerFlagModel flag;
-    @Nullable
-    private BannerPatternLayers resultBannerPatterns;
+    private @Nullable BannerPatternLayers resultBannerPatterns;
     private ItemStack bannerStack = ItemStack.EMPTY;
     private ItemStack dyeStack = ItemStack.EMPTY;
     private ItemStack patternStack = ItemStack.EMPTY;

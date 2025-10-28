@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.dialog;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -10,6 +9,7 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WaitingForResponseScreen extends Screen {
@@ -24,8 +24,7 @@ public class WaitingForResponseScreen extends Screen {
     };
     private static final int BUTTON_VISIBLE_AFTER = 1;
     private static final int BUTTON_ACTIVE_AFTER = 5;
-    @Nullable
-    private final Screen previousScreen;
+    private final @Nullable Screen previousScreen;
     private final HeaderAndFooterLayout layout;
     private final Button closeButton;
     private int ticks;
@@ -85,8 +84,7 @@ public class WaitingForResponseScreen extends Screen {
         this.minecraft.setScreen(this.previousScreen);
     }
 
-    @Nullable
-    public Screen previousScreen() {
+    public @Nullable Screen previousScreen() {
         return this.previousScreen;
     }
 }

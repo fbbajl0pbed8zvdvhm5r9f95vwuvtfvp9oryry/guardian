@@ -22,8 +22,8 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkProtoTickListFix extends DataFix {
     private static final int SECTION_WIDTH = 16;
@@ -69,7 +69,7 @@ public class ChunkProtoTickListFix extends DataFix {
                                         int ix = dynamicx.get("Y").asInt(Integer.MAX_VALUE);
                                         if (ix != Integer.MAX_VALUE) {
                                             if (typedxxx.getOptionalTyped(opticFinder5).isPresent()) {
-                                                mutableInt.setValue(Math.min(ix, mutableInt.getValue()));
+                                                mutableInt.setValue(Math.min(ix, mutableInt.intValue()));
                                             }
 
                                             typedxxx.getOptionalTyped(opticFinder4)
@@ -96,7 +96,7 @@ public class ChunkProtoTickListFix extends DataFix {
                                     }
                                 )
                         );
-                    byte b = mutableInt.getValue().byteValue();
+                    byte b = mutableInt.byteValue();
                     typedx = typedx.update(DSL.remainderFinder(), dynamicx -> dynamicx.update("yPos", dynamicxx -> dynamicxx.createByte(b)));
                     if (!typedx.getOptionalTyped(opticFinder7).isPresent() && !dynamic.get("fluid_ticks").result().isPresent()) {
                         int i = dynamic.get("xPos").asInt(0);
@@ -207,13 +207,12 @@ public class ChunkProtoTickListFix extends DataFix {
             this.valuesPerLong = (char)(64 / this.bits);
         }
 
-        @Nullable
-        public Dynamic<?> get(int i, int j, int k) {
+        public @Nullable Dynamic<?> get(int i, int j, int k) {
             int l = this.palette.size();
             if (l < 1) {
                 return null;
             } else if (l == 1) {
-                return (Dynamic<?>)this.palette.get(0);
+                return (Dynamic<?>)this.palette.getFirst();
             } else {
                 int m = this.getIndex(i, j, k);
                 int n = m / this.valuesPerLong;

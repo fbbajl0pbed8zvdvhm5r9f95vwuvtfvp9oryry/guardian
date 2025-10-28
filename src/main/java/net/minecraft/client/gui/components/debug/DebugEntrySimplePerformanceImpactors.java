@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.components.debug;
 
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.CloudStatus;
@@ -9,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntrySimplePerformanceImpactors implements DebugScreenEntry {
@@ -25,6 +25,7 @@ public class DebugEntrySimplePerformanceImpactors implements DebugScreenEntry {
                 options.biomeBlendRadius().get()
             )
         );
+        debugScreenDisplayer.addLine(String.format(Locale.ROOT, "Anisotropy: %dx", options.maxAnisotropyValue()));
     }
 
     @Override

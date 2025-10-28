@@ -23,7 +23,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -45,6 +44,7 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.util.HttpUtil;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -67,8 +67,7 @@ public class DownloadedPackSource implements AutoCloseable {
     };
     final Minecraft minecraft;
     private RepositorySource packSource = EMPTY_SOURCE;
-    @Nullable
-    private PackReloadConfig.Callbacks pendingReload;
+    private PackReloadConfig.@Nullable Callbacks pendingReload;
     final ServerPackManager manager;
     private final DownloadQueue downloadQueue;
     private PackSource packType = PackSource.SERVER;
@@ -102,8 +101,7 @@ public class DownloadedPackSource implements AutoCloseable {
         return new HttpUtil.DownloadProgressListener() {
             private final SystemToast.SystemToastId toastId = new SystemToast.SystemToastId();
             private Component title = Component.empty();
-            @Nullable
-            private Component message = null;
+            private @Nullable Component message = null;
             private int count;
             private int failCount;
             private OptionalLong totalBytes = OptionalLong.empty();
@@ -235,8 +233,7 @@ public class DownloadedPackSource implements AutoCloseable {
         return this::startReload;
     }
 
-    @Nullable
-    private List<Pack> loadRequestedPacks(List<PackReloadConfig.IdAndPath> list) {
+    private @Nullable List<Pack> loadRequestedPacks(List<PackReloadConfig.IdAndPath> list) {
         List<Pack> list2 = new ArrayList<>(list.size());
 
         for (PackReloadConfig.IdAndPath idAndPath : Lists.reverse(list)) {
@@ -311,8 +308,7 @@ public class DownloadedPackSource implements AutoCloseable {
         }
     }
 
-    @Nullable
-    private static HashCode tryParseSha1Hash(@Nullable String string) {
+    private static @Nullable HashCode tryParseSha1Hash(@Nullable String string) {
         return string != null && SHA1.matcher(string).matches() ? HashCode.fromString(string.toLowerCase(Locale.ROOT)) : null;
     }
 

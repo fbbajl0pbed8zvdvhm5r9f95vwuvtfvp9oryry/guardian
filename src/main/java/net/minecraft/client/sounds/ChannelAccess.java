@@ -10,9 +10,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChannelAccess {
@@ -66,8 +66,7 @@ public class ChannelAccess {
 
     @Environment(EnvType.CLIENT)
     public class ChannelHandle {
-        @Nullable
-        Channel channel;
+        @Nullable Channel channel;
         private boolean stopped;
 
         public boolean isStopped() {

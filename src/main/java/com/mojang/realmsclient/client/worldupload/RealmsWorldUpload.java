@@ -10,16 +10,16 @@ import com.mojang.realmsclient.exception.RetryCallException;
 import com.mojang.realmsclient.gui.screens.UploadResult;
 import com.mojang.realmsclient.util.UploadTokenCache;
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
+import java.util.concurrent.CompletionException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.User;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -33,8 +33,7 @@ public class RealmsWorldUpload {
     private final long realmId;
     private final RealmsWorldUploadStatusTracker statusCallback;
     private volatile boolean cancelled;
-    @Nullable
-    private FileUpload uploadTask;
+    private volatile @Nullable CompletableFuture<?> uploadTask;
 
     public RealmsWorldUpload(Path path, RealmsSlot realmsSlot, User user, long l, RealmsWorldUploadStatusTracker realmsWorldUploadStatusTracker) {
         this.worldFolder = path;
@@ -53,31 +52,51 @@ public class RealmsWorldUpload {
                     UploadInfo uploadInfo = this.requestUploadInfoWithRetries();
                     file = RealmsUploadWorldPacker.pack(this.worldFolder, () -> this.cancelled);
                     this.statusCallback.setUploading();
-                    FileUpload fileUpload = new FileUpload(
-                        file,
-                        this.realmId,
-                        this.realmsSlot.slotId,
-                        uploadInfo,
-                        this.user,
-                        SharedConstants.getCurrentVersion().name(),
-                        this.realmsSlot.options.version,
-                        this.statusCallback.getUploadStatus()
-                    );
-                    this.uploadTask = fileUpload;
-                    UploadResult uploadResult = fileUpload.upload();
-                    String string = uploadResult.getSimplifiedErrorMessage();
-                    if (string != null) {
-                        throw new RealmsUploadFailedException(string);
-                    }
 
-                    UploadTokenCache.invalidate(this.realmId);
-                    this.client.updateSlot(this.realmId, this.realmsSlot.slotId, this.realmsSlot.options, this.realmsSlot.settings);
-                } catch (IOException iOException) {
-                    throw new RealmsUploadFailedException(iOException.getMessage());
+                    try (FileUpload fileUpload = new FileUpload(
+                            file,
+                            this.realmId,
+                            this.realmsSlot.slotId,
+                            uploadInfo,
+                            this.user,
+                            SharedConstants.getCurrentVersion().name(),
+                            this.realmsSlot.options.version,
+                            this.statusCallback.getUploadStatus()
+                        )) {
+                        CompletableFuture<UploadResult> completableFuture = fileUpload.startUpload();
+                        this.uploadTask = completableFuture;
+                        if (!this.cancelled) {
+                            UploadResult uploadResult;
+                            try {
+                                uploadResult = completableFuture.join();
+                            } catch (CompletionException completionException) {
+                                throw completionException.getCause();
+                            }
+
+                            String string = uploadResult.getSimplifiedErrorMessage();
+                            if (string != null) {
+                                throw new RealmsUploadFailedException(string);
+                            }
+
+                            UploadTokenCache.invalidate(this.realmId);
+                            this.client.updateSlot(this.realmId, this.realmsSlot.slotId, this.realmsSlot.options, this.realmsSlot.settings);
+                            return;
+                        }
+
+                        completableFuture.cancel(true);
+                    }
                 } catch (RealmsServiceException realmsServiceException) {
                     throw new RealmsUploadFailedException(realmsServiceException.realmsError.errorMessage());
                 } catch (InterruptedException | CancellationException exception) {
                     throw new RealmsUploadCanceledException();
+                } catch (RealmsUploadException realmsUploadException) {
+                    throw realmsUploadException;
+                } catch (Throwable throwable) {
+                    if (throwable instanceof Error error) {
+                        throw error;
+                    }
+
+                    throw new RealmsUploadFailedException(throwable.getMessage());
                 } finally {
                     if (file != null) {
                         LOGGER.debug("Deleting file {}", file.getAbsolutePath());
@@ -91,9 +110,9 @@ public class RealmsWorldUpload {
 
     public void cancel() {
         this.cancelled = true;
-        if (this.uploadTask != null) {
-            this.uploadTask.cancel();
-            this.uploadTask = null;
+        CompletableFuture<?> completableFuture = this.uploadTask;
+        if (completableFuture != null) {
+            completableFuture.cancel(true);
         }
     }
 

@@ -3,7 +3,6 @@ package net.minecraft.world.level.block.entity;
 import com.mojang.datafixers.util.Either;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,6 +36,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class CreakingHeartBlockEntity extends BlockEntity {
     private static final int PLAYER_DETECTION_RANGE = 32;
@@ -55,13 +55,11 @@ public class CreakingHeartBlockEntity extends BlockEntity {
     private static final int MAX_COUNT = 64;
     private static final int TICKS_GRACE_PERIOD = 30;
     private static final Optional<Creaking> NO_CREAKING = Optional.empty();
-    @Nullable
-    private Either<Creaking, UUID> creakingInfo;
+    private @Nullable Either<Creaking, UUID> creakingInfo;
     private long ticksExisted;
     private int ticker;
     private int emitter;
-    @Nullable
-    private Vec3 emitterTarget;
+    private @Nullable Vec3 emitterTarget;
     private int outputSignal;
 
     public CreakingHeartBlockEntity(BlockPos blockPos, BlockState blockState) {
@@ -198,8 +196,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
         }
     }
 
-    @Nullable
-    private static Creaking spawnProtector(ServerLevel serverLevel, CreakingHeartBlockEntity creakingHeartBlockEntity) {
+    private static @Nullable Creaking spawnProtector(ServerLevel serverLevel, CreakingHeartBlockEntity creakingHeartBlockEntity) {
         BlockPos blockPos = creakingHeartBlockEntity.getBlockPos();
         Optional<Creaking> optional = SpawnUtil.trySpawnMob(
             EntityType.CREAKING, EntitySpawnReason.SPAWNER, serverLevel, blockPos, 5, 16, 8, SpawnUtil.Strategy.ON_TOP_OF_COLLIDER_NO_LEAVES, true
@@ -233,7 +230,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                         int i = this.level.getRandom().nextIntBetweenInclusive(2, 3);
 
                         for (int j = 0; j < i; j++) {
-                            this.spreadResin().ifPresent(blockPos -> {
+                            this.spreadResin(serverLevel).ifPresent(blockPos -> {
                                 this.level.playSound(null, blockPos, SoundEvents.RESIN_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
                                 this.level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(this.getBlockState()));
                             });
@@ -247,23 +244,23 @@ public class CreakingHeartBlockEntity extends BlockEntity {
         }
     }
 
-    private Optional<BlockPos> spreadResin() {
+    private Optional<BlockPos> spreadResin(ServerLevel serverLevel) {
         Mutable<BlockPos> mutable = new MutableObject<>(null);
         BlockPos.breadthFirstTraversal(this.worldPosition, 2, 64, (blockPos, consumer) -> {
-            for (Direction direction : Util.shuffledCopy(Direction.values(), this.level.random)) {
+            for (Direction direction : Util.shuffledCopy(Direction.values(), serverLevel.random)) {
                 BlockPos blockPos2 = blockPos.relative(direction);
-                if (this.level.getBlockState(blockPos2).is(BlockTags.PALE_OAK_LOGS)) {
+                if (serverLevel.getBlockState(blockPos2).is(BlockTags.PALE_OAK_LOGS)) {
                     consumer.accept(blockPos2);
                 }
             }
         }, blockPos -> {
-            if (!this.level.getBlockState(blockPos).is(BlockTags.PALE_OAK_LOGS)) {
+            if (!serverLevel.getBlockState(blockPos).is(BlockTags.PALE_OAK_LOGS)) {
                 return BlockPos.TraversalNodeStatus.ACCEPT;
             }
 
-            for (Direction direction : Util.shuffledCopy(Direction.values(), this.level.random)) {
+            for (Direction direction : Util.shuffledCopy(Direction.values(), serverLevel.random)) {
                 BlockPos blockPos2 = blockPos.relative(direction);
-                BlockState blockState = this.level.getBlockState(blockPos2);
+                BlockState blockState = serverLevel.getBlockState(blockPos2);
                 Direction direction2 = direction.getOpposite();
                 if (blockState.isAir()) {
                     blockState = Blocks.RESIN_CLUMP.defaultBlockState();
@@ -272,7 +269,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                 }
 
                 if (blockState.is(Blocks.RESIN_CLUMP) && !MultifaceBlock.hasFace(blockState, direction2)) {
-                    this.level.setBlock(blockPos2, blockState.setValue(MultifaceBlock.getFaceProperty(direction2), true), 3);
+                    serverLevel.setBlock(blockPos2, blockState.setValue(MultifaceBlock.getFaceProperty(direction2), true), 3);
                     mutable.setValue(blockPos2);
                     return BlockPos.TraversalNodeStatus.STOP;
                 }
@@ -280,7 +277,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
 
             return BlockPos.TraversalNodeStatus.ACCEPT;
         });
-        return Optional.ofNullable(mutable.getValue());
+        return Optional.ofNullable(mutable.get());
     }
 
     private void emitParticles(ServerLevel serverLevel, int i, boolean bl) {

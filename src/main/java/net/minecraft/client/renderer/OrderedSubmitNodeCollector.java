@@ -2,7 +2,6 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -23,6 +22,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface OrderedSubmitNodeCollector {
@@ -57,7 +57,7 @@ public interface OrderedSubmitNodeCollector {
         int k,
         @Nullable TextureAtlasSprite textureAtlasSprite,
         int l,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     );
 
     default <S> void submitModel(
@@ -68,7 +68,7 @@ public interface OrderedSubmitNodeCollector {
         int i,
         int j,
         int k,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         this.submitModel(model, object, poseStack, renderType, i, j, -1, null, k, crumblingOverlay);
     }
@@ -85,7 +85,7 @@ public interface OrderedSubmitNodeCollector {
         int j,
         @Nullable TextureAtlasSprite textureAtlasSprite,
         int k,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, false, false, k, crumblingOverlay, 0);
     }
@@ -106,7 +106,7 @@ public interface OrderedSubmitNodeCollector {
         boolean bl,
         boolean bl2,
         int k,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int l
     );
 

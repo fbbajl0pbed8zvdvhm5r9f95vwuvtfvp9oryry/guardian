@@ -3,7 +3,6 @@ package net.minecraft.world.entity.boss.enderdragon;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -36,11 +35,11 @@ import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhaseManage
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.level.pathfinder.BinaryHeap;
@@ -50,6 +49,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EnderDragon extends Mob implements Enemy {
@@ -77,10 +77,8 @@ public class EnderDragon extends Mob implements Enemy {
     public boolean inWall;
     public int dragonDeathTime = 0;
     public float yRotA;
-    @Nullable
-    public EndCrystal nearestCrystal;
-    @Nullable
-    private EndDragonFight dragonFight;
+    public @Nullable EndCrystal nearestCrystal;
+    private @Nullable EndDragonFight dragonFight;
     private BlockPos fightOrigin = BlockPos.ZERO;
     private final EnderDragonPhaseManager phaseManager;
     private int growlTime = 100;
@@ -435,7 +433,7 @@ public class EnderDragon extends Mob implements Enemy {
                     BlockPos blockPos = new BlockPos(o, p, q);
                     BlockState blockState = serverLevel.getBlockState(blockPos);
                     if (!blockState.isAir() && !blockState.is(BlockTags.DRAGON_TRANSPARENT)) {
-                        if (serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && !blockState.is(BlockTags.DRAGON_IMMUNE)) {
+                        if (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) && !blockState.is(BlockTags.DRAGON_IMMUNE)) {
                             bl2 = serverLevel.removeBlock(blockPos, false) || bl2;
                         } else {
                             bl = true;
@@ -526,7 +524,7 @@ public class EnderDragon extends Mob implements Enemy {
         }
 
         if (this.level() instanceof ServerLevel serverLevel) {
-            if (this.dragonDeathTime > 150 && this.dragonDeathTime % 5 == 0 && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            if (this.dragonDeathTime > 150 && this.dragonDeathTime % 5 == 0 && serverLevel.getGameRules().get(GameRules.MOB_DROPS)) {
                 ExperienceOrb.award(serverLevel, this.position(), Mth.floor(i * 0.08F));
             }
 
@@ -544,7 +542,7 @@ public class EnderDragon extends Mob implements Enemy {
         }
 
         if (this.dragonDeathTime == 200 && this.level() instanceof ServerLevel serverLevel2) {
-            if (serverLevel2.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            if (serverLevel2.getGameRules().get(GameRules.MOB_DROPS)) {
                 ExperienceOrb.award(serverLevel2, this.position(), Mth.floor(i * 0.2F));
             }
 
@@ -633,8 +631,7 @@ public class EnderDragon extends Mob implements Enemy {
         return i;
     }
 
-    @Nullable
-    public Path findPath(int i, int j, @Nullable Node node) {
+    public @Nullable Path findPath(int i, int j, @Nullable Node node) {
         for (int k = 0; k < 24; k++) {
             Node node2 = this.nodes[k];
             node2.closed = false;
@@ -831,8 +828,7 @@ public class EnderDragon extends Mob implements Enemy {
         return this.phaseManager;
     }
 
-    @Nullable
-    public EndDragonFight getDragonFight() {
+    public @Nullable EndDragonFight getDragonFight() {
         return this.dragonFight;
     }
 

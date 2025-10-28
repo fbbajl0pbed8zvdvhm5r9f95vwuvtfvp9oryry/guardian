@@ -4,7 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -27,6 +26,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector2i;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> extends Screen implements MenuAccess<T> {
@@ -46,16 +46,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     private final List<ItemSlotMouseAction> itemSlotMouseActions;
     protected final T menu;
     protected final Component playerInventoryTitle;
-    @Nullable
-    protected Slot hoveredSlot;
-    @Nullable
-    private Slot clickedSlot;
-    @Nullable
-    private Slot quickdropSlot;
-    @Nullable
-    private Slot lastClickSlot;
-    @Nullable
-    private AbstractContainerScreen.SnapbackData snapbackData;
+    protected @Nullable Slot hoveredSlot;
+    private @Nullable Slot clickedSlot;
+    private @Nullable Slot quickdropSlot;
+    private @Nullable Slot lastClickSlot;
+    private AbstractContainerScreen.@Nullable SnapbackData snapbackData;
     protected int leftPos;
     protected int topPos;
     private boolean isSplittingStack;
@@ -301,8 +296,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
     }
 
-    @Nullable
-    private Slot getHoveredSlot(double d, double e) {
+    private @Nullable Slot getHoveredSlot(double d, double e) {
         for (Slot slot : this.menu.slots) {
             if (slot.isActive() && this.isHovering(slot, d, e)) {
                 return slot;

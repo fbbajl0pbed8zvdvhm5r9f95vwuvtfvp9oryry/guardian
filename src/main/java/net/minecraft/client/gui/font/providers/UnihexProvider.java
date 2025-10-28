@@ -23,7 +23,6 @@ import java.nio.IntBuffer;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
@@ -32,6 +31,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.FastBufferedInputStream;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -50,9 +50,8 @@ public class UnihexProvider implements GlyphProvider {
         this.glyphs = codepointMap;
     }
 
-    @Nullable
     @Override
-    public UnbakedGlyph getGlyph(int i) {
+    public @Nullable UnbakedGlyph getGlyph(int i) {
         return this.glyphs.get(i);
     }
 

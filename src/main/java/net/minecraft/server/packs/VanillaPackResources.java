@@ -11,13 +11,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class VanillaPackResources implements PackResources {
@@ -36,9 +36,8 @@ public class VanillaPackResources implements PackResources {
         this.pathsForType = map;
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... strings) {
+    public @Nullable IoSupplier<InputStream> getRootResource(String... strings) {
         FileUtil.validatePath(strings);
         List<String> list = List.of(strings);
 
@@ -93,9 +92,8 @@ public class VanillaPackResources implements PackResources {
         PathPackResources.listPath(string, path2, list, resourceOutput);
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
+    public @Nullable IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
         return FileUtil.decomposePath(resourceLocation.getPath()).mapOrElse(list -> {
             String string = resourceLocation.getNamespace();
 
@@ -118,9 +116,8 @@ public class VanillaPackResources implements PackResources {
         return this.namespaces;
     }
 
-    @Nullable
     @Override
-    public <T> T getMetadataSection(MetadataSectionType<T> metadataSectionType) {
+    public <T> @Nullable T getMetadataSection(MetadataSectionType<T> metadataSectionType) {
         IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
         if (ioSupplier != null) {
             try (InputStream inputStream = ioSupplier.get()) {

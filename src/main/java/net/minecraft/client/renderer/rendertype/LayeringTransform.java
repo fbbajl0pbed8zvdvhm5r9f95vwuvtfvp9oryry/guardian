@@ -2,16 +2,15 @@ package net.minecraft.client.renderer.rendertype;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.joml.Matrix4fStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LayeringTransform {
     private final String name;
-    @Nullable
-    private final Consumer<Matrix4fStack> modifier;
+    private final @Nullable Consumer<Matrix4fStack> modifier;
     public static final LayeringTransform NO_LAYERING = new LayeringTransform("no_layering", null);
     public static final LayeringTransform VIEW_OFFSET_Z_LAYERING = new LayeringTransform(
         "view_offset_z_layering", matrix4fStack -> RenderSystem.getProjectionType().applyLayeringTransform(matrix4fStack, 1.0F)
@@ -30,8 +29,7 @@ public class LayeringTransform {
         return "LayeringTransform[" + this.name + "]";
     }
 
-    @Nullable
-    public Consumer<Matrix4fStack> getModifier() {
+    public @Nullable Consumer<Matrix4fStack> getModifier() {
         return this.modifier;
     }
 }

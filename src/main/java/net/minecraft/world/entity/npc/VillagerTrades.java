@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -58,6 +57,7 @@ import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 public class VillagerTrades {
     private static final int DEFAULT_SUPPLY = 12;
@@ -1396,9 +1396,8 @@ public class VillagerTrades {
             this.villagerXp = k;
         }
 
-        @Nullable
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
+        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             if (entity instanceof VillagerDataHolder villagerDataHolder) {
                 ResourceKey<VillagerType> resourceKey = villagerDataHolder.getVillagerData().type().unwrapKey().orElse(null);
                 if (resourceKey == null) {
@@ -1503,8 +1502,7 @@ public class VillagerTrades {
     }
 
     public interface ItemListing {
-        @Nullable
-        MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource);
+        @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource);
     }
 
     static class ItemsAndEmeraldsToItems implements VillagerTrades.ItemListing {
@@ -1540,9 +1538,8 @@ public class VillagerTrades {
             this.enchantmentProvider = optional;
         }
 
-        @Nullable
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
+        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             ItemStack itemStack = this.toItem.copy();
             this.enchantmentProvider
                 .ifPresent(
@@ -1638,9 +1635,8 @@ public class VillagerTrades {
             this.priceMultiplier = f;
         }
 
-        @Nullable
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
+        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
             itemStack.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, this.effects);
             return new MerchantOffer(new ItemCost(Items.EMERALD), itemStack, 12, this.xp, this.priceMultiplier);
@@ -1701,9 +1697,8 @@ public class VillagerTrades {
             this.villagerXp = k;
         }
 
-        @Nullable
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
+        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             BlockPos blockPos = serverLevel.findNearestMapStructure(this.destination, entity.blockPosition(), 100, true);
             if (blockPos != null) {
                 ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
@@ -1727,9 +1722,8 @@ public class VillagerTrades {
             );
         }
 
-        @Nullable
         @Override
-        public MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
+        public @Nullable MerchantOffer getOffer(ServerLevel serverLevel, Entity entity, RandomSource randomSource) {
             if (entity instanceof VillagerDataHolder villagerDataHolder) {
                 ResourceKey<VillagerType> resourceKey = villagerDataHolder.getVillagerData().type().unwrapKey().orElse(null);
                 if (resourceKey == null) {

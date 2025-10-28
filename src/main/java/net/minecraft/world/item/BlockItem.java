@@ -1,7 +1,6 @@
 package net.minecraft.world.item;
 
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jspecify.annotations.Nullable;
 
 public class BlockItem extends Item {
     @Deprecated
@@ -97,8 +97,7 @@ public class BlockItem extends Item {
         return blockState.getSoundType().getPlaceSound();
     }
 
-    @Nullable
-    public BlockPlaceContext updatePlacementContext(BlockPlaceContext blockPlaceContext) {
+    public @Nullable BlockPlaceContext updatePlacementContext(BlockPlaceContext blockPlaceContext) {
         return blockPlaceContext;
     }
 
@@ -114,8 +113,7 @@ public class BlockItem extends Item {
         return updateCustomBlockEntityTag(level, player, blockPos, itemStack);
     }
 
-    @Nullable
-    protected BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+    protected @Nullable BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.getBlock().getStateForPlacement(blockPlaceContext);
         return blockState != null && this.canPlace(blockPlaceContext, blockState) ? blockState : null;
     }

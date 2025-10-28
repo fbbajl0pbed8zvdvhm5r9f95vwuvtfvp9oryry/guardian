@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -47,6 +46,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Ocelot extends Animal {
     public static final double CROUCH_SPEED_MOD = 0.6;
@@ -54,10 +54,8 @@ public class Ocelot extends Animal {
     public static final double SPRINT_SPEED_MOD = 1.33;
     private static final EntityDataAccessor<Boolean> DATA_TRUSTING = SynchedEntityData.defineId(Ocelot.class, EntityDataSerializers.BOOLEAN);
     private static final boolean DEFAULT_TRUSTING = false;
-    @Nullable
-    private Ocelot.OcelotAvoidEntityGoal<Player> ocelotAvoidPlayersGoal;
-    @Nullable
-    private Ocelot.OcelotTemptGoal temptGoal;
+    private Ocelot.@Nullable OcelotAvoidEntityGoal<Player> ocelotAvoidPlayersGoal;
+    private Ocelot.@Nullable OcelotTemptGoal temptGoal;
 
     public Ocelot(EntityType<? extends Ocelot> entityType, Level level) {
         super(entityType, level);
@@ -134,9 +132,8 @@ public class Ocelot extends Animal {
         return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 0.3F).add(Attributes.ATTACK_DAMAGE, 3.0);
     }
 
-    @Nullable
     @Override
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return SoundEvents.OCELOT_AMBIENT;
     }
 
@@ -213,8 +210,7 @@ public class Ocelot extends Animal {
         }
     }
 
-    @Nullable
-    public Ocelot getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Ocelot getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return EntityType.OCELOT.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
@@ -246,9 +242,8 @@ public class Ocelot extends Animal {
         return false;
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -275,7 +270,7 @@ public class Ocelot extends Animal {
         private final Ocelot ocelot;
 
         public OcelotAvoidEntityGoal(Ocelot ocelot, Class<T> class_, float f, double d, double e) {
-            super(ocelot, class_, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
+            super(ocelot, class_, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
             this.ocelot = ocelot;
         }
 

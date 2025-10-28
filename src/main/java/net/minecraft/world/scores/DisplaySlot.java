@@ -1,10 +1,10 @@
 package net.minecraft.world.scores;
 
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
+import org.jspecify.annotations.Nullable;
 
 public enum DisplaySlot implements StringRepresentable {
     LIST(0, "list"),
@@ -46,8 +46,7 @@ public enum DisplaySlot implements StringRepresentable {
         return this.name;
     }
 
-    @Nullable
-    public static DisplaySlot teamColorToSlot(ChatFormatting chatFormatting) {
+    public static @Nullable DisplaySlot teamColorToSlot(ChatFormatting chatFormatting) {
         return switch (chatFormatting) {
             case BLACK -> TEAM_BLACK;
             case DARK_BLUE -> TEAM_DARK_BLUE;

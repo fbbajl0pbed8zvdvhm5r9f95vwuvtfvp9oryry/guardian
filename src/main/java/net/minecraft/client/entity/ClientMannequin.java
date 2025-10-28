@@ -3,7 +3,6 @@ package net.minecraft.client.entity;
 import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,6 +14,7 @@ import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -22,8 +22,7 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final PlayerSkin DEFAULT_SKIN = DefaultPlayerSkin.get(Mannequin.DEFAULT_PROFILE.partialProfile());
     private final ClientAvatarState avatarState = new ClientAvatarState();
-    @Nullable
-    private CompletableFuture<Optional<PlayerSkin>> skinLookup;
+    private @Nullable CompletableFuture<Optional<PlayerSkin>> skinLookup;
     private PlayerSkin skin = DEFAULT_SKIN;
     private final PlayerSkinRenderCache skinRenderCache;
 
@@ -84,15 +83,13 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
         this.skin = playerSkin;
     }
 
-    @Nullable
     @Override
-    public Component belowNameDisplay() {
+    public @Nullable Component belowNameDisplay() {
         return this.getDescription();
     }
 
-    @Nullable
     @Override
-    public Parrot.Variant getParrotVariantOnShoulder(boolean bl) {
+    public Parrot.@Nullable Variant getParrotVariantOnShoulder(boolean bl) {
         return null;
     }
 

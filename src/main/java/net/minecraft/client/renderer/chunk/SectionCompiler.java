@@ -13,7 +13,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SectionCompiler {
@@ -131,8 +131,7 @@ public class SectionCompiler {
         public final List<BlockEntity> blockEntities = new ArrayList<>();
         public final Map<ChunkSectionLayer, MeshData> renderedLayers = new EnumMap<>(ChunkSectionLayer.class);
         public VisibilitySet visibilitySet = new VisibilitySet();
-        @Nullable
-        public MeshData.SortState transparencyState;
+        public MeshData.@Nullable SortState transparencyState;
 
         public void release() {
             this.renderedLayers.values().forEach(MeshData::close);

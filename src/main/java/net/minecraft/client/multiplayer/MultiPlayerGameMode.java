@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -66,6 +65,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -80,8 +80,7 @@ public class MultiPlayerGameMode {
     private int destroyDelay;
     private boolean isDestroying;
     private GameType localPlayerMode = GameType.DEFAULT_MODE;
-    @Nullable
-    private GameType previousLocalPlayerMode;
+    private @Nullable GameType previousLocalPlayerMode;
     private int carriedIndex;
 
     public MultiPlayerGameMode(Minecraft minecraft, ClientPacketListener clientPacketListener) {
@@ -333,7 +332,7 @@ public class MultiPlayerGameMode {
             mutableObject.setValue(this.performUseItemOn(localPlayer, interactionHand, blockHitResult));
             return new ServerboundUseItemOnPacket(interactionHand, blockHitResult, i);
         });
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     private InteractionResult performUseItemOn(LocalPlayer localPlayer, InteractionHand interactionHand, BlockHitResult blockHitResult) {
@@ -413,7 +412,7 @@ public class MultiPlayerGameMode {
             mutableObject.setValue(interactionResult);
             return serverboundUseItemPacket;
         });
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     public LocalPlayer createPlayer(ClientLevel clientLevel, StatsCounter statsCounter, ClientRecipeBook clientRecipeBook) {
@@ -535,8 +534,7 @@ public class MultiPlayerGameMode {
         return this.localPlayerMode == GameType.SPECTATOR;
     }
 
-    @Nullable
-    public GameType getPreviousPlayerMode() {
+    public @Nullable GameType getPreviousPlayerMode() {
         return this.previousLocalPlayerMode;
     }
 

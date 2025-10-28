@@ -8,7 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -19,6 +18,7 @@ import net.minecraft.util.debug.DebugBrainDump;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -49,8 +49,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int PINK = -98404;
     private static final int ORANGE = -23296;
     private final Minecraft minecraft;
-    @Nullable
-    private UUID lastLookedAtUuid;
+    private @Nullable UUID lastLookedAtUuid;
 
     public BrainDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;

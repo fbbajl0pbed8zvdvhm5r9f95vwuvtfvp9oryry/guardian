@@ -23,7 +23,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -45,6 +44,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.StringUtil;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -52,20 +52,16 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component PLAY_TEXT = Component.translatable("mco.selectServer.play");
     private final RealmsMainScreen lastScreen;
-    @Nullable
-    private RealmsServer serverData;
-    @Nullable
-    private PreferredRegionsDto regions;
+    private @Nullable RealmsServer serverData;
+    private @Nullable PreferredRegionsDto regions;
     private final Map<RealmsRegion, ServiceQuality> regionServiceQuality = new LinkedHashMap<>();
     private final long serverId;
     private boolean stateChanged;
     private final TabManager tabManager = new TabManager(guiEventListener -> {
         AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
     }, guiEventListener -> this.removeWidget(guiEventListener), this::onTabSelected, this::onTabDeselected);
-    @Nullable
-    private Button playButton;
-    @Nullable
-    private TabNavigationBar tabNavigationBar;
+    private @Nullable Button playButton;
+    private @Nullable TabNavigationBar tabNavigationBar;
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
     public RealmsConfigureWorldScreen(

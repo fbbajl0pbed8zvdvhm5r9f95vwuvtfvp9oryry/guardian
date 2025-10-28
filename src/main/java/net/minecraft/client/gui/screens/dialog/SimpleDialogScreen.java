@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.dialog;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -8,6 +7,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.SimpleDialog;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SimpleDialogScreen<T extends SimpleDialog> extends DialogScreen<T> {

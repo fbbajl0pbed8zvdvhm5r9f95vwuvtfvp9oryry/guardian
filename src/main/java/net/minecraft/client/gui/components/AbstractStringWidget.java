@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.components;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ActiveTextCollector;
@@ -11,11 +10,11 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractStringWidget extends AbstractWidget {
-    @Nullable
-    private Consumer<Style> componentClickHandler = null;
+    private @Nullable Consumer<Style> componentClickHandler = null;
     private final Font font;
 
     public AbstractStringWidget(int i, int j, int k, int l, Component component, Font font) {

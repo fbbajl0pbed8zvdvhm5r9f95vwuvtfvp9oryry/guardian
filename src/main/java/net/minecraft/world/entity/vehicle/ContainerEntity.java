@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceKey;
@@ -19,8 +18,8 @@ import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -29,14 +28,14 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public interface ContainerEntity extends Container, MenuProvider {
     Vec3 position();
 
     AABB getBoundingBox();
 
-    @Nullable
-    ResourceKey<LootTable> getContainerLootTable();
+    @Nullable ResourceKey<LootTable> getContainerLootTable();
 
     void setContainerLootTable(@Nullable ResourceKey<LootTable> resourceKey);
 
@@ -79,7 +78,7 @@ public interface ContainerEntity extends Container, MenuProvider {
     }
 
     default void chestVehicleDestroyed(DamageSource damageSource, ServerLevel serverLevel, Entity entity) {
-        if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+        if (serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
             Containers.dropContents(serverLevel, entity, this);
             Entity entity2 = damageSource.getDirectEntity();
             if (entity2 != null && entity2.getType() == EntityType.PLAYER) {
@@ -153,7 +152,7 @@ public interface ContainerEntity extends Container, MenuProvider {
         itemStack.limitSize(this.getMaxStackSize(itemStack));
     }
 
-    default SlotAccess getChestVehicleSlot(final int i) {
+    default @Nullable SlotAccess getChestVehicleSlot(final int i) {
         return i >= 0 && i < this.getContainerSize() ? new SlotAccess() {
             @Override
             public ItemStack get() {
@@ -165,7 +164,7 @@ public interface ContainerEntity extends Container, MenuProvider {
                 ContainerEntity.this.setChestVehicleItem(i, itemStack);
                 return true;
             }
-        } : SlotAccess.NULL;
+        } : null;
     }
 
     default boolean isChestVehicleStillValid(Player player) {

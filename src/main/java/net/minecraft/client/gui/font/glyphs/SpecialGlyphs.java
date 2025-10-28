@@ -6,10 +6,10 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.GlyphStitcher;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public enum SpecialGlyphs implements GlyphInfo {
@@ -47,8 +47,7 @@ public enum SpecialGlyphs implements GlyphInfo {
         return this.image.getWidth() + 1;
     }
 
-    @Nullable
-    public BakedSheetGlyph bake(GlyphStitcher glyphStitcher) {
+    public @Nullable BakedSheetGlyph bake(GlyphStitcher glyphStitcher) {
         return glyphStitcher.stitch(
             this,
             new GlyphBitmap() {

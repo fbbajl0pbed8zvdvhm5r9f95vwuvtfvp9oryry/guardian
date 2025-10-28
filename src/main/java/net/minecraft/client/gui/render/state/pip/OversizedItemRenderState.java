@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.render.state.pip;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.state.GuiItemRenderState;
 import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record OversizedItemRenderState(GuiItemRenderState guiItemRenderState, int x0, int y0, int x1, int y1) implements PictureInPictureRenderState {
@@ -19,15 +19,13 @@ public record OversizedItemRenderState(GuiItemRenderState guiItemRenderState, in
         return this.guiItemRenderState.pose();
     }
 
-    @Nullable
     @Override
-    public ScreenRectangle scissorArea() {
+    public @Nullable ScreenRectangle scissorArea() {
         return this.guiItemRenderState.scissorArea();
     }
 
-    @Nullable
     @Override
-    public ScreenRectangle bounds() {
+    public @Nullable ScreenRectangle bounds() {
         return this.guiItemRenderState.bounds();
     }
 }

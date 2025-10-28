@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class PathNavigation {
     private static final int MAX_TIME_RECOMPUTE = 20;
@@ -36,8 +36,7 @@ public abstract class PathNavigation {
     private static final float STUCK_THRESHOLD_DISTANCE_FACTOR = 0.25F;
     protected final Mob mob;
     protected final Level level;
-    @Nullable
-    protected Path path;
+    protected @Nullable Path path;
     protected double speedModifier;
     protected int tick;
     protected int lastStuckCheck;
@@ -50,8 +49,7 @@ public abstract class PathNavigation {
     protected boolean hasDelayedRecomputation;
     protected long timeLastRecompute;
     protected NodeEvaluator nodeEvaluator;
-    @Nullable
-    private BlockPos targetPos;
+    private @Nullable BlockPos targetPos;
     private int reachRange;
     private float maxVisitedNodesMultiplier = 1.0F;
     private final PathFinder pathFinder;
@@ -90,8 +88,7 @@ public abstract class PathNavigation {
         this.maxVisitedNodesMultiplier = f;
     }
 
-    @Nullable
-    public BlockPos getTargetPos() {
+    public @Nullable BlockPos getTargetPos() {
         return this.targetPos;
     }
 
@@ -114,43 +111,35 @@ public abstract class PathNavigation {
         }
     }
 
-    @Nullable
-    public final Path createPath(double d, double e, double f, int i) {
+    public final @Nullable Path createPath(double d, double e, double f, int i) {
         return this.createPath(BlockPos.containing(d, e, f), i);
     }
 
-    @Nullable
-    public Path createPath(Stream<BlockPos> stream, int i) {
+    public @Nullable Path createPath(Stream<BlockPos> stream, int i) {
         return this.createPath(stream.collect(Collectors.toSet()), 8, false, i);
     }
 
-    @Nullable
-    public Path createPath(Set<BlockPos> set, int i) {
+    public @Nullable Path createPath(Set<BlockPos> set, int i) {
         return this.createPath(set, 8, false, i);
     }
 
-    @Nullable
-    public Path createPath(BlockPos blockPos, int i) {
+    public @Nullable Path createPath(BlockPos blockPos, int i) {
         return this.createPath(ImmutableSet.of(blockPos), 8, false, i);
     }
 
-    @Nullable
-    public Path createPath(BlockPos blockPos, int i, int j) {
+    public @Nullable Path createPath(BlockPos blockPos, int i, int j) {
         return this.createPath(ImmutableSet.of(blockPos), 8, false, i, j);
     }
 
-    @Nullable
-    public Path createPath(Entity entity, int i) {
+    public @Nullable Path createPath(Entity entity, int i) {
         return this.createPath(ImmutableSet.of(entity.blockPosition()), 16, true, i);
     }
 
-    @Nullable
-    protected Path createPath(Set<BlockPos> set, int i, boolean bl, int j) {
+    protected @Nullable Path createPath(Set<BlockPos> set, int i, boolean bl, int j) {
         return this.createPath(set, i, bl, j, this.getMaxPathLength());
     }
 
-    @Nullable
-    protected Path createPath(Set<BlockPos> set, int i, boolean bl, int j, float f) {
+    protected @Nullable Path createPath(Set<BlockPos> set, int i, boolean bl, int j, float f) {
         if (set.isEmpty()) {
             return null;
         }
@@ -222,8 +211,7 @@ public abstract class PathNavigation {
         return true;
     }
 
-    @Nullable
-    public Path getPath() {
+    public @Nullable Path getPath() {
         return this.path;
     }
 

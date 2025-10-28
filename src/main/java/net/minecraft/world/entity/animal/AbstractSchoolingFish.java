@@ -2,7 +2,6 @@ package net.minecraft.world.entity.animal;
 
 import java.util.List;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -10,10 +9,10 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.FollowFlockLeaderGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractSchoolingFish extends AbstractFish {
-    @Nullable
-    private AbstractSchoolingFish leader;
+    private @Nullable AbstractSchoolingFish leader;
     private int schoolSize = 1;
 
     public AbstractSchoolingFish(EntityType<? extends AbstractSchoolingFish> entityType, Level level) {
@@ -99,9 +98,8 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
             .forEach(abstractSchoolingFish -> abstractSchoolingFish.startFollowing(this));
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,

@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -38,18 +37,16 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.ProtoChunkTicks;
 import net.minecraft.world.ticks.TickContainerAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ProtoChunk extends ChunkAccess {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private volatile LevelLightEngine lightEngine;
+    private volatile @Nullable LevelLightEngine lightEngine;
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
     private final List<CompoundTag> entities = Lists.newArrayList();
-    @Nullable
-    private CarvingMask carvingMask;
-    @Nullable
-    private BelowZeroRetrogen belowZeroRetrogen;
+    private @Nullable CarvingMask carvingMask;
+    private @Nullable BelowZeroRetrogen belowZeroRetrogen;
     private final ProtoChunkTicks<Block> blockTicks;
     private final ProtoChunkTicks<Fluid> fluidTicks;
 
@@ -66,7 +63,7 @@ public class ProtoChunk extends ChunkAccess {
     public ProtoChunk(
         ChunkPos chunkPos,
         UpgradeData upgradeData,
-        @Nullable LevelChunkSection[] levelChunkSections,
+        LevelChunkSection @Nullable [] levelChunkSections,
         ProtoChunkTicks<Block> protoChunkTicks,
         ProtoChunkTicks<Fluid> protoChunkTicks2,
         LevelHeightAccessor levelHeightAccessor,
@@ -119,9 +116,8 @@ public class ProtoChunk extends ChunkAccess {
             : levelChunkSection.getFluidState(blockPos.getX() & 15, i & 15, blockPos.getZ() & 15);
     }
 
-    @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
+    public @Nullable BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();
@@ -183,9 +179,8 @@ public class ProtoChunk extends ChunkAccess {
         this.blockEntities.put(blockEntity.getBlockPos(), blockEntity);
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos blockPos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
         return this.blockEntities.get(blockPos);
     }
 
@@ -282,9 +277,8 @@ public class ProtoChunk extends ChunkAccess {
         return Collections.unmodifiableMap(this.pendingBlockEntities);
     }
 
-    @Nullable
     @Override
-    public CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos, HolderLookup.Provider provider) {
+    public @Nullable CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos, HolderLookup.Provider provider) {
         BlockEntity blockEntity = this.getBlockEntity(blockPos);
         return blockEntity != null ? blockEntity.saveWithFullMetadata(provider) : this.pendingBlockEntities.get(blockPos);
     }
@@ -295,8 +289,7 @@ public class ProtoChunk extends ChunkAccess {
         this.pendingBlockEntities.remove(blockPos);
     }
 
-    @Nullable
-    public CarvingMask getCarvingMask() {
+    public @Nullable CarvingMask getCarvingMask() {
         return this.carvingMask;
     }
 
@@ -320,9 +313,8 @@ public class ProtoChunk extends ChunkAccess {
         this.belowZeroRetrogen = belowZeroRetrogen;
     }
 
-    @Nullable
     @Override
-    public BelowZeroRetrogen getBelowZeroRetrogen() {
+    public @Nullable BelowZeroRetrogen getBelowZeroRetrogen() {
         return this.belowZeroRetrogen;
     }
 

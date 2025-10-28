@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import org.jspecify.annotations.Nullable;
 
 public class SurfaceRules {
     public static final SurfaceRules.ConditionSource ON_FLOOR = stoneDepthCheck(0, false, CaveSurface.FLOOR);
@@ -450,8 +450,7 @@ public class SurfaceRules {
     abstract static class LazyCondition implements SurfaceRules.Condition {
         protected final SurfaceRules.Context context;
         private long lastUpdate;
-        @Nullable
-        Boolean result;
+        @Nullable Boolean result;
 
         protected LazyCondition(SurfaceRules.Context context) {
             this.context = context;
@@ -576,9 +575,8 @@ public class SurfaceRules {
     }
 
     record SequenceRule(List<SurfaceRules.SurfaceRule> rules) implements SurfaceRules.SurfaceRule {
-        @Nullable
         @Override
-        public BlockState tryApply(int i, int j, int k) {
+        public @Nullable BlockState tryApply(int i, int j, int k) {
             for (SurfaceRules.SurfaceRule surfaceRule : this.rules) {
                 BlockState blockState = surfaceRule.tryApply(i, j, k);
                 if (blockState != null) {
@@ -679,8 +677,7 @@ public class SurfaceRules {
     }
 
     protected interface SurfaceRule {
-        @Nullable
-        BlockState tryApply(int i, int j, int k);
+        @Nullable BlockState tryApply(int i, int j, int k);
     }
 
     enum Temperature implements SurfaceRules.ConditionSource {
@@ -699,9 +696,8 @@ public class SurfaceRules {
     }
 
     record TestRule(SurfaceRules.Condition condition, SurfaceRules.SurfaceRule followup) implements SurfaceRules.SurfaceRule {
-        @Nullable
         @Override
-        public BlockState tryApply(int i, int j, int k) {
+        public @Nullable BlockState tryApply(int i, int j, int k) {
             return !this.condition.test() ? null : this.followup.tryApply(i, j, k);
         }
     }

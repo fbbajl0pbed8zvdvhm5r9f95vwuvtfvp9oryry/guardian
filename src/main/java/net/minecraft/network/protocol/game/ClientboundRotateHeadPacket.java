@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.PacketType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 public class ClientboundRotateHeadPacket implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ClientboundRotateHeadPacket> STREAM_CODEC = Packet.codec(
@@ -39,7 +40,7 @@ public class ClientboundRotateHeadPacket implements Packet<ClientGamePacketListe
         clientGamePacketListener.handleRotateMob(this);
     }
 
-    public Entity getEntity(Level level) {
+    public @Nullable Entity getEntity(Level level) {
         return level.getEntity(this.entityId);
     }
 

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
@@ -50,6 +49,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Chicken extends Animal {
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.CHICKEN.getDimensions().scale(0.5F).withEyeHeight(0.2975F);
@@ -151,8 +151,7 @@ public class Chicken extends Animal {
         this.playSound(SoundEvents.CHICKEN_STEP, 0.15F, 1.0F);
     }
 
-    @Nullable
-    public Chicken getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Chicken getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Chicken chicken = EntityType.CHICKEN.create(serverLevel, EntitySpawnReason.BREEDING);
         if (chicken != null && ageableMob instanceof Chicken chicken2) {
             chicken.setVariant(this.random.nextBoolean() ? this.getVariant() : chicken2.getVariant());
@@ -213,9 +212,8 @@ public class Chicken extends Animal {
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.CHICKEN_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, new EitherHolder<>(this.getVariant()))
             : super.get(dataComponentType);

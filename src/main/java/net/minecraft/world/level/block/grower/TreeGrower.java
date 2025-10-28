@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -20,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import org.jspecify.annotations.Nullable;
 
 public final class TreeGrower {
     private static final Map<String, TreeGrower> GROWERS = new Object2ObjectArrayMap<>();
@@ -104,8 +104,7 @@ public final class TreeGrower {
         GROWERS.put(string, this);
     }
 
-    @Nullable
-    private ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource randomSource, boolean bl) {
+    private @Nullable ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource randomSource, boolean bl) {
         if (randomSource.nextFloat() < this.secondaryChance) {
             if (bl && this.secondaryFlowers.isPresent()) {
                 return this.secondaryFlowers.get();
@@ -119,8 +118,7 @@ public final class TreeGrower {
         return bl && this.flowers.isPresent() ? this.flowers.get() : this.tree.orElse(null);
     }
 
-    @Nullable
-    private ResourceKey<ConfiguredFeature<?, ?>> getConfiguredMegaFeature(RandomSource randomSource) {
+    private @Nullable ResourceKey<ConfiguredFeature<?, ?>> getConfiguredMegaFeature(RandomSource randomSource) {
         return this.secondaryMegaTree.isPresent() && randomSource.nextFloat() < this.secondaryChance
             ? this.secondaryMegaTree.get()
             : this.megaTree.orElse(null);

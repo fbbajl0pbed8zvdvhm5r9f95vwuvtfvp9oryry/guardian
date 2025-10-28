@@ -26,7 +26,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
@@ -40,6 +39,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -104,7 +104,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
             private final Set<ResourceLocation> importedLocations = new ObjectArraySet<>();
 
             @Override
-            public String applyImport(boolean bl, String string) {
+            public @Nullable String applyImport(boolean bl, String string) {
                 ResourceLocation resourceLocationx;
                 try {
                     if (bl) {
@@ -184,8 +184,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         }
     }
 
-    @Nullable
-    public PostChain getPostChain(ResourceLocation resourceLocation, Set<ResourceLocation> set) {
+    public @Nullable PostChain getPostChain(ResourceLocation resourceLocation, Set<ResourceLocation> set) {
         try {
             return this.compilationCache.getOrLoadPostChain(resourceLocation, set);
         } catch (ShaderManager.CompilationException compilationException) {
@@ -202,7 +201,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         this.postChainProjectionMatrixBuffer.close();
     }
 
-    public String getShader(ResourceLocation resourceLocation, ShaderType shaderType) {
+    public @Nullable String getShader(ResourceLocation resourceLocation, ShaderType shaderType) {
         return this.compilationCache.getShaderSource(resourceLocation, shaderType);
     }
 
@@ -216,8 +215,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
             this.configs = configs;
         }
 
-        @Nullable
-        public PostChain getOrLoadPostChain(ResourceLocation resourceLocation, Set<ResourceLocation> set) throws ShaderManager.CompilationException {
+        public @Nullable PostChain getOrLoadPostChain(ResourceLocation resourceLocation, Set<ResourceLocation> set) throws ShaderManager.CompilationException {
             Optional<PostChain> optional = this.postChains.get(resourceLocation);
             if (optional != null) {
                 return optional.orElse(null);
@@ -245,7 +243,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
             this.postChains.clear();
         }
 
-        public String getShaderSource(ResourceLocation resourceLocation, ShaderType shaderType) {
+        public @Nullable String getShaderSource(ResourceLocation resourceLocation, ShaderType shaderType) {
             return this.configs.shaderSources.get(new ShaderManager.ShaderSourceKey(resourceLocation, shaderType));
         }
     }

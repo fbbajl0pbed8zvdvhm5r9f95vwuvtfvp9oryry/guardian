@@ -65,7 +65,7 @@ public class OutgoingRpcMethods {
         .param("player", Schema.PLAYER_SCHEMA.asRef())
         .description("Player was removed from ban list")
         .register("bans/removed");
-    public static final Holder.Reference<OutgoingRpcMethod<GameRulesService.TypedRule, Void>> GAMERULE_CHANGED = OutgoingRpcMethod.<GameRulesService.TypedRule>notificationWithParams()
+    public static final Holder.Reference<OutgoingRpcMethod<GameRulesService.GameRuleUpdate<?>, Void>> GAMERULE_CHANGED = OutgoingRpcMethod.<GameRulesService.GameRuleUpdate<?>>notificationWithParams()
         .param("gamerule", Schema.TYPED_GAME_RULE_SCHEMA.asRef())
         .description("Gamerule was changed")
         .register("gamerules/updated");

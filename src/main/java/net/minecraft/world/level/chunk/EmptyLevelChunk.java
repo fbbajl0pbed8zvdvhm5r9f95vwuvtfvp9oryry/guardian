@@ -1,6 +1,5 @@
 package net.minecraft.world.level.chunk;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.FullChunkStatus;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import org.jspecify.annotations.Nullable;
 
 public class EmptyLevelChunk extends LevelChunk {
     private final Holder<Biome> biome;
@@ -27,9 +27,8 @@ public class EmptyLevelChunk extends LevelChunk {
         return Blocks.VOID_AIR.defaultBlockState();
     }
 
-    @Nullable
     @Override
-    public BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
+    public @Nullable BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
         return null;
     }
 
@@ -43,9 +42,8 @@ public class EmptyLevelChunk extends LevelChunk {
         return 0;
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos blockPos, LevelChunk.EntityCreationType entityCreationType) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos, LevelChunk.EntityCreationType entityCreationType) {
         return null;
     }
 

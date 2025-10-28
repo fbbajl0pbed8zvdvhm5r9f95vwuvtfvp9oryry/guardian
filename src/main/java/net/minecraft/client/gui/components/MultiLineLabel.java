@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ActiveTextCollector;
@@ -13,6 +12,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface MultiLineLabel {
@@ -49,10 +49,8 @@ public interface MultiLineLabel {
         return components.length == 0
             ? EMPTY
             : new MultiLineLabel() {
-                @Nullable
-                private List<MultiLineLabel.TextAndWidth> cachedTextAndWidth;
-                @Nullable
-                private Language splitWithLanguage;
+                private @Nullable List<MultiLineLabel.TextAndWidth> cachedTextAndWidth;
+                private @Nullable Language splitWithLanguage;
 
                 @Override
                 public int visitLines(TextAlignment textAlignment, int ix, int jx, int k, ActiveTextCollector activeTextCollector) {
@@ -89,7 +87,9 @@ public interface MultiLineLabel {
                         FormattedCharSequence formattedCharSequence = Language.getInstance().getVisualOrder(formattedText);
                         if (jx == list2.size() - 1 && ix == j && ix != list.size()) {
                             FormattedText formattedText2 = font.substrByWidth(formattedText, font.width(formattedText) - font.width(CommonComponents.ELLIPSIS));
-                            FormattedText formattedText3 = FormattedText.composite(formattedText2, CommonComponents.ELLIPSIS);
+                            FormattedText formattedText3 = FormattedText.composite(
+                                formattedText2, CommonComponents.ELLIPSIS.copy().withStyle(components[components.length - 1].getStyle())
+                            );
                             this.cachedTextAndWidth
                                 .add(new MultiLineLabel.TextAndWidth(Language.getInstance().getVisualOrder(formattedText3), font.width(formattedText3)));
                         } else {

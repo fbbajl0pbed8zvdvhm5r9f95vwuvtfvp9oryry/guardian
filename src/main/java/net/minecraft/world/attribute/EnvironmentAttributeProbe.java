@@ -3,19 +3,17 @@ package net.minecraft.world.attribute;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class EnvironmentAttributeProbe {
     private final Map<EnvironmentAttribute<?>, EnvironmentAttributeProbe.ValueProbe<?>> valueProbes = new Reference2ObjectOpenHashMap<>();
     private final Function<EnvironmentAttribute<?>, EnvironmentAttributeProbe.ValueProbe<?>> valueProbeFactory = environmentAttribute -> new EnvironmentAttributeProbe.ValueProbe<>(
         environmentAttribute
     );
-    @Nullable
-    Level level;
-    @Nullable
-    Vec3 position;
+    @Nullable Level level;
+    @Nullable Vec3 position;
     final SpatialAttributeInterpolator biomeInterpolator = new SpatialAttributeInterpolator();
 
     public void reset() {
@@ -45,8 +43,7 @@ public class EnvironmentAttributeProbe {
 
     class ValueProbe<Value> {
         private Value lastValue;
-        @Nullable
-        private Value newValue;
+        private @Nullable Value newValue;
 
         public ValueProbe(final EnvironmentAttribute<Value> environmentAttribute) {
             Value object = this.getValueFromLevel(environmentAttribute);

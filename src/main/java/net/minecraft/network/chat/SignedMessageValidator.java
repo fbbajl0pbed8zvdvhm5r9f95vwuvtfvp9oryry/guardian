@@ -2,8 +2,8 @@ package net.minecraft.network.chat;
 
 import com.mojang.logging.LogUtils;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.util.SignatureValidator;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @FunctionalInterface
@@ -15,14 +15,12 @@ public interface SignedMessageValidator {
         return null;
     };
 
-    @Nullable
-    PlayerChatMessage updateAndValidate(PlayerChatMessage playerChatMessage);
+    @Nullable PlayerChatMessage updateAndValidate(PlayerChatMessage playerChatMessage);
 
     class KeyBased implements SignedMessageValidator {
         private final SignatureValidator validator;
         private final BooleanSupplier expired;
-        @Nullable
-        private PlayerChatMessage lastMessage;
+        private @Nullable PlayerChatMessage lastMessage;
         private boolean isChainValid = true;
 
         public KeyBased(SignatureValidator signatureValidator, BooleanSupplier booleanSupplier) {
@@ -67,9 +65,8 @@ public interface SignedMessageValidator {
             }
         }
 
-        @Nullable
         @Override
-        public PlayerChatMessage updateAndValidate(PlayerChatMessage playerChatMessage) {
+        public @Nullable PlayerChatMessage updateAndValidate(PlayerChatMessage playerChatMessage) {
             this.isChainValid = this.isChainValid && this.validate(playerChatMessage);
             if (!this.isChainValid) {
                 return null;

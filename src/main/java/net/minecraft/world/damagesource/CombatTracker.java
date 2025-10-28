@@ -3,7 +3,6 @@ package net.minecraft.world.damagesource;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -15,6 +14,7 @@ import net.minecraft.util.CommonLinks;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 public class CombatTracker {
     public static final int RESET_DAMAGE_STATUS_TIME = 100;
@@ -79,8 +79,7 @@ public class CombatTracker {
         }
     }
 
-    @Nullable
-    private static Component getDisplayName(@Nullable Entity entity) {
+    private static @Nullable Component getDisplayName(@Nullable Entity entity) {
         return entity == null ? null : entity.getDisplayName();
     }
 
@@ -104,8 +103,7 @@ public class CombatTracker {
         }
     }
 
-    @Nullable
-    private CombatEntry getMostSignificantFall() {
+    private @Nullable CombatEntry getMostSignificantFall() {
         CombatEntry combatEntry = null;
         CombatEntry combatEntry2 = null;
         float f = 0.0F;

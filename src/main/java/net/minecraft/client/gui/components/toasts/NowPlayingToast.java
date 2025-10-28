@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components.toasts;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -12,6 +11,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class NowPlayingToast implements Toast {
@@ -29,8 +29,7 @@ public class NowPlayingToast implements Toast {
     private static int musicNoteColor = -1;
     private boolean updateToast;
     private double notificationDisplayTimeMultiplier;
-    @Nullable
-    private static String currentSong;
+    private static @Nullable String currentSong;
     private final Minecraft minecraft;
     private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
 

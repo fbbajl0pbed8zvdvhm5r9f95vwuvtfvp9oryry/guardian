@@ -4,7 +4,6 @@ import com.mojang.math.Quadrant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -19,6 +18,7 @@ import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelGenerator implements UnbakedModel {
@@ -29,6 +29,7 @@ public class ItemModelGenerator implements UnbakedModel {
     private static final TextureSlots.Data TEXTURE_SLOTS = new TextureSlots.Data.Builder().addReference("particle", "layer0").build();
     private static final BlockElementFace.UVs SOUTH_FACE_UVS = new BlockElementFace.UVs(0.0F, 0.0F, 16.0F, 16.0F);
     private static final BlockElementFace.UVs NORTH_FACE_UVS = new BlockElementFace.UVs(16.0F, 0.0F, 0.0F, 16.0F);
+    private static final float UV_SHRINK = 0.1F;
 
     @Override
     public TextureSlots.Data textureSlots() {
@@ -40,9 +41,8 @@ public class ItemModelGenerator implements UnbakedModel {
         return ItemModelGenerator::bake;
     }
 
-    @Nullable
     @Override
-    public UnbakedModel.GuiLight guiLight() {
+    public UnbakedModel.@Nullable GuiLight guiLight() {
         return UnbakedModel.GuiLight.FRONT;
     }
 
@@ -81,106 +81,89 @@ public class ItemModelGenerator implements UnbakedModel {
     }
 
     private static List<BlockElement> createSideElements(SpriteContents spriteContents, String string, int i) {
-        float f = spriteContents.width();
-        float g = spriteContents.height();
+        float f = 16.0F / spriteContents.width();
+        float g = 16.0F / spriteContents.height();
         List<BlockElement> list = new ArrayList<>();
 
-        for (ItemModelGenerator.Span span : getSpans(spriteContents)) {
-            float h = 0.0F;
-            float j = 0.0F;
-            float k = 0.0F;
-            float l = 0.0F;
-            float m = 0.0F;
-            float n = 0.0F;
-            float o = 0.0F;
-            float p = 0.0F;
-            float q = 16.0F / f;
-            float r = 16.0F / g;
-            float s = span.getMin();
-            float t = span.getMax();
-            float u = span.getAnchor();
-            ItemModelGenerator.SpanFacing spanFacing = span.getFacing();
-            switch (spanFacing) {
-                case UP:
-                    m = s;
-                    h = s;
-                    k = n = t + 1.0F;
-                    o = u;
-                    j = u;
-                    l = u;
-                    p = u + 1.0F;
-                    break;
-                case DOWN:
-                    o = u;
-                    p = u + 1.0F;
-                    m = s;
-                    h = s;
-                    k = n = t + 1.0F;
-                    j = u + 1.0F;
-                    l = u + 1.0F;
-                    break;
-                case LEFT:
-                    m = u;
-                    h = u;
-                    k = u;
-                    n = u + 1.0F;
-                    p = s;
-                    j = s;
-                    l = o = t + 1.0F;
-                    break;
-                case RIGHT:
-                    m = u;
-                    n = u + 1.0F;
-                    h = u + 1.0F;
-                    k = u + 1.0F;
-                    p = s;
-                    j = s;
-                    l = o = t + 1.0F;
+        for (ItemModelGenerator.SideFace sideFace : getSideFaces(spriteContents)) {
+            float h = sideFace.x();
+            float j = sideFace.y();
+            ItemModelGenerator.SideDirection sideDirection = sideFace.facing();
+            float k = h + 0.1F;
+            float l = h + 1.0F - 0.1F;
+            float m;
+            float n;
+            if (sideDirection.isHorizontal()) {
+                m = j + 0.1F;
+                n = j + 1.0F - 0.1F;
+            } else {
+                m = j + 1.0F - 0.1F;
+                n = j + 0.1F;
             }
 
-            h *= q;
-            k *= q;
-            j *= r;
-            l *= r;
-            j = 16.0F - j;
-            l = 16.0F - l;
-            m *= q;
-            n *= q;
-            o *= r;
-            p *= r;
-            Map<Direction, BlockElementFace> map = Map.of(
-                spanFacing.getDirection(), new BlockElementFace(null, i, string, new BlockElementFace.UVs(m, o, n, p), Quadrant.R0)
-            );
-            switch (spanFacing) {
+            float q = h;
+            float r = j;
+            float s = h;
+            float t = j;
+            switch (sideDirection) {
                 case UP:
-                    list.add(new BlockElement(new Vector3f(h, j, 7.5F), new Vector3f(k, j, 8.5F), map));
+                    s++;
                     break;
                 case DOWN:
-                    list.add(new BlockElement(new Vector3f(h, l, 7.5F), new Vector3f(k, l, 8.5F), map));
+                    s++;
+                    r++;
+                    t++;
                     break;
                 case LEFT:
-                    list.add(new BlockElement(new Vector3f(h, j, 7.5F), new Vector3f(h, l, 8.5F), map));
+                    t++;
                     break;
                 case RIGHT:
-                    list.add(new BlockElement(new Vector3f(k, j, 7.5F), new Vector3f(k, l, 8.5F), map));
+                    q++;
+                    s++;
+                    t++;
+            }
+
+            q *= f;
+            s *= f;
+            r *= g;
+            t *= g;
+            r = 16.0F - r;
+            t = 16.0F - t;
+            Map<Direction, BlockElementFace> map = Map.of(
+                sideDirection.getDirection(), new BlockElementFace(null, i, string, new BlockElementFace.UVs(k * f, m * f, l * g, n * g), Quadrant.R0)
+            );
+            switch (sideDirection) {
+                case UP:
+                    list.add(new BlockElement(new Vector3f(q, r, 7.5F), new Vector3f(s, r, 8.5F), map));
+                    break;
+                case DOWN:
+                    list.add(new BlockElement(new Vector3f(q, t, 7.5F), new Vector3f(s, t, 8.5F), map));
+                    break;
+                case LEFT:
+                    list.add(new BlockElement(new Vector3f(q, r, 7.5F), new Vector3f(q, t, 8.5F), map));
+                    break;
+                case RIGHT:
+                    list.add(new BlockElement(new Vector3f(s, r, 7.5F), new Vector3f(s, t, 8.5F), map));
             }
         }
 
         return list;
     }
 
-    private static List<ItemModelGenerator.Span> getSpans(SpriteContents spriteContents) {
+    private static List<ItemModelGenerator.SideFace> getSideFaces(SpriteContents spriteContents) {
         int i = spriteContents.width();
         int j = spriteContents.height();
-        List<ItemModelGenerator.Span> list = new ArrayList<>();
+        List<ItemModelGenerator.SideFace> list = new ArrayList<>();
         spriteContents.getUniqueFrames().forEach(k -> {
             for (int l = 0; l < j; l++) {
                 for (int m = 0; m < i; m++) {
                     boolean bl = !isTransparent(spriteContents, k, m, l, i, j);
-                    checkTransition(ItemModelGenerator.SpanFacing.UP, list, spriteContents, k, m, l, i, j, bl);
-                    checkTransition(ItemModelGenerator.SpanFacing.DOWN, list, spriteContents, k, m, l, i, j, bl);
-                    checkTransition(ItemModelGenerator.SpanFacing.LEFT, list, spriteContents, k, m, l, i, j, bl);
-                    checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, spriteContents, k, m, l, i, j, bl);
+                    if (bl) {
+                        checkTransition(ItemModelGenerator.SideDirection.UP, list, spriteContents, k, m, l, i, j);
+                        checkTransition(ItemModelGenerator.SideDirection.DOWN, list, spriteContents, k, m, l, i, j);
+                        checkTransition(ItemModelGenerator.SideDirection.LEFT, list, spriteContents, k, m, l, i, j);
+                        checkTransition(ItemModelGenerator.SideDirection.RIGHT, list, spriteContents, k, m, l, i, j);
+                    }
                 }
             }
         });
@@ -188,41 +171,17 @@ public class ItemModelGenerator implements UnbakedModel {
     }
 
     private static void checkTransition(
-        ItemModelGenerator.SpanFacing spanFacing,
-        List<ItemModelGenerator.Span> list,
+        ItemModelGenerator.SideDirection sideDirection,
+        List<ItemModelGenerator.SideFace> list,
         SpriteContents spriteContents,
         int i,
         int j,
         int k,
         int l,
-        int m,
-        boolean bl
+        int m
     ) {
-        boolean bl2 = isTransparent(spriteContents, i, j + spanFacing.getXOffset(), k + spanFacing.getYOffset(), l, m) && bl;
-        if (bl2) {
-            createOrExpandSpan(list, spanFacing, j, k);
-        }
-    }
-
-    private static void createOrExpandSpan(List<ItemModelGenerator.Span> list, ItemModelGenerator.SpanFacing spanFacing, int i, int j) {
-        ItemModelGenerator.Span span = null;
-
-        for (ItemModelGenerator.Span span2 : list) {
-            if (span2.getFacing() == spanFacing) {
-                int k = spanFacing.isHorizontal() ? j : i;
-                if (span2.getAnchor() == k) {
-                    span = span2;
-                    break;
-                }
-            }
-        }
-
-        int l = spanFacing.isHorizontal() ? j : i;
-        int m = spanFacing.isHorizontal() ? i : j;
-        if (span == null) {
-            list.add(new ItemModelGenerator.Span(spanFacing, m, l));
-        } else {
-            span.expand(m);
+        if (isTransparent(spriteContents, i, j - sideDirection.direction.getStepX(), k - sideDirection.direction.getStepY(), l, m)) {
+            list.add(new ItemModelGenerator.SideFace(sideDirection, j, k));
         }
     }
 
@@ -231,76 +190,29 @@ public class ItemModelGenerator implements UnbakedModel {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Span {
-        private final ItemModelGenerator.SpanFacing facing;
-        private int min;
-        private int max;
-        private final int anchor;
+    enum SideDirection {
+        UP(Direction.UP),
+        DOWN(Direction.DOWN),
+        LEFT(Direction.EAST),
+        RIGHT(Direction.WEST);
 
-        public Span(ItemModelGenerator.SpanFacing spanFacing, int i, int j) {
-            this.facing = spanFacing;
-            this.min = i;
-            this.max = i;
-            this.anchor = j;
-        }
+        final Direction direction;
 
-        public void expand(int i) {
-            if (i < this.min) {
-                this.min = i;
-            } else if (i > this.max) {
-                this.max = i;
-            }
-        }
-
-        public ItemModelGenerator.SpanFacing getFacing() {
-            return this.facing;
-        }
-
-        public int getMin() {
-            return this.min;
-        }
-
-        public int getMax() {
-            return this.max;
-        }
-
-        public int getAnchor() {
-            return this.anchor;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    enum SpanFacing {
-        UP(Direction.UP, 0, -1),
-        DOWN(Direction.DOWN, 0, 1),
-        LEFT(Direction.EAST, -1, 0),
-        RIGHT(Direction.WEST, 1, 0);
-
-        private final Direction direction;
-        private final int xOffset;
-        private final int yOffset;
-
-        SpanFacing(final Direction direction, final int i, final int j) {
+        SideDirection(final Direction direction) {
             this.direction = direction;
-            this.xOffset = i;
-            this.yOffset = j;
         }
 
         public Direction getDirection() {
             return this.direction;
         }
 
-        public int getXOffset() {
-            return this.xOffset;
-        }
-
-        public int getYOffset() {
-            return this.yOffset;
-        }
-
         boolean isHorizontal() {
             return this == DOWN || this == UP;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record SideFace(ItemModelGenerator.SideDirection facing, int x, int y) {
     }
 }
 

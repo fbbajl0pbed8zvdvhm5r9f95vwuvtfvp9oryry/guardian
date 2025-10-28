@@ -2,11 +2,11 @@ package com.mojang.blaze3d.vertex;
 
 import java.nio.ByteOrder;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
@@ -45,8 +45,7 @@ public class BufferBuilder implements VertexConsumer {
         this.fullFormat = bl;
     }
 
-    @Nullable
-    public MeshData build() {
+    public @Nullable MeshData build() {
         this.ensureBuilding();
         this.endLastVertex();
         MeshData meshData = this.storeMesh();
@@ -70,8 +69,7 @@ public class BufferBuilder implements VertexConsumer {
         }
     }
 
-    @Nullable
-    private MeshData storeMesh() {
+    private @Nullable MeshData storeMesh() {
         if (this.vertices == 0) {
             return null;
         }

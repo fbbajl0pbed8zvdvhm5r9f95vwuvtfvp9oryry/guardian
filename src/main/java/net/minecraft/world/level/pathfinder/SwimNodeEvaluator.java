@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -13,6 +12,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.jspecify.annotations.Nullable;
 
 public class SwimNodeEvaluator extends NodeEvaluator {
     private final boolean allowBreaching;
@@ -82,8 +82,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         return node != null && node.costMalus >= 0.0F;
     }
 
-    @Nullable
-    protected Node findAcceptedNode(int i, int j, int k) {
+    protected @Nullable Node findAcceptedNode(int i, int j, int k) {
         Node node = null;
         PathType pathType = this.getCachedBlockType(i, j, k);
         if (this.allowBreaching && pathType == PathType.BREACH || pathType == PathType.WATER) {

@@ -14,7 +14,6 @@ import java.util.ListIterator;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
@@ -25,6 +24,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagType;
 import net.minecraft.util.ProblemReporter;
+import org.jspecify.annotations.Nullable;
 
 public class TagValueInput implements ValueInput {
     private final ProblemReporter problemReporter;
@@ -76,8 +76,7 @@ public class TagValueInput implements ValueInput {
         };
     }
 
-    @Nullable
-    private <T extends Tag> T getOptionalTypedTag(String string, TagType<T> tagType) {
+    private <T extends Tag> @Nullable T getOptionalTypedTag(String string, TagType<T> tagType) {
         Tag tag = this.input.get(string);
         if (tag == null) {
             return null;
@@ -92,8 +91,7 @@ public class TagValueInput implements ValueInput {
         }
     }
 
-    @Nullable
-    private NumericTag getNumericTag(String string) {
+    private @Nullable NumericTag getNumericTag(String string) {
         Tag tag = this.input.get(string);
         if (tag == null) {
             return null;
@@ -269,8 +267,7 @@ public class TagValueInput implements ValueInput {
         public Iterator<ValueInput> iterator() {
             final ListIterator<CompoundTag> listIterator = this.list.listIterator();
             return new AbstractIterator<ValueInput>() {
-                @Nullable
-                protected ValueInput computeNext() {
+                protected @Nullable ValueInput computeNext() {
                     if (listIterator.hasNext()) {
                         int i = listIterator.nextIndex();
                         CompoundTag compoundTag = listIterator.next();
@@ -348,8 +345,7 @@ public class TagValueInput implements ValueInput {
             return new AbstractIterator<ValueInput>() {
                 private int index;
 
-                @Nullable
-                protected ValueInput computeNext() {
+                protected @Nullable ValueInput computeNext() {
                     while (iterator.hasNext()) {
                         Tag tag = iterator.next();
                         int i = this.index++;
@@ -408,9 +404,8 @@ public class TagValueInput implements ValueInput {
         public Iterator<T> iterator() {
             final ListIterator<Tag> listIterator = this.list.listIterator();
             return new AbstractIterator<T>() {
-                @Nullable
                 @Override
-                protected T computeNext() {
+                protected @Nullable T computeNext() {
                     while (listIterator.hasNext()) {
                         int i = listIterator.nextIndex();
                         Tag tag = listIterator.next();

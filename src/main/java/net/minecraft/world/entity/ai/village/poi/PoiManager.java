@@ -16,7 +16,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -39,6 +38,7 @@ import net.minecraft.world.level.chunk.storage.ChunkIOErrorReporter;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SectionStorage;
 import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
+import org.jspecify.annotations.Nullable;
 
 public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
     public static final int MAX_VILLAGE_DISTANCE = 6;
@@ -68,8 +68,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
         this.distanceTracker = new PoiManager.DistanceTracker();
     }
 
-    @Nullable
-    public PoiRecord add(BlockPos blockPos, Holder<PoiType> holder) {
+    public @Nullable PoiRecord add(BlockPos blockPos, Holder<PoiType> holder) {
         return this.getOrCreate(SectionPos.asLong(blockPos)).add(blockPos, holder);
     }
 
@@ -193,9 +192,8 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
         return this.getOrLoad(SectionPos.asLong(blockPos)).flatMap(poiSection -> poiSection.getType(blockPos));
     }
 
-    @Nullable
     @VisibleForDebug
-    public DebugPoiInfo getDebugPoiInfo(BlockPos blockPos) {
+    public @Nullable DebugPoiInfo getDebugPoiInfo(BlockPos blockPos) {
         return this.getOrLoad(SectionPos.asLong(blockPos)).flatMap(poiSection -> poiSection.getDebugPoiInfo(blockPos)).orElse(null);
     }
 

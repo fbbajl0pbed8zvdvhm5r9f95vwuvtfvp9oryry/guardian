@@ -2,10 +2,10 @@ package net.minecraft.client.telemetry.events;
 
 import java.time.Duration;
 import java.time.Instant;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.telemetry.TelemetryEventSender;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AggregatedTelemetryEvent {
@@ -13,8 +13,7 @@ public abstract class AggregatedTelemetryEvent {
     private static final int SAMPLES_PER_EVENT = 10;
     private int sampleCount;
     private boolean ticking = false;
-    @Nullable
-    private Instant lastSampleTime;
+    private @Nullable Instant lastSampleTime;
 
     public void start() {
         this.ticking = true;

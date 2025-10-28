@@ -2,7 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,6 +57,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 public class Shulker extends AbstractGolem implements Enemy {
     private static final ResourceLocation COVERED_ARMOR_MODIFIER_ID = ResourceLocation.withDefaultNamespace("covered");
@@ -83,8 +83,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     private static final float MAX_SCALE = 3.0F;
     private float currentPeekAmountO;
     private float currentPeekAmount;
-    @Nullable
-    private BlockPos clientOldAttachPosition;
+    private @Nullable BlockPos clientOldAttachPosition;
     private int clientSideTeleportInterpolation;
     private static final float MAX_LID_OPEN = 1.0F;
 
@@ -281,9 +280,8 @@ public class Shulker extends AbstractGolem implements Enemy {
         this.yBodyRot = 0.0F;
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,
@@ -338,8 +336,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         }
     }
 
-    @Nullable
-    protected Direction findAttachableSurface(BlockPos blockPos) {
+    protected @Nullable Direction findAttachableSurface(BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
             if (this.canStayAt(blockPos, direction)) {
                 return direction;
@@ -525,8 +522,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     public void push(Entity entity) {
     }
 
-    @Nullable
-    public Vec3 getRenderPosition(float f) {
+    public @Nullable Vec3 getRenderPosition(float f) {
         if (this.clientOldAttachPosition != null && this.clientSideTeleportInterpolation > 0) {
             double d = (this.clientSideTeleportInterpolation - f) / 6.0;
             d *= d;
@@ -554,15 +550,13 @@ public class Shulker extends AbstractGolem implements Enemy {
         return Optional.ofNullable(this.getColor());
     }
 
-    @Nullable
-    public DyeColor getColor() {
+    public @Nullable DyeColor getColor() {
         byte b = this.entityData.get(DATA_COLOR_ID);
         return b != 16 && b <= 15 ? DyeColor.byId(b) : null;
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.SHULKER_COLOR
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getColor())
             : super.get(dataComponentType);

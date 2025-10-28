@@ -4,17 +4,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
+import org.jspecify.annotations.Nullable;
 
 public interface MinecraftPlayerListService {
     List<ServerPlayer> getPlayers();
 
-    @Nullable
-    ServerPlayer getPlayer(UUID uUID);
+    @Nullable ServerPlayer getPlayer(UUID uUID);
 
     default CompletableFuture<Optional<NameAndId>> getUser(Optional<UUID> optional, Optional<String> optional2) {
         if (optional.isPresent()) {
@@ -39,8 +38,7 @@ public interface MinecraftPlayerListService {
 
     List<ServerPlayer> getPlayersWithAddress(String string);
 
-    @Nullable
-    ServerPlayer getPlayerByName(String string);
+    @Nullable ServerPlayer getPlayerByName(String string);
 
     void remove(ServerPlayer serverPlayer, ClientInfo clientInfo);
 }

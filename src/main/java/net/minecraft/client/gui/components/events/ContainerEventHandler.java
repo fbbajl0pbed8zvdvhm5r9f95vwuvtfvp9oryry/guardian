@@ -9,7 +9,6 @@ import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
@@ -22,6 +21,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.joml.Vector2i;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface ContainerEventHandler extends GuiEventListener {
@@ -98,8 +98,7 @@ public interface ContainerEventHandler extends GuiEventListener {
         return this.getFocused() != null && this.getFocused().charTyped(characterEvent);
     }
 
-    @Nullable
-    GuiEventListener getFocused();
+    @Nullable GuiEventListener getFocused();
 
     void setFocused(@Nullable GuiEventListener guiEventListener);
 
@@ -112,16 +111,14 @@ public interface ContainerEventHandler extends GuiEventListener {
         return this.getFocused() != null;
     }
 
-    @Nullable
     @Override
-    default ComponentPath getCurrentFocusPath() {
+    default @Nullable ComponentPath getCurrentFocusPath() {
         GuiEventListener guiEventListener = this.getFocused();
         return guiEventListener != null ? ComponentPath.path(this, guiEventListener.getCurrentFocusPath()) : null;
     }
 
-    @Nullable
     @Override
-    default ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    default @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
         GuiEventListener guiEventListener = this.getFocused();
         if (guiEventListener != null) {
             ComponentPath componentPath = guiEventListener.nextFocusPath(focusNavigationEvent);
@@ -137,8 +134,7 @@ public interface ContainerEventHandler extends GuiEventListener {
         }
     }
 
-    @Nullable
-    private ComponentPath handleTabNavigation(FocusNavigationEvent.TabNavigation tabNavigation) {
+    private @Nullable ComponentPath handleTabNavigation(FocusNavigationEvent.TabNavigation tabNavigation) {
         boolean bl = tabNavigation.forward();
         GuiEventListener guiEventListener = this.getFocused();
         List<? extends GuiEventListener> list = new ArrayList<>(this.children());
@@ -168,8 +164,7 @@ public interface ContainerEventHandler extends GuiEventListener {
         return null;
     }
 
-    @Nullable
-    private ComponentPath handleArrowNavigation(FocusNavigationEvent.ArrowNavigation arrowNavigation) {
+    private @Nullable ComponentPath handleArrowNavigation(FocusNavigationEvent.ArrowNavigation arrowNavigation) {
         GuiEventListener guiEventListener = this.getFocused();
         if (guiEventListener == null) {
             ScreenDirection screenDirection = arrowNavigation.direction();
@@ -181,8 +176,7 @@ public interface ContainerEventHandler extends GuiEventListener {
         }
     }
 
-    @Nullable
-    private ComponentPath nextFocusPathInDirection(
+    private @Nullable ComponentPath nextFocusPathInDirection(
         ScreenRectangle screenRectangle,
         ScreenDirection screenDirection,
         @Nullable GuiEventListener guiEventListener,
@@ -231,8 +225,7 @@ public interface ContainerEventHandler extends GuiEventListener {
         return this.nextFocusPathVaguelyInDirection(screenRectangle, screenDirection, guiEventListener, focusNavigationEvent);
     }
 
-    @Nullable
-    private ComponentPath nextFocusPathVaguelyInDirection(
+    private @Nullable ComponentPath nextFocusPathVaguelyInDirection(
         ScreenRectangle screenRectangle,
         ScreenDirection screenDirection,
         @Nullable GuiEventListener guiEventListener,

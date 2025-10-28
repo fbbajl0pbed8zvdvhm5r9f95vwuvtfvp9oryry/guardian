@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -25,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.datafix.DataFixTypes;
 import org.apache.commons.io.FileUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -34,8 +34,7 @@ public class DebugScreenEntryList {
     private Map<ResourceLocation, DebugScreenEntryStatus> allStatuses;
     private final List<ResourceLocation> currentlyEnabled = new ArrayList<>();
     private boolean isOverlayVisible = false;
-    @Nullable
-    private DebugScreenProfile profile;
+    private @Nullable DebugScreenProfile profile;
     private final File debugProfileFile;
     private long currentlyEnabledVersion;
     private final Codec<DebugScreenEntryList.SerializedOptions> codec;

@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -16,6 +15,7 @@ import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
@@ -24,8 +24,7 @@ public class GuiRenderState {
     private int firstStratumAfterBlur = Integer.MAX_VALUE;
     private GuiRenderState.Node current;
     private final Set<Object> itemModelIdentities = new HashSet<>();
-    @Nullable
-    private ScreenRectangle lastElementBounds;
+    private @Nullable ScreenRectangle lastElementBounds;
 
     public GuiRenderState() {
         this.nextStratum();
@@ -265,22 +264,15 @@ public class GuiRenderState {
 
     @Environment(EnvType.CLIENT)
     static class Node {
-        @Nullable
-        public final GuiRenderState.Node parent;
-        @Nullable
-        public GuiRenderState.Node up;
-        @Nullable
-        public List<GuiElementRenderState> elementStates;
-        @Nullable
-        public List<GuiElementRenderState> glyphStates;
-        @Nullable
-        public List<GuiItemRenderState> itemStates;
-        @Nullable
-        public List<GuiTextRenderState> textStates;
-        @Nullable
-        public List<PictureInPictureRenderState> picturesInPictureStates;
+        public final GuiRenderState.@Nullable Node parent;
+        public GuiRenderState.@Nullable Node up;
+        public @Nullable List<GuiElementRenderState> elementStates;
+        public @Nullable List<GuiElementRenderState> glyphStates;
+        public @Nullable List<GuiItemRenderState> itemStates;
+        public @Nullable List<GuiTextRenderState> textStates;
+        public @Nullable List<PictureInPictureRenderState> picturesInPictureStates;
 
-        Node(@Nullable GuiRenderState.Node node) {
+        Node(GuiRenderState.@Nullable Node node) {
             this.parent = node;
         }
 

@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class WallTorchBlock extends TorchBlock {
     public static final MapCodec<WallTorchBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -60,9 +60,8 @@ public class WallTorchBlock extends TorchBlock {
         return blockState.isFaceSturdy(levelReader, blockPos2, direction);
     }
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.defaultBlockState();
         LevelReader levelReader = blockPlaceContext.getLevel();
         BlockPos blockPos = blockPlaceContext.getClickedPos();

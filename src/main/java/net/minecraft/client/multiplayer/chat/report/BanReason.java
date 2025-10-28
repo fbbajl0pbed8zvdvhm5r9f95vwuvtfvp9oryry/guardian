@@ -1,9 +1,9 @@
 package net.minecraft.client.multiplayer.chat.report;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public enum BanReason {
@@ -31,8 +31,7 @@ public enum BanReason {
         return this.title;
     }
 
-    @Nullable
-    public static BanReason byId(int i) {
+    public static @Nullable BanReason byId(int i) {
         return switch (i) {
             case 2 -> FALSE_REPORTING;
             default -> null;

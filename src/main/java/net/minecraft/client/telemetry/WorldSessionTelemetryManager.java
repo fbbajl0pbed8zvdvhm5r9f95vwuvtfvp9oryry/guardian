@@ -2,7 +2,6 @@ package net.minecraft.client.telemetry;
 
 import java.time.Duration;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementHolder;
@@ -13,6 +12,7 @@ import net.minecraft.client.telemetry.events.WorldUnloadEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WorldSessionTelemetryManager {

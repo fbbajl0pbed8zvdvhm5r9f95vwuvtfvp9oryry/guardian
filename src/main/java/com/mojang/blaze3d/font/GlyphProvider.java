@@ -1,10 +1,10 @@
 package com.mojang.blaze3d.font;
 
 import it.unimi.dsi.fastutil.ints.IntSet;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.FontOption;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface GlyphProvider extends AutoCloseable {
@@ -14,8 +14,7 @@ public interface GlyphProvider extends AutoCloseable {
     default void close() {
     }
 
-    @Nullable
-    default UnbakedGlyph getGlyph(int i) {
+    default @Nullable UnbakedGlyph getGlyph(int i) {
         return null;
     }
 

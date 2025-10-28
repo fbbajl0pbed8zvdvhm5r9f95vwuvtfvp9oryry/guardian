@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import org.jspecify.annotations.Nullable;
 
 public class WoodlandMansionPieces {
     public static void generateMansion(
@@ -166,8 +166,7 @@ public class WoodlandMansionPieces {
             return (this.floorRooms[k].get(i, j) & 65535) == l;
         }
 
-        @Nullable
-        public Direction get1x2RoomDirection(WoodlandMansionPieces.SimpleGrid simpleGrid, int i, int j, int k, int l) {
+        public @Nullable Direction get1x2RoomDirection(WoodlandMansionPieces.SimpleGrid simpleGrid, int i, int j, int k, int l) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 if (this.isRoomId(simpleGrid, i + direction.getStepX(), j + direction.getStepZ(), k, l)) {
                     return direction;
@@ -664,7 +663,7 @@ public class WoodlandMansionPieces {
             BlockPos blockPos,
             Rotation rotation,
             WoodlandMansionPieces.SimpleGrid simpleGrid,
-            @Nullable WoodlandMansionPieces.SimpleGrid simpleGrid2
+            WoodlandMansionPieces.@Nullable SimpleGrid simpleGrid2
         ) {
             for (int i = 0; i < simpleGrid.height; i++) {
                 for (int j = 0; j < simpleGrid.width; j++) {

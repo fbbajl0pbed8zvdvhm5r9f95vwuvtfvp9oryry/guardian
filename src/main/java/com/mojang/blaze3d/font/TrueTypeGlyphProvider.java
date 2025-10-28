@@ -8,13 +8,13 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
 import net.minecraft.client.gui.font.providers.FreeTypeUtil;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.freetype.FT_Bitmap;
@@ -25,10 +25,8 @@ import org.lwjgl.util.freetype.FreeType;
 
 @Environment(EnvType.CLIENT)
 public class TrueTypeGlyphProvider implements GlyphProvider {
-    @Nullable
-    private ByteBuffer fontMemory;
-    @Nullable
-    private FT_Face face;
+    private @Nullable ByteBuffer fontMemory;
+    private @Nullable FT_Face face;
     final float oversample;
     private final CodepointMap<TrueTypeGlyphProvider.GlyphEntry> glyphs = new CodepointMap<>(
         TrueTypeGlyphProvider.GlyphEntry[]::new, TrueTypeGlyphProvider.GlyphEntry[][]::new
@@ -66,9 +64,8 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         }
     }
 
-    @Nullable
     @Override
-    public UnbakedGlyph getGlyph(int i) {
+    public @Nullable UnbakedGlyph getGlyph(int i) {
         TrueTypeGlyphProvider.GlyphEntry glyphEntry = this.glyphs.get(i);
         return glyphEntry != null ? this.getOrLoadGlyphInfo(i, glyphEntry) : null;
     }
@@ -214,8 +211,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
     @Environment(EnvType.CLIENT)
     static class GlyphEntry {
         final int index;
-        @Nullable
-        volatile UnbakedGlyph glyph;
+        volatile @Nullable UnbakedGlyph glyph;
 
         GlyphEntry(int i) {
             this.index = i;

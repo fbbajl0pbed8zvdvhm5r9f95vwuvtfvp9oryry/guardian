@@ -10,7 +10,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.NbtOps;
@@ -25,6 +24,7 @@ import net.minecraft.network.chat.contents.data.DataSource;
 import net.minecraft.network.chat.contents.data.DataSources;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class NbtContents implements ComponentContents {
@@ -42,14 +42,13 @@ public class NbtContents implements ComponentContents {
     private final Optional<Component> separator;
     private final String nbtPathPattern;
     private final DataSource dataSource;
-    @Nullable
-    protected final NbtPathArgument.NbtPath compiledNbtPath;
+    protected final NbtPathArgument.@Nullable NbtPath compiledNbtPath;
 
     public NbtContents(String string, boolean bl, Optional<Component> optional, DataSource dataSource) {
         this(string, compileNbtPath(string), bl, optional, dataSource);
     }
 
-    private NbtContents(String string, @Nullable NbtPathArgument.NbtPath nbtPath, boolean bl, Optional<Component> optional, DataSource dataSource) {
+    private NbtContents(String string, NbtPathArgument.@Nullable NbtPath nbtPath, boolean bl, Optional<Component> optional, DataSource dataSource) {
         this.nbtPathPattern = string;
         this.compiledNbtPath = nbtPath;
         this.interpreting = bl;
@@ -57,8 +56,7 @@ public class NbtContents implements ComponentContents {
         this.dataSource = dataSource;
     }
 
-    @Nullable
-    private static NbtPathArgument.NbtPath compileNbtPath(String string) {
+    private static NbtPathArgument.@Nullable NbtPath compileNbtPath(String string) {
         try {
             return new NbtPathArgument().parse(new StringReader(string));
         } catch (CommandSyntaxException commandSyntaxException) {

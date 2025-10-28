@@ -3,17 +3,16 @@ package com.mojang.blaze3d.vertex;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.mutable.MutableLong;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class MeshData implements AutoCloseable {
     private final ByteBufferBuilder.Result vertexBuffer;
-    @Nullable
-    private ByteBufferBuilder.Result indexBuffer;
+    private ByteBufferBuilder.@Nullable Result indexBuffer;
     private final MeshData.DrawState drawState;
 
     public MeshData(ByteBufferBuilder.Result result, MeshData.DrawState drawState) {
@@ -55,8 +54,7 @@ public class MeshData implements AutoCloseable {
         return this.vertexBuffer.byteBuffer();
     }
 
-    @Nullable
-    public ByteBuffer indexBuffer() {
+    public @Nullable ByteBuffer indexBuffer() {
         return this.indexBuffer != null ? this.indexBuffer.byteBuffer() : null;
     }
 
@@ -64,8 +62,7 @@ public class MeshData implements AutoCloseable {
         return this.drawState;
     }
 
-    @Nullable
-    public MeshData.SortState sortQuads(ByteBufferBuilder byteBufferBuilder, VertexSorting vertexSorting) {
+    public MeshData.@Nullable SortState sortQuads(ByteBufferBuilder byteBufferBuilder, VertexSorting vertexSorting) {
         if (this.drawState.mode() != VertexFormat.Mode.QUADS) {
             return null;
         }
@@ -90,8 +87,7 @@ public class MeshData implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public record SortState(CompactVectorArray centroids, VertexFormat.IndexType indexType) {
-        @Nullable
-        public ByteBufferBuilder.Result buildSortedIndexBuffer(ByteBufferBuilder byteBufferBuilder, VertexSorting vertexSorting) {
+        public ByteBufferBuilder.@Nullable Result buildSortedIndexBuffer(ByteBufferBuilder byteBufferBuilder, VertexSorting vertexSorting) {
             int[] is = vertexSorting.sort(this.centroids);
             long l = byteBufferBuilder.reserve(is.length * 6 * this.indexType.bytes);
             IntConsumer intConsumer = this.indexWriter(l, this.indexType);

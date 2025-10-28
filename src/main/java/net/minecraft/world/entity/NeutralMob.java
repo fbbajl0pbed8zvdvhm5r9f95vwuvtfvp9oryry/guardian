@@ -1,13 +1,13 @@
 package net.minecraft.world.entity;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public interface NeutralMob {
     String TAG_ANGER_END_TIME = "anger_end_time";
@@ -22,8 +22,7 @@ public interface NeutralMob {
 
     void setPersistentAngerEndTime(long l);
 
-    @Nullable
-    EntityReference<LivingEntity> getPersistentAngerTarget();
+    @Nullable EntityReference<LivingEntity> getPersistentAngerTarget();
 
     void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> entityReference);
 
@@ -94,7 +93,7 @@ public interface NeutralMob {
     }
 
     default boolean isAngryAtAllPlayers(ServerLevel serverLevel) {
-        return serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER) && this.isAngry() && this.getPersistentAngerTarget() == null;
+        return serverLevel.getGameRules().get(GameRules.UNIVERSAL_ANGER) && this.isAngry() && this.getPersistentAngerTarget() == null;
     }
 
     default boolean isAngry() {
@@ -108,7 +107,7 @@ public interface NeutralMob {
     }
 
     default void playerDied(ServerLevel serverLevel, Player player) {
-        if (serverLevel.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)) {
+        if (serverLevel.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS)) {
             EntityReference<LivingEntity> entityReference = this.getPersistentAngerTarget();
             if (entityReference != null && entityReference.matches(player)) {
                 this.stopBeingAngry();
@@ -128,8 +127,7 @@ public interface NeutralMob {
         this.setPersistentAngerEndTime(-1L);
     }
 
-    @Nullable
-    LivingEntity getLastHurtByMob();
+    @Nullable LivingEntity getLastHurtByMob();
 
     void setLastHurtByMob(@Nullable LivingEntity livingEntity);
 
@@ -137,7 +135,6 @@ public interface NeutralMob {
 
     boolean canAttack(LivingEntity livingEntity);
 
-    @Nullable
-    LivingEntity getTarget();
+    @Nullable LivingEntity getTarget();
 }
 

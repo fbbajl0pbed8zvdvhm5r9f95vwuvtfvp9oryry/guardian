@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -56,6 +55,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Pig extends Animal implements ItemSteerable {
     private static final EntityDataAccessor<Integer> DATA_BOOST_TIME = SynchedEntityData.defineId(Pig.class, EntityDataSerializers.INT);
@@ -83,9 +83,8 @@ public class Pig extends Animal implements ItemSteerable {
         return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 0.25);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.isSaddled() && this.getFirstPassenger() instanceof Player player && player.isHolding(Items.CARROT_ON_A_STICK)
             ? player
             : super.getControllingPassenger();
@@ -247,8 +246,7 @@ public class Pig extends Animal implements ItemSteerable {
         return this.steering.boost(this.getRandom());
     }
 
-    @Nullable
-    public Pig getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Pig getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Pig pig = EntityType.PIG.create(serverLevel, EntitySpawnReason.BREEDING);
         if (pig != null && ageableMob instanceof Pig pig2) {
             pig.setVariant(this.random.nextBoolean() ? this.getVariant() : pig2.getVariant());
@@ -275,9 +273,8 @@ public class Pig extends Animal implements ItemSteerable {
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
         return dataComponentType == DataComponents.PIG_VARIANT
             ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
             : super.get(dataComponentType);

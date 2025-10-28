@@ -1,12 +1,12 @@
 package net.minecraft.client;
 
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.StringRepresentable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public enum GraphicsPreset implements StringRepresentable {
@@ -53,6 +53,7 @@ public enum GraphicsPreset implements StringRepresentable {
                 this.set(optionsSubScreen, minecraft.options.cutoutLeaves(), true);
                 this.set(optionsSubScreen, minecraft.options.improvedTransparency(), false);
                 this.set(optionsSubScreen, minecraft.options.weatherRadius(), 5);
+                this.set(optionsSubScreen, minecraft.options.maxAnisotropyBit(), 0);
                 break;
             case FANCY:
                 int j = 16;
@@ -71,6 +72,7 @@ public enum GraphicsPreset implements StringRepresentable {
                 this.set(optionsSubScreen, minecraft.options.cutoutLeaves(), true);
                 this.set(optionsSubScreen, minecraft.options.improvedTransparency(), false);
                 this.set(optionsSubScreen, minecraft.options.weatherRadius(), 10);
+                this.set(optionsSubScreen, minecraft.options.maxAnisotropyBit(), 1);
                 break;
             case FABULOUS:
                 int k = 32;
@@ -89,6 +91,7 @@ public enum GraphicsPreset implements StringRepresentable {
                 this.set(optionsSubScreen, minecraft.options.cutoutLeaves(), true);
                 this.set(optionsSubScreen, minecraft.options.improvedTransparency(), true);
                 this.set(optionsSubScreen, minecraft.options.weatherRadius(), 10);
+                this.set(optionsSubScreen, minecraft.options.maxAnisotropyBit(), 2);
         }
     }
 

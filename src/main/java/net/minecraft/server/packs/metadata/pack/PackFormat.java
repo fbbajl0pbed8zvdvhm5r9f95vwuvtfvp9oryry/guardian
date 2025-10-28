@@ -14,7 +14,7 @@ import java.util.function.BiFunction;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.InclusiveRange;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public record PackFormat(int major, int minor) implements Comparable<PackFormat> {
@@ -43,7 +43,7 @@ public record PackFormat(int major, int minor) implements Comparable<PackFormat>
         for (HolderType intermediaryFormatHolder : list) {
             PackFormat.IntermediaryFormat intermediaryFormat = intermediaryFormatHolder.format();
             if (intermediaryFormat.min().isEmpty() && intermediaryFormat.max().isEmpty() && intermediaryFormat.supported().isEmpty()) {
-                LOGGER.warn("Unknown or broken overlay entry " + intermediaryFormatHolder);
+                LOGGER.warn("Unknown or broken overlay entry {}", intermediaryFormatHolder);
             } else {
                 DataResult<InclusiveRange<PackFormat>> dataResult = intermediaryFormat.validate(
                     i, false, j <= i, "Overlay \"" + intermediaryFormatHolder + "\"", "formats"
@@ -302,8 +302,7 @@ public record PackFormat(int major, int minor) implements Comparable<PackFormat>
             return DataResult.success(new InclusiveRange<>(j, k).map(PackFormat::of));
         }
 
-        @Nullable
-        private String validatePackFormatForRange(int i, int j) {
+        private @Nullable String validatePackFormatForRange(int i, int j) {
             int k = this.format.get();
             if (k < i || k > j) {
                 return "Pack declared support for versions " + i + " to " + j + " but declared main format is " + k;

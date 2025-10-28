@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.multiplayer;
 
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -24,6 +23,7 @@ import net.minecraft.client.server.LanServer;
 import net.minecraft.client.server.LanServerDetection;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -41,8 +41,7 @@ public class JoinMultiplayerScreen extends Screen {
     private Button deleteButton;
     private ServerData editingServer;
     private LanServerDetection.LanServerList lanServerList;
-    @Nullable
-    private LanServerDetection.LanServerDetector lanServerDetector;
+    private LanServerDetection.@Nullable LanServerDetector lanServerDetector;
 
     public JoinMultiplayerScreen(Screen screen) {
         super(Component.translatable("multiplayer.title"));

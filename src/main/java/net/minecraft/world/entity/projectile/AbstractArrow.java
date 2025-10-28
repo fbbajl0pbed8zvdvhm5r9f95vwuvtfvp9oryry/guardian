@@ -8,7 +8,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -48,6 +47,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractArrow extends Projectile {
     private static final double ARROW_BASE_DAMAGE = 2.0;
@@ -64,21 +64,17 @@ public abstract class AbstractArrow extends Projectile {
     private static final EntityDataAccessor<Boolean> IN_GROUND = SynchedEntityData.defineId(AbstractArrow.class, EntityDataSerializers.BOOLEAN);
     private static final int FLAG_CRIT = 1;
     private static final int FLAG_NOPHYSICS = 2;
-    @Nullable
-    private BlockState lastState;
+    private @Nullable BlockState lastState;
     protected int inGroundTime;
     public AbstractArrow.Pickup pickup = AbstractArrow.Pickup.DISALLOWED;
     public int shakeTime = 0;
     private int life = 0;
     private double baseDamage = 2.0;
     private SoundEvent soundEvent = this.getDefaultHitGroundSoundEvent();
-    @Nullable
-    private IntOpenHashSet piercingIgnoreEntityIds;
-    @Nullable
-    private List<Entity> piercedAndKilledEntities;
+    private @Nullable IntOpenHashSet piercingIgnoreEntityIds;
+    private @Nullable List<Entity> piercedAndKilledEntities;
     private ItemStack pickupItemStack = this.getDefaultPickupItem();
-    @Nullable
-    private ItemStack firedFromWeapon = null;
+    private @Nullable ItemStack firedFromWeapon = null;
 
     protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, Level level) {
         super(entityType, level);
@@ -544,9 +540,8 @@ public abstract class AbstractArrow extends Projectile {
         );
     }
 
-    @Nullable
     @Override
-    public ItemStack getWeaponItem() {
+    public @Nullable ItemStack getWeaponItem() {
         return this.firedFromWeapon;
     }
 
@@ -561,8 +556,7 @@ public abstract class AbstractArrow extends Projectile {
     protected void doPostHurtEffects(LivingEntity livingEntity) {
     }
 
-    @Nullable
-    protected EntityHitResult findHitEntity(Vec3 vec3, Vec3 vec32) {
+    protected @Nullable EntityHitResult findHitEntity(Vec3 vec3, Vec3 vec32) {
         return ProjectileUtil.getEntityHitResult(
             this.level(), this, vec3, vec32, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), this::canHitEntity
         );
@@ -570,7 +564,7 @@ public abstract class AbstractArrow extends Projectile {
 
     protected Collection<EntityHitResult> findHitEntities(Vec3 vec3, Vec3 vec32) {
         return ProjectileUtil.getManyEntityHitResult(
-            this.level(), this, vec3, vec32, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), this::canHitEntity
+            this.level(), this, vec3, vec32, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), this::canHitEntity, false
         );
     }
 
@@ -723,7 +717,7 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
+    public @Nullable SlotAccess getSlot(int i) {
         return i == 0 ? SlotAccess.of(this::getPickupItemStackOrigin, this::setPickupItemStack) : super.getSlot(i);
     }
 

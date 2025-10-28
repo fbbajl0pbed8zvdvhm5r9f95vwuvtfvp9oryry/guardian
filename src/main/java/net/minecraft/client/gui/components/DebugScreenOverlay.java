@@ -24,7 +24,6 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
@@ -64,6 +63,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugScreenOverlay {
@@ -76,12 +76,9 @@ public class DebugScreenOverlay {
     private final Font font;
     private final GpuBuffer crosshairBuffer;
     private final RenderSystem.AutoStorageIndexBuffer crosshairIndicies = RenderSystem.getSequentialBuffer(VertexFormat.Mode.LINES);
-    @Nullable
-    private ChunkPos lastPos;
-    @Nullable
-    private LevelChunk clientChunk;
-    @Nullable
-    private CompletableFuture<LevelChunk> serverChunk;
+    private @Nullable ChunkPos lastPos;
+    private @Nullable LevelChunk clientChunk;
+    private @Nullable CompletableFuture<LevelChunk> serverChunk;
     private boolean renderProfilerChart;
     private boolean renderFpsCharts;
     private boolean renderNetworkCharts;
@@ -327,8 +324,7 @@ public class DebugScreenOverlay {
         }
     }
 
-    @Nullable
-    private ServerLevel getServerLevel() {
+    private @Nullable ServerLevel getServerLevel() {
         if (this.minecraft.level == null) {
             return null;
         }
@@ -337,8 +333,7 @@ public class DebugScreenOverlay {
         return integratedServer != null ? integratedServer.getLevel(this.minecraft.level.dimension()) : null;
     }
 
-    @Nullable
-    private Level getLevel() {
+    private @Nullable Level getLevel() {
         return this.minecraft.level == null
             ? null
             : DataFixUtils.orElse(
@@ -348,8 +343,7 @@ public class DebugScreenOverlay {
             );
     }
 
-    @Nullable
-    private LevelChunk getServerChunk() {
+    private @Nullable LevelChunk getServerChunk() {
         if (this.minecraft.level != null && this.lastPos != null) {
             if (this.serverChunk == null) {
                 ServerLevel serverLevel = this.getServerLevel();
@@ -368,8 +362,7 @@ public class DebugScreenOverlay {
         }
     }
 
-    @Nullable
-    private LevelChunk getClientChunk() {
+    private @Nullable LevelChunk getClientChunk() {
         if (this.minecraft.level != null && this.lastPos != null) {
             if (this.clientChunk == null) {
                 this.clientChunk = this.minecraft.level.getChunk(this.lastPos.x, this.lastPos.z);

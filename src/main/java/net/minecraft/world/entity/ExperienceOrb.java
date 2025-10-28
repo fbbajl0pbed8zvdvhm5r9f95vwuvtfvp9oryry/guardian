@@ -2,7 +2,6 @@ package net.minecraft.world.entity;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -26,6 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class ExperienceOrb extends Entity {
     protected static final EntityDataAccessor<Integer> DATA_VALUE = SynchedEntityData.defineId(ExperienceOrb.class, EntityDataSerializers.INT);
@@ -41,8 +41,7 @@ public class ExperienceOrb extends Entity {
     private int age = 0;
     private int health = 5;
     private int count = 1;
-    @Nullable
-    private Player followingPlayer;
+    private @Nullable Player followingPlayer;
     private final InterpolationHandler interpolation = new InterpolationHandler(this);
 
     public ExperienceOrb(Level level, double d, double e, double f, int i) {

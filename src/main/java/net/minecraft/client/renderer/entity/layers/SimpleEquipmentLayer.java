@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
@@ -13,6 +12,7 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends EntityModel<? super S>, EM extends EntityModel<? super S>>
@@ -21,8 +21,7 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
     private final EquipmentClientInfo.LayerType layer;
     private final Function<S, ItemStack> itemGetter;
     private final EM adultModel;
-    @Nullable
-    private final EM babyModel;
+    private final @Nullable EM babyModel;
     private final int order;
 
     public SimpleEquipmentLayer(

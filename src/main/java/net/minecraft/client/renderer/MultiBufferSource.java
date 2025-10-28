@@ -9,10 +9,10 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectSortedMaps;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.SequencedMap;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface MultiBufferSource {
@@ -31,8 +31,7 @@ public interface MultiBufferSource {
         protected final ByteBufferBuilder sharedBuffer;
         protected final SequencedMap<RenderType, ByteBufferBuilder> fixedBuffers;
         protected final Map<RenderType, BufferBuilder> startedBuilders = new HashMap<>();
-        @Nullable
-        protected RenderType lastSharedType;
+        protected @Nullable RenderType lastSharedType;
 
         protected BufferSource(ByteBufferBuilder byteBufferBuilder, SequencedMap<RenderType, ByteBufferBuilder> sequencedMap) {
             this.sharedBuffer = byteBufferBuilder;

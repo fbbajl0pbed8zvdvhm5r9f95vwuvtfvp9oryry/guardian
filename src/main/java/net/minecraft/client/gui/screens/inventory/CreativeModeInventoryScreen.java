@@ -10,7 +10,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -53,6 +52,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CreativeModeInventoryScreen extends AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
@@ -106,10 +106,8 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     private float scrollOffs;
     private boolean scrolling;
     private EditBox searchBox;
-    @Nullable
-    private List<Slot> originalSlots;
-    @Nullable
-    private Slot destroyItemSlot;
+    private @Nullable List<Slot> originalSlots;
+    private @Nullable Slot destroyItemSlot;
     private CreativeInventoryListener listener;
     private boolean ignoreTextInput;
     private boolean hasClickedOutside;
@@ -1014,9 +1012,8 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             return this.target.getMaxStackSize(itemStack);
         }
 
-        @Nullable
         @Override
-        public ResourceLocation getNoItemIcon() {
+        public @Nullable ResourceLocation getNoItemIcon() {
             return this.target.getNoItemIcon();
         }
 

@@ -7,8 +7,8 @@ import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.SignedArgument;
+import org.jspecify.annotations.Nullable;
 
 public record SignableCommand<S>(List<SignableCommand.Argument<S>> arguments) {
     public static <S> boolean hasSignableArguments(ParseResults<S> parseResults) {
@@ -50,8 +50,7 @@ public record SignableCommand<S>(List<SignableCommand.Argument<S>> arguments) {
         return list;
     }
 
-    @Nullable
-    public SignableCommand.Argument<S> getArgument(String string) {
+    public SignableCommand.@Nullable Argument<S> getArgument(String string) {
         for (SignableCommand.Argument<S> argument : this.arguments) {
             if (string.equals(argument.name())) {
                 return argument;

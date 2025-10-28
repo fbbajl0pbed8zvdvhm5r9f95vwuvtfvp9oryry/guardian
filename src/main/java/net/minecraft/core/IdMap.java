@@ -1,14 +1,13 @@
 package net.minecraft.core;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface IdMap<T> extends Iterable<T> {
     int DEFAULT = -1;
 
     int getId(T object);
 
-    @Nullable
-    T byId(int i);
+    @Nullable T byId(int i);
 
     default T byIdOrThrow(int i) {
         T object = this.byId(i);

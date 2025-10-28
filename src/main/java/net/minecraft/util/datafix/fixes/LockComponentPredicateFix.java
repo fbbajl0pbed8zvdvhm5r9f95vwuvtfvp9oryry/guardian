@@ -5,7 +5,7 @@ import com.google.common.escape.Escapers;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 import java.util.Optional;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class LockComponentPredicateFix extends DataComponentRemainderFix {
     public static final Escaper ESCAPER = Escapers.builder().addEscape('"', "\\\"").addEscape('\\', "\\\\").build();
@@ -14,14 +14,12 @@ public class LockComponentPredicateFix extends DataComponentRemainderFix {
         super(schema, "LockComponentPredicateFix", "minecraft:lock");
     }
 
-    @Nullable
     @Override
-    protected <T> Dynamic<T> fixComponent(Dynamic<T> dynamic) {
+    protected <T> @Nullable Dynamic<T> fixComponent(Dynamic<T> dynamic) {
         return fixLock(dynamic);
     }
 
-    @Nullable
-    public static <T> Dynamic<T> fixLock(Dynamic<T> dynamic) {
+    public static <T> @Nullable Dynamic<T> fixLock(Dynamic<T> dynamic) {
         Optional<String> optional = dynamic.asString().result();
         if (optional.isEmpty()) {
             return null;

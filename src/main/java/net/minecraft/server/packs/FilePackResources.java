@@ -14,11 +14,11 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class FilePackResources extends AbstractPackResources {
@@ -36,9 +36,8 @@ public class FilePackResources extends AbstractPackResources {
         return String.format(Locale.ROOT, "%s/%s/%s", packType.getDirectory(), resourceLocation.getNamespace(), resourceLocation.getPath());
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... strings) {
+    public @Nullable IoSupplier<InputStream> getRootResource(String... strings) {
         return this.getResource(String.join("/", strings));
     }
 
@@ -51,8 +50,7 @@ public class FilePackResources extends AbstractPackResources {
         return this.prefix.isEmpty() ? string : this.prefix + "/" + string;
     }
 
-    @Nullable
-    private IoSupplier<InputStream> getResource(String string) {
+    private @Nullable IoSupplier<InputStream> getResource(String string) {
         ZipFile zipFile = this.zipFileAccess.getOrCreateZipFile();
         if (zipFile == null) {
             return null;
@@ -169,16 +167,14 @@ public class FilePackResources extends AbstractPackResources {
 
     static class SharedZipFileAccess implements AutoCloseable {
         final File file;
-        @Nullable
-        private ZipFile zipFile;
+        private @Nullable ZipFile zipFile;
         private boolean failedToLoad;
 
         SharedZipFileAccess(File file) {
             this.file = file;
         }
 
-        @Nullable
-        ZipFile getOrCreateZipFile() {
+        @Nullable ZipFile getOrCreateZipFile() {
             if (this.failedToLoad) {
                 return null;
             }

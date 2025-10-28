@@ -10,11 +10,14 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Column;
 import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration> {
     public UnderwaterMagmaFeature(Codec<UnderwaterMagmaConfiguration> codec) {
@@ -58,9 +61,9 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
     }
 
     private boolean isValidPlacement(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        if (!this.isWaterOrAir(worldGenLevel, blockPos) && !this.isWaterOrAir(worldGenLevel, blockPos.below())) {
+        if (!isWaterOrAir(worldGenLevel.getBlockState(blockPos)) && !this.isVisibleFromOutside(worldGenLevel, blockPos.below(), Direction.UP)) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                if (this.isWaterOrAir(worldGenLevel, blockPos.relative(direction))) {
+                if (this.isVisibleFromOutside(worldGenLevel, blockPos.relative(direction), direction.getOpposite())) {
                     return false;
                 }
             }
@@ -71,9 +74,14 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
         }
     }
 
-    private boolean isWaterOrAir(LevelAccessor levelAccessor, BlockPos blockPos) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
+    private static boolean isWaterOrAir(BlockState blockState) {
         return blockState.is(Blocks.WATER) || blockState.isAir();
+    }
+
+    private boolean isVisibleFromOutside(LevelAccessor levelAccessor, BlockPos blockPos, Direction direction) {
+        BlockState blockState = levelAccessor.getBlockState(blockPos);
+        VoxelShape voxelShape = blockState.getFaceOcclusionShape(direction);
+        return voxelShape == Shapes.empty() || !Block.isShapeFullBlock(voxelShape);
     }
 }
 

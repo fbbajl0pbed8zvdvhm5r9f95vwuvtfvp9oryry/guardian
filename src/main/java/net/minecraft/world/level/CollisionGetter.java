@@ -4,7 +4,6 @@ import com.google.common.collect.Iterables;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -17,12 +16,12 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public interface CollisionGetter extends BlockGetter {
     WorldBorder getWorldBorder();
 
-    @Nullable
-    BlockGetter getChunkForCollisions(int i, int j);
+    @Nullable BlockGetter getChunkForCollisions(int i, int j);
 
     default boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
         return true;
@@ -104,8 +103,7 @@ public interface CollisionGetter extends BlockGetter {
         return () -> new BlockCollisions<>(this, collisionContext, aABB, false, (mutableBlockPos, voxelShape) -> voxelShape);
     }
 
-    @Nullable
-    private VoxelShape borderCollision(Entity entity, AABB aABB) {
+    private @Nullable VoxelShape borderCollision(Entity entity, AABB aABB) {
         WorldBorder worldBorder = this.getWorldBorder();
         return worldBorder.isInsideCloseToBorder(entity, aABB) ? worldBorder.getCollisionShape() : null;
     }

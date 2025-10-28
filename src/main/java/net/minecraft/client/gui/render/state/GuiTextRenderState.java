@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.render.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix3x2fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class GuiTextRenderState implements ScreenArea {
@@ -19,12 +19,9 @@ public final class GuiTextRenderState implements ScreenArea {
     public final int backgroundColor;
     public final boolean dropShadow;
     final boolean includeEmpty;
-    @Nullable
-    public final ScreenRectangle scissor;
-    @Nullable
-    private Font.PreparedText preparedText;
-    @Nullable
-    private ScreenRectangle bounds;
+    public final @Nullable ScreenRectangle scissor;
+    private Font.@Nullable PreparedText preparedText;
+    private @Nullable ScreenRectangle bounds;
 
     public GuiTextRenderState(
         Font font,
@@ -63,9 +60,8 @@ public final class GuiTextRenderState implements ScreenArea {
         return this.preparedText;
     }
 
-    @Nullable
     @Override
-    public ScreenRectangle bounds() {
+    public @Nullable ScreenRectangle bounds() {
         this.ensurePrepared();
         return this.bounds;
     }

@@ -2,7 +2,6 @@ package net.minecraft.world.entity.animal.horse;
 
 import java.util.function.DoubleSupplier;
 import java.util.function.IntUnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -74,6 +73,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractHorse extends Animal implements HasCustomInventoryScreen, OwnableEntity, PlayerRideableJumping {
     public static final int CHEST_SLOT_OFFSET = 499;
@@ -121,8 +121,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     private float mouthAnimO;
     protected boolean canGallop = true;
     protected int gallopSoundCounter;
-    @Nullable
-    private EntityReference<LivingEntity> owner;
+    private @Nullable EntityReference<LivingEntity> owner;
 
     protected AbstractHorse(EntityType<? extends AbstractHorse> entityType, Level level) {
         super(entityType, level);
@@ -173,9 +172,8 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         return this.getFlag(2);
     }
 
-    @Nullable
     @Override
-    public EntityReference<LivingEntity> getOwnerReference() {
+    public @Nullable EntityReference<LivingEntity> getOwnerReference() {
         return this.owner;
     }
 
@@ -336,13 +334,11 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         return true;
     }
 
-    @Nullable
-    protected SoundEvent getEatingSound() {
+    protected @Nullable SoundEvent getEatingSound() {
         return null;
     }
 
-    @Nullable
-    protected SoundEvent getAngrySound() {
+    protected @Nullable SoundEvent getAngrySound() {
         return null;
     }
 
@@ -697,8 +693,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         this.standCounter = 0;
     }
 
-    @Nullable
-    public SoundEvent getAmbientStandSound() {
+    public @Nullable SoundEvent getAmbientStandSound() {
         return this.getAmbientSound();
     }
 
@@ -826,9 +821,8 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         return false;
     }
 
-    @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return null;
     }
 
@@ -956,19 +950,17 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
+    public @Nullable SlotAccess getSlot(int i) {
         int j = i - 500;
-        return j >= 0 && j < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, j) : super.getSlot(i);
+        return j >= 0 && j < this.inventory.getContainerSize() ? this.inventory.getSlot(j) : super.getSlot(i);
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         return this.isSaddled() && this.getFirstPassenger() instanceof Player player ? player : super.getControllingPassenger();
     }
 
-    @Nullable
-    private Vec3 getDismountLocationInDirection(Vec3 vec3, LivingEntity livingEntity) {
+    private @Nullable Vec3 getDismountLocationInDirection(Vec3 vec3, LivingEntity livingEntity) {
         double d = this.getX() + vec3.x;
         double e = this.getBoundingBox().minY;
         double f = this.getZ() + vec3.z;
@@ -1020,9 +1012,8 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     protected void randomizeAttributes(RandomSource randomSource) {
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor serverLevelAccessor,
         DifficultyInstance difficultyInstance,
         EntitySpawnReason entitySpawnReason,

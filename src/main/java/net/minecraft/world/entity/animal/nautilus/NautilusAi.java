@@ -32,10 +32,9 @@ import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class NautilusAi {
     private static final float SPEED_MULTIPLIER_WHEN_IDLING_IN_WATER = 1.0F;
@@ -49,9 +48,9 @@ public class NautilusAi {
     private static final int TIME_BETWEEN_ATTACKS = 80;
     private static final double MAX_CHARGE_DISTANCE = 12.0;
     private static final double MAX_TARGET_DETECTION_DISTANCE = 11.0;
-    private static final TargetingConditions ATTACK_TARGET_CONDITIONS = TargetingConditions.forCombat()
+    protected static final TargetingConditions ATTACK_TARGET_CONDITIONS = TargetingConditions.forCombat()
         .selector(
-            (livingEntity, serverLevel) -> serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+            (livingEntity, serverLevel) -> (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) || !livingEntity.getType().equals(EntityType.ARMOR_STAND))
                 && serverLevel.getWorldBorder().isWithinBounds(livingEntity.getBoundingBox())
         );
     protected static final ImmutableList<SensorType<? extends Sensor<? super Nautilus>>> SENSOR_TYPES = ImmutableList.of(
@@ -168,7 +167,7 @@ public class NautilusAi {
     }
 
     protected static void setAngerTarget(ServerLevel serverLevel, AbstractNautilus abstractNautilus, LivingEntity livingEntity) {
-        if (livingEntity instanceof Player && Sensor.isEntityAttackableIgnoringLineOfSight(serverLevel, abstractNautilus, livingEntity)) {
+        if (Sensor.isEntityAttackableIgnoringLineOfSight(serverLevel, abstractNautilus, livingEntity)) {
             abstractNautilus.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             abstractNautilus.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, livingEntity.getUUID(), 400L);
         }

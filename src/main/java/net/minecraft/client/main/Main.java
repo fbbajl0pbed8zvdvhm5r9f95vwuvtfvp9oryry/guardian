@@ -20,7 +20,6 @@ import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
@@ -47,6 +46,7 @@ import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import org.apache.commons.lang3.StringEscapeUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -252,8 +252,7 @@ public class Main {
         }
     }
 
-    @Nullable
-    private static String unescapeJavaArgument(@Nullable String string) {
+    private static @Nullable String unescapeJavaArgument(@Nullable String string) {
         return string == null ? null : StringEscapeUtils.unescapeJava(string);
     }
 
@@ -265,8 +264,7 @@ public class Main {
         return integer != null ? OptionalInt.of(integer) : OptionalInt.empty();
     }
 
-    @Nullable
-    private static <T> T parseArgument(OptionSet optionSet, OptionSpec<T> optionSpec) {
+    private static <T> @Nullable T parseArgument(OptionSet optionSet, OptionSpec<T> optionSpec) {
         try {
             return optionSet.valueOf(optionSpec);
         } catch (Throwable throwable) {

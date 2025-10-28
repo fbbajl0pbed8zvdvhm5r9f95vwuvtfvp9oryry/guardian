@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -11,6 +10,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TerrainParticle extends SingleQuadParticle {
@@ -72,8 +72,7 @@ public class TerrainParticle extends SingleQuadParticle {
         return i == 0 && this.level.hasChunkAt(this.pos) ? LevelRenderer.getLightColor(this.level, this.pos) : i;
     }
 
-    @Nullable
-    static TerrainParticle createTerrainParticle(
+    static @Nullable TerrainParticle createTerrainParticle(
         BlockParticleOption blockParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
     ) {
         BlockState blockState = blockParticleOption.getState();
@@ -84,8 +83,7 @@ public class TerrainParticle extends SingleQuadParticle {
 
     @Environment(EnvType.CLIENT)
     public static class CrumblingProvider implements ParticleProvider<BlockParticleOption> {
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockParticleOption blockParticleOption,
             ClientLevel clientLevel,
             double d,
@@ -108,8 +106,7 @@ public class TerrainParticle extends SingleQuadParticle {
 
     @Environment(EnvType.CLIENT)
     public static class DustPillarProvider implements ParticleProvider<BlockParticleOption> {
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockParticleOption blockParticleOption,
             ClientLevel clientLevel,
             double d,
@@ -132,8 +129,7 @@ public class TerrainParticle extends SingleQuadParticle {
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<BlockParticleOption> {
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockParticleOption blockParticleOption,
             ClientLevel clientLevel,
             double d,

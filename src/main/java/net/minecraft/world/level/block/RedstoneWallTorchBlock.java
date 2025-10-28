@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -20,6 +19,7 @@ import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
     public static final MapCodec<RedstoneWallTorchBlock> CODEC = simpleCodec(RedstoneWallTorchBlock::new);
@@ -62,9 +62,8 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
             : blockState;
     }
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = Blocks.WALL_TORCH.getStateForPlacement(blockPlaceContext);
         return blockState == null ? null : this.defaultBlockState().setValue(FACING, blockState.getValue(FACING));
     }
@@ -107,9 +106,8 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
         builder.add(FACING, LIT);
     }
 
-    @Nullable
     @Override
-    protected Orientation randomOrientation(Level level, BlockState blockState) {
+    protected @Nullable Orientation randomOrientation(Level level, BlockState blockState) {
         return ExperimentalRedstoneUtils.initialOrientation(level, blockState.getValue(FACING).getOpposite(), Direction.UP);
     }
 }

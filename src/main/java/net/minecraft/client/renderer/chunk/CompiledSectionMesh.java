@@ -9,12 +9,12 @@ import java.nio.ByteBuffer;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CompiledSectionMesh implements SectionMesh {
@@ -32,10 +32,8 @@ public class CompiledSectionMesh implements SectionMesh {
     };
     private final List<BlockEntity> renderableBlockEntities;
     private final VisibilitySet visibilitySet;
-    @Nullable
-    private final MeshData.SortState transparencyState;
-    @Nullable
-    private TranslucencyPointOfView translucencyPointOfView;
+    private final MeshData.@Nullable SortState transparencyState;
+    private @Nullable TranslucencyPointOfView translucencyPointOfView;
     private final Map<ChunkSectionLayer, SectionBuffers> buffers = new EnumMap<>(ChunkSectionLayer.class);
 
     public CompiledSectionMesh(TranslucencyPointOfView translucencyPointOfView, SectionCompiler.Results results) {
@@ -74,9 +72,8 @@ public class CompiledSectionMesh implements SectionMesh {
         return this.visibilitySet.visibilityBetween(direction, direction2);
     }
 
-    @Nullable
     @Override
-    public SectionBuffers getBuffers(ChunkSectionLayer chunkSectionLayer) {
+    public @Nullable SectionBuffers getBuffers(ChunkSectionLayer chunkSectionLayer) {
         return this.buffers.get(chunkSectionLayer);
     }
 
@@ -207,8 +204,7 @@ public class CompiledSectionMesh implements SectionMesh {
         return this.buffers.containsKey(ChunkSectionLayer.TRANSLUCENT);
     }
 
-    @Nullable
-    public MeshData.SortState getTransparencyState() {
+    public MeshData.@Nullable SortState getTransparencyState() {
         return this.transparencyState;
     }
 

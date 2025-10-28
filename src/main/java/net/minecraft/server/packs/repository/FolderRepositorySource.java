@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.FilePackResources;
@@ -24,6 +23,7 @@ import net.minecraft.server.packs.linkfs.LinkFileSystem;
 import net.minecraft.world.level.validation.ContentValidationException;
 import net.minecraft.world.level.validation.DirectoryValidator;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class FolderRepositorySource implements RepositorySource {
@@ -93,8 +93,7 @@ public class FolderRepositorySource implements RepositorySource {
             super(directoryValidator);
         }
 
-        @Nullable
-        protected Pack.ResourcesSupplier createZipPack(Path path) {
+        protected Pack.@Nullable ResourcesSupplier createZipPack(Path path) {
             FileSystem fileSystem = path.getFileSystem();
             if (fileSystem != FileSystems.getDefault() && !(fileSystem instanceof LinkFileSystem)) {
                 FolderRepositorySource.LOGGER.info("Can't open pack archive at {}", path);

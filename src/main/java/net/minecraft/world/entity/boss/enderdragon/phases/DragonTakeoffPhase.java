@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
@@ -9,13 +8,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class DragonTakeoffPhase extends AbstractDragonPhaseInstance {
     private boolean firstTick;
-    @Nullable
-    private Path currentPath;
-    @Nullable
-    private Vec3 targetLocation;
+    private @Nullable Path currentPath;
+    private @Nullable Vec3 targetLocation;
 
     public DragonTakeoffPhase(EnderDragon enderDragon) {
         super(enderDragon);
@@ -79,9 +77,8 @@ public class DragonTakeoffPhase extends AbstractDragonPhaseInstance {
         }
     }
 
-    @Nullable
     @Override
-    public Vec3 getFlyTargetLocation() {
+    public @Nullable Vec3 getFlyTargetLocation() {
         return this.targetLocation;
     }
 

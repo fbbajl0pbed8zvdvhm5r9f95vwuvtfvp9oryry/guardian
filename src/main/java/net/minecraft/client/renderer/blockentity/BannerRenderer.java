@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BannerFlagModel;
@@ -33,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, BannerRenderState> {
@@ -69,7 +69,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         BannerRenderState bannerRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(bannerBlockEntity, bannerRenderState, f, vec3, crumblingOverlay);
         bannerRenderState.baseColor = bannerBlockEntity.getBaseColor();
@@ -148,7 +148,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         float g,
         DyeColor dyeColor,
         BannerPatternLayers bannerPatternLayers,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int k
     ) {
         poseStack.pushPose();
@@ -178,7 +178,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         DyeColor dyeColor,
         BannerPatternLayers bannerPatternLayers,
         boolean bl2,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int k
     ) {
         submitNodeCollector.submitModel(
@@ -209,7 +209,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         S object,
         Material material,
         DyeColor dyeColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         int k = dyeColor.getTextureDiffuseColor();
         submitNodeCollector.submitModel(

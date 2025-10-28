@@ -7,7 +7,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -20,10 +19,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public interface BlockGetter extends LevelHeightAccessor {
-    @Nullable
-    BlockEntity getBlockEntity(BlockPos blockPos);
+    @Nullable BlockEntity getBlockEntity(BlockPos blockPos);
 
     default <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos blockPos, BlockEntityType<T> blockEntityType) {
         BlockEntity blockEntity = this.getBlockEntity(blockPos);
@@ -97,8 +96,7 @@ public interface BlockGetter extends LevelHeightAccessor {
         );
     }
 
-    @Nullable
-    default BlockHitResult clipWithInteractionOverride(Vec3 vec3, Vec3 vec32, BlockPos blockPos, VoxelShape voxelShape, BlockState blockState) {
+    default @Nullable BlockHitResult clipWithInteractionOverride(Vec3 vec3, Vec3 vec32, BlockPos blockPos, VoxelShape voxelShape, BlockState blockState) {
         BlockHitResult blockHitResult = voxelShape.clip(vec3, vec32, blockPos);
         if (blockHitResult != null) {
             BlockHitResult blockHitResult2 = blockState.getInteractionShape(this, blockPos).clip(vec3, vec32, blockPos);
@@ -126,7 +124,7 @@ public interface BlockGetter extends LevelHeightAccessor {
         });
     }
 
-    static <T, C> T traverseBlocks(Vec3 vec3, Vec3 vec32, C object, BiFunction<C, BlockPos, T> biFunction, Function<C, T> function) {
+    static <T, C> T traverseBlocks(Vec3 vec3, Vec3 vec32, C object, BiFunction<C, BlockPos, @Nullable T> biFunction, Function<C, T> function) {
         if (vec3.equals(vec32)) {
             return function.apply(object);
         }

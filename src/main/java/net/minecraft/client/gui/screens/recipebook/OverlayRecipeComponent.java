@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,6 +26,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OverlayRecipeComponent implements Renderable, GuiEventListener {
@@ -40,8 +40,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
     private int x;
     private int y;
     private RecipeCollection collection = RecipeCollection.EMPTY;
-    @Nullable
-    private RecipeDisplayId lastRecipeClicked;
+    private @Nullable RecipeDisplayId lastRecipeClicked;
     final SlotSelectTime slotSelectTime;
     private final boolean isFurnaceMenu;
 
@@ -102,8 +101,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
         return this.collection;
     }
 
-    @Nullable
-    public RecipeDisplayId getLastRecipeClicked() {
+    public @Nullable RecipeDisplayId getLastRecipeClicked() {
         return this.lastRecipeClicked;
     }
 

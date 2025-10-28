@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
@@ -19,12 +18,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.WorldPresetTags;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WorldCreationUiState {
@@ -33,8 +33,7 @@ public class WorldCreationUiState {
     private String name = DEFAULT_WORLD_NAME.getString();
     private WorldCreationUiState.SelectedGameMode gameMode = WorldCreationUiState.SelectedGameMode.SURVIVAL;
     private Difficulty difficulty = Difficulty.NORMAL;
-    @Nullable
-    private Boolean allowCommands;
+    private @Nullable Boolean allowCommands;
     private String seed;
     private boolean generateStructures;
     private boolean bonusChest;
@@ -57,9 +56,7 @@ public class WorldCreationUiState {
         this.targetFolder = this.findResultFolder(this.name);
         this.gameMode = worldCreationContext.initialWorldCreationOptions().selectedGameMode();
         this.gameRules = new GameRules(worldCreationContext.dataConfiguration().enabledFeatures());
-        worldCreationContext.initialWorldCreationOptions()
-            .disabledGameRules()
-            .forEach(key -> this.gameRules.getRule((GameRules.Key<GameRules.BooleanValue>)key).set(false, null));
+        this.gameRules.setAll(worldCreationContext.initialWorldCreationOptions().gameRuleOverwrites(), null);
         Optional.ofNullable(worldCreationContext.initialWorldCreationOptions().flatLevelPreset())
             .flatMap(
                 resourceKey -> worldCreationContext.worldgenLoadContext()
@@ -233,8 +230,7 @@ public class WorldCreationUiState {
         return this.worldType;
     }
 
-    @Nullable
-    public PresetEditor getPresetEditor() {
+    public @Nullable PresetEditor getPresetEditor() {
         Holder<WorldPreset> holder = this.getWorldType().preset();
         return holder != null ? PresetEditor.EDITORS.get(holder.unwrapKey()) : null;
     }

@@ -4,6 +4,7 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.slot.SlotCollection;
 
 public interface ContainerComponentManipulator<T> {
     DataComponentType<T> type();
@@ -38,6 +39,13 @@ public interface ContainerComponentManipulator<T> {
             };
             this.setContents(itemStack, this.getContents(object).map(unaryOperator2));
         }
+    }
+
+    default SlotCollection getSlots(ItemStack itemStack) {
+        return () -> {
+            T object = itemStack.get(this.type());
+            return object != null ? this.getContents(object).filter(itemStackxx -> !itemStackxx.isEmpty()) : Stream.empty();
+        };
     }
 }
 

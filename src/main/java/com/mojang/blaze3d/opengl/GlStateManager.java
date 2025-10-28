@@ -1,16 +1,16 @@
 package com.mojang.blaze3d.opengl;
 
-import com.google.common.base.Charsets;
 import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.platform.MacosUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.jtracy.Plot;
 import com.mojang.jtracy.TracyClient;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -129,7 +129,7 @@ public class GlStateManager {
 
     public static void glShaderSource(int i, String string) {
         RenderSystem.assertOnRenderThread();
-        byte[] bs = string.getBytes(Charsets.UTF_8);
+        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(bs.length + 1);
         byteBuffer.put(bs);
         byteBuffer.put((byte)0);
@@ -230,8 +230,7 @@ public class GlStateManager {
         GL15.glBufferData(i, l, j);
     }
 
-    @Nullable
-    public static ByteBuffer _glMapBufferRange(int i, int j, int k, int l) {
+    public static @Nullable ByteBuffer _glMapBufferRange(int i, int j, int k, int l) {
         RenderSystem.assertOnRenderThread();
         return GL30.glMapBufferRange(i, j, k, l);
     }

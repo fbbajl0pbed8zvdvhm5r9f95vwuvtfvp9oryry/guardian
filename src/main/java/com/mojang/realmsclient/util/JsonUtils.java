@@ -6,10 +6,10 @@ import com.mojang.util.UndashedUuid;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class JsonUtils {
@@ -24,8 +24,7 @@ public class JsonUtils {
         }
     }
 
-    @Nullable
-    public static <T> T getOptional(String string, JsonObject jsonObject, Function<JsonObject, T> function) {
+    public static <T> @Nullable T getOptional(String string, JsonObject jsonObject, Function<JsonObject, T> function) {
         JsonElement jsonElement = jsonObject.get(string);
         if (jsonElement == null || jsonElement.isJsonNull()) {
             return null;
@@ -45,9 +44,8 @@ public class JsonUtils {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static String getStringOr(String string, JsonObject jsonObject, @Nullable String string2) {
+    public static @Nullable String getStringOr(String string, JsonObject jsonObject, @Nullable String string2) {
         JsonElement jsonElement = jsonObject.get(string);
         if (jsonElement != null) {
             return jsonElement.isJsonNull() ? string2 : jsonElement.getAsString();
@@ -56,9 +54,8 @@ public class JsonUtils {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static UUID getUuidOr(String string, JsonObject jsonObject, @Nullable UUID uUID) {
+    public static @Nullable UUID getUuidOr(String string, JsonObject jsonObject, @Nullable UUID uUID) {
         String string2 = getStringOr(string, jsonObject, null);
         return string2 == null ? uUID : UndashedUuid.fromStringLenient(string2);
     }

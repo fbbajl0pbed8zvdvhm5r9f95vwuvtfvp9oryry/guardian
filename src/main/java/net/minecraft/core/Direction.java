@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -28,6 +27,7 @@ import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 public enum Direction implements StringRepresentable {
     DOWN(0, 1, -1, "down", Direction.AxisDirection.NEGATIVE, Direction.Axis.Y, new Vec3i(0, -1, 0)),
@@ -272,8 +272,7 @@ public enum Direction implements StringRepresentable {
         return this.axis;
     }
 
-    @Nullable
-    public static Direction byName(@Nullable String string) {
+    public static @Nullable Direction byName(String string) {
         return CODEC.byName(string);
     }
 
@@ -328,9 +327,8 @@ public enum Direction implements StringRepresentable {
         return getApproximateNearest(vec3.x, vec3.y, vec3.z);
     }
 
-    @Nullable
     @Contract("_,_,_,!null->!null;_,_,_,_->_")
-    public static Direction getNearest(int i, int j, int k, @Nullable Direction direction) {
+    public static @Nullable Direction getNearest(int i, int j, int k, @Nullable Direction direction) {
         int l = Math.abs(i);
         int m = Math.abs(j);
         int n = Math.abs(k);
@@ -345,9 +343,8 @@ public enum Direction implements StringRepresentable {
         }
     }
 
-    @Nullable
     @Contract("_,!null->!null;_,_->_")
-    public static Direction getNearest(Vec3i vec3i, @Nullable Direction direction) {
+    public static @Nullable Direction getNearest(Vec3i vec3i, @Nullable Direction direction) {
         return getNearest(vec3i.getX(), vec3i.getY(), vec3i.getZ(), direction);
     }
 
@@ -486,8 +483,7 @@ public enum Direction implements StringRepresentable {
             this.name = string;
         }
 
-        @Nullable
-        public static Direction.Axis byName(String string) {
+        public static Direction.@Nullable Axis byName(String string) {
             return CODEC.byName(string);
         }
 

@@ -14,7 +14,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -37,6 +36,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.CommonLinks;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -55,12 +55,9 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     private Button selectButton;
     private Button trailerButton;
     private Button publisherButton;
-    @Nullable
-    WorldTemplate selectedTemplate = null;
-    @Nullable
-    String currentLink;
-    @Nullable
-    List<TextRenderingUtils.Line> noTemplatesMessage;
+    @Nullable WorldTemplate selectedTemplate = null;
+    @Nullable String currentLink;
+    @Nullable List<TextRenderingUtils.Line> noTemplatesMessage;
 
     public RealmsSelectWorldTemplateScreen(
         Component component,
@@ -259,10 +256,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         private static final Component PUBLISHER_LINK_TOOLTIP = Component.translatable("mco.template.info.tooltip");
         private static final Component TRAILER_LINK_TOOLTIP = Component.translatable("mco.template.trailer.tooltip");
         public final WorldTemplate template;
-        @Nullable
-        private ImageButton websiteButton;
-        @Nullable
-        private ImageButton trailerButton;
+        private @Nullable ImageButton websiteButton;
+        private @Nullable ImageButton trailerButton;
 
         public Entry(final WorldTemplate worldTemplate) {
             this.template = worldTemplate;
@@ -392,7 +387,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             }
         }
 
-        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry entry) {
+        public void setSelected(RealmsSelectWorldTemplateScreen.@Nullable Entry entry) {
             super.setSelected(entry);
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = entry == null ? null : entry.template;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();

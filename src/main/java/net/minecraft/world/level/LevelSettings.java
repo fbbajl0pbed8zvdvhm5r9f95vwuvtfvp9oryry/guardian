@@ -1,9 +1,13 @@
 package net.minecraft.world.level;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.gamerules.GameRules;
+import org.slf4j.Logger;
 
 public final class LevelSettings {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final String levelName;
     private final GameType gameType;
     private final boolean hardcore;
@@ -32,7 +36,10 @@ public final class LevelSettings {
             dynamic.get("hardcore").asBoolean(false),
             dynamic.get("Difficulty").asNumber().map(number -> Difficulty.byId(number.byteValue())).result().orElse(Difficulty.NORMAL),
             dynamic.get("allowCommands").asBoolean(gameType == GameType.CREATIVE),
-            new GameRules(worldDataConfiguration.enabledFeatures(), dynamic.get("GameRules")),
+            GameRules.codec(worldDataConfiguration.enabledFeatures())
+                .parse(dynamic.get("game_rules").orElseEmptyMap())
+                .resultOrPartial(LOGGER::warn)
+                .orElseThrow(),
             worldDataConfiguration
         );
     }

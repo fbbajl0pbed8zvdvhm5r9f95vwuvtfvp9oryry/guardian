@@ -5,13 +5,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jspecify.annotations.Nullable;
 
 public class CommandStorage {
     private static final String ID_PREFIX = "command_storage_";
@@ -27,8 +27,7 @@ public class CommandStorage {
         return container != null ? container.get(resourceLocation.getPath()) : new CompoundTag();
     }
 
-    @Nullable
-    private CommandStorage.Container getContainer(String string) {
+    private CommandStorage.@Nullable Container getContainer(String string) {
         CommandStorage.Container container = this.namespaces.get(string);
         if (container != null) {
             return container;

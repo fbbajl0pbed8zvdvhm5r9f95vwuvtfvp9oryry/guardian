@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.time.MonthDay;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -19,6 +18,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SpecialDates;
 import net.minecraft.util.profiling.ProfilerFiller;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SplashManager extends SimplePreparableReloadListener<List<Component>> {
@@ -51,8 +51,7 @@ public class SplashManager extends SimplePreparableReloadListener<List<Component
         this.splashes = List.copyOf(list);
     }
 
-    @Nullable
-    public SplashRenderer getSplash() {
+    public @Nullable SplashRenderer getSplash() {
         MonthDay monthDay = SpecialDates.dayNow();
         if (monthDay.equals(SpecialDates.CHRISTMAS)) {
             return SplashRenderer.CHRISTMAS;

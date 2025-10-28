@@ -7,7 +7,6 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -15,6 +14,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkPos {
     public static final Codec<ChunkPos> CODEC = Codec.INT_STREAM
@@ -215,8 +215,7 @@ public class ChunkPos {
         final int k = chunkPos.x < chunkPos2.x ? 1 : -1;
         final int l = chunkPos.z < chunkPos2.z ? 1 : -1;
         return StreamSupport.stream(new AbstractSpliterator<ChunkPos>(i * j, 64) {
-            @Nullable
-            private ChunkPos pos;
+            private @Nullable ChunkPos pos;
 
             @Override
             public boolean tryAdvance(Consumer<? super ChunkPos> consumer) {

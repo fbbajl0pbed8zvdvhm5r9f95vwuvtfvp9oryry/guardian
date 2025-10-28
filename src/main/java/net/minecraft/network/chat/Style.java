@@ -5,38 +5,27 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
+import org.jspecify.annotations.Nullable;
 
 public final class Style {
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
     public static final int NO_SHADOW = 0;
-    @Nullable
-    final TextColor color;
-    @Nullable
-    final Integer shadowColor;
-    @Nullable
-    final Boolean bold;
-    @Nullable
-    final Boolean italic;
-    @Nullable
-    final Boolean underlined;
-    @Nullable
-    final Boolean strikethrough;
-    @Nullable
-    final Boolean obfuscated;
-    @Nullable
-    final ClickEvent clickEvent;
-    @Nullable
-    final HoverEvent hoverEvent;
-    @Nullable
-    final String insertion;
-    @Nullable
-    final FontDescription font;
+    final @Nullable TextColor color;
+    final @Nullable Integer shadowColor;
+    final @Nullable Boolean bold;
+    final @Nullable Boolean italic;
+    final @Nullable Boolean underlined;
+    final @Nullable Boolean strikethrough;
+    final @Nullable Boolean obfuscated;
+    final @Nullable ClickEvent clickEvent;
+    final @Nullable HoverEvent hoverEvent;
+    final @Nullable String insertion;
+    final @Nullable FontDescription font;
 
     private static Style create(
         Optional<TextColor> optional,
@@ -93,13 +82,11 @@ public final class Style {
         this.font = fontDescription;
     }
 
-    @Nullable
-    public TextColor getColor() {
+    public @Nullable TextColor getColor() {
         return this.color;
     }
 
-    @Nullable
-    public Integer getShadowColor() {
+    public @Nullable Integer getShadowColor() {
         return this.shadowColor;
     }
 
@@ -127,18 +114,15 @@ public final class Style {
         return this == EMPTY;
     }
 
-    @Nullable
-    public ClickEvent getClickEvent() {
+    public @Nullable ClickEvent getClickEvent() {
         return this.clickEvent;
     }
 
-    @Nullable
-    public HoverEvent getHoverEvent() {
+    public @Nullable HoverEvent getHoverEvent() {
         return this.hoverEvent;
     }
 
-    @Nullable
-    public String getInsertion() {
+    public @Nullable String getInsertion() {
         return this.insertion;
     }
 

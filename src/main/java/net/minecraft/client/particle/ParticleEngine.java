@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
@@ -21,6 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ParticleEngine {
@@ -48,8 +48,7 @@ public class ParticleEngine {
         this.trackingEmitters.add(new TrackingEmitter(this.level, entity, particleOptions, i));
     }
 
-    @Nullable
-    public Particle createParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+    public @Nullable Particle createParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
         Particle particle = this.makeParticle(particleOptions, d, e, f, g, h, i);
         if (particle != null) {
             this.add(particle);
@@ -59,8 +58,7 @@ public class ParticleEngine {
         }
     }
 
-    @Nullable
-    private <T extends ParticleOptions> Particle makeParticle(T particleOptions, double d, double e, double f, double g, double h, double i) {
+    private <T extends ParticleOptions> @Nullable Particle makeParticle(T particleOptions, double d, double e, double f, double g, double h, double i) {
         ParticleProvider<T> particleProvider = (ParticleProvider<T>)this.resourceManager
             .getProviders()
             .get(BuiltInRegistries.PARTICLE_TYPE.getId(particleOptions.getType()));

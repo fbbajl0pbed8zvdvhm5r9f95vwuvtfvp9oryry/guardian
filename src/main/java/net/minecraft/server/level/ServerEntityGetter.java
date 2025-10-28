@@ -2,7 +2,6 @@ package net.minecraft.server.level;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,34 +9,30 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.EntityGetter;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public interface ServerEntityGetter extends EntityGetter {
     ServerLevel getLevel();
 
-    @Nullable
-    default Player getNearestPlayer(TargetingConditions targetingConditions, LivingEntity livingEntity) {
+    default @Nullable Player getNearestPlayer(TargetingConditions targetingConditions, LivingEntity livingEntity) {
         return this.getNearestEntity(this.players(), targetingConditions, livingEntity, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
     }
 
-    @Nullable
-    default Player getNearestPlayer(TargetingConditions targetingConditions, LivingEntity livingEntity, double d, double e, double f) {
+    default @Nullable Player getNearestPlayer(TargetingConditions targetingConditions, LivingEntity livingEntity, double d, double e, double f) {
         return this.getNearestEntity(this.players(), targetingConditions, livingEntity, d, e, f);
     }
 
-    @Nullable
-    default Player getNearestPlayer(TargetingConditions targetingConditions, double d, double e, double f) {
+    default @Nullable Player getNearestPlayer(TargetingConditions targetingConditions, double d, double e, double f) {
         return this.getNearestEntity(this.players(), targetingConditions, null, d, e, f);
     }
 
-    @Nullable
-    default <T extends LivingEntity> T getNearestEntity(
+    default <T extends LivingEntity> @Nullable T getNearestEntity(
         Class<? extends T> class_, TargetingConditions targetingConditions, @Nullable LivingEntity livingEntity, double d, double e, double f, AABB aABB
     ) {
         return this.getNearestEntity(this.getEntitiesOfClass(class_, aABB, livingEntityx -> true), targetingConditions, livingEntity, d, e, f);
     }
 
-    @Nullable
-    default LivingEntity getNearestEntity(
+    default @Nullable LivingEntity getNearestEntity(
         TagKey<EntityType<?>> tagKey, TargetingConditions targetingConditions, @Nullable LivingEntity livingEntity, double d, double e, double f, AABB aABB
     ) {
         double g = Double.MAX_VALUE;
@@ -56,8 +51,7 @@ public interface ServerEntityGetter extends EntityGetter {
         return livingEntity2;
     }
 
-    @Nullable
-    default <T extends LivingEntity> T getNearestEntity(
+    default <T extends LivingEntity> @Nullable T getNearestEntity(
         List<? extends T> list, TargetingConditions targetingConditions, @Nullable LivingEntity livingEntity, double d, double e, double f
     ) {
         double g = -1.0;

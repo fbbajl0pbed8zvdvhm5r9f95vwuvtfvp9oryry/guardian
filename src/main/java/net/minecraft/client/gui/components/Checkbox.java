@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -14,6 +13,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Checkbox extends AbstractButton {
@@ -29,11 +29,18 @@ public class Checkbox extends AbstractButton {
 
     Checkbox(int i, int j, int k, Component component, Font font, boolean bl, Checkbox.OnValueChange onValueChange) {
         super(i, j, 0, 0, component);
-        this.width = this.getAdjustedWidth(k, component, font);
-        this.textWidget = new MultiLineTextWidget(component, font).setMaxWidth(this.width);
+        this.textWidget = new MultiLineTextWidget(component, font);
+        this.textWidget.setMaxRows(2);
+        this.width = this.adjustWidth(k, font);
         this.height = this.getAdjustedHeight(font);
         this.selected = bl;
         this.onValueChange = onValueChange;
+    }
+
+    public int adjustWidth(int i, Font font) {
+        this.width = this.getAdjustedWidth(i, this.getMessage(), font);
+        this.textWidget.setMaxWidth(this.width);
+        return this.width;
     }
 
     private int getAdjustedWidth(int i, Component component, Font font) {
@@ -112,10 +119,8 @@ public class Checkbox extends AbstractButton {
         private int y = 0;
         private Checkbox.OnValueChange onValueChange = Checkbox.OnValueChange.NOP;
         private boolean selected = false;
-        @Nullable
-        private OptionInstance<Boolean> option = null;
-        @Nullable
-        private Tooltip tooltip = null;
+        private @Nullable OptionInstance<Boolean> option = null;
+        private @Nullable Tooltip tooltip = null;
 
         Builder(Component component, Font font) {
             this.message = component;

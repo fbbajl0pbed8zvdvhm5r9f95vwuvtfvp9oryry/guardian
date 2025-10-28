@@ -8,14 +8,14 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.math.Quadrant;
 import java.lang.reflect.Type;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
 import net.minecraft.util.GsonHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public record BlockElementFace(@Nullable Direction cullForDirection, int tintIndex, String texture, @Nullable BlockElementFace.UVs uvs, Quadrant rotation) {
+public record BlockElementFace(@Nullable Direction cullForDirection, int tintIndex, String texture, BlockElementFace.@Nullable UVs uvs, Quadrant rotation) {
     public static final int NO_TINT = -1;
 
     public static float getU(BlockElementFace.UVs uVs, Quadrant quadrant, int i) {
@@ -49,8 +49,7 @@ public record BlockElementFace(@Nullable Direction cullForDirection, int tintInd
             return GsonHelper.getAsString(jsonObject, "texture");
         }
 
-        @Nullable
-        private static Direction getCullFacing(JsonObject jsonObject) {
+        private static @Nullable Direction getCullFacing(JsonObject jsonObject) {
             String string = GsonHelper.getAsString(jsonObject, "cullface", "");
             return Direction.byName(string);
         }
@@ -60,8 +59,7 @@ public record BlockElementFace(@Nullable Direction cullForDirection, int tintInd
             return Quadrant.parseJson(i);
         }
 
-        @Nullable
-        private static BlockElementFace.UVs getUVs(JsonObject jsonObject) {
+        private static BlockElementFace.@Nullable UVs getUVs(JsonObject jsonObject) {
             if (!jsonObject.has("uv")) {
                 return null;
             }

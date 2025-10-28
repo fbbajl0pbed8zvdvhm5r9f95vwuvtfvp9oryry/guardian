@@ -7,7 +7,9 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class GameRuleCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
@@ -15,13 +17,16 @@ public class GameRuleCommand {
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
         new GameRules(commandBuildContext.enabledFeatures())
             .visitGameRuleTypes(
-                new GameRules.GameRuleTypeVisitor() {
+                new GameRuleTypeVisitor() {
                     @Override
-                    public <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
-                        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilderx = Commands.literal(key.getId());
+                    public <T> void visit(GameRule<T> gameRule) {
+                        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilderx = Commands.literal(gameRule.id());
                         literalArgumentBuilder.then(
-                            literalArgumentBuilderx.executes(commandContext -> GameRuleCommand.queryRule(commandContext.getSource(), key))
-                                .then(type.createArgument("value").executes(commandContext -> GameRuleCommand.setRule(commandContext, key)))
+                            literalArgumentBuilderx.executes(commandContext -> GameRuleCommand.queryRule(commandContext.getSource(), gameRule))
+                                .then(
+                                    Commands.argument("value", gameRule.argument())
+                                        .executes(commandContext -> GameRuleCommand.setRule(commandContext, gameRule))
+                                )
                         );
                     }
                 }
@@ -29,19 +34,18 @@ public class GameRuleCommand {
         commandDispatcher.register(literalArgumentBuilder);
     }
 
-    static <T extends GameRules.Value<T>> int setRule(CommandContext<CommandSourceStack> commandContext, GameRules.Key<T> key) {
+    static <T> int setRule(CommandContext<CommandSourceStack> commandContext, GameRule<T> gameRule) {
         CommandSourceStack commandSourceStack = commandContext.getSource();
-        T value = commandSourceStack.getLevel().getGameRules().getRule(key);
-        value.setFromArgument(commandContext, "value");
-        commandSourceStack.getServer().onGameRuleChanged(key.getId(), value);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.gamerule.set", key.getId(), value.toString()), true);
-        return value.getCommandResult();
+        T object = commandContext.getArgument("value", gameRule.valueClass());
+        commandSourceStack.getLevel().getGameRules().set(gameRule, object, commandContext.getSource().getServer());
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.gamerule.set", gameRule.id(), gameRule.serialize(object)), true);
+        return gameRule.getCommandResult(object);
     }
 
-    static <T extends GameRules.Value<T>> int queryRule(CommandSourceStack commandSourceStack, GameRules.Key<T> key) {
-        T value = commandSourceStack.getLevel().getGameRules().getRule(key);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.gamerule.query", key.getId(), value.toString()), false);
-        return value.getCommandResult();
+    static <T> int queryRule(CommandSourceStack commandSourceStack, GameRule<T> gameRule) {
+        T object = commandSourceStack.getLevel().getGameRules().get(gameRule);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.gamerule.query", gameRule.id(), gameRule.serialize(object)), false);
+        return gameRule.getCommandResult(object);
     }
 }
 

@@ -21,7 +21,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,6 +34,7 @@ import net.minecraft.server.jsonrpc.methods.MethodNotFoundJsonRpcException;
 import net.minecraft.server.jsonrpc.methods.RemoteRpcErrorException;
 import net.minecraft.util.GsonHelper;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Connection extends SimpleChannelInboundHandler<JsonElement> {
@@ -135,9 +135,8 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
         return this.sendRequest(reference, object, true);
     }
 
-    @Nullable
     @Contract("_,_,false->null;_,_,true->!null")
-    private <Params, Result> CompletableFuture<Result> sendRequest(
+    private <Params, Result> @Nullable CompletableFuture<Result> sendRequest(
         Holder.Reference<? extends OutgoingRpcMethod<Params, ? extends Result>> reference, @Nullable Params object, boolean bl
     ) {
         List<JsonElement> list = object != null ? List.of(Objects.requireNonNull(reference.value().encodeParams(object))) : List.of();
@@ -154,9 +153,8 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
         }
     }
 
-    @Nullable
     @VisibleForTesting
-    JsonObject handleJsonObject(JsonObject jsonObject) {
+    @Nullable JsonObject handleJsonObject(JsonObject jsonObject) {
         try {
             JsonElement jsonElement = JsonRPCUtils.getRequestId(jsonObject);
             String string = JsonRPCUtils.getMethodName(jsonObject);
@@ -196,8 +194,7 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
         return GsonHelper.isNumberValue(jsonElement);
     }
 
-    @Nullable
-    private JsonObject handleIncomingRequest(@Nullable JsonElement jsonElement, String string, @Nullable JsonElement jsonElement2) {
+    private @Nullable JsonObject handleIncomingRequest(@Nullable JsonElement jsonElement, String string, @Nullable JsonElement jsonElement2) {
         boolean bl = jsonElement != null;
 
         try {
@@ -219,8 +216,7 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
         }
     }
 
-    @Nullable
-    public JsonElement dispatchIncomingRequest(String string, @Nullable JsonElement jsonElement) {
+    public @Nullable JsonElement dispatchIncomingRequest(String string, @Nullable JsonElement jsonElement) {
         ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
         if (resourceLocation == null) {
             throw new InvalidRequestJsonRpcException("Failed to parse method value: " + string);
@@ -255,8 +251,7 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
         }
     }
 
-    @Nullable
-    private JsonObject handleError(@Nullable JsonElement jsonElement, JsonObject jsonObject) {
+    private @Nullable JsonObject handleError(@Nullable JsonElement jsonElement, JsonObject jsonObject) {
         if (jsonElement != null && isValidResponseId(jsonElement)) {
             PendingRpcRequest<?> pendingRpcRequest = this.pendingRequests.remove(jsonElement.getAsInt());
             if (pendingRpcRequest != null) {

@@ -16,11 +16,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
+import org.jspecify.annotations.Nullable;
 
 public class AdvancementProgress implements Comparable<AdvancementProgress> {
     private static final DateTimeFormatter OBTAINED_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
@@ -113,8 +113,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return new AdvancementProgress(map);
     }
 
-    @Nullable
-    public CriterionProgress getCriterion(String string) {
+    public @Nullable CriterionProgress getCriterion(String string) {
         return this.criteria.get(string);
     }
 
@@ -133,8 +132,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return g / f;
     }
 
-    @Nullable
-    public Component getProgressText() {
+    public @Nullable Component getProgressText() {
         if (this.criteria.isEmpty()) {
             return null;
         }
@@ -176,8 +174,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return list;
     }
 
-    @Nullable
-    public Instant getFirstProgressDate() {
+    public @Nullable Instant getFirstProgressDate() {
         return this.criteria.values().stream().map(CriterionProgress::getObtained).filter(Objects::nonNull).min(Comparator.naturalOrder()).orElse(null);
     }
 

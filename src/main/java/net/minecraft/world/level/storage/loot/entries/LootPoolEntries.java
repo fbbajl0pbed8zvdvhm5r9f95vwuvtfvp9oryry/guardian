@@ -15,6 +15,7 @@ public class LootPoolEntries {
     public static final LootPoolEntryType LOOT_TABLE = register("loot_table", NestedLootTable.CODEC);
     public static final LootPoolEntryType DYNAMIC = register("dynamic", DynamicLoot.CODEC);
     public static final LootPoolEntryType TAG = register("tag", TagEntry.CODEC);
+    public static final LootPoolEntryType SLOTS = register("slots", SlotLoot.CODEC);
     public static final LootPoolEntryType ALTERNATIVES = register("alternatives", AlternativesEntry.CODEC);
     public static final LootPoolEntryType SEQUENCE = register("sequence", SequentialEntry.CODEC);
     public static final LootPoolEntryType GROUP = register("group", EntryGroup.CODEC);

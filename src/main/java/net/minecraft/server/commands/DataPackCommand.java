@@ -188,7 +188,7 @@ public class DataPackCommand {
 
     private static int createPack(CommandSourceStack commandSourceStack, String string, Component component) throws CommandSyntaxException {
         Path path = commandSourceStack.getServer().getWorldPath(LevelResource.DATAPACK_DIR);
-        if (!FileUtil.isValidStrictPathSegment(string)) {
+        if (!FileUtil.isValidPathSegment(string)) {
             throw ERROR_PACK_INVALID_NAME.create(string);
         }
 

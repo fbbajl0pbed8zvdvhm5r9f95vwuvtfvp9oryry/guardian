@@ -3,7 +3,6 @@ package net.minecraft.world.level.saveddata.maps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -11,6 +10,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import org.jspecify.annotations.Nullable;
 
 public record MapBanner(BlockPos pos, DyeColor color, Optional<Component> name) {
     public static final Codec<MapBanner> CODEC = RecordCodecBuilder.create(
@@ -22,8 +22,7 @@ public record MapBanner(BlockPos pos, DyeColor color, Optional<Component> name) 
             .apply(instance, MapBanner::new)
     );
 
-    @Nullable
-    public static MapBanner fromWorld(BlockGetter blockGetter, BlockPos blockPos) {
+    public static @Nullable MapBanner fromWorld(BlockGetter blockGetter, BlockPos blockPos) {
         if (blockGetter.getBlockEntity(blockPos) instanceof BannerBlockEntity bannerBlockEntity) {
             DyeColor dyeColor = bannerBlockEntity.getBaseColor();
             Optional<Component> optional = Optional.ofNullable(bannerBlockEntity.getCustomName());

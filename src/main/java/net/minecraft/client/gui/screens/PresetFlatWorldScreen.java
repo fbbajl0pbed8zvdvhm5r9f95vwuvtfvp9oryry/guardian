@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -41,6 +40,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPreset;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -68,8 +68,7 @@ public class PresetFlatWorldScreen extends Screen {
         this.parent = createFlatWorldScreen;
     }
 
-    @Nullable
-    private static FlatLayerInfo getLayerInfoFromString(HolderGetter<Block> holderGetter, String string, int i) {
+    private static @Nullable FlatLayerInfo getLayerInfoFromString(HolderGetter<Block> holderGetter, String string, int i) {
         List<String> list = Splitter.on('*').limit(2).splitToList(string);
         int j;
         String string2;
@@ -275,7 +274,7 @@ public class PresetFlatWorldScreen extends Screen {
             }
         }
 
-        public void setSelected(@Nullable PresetFlatWorldScreen.PresetsList.Entry entry) {
+        public void setSelected(PresetFlatWorldScreen.PresetsList.@Nullable Entry entry) {
             super.setSelected(entry);
             PresetFlatWorldScreen.this.updateButtonValidity(entry != null);
         }

@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
@@ -161,7 +162,7 @@ public class SystemReport {
         this.putSpaceForPath(string, () -> System.getProperty(string));
     }
 
-    private void putSpaceForPath(String string, Supplier<String> supplier) {
+    private void putSpaceForPath(String string, Supplier<@Nullable String> supplier) {
         String string2 = "Space in storage for " + string + " (MiB)";
 
         try {
